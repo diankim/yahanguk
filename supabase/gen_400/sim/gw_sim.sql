@@ -257,11 +257,11 @@ end $$;
 create or replace function pg_temp.yh_pick_dh(fid uuid, pol text, plan jsonb default null) returns void language plpgsql as $$
 declare f public.world_gw_fights%rowtype; rb jsonb; x public.world_gw_members; pm jsonb; mask int; hd int; need int := 0; guiders uuid[] := '{}'; hz jsonb; due_g boolean := false;
   c int; na int; wetm boolean; blocked boolean := false; opts jsonb := '{}'; o jsonb; tr jsonb; k int; ch jsonb := '{}'; tn jsonb; a uuid; bb uuid; oa jsonb; ob jsonb; bs numeric; s numeric; pa jsonb; pb jsonb; tdist int;
-  v_act text; best int; br boolean; g_left int := 99; tl int; keep_only boolean := false;
+  v_act text; best int; br boolean; g_left int := 99; tl int; keep_only boolean := false; real_hd int; gcell int;
 begin
   select * into f from public.world_gw_fights where fight_id = fid;
   rb := public.world_boss_fight_rules(fid) -> 'board';
-  hd := (f.board ->> 'head')::int;
+  hd := (f.board ->> 'head')::int; real_hd := hd;
   wetm := coalesce(f.mech -> 'mechs', '[]'::jsonb) ? 'wet';
   select count(*) into na from public.world_gw_members where fight_id = fid and out_rounds = 0 and not rest;
   for hz in select * from jsonb_array_elements(coalesce(f.board -> 'hz', '[]'::jsonb)) loop
@@ -339,6 +339,10 @@ begin
     v_act := case when br then 'brace' else 'attack' end;
     if pm ->> 'a' is not null then v_act := pm ->> 'a';
     elsif x.owner_id = any (guiders) and due_g and best = hd then v_act := 'guide'; end if;
+    if v_act = 'guide' then
+      gcell := case when public.world_ug_wm_on(fid) and f.board -> 'wm' ->> 'k' = 'rift4' and f.board -> 'wm' -> 'steps' @> to_jsonb(f.round) then hd else real_hd end;
+      if best is distinct from gcell then v_act := 'attack'; end if;
+    end if;
     if pol = 'real' and random() < 0.12 then best := (array[x.pos] || public.world_dh_nb(x.pos))[1 + floor(random() * (1 + cardinality(public.world_dh_nb(x.pos))))::int]; v_act := 'attack'; end if;
     if v_act in ('guide', 'brace') then
       update public.world_gw_members set act = jsonb_build_object('a', v_act) || case when best is distinct from x.pos then jsonb_build_object('m', best) else '{}'::jsonb end, rest = false
@@ -516,6 +520,10 @@ begin
       out := out || jsonb_build_array(jsonb_build_object('t', 'adj', 'r', r, 'who', h ->> 't'));
     elsif kd = 'du' and h ->> 'k' = 'slide' then
       out := out || jsonb_build_array(jsonb_build_object('t', 'avoid', 'r', r, 'cells', h -> 'cells'));
+    elsif kd = 'dh' and h ->> 'k' = 'head' then
+      out := out || jsonb_build_array(jsonb_build_object('t', 'need', 'r', r, 'cells', jsonb_build_array((f.board ->> 'head')::int), 'n', 1, 'a', 'guide'));
+    elsif kd = 'dh' and h ->> 'k' = 'breath' then
+      out := out || jsonb_build_array(jsonb_build_object('t', 'need', 'r', r, 'cells', jsonb_build_array((f.board ->> 'head')::int), 'n', greatest(1, ceil(n / 2.0)::int), 'a', 'guide'));
     elsif kd = 'dh' and h ->> 'k' = 'whirl' then
       out := out || jsonb_build_array(jsonb_build_object('t', 'avoid', 'r', nr, 'cells', jsonb_build_array((h ->> 'c')::int)));
       if (h ->> 'life')::int > 1 and public.world_dh_step((h ->> 'c')::int, coalesce(f.board ->> 'dir', 'E')) is not null then

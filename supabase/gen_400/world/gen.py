@@ -659,6 +659,11 @@ w(open(os.path.join(HERE, 'mz_hw.sql')).read())
 w("""select pg_temp.yh_hw_setjson('public.world_armor_rules()'::regprocedure, public.world_armor_rules()
   || jsonb_build_object('mz_fx', (public.world_armor_rules() -> 'mz_fx') || '{"9": {"mz_soil_pct": 30}}'::jsonb,
        'levels', (public.world_armor_rules() -> 'levels') || '[53]'::jsonb));""")
+w("""select pg_temp.yh_hw_setjson('public.world_tourney_rules()'::regprocedure, public.world_tourney_rules()
+  #- '{job,bloodknight,dealt}' #- '{job,scout,dealt}'
+  || jsonb_build_object('job', (public.world_tourney_rules() -> 'job')
+       || jsonb_build_object('bloodknight', (public.world_tourney_rules() #> '{job,bloodknight}') || '{"dealt": 1.05}'::jsonb,
+                             'scout', (public.world_tourney_rules() #> '{job,scout}') || '{"dealt": 1.05}'::jsonb)));""")
 w(f"""update public.world_item_catalog i set reference_price = greatest(i.reference_price, ceil(1.15 * (select max(f.reference_price) from public.world_item_catalog f
   where f.tier = 8 and f.category = i.category and f.base_item_id is null and f.equipment_traits::text ~ '"mz_')))
  where i.item_id in (select jsonb_array_elements_text({J([g[0] for g in D.MZ_GEAR])}));
