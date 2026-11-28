@@ -60,7 +60,14 @@ values ('apology_apple', '달큰한 꿀사과', 'consumable', 2, true, 50, false
   '{"er": 0, "hp": 40, "mn": 20, "sp": 0, "stam": 0, "buffs": [], "cures": []}'::jsonb)
 on conflict (item_id) do nothing;
 
-update public.world_patch_notes set body = body || E'\n- [연담] 연담 주문 보상 전을 물품 시세 대신 주문 등급마다 정해진 값으로 바꿨습니다. 물품 주문은 그 물품의 단계, 싸움 쪽 연담의 행동·처치 주문은 그 기술 단계로 등급을 봅니다(1등급 150전부터 9등급 550전까지, 우수품은 ×1.3). 막기 연담의 행동·처치 주문이 물품 시세를 따라 지나치게 많이 주던 것을 바로잡았습니다.'
+select pg_temp.yh_fix('world_storage_expand', array[
+$a$  update public.world_storage set bought = bought + 1, updated_at = now() where owner_id = uid;$a$,
+$a$  update public.world_storage set bought = bought + 1, updated_at = now() where owner_id = uid;
+  insert into public.world_economy_ledger(owner_id, action, currency_delta, sink, details)
+  values (uid, 'storage_expand', -price, true, jsonb_build_object('step', s.bought + 1));$a$
+]);
+
+update public.world_patch_notes set body = body || E'\n- [연담] 연담 주문 보상 전을 물품 시세 대신 주문 등급마다 정해진 값으로 바꿨습니다. 물품 주문은 그 물품의 단계, 싸움 쪽 연담의 행동·처치 주문은 그 기술 단계로 등급을 봅니다(1등급 150전부터 9등급 550전까지, 우수품은 ×1.3). 막기 연담의 행동·처치 주문이 물품 시세를 따라 지나치게 많이 주던 것을 바로잡았습니다.\n- [퀘스트] 처치·탐색·채집·낚시로 할 일이 오르면 퀘스트 칸 숫자가 그 자리에서 바로 오릅니다.\n- [물품 고르기] 서신 붙이기·직접 거래·기부 창에서 수량 −·+ 단추를 꾹 누르면 계속 오르내립니다.'
 where note_id = '3.8.0' and position('## 3.8.2' in body) > 0 and position('[연담] 연담 주문 보상 전을' in body) = 0;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261128070000', now())
