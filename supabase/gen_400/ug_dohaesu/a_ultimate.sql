@@ -115,7 +115,9 @@ select pg_temp.yh_patch('public.world_ug_wm_start(uuid,integer)',
         return jsonb_build_object('k', 'rift4', 'status', 'on', 'start', p_nr, 'ord', to_jsonb(ord), 'steps', to_jsonb(rk), 'cons', cons, 'end', rk[4]);
       end if;
     elsif cfg ->> 'k' = 'pulls' then
-      ord := array(select z from unnest(array(select (jsonb_array_elements_text(public.world_boss_fight_rules(p_fight) -> 'board' -> 'pulls'))::int)) z order by random());
+      ord := array(select z from unnest(array(select (jsonb_array_elements_text(public.world_boss_fight_rules(p_fight) -> 'board' -> 'pulls'))::int)) z
+        where public.world_du_open(p_fight, z) order by random());
+      continue when cardinality(ord) = 0;
       rk := '{}'; own := '{}';
       for i in 1 .. cardinality(ord) loop
         k := p_nr + coalesce((cfg ->> 'wait')::int, 2) + (i - 1) * coalesce((cfg ->> 'gap')::int, 3); rk := rk || k;
@@ -152,7 +154,7 @@ select pg_temp.yh_patch('public.world_ug_wm_pre(uuid,integer)',
   $q$    when 'close' then '장 마감 종이 울린다. 모두의 값이 새로 매겨지고, 흰 좌판 위에 맞춰야 할 값이 적힌다.'$q$,
   $q$    when 'close' then '장 마감 종이 울린다. 모두의 값이 새로 매겨지고, 흰 좌판 위에 맞춰야 할 값이 적힌다.'
     when 'rift4' then '틈이 다시 찢긴다. 도해수가 바다 전체를 틈으로 끌어당기고, 모서리 네 칸에 번호가 잠깐 떠올랐다 꺼진다.'
-    when 'pulls' then '고임터의 끌개 넷이 한꺼번에 돌기 시작한다. 땅울이가 쐐기돌을 흩뿌리고, 저마다 멈출 끌개가 정해진다.'$q$);
+    when 'pulls' then '고임터의 끌개가 한꺼번에 돌기 시작한다. 땅울이가 쐐기돌을 흩뿌리고, 저마다 멈출 끌개가 정해진다. 무너진 자리의 끌개는 돌지 않는다.'$q$);
 
 select pg_temp.yh_patch('public.world_ug_wm_check(uuid,integer)',
   $q$    update public.world_gw_fights set board = jsonb_set(board, '{wm}', wm) where fight_id = p_fight;

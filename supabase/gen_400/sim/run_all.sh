@@ -7,7 +7,7 @@ OUT=${YH_SIM_OUT:-$HERE/out}
 STAGE=${1:-}
 PAR=${2:-4}
 if [ -z "$STAGE" ]; then
-  echo "usage: run_all.sh <check|hard|ug|raid|all> [parallel]"; exit 1
+  echo "usage: run_all.sh <check|hard|ug|ugdh|raid|all> [parallel]"; exit 1
 fi
 mkdir -p "$OUT"
 Q="$OUT/queue.$STAGE"; R="$OUT/$STAGE.jsonl"; : > "$Q"
@@ -45,6 +45,9 @@ if [ "$STAGE" = hard ] || [ "$STAGE" = all ]; then
     for s in 0.41 0.42 0.43; do gw $b "$T4A" ignore hard $s '{}'; done
     for s in 0.51 0.52 0.53; do gw $b "$T4A" perfect hard $s '{"tier": 8, "enh": 5}'; done
   done
+fi
+if [ "$STAGE" = ugdh ]; then
+  for s in 0.11 0.12 0.13; do gw dohaesu "$T4A" perfect ultimate $s '{}'; gw dohaesu "$T4B" perfect ultimate $s '{}'; gw dohaesu "$T4H" perfect ultimate $s '{}'; done
 fi
 if [ "$STAGE" = ug ] || [ "$STAGE" = all ]; then
   for b in gwiheo mukjeok gapgwi dohaesu; do
