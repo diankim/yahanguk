@@ -70,3 +70,22 @@ begin
   if t_min is not null and o_max >= t_min then raise exception '봇 준비 실패: 방패 이목 % 보다 높은 공격·치유 직업 이목 %', t_min, o_max; end if;
   return rows;
 end $f$;
+
+create or replace function public.yh_bot_coop_rate() returns jsonb language sql immutable as $f$
+  select '{"analyst": 0.26, "bloodknight": 0.18, "formation": 0.19, "medic": 0.06, "scout": 0.08, "sealmaster": 0.28, "spearman": 0.17, "artificer": 0.2, "exorcist": 0.2, "tamer": 0.2}'::jsonb
+$f$;
+
+create or replace function public.yh_bot_coops(j text) returns text[] language sql immutable as $f$
+  select case j
+    when 'analyst' then array['art_mend', 'art_supply', 'art_array']
+    when 'bloodknight' then array['bk_drink', 'bk_mantle', 'bk_brace', 'bk_undying']
+    when 'formation' then array['fm_reckon', 'fm_gate', 'fm_point', 'fm_nine']
+    when 'medic' then array['med_pulse', 'med_aid']
+    when 'scout' then array['sc_signal', 'sc_path', 'sc_smoke', 'sc_mark']
+    when 'sealmaster' then array['seal_might', 'seal_ward', 'seal_chain', 'seal_bagua']
+    when 'spearman' then array['sp_aim', 'sp_charge', 'sp_wall', 'sp_hook']
+    when 'artificer' then array['an_share', 'an_break', 'exo_cover', 'exo_guardian']
+    when 'exorcist' then array['an_point', 'an_command', 'exo_mantra', 'exo_barrier']
+    when 'tamer' then array['tm_pack', 'tm_herd', 'tm_fetch', 'tm_guard']
+    else '{}'::text[] end
+$f$;
