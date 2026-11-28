@@ -82,8 +82,6 @@ begin
    where owner_id = uid;
   return jsonb_build_object('item', got, 'content', public.world_josa(b.item_name, '을', '를') || ' 열어 ' || public.world_josa((select item_name from public.world_item_catalog where item_id = got), '을', '를') || ' 받았습니다.');
 end $f$;
-select pg_temp.yh_own('public.world_armor_box_open(text, text)', 'fn_owner_field');
-set role fn_owner_field;
 revoke all on function public.world_armor_box_open(text, text) from public, anon;
-grant execute on function public.world_armor_box_open(text, text) to authenticated, service_role;
-reset role;
+grant execute on function public.world_armor_box_open(text, text) to authenticated, service_role, fn_owner_field;
+select pg_temp.yh_own('public.world_armor_box_open(text, text)', 'fn_owner_field');
