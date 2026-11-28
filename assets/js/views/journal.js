@@ -87,7 +87,14 @@ function bindQuests(body) {
   bindGo(body);
   $$('[data-q-jump]', body).forEach(x => x.onclick = e => {
     e.preventDefault(); e.stopPropagation();
-    const li = body.querySelector(`[data-qid="${CSS.escape(x.dataset.qJump)}"]`);
+    const qid = x.dataset.qJump;
+    const li = body.querySelector(`[data-qid="${CSS.escape(qid)}"]`);
+    const inSide = sub === 'side' && !findQ.trim() && (lastSide?.[0]?.quests || []).some(q => q.quest_id === qid && q.kind === 'side' && !arcOf(q));
+    if ((!li || li.offsetParent === null) && inSide && (sField || sStatus)) {
+      sField = ''; sStatus = '';
+      side(body, true).then(() => { const t = body.querySelector(`[data-qid="${CSS.escape(qid)}"]`); if (!t) return; t.closest('details:not([open])')?.setAttribute('open', ''); t.querySelector('details')?.setAttribute('open', ''); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+      return;
+    }
     if (!li || li.offsetParent === null) {
       const qi = $('#log-q', el);
       if (!qi) return toast('그 퀘스트는 다른 칸에 있습니다.');
