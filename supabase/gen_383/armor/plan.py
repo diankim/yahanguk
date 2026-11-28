@@ -59,7 +59,7 @@ MZ = {
     7: {'guard': '+명석 서린 비늘갑', 'blade': 'a_mz_shade', 'ward': 'a_mz_robe', 'mend': '+명초 서린 학창의', 'bow': '+명목 서린 철릭'},
     8: {'guard': 'a_mzl_vit', 'blade': '+등불 서린 명목 전포', 'ward': 'a_mzl_will', 'mend': '+등불 서린 명초 학창의', 'bow': 'a_mzl_agi'},
 }
-MZ_FX = {7: {'mz_soil_pct': 30}, 8: {'mz_extra': 1}}
+MZ_FX = {7: {'mz_soil_pct': 10}, 8: {'mz_soil_pct': 20}}
 MZ_DEF = 1.03
 SUBTXT = {
     'presence': lambda v: '요괴의 이목을 끈다' if v > 0 else '요괴의 눈에 덜 띈다',

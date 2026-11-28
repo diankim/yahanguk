@@ -59,7 +59,7 @@ def desc(line, form, noun, mz=False):
     L = LINES[line]
     who = '·'.join(JOB[j] for j in L['jobs'])
     subs = [SUBTXT[k](v) for k, v in L[form].items() if SUBTXT[k](v)]
-    tail = ' 명소 재료로 지어 명소 채집을 돕는다.' if mz else ''
+    tail = ' 명소 재료로 지어, 비장도를 펼칠 때 비장고가 더 잘 열린다.' if mz else ''
     cop = '이다' if (ord(noun[-1]) - 0xAC00) % 28 else '다'
     return f"{who}만 입는 {noun}{cop}. {', '.join(subs)}.{tail}".replace('., ', ', ')
 
@@ -234,7 +234,7 @@ out.append("create or replace function public.world_armor_rules() returns jsonb 
 out.append("select pg_temp.yh_share('public.world_armor_rules()');")
 mig = [open(os.path.join(HERE, '..', 'head.sql')).read(), '\n'.join(out),
        open(os.path.join(HERE, 'c_move.sql')).read().replace(":'amap'", '$AM$' + amap_j + '$AM$'),
-       open(os.path.join(HERE, 'b_rules.sql')).read(), open(os.path.join(HERE, 'd_acc.sql')).read(), open(os.path.join(HERE, 'e_stat.sql')).read()]
+       open(os.path.join(HERE, 'b_rules.sql')).read(), open(os.path.join(HERE, 'd_acc.sql')).read(), open(os.path.join(HERE, 'e_stat.sql')).read(), open(os.path.join(HERE, '..', 'patch_note.sql')).read()]
 tail = """insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261129000000', now())
 on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;
 select public.world_quest_label_refresh();

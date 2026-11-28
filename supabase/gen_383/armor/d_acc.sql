@@ -23,11 +23,16 @@ update public.world_item_catalog set required_stats = '{}'::jsonb
 update public.world_item_catalog set
   equipment_traits = (equipment_traits - 'magic_pct' - 'combat_damage_pct')
     || case when equipment_traits ? 'magic_pct' then jsonb_build_object('sp_save_pct', (equipment_traits ->> 'magic_pct')::numeric) else '{}'::jsonb end
-    || case when equipment_traits ? 'combat_damage_pct' then jsonb_build_object('encounter_pct', coalesce((equipment_traits ->> 'encounter_pct')::numeric, 0) - (equipment_traits ->> 'combat_damage_pct')::numeric) else '{}'::jsonb end,
+    || case when not equipment_traits ? 'combat_damage_pct' then '{}'::jsonb
+         when coalesce((equipment_traits ->> 'presence')::numeric, 0) > 0
+           then jsonb_build_object('incoming_damage_pct', coalesce((equipment_traits ->> 'incoming_damage_pct')::numeric, 0) - round((equipment_traits ->> 'combat_damage_pct')::numeric / 2, 1))
+         else jsonb_build_object('encounter_pct', coalesce((equipment_traits ->> 'encounter_pct')::numeric, 0) - (equipment_traits ->> 'combat_damage_pct')::numeric) end,
   description = replace(replace(replace(replace(description,
     '술법이 세진다.', '공격할 때 영력·기력·탄을 아낀다.'),
-    '요괴가 먼저 덤비지만 기세가 오른다.', '싸움에서는 요괴가 먼저 덤비지만, 길에서는 요괴가 겁을 먹고 덜 다가온다.'),
+    '요괴가 먼저 덤비지만 기세가 오른다.', '요괴가 먼저 덤비지만, 맞아도 덜 다친다.'),
     '술법을 돋우고', '기운을 아끼고'),
-    '술법과 칼끝이 함께 매서워진다.', '기운을 아끼고 요괴와 덜 마주친다.')
+    '술법과 칼끝이 함께 매서워진다.', '기운을 아끼고 맞아도 덜 다친다.')
  where base_item_id is null and category in ('hat', 'shoes', 'norigae', 'amulet', 'mask')
    and (equipment_traits ? 'magic_pct' or equipment_traits ? 'combat_damage_pct');
+
+select pg_temp.yh_fix('world_meisho_rules', array[$a$"mz_soil_pct": "비장고가 열릴 확률"$a$, $a$"mz_soil_pct": "비장도에서 비장고가 열릴 확률"$a$]);
