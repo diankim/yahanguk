@@ -42,9 +42,10 @@ function weaponFormsHtml() {
 }
 const ARMOR_FX = { presence: '이목', evasion_pct: '회피', damage_reduction_pct: '받는 피해 감소', healing_pct: '회복량', encounter_pct: '조우', crit_pct: '치명타' };
 const armorFx = o => Object.entries(o || {}).map(([k, v]) => `${ARMOR_FX[k] || k} ${v > 0 ? '+' : ''}${v}${k === 'presence' ? '' : '%'}`).join('·');
-const armorLinesHtml = () => Object.values(GD.armor?.lines || {}).map(l => `<b>${esc(l.jobs.map(nameOf).join('·'))}</b> 방어 ${l.def} — 가 ${esc(armorFx(l.a))} / 나 ${esc(armorFx(l.b))}<br>`).join('');
+const ARMOR_ORDER = ['guard', 'blade', 'ward', 'mend', 'bow'];
+const armorLinesHtml = () => ARMOR_ORDER.map(k => GD.armor?.lines?.[k]).filter(Boolean).map(l => `<b>${esc(l.jobs.map(nameOf).join('·'))}</b> 방어 ${l.def} — ${esc(armorFx(l.a))} / ${esc(armorFx(l.b))}<br>`).join('');
 const mainStatsHtml = () => `<table class="guide-table"><tr><th>직업</th><th>주 능력치</th></tr>${Object.entries(GD.jobChange?.alloc || {}).map(([j, ks]) => `<tr><td>${esc(nameOf(j))}</td><td>${esc(ks.map(nameOf).join('·'))}</td></tr>`).join('')}</table>`;
-const weaponRankTable = () => `<table class="guide-table"><tr><th>무기 장착 레벨</th>${WEAPON_RANK.steps.map(([l], i, a) => `<td>${l}${a[i + 1] ? `~${a[i + 1][0] - 1}` : '~'}</td>`).join('')}</tr><tr><th>직업 기술 단계</th>${WEAPON_RANK.steps.map(([, r]) => `<td>${r}</td>`).join('')}</tr></table>`;
+const weaponRankTable = () => `<table class="guide-table"><tr><th>무기·방어구 장착 레벨</th>${WEAPON_RANK.steps.map(([l], i, a) => `<td>${l}${a[i + 1] ? `~${a[i + 1][0] - 1}` : '~'}</td>`).join('')}</tr><tr><th>직업 기술 단계</th>${WEAPON_RANK.steps.map(([, r]) => `<td>${r}</td>`).join('')}</tr></table>`;
 const scrollText = () => { const r = GD.jobChange || {}; return `「환골탈태 서첩」은 모든 안전지대 상점에서 늘 팝니다(값 ${r.price_base || 100}전 + 레벨×${r.price_lv || 20}전, 거래 불가). 쓰면 직업만 새로 고르고, 레벨로 받은 능력치는 새 직업의 주 능력치에 맞게 저절로 놓입니다. 소속·레벨·기술 단계·대세력은 그대로입니다. 쓴 뒤 ${r.cd_min || 60}분은 다시 쓸 수 없고, 남은 시간은 가방의 서첩 단추에 보입니다.`; };
 function coopTableHtml() {
   const band = k => `<tr class="g-band"><th colspan="4">${esc(JOBS[k].name)} · ${esc(JOBS[k].trait)}</th></tr>` +
@@ -399,12 +400,12 @@ const S = [
     <p>장비는 1~8단계이고, 6단계는 귀허도(Lv32), 7단계는 묵적 봉쇄령(Lv42), 8단계는 등도 옛터(Lv47) 장비입니다. 같은 단계라도 갈래가 다릅니다.</p>
     <table class="guide-table"><tr><th>부위</th><th>갈래와 효과</th></tr>
       <tr><td>무기</td><td>${Object.values(GD.weaponRules?.kinds || {}).map(esc).join('<br>')}<br><small class="muted">직업마다 두 갈래만 듭니다(「직업」 항목). 같은 단계는 위력이 같습니다.</small></td></tr>
-      <tr><td>방어구</td><td>${armorLinesHtml()}<small class="muted">다섯 계열마다 두 벌(가·나)이 있고, 같은 계열 두 직업은 수치가 같습니다. 방어는 가·나가 같고 보조 수치만 다릅니다. 숫자는 8단계 기준이고 낮은 단계는 비례해 줄어듭니다.</small></td></tr>
+      <tr><td>방어구</td><td>${armorLinesHtml()}<small class="muted">다섯 계열마다 두 갈래가 있고, 같은 계열 두 직업은 수치가 같습니다. 두 갈래는 방어가 같고 덧붙는 효과만 다릅니다. 숫자는 8단계 기준이고 낮은 단계는 비례해 줄어듭니다.</small></td></tr>
       <tr><td>관모</td><td>방어<br>침착: 침식·정신 손실 감소<br>지혜: 단서 발견</td></tr>
       <tr><td>신</td><td>이동 시간<br>몸놀림: 회피·달아나기<br>버티기: 방어·이목</td></tr>
       <tr><td>노리개</td><td>희귀품 · 치명타 · 채집량 · 제작 품질</td></tr>
-      <tr><td>호신부</td><td>술법 피해<br>받는 피해 감소<br>정화: 침식·회복량</td></tr>
-      <tr><td>탈</td><td>이목을 크게 낮춤: 조우 감소<br>이목을 크게 높임: 주는 피해</td></tr></table>
+      <tr><td>호신부</td><td>영력·기력·탄 아낌(공격할 때 그 확률로 쓰지 않음)<br>받는 피해 감소<br>정화: 침식·회복량</td></tr>
+      <tr><td>탈</td><td>이목을 크게 낮춤: 조우 감소<br>이목을 크게 높임: 받는 피해 감소<br><small class="muted">장신구는 모든 직업이 함께 쓰는 효과만 붙고, 장착 레벨만 봅니다.</small></td></tr></table>
     <h4>이목</h4>
     <ul>
       <li><b>이목</b>은 요괴가 먼저 노리는 정도입니다.</li>
@@ -418,7 +419,7 @@ const S = [
     <h4>장비를 얻는 곳</h4>
     <ul>
       <li><b>전리품</b>: 요괴 전리품과 원정. 「탐색과 전투」 항목을 보세요.</li>
-      <li><b>제작</b>: 2~4단계 제작법이 있습니다. 5단계 일부는 무극 관성대·구중 봉연, 6단계는 반요촌, 7단계는 묵창 나루, 8단계는 남문 수로 선착에서 만듭니다.</li>
+      <li><b>제작</b>: 방어구는 모든 계열·모든 단계에 제작법이 있습니다. 그 밖의 장비는 2~4단계 제작법이 있고, 5단계 일부는 무극 관성대·구중 봉연, 6단계는 반요촌, 7단계는 묵창 나루, 8단계는 남문 수로 선착에서 만듭니다.</li>
       <li><b>상점</b>: 1·2단계 일부는 안전지대 상점에서 팝니다.</li>
       <li>거래 불가로 표시된 것 말고는 거래할 수 있습니다. 상점에 되팔거나 대장간에서 분해할 수도 있습니다.</li>
     </ul>`],
