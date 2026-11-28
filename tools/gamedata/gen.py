@@ -84,6 +84,7 @@ def build(dsn):
     d['gearSet'] = q(dsn, "select world_gear_set_rules()")
     d['weaponRules'] = q(dsn, "select world_weapon_rules()")
     d['weaponRank'] = q(dsn, "select world_weapon_rank_rules()")
+    d['armor'] = q(dsn, "select world_armor_rules()")
     d['rescue'] = q(dsn, "select world_rescue_rules()")
     d['ride'] = q(dsn, "select world_ride_rules()")
     d['tokens'] = q(dsn, "select world_token_rules()")

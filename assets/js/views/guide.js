@@ -40,6 +40,10 @@ function weaponFormsHtml() {
     ${JOB_ORDER.map(k => `<tr><td>${esc(JOBS[k].name)}</td><td>${(W.forms?.[k] || []).map(([n, t]) => `<b>${esc(n)}</b> <small class="muted">${esc(K[t] || '')}</small>`).join('<br>')}</td></tr>`).join('')}</table>
     <p class="muted small">같은 단계 무기는 위력이 같고, 보조 수치(묵직·예리·소리 없음)만 다릅니다. 화살은 ${esc((W.ammo?.arrow || []).join('·'))}, 편전은 ${esc((W.ammo?.dart || []).join('·'))}이 씁니다. 떨어지는 무기는 내 직업 것이 ${W.drop_job_mul || 4}배 잘 나옵니다.</p>`;
 }
+const ARMOR_FX = { presence: '이목', evasion_pct: '회피', damage_reduction_pct: '받는 피해 감소', healing_pct: '회복량', encounter_pct: '조우', crit_pct: '치명타' };
+const armorFx = o => Object.entries(o || {}).map(([k, v]) => `${ARMOR_FX[k] || k} ${v > 0 ? '+' : ''}${v}${k === 'presence' ? '' : '%'}`).join('·');
+const armorLinesHtml = () => Object.values(GD.armor?.lines || {}).map(l => `<b>${esc(l.jobs.map(nameOf).join('·'))}</b> 방어 ${l.def} — 가 ${esc(armorFx(l.a))} / 나 ${esc(armorFx(l.b))}<br>`).join('');
+const mainStatsHtml = () => `<table class="guide-table"><tr><th>직업</th><th>주 능력치</th></tr>${Object.entries(GD.jobChange?.alloc || {}).map(([j, ks]) => `<tr><td>${esc(nameOf(j))}</td><td>${esc(ks.map(nameOf).join('·'))}</td></tr>`).join('')}</table>`;
 const weaponRankTable = () => `<table class="guide-table"><tr><th>무기 장착 레벨</th>${WEAPON_RANK.steps.map(([l], i, a) => `<td>${l}${a[i + 1] ? `~${a[i + 1][0] - 1}` : '~'}</td>`).join('')}</tr><tr><th>직업 기술 단계</th>${WEAPON_RANK.steps.map(([, r]) => `<td>${r}</td>`).join('')}</tr></table>`;
 const scrollText = () => { const r = GD.jobChange || {}; return `「환골탈태 서첩」은 모든 안전지대 상점에서 늘 팝니다(값 ${r.price_base || 100}전 + 레벨×${r.price_lv || 20}전, 거래 불가). 쓰면 직업만 새로 고르고, 레벨로 받은 능력치는 새 직업의 주 능력치에 맞게 저절로 놓입니다. 소속·레벨·기술 단계·대세력은 그대로입니다. 쓴 뒤 ${r.cd_min || 60}분은 다시 쓸 수 없고, 남은 시간은 가방의 서첩 단추에 보입니다.`; };
 function coopTableHtml() {
@@ -384,22 +388,18 @@ const S = [
       <li>가방 › 장비에서 끼우고 벗습니다. 전투·원정 중에는 안 됩니다. 장착한 장비는 가방 칸을 차지하지 않습니다.</li>
     </ul>
     <h4>장착 조건</h4>
-    <p>단계가 높은 방어구·장신구는 장착 레벨과 함께 그 갈래의 주 능력치를 요구합니다. 무기는 능력치 대신 지금 직업의 전투 기술 단계를 봅니다(창객은 창술, 퇴마관은 퇴마술처럼). 직업을 바꾸면 새 직업 기술을 키워야 높은 무기를 들 수 있습니다.</p>
+    <p>무기와 방어구는 직업에 맞는 것만 들고 입습니다. 장착 조건은 능력치가 아니라 지금 직업의 전투 기술 단계입니다(창객은 창술, 퇴마관은 퇴마술처럼). 직업을 바꾸면 새 직업 기술을 키워야 높은 무기·방어구를 쓸 수 있습니다.</p>
     ${weaponRankTable()}
-    <p>이미 끼고 있는 무기는 기준에 못 미쳐도 그대로 쓸 수 있고, 장비 칸에 안내가 한 줄 뜹니다. 내려놓으면 기준 단계가 되기 전에는 다시 낄 수 없습니다.</p>
-    <table class="guide-table"><tr><th>필요 능력치</th><th>Lv.5</th><th>Lv.10</th><th>Lv.15</th><th>Lv.20</th></tr>
-      <tr><td>무기·방어구</td><td>9</td><td>14</td><td>20</td><td>25</td></tr>
-      <tr><td>관모·신·노리개·호신부·탈</td><td>8</td><td>12</td><td>16</td><td>19</td></tr></table>
+    <p>이미 끼고 있는 무기·방어구는 기준에 못 미쳐도 그대로 쓸 수 있고, 장비 칸에 안내가 한 줄 뜹니다. 내려놓으면 기준 단계가 되기 전에는 다시 낄 수 없습니다.</p>
     <ul>
-      <li><b>방어구</b>는 적힌 능력치와 그 짝 능력치 가운데 높은 것으로 봅니다. 짝은 체질↔근력 · 민첩↔감각 · 의지↔영성입니다.</li>
-      <li><b>장신구</b>인 관모·신·노리개·호신부·탈은 <b>가장 높은 능력치</b>로 봅니다.</li>
+      <li><b>장신구</b>인 관모·신·노리개·호신부·탈은 직업·능력치와 상관없이 장착 레벨만 보면 됩니다.</li>
       <li>조건은 가방 › 장비와 물품 정보에 보입니다. 채우면 초록, 못 채우면 빨강입니다.</li>
     </ul>
     <h4>단계와 갈래</h4>
     <p>장비는 1~8단계이고, 6단계는 귀허도(Lv32), 7단계는 묵적 봉쇄령(Lv42), 8단계는 등도 옛터(Lv47) 장비입니다. 같은 단계라도 갈래가 다릅니다.</p>
     <table class="guide-table"><tr><th>부위</th><th>갈래와 효과</th></tr>
       <tr><td>무기</td><td>${Object.values(GD.weaponRules?.kinds || {}).map(esc).join('<br>')}<br><small class="muted">직업마다 두 갈래만 듭니다(「직업」 항목). 같은 단계는 위력이 같습니다.</small></td></tr>
-      <tr><td>방어구</td><td>쇠미늘: 방어·이목↑<br>철릭: 회피·달아나기<br>도포: 침식·정신<br>야행복: 이목↓·치명타</td></tr>
+      <tr><td>방어구</td><td>${armorLinesHtml()}<small class="muted">다섯 계열마다 두 벌(가·나)이 있고, 같은 계열 두 직업은 수치가 같습니다. 방어는 가·나가 같고 보조 수치만 다릅니다. 숫자는 8단계 기준이고 낮은 단계는 비례해 줄어듭니다.</small></td></tr>
       <tr><td>관모</td><td>방어<br>침착: 침식·정신 손실 감소<br>지혜: 단서 발견</td></tr>
       <tr><td>신</td><td>이동 시간<br>몸놀림: 회피·달아나기<br>버티기: 방어·이목</td></tr>
       <tr><td>노리개</td><td>희귀품 · 치명타 · 채집량 · 제작 품질</td></tr>
@@ -997,7 +997,8 @@ const S = [
     <ul>
       <li><b>위력에 드는 몫</b>: 근접은 근력 ×1.0, 술법은 영성 ×0.75 + 의지 ×0.4, 원거리는 민첩 ×0.6 + 감각 ×0.45입니다.</li>
       <li>캐릭터 › 성장에서 + / − 로 쌓아 두고, 바뀔 전투 능력치를 본 뒤 「확정」을 누르면 한 번에 반영됩니다.</li>
-      <li><b>한 능력치의 상한</b>은 직업 기본값 + 레벨×1.5입니다. 기본값이 9인 능력치라면 Lv10 24 · Lv20 39 · Lv30 54 · Lv40 69 · Lv45 76 · Lv50 84입니다.</li>
+      <li>능력치 포인트는 직업마다 정해진 <b>주 능력치 셋</b>에만 넣습니다. 나머지 셋은 직업 기본값에 머뭅니다. ${mainStatsHtml()}</li>
+      <li><b>주 능력치 한 가지의 상한</b>은 직업 기본값 + 레벨×1.5입니다. 기본값이 9인 능력치라면 Lv10 24 · Lv20 39 · Lv30 54 · Lv40 69 · Lv45 76 · Lv50 84입니다.</li>
       <li>주는 피해 %는 칭호·장비·기술을 모두 합쳐 +35%에서 멈춥니다. 칭호의 피해 %는 칭호에 적힌 값 그대로 붙습니다. 치명타는 1.5배입니다.</li>
     </ul>
     <h4>기술 계열</h4>
@@ -1215,7 +1216,7 @@ const S = [
     <ul>
       <li>무기는 직업마다 정해진 두 갈래만 듭니다.</li></ul>${weaponFormsHtml()}<ul>
       <li>기본 능력치는 합이 모두 30이고, 직업마다 배분이 다릅니다.</li>
-      <li>한 능력치의 상한은 <b>직업 기본값 + 레벨×1.5</b>입니다.</li>
+      <li>능력치 포인트는 직업의 <b>주 능력치 셋</b>에만 넣고, 한 능력치의 상한은 <b>직업 기본값 + 레벨×1.5</b>입니다. 직업을 바꾸면 레벨로 받은 몫이 새 직업의 주 능력치에 저절로 놓입니다.</li>
       <li>이름·소속은 만든 뒤 바꿀 수 없습니다. 직업은 「환골탈태 서첩」으로 다시 고를 수 있습니다 — ${esc(scrollText())}</li>
     </ul>
     ${jobTableHtml()}
