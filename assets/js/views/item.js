@@ -177,7 +177,8 @@ export const weaponRank = (o, c) => {
   if (o.category === 'armor' && !Array.isArray(o.equipment_traits?.jobs)) return null;
   const js = weaponJobs(o), job = !c?.job_key || js.includes(c.job_key) || !js.length ? c?.job_key : js[0];
   const line = JOB_LINE[job] || 'melee', need = weaponRankNeed(o.minimum_level), have = Number(c?.skill_progress?.[line]?.rank || 1);
-  return { line, name: `${nameOf(line)} 기술`, need, have, ok: have >= need };
+  const nm = c?.job_key && !js.includes(c.job_key) && js.length > 1 ? [...new Set(js.map(j => nameOf(JOB_LINE[j] || 'melee')))].join('·') : nameOf(line);
+  return { line, name: `${nm} 기술`, need, have, ok: have >= need };
 };
 const FIELD_LINE = { sealing: 'wardcraft' };
 const STAT_JOBS = { strength: ['artificer', 'bloodknight', 'spearman'], vitality: ['artificer', 'bloodknight'], agility: ['scout', 'tamer', 'analyst', 'spearman'], perception: ['scout', 'tamer', 'analyst'], spirit_affinity: ['exorcist', 'formation'], willpower: ['medic', 'sealmaster', 'formation'] };
