@@ -150,6 +150,9 @@ export function makeRoom(N, defs) {
   function fillEll(buf, cx, cy, rx, ry, c) {
     for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) { const dy = (y + .5 - cy) / ry; if (Math.abs(dy) > 1) continue; const dx = rx * Math.sqrt(1 - dy * dy); for (let x = Math.ceil(cx - dx - .5); x <= Math.floor(cx + dx - .5); x++) put(buf, x, y, c); }
   }
+  function fillEllDith(buf, cx, cy, rx, ry, c, k) {
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) { const dy = (y + .5 - cy) / ry; if (Math.abs(dy) > 1) continue; const dx = rx * Math.sqrt(1 - dy * dy); for (let x = Math.ceil(cx - dx - .5); x <= Math.floor(cx + dx - .5); x++) if (k === 2 ? (x + y) % 2 === 0 : (x % 2 === 0 && y % 2 === 0)) put(buf, x, y, c); }
+  }
   function line(buf, a, b, c, dash) {
     let [x0, y0] = a.map(Math.round), [x1, y1] = b.map(Math.round); const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy, n = 0;
     for (;;) { if (!dash || (n++ % 4) < 2) put(buf, x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
@@ -173,7 +176,7 @@ export function makeRoom(N, defs) {
   function rotParts(f, r) {
     let Wd = f.W, ps = f.parts.map(p => Object.assign({ z: 0, t: 'box' }, p));
     for (let i = 0; i < r; i++) { ps = ps.map(p => p.t === 'ell' ? Object.assign({}, p, { x: p.y, y: Wd - p.x }) : Object.assign({}, p, { x: p.y, y: Wd - p.x - p.w, w: p.d, d: p.w })); Wd = i % 2 ? f.W : f.D; }
-    const key = p => p.t === 'ell' ? p.x + p.y : p.x + p.w / 2 + p.y + p.d / 2;
+    const key = p => p.o != null ? p.o : p.t === 'ell' ? p.x + p.y : p.x + p.w / 2 + p.y + p.d / 2;
     const e = 1e-6, on = (hi, lo) => hi.t !== 'ell' && lo.t !== 'ell' && Math.abs(hi.z - lo.z - lo.h) < .02 && hi.x >= lo.x - e && hi.x + hi.w <= lo.x + lo.w + e && hi.y >= lo.y - e && hi.y + hi.d <= lo.y + lo.d + e;
     const out = ps.sort((a, b) => (key(a) - key(b)) || (a.z - b.z));
     for (let n = 0, moved = true; moved && n < 64; n++) {
@@ -199,7 +202,7 @@ export function makeRoom(N, defs) {
     const z0 = (it.z0 || 0) * ZU;
     if (FUR[it.k].spr) return drawSpr(it, FUR[it.k]);
     for (const p of rotParts(FUR[it.k], it.r || 0)) {
-      if (p.t === 'ell') { const [cx, cy] = iso(it.x + p.x, it.y + p.y, p.z * ZU + z0); fillEll(layer, cx, cy, p.rx, p.ry, P(p.c)); fillEll(layer, cx - p.rx * .3, cy - p.ry * .35, Math.max(1, p.rx * .35), Math.max(1, p.ry * .3), sh(p.c, 1.14)); }
+      if (p.t === 'ell') { const [cx, cy] = iso(it.x + p.x, it.y + p.y, p.z * ZU + z0); if (p.dith) fillEllDith(layer, cx, cy, p.rx, p.ry, P(p.c), p.dith); else fillEll(layer, cx, cy, p.rx, p.ry, P(p.c)); if (!p.flat && !p.dith) fillEll(layer, cx - p.rx * .3, cy - p.ry * .35, Math.max(1, p.rx * .35), Math.max(1, p.ry * .3), sh(p.c, 1.14)); }
       else { drawBox(it.x, it.y, p, z0); if (p.view) drawView(it.x, it.y, p, z0); }
     }
   }
