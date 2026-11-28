@@ -626,16 +626,15 @@ select r.owner_id, 'guide', '능력치 포인트를 돌려드렸습니다',
 
 select pg_temp.yh_fix('world_quest_journal', array[
 $a$      if not after_ok and q.kind <> 'main' then if coalesce(q.cat, '') not like '외전·%' then hidden := hidden + 1; hbs := hbs || jsonb_build_object('a', (select x from unnest(q.after) x where not x = any (dn) limit 1), 'cat', q.cat); end if; continue; end if;
-$a$, '',
-$a$      'open_text', case when status = 'locked' and not gate_ok then public.world_quest_gate_text(q.open_req) end,$a$,
-$a$      'open_text', case when status = 'locked' and not gate_ok then public.world_quest_gate_text(q.open_req) end,
-      'after_q', case when status = 'locked' and not after_ok then (select jsonb_build_object('id', w.quest_id, 'title', w.title, 'region', m2.region_name, 'lv', w.min_level)
-          from public.world_quests w left join public.world_map_regions m2 on m2.region_id = w.region_id
-         where w.quest_id = (select x from unnest(q.after) x where not x = any (dn) limit 1)) end,$a$,
-$a$      'scenes', (select coalesce(jsonb_agg($a$,
-$a$      'scenes', case when status = 'locked' and not after_ok then '[]'::jsonb else (select coalesce(jsonb_agg($a$,
-$a$                   from public.world_quest_steps s where s.quest_id = q.quest_id),$a$,
-$a$                   from public.world_quest_steps s where s.quest_id = q.quest_id) end,$a$
+$a$, $a$      if not after_ok and q.kind <> 'main' then
+        if coalesce(q.cat, '') like '외전·%' then continue; end if;
+        arr := arr || jsonb_build_object('quest_id', q.quest_id, 'kind', q.kind, 'cat', q.cat, 'title', q.title, 'min_level', q.min_level, 'status', 'locked', 'locked_reason', 'after',
+          'after_q', (select jsonb_build_object('id', w.quest_id, 'title', w.title, 'region', m2.region_name, 'lv', w.min_level)
+            from public.world_quests w left join public.world_map_regions m2 on m2.region_id = w.region_id
+           where w.quest_id = (select x from unnest(q.after) x where not x = any (dn) limit 1)));
+        continue;
+      end if;
+$a$
 ]);
 
 update public.world_patch_notes set body = body || $N$
@@ -660,7 +659,7 @@ update public.world_patch_notes set body = body || $N$
 - [능력치] 능력치 포인트는 직업마다 정해진 주 능력치 셋에만 넣습니다. 직업별 주 능력치는 도움말 › 성장에 있습니다.
 - [능력치] 주 능력치가 아닌 곳에 넣어 두었던 점수는 모두 포인트로 돌려드렸습니다. 캐릭터 › 성장에서 다시 나눠 주세요.
 - [능력치] 환골탈태로 직업을 바꾸면 레벨로 받은 점수가 새 직업의 주 능력치에 저절로 놓이고, 가방에 맞는 방어구가 있으면 함께 입습니다.
-- [일지] 앞 퀘스트를 마쳐야 열리는 퀘스트도 일지 목록에 잠긴 카드로 보입니다. 카드에 먼저 마칠 퀘스트와 받는 곳이 적혀 있고, 그 이름을 누르면 그 퀘스트를 찾아 줍니다.$N$
+- [일지] 앞 퀘스트를 마쳐야 열리는 보조 퀘스트·연담도 일지 목록에 잠긴 카드로 보입니다. 카드에 먼저 마칠 퀘스트와 받는 곳이 적혀 있고, 그 이름을 누르면 그 퀘스트를 찾아 줍니다.$N$
 where note_id = '3.8.0' and position('## 3.8.3' in body) = 0;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261129000000', now())

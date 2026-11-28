@@ -282,6 +282,7 @@ function sideItem(q, map, inArc) {
   const where = `${icon('pin', 12)} ${esc(at.name || '')} · Lv.${q.min_level}${at.here ? ' · 지금 여기' : ''}`;
   const aq = q.status === 'locked' && q.after_q ? q.after_q : null;
   const afterLine = aq ? `<p class="q-after muted small">${icon('scroll', 12)} 먼저 마칠 퀘스트: <button class="linkish" data-q-jump="${esc(aq.id)}">「${esc(aq.title)}」</button> <span>${esc(aq.region || '')} · Lv.${aq.lv}</span></p>` : '';
+  if (aq) return `<li class="q-item locked" data-qid="${esc(q.quest_id)}"><div class="q-lock"><header>${chip(sn, tone)}${subCat ? chip(subCat) : ''}<b>${esc(q.title)}</b></header>${afterLine}</div></li>`;
   return `<li class="q-item ${q.status} ${q.cur?.ready ? 'ready' : ''}" data-qid="${esc(q.quest_id)}"><details ${q.status === 'active' || autoAct(q) ? 'open' : ''}>
     <summary><header>${q.replay ? chip('다시하는 중', 'ok') : chip(sn, tone)}${subCat ? chip(subCat) : ''}<b>${esc(q.title)}</b>${q.steps ? `<small class="muted">${q.step}/${q.steps}</small>` : ''}</header>
       <p class="q-at ${at.here ? 'ok' : ''}">${where}</p>${afterLine}${nowLine(q)}</summary>

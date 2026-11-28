@@ -1094,7 +1094,7 @@ a.facility { text-decoration: none; }
 .q-filter .kind-chips { margin: 2px 0; }
 .q-sort { display: flex; align-items: center; gap: 6px; } .q-sort span { white-space: nowrap; } .q-sort select { min-height: 32px; width: auto; flex: none; }
 .q-field .panel-body { padding-top: 8px; }
-.q-item > details > summary { list-style: none; cursor: pointer; display: grid; gap: 4px; } .q-item > details > summary::-webkit-details-marker { display: none; }
+.q-item > details > summary, .q-item > .q-lock { list-style: none; cursor: pointer; display: grid; gap: 4px; } .q-item > .q-lock { cursor: default; } .q-item > details > summary::-webkit-details-marker { display: none; }
 .q-item > details[open] > summary { margin-bottom: 6px; }
 .q-item.done { opacity: .85; } .q-item.locked { opacity: .7; }
 
