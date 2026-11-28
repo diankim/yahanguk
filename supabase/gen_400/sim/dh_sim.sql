@@ -18,19 +18,7 @@ begin
   delete from public.world_character_equipment where owner_id = u;
   delete from public.world_gear_enhance where owner_id = u;
   delete from public.world_character_statuses where owner_id = u;
-  foreach sl in array array['weapon','armor','hat','shoes','norigae','amulet','mask'] loop
-    best_v := -1; best_i := null;
-    for cand in select item_id from public.world_item_catalog where world_item_catalog.tier = p_tier and category = sl and base_item_id is null and (sl <> 'weapon' or equipment_traits->'jobs' ? j) loop
-      delete from public.world_character_equipment e where e.owner_id = u and e.slot = sl;
-      insert into public.world_character_equipment(owner_id, slot, item_id) values (u, sl, cand);
-      if sl = 'weapon' then insert into public.world_gear_enhance(owner_id, item_id, level) values (u, cand, enh) on conflict do nothing; end if;
-      s := public.world_combat_stats(u, null);
-      v := (s->>'attack')::numeric + (s->>'crit_pct')::numeric * 2 + (s->>'defense')::numeric * 0.05;
-      if v > best_v then best_v := v; best_i := cand; end if;
-    end loop;
-    delete from public.world_character_equipment e where e.owner_id = u and e.slot = sl;
-    if best_i is not null then insert into public.world_character_equipment(owner_id, slot, item_id) values (u, sl, best_i); end if;
-  end loop;
+  perform public.yh_bot_gear(u, j, p_tier, enh);
 end $$;
 
 create or replace function pg_temp.yh_cellscore(fid uuid, uid uuid, c int, brace boolean) returns numeric language plpgsql as $$
@@ -143,7 +131,7 @@ create or replace function pg_temp.yh_fight(jobs text[], pol text, md text, lv i
 declare us uuid[]; fid uuid; i int; f public.world_gw_fights%rowtype; t numeric := 0; marks jsonb := '{}'; r int := 0; len numeric; pct numeric;
 begin
   us := array(select owner_id from public.world_characters where level >= 50 order by owner_id limit cardinality(jobs));
-  for i in 1 .. cardinality(jobs) loop perform pg_temp.yh_spec(us[i], jobs[i], lv, tier, enh); end loop;
+  for i in 1 .. cardinality(jobs) loop perform pg_temp.yh_spec(us[i], jobs[i], lv, tier, enh); end loop; perform public.yh_bot_team_check(us[1:cardinality(jobs)]);
   delete from public.world_gw_records where owner_id = any (us);
   insert into public.world_gw_fights(leader_id, status, start_at, boss_id, mode) values (us[1], 'wait', now(), 'dohaesu', md) returning fight_id into fid;
   for i in 1 .. cardinality(jobs) loop

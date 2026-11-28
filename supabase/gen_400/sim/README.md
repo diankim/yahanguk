@@ -7,7 +7,7 @@
 createdb -T yh yh_sim40
 psql -d yh_sim40 -1 -v ON_ERROR_STOP=1 -f <wt381n>/supabase/migrations/20261127170000_*.sql   (180000·190000도)
 python3 supabase/gen_400/world/gen.py > /tmp/40.sql && psql -d yh_sim40 -1 -v ON_ERROR_STOP=1 -f /tmp/40.sql
-psql -d yh_sim40 -f speed_patch.sql && psql -d yh_sim40 -f neol_sim.sql
+psql -d yh_sim40 -f speed_patch.sql && psql -d yh_sim40 -f bot.sql && psql -d yh_sim40 -f neol_sim.sql
 psql -d yh_sim40 -c "insert into yh_sim_chars select row_number() over (order by (level>=50) desc, owner_id), owner_id, 'scout' from world_characters order by (level>=50) desc, owner_id limit 20"
 ```
 `speed_patch.sql`은 world_du_qr·world_du_cell·world_ug_nbm을 같은 값을 내는 상수판으로 바꾼다(바꾸기 전과 값이 같은지 스스로 검사). 땅울이 판에서 한 라운드 0.5초 → 0.15초.
@@ -21,7 +21,7 @@ psql -d yh_sim40 -c "insert into yh_sim_chars select row_number() over (order by
 ./run_all.sh all 4
 python3 sim_report.py out/hard.jsonl out/ug.jsonl ...   # 표로 모으기
 ```
-일꾼 DB `yh_simrun_<n>`은 기준 DB에서 한 번 복사해 계속 쓴다(판마다 커밋 — 한 트랜잭션에 수백 라운드를 쌓으면 느려져서). 결과는 `out/<단계>.jsonl` 한 줄에 한 판.
+일꾼 DB `yh_simrun_<n>`은 기준 DB에서 한 번 복사해 계속 쓴다(판마다 커밋 — 한 트랜잭션에 수백 라운드를 쌓으면 느려져서). 서버 보스 판도 프로시저 `yh_sim_fight_p`(판 안 10초마다 커밋)로 돈다 — 옛 함수 `yh_sim_fight`를 한 트랜잭션으로 돌리면 행동마다 예외 블록이 쌓여 판 길이의 제곱으로 느려졌다(판 안 10분 405초 → 59초). 결과는 `out/<단계>.jsonl` 한 줄에 한 판.
 
 ## 표 읽기
 - **봇 놓침**: 정석(perfect)·best 정책이면 0이어야 한다. 귀허류는 bad 기록에서 결과 줄(쓰러짐·약화·번진 실수·컷)·엔진 탓으로 분류한 것(머리 칸이 수법 중간에 옮겨 감 `head_phase`, 끌개 칸이 그 라운드에 구멍/산사태/판 깎기 `pull_forced`)을 뺀 수. 서버 보스는 되고임·기운 터짐·고임 심 실패·굳음·되밀린 물에 휩쓸림·혼자 받은 무게의 합.
@@ -31,3 +31,9 @@ python3 sim_report.py out/hard.jsonl out/ug.jsonl ...   # 표로 모으기
 ## 정책
 - 귀허류(gw_sim.sql): perfect(정석·완벽) · real(정석 + 사람마다 12% 아무 칸·공격) · ignore(수법 무시, 제자리 공격). 무용담 perfect는 서버 풀이기(world_ug_solve)에 그 판 조건과 봇이 더한 조건(소용돌이·사슬 기운·이름·기억·이름 지우기·산사태·소용돌이 기둥·구멍)을 넣어 칸·행동을 정한다.
 - 서버 보스(neol_sim.sql): best · half(절반만 따름) · none. `best+late`는 다섯 명이 300초 뒤 합류.
+
+## 봇 준비(bot.sql — 시뮬을 돌리기 전에 맞춰 둠)
+- 장비는 표에 바로 넣지 않고 서버 장착 함수 world_equip_item으로 끼운다(yh_bot_equip) — 직업 제한·기술 단계·레벨을 서버가 검사.
+- 고르는 기준은 역할마다(yh_bot_score): 방패(호위·혈기)는 받는 피해 감소·이목·방어, 치유(의무·진법)·공격은 공격·치명타에 이목을 낮게. 운영 고레벨 유저 장착(11/28 읽기)과 같은 쪽 — 방패만 이목을 올리는 탈, 나머지는 이목을 낮추는 탈.
+- 판을 돌리기 전 점검: 칸이 비었거나 방어구가 내 직업 계열이 아니거나 방패가 아닌데 이목 160 초과면 yh_bot_gear가, 방패보다 이목 높은 공격·치유 직업이 있으면 yh_bot_team_check가 오류로 멈춘다(긴 판을 돌리기 전에 봇 문제를 잡음).
+- 봇 준비 때 싸움·원정·자율·이동 상태와 가방의 옛 장비를 비운다(복제 데이터의 캐릭터가 싸우는 중이거나 가방이 차 있으면 장착이 막혀서).

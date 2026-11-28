@@ -27,7 +27,7 @@ begin
     foreach sl in array array['weapon','armor','hat','shoes','norigae','amulet','mask'] loop
       best_v := -1; best_i := null;
       for cand in select item_id from public.world_item_catalog where tier = cfg.tier and category = sl and base_item_id is null
-                    and (sl <> 'weapon' or equipment_traits->'jobs' ? j) loop
+                    and (sl not in ('weapon', 'armor') or equipment_traits->'jobs' ? j) loop
         delete from public.world_character_equipment where owner_id = u and world_character_equipment.slot = sl;
         insert into public.world_character_equipment(owner_id, slot, item_id) values (u, sl, cand);
         if sl = 'weapon' then insert into public.world_gear_enhance(owner_id, item_id, level) values (u, cand, cfg.enh) on conflict do nothing; end if;
