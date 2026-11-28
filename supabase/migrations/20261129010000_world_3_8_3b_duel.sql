@@ -35,6 +35,8 @@ $a$      if not after_ok and q.kind <> 'main' then
 
 update public.world_patch_notes set body = body || E'\n- [비무] 비무 조정을 바뀐 방어구에 맞췄습니다.'
 where note_id = '3.8.0' and position('[비무] 비무 조정을 바뀐 방어구에 맞췄습니다.' in body) = 0;
+update public.world_patch_notes set body = body || E'\n- [장비] 다른 직업의 무기·방어구 정보 창에서 장착 조건 기술 이름이 그 장비를 쓰는 직업들의 기술로 나옵니다.'
+where note_id = '3.8.0' and position('[장비] 다른 직업의 무기·방어구 정보 창에서 장착 조건' in body) = 0;
 update public.world_patch_notes set body = body || E'\n- [일지] 잠긴 카드는 앞 퀘스트를 지금 받을 수 있거나 하는 중일 때만 보입니다. 앞 퀘스트를 누르거나 찾기를 하면 거르기를 풀고 찾습니다(제작법 찾기도 같음).'
 where note_id = '3.8.0' and position('[일지] 잠긴 카드는 앞 퀘스트를 지금' in body) = 0;
 
