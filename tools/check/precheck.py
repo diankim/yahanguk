@@ -65,6 +65,9 @@ select coalesce(json_agg(json_build_array(proname, ids) order by proname), '[]')
 where prosecdef and proname like 'world\\_%' and not exists (select 1 from unnest(coalesce(proconfig, '{}')) c where c like 'search_path=%')""",
 }
 
+ECON_FROM = '20261128070000'
+ECON_TIER_X = 5
+
 def js_files():
     return sorted(p for p in JS.rglob('*.js') if 'gamedata' not in p.name)
 
@@ -106,6 +109,16 @@ def client_checks():
             for i, line in enumerate(src.split('\n'), 1):
                 if t in line and re.search(r"/[^/\n<>]*" + re.escape(t) + r"[^/\n<>]*/[gimsuy]*\s*(\.test|\.exec|,)|\.(includes|startsWith|indexOf)\(['`][^'`]*" + re.escape(t), line):
                     out.append(('서버 문구', f'{rel}:{i}', f'서버 문구 「{t}」를 읽음 → 응답 표시값으로'))
+    for f in sorted((ROOT / 'supabase' / 'migrations').glob('*.sql')):
+        if f.name[:14] <= ECON_FROM:
+            continue
+        for i, line in enumerate(f.read_text().split('\n'), 1):
+            if 'reference_price' in line and re.search(r"\bv_gil\b|'gil'|\bgil\s*:=|gil\s*=\s*gil\s*\+|gil_rate|'rate'", line):
+                out.append(('보상 전', f'supabase/migrations/{f.name}:{i}', '보상 전을 물품 시세(reference_price)로 셈 → 등급마다 정해진 값으로(CLAUDE.md §12)'))
+        for m in re.finditer(r'"tiers":\s*\[([0-9.,\s]+)\]', f.read_text()):
+            v = [float(x) for x in m.group(1).split(',') if x.strip()]
+            if v and min(v) > 0 and max(v) / min(v) > ECON_TIER_X:
+                out.append(('보상 전', f'supabase/migrations/{f.name}', f'보상 표 최저 대비 최고가 {max(v) / min(v):.1f}배 (기준 {ECON_TIER_X}배) → 값 확인·승인'))
     vj = json.loads((ROOT / 'version.json').read_text()).get('db_version', '')
     last = max(((m.group(1), f.name) for f in (ROOT / 'supabase' / 'migrations').glob('*.sql')
                 for m in re.finditer(r"'db_version',\s*'(\d{14})'", f.read_text())), default=('', ''))
