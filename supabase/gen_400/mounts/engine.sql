@@ -179,7 +179,7 @@ grant execute on function public.world_materials_take(jsonb, jsonb, jsonb, boole
 
 select pg_temp.yh_fix('world_mount_snapshot', array[
   'm.mount_id),0)) order by case', 'm.mount_id),0),''realm'',public.world_mount_realm(m.mount_id),''mats'',public.world_mount_realm_rules()->''mats''->m.mount_id) order by case',
-  '''travel_arrives_at'',c.travel_arrives_at); end', '''travel_arrives_at'',c.travel_arrives_at,''realm'',coalesce(public.world_region_realm(here),public.world_mount_realm_rules()->>''default''),''realm_names'',public.world_mount_realm_rules()->''names'',''terr_realm'',public.world_terr_realms()); end']);
+  '''travel_arrives_at'',c.travel_arrives_at,''favs'',public.world_mount_favs()); end', '''travel_arrives_at'',c.travel_arrives_at,''realm'',coalesce(public.world_region_realm(here),public.world_mount_realm_rules()->>''default''),''realm_names'',public.world_mount_realm_rules()->''names'',''terr_realm'',public.world_terr_realms(),''favs'',public.world_mount_favs()); end']);
 
 select pg_temp.yh_fix('world_travel_party_invite_v2(uuid,text)', array[
   'pl := public.world_travel_plan(uid, r.region_id, least(c.level, p.level));', 'IF NOT public.world_mount_realm_ok_at(c.mount_id, c.location) THEN

@@ -117,7 +117,7 @@ export function equipRowLi(inv, prof, here, slot, rq) {
     const cost = (rq?.items || []).find(x => x.item_id === id)?.cost;
     const n = slot === 'weapon' ? Number(prof?.current?.weapon?.enhance) || 0 : 0;
     const enh = n ? ` <span class="enh-lv">+${n}</span>` : '';
-    const wr = slot === 'weapon' ? weaponRank(it, store.character) : null;
+    const wr = slot === 'weapon' || slot === 'armor' ? weaponRank(it, store.character) : null;
     const keep = wr && !wr.ok ? `<small class="eq-keep">${esc(WEAPON_RANK.keep(wr.name, wr.need, wr.have))}</small>` : '';
     return `<li>${icon(ic, 18)}<div><b>${label} · <button type="button" class="linkish" data-eqinfo="${esc(id)}">${esc(nameOf(id))}</button>${enh}${it?.tier ? ` <em class="eq-tier">${it.tier}단계</em>` : ''} ${rarTag(it?.rarity)}</b><small>${esc(effectText(withPower(it?.equipment_traits, n, prof)).join(' · ') || it?.description || '')}${n ? ` · 강화 +${n}` : ''}</small>${keep}${mx ? durBar(d, mx) : ''}</div>
       ${mx && d < mx ? `<div class="btn-col"><button class="btn small" data-here="수리" data-repair="${esc(id)}" data-how="kit" ${kits ? '' : 'disabled'}>${icon('wrench', 14)}<span>수리 도구 <small>×${kits}</small></span></button>
@@ -279,7 +279,8 @@ function previewText(cur, next) {
   const parts = PREVIEW.filter(([k]) => Number(next[k]) !== Number(cur[k])).map(([k, n, u]) => `${n} ${cur[k]}${u} → <b>${next[k]}${u}</b>`);
   return parts.length ? parts.join(' · ') : '전투 수치 변화 없음 (지금 무기로는 영향이 적습니다)';
 }
-const statCap = (lv, k, job) => (JOBS[job]?.base?.[k] ?? 5) + Math.floor(Math.max(1, Number(lv) || 1) * 1.5);
+const isMain = (job, k) => (GAMEDATA.jobChange?.alloc?.[job] || []).includes(k);
+const statCap = (lv, k, job) => (JOBS[job]?.base?.[k] ?? 5) + (isMain(job, k) ? Math.floor(Math.max(1, Number(lv) || 1) * 1.5) : 0);
 const allocKey = c => `yh-alloc-${c?.owner_id || c?.character_name || ''}`;
 const allocSum = a => Object.values(a || {}).reduce((x, y) => x + (Number(y) || 0), 0);
 function loadAlloc(c) { try { const a = JSON.parse(sessionStorage.getItem(allocKey(c)) || '{}'); return a && typeof a === 'object' ? a : {}; } catch { return {}; } }
@@ -293,8 +294,8 @@ async function growth(body) {
   const ranks = [...BRANCHES.map(([k, n, , cats]) => [n, c[k + '_rank'], bestOf(mineOnly(cats, c))])];
   body.innerHTML = `
     <div class="grid-2">
-      ${panel('능력치', `<p class="muted small">레벨이 오르면 능력치 포인트를 얻습니다. 남은 포인트: <b class="accent" id="al-left">${pts - allocSum(pend)}</b> / ${pts} · + / − 로 나눈 뒤 「확정」을 눌러야 반영됩니다. 한 능력치는 <b>직업 기본값 + ${Math.floor(Math.max(1, Number(c.level) || 1) * 1.5)}</b>까지 올릴 수 있습니다(레벨×1.5, 능력치마다 오른쪽 숫자).</p>
-        <ul class="stat-list">${STATS.map(([k, n, d]) => `<li><div><b>${n} <span class="stat-val">${fmt.num(c[k])}</span><em class="al-add" data-add="${k}">${pend[k] ? ` +${pend[k]}` : ''}</em> <small class="muted">/ ${statCap(c.level, k, c.job_key)}</small></b><small>${d}</small>
+      ${panel('능력치', `<p class="muted small">레벨이 오르면 능력치 포인트를 얻습니다. 남은 포인트: <b class="accent" id="al-left">${pts - allocSum(pend)}</b> / ${pts} · + / − 로 나눈 뒤 「확정」을 눌러야 반영됩니다. 포인트는 직업의 <b>주 능력치 셋</b>(${esc((GAMEDATA.jobChange?.alloc?.[c.job_key] || []).map(nameOf).join('·'))})에만 넣을 수 있고, 한 능력치는 <b>직업 기본값 + ${Math.floor(Math.max(1, Number(c.level) || 1) * 1.5)}</b>까지 올릴 수 있습니다(레벨×1.5, 능력치마다 오른쪽 숫자).</p>
+        <ul class="stat-list">${STATS.map(([k, n, d]) => `<li><div><b>${n} <span class="stat-val">${fmt.num(c[k])}</span><em class="al-add" data-add="${k}">${pend[k] ? ` +${pend[k]}` : ''}</em> <small class="muted">/ ${statCap(c.level, k, c.job_key)}</small>${isMain(c.job_key, k) ? ' <span class="chip accent">주</span>' : ''}</b><small>${d}</small>
 </div>
           <span class="al-btns"><button class="icon-btn" data-dec="${k}" aria-label="${n} 내리기">${icon('minus', 16)}</button><button class="icon-btn" data-stat="${k}" aria-label="${n} 올리기">${icon('plus', 16)}</button></span></li>`).join('')}</ul>
         <div class="al-foot"><p class="preview" id="al-prev"></p>
@@ -320,7 +321,7 @@ async function growth(body) {
     STATS.forEach(([k]) => {
       $(`[data-add="${k}"]`, body).textContent = pend[k] ? ` +${pend[k]}` : '';
       const up = $(`[data-stat="${k}"]`, body), cap = statCap(c.level, k, c.job_key);
-      up.disabled = left <= 0 || c[k] + (pend[k] || 0) >= cap; up.title = c[k] + (pend[k] || 0) >= cap ? '지금 레벨의 상한입니다' : '';
+      up.disabled = !isMain(c.job_key, k) || left <= 0 || c[k] + (pend[k] || 0) >= cap; up.title = !isMain(c.job_key, k) ? '지금 직업의 주 능력치가 아닙니다' : c[k] + (pend[k] || 0) >= cap ? '지금 레벨의 상한입니다' : '';
       $(`[data-dec="${k}"]`, body).disabled = !pend[k];
     });
     const any = allocSum(pend) > 0;

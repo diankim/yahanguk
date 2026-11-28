@@ -16,9 +16,7 @@ create or replace function public.yh_sim_gear(u uuid, j text, p_lv int, p_tier i
 declare base jsonb; pri text[]; pts int; cap int; k text; give int; s jsonb; best_v numeric; best_i text; sl text; cand text; v numeric;
 begin
   base := public.world_job_base(j);
-  pri := case when j in ('artificer', 'bloodknight', 'analyst', 'spearman') then array['strength', 'vitality', 'agility']
-              when j in ('scout', 'tamer') then array['agility', 'perception', 'vitality']
-              else array['spirit_affinity', 'willpower', 'vitality'] end;
+  pri := array(select jsonb_array_elements_text(public.world_job_change_rules() -> 'alloc' -> j));
   update public.world_characters set job_key = j, level = p_lv, strength = (base ->> 'strength')::int, agility = (base ->> 'agility')::int, vitality = (base ->> 'vitality')::int,
     perception = (base ->> 'perception')::int, willpower = (base ->> 'willpower')::int, spirit_affinity = (base ->> 'spirit_affinity')::int, stat_points = 0,
     skill_progress = coalesce(skill_progress, '{}') || jsonb_build_object(public.world_job_line(j), jsonb_build_object('xp', 30940, 'rank', 50), 'first_aid', jsonb_build_object('xp', 11670, 'rank', 40)),

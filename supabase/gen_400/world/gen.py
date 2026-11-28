@@ -437,15 +437,13 @@ for iid, nm, line, traits, desc, field, mats in D.TOOLS:
 
 drows = []
 for iid, nm, slot, stat, traits, desc, field, mats in D.GEAR:
-    req = round(5 + (0.25 if slot in ACC else 0.35) * 3 * (D.LV9 - 1))
-    items.append(item(iid, nm, slot, 9, desc, 1, 0, True, D.LV9, traits=traits, req=({} if slot == 'weapon' else {stat: req})))
+    items.append(item(iid, nm, slot, 9, desc, 1, 0, True, D.LV9, traits=traits, req={}))
     names_new.append(nm)
     recipes.append(recipe('r_' + iid, nm + ' 만들기', iid, 1, mats, field, D.LV9, nm + '을(를) 만든다.', 9, GEAR_PLACE_NAME))
     hq.append(iid)
     priced.append(iid)
 for iid, nm, slot, stat, traits, desc, field, mats in D.MZ_GEAR:
-    req = round(5 + 0.35 * 3 * (D.LV9 - 1))
-    items.append(item(iid, nm, slot, 9, desc, 1, 0, True, D.LV9, traits=traits, req=({} if slot == 'weapon' else {stat: req})))
+    items.append(item(iid, nm, slot, 9, desc, 1, 0, True, D.LV9, traits=traits, req={}))
     names_new.append(nm)
     recipes.append(recipe('r_' + iid, nm + ' 만들기', iid, 1, mats, field, D.LV9, nm + '을(를) 만든다.', 9, GEAR_PLACE_NAME, skill=field, rank=50))
     hq.append(iid)
@@ -658,6 +656,9 @@ select pg_temp.yh_hw_setjson('public.world_meisho_rules()'::regprocedure, public
   || jsonb_build_object('flow', {J(dict(D.MZ_FLOW, territory=hw_terrs))})
   || jsonb_build_object('soil', (public.world_meisho_rules() -> 'soil') || jsonb_build_object('realm', jsonb_build_object('hanul', 4))));""")
 w(open(os.path.join(HERE, 'mz_hw.sql')).read())
+w("""select pg_temp.yh_hw_setjson('public.world_armor_rules()'::regprocedure, public.world_armor_rules()
+  || jsonb_build_object('mz_fx', (public.world_armor_rules() -> 'mz_fx') || '{"9": {"mz_soil_pct": 30}}'::jsonb,
+       'levels', (public.world_armor_rules() -> 'levels') || '[53]'::jsonb));""")
 w(f"""update public.world_item_catalog i set reference_price = greatest(i.reference_price, ceil(1.15 * (select max(f.reference_price) from public.world_item_catalog f
   where f.tier = 8 and f.category = i.category and f.base_item_id is null and f.equipment_traits::text ~ '"mz_')))
  where i.item_id in (select jsonb_array_elements_text({J([g[0] for g in D.MZ_GEAR])}));
@@ -772,7 +773,6 @@ sys.path.insert(0, os.path.join(HERE, '..', 'neol'))
 import gen_neol as NLG
 w(NLG.emit(J, TA, known, RID, fresh, errors, xp_need))
 
-part('../qol/engine.sql')
 
 w(open(os.path.join(HERE, '..', '..', 'gen_portrait', 'items.sql'), encoding='utf-8').read())
 

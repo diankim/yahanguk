@@ -1,6 +1,6 @@
 import { ask, db, store, on, act, rpc, nameOf, esc, icon, guard, $, $$, fmt, openModal, closeModal, openLayer, closeLayers, effectText, toast, stackOf, JOBS, JOB_ORDER, FACTIONS, RAID_ON, useItemAct, JOB_LINE } from '../core.js';
 import { loreBundle, rebirthScene } from '../lore.js';
-import { load, loadPrices, chip, zonesNow, catItem, fxNames } from './common.js';
+import { load, loadPrices, chip, zonesNow, catItem, fxNames, catalogList, rarRow } from './common.js';
 import { itemSources, regionBtn, sourcesMore, SRC_KINDS, shopNow, shopNowHtml, nearOf, nearH } from '../sources.js';
 import { baseOf, isHq, pairOf, hqOf } from '../hq.js';
 import { isFurniture } from '../housing/count.js';
@@ -130,6 +130,23 @@ function openLockPick(id, have, done) {
   };
 }
 
+export function openArmorBox(id, c, done) {
+  const tr = catItem(id)?.equipment_traits || {}, t = Number(tr.armor_box), mz = !!tr.mz, hq = isHq(id);
+  const opts = (catalogList() || []).filter(o => o.category === 'armor' && !isHq(o.id) && Number(o.tier) === t
+    && (o.equipment_traits?.jobs || []).includes(c?.job_key) && ((o.equipment_traits?.armor_form === 'mz') === mz));
+  if (!opts.length) return toast('지금 직업이 입는 방어구가 이 상자에 없습니다.', 'error');
+  const m = openLayer({ title: `${nameOf(id)} 열기`, body: `<div class="abox-pick">
+    <p class="desc">${esc(`지금 직업(${nameOf(c.job_key)})이 입는 ${t}단계 방어구${opts.length > 1 ? ' 가운데 하나를 고르세요' : '를 받습니다'}.${hq ? ' 우수품으로 받습니다.' : ''}`)}</p>
+    <ul class="spot-list">${opts.map(o => `<li class="${rarRow(o.id)}"><div><b>${esc(o.name)}</b><div class="muted small">${esc(traitText(hq ? catItem(hqOf(o.id)) || o : o))}</div></div>
+      <button class="btn small primary" data-abox="${esc(o.id)}" data-here="상자 열기">받기</button></li>`).join('')}</ul></div>` });
+  $('.abox-pick', m).addEventListener('click', async e => {
+    const b = e.target.closest('[data-abox]'); if (!b) return;
+    let ok = false;
+    await guard(b, async () => { const out = await act('world_armor_box_open', { p_item: id, p_pick: b.dataset.abox }); ok = true; return out; });
+    if (ok) { m.close(); done?.(); }
+  });
+}
+
 const ACCESSORY = new Set(['hat', 'shoes', 'norigae', 'amulet', 'mask']);
 const STAT_KEYS = ['strength', 'agility', 'vitality', 'perception', 'willpower', 'spirit_affinity'];
 const STAT_PAIR = { vitality: 'strength', strength: 'vitality', agility: 'perception', perception: 'agility', willpower: 'spirit_affinity', spirit_affinity: 'willpower' };
@@ -146,19 +163,18 @@ const statReqs = (o, c) => {
     const n = RANK_NAME[tr.req_line] || '채집 숙련', have = Number(c?.[tr.req_line] || 1), need = Number(tr.req_rank);
     return [[`${n} ${need}단계 이상`, have >= need, `${n} ${need}단계 필요 (지금 ${have}단계)`]];
   }
-  if (o.category === 'weapon') {
+  if (o.category === 'weapon' || o.category === 'armor') {
     const r = weaponRank(o, c);
     return r && r.need > 1 ? [[`${r.name} ${r.need}단계 이상`, r.ok, `${r.name} ${r.need}단계 필요 (지금 ${r.have}단계)`]] : [];
   }
   const req = Object.entries(o.required_stats || {});
   if (!req.length) return [];
-  if (ACCESSORY.has(o.category)) { const v = Math.max(...req.map(([, n]) => Number(n))); return [[`가장 높은 능력치 ${v} 이상`, topStat(c) >= v, `가장 높은 능력치 ${v} 필요 (지금 ${topStat(c)})`]]; }
-  if (o.category === 'armor') return req.map(([k, v]) => { const p = STAT_PAIR[k] || k, have = Math.max(Number(c?.[k] || 0), Number(c?.[p] || 0));
-    return [`${nameOf(k)} 또는 ${nameOf(p)} ${v} 이상`, have >= Number(v), `${nameOf(k)} 또는 ${nameOf(p)} ${v} 필요 (지금 ${have})`]; });
+  if (ACCESSORY.has(o.category)) return [];
   return req.map(([k, v]) => [`${nameOf(k)} ${v} 이상`, Number(c?.[k] || 0) >= Number(v), `${nameOf(k)} ${v} 필요 (지금 ${Number(c?.[k] || 0)})`]);
 };
 export const weaponRank = (o, c) => {
-  if (o?.category !== 'weapon') return null;
+  if (o?.category !== 'weapon' && o?.category !== 'armor') return null;
+  if (o.category === 'armor' && !Array.isArray(o.equipment_traits?.jobs)) return null;
   const js = weaponJobs(o), job = !c?.job_key || js.includes(c.job_key) || !js.length ? c?.job_key : js[0];
   const line = JOB_LINE[job] || 'melee', need = weaponRankNeed(o.minimum_level), have = Number(c?.skill_progress?.[line]?.rank || 1);
   return { line, name: `${nameOf(line)} 기술`, need, have, ok: have >= need };
@@ -171,13 +187,14 @@ export function suitedJobs(o) {
   const wt = o.equipment_traits?.weapon_type;
   let jobs = req.length ? STAT_JOBS[req[0][0]] || [] : [];
   if (o.category === 'armor' && req.length) jobs = [...new Set([...jobs, ...(STAT_JOBS[STAT_PAIR[req[0][0]]] || [])])];
-  if (o.category === 'weapon') jobs = weaponJobs(o);
+  if (o.category === 'weapon' || Array.isArray(o.equipment_traits?.jobs)) jobs = weaponJobs(o);
   return o.required_job ? [o.required_job] : jobs;
 }
 const WEAPON_JOBS = { melee: ['artificer', 'analyst', 'bloodknight', 'spearman'], ranged: ['scout', 'tamer'], magic: ['exorcist', 'sealmaster', 'medic', 'formation'] };
 export const weaponJobs = o => Array.isArray(o?.equipment_traits?.jobs) ? o.equipment_traits.jobs : WEAPON_JOBS[o?.equipment_traits?.weapon_type || 'melee'] || [];
-const weaponOk = (o, c) => o?.category !== 'weapon' || !c?.job_key || weaponJobs(o).includes(c.job_key);
-const weaponJobText = o => `${weaponJobs(o).map(nameOf).join('·')} 무기`;
+const jobGear = o => o?.category === 'weapon' || (o?.category === 'armor' && Array.isArray(o.equipment_traits?.jobs));
+const weaponOk = (o, c) => !jobGear(o) || !c?.job_key || weaponJobs(o).includes(c.job_key);
+const weaponJobText = o => `${weaponJobs(o).map(nameOf).join('·')} ${o?.category === 'armor' ? '방어구' : '무기'}`;
 export const gearBlock = (o, c) => {
   if (!o) return '';
   if (o.minimum_level > (c?.level || 1)) return `Lv.${o.minimum_level} 필요`;
@@ -192,7 +209,7 @@ export function gearReqs(o, c) {
   const out = [];
   if (o.minimum_level > 1) out.push([`Lv.${o.minimum_level} 이상`, (c?.level || 1) >= o.minimum_level]);
   if (o.required_job) out.push([`${nameOf(o.required_job)} 전용`, o.required_job === c?.job_key]);
-  else if (o.category === 'weapon') out.push([weaponJobText(o), weaponOk(o, c)]);
+  else if (jobGear(o)) out.push([weaponJobText(o), weaponOk(o, c)]);
   if (o.required_faction) out.push([`${nameOf(o.required_faction)} 전용`, o.required_faction === c?.faction_key]);
   for (const [t, ok] of statReqs(o, c)) out.push([t, ok]);
   return out;
@@ -288,6 +305,7 @@ function draw(box, id, inv, prices, mode) {
     ${mode === 'bag' && have > 0 ? `<h3 class="sub-h">다루기</h3>
       <div class="btn-row">
         ${it?.category === 'outfit' ? `<button class="btn small primary" data-do="wear">${icon('palette', 14)}<span>${it.equipment_traits?.box ? '풀기' : '옷장에 넣기'}</span></button>` : ''}
+        ${it?.equipment_traits?.armor_box ? `<button class="btn small primary" data-do="abox" data-here="상자 열기">${icon('shield', 14)}<span>열기</span></button>` : ''}
         ${it?.category === 'pet' ? `<button class="btn small primary" data-do="adopt">${icon('heart', 14)}<span>열기</span></button>` : ''}
         ${id === 'pet_token' ? `<button class="btn small ${have >= 5 ? 'primary' : ''}" data-do="token" data-here="동무 정표 바꾸기" ${have >= 5 ? '' : 'disabled'} title="동무 정표 다섯 개를 빛나는 알 하나로 바꿉니다">${icon('heart', 14)}<span>빛나는 알로 바꾸기</span></button>` : ''}
         ${it?.category === 'furniture' ? `<button class="btn small" data-do="house">${icon('home', 14)}<span>별채에서 놓기</span></button>` : ''}
@@ -325,6 +343,7 @@ function draw(box, id, inv, prices, mode) {
     const closeInfo = () => box.closest('.modal-backdrop')?.querySelector('[data-close]')?.click();
     if (k === 'use') await useItem(id, d, Math.max(1, Math.min(useMaxOf(id, have), qtyOf(box, 'q') || 1)));
     if (k === 'adopt') await guard(d, () => act('world_pet_adopt', { p_item: id }));
+    if (k === 'abox') { openArmorBox(id, c, closeInfo); return; }
     if (k === 'wear') { if (await run(() => act('world_wardrobe_add', { p_item: id }))) closeInfo(); return; }
     if (k === 'token') await guard(d, () => act('world_pet_token_trade'));
     if (k === 'house') { closeLayers(); closeModal(); window.yahangGo?.('house'); return; }

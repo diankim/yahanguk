@@ -1,8 +1,7 @@
 create or replace function pg_temp.yh_spec(u uuid, j text, lv int, p_tier int, enh int) returns void language plpgsql as $$
 declare base jsonb := public.world_job_base(j); pri text[]; pts int := 3 * (lv - 1); k text; cap int; give int; sl text; cand text; s jsonb; v numeric; best_v numeric; best_i text;
 begin
-  pri := case when j in ('artificer','bloodknight','analyst','spearman') then array['strength','vitality','agility']
-              when j in ('scout','tamer') then array['agility','perception','vitality'] else array['spirit_affinity','willpower','vitality'] end;
+  pri := array(select jsonb_array_elements_text(public.world_job_change_rules() -> 'alloc' -> j));
   update public.world_characters set job_key = j, level = lv, strength = (base->>'strength')::int, agility = (base->>'agility')::int, vitality = (base->>'vitality')::int,
     perception = (base->>'perception')::int, willpower = (base->>'willpower')::int, spirit_affinity = (base->>'spirit_affinity')::int, stat_points = 0,
     skill_progress = coalesce(skill_progress, '{}') || jsonb_build_object(public.world_job_line(j), jsonb_build_object('xp', 30940, 'rank', 50)),
