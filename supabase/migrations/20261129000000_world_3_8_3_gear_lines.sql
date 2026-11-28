@@ -624,6 +624,16 @@ select r.owner_id, 'guide', '능력치 포인트를 돌려드렸습니다',
   from yh_refund r join public.world_characters c on c.owner_id = r.owner_id
  group by r.owner_id, c.job_key;
 
+select pg_temp.yh_fix('world_quest_journal', array[
+$a$      if not after_ok and q.kind <> 'main' then if coalesce(q.cat, '') not like '외전·%' then hidden := hidden + 1; hbs := hbs || jsonb_build_object('a', (select x from unnest(q.after) x where not x = any (dn) limit 1), 'cat', q.cat); end if; continue; end if;
+$a$, '',
+$a$      'open_text', case when status = 'locked' and not gate_ok then public.world_quest_gate_text(q.open_req) end,$a$,
+$a$      'open_text', case when status = 'locked' and not gate_ok then public.world_quest_gate_text(q.open_req) end,
+      'after_q', case when status = 'locked' and not after_ok then (select jsonb_build_object('id', w.quest_id, 'title', w.title, 'region', m2.region_name, 'lv', w.min_level)
+          from public.world_quests w left join public.world_map_regions m2 on m2.region_id = w.region_id
+         where w.quest_id = (select x from unnest(q.after) x where not x = any (dn) limit 1)) end,$a$
+]);
+
 update public.world_patch_notes set body = body || $N$
 
 ## 3.8.3
@@ -645,7 +655,8 @@ update public.world_patch_notes set body = body || $N$
 - [장신구] 명소 재료로 지은 장비의 「비장도에서 비장고가 열릴 확률」을 단계마다 같은 값으로 맞췄습니다.
 - [능력치] 능력치 포인트는 직업마다 정해진 주 능력치 셋에만 넣습니다. 직업별 주 능력치는 도움말 › 성장에 있습니다.
 - [능력치] 주 능력치가 아닌 곳에 넣어 두었던 점수는 모두 포인트로 돌려드렸습니다. 캐릭터 › 성장에서 다시 나눠 주세요.
-- [능력치] 환골탈태로 직업을 바꾸면 레벨로 받은 점수가 새 직업의 주 능력치에 저절로 놓이고, 가방에 맞는 방어구가 있으면 함께 입습니다.$N$
+- [능력치] 환골탈태로 직업을 바꾸면 레벨로 받은 점수가 새 직업의 주 능력치에 저절로 놓이고, 가방에 맞는 방어구가 있으면 함께 입습니다.
+- [일지] 앞 퀘스트를 마쳐야 열리는 퀘스트도 일지 목록에 잠긴 카드로 보입니다. 카드에 먼저 마칠 퀘스트와 받는 곳이 적혀 있고, 그 이름을 누르면 그 퀘스트를 찾아 줍니다.$N$
 where note_id = '3.8.0' and position('## 3.8.3' in body) = 0;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261129000000', now())

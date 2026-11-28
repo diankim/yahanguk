@@ -234,7 +234,7 @@ out.append("create or replace function public.world_armor_rules() returns jsonb 
 out.append("select pg_temp.yh_share('public.world_armor_rules()');")
 mig = [open(os.path.join(HERE, '..', 'head.sql')).read(), '\n'.join(out),
        open(os.path.join(HERE, 'c_move.sql')).read().replace(":'amap'", '$AM$' + amap_j + '$AM$'),
-       open(os.path.join(HERE, 'b_rules.sql')).read(), open(os.path.join(HERE, 'd_acc.sql')).read(), open(os.path.join(HERE, 'e_stat.sql')).read(), open(os.path.join(HERE, '..', 'patch_note.sql')).read()]
+       open(os.path.join(HERE, 'b_rules.sql')).read(), open(os.path.join(HERE, 'd_acc.sql')).read(), open(os.path.join(HERE, 'e_stat.sql')).read(), open(os.path.join(HERE, '..', 'f_quest.sql')).read(), open(os.path.join(HERE, '..', 'patch_note.sql')).read()]
 tail = """insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261129000000', now())
 on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;
 select public.world_quest_label_refresh();

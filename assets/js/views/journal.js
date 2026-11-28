@@ -1,4 +1,4 @@
-import { store, on, act, rpc, ask, nameOf, esc, icon, guard, $, $$, fmt, empty, segmented, bindSegmented, bar, RAID_ON, openModal, closeModal, MARKET_ONLY } from '../core.js';
+import { store, on, act, rpc, ask, nameOf, esc, icon, guard, $, $$, fmt, empty, segmented, bindSegmented, bar, RAID_ON, openModal, closeModal, MARKET_ONLY, toast } from '../core.js';
 import { openRegular, regularListHtml } from './regular.js';
 import { loreBundle, refreshLore } from '../lore.js';
 import { load, loadPrices, panel, chip, loading, errorBox, currentRegion, foldOpen, rarRow } from './common.js';
@@ -85,6 +85,19 @@ function bindQuests(body) {
   }));
   $$('[data-q-report]', body).forEach(x => x.onclick = () => report(x));
   bindGo(body);
+  $$('[data-q-jump]', body).forEach(x => x.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    const li = body.querySelector(`[data-qid="${CSS.escape(x.dataset.qJump)}"]`);
+    if (!li || li.offsetParent === null) {
+      const qi = $('#log-q', el);
+      if (!qi) return toast('그 퀘스트는 다른 칸에 있습니다.');
+      qi.value = x.textContent.replace(/[「」]/g, '').trim(); qi.dispatchEvent(new Event('input', { bubbles: true })); qi.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      return;
+    }
+    li.closest('details:not([open])')?.setAttribute('open', '');
+    li.querySelector('details')?.setAttribute('open', '');
+    li.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
   $$('[data-q-abandon]', body).forEach(x => x.onclick = async () => {
     if (!(await ask(`「${x.dataset.qTitle}」을(를) 포기할까요?\n진행이 처음으로 돌아가고, 다시 받아 처음부터 할 수 있습니다.\n이미 보상을 받은 장면은 다시 보고해도 보상이 없습니다.`, { title: '퀘스트 포기', ok: '포기하기', danger: true }))) return;
     guard(x, () => act('world_quest_abandon', { p_quest: x.dataset.qAbandon }));
@@ -267,11 +280,13 @@ function sideItem(q, map, inArc) {
   const [sn, tone] = STATUS_N[autoAct(q) ? 'active' : q.status] || ['', ''], at = firstAt(q);
   const subCat = inArc ? '' : (q.cat || '').split('·')[1] || '';
   const where = `${icon('pin', 12)} ${esc(at.name || '')} · Lv.${q.min_level}${at.here ? ' · 지금 여기' : ''}`;
-  return `<li class="q-item ${q.status} ${q.cur?.ready ? 'ready' : ''}"><details ${q.status === 'active' || autoAct(q) ? 'open' : ''}>
+  const aq = q.status === 'locked' && q.after_q ? q.after_q : null;
+  const afterLine = aq ? `<p class="q-after muted small">${icon('scroll', 12)} 먼저 마칠 퀘스트: <button class="linkish" data-q-jump="${esc(aq.id)}">「${esc(aq.title)}」</button> <span>${esc(aq.region || '')} · Lv.${aq.lv}</span></p>` : '';
+  return `<li class="q-item ${q.status} ${q.cur?.ready ? 'ready' : ''}" data-qid="${esc(q.quest_id)}"><details ${q.status === 'active' || autoAct(q) ? 'open' : ''}>
     <summary><header>${q.replay ? chip('다시하는 중', 'ok') : chip(sn, tone)}${subCat ? chip(subCat) : ''}<b>${esc(q.title)}</b>${q.steps ? `<small class="muted">${q.step}/${q.steps}</small>` : ''}</header>
-      <p class="q-at ${at.here ? 'ok' : ''}">${where}</p>${nowLine(q)}</summary>
+      <p class="q-at ${at.here ? 'ok' : ''}">${where}</p>${afterLine}${nowLine(q)}</summary>
     <p class="q-goal">${esc(q.summary || '')}</p>
-    ${q.status === 'locked' ? `<p class="muted small">${q.locked_reason === 'project' && q.open_text ? esc(q.open_text) : `레벨 ${q.min_level}부터 받을 수 있습니다.`}</p>`
+    ${q.status === 'locked' ? `<p class="muted small">${q.locked_reason === 'project' && q.open_text ? esc(q.open_text) : aq ? esc(`「${aq.title}」을(를) 마치면${q.locked_reason === 'level' ? ` 레벨 ${q.min_level}부터` : ''} 받을 수 있습니다.`) : `레벨 ${q.min_level}부터 받을 수 있습니다.`}</p>`
       : q.status === 'available' && !autoAct(q) && !at.here ? `<div class="btn-row">${goButton(at.id, map)}</div>` : sceneList(q, map)}
     ${q.status === 'active' ? `<div class="btn-row q-abandon"><button class="btn small ghost" data-here="퀘스트 포기" data-q-abandon="${esc(q.quest_id)}" data-q-title="${esc(q.title)}">${icon('close', 14)}<span>포기하기</span></button></div>` : ''}
     ${replayBox(q)}
