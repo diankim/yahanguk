@@ -42,5 +42,12 @@ try:
     q = (d.get("tool_input") or {}).get("query") or ""
 except Exception:
     sys.exit(0)
+HEAVY = r"\b(world_duel_run|world_tourney_duel|world_gw_(resolve|act|start|begin|settle)|world_raid_(action|begin_fight|settle|tick)|world_pfight_(resolve|act)|world_expedition_(settle|start|complete)|world_mk_\w+|world_ug_\w+|world_dh_\w+|world_du_\w+|world_by_\w+|world_gg_\w+|yh_sim\w*)\s*\("
+def heavy(q):
+    s = strip(q)
+    return bool(re.search(HEAVY, s)) or (bool(re.search(r"\bgenerate_series\s*\(", s)) and bool(re.search(r"\b(world|fn)_\w+\s*\(", s)))
+if heavy(q):
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "운영 DB에서 겨루기·보스·원정 계산이나 반복(generate_series) 시뮬레이션을 돌리지 않습니다 — 11/28 21:10 운영에서 겨루기 1,080판을 돌린 뒤 DB가 다시 켜져 게임이 끊김. 로컬 복제 DB에서 돌리세요(CLAUDE.md §17 테스트 기준)."}}))
+    sys.exit(0)
 if readonly(q):
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow", "permissionDecisionReason": "읽기만 하는 SELECT"}}))
