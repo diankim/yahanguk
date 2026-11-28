@@ -561,6 +561,8 @@ begin
   mem := public.world_ug_mem(fid);
   sol := public.world_ug_solve(kd, mem, nr, base || wc || ex, 1500);
   if sol is null then lvl := 1; sol := public.world_ug_solve(kd, mem, nr, base || wc, 1500); end if;
+  if sol is null and wc <> '[]'::jsonb then lvl := 2; sol := public.world_ug_solve(kd, mem, nr, wc || ex, 1500); end if;
+  if sol is null and wc <> '[]'::jsonb then lvl := 2; sol := public.world_ug_solve(kd, mem, nr, wc, 1500); end if;
   if sol is null then lvl := 2; sol := public.world_ug_solve(kd, mem, nr, base, 1500); end if;
   if sol is null then return jsonb_build_object('_lvl', 3); end if;
   for e in select * from jsonb_array_elements(sol -> 'm') loop out := out || jsonb_build_object(e ->> 'id', e); end loop;

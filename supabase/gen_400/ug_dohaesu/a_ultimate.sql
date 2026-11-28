@@ -125,6 +125,11 @@ select pg_temp.yh_patch('public.world_ug_wm_start(uuid,integer)',
         cons := cons || jsonb_build_array(jsonb_build_object('t', 'goal', 'r', k, 'who', alive[1 + (i - 1) % na]::text, 'cells', jsonb_build_array(ord[i])),
           jsonb_build_object('t', 'act', 'r', k, 'who', alive[1 + (i - 1) % na]::text, 'a', 'stop'));
       end loop;
+      if coalesce(f.board -> 'holes', '{}'::jsonb) <> '{}'::jsonb then
+        for k in p_nr .. rk[cardinality(rk)] + coalesce((cfg ->> 'final')::int, 3) loop
+          cons := cons || jsonb_build_array(jsonb_build_object('t', 'avoid', 'r', k, 'cells', (select jsonb_agg(z::int) from jsonb_object_keys(f.board -> 'holes') z)));
+        end loop;
+      end if;
       for i in 1 .. coalesce((cfg ->> 'final')::int, 3) loop
         for c in 1 .. na loop
           cons := cons || jsonb_build_array(jsonb_build_object('t', 'act', 'r', rk[cardinality(rk)] + i, 'who', alive[c]::text, 'a', 'brace'));
@@ -222,3 +227,8 @@ select pg_temp.yh_patch('public.world_gw_ready_check(uuid,text,text)',
   $q$    if p_boss = 'dohaesu' and not exists (select 1 from public.world_gw_records r where r.owner_id = p_uid and r.boss_id = 'ttangul' and r.kills > 0) then
       raise exception '땅울이 「%」도 한 번 이상 깨야 %에 들어갈 수 있습니다.', public.world_boss_rules() -> 'ttangul' -> 'modes' ->> 'hard', public.world_ultimate_rules() -> 'boards' -> 'dohaesu' ->> 'name'; end if;
     if p_boss = 'gapgwi' and not exists$q$);
+
+select pg_temp.yh_patch('public.world_dh_mech(uuid,integer,boolean,boolean,uuid[])',
+  $q$y.act ->> 'a' = 'guide' and y.pos is distinct from hd loop$q$,
+  $q$y.act ->> 'a' = 'guide' and y.pos is distinct from hd
+      and not (public.world_ug_wm_on(p_fight) and f.board -> 'wm' ->> 'k' = 'rift4' and f.board -> 'wm' -> 'steps' @> to_jsonb(p_round)) loop$q$);
