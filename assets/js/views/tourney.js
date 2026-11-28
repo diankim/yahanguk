@@ -159,8 +159,11 @@ function liveTick() {
   paintLog();
   if (document.hidden) return;
   const t = now(), due = (view?.matches || []).find(m => m.starts_at && m.a && m.b && ((new Date(m.starts_at) <= t && !m.log && view.can_watch) || (new Date(m.ends_at) <= t && !m.winner)));
-  if (!due) return;
-  const k = due.id + (due.log ? 'e' : 's'), at = asked.get(k) || 0, n = askedN.get(k) || 0;
+  const ms = view?.matches || [];
+  const waiting = !due && ['locked', 'running'].includes(view?.status) && (view.status === 'locked' ? new Date(view.starts_at) <= t
+    : !ms.some(m => m.a && m.b && (!m.winner || (m.starts_at && new Date(m.ends_at) > t))));
+  if (!due && !waiting) return;
+  const k = due ? due.id + (due.log ? 'e' : 's') : `w:${view.status}:${ms.length}:${ms.filter(m => m.winner).length}`, at = asked.get(k) || 0, n = askedN.get(k) || 0;
   if (Date.now() - at < Math.min(30000, 2000 * 2 ** n)) return;
   asked.set(k, Date.now()); askedN.set(k, n + 1); refresh();
 }
