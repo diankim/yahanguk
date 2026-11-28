@@ -576,6 +576,9 @@ update public.world_item_catalog set
 
 select pg_temp.yh_fix('world_meisho_rules', array[$a$"mz_soil_pct": "비장고가 열릴 확률"$a$, $a$"mz_soil_pct": "비장도에서 비장고가 열릴 확률"$a$]);
 
+update public.world_item_catalog set equipment_traits = equipment_traits || jsonb_build_object('mz_soil_pct', case tier when 7 then 10 when 8 then 20 end)
+ where base_item_id is null and category in ('hat', 'shoes', 'norigae', 'amulet', 'mask') and equipment_traits ? 'mz_soil_pct' and tier in (7, 8);
+
 create or replace function public.world_main_stat(p_job text, p_stat text) returns boolean language sql immutable set search_path to 'pg_catalog', 'public' as $f$
   select coalesce(public.world_job_change_rules() -> 'alloc' -> p_job, '[]'::jsonb) ? p_stat
 $f$;
@@ -639,6 +642,7 @@ update public.world_patch_notes set body = body || $N$
 - [방어구] 가방·창고·서신·짐 보따리·거래소에 있던 방어구는 같은 단계 「방어구 상자」로 바뀌었습니다. 열면 그때 직업이 입는 두 벌 가운데 하나를 골라 받습니다. 우수품은 우수품으로 받고, 상자는 거래할 수 있습니다.
 - [장신구] 관모·신·노리개·호신부·탈에는 모든 직업이 함께 쓰는 효과만 붙습니다. 술법 피해는 「영력·기력·탄 아낌」(공격할 때 그 확률로 영력·기력·탄을 쓰지 않음)으로, 이목을 끄는 탈의 주는 피해는 받는 피해 감소로, 그림자 탈의 주는 피해는 요괴와 덜 마주치는 효과로 바뀌었습니다.
 - [장신구] 장신구는 능력치 조건 없이 장착 레벨만 봅니다.
+- [장신구] 명소 재료로 지은 장비의 「비장도에서 비장고가 열릴 확률」을 단계마다 같은 값으로 맞췄습니다.
 - [능력치] 능력치 포인트는 직업마다 정해진 주 능력치 셋에만 넣습니다. 직업별 주 능력치는 도움말 › 성장에 있습니다.
 - [능력치] 주 능력치가 아닌 곳에 넣어 두었던 점수는 모두 포인트로 돌려드렸습니다. 캐릭터 › 성장에서 다시 나눠 주세요.
 - [능력치] 환골탈태로 직업을 바꾸면 레벨로 받은 점수가 새 직업의 주 능력치에 저절로 놓이고, 가방에 맞는 방어구가 있으면 함께 입습니다.$N$

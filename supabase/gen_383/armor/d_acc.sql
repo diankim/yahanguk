@@ -36,3 +36,6 @@ update public.world_item_catalog set
    and (equipment_traits ? 'magic_pct' or equipment_traits ? 'combat_damage_pct');
 
 select pg_temp.yh_fix('world_meisho_rules', array[$a$"mz_soil_pct": "비장고가 열릴 확률"$a$, $a$"mz_soil_pct": "비장도에서 비장고가 열릴 확률"$a$]);
+
+update public.world_item_catalog set equipment_traits = equipment_traits || jsonb_build_object('mz_soil_pct', case tier when 7 then 10 when 8 then 20 end)
+ where base_item_id is null and category in ('hat', 'shoes', 'norigae', 'amulet', 'mask') and equipment_traits ? 'mz_soil_pct' and tier in (7, 8);
