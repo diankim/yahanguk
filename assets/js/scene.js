@@ -293,7 +293,7 @@ export function mountScene(box, key) {
     };
     for (const s of spots) {
       const st = state.get(s.f.id) || {};
-      const ps = pose(s), down = duel && duel.down?.has(s.f.id);
+      const ps = pose(s), down = duel && duel.down?.has(s.f.id) && Date.now() >= duel.down.get(s.f.id);
       const frame = ps.frame || (st.until > now ? st.frame : 'stand');
       const pp = down ? (x, y, c) => put(x, y, grey(c)) : ps.tint > 0 ? (x, y, c) => put(x, y, lit(c, ps.tint)) : put;
       drawAvatar(pp, s.f.look, down ? 'blink' : frame, s.x + ps.dx, s.y + ps.dy + (down ? 3 : 0), s.flip, s.f.job);
@@ -377,16 +377,20 @@ export function mountScene(box, key) {
     else if (l.k === 'skill') { const hue = JOB_HUE[me.f.job] || '#ffffff'; add('aura', me, 900, { hue }); add('lunge', me, 360, { t0: t0 + 200 }); add('skill', me, 1100, { job: me.f.job, to: foe, t0: t0 + 200 }); add('flash', null, 140, { k: .25 }); banners.push({ who: me.f.name, txt: (l.t.match(/「([^」]+)」/) || [])[1] || '', hue, left: me.x < W / 2, t0 }); }
     else if (l.k === 'heal') { add('heal', me, 900); add('plus', me, 1000); add('aura', me, 800, { hue: '#6ae07a' }); const m = l.t.match(/기세 (\d+)/); say(me, m ? `+${m[1]}` : fxk.label, 'heal'); }
     else if (l.k === 'stun') { add('stun', me, 1300); add('shake', null, 160, { px: 3 }); say(me, fxk.label, 'stun'); }
-    else if (l.k === 'down' && foe) { duel.down.add(foe.f.id); add('dust', foe, 700); add('flash', null, 200, { k: .5 }); add('shake', null, 400, { px: 8 }); say(foe, fxk.label, 'down'); }
+    else if (l.k === 'down' && foe) { duel.down.set(foe.f.id, t0); add('dust', foe, 700); add('flash', null, 200, { k: .5 }); add('shake', null, 400, { px: 8 }); say(foe, fxk.label, 'down'); }
     else if (l.k === 'end') { spots.filter(s => s.f.role === 'fighter' && +s.f.side === w).forEach(s => { add('cheer', s, 1800); add('confetti', s, 1800); add('aura', s, 1200, { hue: '#ffd25a' }); }); say(me, fxk.label, 'end'); }
   };
   const duelTick = () => {
     if (!duel) return;
     const now = Date.now(), x = Math.floor((now - duel.start) / duel.gap);
     while (duel.next <= x && duel.next <= duel.last) {
-      const xs = duel.next, group = duel.log.filter(l => (l.x || 0) === xs && l.w);
+      const xs = duel.next, group = duel.log.filter(l => (l.x || 0) === xs && l.w && !duel.done.has(l));
       const step = Math.min(700, duel.gap / Math.max(1, group.length));
-      group.forEach((l, i) => { const t0 = duel.start + xs * duel.gap + i * step; if (t0 + 1200 > now) play(l, Math.max(t0, now - 60)); });
+      group.forEach((l, i) => {
+        const t0 = duel.start + xs * duel.gap + i * step;
+        if (t0 + 1200 > now) play(l, Math.max(t0, now - 60));
+        if (l.k === 'down') duel.log.filter(e => e.k === 'end' && (e.x || 0) === xs + 1 && e.w && !duel.done.has(e)).forEach(e => { duel.done.add(e); if (t0 + 1200 > now) play(e, Math.max(t0, now - 60)); });
+      });
       duel.next++;
     }
     if (now > duel.start + (duel.last + 3) * duel.gap) { duel = null; }
@@ -430,7 +434,7 @@ export function mountScene(box, key) {
     if (!m || !m.log) { if (duel) { duel = null; kick(); } return; }
     const start = new Date(m.starts_at).getTime(), key = m.id || start;
     if (duel && duel.key === key) return;
-    duel = { key, start, gap: m.gap, log: m.log, next: 0, last: Math.max(0, ...m.log.map(l => l.x || 0)), down: new Set() };
+    duel = { key, start, gap: m.gap, log: m.log, next: 0, last: Math.max(0, ...m.log.map(l => l.x || 0)), down: new Map(), done: new Set() };
     duelTick();
   };
   let dt = null;
