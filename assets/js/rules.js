@@ -7,7 +7,7 @@ export const durName = m => m >= 60 && m % 60 === 0 ? `${m / 60}시간` : `${m}�
 export const EXP_MINUTES = (GD.expXp?.minutes || [15, 30, 60, 120, 240, 480]).map(m => [m, durName(m)]);
 export const IDLE_MINUTES = (GD.idle?.minutes || [15, 30, 60, 240, 480]).map(m => [m, durName(m)]);
 export const durList = list => list.map(([, l]) => l).join(' · ');
-export const FORECAST = {
+const FORECAST_MAIN = {
   who: '천명원 관측관 운경',
   open: '다른 지역 날씨 · 관측관에게 묻기',
   scene: '관성대에서 내려온 관측관 운경이 접은 별판을 펼쳐 손가락으로 영역을 하나씩 짚었다.',
@@ -16,6 +16,8 @@ export const FORECAST = {
   calm: '당분간 어디도 크게 궂지는 않겠소. 나다니기 좋은 때요.',
   bye: '날씨는 열두 시간마다 바뀌오. 그 뒤의 하늘은 그때 다시 물어 주시오.',
 };
+export const FORECAST = { main: FORECAST_MAIN };
+export const forecastOf = realm => FORECAST[realm] || FORECAST.main;
 export function expRoundOf(exp, now = Date.now()) {
   if (!exp?.started_at || !exp?.ends_at) return 0;
   const s = new Date(exp.started_at).getTime(), e = new Date(exp.ends_at).getTime(), total = EXP_ROUNDS[exp.minutes] || 24;
