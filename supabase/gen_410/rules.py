@@ -1,5 +1,9 @@
 BOT_RULES = {
     'max': 3,
+    'roles': {'tank': ['artificer', 'bloodknight'], 'heal': ['medic', 'formation'],
+              'dps': ['analyst', 'spearman', 'scout', 'tamer', 'exorcist', 'sealmaster']},
+    'comp': {'tank': 1, 'heal': 1, 'dps': 2},
+    'role_names': {'tank': '방패', 'heal': '치유', 'dps': '공격'},
     'bosses': ['gwiheo', 'mukjeok', 'gapgwi', 'baekya', 'dohaesu', 'ttangul'],
     'names': {
         'artificer': '북령 호송대장 여운비',

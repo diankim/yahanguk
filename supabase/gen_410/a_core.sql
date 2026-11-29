@@ -83,10 +83,12 @@ declare r jsonb := public.world_bot_rules(); j text;
 begin
   if public.fn_owner_auth_uid() is null then raise exception '로그인이 필요합니다.'; end if;
   if not (r -> 'bosses' ? coalesce(p_boss, '')) then raise exception '동료 봇과 함께할 수 없는 우두머리입니다.'; end if;
-  if coalesce(cardinality(p_bots), 0) < 1 or cardinality(p_bots) > (r ->> 'max')::int then raise exception '동료 봇은 1~%명까지 데려갈 수 있습니다.', r ->> 'max'; end if;
+  if coalesce(cardinality(p_bots), 0) <> (r ->> 'max')::int then raise exception '동료 봇은 %명을 데려갑니다.', r ->> 'max'; end if;
   foreach j in array p_bots loop
     if not (r -> 'names' ? coalesce(j, '')) then raise exception '알 수 없는 직업입니다.'; end if;
   end loop;
+  if (select count(distinct x) from unnest(p_bots) x) <> cardinality(p_bots) then raise exception '같은 직업의 봇은 한 명만 데려갈 수 있습니다.'; end if;
+
   perform set_config('yh.gw_bots', array_to_string(p_bots, ','), true);
   return public.world_gw_open(p_boss, 'hard');
 end $f$;
@@ -105,6 +107,10 @@ $q$  if md = 'hard' and n + 1 + coalesce(cardinality(string_to_array(nullif(curr
 $q$  insert into public.world_gw_members(fight_id, owner_id, name, job_key, level) values (fid, uid, c.character_name, c.job_key, c.level);$q$,
 $q$  insert into public.world_gw_members(fight_id, owner_id, name, job_key, level) values (fid, uid, c.character_name, c.job_key, c.level);
   if md = 'hard' and nullif(current_setting('yh.gw_bots', true), '') is not null then
+    for x in select k, (public.world_bot_rules() -> 'comp' ->> k)::int n from jsonb_object_keys(public.world_bot_rules() -> 'comp') k loop
+      if (select count(*) from unnest(string_to_array(current_setting('yh.gw_bots', true), ',') || c.job_key) z where public.world_bot_rules() -> 'roles' -> x.k ? z) <> x.n then
+        raise exception '동료는 내 직업을 넣어 방패 %·치유 %·공격 %이 되도록 골라야 합니다.', public.world_bot_rules() -> 'comp' ->> 'tank', public.world_bot_rules() -> 'comp' ->> 'heal', public.world_bot_rules() -> 'comp' ->> 'dps'; end if;
+    end loop;
     for x in select b, o from unnest(string_to_array(current_setting('yh.gw_bots', true), ',')) with ordinality u(b, o) loop
       perform public.world_gw_bot_add(fid, x.b, c.level, x.o::int, cardinality(string_to_array(current_setting('yh.gw_bots', true), ',')));
     end loop;

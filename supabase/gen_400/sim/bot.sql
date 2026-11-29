@@ -13,6 +13,7 @@ create or replace function public.yh_bot_equip(u uuid, it text) returns boolean 
 begin
   perform set_config('request.jwt.claim.sub', u::text, true);
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);
+  delete from public.world_active_encounters where owner_id = u;
   update public.world_characters set inventory = jsonb_set(coalesce(inventory, '{}'), array[it], to_jsonb(greatest(1, coalesce((inventory ->> it)::int, 0)))) where owner_id = u;
   perform public.world_equip_item(it);
   return true;

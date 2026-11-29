@@ -499,12 +499,14 @@ const SEA_PH = B => Object.fromEntries((B.phases || []).map((p, i) => [i + 1, p]
 export const TOURNEY_TEAM = '팀전은 혼자 신청하고, 경기 직전에 그날 나서는 사람끼리 무작위로 두 사람씩 짝을 짓습니다(같은 파티끼리 함께 신청하는 길은 없습니다). 사람이 홀수면 남은 한 사람은 그 회차 참가자 평균 능력의 동료 봇과 짝이 됩니다.';
 
 export const BOT = (() => {
-  const b = GD.bot || {};
+  const b = GD.bot || {}, roles = b.roles || {}, comp = b.comp || { tank: 1, heal: 1, dps: 2 };
+  const roleOf = j => Object.keys(roles).find(r => (roles[r] || []).includes(j));
   return {
-    max: b.max || 3, names: b.names || {}, bosses: b.bosses || [], tag: '동료 봇',
-    deep: `이야기판은 혼자서도 서지만, 깊은 판은 같은 곳의 파티원 2~4명이 함께 서거나 혼자라면 동료 봇 1~${b.max || 3}명을 데리고 섭니다.`,
-    lobby: `혼자라면 동료 봇을 1~${b.max || 3}명 데려갈 수 있습니다. 봇은 보상과 기여도를 받지 않고, 처치 인정과 보상은 사람끼리 깬 것과 같습니다.`,
-    pick: n => `데려갈 동료를 고르세요(1~${n}명, 같은 직업은 한 명씩).`,
+    max: b.max || 3, names: b.names || {}, bosses: b.bosses || [], roles, comp, roleNames: b.role_names || {}, roleOf, tag: '동료 봇',
+    need: j => { const n = { ...comp }, r = roleOf(j); if (r) n[r] = Math.max(0, n[r] - 1); return n; },
+    deep: `이야기판은 혼자서도 서지만, 깊은 판은 같은 곳의 파티원 2~4명이 함께 서거나 혼자라면 동료 봇 ${b.max || 3}명을 데리고 넷이서 섭니다.`,
+    lobby: `혼자라면 동료 봇 ${b.max || 3}명을 데리고 넷이서(방패 ${comp.tank}·치유 ${comp.heal}·공격 ${comp.dps}) 섭니다. 봇은 보상과 기여도를 받지 않고, 처치 인정과 보상은 사람끼리 깬 것과 같습니다.`,
+    pick: job => `내 직업(${job})을 넣어 방패 ${comp.tank}·치유 ${comp.heal}·공격 ${comp.dps}이 되도록, 남은 자리에 설 동료를 역할마다 고르세요.`,
   };
 })();
 

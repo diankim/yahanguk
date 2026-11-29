@@ -326,19 +326,22 @@ const tipsHtml = tips => (tips || []).length ? `<details class="panel fold"><sum
   <div class="panel-body"><ul class="small">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div></details>` : '';
 
 function pickBots(boss, btn) {
-  const sel = [];
+  const mine = store.character?.job_key, need = BOT.need(mine), sel = {};
+  Object.keys(need).forEach(r => { sel[r] = BOT.roles[r].filter(j => j !== mine).slice(0, need[r]); });
   const body = document.createElement('div');
   const draw = () => {
-    body.innerHTML = `<p class="small">${esc(BOT.pick(BOT.max))}</p>
-      <div class="bot-pick">${JOB_ORDER.filter(j => BOT.names[j]).map(j => `<button type="button" class="chip bot-job jb-${esc(j)} ${sel.includes(j) ? 'on' : ''}" data-bj="${esc(j)}" aria-pressed="${sel.includes(j)}">
-        <b>${esc(jobName(j))}</b><small>${esc(BOT.names[j])}</small></button>`).join('')}</div>
-      <div class="row-act"><button type="button" class="btn primary" id="bot-go" ${sel.length ? '' : 'disabled'}>${icon('sword', 16)}<span>${sel.length ? `${sel.length + 1}명으로 서기` : '동료를 고르세요'}</span></button></div>`;
+    const all = Object.values(sel).flat(), done = Object.keys(need).every(r => sel[r].length === need[r]);
+    body.innerHTML = `<p class="small">${esc(BOT.pick(jobName(mine)))}</p>
+      ${Object.keys(need).filter(r => need[r] > 0).map(r => `<p class="small"><b>${esc(BOT.roleNames[r])}</b> ${need[r]}명</p>
+      <div class="bot-pick">${BOT.roles[r].map(j => `<button type="button" class="chip bot-job jb-${esc(j)} ${sel[r].includes(j) ? 'on' : ''}" data-bj="${esc(j)}" data-br="${esc(r)}" aria-pressed="${sel[r].includes(j)}">
+        <b>${esc(jobName(j))}</b><small>${esc(BOT.names[j])}</small></button>`).join('')}</div>`).join('')}
+      <div class="row-act"><button type="button" class="btn primary" id="bot-go" ${done ? '' : 'disabled'}>${icon('sword', 16)}<span>${done ? '넷이서 서기' : '동료를 고르세요'}</span></button></div>`;
     body.querySelectorAll('[data-bj]').forEach(b => b.onclick = () => {
-      const j = b.dataset.bj, i = sel.indexOf(j);
-      if (i >= 0) sel.splice(i, 1); else if (sel.length < BOT.max) sel.push(j); else { toast(BOT.pick(BOT.max), 'warn'); return; }
+      const j = b.dataset.bj, r = b.dataset.br, l = sel[r], i = l.indexOf(j);
+      if (i >= 0) l.splice(i, 1); else { if (l.length >= need[r]) l.shift(); l.push(j); }
       draw();
     });
-    const go = body.querySelector('#bot-go'); if (go) go.onclick = () => { lay.close(); run(btn, () => rpc('world_gw_open_bots', { p_boss: boss, p_bots: sel })); };
+    const go = body.querySelector('#bot-go'); if (go) go.onclick = () => { lay.close(); run(btn, () => rpc('world_gw_open_bots', { p_boss: boss, p_bots: all })); };
   };
   const lay = openLayer({ title: '동료 봇과 함께 서기', body });
   draw();
