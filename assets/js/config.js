@@ -16,14 +16,15 @@ export function goMaintenance() {
   location.replace('maintenance.html');
 }
 
-export async function serverState() {
+export async function serverState(withProbe = true) {
   let info = null;
-  const probe = fetch(`${SUPABASE_URL}/rest/v1/world_story_chapters?select=chapter_id&limit=1`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }, cache: 'no-store' });
-  probe.catch(() => {});
+  const probe = withProbe && fetch(`${SUPABASE_URL}/rest/v1/world_story_chapters?select=chapter_id&limit=1`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }, cache: 'no-store' });
+  if (probe) probe.catch(() => {});
   try {
     const f = await fetch('maintenance.json', { cache: 'no-store' });
     if (f.ok) { info = await f.json().catch(() => null); if (info?.active) return { state: 'maintenance', info }; }
   } catch {}
+  if (!probe) return { state: 'open', info };
   try {
     const r = await Promise.race([probe, new Promise(res => setTimeout(() => res(null), 1500))]);
     if (!r) return { state: 'open', info };

@@ -436,7 +436,7 @@ world_quickslots(8칸, world_quickslots_get·set), 캐릭터 › 상태 맨 위(
 - 생활 전문화(world_set_life_profession_v2): 제작 분야 여덟 중 하나(기본 smithing, check 제약), 채집 fieldwork·mining·fishing.
 - 노정 건량 준비(make_travel_ration)는 누구나.
 - 즐겨찾기 world_craft_favorites(RLS·직접 읽기 없음), world_craft_favs()·world_craft_fav_toggle(p_recipe)(30개). bag.js는 접속 동안 한 번 읽고 거르기 칸·이름 앞 별·어느 정렬에서나 먼저.
-- 여러 개 world_craft_batch(p_recipe_id, p_times 1~50): 한 요청 안에서 world_craft_item을 차례로(매번 검사·품질·덤·craft 기록). 실패한 한 번만 되돌리고 멈춰 만든 만큼 반환, 한 번도 못 만들면 그 까닭을 오류로. n=1이면 world_craft_item.
+- 여러 개 world_craft_batch(p_recipe_id, p_times 1~50): 한 요청 안에서 world_craft_item을 차례로(매번 검사·품질·덤·craft 기록). 칭호·꾸미기 판정은 묶음 동안 yh.defer_award로 미뤘다가 끝에 한 번(world_apply_activity_status가 그 설정이면 건너뜀, 3.8.4 — 묶음 제작이 2초 넘게 걸리던 것). 실패한 한 번만 되돌리고 멈춰 만든 만큼 반환, 한 번도 못 만들면 그 까닭을 오류로. n=1이면 world_craft_item.
 - 도구 단계는 가방·창고·장착에 있는 물품만 추린 뒤 world_tool_covers로 셈(world_craft_item, 3.0.2d — 물품 목록 전체를 훑던 것).
 - 제작 화면(bag.js): 검색은 제작법·완성품 이름만(검색 중엔 거르기 무시). 이름·재료·도구를 누르면 물품 정보. 카드에 조건(레벨·직업·기술) 초록/빨강, 장비는 부위·단계. 설명 글의 완성품 이름 뒤에 「(효과: …)」(.desc-fx, descFx·gearFx, item.js traitText, 이름이 없으면 끝에, 부위 이름은 뺌, 효과 없으면 비움). 접는 「거르기·정렬」(craftFilterBox, 닫히면 한 줄 요약·켠 수, yh-craft-filt, 칩, 「거르기 모두 풀기」): 분야·「만드는 것」(부위 여덟·제작 공구·소모품·재료·가구, world_item_catalog.category로 가름, 장비·생활 도구·그 밖 묶음), 아무것도 안 고르면 전체. 정렬: 가능한 것 먼저·레벨 낮은/높은순(같은 레벨은 완성품 단계순). 횟수 [초기화] − n + [전부](craftN, 가방·창고·우수품으로 되는 만큼, 50까지), 「제작 ×n」은 오른쪽 아래(.craft-act, 한 줄: 횟수 단추 28px·제작 36px 오른쪽 끝, 카드 300px 아래면 여백 줄이고 망치 아이콘 뺌 — container query, 입력칸 input.cq-n).
 - 효과 문구 색 item.js fxHtml·FX_KINDS: 체력 --hp·정신 --mp·영력 --sp·침식 --er·치료 --ok·탐색력 --gold.
@@ -912,7 +912,7 @@ world_quickslots(8칸, world_quickslots_get·set), 캐릭터 › 상태 맨 위(
 - 반복 폴링 최소화, 지금 화면에 필요 없는 데이터는 갱신하지 않음. 중복 요청·동시성 충돌·거래/보상 중복 방지. 실제 테스트 결과와 추정을 구분.
 - world_characters는 열마다 권한이 걸려 새 열을 더하면 함수 주인 역할의 select *가 깨지므로 캐릭터별 새 값은 별도 표에.
 - manifest.webmanifest(orientation 없음 — "any"면 안드로이드 설치 앱이 회전 잠금을 무시)와 assets/icons(192·512·maskable 512·apple-touch·svg)를 index.html·maintenance.html이 건다.
-- 접속 속도: index.html이 서버·esm.sh에 미리 연결하고 모듈을 modulepreload(새 JS 파일은 목록에 추가). 점검 확인 둘은 동시, 로그인 이벤트가 두 번 와도 한 번만 꾸림(app.js route). 캐릭터·묶음 크기 함께 읽기, 이름 사전은 기기 yh-names-v1. 「접속 중」 8초 늦음 안내·25초 바쁨 안내 + 「다시 시도」·파일 실패 까닭(boot.js).
+- 접속 속도: index.html이 서버·esm.sh에 미리 연결하고 모듈을 modulepreload(새 JS 파일은 목록에 추가). 점검 확인: 접속 때는 maintenance.json만 보고(boot.js serverState(false), 3.8.4 — 표를 직접 읽던 확인 요청 하루 약 2천 번을 뺌, DB 점검이면 첫 요청이 점검 오류로 friendlyError → goMaintenance), 점검 화면만 표 읽기까지 함, 로그인 이벤트가 두 번 와도 한 번만 꾸림(app.js route). 캐릭터·묶음 크기 함께 읽기, 이름 사전은 기기 yh-names-v1. 「접속 중」 8초 늦음 안내·25초 바쁨 안내 + 「다시 시도」·파일 실패 까닭(boot.js).
 - 페이지가 어떻게 열렸는지 표식(1.0.2b2, 요청 추가 없음): core.js BOOT_TAG가 모든 요청의 X-Client-Info 끝에 `nav=(navigate·reload·back_forward)·disc=(크롬이 버린 탭이면 1)·prev=(new 처음·hid 지난 페이지가 정상으로 닫힘·open 닫힘 없이 끝남 = 탭이 죽음)·n=(이 탭에서 몇 번째로 연 것)`을 붙임(sessionStorage yh-life·yh-boots). 우리 코드가 새로고침할 때는 config.js selfReload(까닭)를 써서 prev=self-<까닭>(signout·retry·remount·boot·update·logout)으로 남김 — 새 새로고침도 location.reload 대신 이것을 쓴다. 서버 기록 edge_logs request.headers.x_client_info로 본다.
 - 설치 앱이 내려갔다 다시 떠 주소에 화면이 없으면 마지막으로 본 화면으로(app.js lastView, localStorage yh-last-view — 같은 계정·6시간 안).
 - 라우터는 화면마다 새 칸(.view-host)을 넘겨 늦은 응답이 다른 화면을 덮지 않게.

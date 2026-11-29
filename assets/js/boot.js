@@ -17,7 +17,7 @@ const slow1 = setTimeout(() => slowNote('서버 응답이 늦어지고 있습니
 const slow2 = setTimeout(() => slowNote('서버가 몹시 바쁩니다(무료 서버의 처리량 한도에 걸렸을 수 있습니다). 계속 기다리면 이어서 들어가고, 몇 분 뒤 다시 시도해도 됩니다.'), 25000);
 window.addEventListener('yh-booted', () => { clearTimeout(slow1); clearTimeout(slow2); }, { once: true });
 try {
-  const s = await serverState();
+  const s = await serverState(false);
   if (s.state === 'maintenance') goMaintenance();
   else await import('./app.js');
 } catch (e) {
