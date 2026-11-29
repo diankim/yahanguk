@@ -1,4 +1,4 @@
-create or replace function public.world_bot_dh_trace(b jsonb, rb jsonb, wetm boolean, uid uuid, c int, brace boolean, wet0 int, blocked boolean, glim int default 0) returns jsonb
+create or replace function public.world_bot_dh_trace(b jsonb, rb jsonb, wetm boolean, uid uuid, c int, brace boolean, wet0 int, blocked boolean, glim int default 0, tfail boolean default false) returns jsonb
  language plpgsql immutable set search_path to 'pg_catalog', 'public'
 as $f$
 declare h jsonb; sc numeric := 0; p int := c; i int; n int; nx int; wet int := wet0; tpos int; rift int[]; ex int; fell boolean := false; pf int;
@@ -35,6 +35,11 @@ begin
       sc := sc - 60; if wetm then wet := least(3, wet + 1); end if;
     elsif h ->> 'k' = 'tentacle' and uid in ((h ->> 'a')::uuid, (h ->> 'b')::uuid) then
       tpos := p;
+      if tfail then
+        sc := sc - 60;
+        nx := public.world_dh_step(p, 'C');
+        if nx is not null and not nx = any (rift) then p := nx; end if;
+      end if;
     end if;
   end loop;
   if fell then return jsonb_build_object('s', -5000, 'fell', true, 'p', p, 't', coalesce(tpos, p), 'pf', p); end if;
@@ -50,14 +55,14 @@ begin
   end loop;
   return jsonb_build_object('s', sc - case when wetm then 2 * wet else 0 end, 'p', p, 't', coalesce(tpos, p), 'pf', pf);
 end $f$;
-select pg_temp.yh_share('public.world_bot_dh_trace(jsonb, jsonb, boolean, uuid, int, boolean, int, boolean, int)');
+select pg_temp.yh_share('public.world_bot_dh_trace(jsonb, jsonb, boolean, uuid, int, boolean, int, boolean, int, boolean)');
 
 create or replace function public.world_bot_dh_plan(p_fight uuid) returns jsonb
  language plpgsql set search_path to 'pg_catalog', 'public'
 as $f$
 declare f public.world_gw_fights%rowtype; rb jsonb; x public.world_gw_members; hz jsonb; need int := 0; guiders uuid[] := '{}'; due_g boolean := false; g_left int := 99; keep_only boolean := false;
   hd int; na int; wetm boolean; blocked boolean := false; opts jsonb := '{}'; ch jsonb := '{}'; o jsonb; tr jsonb; c int; k int; s numeric;
-  tn jsonb; a uuid; bb uuid; tl int; oa jsonb; ob jsonb; bs numeric; pa jsonb; pb jsonb; tdist int; dist int;
+  tn jsonb; a uuid; bb uuid; tl int; oa jsonb; ob jsonb; bs numeric; pa jsonb; pb jsonb; tdist int; dist int; tent boolean; tf int; e0 jsonb; prim uuid[];
 begin
   select * into f from public.world_gw_fights where fight_id = p_fight;
   if not found or f.boss_id <> 'dohaesu' or f.status <> 'fight' then return null; end if;
@@ -75,22 +80,29 @@ begin
   end if;
   if need > 0 and hd is not null then
     guiders := array(select owner_id from public.world_gw_members where fight_id = p_fight and out_rounds = 0 and bot is not null and pos is not null
-      order by public.world_dh_dist(pos, hd), joined_at limit need);
-    blocked := not keep_only and cardinality(guiders) * 2 >= na
-      and (select count(*) from public.world_gw_members where owner_id = any (guiders) and fight_id = p_fight and public.world_dh_dist(pos, hd) <= 1) = cardinality(guiders);
+      order by public.world_dh_dist(pos, hd), joined_at limit need + 1);
+    prim := guiders[1:need];
+    blocked := not keep_only and cardinality(prim) * 2 >= na
+      and (select count(*) from public.world_gw_members where owner_id = any (prim) and fight_id = p_fight and public.world_dh_dist(pos, hd) <= 1) = cardinality(prim);
   end if;
   for x in select * from public.world_gw_members where fight_id = p_fight and out_rounds = 0 and bot is not null and pos is not null order by joined_at loop
     o := '[]';
+    tent := exists (select 1 from jsonb_array_elements(coalesce(f.board -> 'hz', '[]'::jsonb)) e where e ->> 'k' = 'tentacle' and (e ->> 'left')::int = 0 and x.owner_id::text in (e ->> 'a', e ->> 'b'));
     foreach c in array array[x.pos] || public.world_dh_nb(x.pos) loop
       for k in 0 .. 1 loop
-        tr := public.world_bot_dh_trace(f.board, rb, wetm, x.owner_id, c, k = 1, coalesce(x.gval, 0), blocked, g_left);
-        s := (tr ->> 's')::numeric - case when k = 1 then 6 else 0 end - case when c = x.pos then 0 else 0.5 end;
-        if x.owner_id = any (guiders) then
-          s := s - case when keep_only then 15 * greatest(0, public.world_dh_dist((tr ->> 'p')::int, hd) - 1) + 3 * public.world_dh_dist((tr ->> 'p')::int, hd)
-            when g_left = 0 then 0 else 60 * greatest(0, public.world_dh_dist((tr ->> 'pf')::int, hd) - g_left) + 4 * public.world_dh_dist((tr ->> 'pf')::int, hd) end;
-          if due_g and c = hd then s := s + 300; end if;
-        end if;
-        o := o || jsonb_build_array(tr || jsonb_build_object('s', s, 'c', c, 'br', k = 1));
+        e0 := null;
+        for tf in 0 .. case when tent then 1 else 0 end loop
+          tr := public.world_bot_dh_trace(f.board, rb, wetm, x.owner_id, c, k = 1, coalesce(x.gval, 0), blocked, g_left, tf = 1);
+          s := (tr ->> 's')::numeric - case when k = 1 then 6 else 0 end - case when c = x.pos then 0 else 0.5 end;
+          if x.owner_id = any (guiders) then
+            s := s - case when keep_only then 15 * greatest(0, public.world_dh_dist((tr ->> 'p')::int, hd) - 1) + 3 * public.world_dh_dist((tr ->> 'p')::int, hd)
+              when g_left = 0 then 0 else 60 * greatest(0, public.world_dh_dist((tr ->> 'pf')::int, hd) - g_left) + 4 * public.world_dh_dist((tr ->> 'pf')::int, hd) end;
+            if due_g and c = hd then s := s + 300; end if;
+          end if;
+          if tf = 0 then e0 := tr || jsonb_build_object('s', s, 'c', c, 'br', k = 1);
+          else e0 := e0 || jsonb_build_object('sf', s); end if;
+        end loop;
+        o := o || jsonb_build_array(e0);
       end loop;
     end loop;
     opts := opts || jsonb_build_object(x.owner_id::text, o);
@@ -103,8 +115,9 @@ begin
     for oa in select * from jsonb_array_elements(coalesce(opts -> a::text, (select jsonb_build_array(jsonb_build_object('s', 0, 'fixed', true, 'c', pos, 'p', pos, 't', pos)) from public.world_gw_members where fight_id = p_fight and owner_id = a))) loop
       for ob in select * from jsonb_array_elements(coalesce(opts -> bb::text, (select jsonb_build_array(jsonb_build_object('s', 0, 'fixed', true, 'c', pos, 'p', pos, 't', pos)) from public.world_gw_members where fight_id = p_fight and owner_id = bb))) loop
         tdist := public.world_dh_dist(case when tl = 0 then (oa ->> 't')::int else (oa ->> 'p')::int end, case when tl = 0 then (ob ->> 't')::int else (ob ->> 'p')::int end);
-        s := (oa ->> 's')::numeric + (ob ->> 's')::numeric
-          + case when tl = 0 then case when tdist >= dist then 0 else -400 end
+        s := case when tl = 0 and tdist < dist then coalesce((oa ->> 'sf')::numeric, (oa ->> 's')::numeric) + coalesce((ob ->> 'sf')::numeric, (ob ->> 's')::numeric) - 400
+            else (oa ->> 's')::numeric + (ob ->> 's')::numeric end
+          + case when tl = 0 then 0
                  else 8 * least(tdist, 6) - case when tl <= 2 then 40 * greatest(0, dist + 1 - tdist) else 0 end end;
         if s > bs then bs := s; pa := oa; pb := ob; end if;
       end loop;

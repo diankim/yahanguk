@@ -97,6 +97,10 @@ begin
       end if;
       a := a || coalesce(g, '{}'::jsonb);
     end if;
+    if f.boss_id = 'baekya' and (coalesce((f.board -> 'stun' ->> b.owner_id::text)::int = f.round, false)
+        or (f.board ? 'wn' and (a ->> 'a' = 'attack' or (a ->> 'a' = 'coop' and coalesce((select (s.effect ->> 'strike')::boolean from public.world_coop_skills s where s.skill_id = a ->> 's'), false))))) then
+      a := jsonb_build_object('a', 'guard');
+    end if;
     update public.world_gw_members set act = a, rest = false where fight_id = p_fight and owner_id = b.owner_id;
   end loop;
 end $f$;

@@ -34,6 +34,13 @@ def main():
            + "on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;\n")
     open(OUT, 'w', encoding='utf-8').write(out)
     sys.stderr.write(f'{OUT} {len(out.encode()):,} bytes\n')
+    m = os.path.join(ROOT, 'supabase/maintenance')
+    lock = ('lock table public.world_gw_fights, public.world_gw_members, public.world_tourneys, public.world_tourney_entries, '
+            'public.world_title_catalog, public.world_patch_notes, public.world_app_meta in access exclusive mode;\n')
+    bundle = (open(os.path.join(m, 'owner_inherit_begin.sql'), encoding='utf-8').read() + '\n' + lock + '\n' + out + '\n'
+              + open(os.path.join(m, 'owner_inherit_end.sql'), encoding='utf-8').read())
+    open(os.path.join(m, 'bundle_4_1_0.sql'), 'w', encoding='utf-8').write(bundle)
+    sys.stderr.write(f'bundle_4_1_0.sql {len(bundle.encode()):,} bytes\n')
 
 
 main()
