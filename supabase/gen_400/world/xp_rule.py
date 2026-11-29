@@ -1,4 +1,4 @@
-SIDE_XP_DIV = 12
+SIDE_XP_DIV = 22
 
 
 def side_xp(L):
