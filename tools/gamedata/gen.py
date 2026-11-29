@@ -134,6 +134,7 @@ def build(dsn):
     # 가방·창고 칸
     bag = q(dsn, "select to_json(column_default) from information_schema.columns where table_schema = 'public' and table_name = 'world_characters' and column_name = 'bag_capacity'")
     d['bag'] = {'base': int(re.match(r'\d+', bag).group(0))}
+    d['market'] = q(dsn, "select public.world_market_rules()")
     sr = q(dsn, "select public.world_storage_rules()")
     late = q(dsn, "select count(*) from world_story_chapters where seq between 6 and 10")
     reg_n = q(dsn, "select count(*) from world_quests where quest_id like 'rg\\_%\\_5'")
