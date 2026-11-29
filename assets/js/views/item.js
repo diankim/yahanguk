@@ -188,7 +188,7 @@ export function suitedJobs(o) {
 }
 const WEAPON_JOBS = { melee: ['artificer', 'analyst', 'bloodknight', 'spearman'], ranged: ['scout', 'tamer'], magic: ['exorcist', 'sealmaster', 'medic', 'formation'] };
 export const weaponJobs = o => Array.isArray(o?.equipment_traits?.jobs) ? o.equipment_traits.jobs : WEAPON_JOBS[o?.equipment_traits?.weapon_type || 'melee'] || [];
-const jobGear = o => o?.category === 'weapon' || (o?.category === 'armor' && Array.isArray(o.equipment_traits?.jobs));
+export const jobGear = o => o?.category === 'weapon' || (o?.category === 'armor' && Array.isArray(o.equipment_traits?.jobs));
 const weaponOk = (o, c) => !jobGear(o) || !c?.job_key || weaponJobs(o).includes(c.job_key);
 const weaponJobText = o => `${weaponJobs(o).map(nameOf).join('·')} ${o?.category === 'armor' ? '방어구' : '무기'}`;
 export const gearBlock = (o, c) => {
