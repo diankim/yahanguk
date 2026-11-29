@@ -334,6 +334,7 @@ async function craft(body, inv, stg) {
   const SORTS = { can: (a, b) => b.can - a.can || b.atLoc - a.atLoc || byLv(a, b), lv: byLv, lvd: (a, b) => byLv(b, a) };
   const furnLast = (a, b) => craftKinds.has('furniture') ? 0 : (a.kind === 'furniture') - (b.kind === 'furniture');
   const favFirst = (f => (a, b) => favs.has(b.r.id) - favs.has(a.r.id) || furnLast(a, b) || f(a, b))(SORTS[craftSort] || SORTS.can);
+  const freeFind = !!(cq.trim() || matFocus || recipeFocus);
   const rows = (inv.recipes || []).filter(r => (!matFocus || r.ingredients?.[baseOf(matFocus)]) && (!recipeFocus || r.id === recipeFocus)).map(r => {
     const lacks = Object.entries(r.ingredients || {}).filter(([k, n]) => Number(have[k] || 0) < n);
     const toolBy = !r.tool ? null : [...Object.keys(bagHave).filter(k => Number(bagHave[k]) > 0), ...eq].find(k => toolCovers(k, r.tool))
@@ -353,9 +354,9 @@ async function craft(body, inv, stg) {
     return { r, lacks, toolOk, toolBy, jobOk, lvOk, reqs, can, maxN: can ? Math.max(1, maxN) : 0, atLoc: atPlace(r.location, c.location), kind: kindOf(r), tier: cmap.get(r.output)?.tier };
   }).filter(x => { const t = cq.trim().toLowerCase(); if (!t) return true;
     return [x.r.name, x.r.output_name || nameOf(x.r.output)].join(' ').toLowerCase().includes(t); })
-    .filter(x => !craftFields.size || craftFields.has(x.r.field || (cookOut.has(x.r.output) ? 'cooking' : '')))
-    .filter(x => !craftKinds.size || craftKinds.has(x.kind))
-    .filter(x => !craftJobs.size || (x.kind === 'weapon' && weaponJobs(cmap.get(x.r.output)).some(j => craftJobs.has(j))))
+    .filter(x => freeFind || !craftFields.size || craftFields.has(x.r.field || (cookOut.has(x.r.output) ? 'cooking' : '')))
+    .filter(x => freeFind || !craftKinds.size || craftKinds.has(x.kind))
+    .filter(x => freeFind || !craftJobs.size || (x.kind === 'weapon' && weaponJobs(cmap.get(x.r.output)).some(j => craftJobs.has(j))))
     .filter(x => cq.trim() || craftFilter === 'all' || (craftFilter === 'fav' ? favs.has(x.r.id) : craftFilter === 'can' ? x.can : x.atLoc))
     .sort(favFirst);
   const kindCount = {}, jobCount = {}; (inv.recipes || []).forEach(r => { const k = kindOf(r); kindCount[k] = (kindCount[k] || 0) + 1; if (k === 'weapon') weaponJobs(cmap.get(r.output)).forEach(j => { jobCount[j] = (jobCount[j] || 0) + 1; }); });
