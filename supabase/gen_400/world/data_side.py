@@ -1,6 +1,7 @@
 import hashlib
 import json
 import data_quests as Q
+from xp_rule import side_xp
 
 tv, sr, cl, rs, ga, fi, wi, ex, cr, crf, sl, nd = Q.tv, Q.sr, Q.cl, Q.rs, Q.ga, Q.fi, Q.wi, Q.ex, Q.cr, Q.crf, Q.sl, Q.nd
 PD, SHORE, OFF, RIFT, BS, GEO, JBV, EBONY, FERRY = Q.PD, Q.SHORE, Q.OFF, Q.RIFT, Q.BS, Q.GEO, Q.JBV, Q.EBONY, Q.FERRY
@@ -1073,7 +1074,7 @@ on conflict (npc_key) do update set npc_name = excluded.npc_name, bio = excluded
     qrows, srows = [], []
     for i, q in enumerate(quests):
         mine = [s for s in steps if s['quest'] == q['id']]
-        tot = round(0.4 * xp_need(q['L']) * 0.25)
+        tot = side_xp(q['L'])
         task_steps = [s['step'] for s in mine if s['need'].get('tasks') or s['need'].get('give')]
         per = tot // max(1, len(task_steps))
         qrows.append(dict(quest_id=q['id'], cat=q['cat'], title=q['title'], summary=q['summary'], region_id=q['region'], min_level=q['L'], after=q['after'], sort=1700 + i, epilogue=[]))

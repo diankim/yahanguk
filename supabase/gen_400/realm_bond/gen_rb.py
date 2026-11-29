@@ -6,6 +6,7 @@ import re
 import sys
 
 import vault_rb
+from xp_rule import side_xp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -202,7 +203,7 @@ def quests_sql(RB, SQ, J, TA, known, RID, xp_need, fresh, errors):
                     errors.append(f"권역 이야기 {q['id']} 넘길 물품 없음: {it}")
             steps.append(dict(step=j + 1, title=st['title'], goal=st['title'], need=st['need'], lines=lines))
         task_steps = [x['step'] for x in steps if x['need'].get('tasks') or x['need'].get('give')]
-        per = round(0.4 * xp_need(L) * 0.25) // max(1, len(task_steps))
+        per = side_xp(L) // max(1, len(task_steps))
         need = next(x['need'] for x in RB['stages'] if x['n'] == s)
         qrows.append(dict(quest_id=q['id'], cat=RB['quest_cat'] + rv['name'], title=q['title'], summary=q['summary'], region_id=hub, min_level=L,
                           after=[OPEN_AFTER[k]] + ([f'rb_{k}_{s - 1}'] if s > 2 else []), sort=3900 + i, epilogue=[], open_req={'realm_bond': k, 'pts': need}))

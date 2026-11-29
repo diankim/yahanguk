@@ -1,4 +1,5 @@
 import os
+from xp_rule import side_xp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARTS = ['a_rules.sql', 'b_engine.sql', 'c_patch.sql', 'd_flow.sql', 'e_rewards.sql', 'f_miss.sql']
@@ -55,7 +56,7 @@ def emit(J, TA, known, RID, fresh, errors, xp_need):
     q = QUEST
     fresh('quest_ids', [q['id']], '퀘스트 id')
     task_steps = [i + 1 for i, st in enumerate(STEPS) if st['need'].get('tasks') or st['need'].get('give')]
-    per = round(0.4 * xp_need(q['L']) * 0.25) // max(1, len(task_steps))
+    per = side_xp(q['L']) // max(1, len(task_steps))
     srows = []
     for i, st in enumerate(STEPS):
         step = i + 1

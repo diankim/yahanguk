@@ -2,6 +2,7 @@ import hashlib
 import os
 import re
 import data_quests as Q
+from xp_rule import side_xp
 
 BS, GEO = Q.BS, Q.GEO
 nd, tv, cl, wi, ga = Q.nd, Q.tv, Q.cl, Q.wi, Q.ga
@@ -251,7 +252,7 @@ def emit(fresh, errors, J, TA, known, RID, xp_need):
     for k in q['items']:
         if k not in known: errors.append(f"직업 보조 물품 없음: {k}")
     steps = q['steps']
-    tot = round(0.4 * xp_need(L) * 0.25)
+    tot = side_xp(L)
     task_steps = [i + 1 for i, (_, need, _) in enumerate(steps) if need.get('tasks') or need.get('give')]
     per = tot // max(1, len(task_steps))
     srows = []

@@ -69,7 +69,7 @@ GOODS = [
     ('tg_dawn_oil', '해오름 향유', 'ho_city', 40, ['pd_city', 'jb_village'], '해오름성 첫볕에 우린 꽃기름. 바르면 아침 냄새가 난다.'),
 ]
 
-ROBBER = ('tr_water_bandit', '물길 강도', 'tide_gate', 'shadow', 'ambush',
+ROBBER = ('tr_water_bandit', '해적', 'tide_gate', 'shadow', 'ambush',
           '뱃길을 따라 숨어 다니며 짐배를 노리는 무리다. 안개 낀 물목에서 갈고리를 던져 뱃전에 붙는다.',
           {'beast_bone': 1, 'resin': 1})
 
@@ -117,7 +117,7 @@ TITLES = [
     ('tr_full', '하루 장사 한 배', 'full', 1, 2, {'gather_qty_pct': 2}, False, '한 번 팔기로 그날 몫(정가 합 3,000)을 꽉 채운다', '하루 팔 몫을 한 번에 풀어 놓을 만큼 짐을 실어 왔습니다.'),
     ('tr_send', '앉아서 버는 선주', 'send', 30, 2, {'travel_time_pct': -2}, False, '보내 둔 배가 30번 항구에 닿는다', '사람이 타지 않아도 배가 알아서 짐을 팔고 돌아옵니다.'),
     ('tr_raid_1', '뱃전을 지킨 이', 'raid', 1, 2, {'incoming_damage_pct': -1}, False, '뱃길 습격을 처음 물리친다', '뱃전으로 기어오른 것을 처음으로 물리쳐 짐을 지켰습니다.'),
-    ('tr_raid_2', '물길 강도의 악몽', 'raid', 30, 4, {'combat_damage_pct': 2, 'incoming_damage_pct': -2}, False, '뱃길 습격을 30번 물리친다', '물길 강도들 사이에 이 배만은 건드리지 말라는 말이 돕니다.'),
+    ('tr_raid_2', '해적의 악몽', 'raid', 30, 4, {'combat_damage_pct': 2, 'incoming_damage_pct': -2}, False, '뱃길 습격을 30번 물리친다', '해적들 사이에 이 배만은 건드리지 말라는 말이 돕니다.'),
     ('tr_ocean', '대양을 가르는 선주', 'ocean', 1, 4, {'travel_time_pct': -3, 'encounter_pct': -3}, False, '대양함선 선장으로 바다를 건넌다', '대양함선을 몰고 큰 바다를 가로질렀습니다.'),
     ('tr_crew', '세 가지 덤을 아는 뱃사람', 'crew', 3, 3, {'healing_pct': 2, 'mental_loss_pct': -2}, False, '동료와 함께 떠나 물길 줄이기·함께 막기·함께 흥정을 한 번씩 모두 쓴다(선장·동승 모두 셈)', '함께 탄 동료와 물길을 줄이고, 함께 막고, 함께 흥정해 보았습니다.'),
     ('tr_best', '한탕의 전설', 'best', 5001, 4, {'rare_loot_pct': 3, 'craft_quality': 2}, True, '한 번 팔기로 5,000전 넘게 받는다', '한 번 짐을 풀어 5,000전 넘게 받아 낸 이야기가 선창마다 돕니다.'),
