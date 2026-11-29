@@ -5,7 +5,7 @@ import { AFFIL_VS_FACTION, jobLoreHtml, affilLoreHtml, primerHtml } from '../lor
 import { MAJOR_FACTIONS } from './common.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
-import { WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, FACTION_SPREAD, FACTION_BOOST, FACTION_HOME, FACTION_CAP, FACTION_SCORE, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, EXP_MINUTES, IDLE_MINUTES, durList } from '../rules.js';
+import { WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, FACTION_SPREAD, FACTION_BOOST, FACTION_HOME, FACTION_CAP, FACTION_SCORE, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
 const mukStages = () => GD.domains?.mukjeok?.fx?.blur?.stages || [];
@@ -1892,8 +1892,8 @@ const S = [
     <ul>
       <li>시간은 ${durList(IDLE_MINUTES)} 가운데 고릅니다. 시간 단추마다 받을 것이 미리 보입니다.</li>
       <li><b>보상</b>은 시간에 비례합니다.
-        <ul><li>숙련 경험·회복은 시간당 약 4.2입니다.</li>
-          <li>경험치는 수련이 가장 많고, 조사·정비·휴식 순입니다. 최고 레벨이면 경험치가 없습니다.</li>
+        <ul><li>고른 기술(숙련) 경험은 시간당 ${GD.idle?.skill_h ?? 20}, 휴식의 체력·정신·영력 회복은 시간당 ${GD.idle?.rest_h ?? 10}입니다.</li>
+          <li>경험치는 같은 레벨에서 원정 1시간에 받는 경험치(덤 빼고)의 수련 ${IDLE_PCT.training}% · 조사 ${IDLE_PCT.research}% · 정비 ${IDLE_PCT.maintenance}% · 휴식 ${IDLE_PCT.rest}%를 시간만큼 받습니다. 원정보다 훨씬 적어, 자율만으로 크게 자라지는 않습니다. 최고 레벨이면 경험치가 없습니다.</li>
           <li>끝나기 전에 「그만두기」를 누르면 지난 시간만큼만 받습니다.</li></ul></li>
       <li><b>자율 활동 중에 못 하는 것</b>: 이동 · 탐색 · 전투 · 채집 · 낚시 · 휴식 · 제작 · 분해 · 강화 · 수리 · 상점 · 거래소 · 직접 거래 · 원정 · 구조 · 의뢰 같은 현장 행동, 그리고 퀘스트 받기·보고 · 세력 일 · 창고 · 물품 사용처럼 그 자리에서 하는 일(이동·원정 중과 같습니다)</li>
       <li><b>자율 활동 중에도 되는 것</b>: 능력치 · 칭호 · 꾸미기 · 채팅 · 장비 바꾸기 · 전리품 분배</li>

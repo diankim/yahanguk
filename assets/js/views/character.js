@@ -39,7 +39,7 @@ const maintSkill = () => idleLineOf('maintenance')?.name || nameOf(store.charact
 const idleLineSel = k => { const list = idleChoices?.[k]; if (!list?.length) return ''; const cur = idleLineOf(k)?.line;
   return `<label class="idle-line"><span>올릴 기술</span><select data-idle-line="${k}">${list.map(x => `<option value="${esc(x.line)}" ${x.line === cur ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>`; };
 function idleReward(k, min, level, early = false) {
-  const h = min / 60, lo = early ? 0 : 1, gain = Math.max(lo, idleGain(h)), xp = level >= LEVEL_CAP ? 0 : Math.max(lo, idleXp(k, h));
+  const h = min / 60, lo = early ? 0 : 1, gain = Math.max(lo, idleGain(k, h)), xp = level >= LEVEL_CAP ? 0 : Math.max(lo, idleXp(k, h, level));
   const out = xp ? [`경험치 +${xpGot(xp)}`] : [];
   if (early && !gain && !xp) return ['받을 보상 없음'];
   if (k === 'training') out.push(`전투 숙련 +${gain}`, `${trainSkill()} 기술 +${gain}`);

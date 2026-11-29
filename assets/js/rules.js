@@ -103,9 +103,13 @@ export const COOP_RULE = {
 };
 
 
-const ID = GD.idle || { rate: { training: 12, research: 10, maintenance: 8, rest: 3 }, gain: 12, eff: 0.35 };
-export const idleGain = h => Math.floor(h * ID.gain * ID.eff);
-export const idleXp = (k, h) => Math.floor(h * (ID.rate[k] ?? ID.rate.rest) * ID.eff);
+const ID = GD.idle || { xp_pct: { training: 10, research: 8, maintenance: 7, rest: 2.5 }, skill_h: 20, rest_h: 10 };
+const EX = GD.expXp || { searches: 30, fight: 0.42, near: { 60: 0.85 } };
+const nearOf = min => { const ks = Object.keys(EX.near || {}).map(Number).filter(k => k <= min).sort((a, b) => b - a); return ks.length ? EX.near[ks[0]] : 0.85; };
+export const expHourXp = level => EX.searches * nearOf(60) * (8 + EX.fight * (18 + 3 * Math.max(1, level)));
+export const IDLE_PCT = ID.xp_pct;
+export const idleGain = (k, h) => Math.floor(h * (k === 'rest' ? ID.rest_h : ID.skill_h));
+export const idleXp = (k, h, level) => Math.floor(h * expHourXp(level) * (ID.xp_pct[k] ?? ID.xp_pct.rest) / 100);
 
 const JC = GD.jobChange || { cd_min: 60 };
 export const IDENTITY_NOTE = `이름과 소속은 바꿀 수 없습니다. 직업은 안전지대 상점에서 파는 「환골탈태 서첩」으로 바꿀 수 있습니다(쓴 뒤 ${JC.cd_min}분 동안은 다시 쓸 수 없음).`;

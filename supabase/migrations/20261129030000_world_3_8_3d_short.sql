@@ -24,7 +24,7 @@ create or replace function public.world_expedition_xp_rules() returns jsonb lang
 $function$;
 
 create or replace function public.world_idle_rules() returns jsonb language sql immutable as $function$
-  select jsonb_build_object('rate', jsonb_build_object('training', 12, 'research', 10, 'maintenance', 8, 'rest', 3), 'gain', 12, 'eff', 0.35,
+  select jsonb_build_object('xp_pct', jsonb_build_object('training', 10, 'research', 8, 'maintenance', 7, 'rest', 2.5), 'skill_h', 20, 'rest_h', 10,
     'minutes', jsonb_build_array(15, 30, 60, 240, 480))
 $function$;
 
@@ -72,6 +72,38 @@ select pg_temp.yh_fix('world_party_expedition_propose(uuid,integer,text)', array
   $a$if p_minutes is null or p_minutes not in (30, 60, 120, 240, 480) then$a$,
   $a$if p_minutes is null or not (public.world_expedition_xp_rules() -> 'minutes') @> to_jsonb(p_minutes) then$a$]);
 
+create or replace function public.world_idle_xp(p_level integer, p_activity text, p_hours numeric) returns integer language sql stable set search_path to '' as $function$
+  select case when p_level >= public.world_level_cap() then 0 else floor(p_hours * public.world_expedition_base_xp(p_level, 60)
+    * coalesce((public.world_idle_rules() -> 'xp_pct' ->> p_activity)::numeric, (public.world_idle_rules() -> 'xp_pct' ->> 'rest')::numeric) / 100)::int end
+$function$;
+revoke all on function public.world_idle_xp(integer, text, numeric) from public, anon, authenticated;
+
+create or replace function public.world_idle_gain(p_activity text, p_hours numeric) returns integer language sql immutable set search_path to '' as $function$
+  select floor(p_hours * (public.world_idle_rules() ->> case when p_activity = 'rest' then 'rest_h' else 'skill_h' end)::numeric)::int
+$function$;
+revoke all on function public.world_idle_gain(text, numeric) from public, anon, authenticated;
+
+do $$
+declare o text := (select rolname from pg_roles r join pg_proc p on p.proowner = r.oid where p.oid = 'public.world_claim_idle_activity()'::regprocedure);
+begin
+  if o <> 'postgres' then
+    execute format('grant execute on function public.world_idle_xp(integer, text, numeric) to %I', o);
+    execute format('grant execute on function public.world_idle_gain(text, numeric) to %I', o);
+    execute format('grant execute on function public.world_idle_rules() to %I', o);
+    execute format('grant execute on function public.world_expedition_base_xp(integer, integer) to %I', o);
+    execute format('grant execute on function public.world_expedition_xp_rules() to %I', o);
+    execute format('grant execute on function public.world_expedition_full_bonus(integer) to %I', o);
+  end if;
+end $$;
+
+select pg_temp.yh_fix('world_claim_idle_activity', array[
+  $a$v_gain:=case when v_early then floor(v_hours*(public.world_idle_rules()->>'gain')::numeric*(public.world_idle_rules()->>'eff')::numeric)::integer else greatest(1,floor(v_hours*(public.world_idle_rules()->>'gain')::numeric*(public.world_idle_rules()->>'eff')::numeric)::integer) end;$a$,
+  $a$v_gain:=case when v_early then public.world_idle_gain(v.activity_type, v_hours) else greatest(1, public.world_idle_gain(v.activity_type, v_hours)) end;$a$,
+  $a$v_exp:=case when c.level>=public.world_level_cap() then 0 else greatest(case when v_early then 0 else 1 end,floor(v_hours*coalesce((public.world_idle_rules()->'rate'->>v.activity_type)::numeric, (public.world_idle_rules()->'rate'->>'rest')::numeric)*(public.world_idle_rules()->>'eff')::numeric)::integer) end;$a$,
+  $a$v_exp:=case when c.level>=public.world_level_cap() then 0 else greatest(case when v_early then 0 else 1 end, public.world_idle_xp(c.level, v.activity_type, v_hours)) end;$a$,
+  $a$'efficiency',0.35,'level_cap'$a$,
+  $a$'level_cap'$a$]);
+
 select pg_temp.yh_fix('world_start_idle_activity(text,integer)', array[
   $a$if p_duration_minutes not in (30,60,240,480) then raise exception '시간은 30분, 1시간, 4시간, 8시간 중에서 선택하세요.'; end if;$a$,
   $a$if p_duration_minutes is null or not (public.world_idle_rules() -> 'minutes') @> to_jsonb(p_duration_minutes) then raise exception '시간은 15분, 30분, 1시간, 4시간, 8시간 중에서 선택하세요.'; end if;$a$]);
@@ -84,7 +116,7 @@ update public.world_quest_steps s
 
 select public.world_quest_label_refresh();
 
-update public.world_patch_notes set body = body || E'\n- [원정·자율] 원정과 자율 활동에 15분이 생겼습니다. 15분 원정은 두 회차이고, 보상은 보낸 시간만큼입니다. 「자율 활동을 30분 이상」 하라던 이야기 할 일은 15분 이상이면 됩니다.'
+update public.world_patch_notes set body = body || E'\n- [원정·자율] 원정과 자율 활동에 15분이 생겼습니다. 15분 원정은 두 회차이고, 보상은 보낸 시간만큼입니다. 「자율 활동을 30분 이상」 하라던 이야기 할 일은 15분 이상이면 됩니다.\n- [자율] 자율 활동 보상을 올렸습니다. 경험치는 같은 레벨 원정 1시간 경험치의 일부(수련 10% · 조사 8% · 정비 7% · 휴식 2.5%)를 시간만큼 받고, 고른 기술 경험은 시간당 20, 휴식 회복은 시간당 10입니다. 원정보다는 적게 받습니다.'
 where note_id = '3.8.0' and position('[원정·자율] 원정과 자율 활동에 15분' in body) = 0;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261129030000', now())
