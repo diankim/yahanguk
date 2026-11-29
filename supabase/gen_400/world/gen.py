@@ -19,7 +19,7 @@ CAP = D.CAP
 REF = json.load(open(os.path.join(HERE, 'ref', 'existing_names.json')))
 errors = []
 warns = []
-DB_VERSION = '20261128000000'
+DB_VERSION = '20261202000000'
 
 
 def fresh(kind, names, label):
