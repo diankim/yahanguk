@@ -1,0 +1,180 @@
+analyst	38	{"attack": 411, "crit": 60.0, "eva": 39.0, "heal": 23, "inc": 0.0, "pres": 5, "red": 59.7, "style": "melee"}
+analyst	39	{"attack": 415, "crit": 60.0, "eva": 39.7, "heal": 23, "inc": 0.0, "pres": 5, "red": 60.0, "style": "melee"}
+analyst	40	{"attack": 421, "crit": 60.0, "eva": 40.0, "heal": 23, "inc": 0.0, "pres": 5, "red": 60.2, "style": "melee"}
+analyst	41	{"attack": 424, "crit": 60.0, "eva": 40.0, "heal": 23, "inc": 0.0, "pres": 5, "red": 60.4, "style": "melee"}
+analyst	42	{"attack": 471, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 63.4, "style": "melee"}
+analyst	43	{"attack": 475, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 63.2, "style": "melee"}
+analyst	44	{"attack": 481, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 63.8, "style": "melee"}
+analyst	45	{"attack": 484, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 64.0, "style": "melee"}
+analyst	46	{"attack": 490, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 63.8, "style": "melee"}
+analyst	47	{"attack": 527, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 65.6, "style": "melee"}
+analyst	48	{"attack": 533, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 66.1, "style": "melee"}
+analyst	49	{"attack": 536, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 66.3, "style": "melee"}
+analyst	50	{"attack": 542, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 66.1, "style": "melee"}
+analyst	51	{"attack": 546, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 66.6, "style": "melee"}
+analyst	52	{"attack": 552, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 66.8, "style": "melee"}
+analyst	53	{"attack": 580, "crit": 60.0, "eva": 40.0, "heal": 31, "inc": 0.0, "pres": 5, "red": 67.6, "style": "melee"}
+analyst	54	{"attack": 586, "crit": 60.0, "eva": 40.0, "heal": 31, "inc": 0.0, "pres": 5, "red": 68.1, "style": "melee"}
+analyst	55	{"attack": 590, "crit": 60.0, "eva": 40.0, "heal": 31, "inc": 0.0, "pres": 5, "red": 68.3, "style": "melee"}
+artificer	38	{"attack": 265, "crit": 20.2, "eva": 8.9, "heal": 28, "inc": -40.5, "pres": 300, "red": 79.9, "style": "melee"}
+artificer	39	{"attack": 267, "crit": 20.2, "eva": 9.2, "heal": 28, "inc": -40.5, "pres": 300, "red": 80.2, "style": "melee"}
+artificer	40	{"attack": 271, "crit": 20.2, "eva": 9.4, "heal": 28, "inc": -40.5, "pres": 300, "red": 80.3, "style": "melee"}
+artificer	41	{"attack": 273, "crit": 20.2, "eva": 9.7, "heal": 28, "inc": -40.5, "pres": 300, "red": 80.6, "style": "melee"}
+artificer	42	{"attack": 303, "crit": 22.2, "eva": 8.8, "heal": 32, "inc": -43.5, "pres": 300, "red": 82.2, "style": "melee"}
+artificer	43	{"attack": 305, "crit": 22.2, "eva": 9.0, "heal": 32, "inc": -43.5, "pres": 300, "red": 82.4, "style": "melee"}
+artificer	44	{"attack": 309, "crit": 22.2, "eva": 9.3, "heal": 32, "inc": -43.5, "pres": 300, "red": 82.5, "style": "melee"}
+artificer	45	{"attack": 311, "crit": 22.2, "eva": 9.6, "heal": 32, "inc": -43.5, "pres": 300, "red": 82.7, "style": "melee"}
+artificer	46	{"attack": 315, "crit": 22.2, "eva": 9.8, "heal": 32, "inc": -43.5, "pres": 300, "red": 82.8, "style": "melee"}
+artificer	47	{"attack": 339, "crit": 23.2, "eva": 9.5, "heal": 34, "inc": -45.0, "pres": 300, "red": 83.9, "style": "melee"}
+artificer	48	{"attack": 342, "crit": 23.2, "eva": 9.7, "heal": 34, "inc": -45.0, "pres": 300, "red": 84.0, "style": "melee"}
+artificer	49	{"attack": 345, "crit": 23.2, "eva": 10.0, "heal": 34, "inc": -45.0, "pres": 300, "red": 84.1, "style": "melee"}
+artificer	50	{"attack": 348, "crit": 23.2, "eva": 10.3, "heal": 34, "inc": -45.0, "pres": 300, "red": 84.2, "style": "melee"}
+artificer	51	{"attack": 351, "crit": 23.2, "eva": 10.5, "heal": 34, "inc": -45.0, "pres": 300, "red": 84.4, "style": "melee"}
+artificer	52	{"attack": 355, "crit": 23.2, "eva": 10.8, "heal": 34, "inc": -45.0, "pres": 300, "red": 84.5, "style": "melee"}
+artificer	53	{"attack": 373, "crit": 24.2, "eva": 11.1, "heal": 36, "inc": -46.5, "pres": 300, "red": 85.1, "style": "melee"}
+artificer	54	{"attack": 376, "crit": 24.2, "eva": 11.3, "heal": 36, "inc": -46.5, "pres": 300, "red": 85.2, "style": "melee"}
+artificer	55	{"attack": 379, "crit": 24.2, "eva": 11.6, "heal": 36, "inc": -46.5, "pres": 300, "red": 85.3, "style": "melee"}
+bloodknight	38	{"attack": 292, "crit": 18.2, "eva": 9.0, "heal": 31, "inc": -30.5, "pres": 300, "red": 80.0, "style": "melee"}
+bloodknight	39	{"attack": 294, "crit": 18.2, "eva": 9.3, "heal": 31, "inc": -30.5, "pres": 300, "red": 80.3, "style": "melee"}
+bloodknight	40	{"attack": 298, "crit": 18.2, "eva": 9.5, "heal": 31, "inc": -30.5, "pres": 300, "red": 80.4, "style": "melee"}
+bloodknight	41	{"attack": 301, "crit": 18.2, "eva": 9.8, "heal": 31, "inc": -30.5, "pres": 300, "red": 80.7, "style": "melee"}
+bloodknight	42	{"attack": 334, "crit": 20.2, "eva": 8.9, "heal": 35, "inc": -33.5, "pres": 300, "red": 82.3, "style": "melee"}
+bloodknight	43	{"attack": 337, "crit": 20.2, "eva": 9.1, "heal": 35, "inc": -33.5, "pres": 300, "red": 82.5, "style": "melee"}
+bloodknight	44	{"attack": 341, "crit": 20.2, "eva": 9.4, "heal": 35, "inc": -33.5, "pres": 300, "red": 82.6, "style": "melee"}
+bloodknight	45	{"attack": 344, "crit": 20.2, "eva": 9.6, "heal": 35, "inc": -33.5, "pres": 300, "red": 82.8, "style": "melee"}
+bloodknight	46	{"attack": 348, "crit": 20.2, "eva": 9.9, "heal": 35, "inc": -33.5, "pres": 300, "red": 82.9, "style": "melee"}
+bloodknight	47	{"attack": 374, "crit": 21.2, "eva": 9.6, "heal": 37, "inc": -35.0, "pres": 300, "red": 83.9, "style": "melee"}
+bloodknight	48	{"attack": 378, "crit": 21.2, "eva": 9.8, "heal": 37, "inc": -35.0, "pres": 300, "red": 84.0, "style": "melee"}
+bloodknight	49	{"attack": 380, "crit": 21.2, "eva": 10.1, "heal": 37, "inc": -35.0, "pres": 300, "red": 84.2, "style": "melee"}
+bloodknight	50	{"attack": 384, "crit": 21.2, "eva": 10.4, "heal": 37, "inc": -35.0, "pres": 300, "red": 84.3, "style": "melee"}
+bloodknight	51	{"attack": 387, "crit": 21.2, "eva": 10.6, "heal": 37, "inc": -35.0, "pres": 300, "red": 84.4, "style": "melee"}
+bloodknight	52	{"attack": 391, "crit": 21.2, "eva": 10.9, "heal": 37, "inc": -35.0, "pres": 300, "red": 84.5, "style": "melee"}
+bloodknight	53	{"attack": 411, "crit": 22.2, "eva": 11.1, "heal": 39, "inc": -36.5, "pres": 300, "red": 85.2, "style": "melee"}
+bloodknight	54	{"attack": 415, "crit": 22.2, "eva": 11.4, "heal": 39, "inc": -36.5, "pres": 300, "red": 85.3, "style": "melee"}
+bloodknight	55	{"attack": 418, "crit": 22.2, "eva": 11.7, "heal": 39, "inc": -36.5, "pres": 300, "red": 85.4, "style": "melee"}
+exorcist	38	{"attack": 350, "crit": 59.1, "eva": 34.2, "heal": 23, "inc": -6.0, "pres": 5, "red": 57.8, "style": "magic"}
+exorcist	39	{"attack": 354, "crit": 59.1, "eva": 34.8, "heal": 23, "inc": -6.0, "pres": 5, "red": 58.1, "style": "magic"}
+exorcist	40	{"attack": 359, "crit": 59.1, "eva": 35.3, "heal": 23, "inc": -6.0, "pres": 5, "red": 58.4, "style": "magic"}
+exorcist	41	{"attack": 363, "crit": 59.1, "eva": 35.8, "heal": 23, "inc": -6.0, "pres": 5, "red": 58.6, "style": "magic"}
+exorcist	42	{"attack": 400, "crit": 60.0, "eva": 38.3, "heal": 27, "inc": -6.0, "pres": 5, "red": 61.2, "style": "magic"}
+exorcist	43	{"attack": 404, "crit": 60.0, "eva": 38.9, "heal": 27, "inc": -6.0, "pres": 5, "red": 61.4, "style": "magic"}
+exorcist	44	{"attack": 409, "crit": 60.0, "eva": 39.4, "heal": 27, "inc": -6.0, "pres": 5, "red": 61.6, "style": "magic"}
+exorcist	45	{"attack": 413, "crit": 60.0, "eva": 39.9, "heal": 27, "inc": -6.0, "pres": 5, "red": 61.8, "style": "magic"}
+exorcist	46	{"attack": 418, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": -6.0, "pres": 5, "red": 62.0, "style": "magic"}
+exorcist	47	{"attack": 448, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": -6.0, "pres": 5, "red": 63.8, "style": "magic"}
+exorcist	48	{"attack": 453, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": -6.0, "pres": 5, "red": 64.0, "style": "magic"}
+exorcist	49	{"attack": 457, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": -6.0, "pres": 5, "red": 64.2, "style": "magic"}
+exorcist	50	{"attack": 462, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": -6.0, "pres": 5, "red": 64.4, "style": "magic"}
+exorcist	51	{"attack": 466, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": -6.0, "pres": 5, "red": 64.6, "style": "magic"}
+exorcist	52	{"attack": 471, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": -6.0, "pres": 5, "red": 64.7, "style": "magic"}
+exorcist	53	{"attack": 494, "crit": 60.0, "eva": 40.0, "heal": 31, "inc": -6.0, "pres": 5, "red": 66.0, "style": "magic"}
+exorcist	54	{"attack": 499, "crit": 60.0, "eva": 40.0, "heal": 31, "inc": -6.0, "pres": 5, "red": 66.2, "style": "magic"}
+exorcist	55	{"attack": 503, "crit": 60.0, "eva": 40.0, "heal": 31, "inc": -6.0, "pres": 5, "red": 66.3, "style": "magic"}
+formation	38	{"attack": 273, "crit": 25.0, "eva": 40.0, "heal": 15, "inc": -6.0, "pres": 5, "red": 60.7, "style": "magic"}
+formation	39	{"attack": 276, "crit": 25.0, "eva": 40.0, "heal": 15, "inc": -6.0, "pres": 5, "red": 61.0, "style": "magic"}
+formation	40	{"attack": 280, "crit": 25.0, "eva": 40.0, "heal": 15, "inc": -6.0, "pres": 5, "red": 61.2, "style": "magic"}
+formation	41	{"attack": 283, "crit": 25.0, "eva": 40.0, "heal": 15, "inc": -6.0, "pres": 5, "red": 61.5, "style": "magic"}
+formation	42	{"attack": 313, "crit": 28.0, "eva": 40.0, "heal": 19, "inc": -6.0, "pres": 5, "red": 64.8, "style": "magic"}
+formation	43	{"attack": 316, "crit": 28.0, "eva": 40.0, "heal": 19, "inc": -6.0, "pres": 5, "red": 65.0, "style": "magic"}
+formation	44	{"attack": 319, "crit": 28.0, "eva": 40.0, "heal": 19, "inc": -6.0, "pres": 5, "red": 64.9, "style": "magic"}
+formation	45	{"attack": 323, "crit": 28.0, "eva": 40.0, "heal": 19, "inc": -6.0, "pres": 5, "red": 65.1, "style": "magic"}
+formation	46	{"attack": 326, "crit": 28.0, "eva": 40.0, "heal": 19, "inc": -6.0, "pres": 5, "red": 65.3, "style": "magic"}
+formation	47	{"attack": 350, "crit": 30.0, "eva": 40.0, "heal": 21, "inc": -6.0, "pres": 5, "red": 67.5, "style": "magic"}
+formation	48	{"attack": 354, "crit": 30.0, "eva": 40.0, "heal": 21, "inc": -6.0, "pres": 5, "red": 67.6, "style": "magic"}
+formation	49	{"attack": 357, "crit": 30.0, "eva": 40.0, "heal": 21, "inc": -6.0, "pres": 5, "red": 67.8, "style": "magic"}
+formation	50	{"attack": 361, "crit": 30.0, "eva": 40.0, "heal": 21, "inc": -6.0, "pres": 5, "red": 68.0, "style": "magic"}
+formation	51	{"attack": 364, "crit": 30.0, "eva": 40.0, "heal": 21, "inc": -6.0, "pres": 5, "red": 68.2, "style": "magic"}
+formation	52	{"attack": 367, "crit": 30.0, "eva": 40.0, "heal": 21, "inc": -6.0, "pres": 5, "red": 68.3, "style": "magic"}
+formation	53	{"attack": 386, "crit": 32.0, "eva": 40.0, "heal": 23, "inc": -6.0, "pres": 5, "red": 69.9, "style": "magic"}
+formation	54	{"attack": 390, "crit": 32.0, "eva": 40.0, "heal": 23, "inc": -6.0, "pres": 5, "red": 70.0, "style": "magic"}
+formation	55	{"attack": 393, "crit": 32.0, "eva": 40.0, "heal": 23, "inc": -6.0, "pres": 5, "red": 70.2, "style": "magic"}
+medic	38	{"attack": 283, "crit": 24.2, "eva": 40.0, "heal": 68, "inc": 0.0, "pres": 5, "red": 61.9, "style": "magic"}
+medic	39	{"attack": 286, "crit": 24.2, "eva": 40.0, "heal": 68, "inc": 0.0, "pres": 5, "red": 62.2, "style": "magic"}
+medic	40	{"attack": 290, "crit": 24.2, "eva": 40.0, "heal": 68, "inc": 0.0, "pres": 5, "red": 62.4, "style": "magic"}
+medic	41	{"attack": 293, "crit": 24.2, "eva": 40.0, "heal": 68, "inc": 0.0, "pres": 5, "red": 62.6, "style": "magic"}
+medic	42	{"attack": 324, "crit": 27.2, "eva": 40.0, "heal": 72, "inc": 0.0, "pres": 5, "red": 65.8, "style": "magic"}
+medic	43	{"attack": 327, "crit": 27.2, "eva": 40.0, "heal": 72, "inc": 0.0, "pres": 5, "red": 66.0, "style": "magic"}
+medic	44	{"attack": 331, "crit": 27.2, "eva": 40.0, "heal": 72, "inc": 0.0, "pres": 5, "red": 66.1, "style": "magic"}
+medic	45	{"attack": 334, "crit": 27.2, "eva": 40.0, "heal": 72, "inc": 0.0, "pres": 5, "red": 66.3, "style": "magic"}
+medic	46	{"attack": 338, "crit": 27.2, "eva": 40.0, "heal": 72, "inc": 0.0, "pres": 5, "red": 66.5, "style": "magic"}
+medic	47	{"attack": 363, "crit": 29.2, "eva": 40.0, "heal": 74, "inc": 0.0, "pres": 5, "red": 68.3, "style": "magic"}
+medic	48	{"attack": 366, "crit": 29.2, "eva": 40.0, "heal": 74, "inc": 0.0, "pres": 5, "red": 68.5, "style": "magic"}
+medic	49	{"attack": 370, "crit": 29.2, "eva": 40.0, "heal": 74, "inc": 0.0, "pres": 5, "red": 68.6, "style": "magic"}
+medic	50	{"attack": 374, "crit": 29.2, "eva": 40.0, "heal": 74, "inc": 0.0, "pres": 5, "red": 68.8, "style": "magic"}
+medic	51	{"attack": 377, "crit": 29.2, "eva": 40.0, "heal": 74, "inc": 0.0, "pres": 5, "red": 69.0, "style": "magic"}
+medic	52	{"attack": 381, "crit": 29.2, "eva": 40.0, "heal": 74, "inc": 0.0, "pres": 5, "red": 69.1, "style": "magic"}
+medic	53	{"attack": 400, "crit": 31.2, "eva": 40.0, "heal": 76, "inc": 0.0, "pres": 5, "red": 70.6, "style": "magic"}
+medic	54	{"attack": 404, "crit": 31.2, "eva": 40.0, "heal": 76, "inc": 0.0, "pres": 5, "red": 70.7, "style": "magic"}
+medic	55	{"attack": 407, "crit": 31.2, "eva": 40.0, "heal": 76, "inc": 0.0, "pres": 5, "red": 70.9, "style": "magic"}
+scout	38	{"attack": 338, "crit": 60.0, "eva": 40.0, "heal": 23, "inc": 0.0, "pres": 5, "red": 56.2, "style": "ranged"}
+scout	39	{"attack": 342, "crit": 60.0, "eva": 40.0, "heal": 23, "inc": 0.0, "pres": 5, "red": 56.4, "style": "ranged"}
+scout	40	{"attack": 346, "crit": 60.0, "eva": 40.0, "heal": 23, "inc": 0.0, "pres": 5, "red": 56.7, "style": "ranged"}
+scout	41	{"attack": 350, "crit": 60.0, "eva": 40.0, "heal": 23, "inc": 0.0, "pres": 5, "red": 57.0, "style": "ranged"}
+scout	42	{"attack": 387, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 59.5, "style": "ranged"}
+scout	43	{"attack": 391, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 59.7, "style": "ranged"}
+scout	44	{"attack": 395, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 60.0, "style": "ranged"}
+scout	45	{"attack": 399, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 60.2, "style": "ranged"}
+scout	46	{"attack": 404, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 60.4, "style": "ranged"}
+scout	47	{"attack": 434, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 62.1, "style": "ranged"}
+scout	48	{"attack": 438, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 62.3, "style": "ranged"}
+scout	49	{"attack": 442, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 62.6, "style": "ranged"}
+scout	50	{"attack": 446, "crit": 60.0, "eva": 38.1, "heal": 29, "inc": 0.0, "pres": 5, "red": 67.2, "style": "ranged"}
+scout	51	{"attack": 450, "crit": 60.0, "eva": 38.4, "heal": 29, "inc": 0.0, "pres": 5, "red": 67.3, "style": "ranged"}
+scout	52	{"attack": 455, "crit": 60.0, "eva": 39.1, "heal": 29, "inc": 0.0, "pres": 5, "red": 67.5, "style": "ranged"}
+scout	53	{"attack": 478, "crit": 60.0, "eva": 39.5, "heal": 31, "inc": 0.0, "pres": 5, "red": 68.6, "style": "ranged"}
+scout	54	{"attack": 483, "crit": 60.0, "eva": 40.0, "heal": 31, "inc": 0.0, "pres": 5, "red": 68.7, "style": "ranged"}
+scout	55	{"attack": 487, "crit": 60.0, "eva": 40.0, "heal": 31, "inc": 0.0, "pres": 5, "red": 68.9, "style": "ranged"}
+sealmaster	38	{"attack": 348, "crit": 35.1, "eva": 40.0, "heal": 23, "inc": 0.0, "pres": 11, "red": 69.7, "style": "magic"}
+sealmaster	39	{"attack": 352, "crit": 35.1, "eva": 40.0, "heal": 23, "inc": 0.0, "pres": 11, "red": 69.8, "style": "magic"}
+sealmaster	40	{"attack": 357, "crit": 35.1, "eva": 40.0, "heal": 23, "inc": 0.0, "pres": 11, "red": 69.9, "style": "magic"}
+sealmaster	41	{"attack": 361, "crit": 35.1, "eva": 40.0, "heal": 23, "inc": 0.0, "pres": 11, "red": 70.1, "style": "magic"}
+sealmaster	42	{"attack": 398, "crit": 38.8, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 71.4, "style": "magic"}
+sealmaster	43	{"attack": 402, "crit": 38.8, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 71.5, "style": "magic"}
+sealmaster	44	{"attack": 407, "crit": 38.8, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 71.7, "style": "magic"}
+sealmaster	45	{"attack": 411, "crit": 38.8, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 71.8, "style": "magic"}
+sealmaster	46	{"attack": 416, "crit": 38.8, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 71.9, "style": "magic"}
+sealmaster	47	{"attack": 446, "crit": 41.6, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 72.9, "style": "magic"}
+sealmaster	48	{"attack": 451, "crit": 41.6, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 73.0, "style": "magic"}
+sealmaster	49	{"attack": 455, "crit": 41.6, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 73.1, "style": "magic"}
+sealmaster	50	{"attack": 460, "crit": 41.6, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 73.2, "style": "magic"}
+sealmaster	51	{"attack": 464, "crit": 41.6, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 73.3, "style": "magic"}
+sealmaster	52	{"attack": 469, "crit": 41.6, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 73.4, "style": "magic"}
+sealmaster	53	{"attack": 492, "crit": 44.6, "eva": 40.0, "heal": 31, "inc": 0.0, "pres": 5, "red": 74.1, "style": "magic"}
+sealmaster	54	{"attack": 497, "crit": 44.6, "eva": 40.0, "heal": 31, "inc": 0.0, "pres": 5, "red": 74.2, "style": "magic"}
+sealmaster	55	{"attack": 501, "crit": 44.6, "eva": 40.0, "heal": 31, "inc": 0.0, "pres": 5, "red": 74.3, "style": "magic"}
+spearman	38	{"attack": 369, "crit": 55.6, "eva": 39.4, "heal": 23, "inc": 0.0, "pres": 5, "red": 59.7, "style": "melee"}
+spearman	39	{"attack": 373, "crit": 55.6, "eva": 40.0, "heal": 23, "inc": 0.0, "pres": 5, "red": 60.0, "style": "melee"}
+spearman	40	{"attack": 378, "crit": 55.6, "eva": 40.0, "heal": 23, "inc": 0.0, "pres": 5, "red": 60.2, "style": "melee"}
+spearman	41	{"attack": 381, "crit": 55.6, "eva": 40.0, "heal": 23, "inc": 0.0, "pres": 5, "red": 60.4, "style": "melee"}
+spearman	42	{"attack": 423, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 63.0, "style": "melee"}
+spearman	43	{"attack": 427, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 63.2, "style": "melee"}
+spearman	44	{"attack": 432, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 63.4, "style": "melee"}
+spearman	45	{"attack": 435, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 63.6, "style": "melee"}
+spearman	46	{"attack": 440, "crit": 60.0, "eva": 40.0, "heal": 27, "inc": 0.0, "pres": 5, "red": 64.2, "style": "melee"}
+spearman	47	{"attack": 473, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 66.0, "style": "melee"}
+spearman	48	{"attack": 478, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 65.8, "style": "melee"}
+spearman	49	{"attack": 482, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 65.9, "style": "melee"}
+spearman	50	{"attack": 487, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 66.1, "style": "melee"}
+spearman	51	{"attack": 490, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 66.3, "style": "melee"}
+spearman	52	{"attack": 496, "crit": 60.0, "eva": 40.0, "heal": 29, "inc": 0.0, "pres": 5, "red": 66.8, "style": "melee"}
+spearman	53	{"attack": 521, "crit": 60.0, "eva": 40.0, "heal": 31, "inc": 0.0, "pres": 5, "red": 67.6, "style": "melee"}
+spearman	54	{"attack": 526, "crit": 60.0, "eva": 40.0, "heal": 31, "inc": 0.0, "pres": 5, "red": 67.7, "style": "melee"}
+spearman	55	{"attack": 530, "crit": 60.0, "eva": 40.0, "heal": 31, "inc": 0.0, "pres": 5, "red": 68.3, "style": "melee"}
+tamer	38	{"attack": 329, "crit": 60.0, "eva": 34.4, "heal": 23, "hp_atk": 407.8, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 56.6, "style": "ranged"}
+tamer	39	{"attack": 333, "crit": 60.0, "eva": 34.8, "heal": 23, "hp_atk": 412.8, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 56.9, "style": "ranged"}
+tamer	40	{"attack": 337, "crit": 60.0, "eva": 35.5, "heal": 23, "hp_atk": 417.8, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 57.2, "style": "ranged"}
+tamer	41	{"attack": 341, "crit": 60.0, "eva": 35.8, "heal": 23, "hp_atk": 422.7, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 57.4, "style": "ranged"}
+tamer	42	{"attack": 377, "crit": 60.0, "eva": 38.5, "heal": 27, "hp_atk": 467.3, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 59.9, "style": "ranged"}
+tamer	43	{"attack": 381, "crit": 60.0, "eva": 38.9, "heal": 27, "hp_atk": 472.3, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 60.1, "style": "ranged"}
+tamer	44	{"attack": 386, "crit": 60.0, "eva": 39.6, "heal": 27, "hp_atk": 478.5, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 60.3, "style": "ranged"}
+tamer	45	{"attack": 398, "crit": 60.0, "eva": 39.9, "heal": 27, "hp_atk": 493.4, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 60.6, "style": "ranged"}
+tamer	46	{"attack": 403, "crit": 60.0, "eva": 40.0, "heal": 27, "hp_atk": 499.6, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 60.8, "style": "ranged"}
+tamer	47	{"attack": 433, "crit": 60.0, "eva": 40.0, "heal": 29, "hp_atk": 536.8, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 62.5, "style": "ranged"}
+tamer	48	{"attack": 437, "crit": 60.0, "eva": 40.0, "heal": 29, "hp_atk": 541.7, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 62.7, "style": "ranged"}
+tamer	49	{"attack": 441, "crit": 60.0, "eva": 40.0, "heal": 29, "hp_atk": 546.7, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 62.9, "style": "ranged"}
+tamer	50	{"attack": 445, "crit": 60.0, "eva": 40.0, "heal": 29, "hp_atk": 551.6, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 63.1, "style": "ranged"}
+tamer	51	{"attack": 449, "crit": 60.0, "eva": 40.0, "heal": 29, "hp_atk": 556.6, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 63.3, "style": "ranged"}
+tamer	52	{"attack": 454, "crit": 60.0, "eva": 40.0, "heal": 29, "hp_atk": 562.8, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 63.5, "style": "ranged"}
+tamer	53	{"attack": 477, "crit": 60.0, "eva": 40.0, "heal": 31, "hp_atk": 591.3, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 64.5, "style": "ranged"}
+tamer	54	{"attack": 482, "crit": 60.0, "eva": 40.0, "heal": 31, "hp_atk": 597.5, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 64.7, "style": "ranged"}
+tamer	55	{"attack": 486, "crit": 60.0, "eva": 40.0, "heal": 31, "hp_atk": 602.5, "inc": 0.0, "pet": {"grp": "bite", "grp_name": "물기", "id": "tuxedo_cat", "kind": "shadow", "mul": 0.3115, "name": "까치 고양이", "p": 0.131, "pct": 35, "pow": 0.874, "procs": ["taming_m50", "taming_x13", "taming_x30"], "rank8": true, "species": "까치 고양이", "style": "melee"}, "pres": 5, "red": 64.9, "style": "ranged"}

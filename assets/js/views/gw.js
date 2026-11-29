@@ -1,6 +1,6 @@
-import { rpc, store, esc, icon, fmt, $, $$, toast, nameOf, spOf, myWeaponStyle } from '../core.js';
+import { rpc, store, esc, icon, fmt, $, $$, toast, nameOf, spOf, myWeaponStyle, openLayer, JOB_ORDER } from '../core.js';
 import { fightFx } from '../inkfx.js';
-import { GW_DAILY, UG_RESULT, SEA_BOSS } from '../rules.js';
+import { GW_DAILY, UG_RESULT, SEA_BOSS, BOT } from '../rules.js';
 import { loading, errorBox, chip } from './common.js';
 import { spearRing, spearInner, spearTitle, isSpear } from './fightui.js';
 import { forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemListHtml, itemGroups, itemTray, resultBox,
@@ -19,23 +19,23 @@ import { telSnap, telPlay } from './telfx.js';
 const BOSS = {
   gwiheo: { name: '귀허의 주인', arc: '본편 · 요인록', place: '귀허', PHASE: { 1: '두 얼굴', 2: '사슬 넷', 3: '이름 빼앗기', 4: '귀허의 소용돌이' }, last: '소용돌이', mechs: ['chain', 'name', 'vortex'],
     calm: '주인이 숨을 고른다.', tray: '귀허에서 쓸 물품', win: '귀허의 주인을 쓰러뜨렸습니다', lose: '소용돌이에 밀려났습니다', open: '귀허의 주인 앞에 서기',
-    desc: '소용돌이 한가운데 빈 왕좌. 혼자 또는 같은 곳의 파티원 4명까지 함께 섭니다.', ask: 'gw',
+    desc: '소용돌이 한가운데 빈 왕좌. 이야기판은 혼자서도, 깊은 판은 둘에서 넷이 함께 섭니다(혼자라면 동료 봇과).', ask: 'gw',
     story: '이야기판 · 누구든 깰 수 있는 쉬운 판입니다. 마감이 없고(여럿이면 1분), 회복품도 마음껏 쓰며 밀려나도 잃는 것이 없습니다. 「요인록」 5장은 이 판으로도 이어집니다.',
     hard: '깊은 귀허 · 라운드마다 마감이 있고 수법이 거셉니다(4명을 권합니다). 밀려나면 장비가 닳고 침식이 오릅니다.' },
   mukjeok: { name: '먹그림자', arc: '본편 · 묵적록', place: '아홉 칸 뜰', PHASE: { 1: '지워지는 칸', 2: '따라 쓰는 붓', 3: '발자국', 4: '가운데 칸' }, last: '가운데 칸', mechs: ['line', 'erase'],
     calm: '그림자가 붓에 먹을 다시 찍는다.', tray: '아홉 칸 뜰에서 쓸 물품', win: '먹그림자를 보냈습니다', lose: '명부가 먹으로 덮였습니다', open: '아홉 칸 명부 앞에 서기',
-    desc: '쓰러진 자리의 매듭 안쪽, 아홉 칸으로 나뉜 명부. 가운데 칸의 이름을 지키며 칸을 밟아 기억을 되찾습니다. 혼자 또는 같은 곳의 파티원 4명까지 함께 섭니다.', ask: 'mk',
+    desc: '쓰러진 자리의 매듭 안쪽, 아홉 칸으로 나뉜 명부. 가운데 칸의 이름을 지키며 칸을 밟아 기억을 되찾습니다. 이야기판은 혼자서도, 깊은 판은 둘에서 넷이 함께 섭니다(혼자라면 동료 봇과).', ask: 'mk',
     story: '이야기판 · 누구든 깰 수 있는 쉬운 판입니다. 마감이 없고(여럿이면 1분), 회복품도 마음껏 쓰며 밀려나도 잃는 것이 없습니다.',
     hard: '깊은 명부 · 라운드마다 마감이 있고 수법이 거셉니다. 밀려나면 장비가 닳고 침식이 오릅니다.' },
   gapgwi: { name: '값귀', arc: '본편 · 명등기', place: '붉은 사당 골목', PHASE: { 1: '판결 망치', 2: '바가지', 3: '장부 맞추기', 4: '장 닫힘' }, last: '장 닫힘', mechs: [],
     calm: '값귀가 주판알을 딸깍인다.', tray: '붉은 사당에서 쓸 물품', win: '값귀를 쓰러뜨렸습니다', lose: '장부가 물 밑으로 가라앉았습니다', open: '값귀 앞에 서기',
-    desc: '좌판 두 줄과 거리 한 줄로 된 붉은 사당 골목 장터. 장터 칸을 옮겨 다니며 머리 위 값(섬)을 다스려야 합니다. 혼자 또는 같은 곳의 파티원 4명까지 함께 섭니다.', ask: 'gg',
+    desc: '좌판 두 줄과 거리 한 줄로 된 붉은 사당 골목 장터. 장터 칸을 옮겨 다니며 머리 위 값(섬)을 다스려야 합니다. 이야기판은 혼자서도, 깊은 판은 둘에서 넷이 함께 섭니다(혼자라면 동료 봇과).', ask: 'gg',
     story: '이야기판 · 누구든 깰 수 있는 쉬운 판입니다. 마감이 없고(여럿이면 1분), 회복품도 마음껏 쓰며 밀려나도 잃는 것이 없습니다.',
     hard: '깊은 장부 · 라운드마다 마감이 있고, 장부가 꼬일수록 장터가 사나워집니다. 밀려나면 장비가 닳고 침식이 오릅니다.' },
   sealed_lord: { name: '구중 봉주', arc: '무용담', place: '구중 봉연', PHASE: {}, last: '', mechs: [], calm: '봉주가 아홉 겹 봉인 위에서 숨을 고른다.', tray: '쓸 물품', win: '무용담을 끝맺었습니다', lose: '이야기 속에서 쓰러졌습니다', open: '', desc: '', ask: 'ug', story: '', hard: '' },
   baekya: { name: '백야', arc: '본편 · 명등기', place: '맹약 마당', PHASE: { 1: '화살비', 2: '붉은 붓', 3: '물방울과 가루', 4: '흰 밤' }, last: '흰 밤', mechs: [],
     calm: '하얀 형체의 몸 위로 이름 글자가 개미 떼처럼 기어 다닌다.', tray: '맹약 마당에서 쓸 물품', win: '흰 밤을 걷어 냈습니다', lose: '마당이 하얗게 바랬습니다', open: '맹약 마당 일곱 자리에 서기',
-    desc: '바깥 등 기둥 일곱 칸과 안쪽 마당 일곱 칸으로 된 둥근 마당. 허공에 멈춘 것들이 숫자를 세니 맵을 보며 싸웁니다. 혼자 또는 같은 곳의 파티원 4명까지 함께 섭니다.', ask: 'by',
+    desc: '바깥 등 기둥 일곱 칸과 안쪽 마당 일곱 칸으로 된 둥근 마당. 허공에 멈춘 것들이 숫자를 세니 맵을 보며 싸웁니다. 이야기판은 혼자서도, 깊은 판은 둘에서 넷이 함께 섭니다(혼자라면 동료 봇과).', ask: 'by',
     story: '이야기판 · 누구든 깰 수 있는 쉬운 판입니다. 마감이 없고(여럿이면 1분), 회복품도 마음껏 쓰며 밀려나도 잃는 것이 없습니다.',
     hard: '깊은 판 · 라운드마다 마감이 있고 수법이 거셉니다. 밀려나면 장비가 닳고 침식이 오릅니다.' },
   dohaesu: SEA_BOSS.dohaesu.boss,
@@ -325,6 +325,25 @@ function ugTitle(won, s) {
 const tipsHtml = tips => (tips || []).length ? `<details class="panel fold"><summary class="panel-head"><h2>${icon('help', 16)} 파훼법 <small class="muted">쓰러뜨린 조사원만 봅니다</small></h2></summary>
   <div class="panel-body"><ul class="small">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div></details>` : '';
 
+function pickBots(boss, btn) {
+  const sel = [];
+  const body = document.createElement('div');
+  const draw = () => {
+    body.innerHTML = `<p class="small">${esc(BOT.pick(BOT.max))}</p>
+      <div class="bot-pick">${JOB_ORDER.filter(j => BOT.names[j]).map(j => `<button type="button" class="chip bot-job jb-${esc(j)} ${sel.includes(j) ? 'on' : ''}" data-bj="${esc(j)}" aria-pressed="${sel.includes(j)}">
+        <b>${esc(jobName(j))}</b><small>${esc(BOT.names[j])}</small></button>`).join('')}</div>
+      <div class="row-act"><button type="button" class="btn primary" id="bot-go" ${sel.length ? '' : 'disabled'}>${icon('sword', 16)}<span>${sel.length ? `${sel.length + 1}명으로 서기` : '동료를 고르세요'}</span></button></div>`;
+    body.querySelectorAll('[data-bj]').forEach(b => b.onclick = () => {
+      const j = b.dataset.bj, i = sel.indexOf(j);
+      if (i >= 0) sel.splice(i, 1); else if (sel.length < BOT.max) sel.push(j); else { toast(BOT.pick(BOT.max), 'warn'); return; }
+      draw();
+    });
+    const go = body.querySelector('#bot-go'); if (go) go.onclick = () => { lay.close(); run(btn, () => rpc('world_gw_open_bots', { p_boss: boss, p_bots: sel })); };
+  };
+  const lay = openLayer({ title: '동료 봇과 함께 서기', body });
+  draw();
+}
+
 function drawLobby(s) {
   const B = bossOf();
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('flag', 14)} ${B.arc} · ${B.place}</p><h1>${B.name}</h1></div></div>
@@ -335,7 +354,8 @@ function drawLobby(s) {
         ${s.story.can_open ? `<button class="btn primary" id="gw-open-story">${icon('sword', 16)}<span>${esc(modeName('story'))}에 서기</span></button>` : `<p class="hint">${icon('pin', 14)} ${esc(s.story.why || '지금은 설 수 없습니다.')}</p>`}</div>` : ''}
       <div class="gw-mode">${s.story ? `<p class="small">${esc(B.hard)}</p>` : ''}<p class="small">${B.killed || '처치'} ${s.kills}번</p><p class="small muted">${esc(GW_DAILY)}</p>
       ${s.can_open ? `<button class="btn ${s.story ? '' : 'primary'}" id="gw-open">${icon('sword', 16)}<span>${s.story ? `${esc(modeName('hard'))}에 서기` : B.open}</span></button>`
-        : `<p class="hint">${icon('pin', 14)} ${esc(s.why || '지금은 도전할 수 없습니다.')}</p>`}</div>
+        : `<p class="hint">${icon('pin', 14)} ${esc(s.why || '지금은 도전할 수 없습니다.')}</p>`}
+      ${s.can_open && BOT.bosses.includes(s.boss || 'gwiheo') ? `<button class="btn" id="gw-open-bot">${icon('users', 16)}<span>동료 봇과 함께 서기</span></button><p class="small muted">${esc(BOT.lobby)}</p>` : ''}</div>
       ${s.ultimate ? `<div class="gw-mode gw-ult"><p class="small"><b>${esc(GD.boss?.[s.boss]?.modes?.ultimate || '무용담')}</b> · 객사 이야기꾼이 부풀린 이야기 속 싸움입니다. 둘에서 넷까지만 들어가고, 낌새를 미리 보여 주지 않습니다. 횟수 제한이 없고 져도 잃는 것이 없습니다.</p>
         ${s.ultimate.tip ? `<p class="small warn">${esc(s.ultimate.tip)}</p>` : ''}
         <p class="small muted">${[esc(s.ultimate.name || ''), (s.ultimate.acts || []).length > 1 ? s.ultimate.acts.map((a, i) => `${i + 1}막 ${esc(a)}`).join(' → ') : '', `깬 횟수 ${s.ultimate.kills ?? 0}번`].filter(Boolean).join(' · ')}</p>
@@ -344,6 +364,7 @@ function drawLobby(s) {
       ${s.last ? `<a class="btn small ghost" href="#/gw/${esc(s.last)}">${icon('scroll', 15)}<span>지난 도전 기록 보기</span></a>` : ''}
     </div></section>${tipsHtml(s.tips)}`;
   const o = $('#gw-open', el); if (o) o.onclick = async () => { const n = await partyHere(), hm = Number(BOSS_RULES()?.hard_min || 1); if (n < hm) { toast(SEA_BOSS.common.solo(hm), 'warn'); return; } if (!(await askPartySize(B.ask, n))) return; run(o, () => rpc('world_gw_open', s.boss && s.boss !== 'gwiheo' ? { p_boss: s.boss } : {})); };
+  const bo = $('#gw-open-bot', el); if (bo) bo.onclick = () => pickBots(s.boss || 'gwiheo', bo);
   const so = $('#gw-open-story', el); if (so) so.onclick = () => run(so, () => rpc('world_gw_open', { p_boss: s.boss, p_mode: 'story' }));
   const uo = $('#gw-open-ult', el); if (uo) uo.onclick = async () => { if (!(await askPartySize('ug', await partyHere()))) return; run(uo, () => rpc('world_gw_open', { p_boss: s.boss || 'gwiheo', p_mode: 'ultimate' })); };
   const j = $('#gw-join-inv', el); if (j) j.onclick = () => run(j, () => rpc('world_gw_join', { p_fight: s.invite }));

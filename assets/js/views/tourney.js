@@ -3,7 +3,7 @@ import { loading, errorBox, panel } from './common.js';
 import { withHq, isHq } from '../hq.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { sceneHtml, mountScene } from '../scene.js';
-import { TOURNEY_WEEK } from '../rules.js';
+import { TOURNEY_WEEK, TOURNEY_TEAM } from '../rules.js';
 
 const MODE = { solo: '1:1', team: '팀전(2:2)' };
 const STATUS = { signup: '신청 받는 중', locked: '대진 확정 · 곧 시작', running: '진행 중', done: '끝남', cancelled: '열리지 않음' };
@@ -51,7 +51,7 @@ function drawBoard() {
   const b = board || {}, c = store.character || {};
   const cur = b.current || [];
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('sword', 14)} 야행 비무회</p><h1>비무 방</h1></div></div>
-    <div class="notice">${icon('help', 18)}<div><b>한 주의 흐름</b><span>${TOURNEY_WEEK.signup} 안전지대의 비무 방에서 신청합니다. ${TOURNEY_WEEK.solo} 1:1, ${TOURNEY_WEEK.team} 팀전(같은 파티 2명)이 개최지에서 열리고, 신청만 해 두면 어디에 있든 나섭니다(시작 ${TOURNEY_WEEK.absent}분 전에 쓰러져 있으면 불참). 목숨·체력·물품·전·경험치는 그대로이고, 능력치·장비 차이는 절반만 반영됩니다.</span></div></div>
+    <div class="notice">${icon('help', 18)}<div><b>한 주의 흐름</b><span>${TOURNEY_WEEK.signup} 안전지대의 비무 방에서 신청합니다. ${TOURNEY_WEEK.solo} 1:1, ${TOURNEY_WEEK.team} 팀전(무작위로 짝지은 두 사람)이 개최지에서 열리고, 신청만 해 두면 어디에 있든 나섭니다(시작 ${TOURNEY_WEEK.absent}분 전에 쓰러져 있으면 불참). 목숨·체력·물품·전·경험치는 그대로이고, 능력치·장비 차이는 절반만 반영됩니다.</span></div></div>
     <div class="grid-2">${cur.map(t => tCard(t, b, c)).join('') || panel('이번 주 대회', '<p class="muted">대회를 준비하는 중입니다.</p>')}</div>
     ${panel('지난 대회', (b.past || []).length ? `<ul class="tn-past">${b.past.map(p => `<li><button class="linkish" data-view="${esc(p.t_id)}"><b>${esc(MODE[p.mode])}</b> · ${fmt.date ? fmt.date(p.starts_at) : new Date(p.starts_at).toLocaleDateString('ko-KR')} · ${esc(p.venue_name || '')}</button>
         <small>${p.status === 'done' ? `장원 ${esc(p.result?.champion_names || '')}${p.result?.runner_up ? ` · 준우승 ${esc(p.result.runner_up)}` : ''}` : '열리지 않음'}</small></li>`).join('')}</ul>` : '<p class="muted small">지난 일주일 사이 열린 대회가 없습니다.</p>', { ico: 'scroll' })}`;
@@ -76,8 +76,7 @@ function tCard(t, b, c) {
       <button class="btn small primary" data-tac="${t.mode}">작전 정하기</button></details>` : ''}
     <div class="btn-row">
       ${open && !mine ? (b.here_safe ? (t.mode === 'solo' ? `<button class="btn primary" data-here="비무회 신청" data-sign="solo">신청하기</button>`
-          : (b.party || []).length ? `<select id="tn-partner" aria-label="함께 나갈 파티원">${b.party.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><button class="btn primary" data-here="비무회 신청" data-sign="team">함께 신청하기</button>`
-          : '<span class="hint">팀전은 파티원 한 명과 함께 나갑니다.</span>') : '<span class="hint">안전지대에서 신청할 수 있습니다.</span>') : ''}
+          : `<button class="btn primary" data-here="비무회 신청" data-sign="team">신청하기</button><span class="hint">${esc(TOURNEY_TEAM)}</span>`) : '<span class="hint">안전지대에서 신청할 수 있습니다.</span>') : ''}
       ${open && mine ? `<button class="btn ghost" data-unsign="${t.mode}">신청 물리기</button>` : ''}
       ${['locked', 'running', 'done'].includes(t.status) ? `<button class="btn" data-view="${esc(t.t_id)}">${icon('flag', 16)}<span>대진표·관람</span></button>` : ''}
     </div>`, { ico: t.mode === 'solo' ? 'sword' : 'users' });
@@ -85,7 +84,7 @@ function tCard(t, b, c) {
 
 function bindBoard() {
   $$('[data-sign]', el).forEach(b => b.onclick = () => guard(b, async () => {
-    const r = await rpc('world_tourney_signup', { p_mode: b.dataset.sign, p_partner: b.dataset.sign === 'team' ? $('#tn-partner', el)?.value : null });
+    const r = await rpc('world_tourney_signup', { p_mode: b.dataset.sign });
     await refresh(); return r;
   }));
   $$('[data-unsign]', el).forEach(b => b.onclick = async () => {

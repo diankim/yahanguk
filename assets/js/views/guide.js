@@ -6,7 +6,7 @@ import { MAJOR_FACTIONS } from './common.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { HFEAST, NEOL } from '../rules.js';
-import { WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, FACTION_SPREAD, FACTION_BOOST, FACTION_HOME, FACTION_CAP, FACTION_SCORE, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT } from '../rules.js';
+import { WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, FACTION_SPREAD, FACTION_BOOST, FACTION_HOME, FACTION_CAP, FACTION_SCORE, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, BOT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
 const mukStages = () => GD.domains?.mukjeok?.fx?.blur?.stages || [];
@@ -72,9 +72,9 @@ const coopRanks = () => [...new Set(GD.coop.map(c => c.rank))].sort((a, b) => a 
 function soloAidHtml() {
   const guardTxt = g => g ? ` · 받는 피해 ${g > 0 ? '−' : '+'}${Math.abs(g)}%` : '';
   const cell = (a, key) => pctTxt(a[key] || 0) + guardTxt(Number(key === 'final_dmg' ? a.final_guard : a.solo_guard) || 0);
-  return `<table class="guide-table"><tr><th>직업</th><th>귀허의 주인(주는 피해)</th><th>먹그림자(주는 피해)</th><th>구중 봉주 결전(주는 피해)</th></tr>
+  return `<table class="guide-table"><tr><th>직업</th><th>구중 봉주 결전(주는 피해)</th></tr>
     ${JOB_ORDER.map(k => { const a = GD.soloAid[k] || {};
-      return `<tr><td>${esc(JOBS[k].name)}</td><td>${cell(a, 'solo_dmg')}</td><td>${cell(GD.boss?.mukjeok?.solo?.[k] || {}, 'solo_dmg')}</td><td>${cell(a, 'final_dmg')}</td></tr>`; }).join('')}</table>`;
+      return `<tr><td>${esc(JOBS[k].name)}</td><td>${cell(a, 'final_dmg')}</td></tr>`; }).join('')}</table>`;
 }
 function relStartHtml() {
   const fn = k => MAJOR_FACTIONS[k]?.name || k;
@@ -1772,11 +1772,17 @@ const S = [
       <li><b>포기하고 나오기</b>: 혼자면 바로 실패로 끝납니다. 함께면 60초 동안 모두가 동의해야 함께 물러납니다.</li>
       <li><b>보상</b>: 처음 이기면 400전 · 필요 경험치 0.5배 · 응축 영핵 3 · 천령 감로 2 · 봉연 파편 5. 다시 이기면 100전 · 봉연 파편 2.</li>
     </ul>
+    <h4>동료 봇</h4>
+    <ul><li>${esc(BOT.deep)}</li>
+      <li>대기실의 「동료 봇과 함께 서기」에서 데려갈 직업을 고릅니다(1~${BOT.max}명, 직업마다 한 명). 봇의 레벨은 데려간 조사원과 같고, 그 레벨에서 갖출 수 있는 그 직업 장비 한 벌의 능력으로 싸웁니다.</li>
+      <li>봇은 실제 조사원들이 싸운 기록대로 공격·버티기·협동 기술·회복품을 고르고, 수법은 대부분 제대로 처리하지만 가끔 사람처럼 놓칩니다. 같은 인원의 사람끼리보다 조금 더 어렵습니다.</li>
+      <li>봇도 노림을 받고 쓰러지며, 회복품은 한 싸움에 둘까지 씁니다. 보상·기여도는 받지 않고, 처치 인정과 보상은 사람끼리 깬 것과 같습니다. 무용담에는 데려갈 수 없습니다.</li>
+      <li>함께 서는 이: ${JOB_ORDER.filter(k => BOT.names[k]).map(k => `${esc(JOBS[k].name)} 「${esc(BOT.names[k])}」`).join(' · ')}</li></ul>
     <h4>혼자 도전할 때의 직업 보정</h4>
-    <p>귀허의 주인·먹그림자·구중 봉주 결전에 혼자 들어가면 직업마다 보정이 붙습니다. 둘 이상이면 없습니다. 혼자 이길 확률이 직업마다 비슷하게(귀허의 주인 열에 둘~셋, 결전 열에 셋~넷) 맞춘 값입니다. 귀허의 주인은 혼자면 체력이 1.2배입니다.</p>
+    <p>구중 봉주 결전에 혼자 들어가면 직업마다 보정이 붙습니다. 둘 이상이면 없습니다. 귀허의 주인·먹그림자 같은 깊은 판은 둘 이상(혼자라면 동료 봇과)이 함께 서므로 이 보정이 붙지 않습니다. 혼자 이길 확률이 직업마다 비슷하게(열에 셋~넷) 맞춘 값입니다.</p>
     ${soloAidHtml()}
     <ul><li>직업의 힘(방어·공격·회복)은 현장·원정·보스 싸움 모두에서 같고, 혼자 보스와 싸울 때 남는 차이만 이 보정으로 메웁니다. 혼자일 때는 직업마다 주는 피해와 받는 피해를 함께 맞췄습니다(위 표).</li>
-      <li>결전은 회복품을 다섯 개까지 쓰므로 회복·회피가 있는 직업이 혼자서도 강해, 귀허와 따로 맞췄습니다.</li></ul>
+      <li>결전은 회복품을 다섯 개까지 쓰므로 회복·회피가 있는 직업이 혼자서도 강해, 그 점을 함께 따져 맞췄습니다.</li></ul>
     <h4>서버 보스 「사슬 벗은 그림자」</h4>
     <ul>
       <li><b>나타나는 때</b>: 사흘~나흘마다 한 번, 한국 시각 ${GD.shadow.from}~${GD.shadow.to} 사이에 세상 어딘가에 나타납니다. 모임 30분 뒤 토벌이 열리고, 늦게 나타나면 토벌이 새벽 1시 반 무렵까지 이어질 수 있습니다.</li>
@@ -1885,7 +1891,7 @@ const S = [
     <ul>
       <li><b>들어가기</b>
         <ul><li>「요인록」 4장을 마치고 Lv38이 되면, 귀허의 현장에서 「귀허의 주인」 칸으로 들어갑니다.</li>
-          <li>혼자 또는 같은 곳의 파티원 4명까지 60초 동안 모읍니다. 4명을 권합니다.</li>
+          <li>같은 곳의 파티원 4명까지 60초 동안 모읍니다. 4명을 권합니다. ${esc(BOT.deep)}</li>
           <li>입장 물품은 필요 없습니다.</li>
           <li>단계가 넷이고, 15분 안에 쓰러뜨려야 합니다.</li></ul></li>
       <li><b>라운드</b>
@@ -2093,12 +2099,12 @@ const S = [
   ['tourney', '야행 비무회', `
     <ul>
       <li><b>신청</b>: 매주 ${TOURNEY_WEEK.signup}, 안전지대의 <b>비무 방</b>에서 합니다. 현장의 비무 방 칸으로 들어갑니다.</li>
-      <li><b>경기</b>: ${TOURNEY_WEEK.solo} 1:1, ${TOURNEY_WEEK.team} 팀전. 팀은 같은 파티 2명입니다.</li>
+      <li><b>경기</b>: ${TOURNEY_WEEK.solo} 1:1, ${TOURNEY_WEEK.team} 팀전. ${esc(TOURNEY_TEAM)}</li>
       <li><b>개최지</b>: 주마다 바뀌는 안전지대 하나입니다. 빈약한 안전지대(${esc(WEAK_NAMES)})는 빠집니다.
         <ul><li>1시간·30분 전에 알림이 옵니다.</li>
           <li>신청만 해 두면 <b>개최지에 없어도</b> 나섭니다.</li>
           <li>시작 ${TOURNEY_WEEK.absent}분 전에 쓰러져 있거나 목숨을 잃었으면 불참이 되고, 상대가 부전승입니다.</li>
-          <li>${TOURNEY_WEEK.min}명, 팀전은 ${TOURNEY_WEEK.min}팀 이상이어야 열립니다.</li></ul></li>
+          <li>${TOURNEY_WEEK.min}명, 팀전은 짝을 지은 뒤 ${TOURNEY_WEEK.min}팀 이상이어야 열립니다.</li></ul></li>
       <li><b>방식</b>: 단판 토너먼트입니다. 겨루기는 서버가 자동으로 펼칩니다. 한 라운드의 겨루기는 하나씩 차례로 열리고, 합마다 ${GD.tourney?.exchange_s ?? 3}초, 겨루기 사이에 ${GD.tourney?.between_s ?? 8}초 쉽니다.</li>
       <li><b>작전</b>: 시작 전에 정해 둡니다. 태세는 공격·균형·수비 가운데 고르고, 회복품 ${GD.battleItems?.tourney?.pick || 2}가지와 직업 기술 쓰는 때를 정합니다. 고를 수 있는 회복품은 ${(GD.battleItems?.tourney?.items || []).map(itemName).join(' · ')}(우수품도 됨)입니다.</li>
       <li><b>레벨 보정</b>: 기세는 경기 평균 레벨로 같게 둡니다. 레벨 차 1마다 2%만 유리하고, 최대 20%입니다. 능력치·장비 차이는 절반만 반영합니다.</li>
@@ -2395,7 +2401,7 @@ const S = [
       <li>별채 칭호 가운데에는 알에서 같은 동무가 잇달아 나올 때 얻는 것도 있습니다.</li>
     </ul>`],
   ['mkboss', '먹그림자 · 「묵적록」 5장', `${(() => { const B = GD.boss?.mukjeok || {}, b = B.board || {}, f = B.first || {}, g = B.again || {}, x = B.fail || {}, st = B.story || {}; return `
-    <p>「묵적록」 4장을 마치면 Lv${B.lv}부터 ${B.place}의 현장에서 「먹그림자」 칸으로 들어갑니다. 혼자 또는 같은 곳의 파티원 4명까지 60초 동안 모입니다. 판은 둘입니다.</p>
+    <p>「묵적록」 4장을 마치면 Lv${B.lv}부터 ${B.place}의 현장에서 「먹그림자」 칸으로 들어갑니다. 같은 곳의 파티원 4명까지 60초 동안 모입니다. ${esc(BOT.deep)} 판은 둘입니다.</p>
     <table class="guide-table"><tr><th>판</th><th>여는 조건과 규칙</th></tr>
       <tr><td>${esc(B.modes?.story || '이야기판')}</td><td>「묵적록」 5장의 싸움으로, 누구든 깰 수 있는 쉬운 판입니다. 혼자면 마감이 없고(여럿이면 ${st.round_s}초 안에 안 고른 사람은 방어), 회복품도 마음껏 씁니다. 같은 아홉 칸 판이지만 수법은 따로입니다: ${(st.phases || []).map(x => `「${esc(x)}」`).join(' · ')} — 떨어지는 칸에서 비키고, 점 찍힌 칸에 서서 지키고, 웅덩이를 피하고, 가운데 칸에서 방어·버티기로 이름을 지킵니다. 밀려나도 잃는 것이 없고, 처음 보내면 ${(st.first?.gil || 0).toLocaleString()}전.</td></tr>
       <tr><td>${esc(B.modes?.hard || '깊은 명부')}</td><td>${esc(B.hard_quest_name || '')}을 마치면 열립니다(보조 퀘스트 「다시 쓰는 명부」). 입장 물품은 필요 없습니다. 라운드·물품·협동 기술·물러남·쉬는 중은 귀허의 주인과 같고, ${B.min}분 안에 보내야 합니다. 아래 수치·보상은 깊은 명부 기준입니다.</td></tr></table>
@@ -2426,7 +2432,7 @@ const S = [
       <li>지면 장착 장비 내구도 −${x.dur}% · 침식 +${x.er}, 바로 다시 도전할 수 있습니다. 처치 인정·보상은 하루 한 번이고, 그 뒤로는 보상 없이 다시 설 수 있습니다.</li>
     </ul>`; })()}`],
   ['ggboss', '값귀 · 「명등기」 8장', `${(() => { const B = GD.boss?.gapgwi || {}, b = B.board || {}, f = B.first || {}, g = B.again || {}, x = B.fail || {}, st = B.story || {}, d = b.delta || {}, nm = B.mech_names || {}; return `
-    <p>「명등기」 7장을 마치면 Lv${B.lv ?? 47}부터 ${esc(B.place || '붉은 사당 골목')}의 현장에서 「값귀」 칸으로 들어갑니다. 혼자 또는 같은 곳의 파티원 4명까지 60초 동안 모입니다. 판은 둘입니다.</p>
+    <p>「명등기」 7장을 마치면 Lv${B.lv ?? 47}부터 ${esc(B.place || '붉은 사당 골목')}의 현장에서 「값귀」 칸으로 들어갑니다. 같은 곳의 파티원 4명까지 60초 동안 모입니다. ${esc(BOT.deep)} 판은 둘입니다.</p>
     <table class="guide-table"><tr><th>판</th><th>여는 조건과 규칙</th></tr>
       <tr><td>${esc(B.modes?.story || '이야기판')}</td><td>8장의 싸움으로, 누구든 깰 수 있는 쉬운 판입니다. 혼자면 마감이 없고(여럿이면 ${st.round_s ?? 60}초 안에 안 고른 사람은 방어), 입장 물품이 필요 없으며 회복품도 마음껏 씁니다. 떨이 바구니·값표 맞추기만 나오고, 밀려나도 잃는 것이 없습니다. 처음 쓰러뜨리면 ${(st.first?.gil || 0).toLocaleString()}전.</td></tr>
       <tr><td>${esc(B.modes?.hard || '깊은 장부')}</td><td>${esc(B.hard_quest_name || '명등기 8장')}을 마치면 열립니다. 입장 물품은 필요 없습니다. ${B.min ?? 18}분 안에 쓰러뜨려야 합니다.</td></tr></table>
@@ -2453,7 +2459,7 @@ const S = [
       <li>지면 장착 장비 내구도 −${x.dur ?? 10}% · 침식 +${x.er ?? 10}, 바로 다시 도전할 수 있습니다. 처치 인정·보상은 하루 한 번이고, 그 뒤로는 보상 없이 다시 설 수 있습니다.</li>
     </ul>`; })()}`],
   ['byboss', '백야 · 「명등기」 16장', `${(() => { const B = GD.boss?.baekya || {}, b = B.board || {}, f = B.first || {}, g = B.again || {}, x = B.fail || {}, st = B.story || {}, nm = B.mech_names || {}, wn = b.wn || {}; return `
-    <p>「명등기」 16장에서 맹약 마당의 「백야」와 싸웁니다(Lv${B.lv ?? 50}부터, 맹약 마당 현장의 「백야」 칸). 혼자 또는 같은 곳의 파티원 4명까지 60초 동안 모이고, 깊은 판은 ${B.min ?? 18}분 안에 이겨야 합니다. 판은 둘입니다.</p>
+    <p>「명등기」 16장에서 맹약 마당의 「백야」와 싸웁니다(Lv${B.lv ?? 50}부터, 맹약 마당 현장의 「백야」 칸). 같은 곳의 파티원 4명까지 60초 동안 모이고(${esc(BOT.deep)}), 깊은 판은 ${B.min ?? 18}분 안에 이겨야 합니다. 판은 둘입니다.</p>
     <table class="guide-table"><tr><th>판</th><th>여는 조건과 규칙</th></tr>
       <tr><td>${esc(B.modes?.story || '이야기판')}</td><td>16장의 싸움으로, 누구든 깰 수 있는 쉬운 판입니다. 마감이 없고(여럿이면 ${st.round_s ?? 60}초), 밀려나도 잃는 것이 없습니다. 멈춘 물방울·흔들리는 등만 나오고 흰 밤에 시간 제한이 없습니다. 처음 이기면 ${(st.first?.gil || 0).toLocaleString()}전.</td></tr>
       <tr><td>${esc(B.modes?.hard || '깊은 흰 밤')}</td><td>${esc(B.hard_quest_name || '명등기 17장')}을 마치면 열립니다. 입장 물품은 필요 없습니다.</td></tr></table>
