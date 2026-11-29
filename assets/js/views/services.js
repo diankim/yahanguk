@@ -7,6 +7,7 @@ import { MARKET_SOLD, SHOP_CAP, WEAK_NAMES, TOKEN_CAP } from '../rules.js';
 import { hqCount } from '../hq.js';
 import { ownSlot, ownKind, fillOwned } from '../owned.js';
 import { GAMEDATA as GD } from '../gamedata.js';
+const MK_OPEN = GD.market?.open_max || 20;
 import { pickCat, pickRows, pickerHtml, bindPicker, openItemPick, bundleChips, listRowAttrs, listFilterHtml, bindListFilter, qtyHtml, bindQty, qtyOf, actBox } from './itempick.js';
 
 const infoName = (id, label, cat) => `${kindChip(id, cat)}<button class="linkish item-name" data-info="${esc(id)}">${esc(label || nameOf(id))}</button>`;
@@ -347,7 +348,7 @@ export async function renderMarket(box) {
         ${own ? actBox({ qty: false, btns: [`<button class="btn small" data-cancel="${o.offer_id}">등록 취소</button>`] }) : actBox({ key: `take:${o.offer_id}`, max: o.quantity, value: o.quantity, btns: [`<button class="btn small primary" data-here="거래소 구매" data-take="${o.offer_id}">사기</button>`] })}</li>`;
     const rules = `<details class="mk-rules"><summary>${icon('help', 14)} 거래 규칙</summary>
       <p class="muted small"><b>희귀 재료</b>(비취 파편·귀경 파편·뇌철 광석·성진사·요핵·잔화 결정·천공 깃털·각인판·강화 요수 가죽)는 거래소에서만 사고팝니다: 기준 시세 70% 이상 · 한 사람 24시간 20개까지 · 거래세 10%.</p>
-      <p class="muted small">여러 개를 묶어 올린 물품도 필요한 개수만 골라 살 수 있습니다. 한 사람이 동시에 <b>10건</b>까지 올려 둘 수 있습니다. 0전 등록은 불가하고 가격은 기준 시세의 10배까지입니다. 희귀 성장 물품·잠근 물품·장착 중인 마지막 한 개는 올릴 수 없습니다. 등록한 물품은 팔리거나 취소할 때까지 가방에서 빠집니다.</p></details>`;
+      <p class="muted small">여러 개를 묶어 올린 물품도 필요한 개수만 골라 살 수 있습니다. 한 사람이 동시에 <b>${MK_OPEN}건</b>까지 올려 둘 수 있습니다. 0전 등록은 불가하고 가격은 기준 시세의 10배까지입니다. 희귀 성장 물품·잠근 물품·장착 중인 마지막 한 개는 올릴 수 없습니다. 등록한 물품은 팔리거나 취소할 때까지 가방에서 빠집니다.</p></details>`;
     body.innerHTML = (boardTab === 'buy' ? `<p class="muted small mk-count">판매 중 ${others.length}건</p>
       ${listFilterHtml(buyFilt, { label: '판매 물품 찾기' })}
       ${others.length ? `<ul class="item-list mk-list">${others.map(o => row(o, false)).join('')}</ul><p class="muted small mk-none" hidden>맞는 물품이 없습니다.</p>` : empty('다른 조사원이 등록한 물품이 없습니다.', 'shop')}
@@ -357,7 +358,7 @@ export async function renderMarket(box) {
           <label class="field"><span>수량</span><input name="qty" type="number" min="1" value="1" inputmode="numeric"></label>
           <label class="field"><span>개당 가격(전)</span><input name="price" type="number" min="1" value="${ref.get(tradeable[0][0])?.reference_price || 10}" inputmode="numeric"></label>
           <p class="muted small tf-hint" id="trade-hint"></p>
-          <button class="btn primary tf-go" type="submit" data-here="거래소 등록" ${mine.length >= 10 ? 'disabled' : ''}>${icon('plus', 16)}<span>판매 등록 (${mine.length}/10건)</span></button></form>` : empty('거래할 수 있는 물품이 없습니다.', 'coin')}
+          <button class="btn primary tf-go" type="submit" data-here="거래소 등록" ${mine.length >= MK_OPEN ? 'disabled' : ''}>${icon('plus', 16)}<span>판매 등록 (${mine.length}/${MK_OPEN}건)</span></button></form>` : empty('거래할 수 있는 물품이 없습니다.', 'coin')}
       ${hiddenNote}
       <h3 class="sub-h">내 등록 ${mine.length}</h3>
       ${mine.length ? `<ul class="item-list mk-mine">${mine.map(o => row(o, true)).join('')}</ul>` : `<p class="muted small">등록한 물품이 없습니다.</p>`}
@@ -394,7 +395,7 @@ export async function renderMarket(box) {
         if (fixPrice()) return;
         const qty = Math.floor(Number(form.qty.value)), price = Math.floor(Number(form.price.value));
         if (!(qty >= 1) || !(price >= 1)) return toast('수량과 가격은 1 이상이어야 합니다.', 'error');
-        if (mine.length >= 10) return toast('거래소에는 동시에 10건까지 올려 둘 수 있습니다. 팔리거나 취소된 뒤 다시 등록하세요.', 'error');
+        if (mine.length >= MK_OPEN) return toast(`거래소에는 동시에 ${MK_OPEN}건까지 올려 둘 수 있습니다. 팔리거나 취소된 뒤 다시 등록하세요.`, 'error');
         if (!form.item.value) return toast('올릴 물품을 고르세요.', 'error');
         lastSell = { item: form.item.value, qty, price };
         guard(form.querySelector('[type=submit]'), () => act('world_trade_offer_create', { p_item_id: form.item.value, p_qty: qty, p_unit_price: price }));
