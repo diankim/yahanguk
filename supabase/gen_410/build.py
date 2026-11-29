@@ -1,0 +1,39 @@
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+STAMP = '20261202100000'
+OUT = os.path.join(ROOT, f'supabase/migrations/{STAMP}_world_4_1_0_bots.sql')
+
+
+def q(s, tag):
+    assert f'${tag}$' not in s
+    return f'${tag}${s}${tag}$'
+
+
+def patch_note():
+    lines = open(os.path.join(HERE, 'patch_note.md'), encoding='utf-8').read().split('\n')
+    title = next(l for l in lines if l.startswith('제목:')).split(':', 1)[1].strip()
+    start = next(i for i, l in enumerate(lines) if l.startswith('제목:')) + 1
+    body = '\n'.join(lines[start:]).strip()
+    for bad in ('확인할 것', '초안', '[정할 것]', 'TODO'):
+        if bad in body:
+            sys.exit(f'패치노트 본문에 남은 메모: {bad}')
+    return (f"insert into public.world_patch_notes(note_id, title, body) values ('4.1.0', {q(title, 'pt')}, {q(body, 'pn')})\n"
+            f"on conflict (note_id) do update set title = excluded.title, body = excluded.body;\n")
+
+
+def main():
+    r = subprocess.run([sys.executable, os.path.join(HERE, 'gen.py')], capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit(r.stderr)
+    out = (r.stdout.rstrip('\n') + '\n\n' + patch_note() + '\n'
+           + f"insert into public.world_app_meta(key, value, changed_at) values ('db_version', '{STAMP}', now())\n"
+           + "on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;\n")
+    open(OUT, 'w', encoding='utf-8').write(out)
+    sys.stderr.write(f'{OUT} {len(out.encode()):,} bytes\n')
+
+
+main()

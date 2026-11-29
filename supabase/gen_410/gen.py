@@ -27,7 +27,9 @@ def stats_sql():
 
 def main():
     out = []
-    for f in PARTS:
+    import glob
+    mech = sorted(os.path.basename(x) for x in glob.glob(os.path.join(HERE, 'e_mech_*.sql')))
+    for f in PARTS[:2] + mech + PARTS[2:]:
         s = open(os.path.join(HERE, f), encoding='utf-8').read()
         s = s.replace("'@RULES@'::jsonb", q(json.dumps(BOT_RULES, ensure_ascii=False), 'br') + '::jsonb')
         out.append(s)
