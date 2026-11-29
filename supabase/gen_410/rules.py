@@ -28,5 +28,6 @@ BOT_RULES = {
     'late_mul': 1.7,
     'mech_ok': 0.88,
     'jitter': 0.25,
-    'dmg_mul': 1.0,
+    'dmg_mul': {'all': 1.0},
+    'tune': {},
 }

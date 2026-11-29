@@ -49,29 +49,32 @@ revoke all on public.world_bot_stats from public, anon, authenticated;
 create or replace function public.world_bot_rules() returns jsonb language sql immutable set search_path to '' as $f$ select '@RULES@'::jsonb $f$;
 grant execute on function public.world_bot_rules() to authenticated;
 
-create or replace function public.world_bot_stats_of(p_job text, p_level int) returns jsonb
+create or replace function public.world_bot_stats_of(p_job text, p_level int, p_boss text) returns jsonb
  language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
 as $f$
-declare r jsonb := public.world_bot_rules(); s jsonb; mul numeric := coalesce((r ->> 'dmg_mul')::numeric, 1);
+declare r jsonb := public.world_bot_rules(); s jsonb; mul numeric := coalesce((r -> 'dmg_mul' ->> p_boss)::numeric, (r -> 'dmg_mul' ->> 'all')::numeric, 1);
 begin
   select b.stats into s from public.world_bot_stats b where b.job = p_job and b.level = greatest(38, least(55, p_level));
   if s is null then raise exception '동료 봇 능력치가 없습니다(%, Lv%).', p_job, p_level; end if;
   return s || jsonb_build_object('hp_atk', coalesce((s ->> 'hp_atk')::numeric, (s ->> 'attack')::numeric),
     'attack', round((s ->> 'attack')::numeric * mul), 'bot', true);
 end $f$;
-select pg_temp.yh_share('public.world_bot_stats_of(text, int)');
+select pg_temp.yh_share('public.world_bot_stats_of(text, int, text)');
 
-create or replace function public.world_gw_bot_add(p_fight uuid, p_job text, p_level int, p_slot int) returns uuid
+create or replace function public.world_gw_bot_add(p_fight uuid, p_job text, p_level int, p_slot int, p_n int) returns uuid
  language plpgsql set search_path to 'pg_catalog', 'public'
 as $f$
 declare u uuid := md5(p_fight::text || ':bot:' || p_slot)::uuid; nm text := public.world_bot_rules() -> 'names' ->> p_job;
+  b text := (select boss_id from public.world_gw_fights where fight_id = p_fight); t jsonb;
 begin
   if nm is null then raise exception '알 수 없는 직업입니다.'; end if;
+  t := coalesce(public.world_bot_rules() -> 'tune' -> b -> p_n::text, '{}'::jsonb);
   insert into public.world_gw_members(fight_id, owner_id, name, job_key, level, stats, bot, joined_at)
-  values (p_fight, u, nm, p_job, p_level, public.world_bot_stats_of(p_job, p_level), p_job, now() + make_interval(secs => p_slot));
+  values (p_fight, u, nm, p_job, p_level, public.world_bot_stats_of(p_job, p_level, b)
+    || jsonb_build_object('solo_dmg', coalesce((t ->> 'dmg')::int, 0), 'solo_guard', coalesce((t ->> 'guard')::int, 0)), p_job, now() + make_interval(secs => p_slot));
   return u;
 end $f$;
-select pg_temp.yh_share('public.world_gw_bot_add(uuid, text, int, int)');
+select pg_temp.yh_share('public.world_gw_bot_add(uuid, text, int, int, int)');
 
 create or replace function public.world_gw_open_bots(p_boss text, p_bots text[]) returns jsonb
  language plpgsql set search_path to 'pg_catalog', 'public'
@@ -103,7 +106,7 @@ $q$  insert into public.world_gw_members(fight_id, owner_id, name, job_key, leve
 $q$  insert into public.world_gw_members(fight_id, owner_id, name, job_key, level) values (fid, uid, c.character_name, c.job_key, c.level);
   if md = 'hard' and nullif(current_setting('yh.gw_bots', true), '') is not null then
     for x in select b, o from unnest(string_to_array(current_setting('yh.gw_bots', true), ',')) with ordinality u(b, o) loop
-      perform public.world_gw_bot_add(fid, x.b, c.level, x.o::int);
+      perform public.world_gw_bot_add(fid, x.b, c.level, x.o::int, cardinality(string_to_array(current_setting('yh.gw_bots', true), ',')));
     end loop;
     perform set_config('yh.gw_bots', '', true);
   end if;$q$,

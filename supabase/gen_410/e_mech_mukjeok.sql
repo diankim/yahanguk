@@ -47,10 +47,11 @@ begin
     s := 0; rec := false;
     if cand = any (cells) and not (keep and cand = 5) then s := s - 100; end if;
     if ph = 3 and cand = me.pos and me.pos <> 5 and not held then s := s - 50; end if;
-    if cand = 5 then s := s + case when warden then 30 else -15 end; end if;
+    if cand = 5 then s := s + case when warden and (keep or ph = 3) then 30 when warden then 12 else -15 end; end if;
     if warden and cand = any (nb5) then s := s + 10; end if;
+    if not warden and ph = 3 and cand = any (nb5) then s := s - 2; end if;
     if cand <> me.pos then s := s - 1; end if;
-    if not warden and cand <> 5 and not (cand = any (lit)) and not (cand = any (claimed)) and k <> 'erase' and not aoe
+    if (not warden or (cand = any (nb5) and ph <> 3 and not need_keep)) and cand <> 5 and not (cand = any (lit)) and not (cand = any (claimed)) and k <> 'erase' and not aoe
        and coalesce(mim, '') <> 'attack' and not (cand = any (cells)) then
       s := s + 5; rec := true;
     end if;
@@ -71,7 +72,7 @@ begin
   if keep and best = 5 then
     return jsonb_build_object('need', true, 'act', jsonb_build_object('a', 'brace') || mv, 'miss', jsonb_build_object('a', 'guard') || mv, 'noatk', true);
   end if;
-  if bs <= -50 then
+  if best = any (cells) and not (keep and best = 5) then
     return jsonb_build_object('need', true, 'act', jsonb_build_object('a', 'guard') || mv, 'miss', jsonb_build_object('a', 'attack') || mv, 'noatk', true);
   end if;
   if brec then
