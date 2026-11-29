@@ -651,6 +651,8 @@ FURNITURE = {
     'hw_wash_bucket': dict(source='drop_normal', mats={S: 1, 'coconut_fiber': 2, 'blue_salt': 1}, field='carpentry', lv=51),
     'hw_wash_basket': dict(source='drop_normal', mats={'coconut_fiber': 2, Y: 1, 'lotus_seed': 1}, field='weaving', lv=50),
     'hw_wash_quiltrack': dict(source='drop_guardian', mats={'bamboo_shoot_husk': 2, Y: 2, L: 1}, field='weaving', lv=54),
+    'hw_tank_small': dict(source='drop_normal', mats={'blue_salt': 2, S: 1, 'river_reed': 1}, field='artifice', lv=50),
+    'hw_tank_large': dict(source='drop_guardian', mats={V: 3, L: 1, 'lotus_seed': 1, I: 1}, field='artifice', lv=53),
     'hw_neol_porthole': dict(source='meisho', mats={'mz_wood_j': 1, 'mz_stone_j': 1, 'mz_wood': 3, 'flow_essence': 2, K: 2}, field='artifice', lv=50, rank=40, loc='dm_city'),
     'hw_gureum_window': dict(source='meisho', mats={'mz_wood_j': 1, 'mz_herb_j': 1, 'mz_wood': 3, 'flow_essence': 2, 'lumber': 4}, field='carpentry', lv=50, rank=40, loc='dm_city'),
 }

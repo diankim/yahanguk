@@ -366,7 +366,7 @@ for nf in D.NAMED_FISH:
     items.append(item('hf_' + rk, f['name'], 'furniture', f['grade'], f"별채 가구 · {f['cat']}. 별채에 놓으면 가방에서 빠지고, 거두면 곳간으로 갑니다.", 1, {4: 800, 5: 2400}[f['grade']], False, D.NAMED_LEVEL, traits=tr))
     names_new.append(f['name'])
     recipes.append(recipe('r_hf_' + rk, f['name'] + ' 만들기', 'hf_' + rk, 1, dict({nf[0]: 1}, **D.RUBBING_MATS), 'sealing', D.NAMED_LEVEL, f"별채에 놓을 {f['name']}을(를) 만든다.", f['grade']))
-HWF = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', "const F = await import('./assets/js/housing/furniture.js'); const o = {}; for (const [k, f] of Object.entries(F.FUR)) if (k.startsWith('hw_')) o[k] = { t: 'FUR', name: f.name, grade: f.grade, W: f.W, D: f.D, layer: f.layer || 'floor', top: f.top || 0, cat: f.cat }; for (const [k, f] of Object.entries(F.WALL)) if (k.startsWith('hw_')) o[k] = { t: 'WALL', name: f.name, grade: f.grade, kind: f.kind, w: f.w, h: f.h, cat: f.cat }; console.log(JSON.stringify(o));"], cwd=os.path.join(HERE, '..', '..', '..')))
+HWF = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', "const F = await import('./assets/js/housing/furniture.js'); const o = {}; for (const [k, f] of Object.entries(F.FUR)) if (k.startsWith('hw_')) o[k] = { t: 'FUR', name: f.name, grade: f.grade, W: f.W, D: f.D, layer: f.layer || 'floor', top: f.top || 0, cat: f.cat, tank: f.tank || 0 }; for (const [k, f] of Object.entries(F.WALL)) if (k.startsWith('hw_')) o[k] = { t: 'WALL', name: f.name, grade: f.grade, kind: f.kind, w: f.w, h: f.h, cat: f.cat }; console.log(JSON.stringify(o));"], cwd=os.path.join(HERE, '..', '..', '..')))
 fsrc, craft_priced = [], []
 hw_special_ids = {}
 for realm, hub, n1, i1, d1, n2, i2, d2 in D.HW_SPECIALS:
@@ -387,6 +387,7 @@ for k, spec in D.FURNITURE.items():
     f = HWF[k]
     if f['t'] == 'FUR':
         tr = {'hk': k, 'kind': f['layer'], 'w': f['W'], 'd': f['D'], 'top': f['top'], 'cat': f['cat'], 'grade': f['grade']}
+        if f.get('tank'): tr['tank'] = f['tank']
     else:
         tr = {'hk': k, 'kind': 'wall', 'wall': f['kind'], 'ww': f['w'], 'wh': f['h'], 'cat': f['cat'], 'grade': f['grade']}
     iid = 'hf_' + k
@@ -775,6 +776,8 @@ w(NLG.emit(J, TA, known, RID, fresh, errors, xp_need))
 
 
 w(open(os.path.join(HERE, '..', '..', 'gen_portrait', 'items.sql'), encoding='utf-8').read())
+
+w(open(os.path.join(HERE, 'tank.sql')).read())
 
 w(f"""select public.world_quest_label_refresh();
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '{DB_VERSION}', now())

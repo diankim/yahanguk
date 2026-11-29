@@ -68,7 +68,7 @@ function resetState() {
   const cl = o => JSON.parse(JSON.stringify(o || []));
   const rs = roomsOf(); if (!rs[cur]?.open || rs[cur]?.why) cur = 0;
   const cr = curRoom();
-  state = { items: cl(snap.items).filter(inRoom), wall: cl(snap.wall).filter(inRoom), paper: cr.paper, ground: cr.ground };
+  state = { items: cl(snap.items).filter(inRoom).map(it => it.f ? { ...it, fg: it.f.map(id => catItem(id)?.rarity === 'legendary') } : it), wall: cl(snap.wall).filter(inRoom), paper: cr.paper, ground: cr.ground };
   orig = counts(state); dirty = false; sel = null; pick = null;
   if (!cabin && snap.role === 'owner') rememberHome(snap);
   room = makeRoom(cr.size || snap.size, DEFS);
@@ -466,6 +466,7 @@ function onCanvas(e) {
     const hitW = room.hit(bx, by), pic = hitW && WALL[hitW.k]?.frame && hitW.d != null ? snap.drawings?.[hitW.d] : null;
     if (hitW && WALL[hitW.k]?.portrait) return void import('./portraits.js').then(m => m.openPortraitView(WALL[hitW.k].portrait));
     if (pic) openViewer(pic, snap.owner_id, () => reload());
+    if (hitW && FUR[hitW.k]?.tank && !cabin) return void openTank(hitW);
     return;
   }
   if (pick?.type === 'wall') {
@@ -505,6 +506,30 @@ async function save() {
 }
 
 let storeTab = 'store';
+async function openTank(it) {
+  const args = { p_room: cur, p_x: it.x, p_y: it.y, p_owner: snap.owner_id };
+  let v;
+  try { v = await rpc('world_housing_tank_view', args); } catch (e) { return toast(e.message, 'error'); }
+  const body = () => `<p class="muted small">낚은 물고기를 ${v.cap}마리까지 넣어 둘 수 있습니다. 꺼내면 가방으로 돌아옵니다. 넣고 꺼내기는 안전지대에서 합니다. 물고기가 든 수조는 옮기거나 거둘 수 없습니다.</p>
+    <h4>수조 안 <small class="muted">${v.fish.length}/${v.cap}</small></h4>
+    ${v.fish.length ? `<ul class="hs-fgrid">${v.fish.map(f => `<li><p><b>${esc(f.name || nameOf(f.id))}</b>${f.named ? ' <small class="muted">명어</small>' : ''}</p>${v.can ? `<button class="btn small" data-here="수조 돌보기" data-tk-take="${f.i}">꺼내기</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted small">아직 아무것도 없습니다.</p>'}
+    ${v.can ? `<h4>가방의 물고기</h4>${v.bag.length ? `<ul class="hs-fgrid">${v.bag.map(f => `<li><p><b>${esc(f.name)}</b> <small class="muted">×${f.n}${f.named ? ' · 명어' : ''}</small></p><button class="btn small" data-here="수조 돌보기" data-tk-put="${esc(f.id)}" ${v.fish.length >= v.cap ? 'disabled' : ''}>넣기</button></li>`).join('')}</ul>` : '<p class="muted small">가방에 물고기가 없습니다.</p>'}` : ''}`;
+  const m = openModal({ title: FUR[it.k].name, wide: true, body: body() });
+  const box = m;
+  const bind = () => {
+    $$('[data-tk-put]', box).forEach(b => b.onclick = () => run(b, { p_act: 'put', p_item: b.dataset.tkPut }));
+    $$('[data-tk-take]', box).forEach(b => b.onclick = () => run(b, { p_act: 'take', p_idx: Number(b.dataset.tkTake) }));
+  };
+  const run = (b, extra) => guard(b, async () => {
+    snap = await act('world_housing_tank', { ...args, ...extra });
+    resetKeepEdit();
+    v = await rpc('world_housing_tank_view', args);
+    const tb = box.querySelector('.modal-body') || box;
+    tb.innerHTML = body(); bind();
+    return null;
+  });
+  bind();
+}
 async function openStore() {
   const drawStore = () => {
     const st = Object.entries(snap.store || {}).filter(([, n]) => n > 0), bag = Object.entries(snap.bag || {}).filter(([, n]) => n > 0);

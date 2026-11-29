@@ -199,10 +199,24 @@ export function makeRoom(N, defs) {
     const cw = f.spr.w, ch = f.spr.h, x0 = Math.round(iso(it.x, it.y + d)[0]), y0 = Math.round(iso(it.x + w, it.y + d)[1]) - ch, pal = f.spr.pal.map(P);
     for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const c = v[y * cw + (flip ? cw - 1 - x : x)]; if (c && c !== '.') put(layer, x0 + x, y0 + y, pal[parseInt(c, 16)]); }
   }
+  const FISH_C = ['#f0903a', '#e8e8e0', '#5a8ad0', '#e8c040', '#d85a4a', '#8ac05a', '#b88ad0', '#f0b8c8', '#7a9aa8', '#c8a060'];
+  const TANK_SLOT = { 1: [[.42, .5, .34], [.62, .42, .5]], 2: [[.5, .42, .5], [.95, .6, .62], [1.35, .4, .44], [1.58, .6, .7], [.72, .3, .76]] };
+  function tankFish(f, fl, fg) {
+    const out = [], slots = TANK_SLOT[f.W] || TANK_SLOT[1];
+    fl.slice(0, slots.length).forEach((id, i) => {
+      let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const c = FISH_C[h % FISH_C.length], [x, y, z] = slots[i], dir = i % 2 ? 1 : -1;
+      if (fg[i]) out.push({ t: 'ell', x, y, z: z - .01, rx: 5, ry: 2.4, c: '#f0d060', o: -8.6 });
+      out.push({ t: 'ell', x: x - dir * .11, y, z, rx: 2, ry: 1.5, c: sh2(c), o: -8.5 }, { t: 'ell', x, y, z, rx: 4.2, ry: 1.9, c, o: -8.4 }, { t: 'ell', x: x + dir * .08, y: y - .02, z: z + .01, rx: .7, ry: .7, c: '#1a1a22', flat: 1, o: -8.3 });
+    });
+    return out;
+  }
+  const sh2 = h => { const [r, g, b] = rgb(h); return '#' + [r, g, b].map(v => Math.round(v * .72).toString(16).padStart(2, '0')).join(''); };
   function drawItem(it) {
     const z0 = (it.z0 || 0) * ZU;
     if (FUR[it.k].spr) return drawSpr(it, FUR[it.k]);
-    for (const p of rotParts(FUR[it.k], it.r || 0)) {
+    const fd = FUR[it.k].tank && !it.demo ? { ...FUR[it.k], parts: [...FUR[it.k].parts.filter(p => p.o !== -15), ...tankFish(FUR[it.k], it.f || [], it.fg || [])] } : FUR[it.k];
+    for (const p of rotParts(fd, it.r || 0)) {
       if (p.t === 'ell') { const [cx, cy] = iso(it.x + p.x, it.y + p.y, p.z * ZU + z0); if (p.dith) fillEllDith(layer, cx, cy, p.rx, p.ry, P(p.c), p.dith); else fillEll(layer, cx, cy, p.rx, p.ry, P(p.c)); if (!p.flat && !p.dith) fillEll(layer, cx - p.rx * .3, cy - p.ry * .35, Math.max(1, p.rx * .35), Math.max(1, p.ry * .3), sh(p.c, 1.14)); }
       else { alphaK = p.a || 0; drawBox(it.x, it.y, p, z0); alphaK = 0; if (p.view) drawView(it.x, it.y, p, z0); }
     }
@@ -344,7 +358,7 @@ export function makeRoom(N, defs) {
   function thumb(k) {
     if (thumbs[k]) return thumbs[k];
     const keep = main.slice(), keepIds = ids.slice(), keepEnv = env; main.fill(0); env = null;
-    begin(); if (FUR[k]) drawItem({ k, x: 1, y: 1, r: 0 }); else drawWallItem({ k, side: 'R', t: 2, z: 20 }); commit(0);
+    begin(); if (FUR[k]) drawItem({ k, x: 1, y: 1, r: 0, demo: 1 }); else drawWallItem({ k, side: 'R', t: 2, z: 20 }); commit(0);
     const box = bb.slice(), w = box[2] - box[0] + 1, h = box[3] - box[1] + 1, c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h);
     const img = new ImageData(c.width, c.height); const v = new Uint32Array(img.data.buffer); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) v[y * w + x] = main[(y + box[1]) * W + x + box[0]];
     c.getContext('2d').putImageData(img, 0, 0); main.set(keep); ids.set(keepIds); env = keepEnv;
