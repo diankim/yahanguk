@@ -1,6 +1,6 @@
-import { store, on, emit, rpc, esc, icon, fmt, effectText, effectGood, ENV_ICON, openModal } from './core.js';
+import { store, on, emit, rpc, esc, icon, fmt, effectText, effectGood, ENV_ICON, openModal, openLayer } from './core.js';
 import { hit } from './changes.js';
-import { WHITE_NIGHT } from './rules.js';
+import { WHITE_NIGHT, FORECAST } from './rules.js';
 
 let timer = null, loading = null;
 
@@ -42,8 +42,25 @@ export function openEnv(e = store.env) {
   openModal({ title: '날씨와 시간대', body: `<div class="env-detail">
     <section><h3>${icon(ENV_ICON[e.phase.key], 16)} ${esc(e.phase.name)} <small>${left(e.phase.ends_at)} 뒤 바뀜</small></h3><p>${esc(e.phase.description)}</p>${fxList(e.phase.effects)}</section>
     <section><h3>${icon(ENV_ICON[e.weather.key], 16)} ${esc(e.weather.name)} <small>${left(e.weather.ends_at)} 뒤 ${esc((e.next_weather?.name || '') + '(으)로')}</small></h3><p>${esc(e.weather.description)}</p>${fxList(e.weather.effects)}</section>
+    ${e.forecast?.length ? `<button class="btn block" data-forecast>${icon('cloud', 15)}<span>${esc(FORECAST.open)}</span></button>` : ''}
     <p class="muted small">시간대는 한국 시각으로 6시간마다(해돋이 6시·한낮 12시·땅거미 18시·삼경 0시), 날씨는 12시간마다(0시·12시) 바뀝니다. 날씨는 영역마다 다르며, 효과는 탐색·채집·제작·이동·회복·전투에 모두 적용됩니다.</p>
   </div>` });
 }
-document.addEventListener('click', ev => { if (ev.target.closest('[data-env-open]')) openEnv(); });
+export function openForecast(e = store.env) {
+  const list = e?.forecast || []; if (!list.length) return;
+  const nm = k => (e.catalog || []).find(x => x.key === k)?.name || k;
+  const cell = k => `<span class="fc-w w-${esc(k)}">${icon(ENV_ICON[k] || 'cloud', 15)}<b>${esc(nm(k))}</b></span>`;
+  const warn = ['blood', 'snow', 'rain', 'fog'].map(k => list.find(t => t.next === k && t.now !== k)).find(Boolean);
+  const say = warn ? FORECAST.warn[warn.next].replace('{t}', warn.name) : FORECAST.calm;
+  const left = fmt.remain(new Date(e.weather?.ends_at) - Date.now());
+  openLayer({ title: FORECAST.who, body: `<div class="fc">
+    <p class="fc-scene">${esc(FORECAST.scene)}</p>
+    <p class="fc-say"><b>${esc(FORECAST.who)}</b> ${esc(FORECAST.hello[e.phase?.key] || FORECAST.hello.day)}</p>
+    <div class="fc-scroll"><table class="fc-table"><tr><th>영역</th><th>지금</th><th>다음 · ${esc(left)} 뒤</th></tr>
+      ${list.map(t => `<tr class="${t.mine ? 'mine' : ''}"><td>${esc(t.name)}${t.mine ? ' <small>여기</small>' : ''}</td><td>${cell(t.now)}</td><td>${cell(t.next)}</td></tr>`).join('')}</table></div>
+    <p class="fc-say"><b>${esc(FORECAST.who)}</b> ${esc(say)}</p>
+    <p class="muted small">${esc(FORECAST.bye)}</p>
+  </div>` });
+}
+document.addEventListener('click', ev => { if (ev.target.closest('[data-env-open]')) openEnv(); else if (ev.target.closest('[data-forecast]')) openForecast(); });
 setInterval(() => document.querySelectorAll('[data-env-left]').forEach(x => { x.textContent = fmt.remain(Number(x.dataset.envLeft) - Date.now()); }), 30000);

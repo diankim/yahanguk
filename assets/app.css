@@ -1160,6 +1160,12 @@ a.facility { text-decoration: none; }
 .env-chip.p-night { background: color-mix(in srgb, var(--sp) 10%, var(--surface-2)); }
 .env-slot { min-height: 26px; }
 .env-detail { display: grid; gap: 14px; } .env-detail section { display: grid; gap: 6px; }
+.fc { display: grid; gap: 10px; } .fc-scene { color: var(--muted); font-size: calc(13px * var(--fz, 1)); }
+.fc-say b { display: block; color: var(--accent); font-size: calc(12px * var(--fz, 1)); margin-bottom: 2px; }
+.fc-scroll { overflow-x: auto; } .fc-table { width: 100%; border-collapse: collapse; font-size: calc(13px * var(--fz, 1)); }
+.fc-table th { text-align: left; color: var(--muted); font-weight: 500; font-size: calc(12px * var(--fz, 1)); padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.fc-table td { padding: 6px; border-bottom: 1px solid var(--line); white-space: nowrap; } .fc-table tr.mine td { background: var(--surface-2); font-weight: 600; }
+.fc-table td small { color: var(--accent); font-size: calc(11px * var(--fz, 1)); } .fc-w { display: inline-flex; align-items: center; gap: 4px; } .fc-w b { font-weight: 500; }
 .env-detail h3 { display: flex; align-items: center; gap: 6px; font-size: calc(15px * var(--fz, 1)); } .env-detail h3 small { margin-left: auto; color: var(--muted); font-weight: 500; font-size: calc(12px * var(--fz, 1)); }
 .fx-list li.good { color: var(--ok); } .fx-list li.bad { color: var(--bad); }
 .hs-env { font-size: calc(11px * var(--fz, 1)); color: var(--muted); white-space: nowrap; flex: none; }

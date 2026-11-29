@@ -7,6 +7,15 @@ export const durName = m => m >= 60 && m % 60 === 0 ? `${m / 60}시간` : `${m}�
 export const EXP_MINUTES = (GD.expXp?.minutes || [15, 30, 60, 120, 240, 480]).map(m => [m, durName(m)]);
 export const IDLE_MINUTES = (GD.idle?.minutes || [15, 30, 60, 240, 480]).map(m => [m, durName(m)]);
 export const durList = list => list.map(([, l]) => l).join(' · ');
+export const FORECAST = {
+  who: '천명원 관측관 운경',
+  open: '다른 지역 날씨 · 관측관에게 묻기',
+  scene: '관성대에서 내려온 관측관 운경이 접은 별판을 펼쳐 손가락으로 영역을 하나씩 짚었다.',
+  hello: { dawn: '이른 걸음이구려. 밤새 적은 하늘을 마침 정리하던 참이오.', day: '해가 높을 때는 구름 읽기가 쉽지. 어디 하늘이 궁금하오?', dusk: '해 질 녘엔 구름 끝이 붉어 내일이 잘 보이오.', night: '별이 또렷한 밤이오. 별판 그대로 일러 드리리다.' },
+  warn: { blood: '{t}에 곧 혈무가 깔리오. 붉은 안개 속에선 이름이 흐려지기 쉬우니 조심하시오.', snow: '{t}에 곧 눈이 내리겠소. 길이 더디니 짐을 가볍게 하시오.', rain: '{t}에 곧 큰비가 오겠소. 원거리 활은 시위가 젖기 쉽소.', fog: '{t}에 곧 짙은 안개가 끼겠소. 앞이 안 보일 때는 활보다 칼이 낫소.' },
+  calm: '당분간 어디도 크게 궂지는 않겠소. 나다니기 좋은 때요.',
+  bye: '날씨는 열두 시간마다 바뀌오. 그 뒤의 하늘은 그때 다시 물어 주시오.',
+};
 export function expRoundOf(exp, now = Date.now()) {
   if (!exp?.started_at || !exp?.ends_at) return 0;
   const s = new Date(exp.started_at).getTime(), e = new Date(exp.ends_at).getTime(), total = EXP_ROUNDS[exp.minutes] || 24;

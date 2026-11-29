@@ -108,6 +108,15 @@ select pg_temp.yh_fix('world_start_idle_activity(text,integer)', array[
   $a$if p_duration_minutes not in (30,60,240,480) then raise exception '시간은 30분, 1시간, 4시간, 8시간 중에서 선택하세요.'; end if;$a$,
   $a$if p_duration_minutes is null or not (public.world_idle_rules() -> 'minutes') @> to_jsonb(p_duration_minutes) then raise exception '시간은 15분, 30분, 1시간, 4시간, 8시간 중에서 선택하세요.'; end if;$a$]);
 
+select pg_temp.yh_fix('world_environment_snapshot', array[
+  $a$    'catalog', (SELECT jsonb_agg($a$,
+  $a$    'forecast', (SELECT jsonb_agg(jsonb_build_object('id', t.territory_id, 'name', t.name, 'mine', t.territory_id = terr,
+                      'now', public.world_weather_key(t.territory_id, now()), 'next', public.world_weather_key(t.territory_id, weather_end + interval '1 minute')) ORDER BY t.lv, t.name)
+                    FROM (SELECT r.territory_id, min(r.territory_name) AS name, min(coalesce(r.min_level, 1)) AS lv FROM public.world_map_regions r
+                          WHERE r.territory_id IS NOT NULL AND r.territory_name IS NOT NULL GROUP BY r.territory_id) t
+                    WHERE public.world_domain_open(uid, t.territory_id) AND NOT coalesce((public.world_domain_rules() -> t.territory_id ->> 'pin')::boolean, false)),
+    'catalog', (SELECT jsonb_agg($a$]);
+
 update public.world_quest_steps s
    set need = jsonb_set(s.need, '{tasks}', (select jsonb_agg(case when t ->> 't' = 'idle' and (t ->> 'min')::int = 30 then jsonb_set(t, '{min}', '15') else t end order by o)
                                              from jsonb_array_elements(s.need -> 'tasks') with ordinality x(t, o))),
@@ -116,7 +125,7 @@ update public.world_quest_steps s
 
 select public.world_quest_label_refresh();
 
-update public.world_patch_notes set body = body || E'\n- [원정·자율] 원정과 자율 활동에 15분이 생겼습니다. 15분 원정은 두 회차이고, 보상은 보낸 시간만큼입니다. 「자율 활동을 30분 이상」 하라던 이야기 할 일은 15분 이상이면 됩니다.\n- [자율] 자율 활동 보상을 올렸습니다. 경험치는 같은 레벨 원정 1시간 경험치의 일부(수련 10% · 조사 8% · 정비 7% · 휴식 2.5%)를 시간만큼 받고, 고른 기술 경험은 시간당 20, 휴식 회복은 시간당 10입니다. 원정보다는 적게 받습니다.'
+update public.world_patch_notes set body = body || E'\n- [원정·자율] 원정과 자율 활동에 15분이 생겼습니다. 15분 원정은 두 회차이고, 보상은 보낸 시간만큼입니다. 「자율 활동을 30분 이상」 하라던 이야기 할 일은 15분 이상이면 됩니다.\n- [자율] 자율 활동 보상을 올렸습니다. 경험치는 같은 레벨 원정 1시간 경험치의 일부(수련 10% · 조사 8% · 정비 7% · 휴식 2.5%)를 시간만큼 받고, 고른 기술 경험은 시간당 20, 휴식 회복은 시간당 10입니다. 원정보다는 적게 받습니다.\n- [날씨] 날씨 창 아래 「다른 지역 날씨」에서 열린 모든 영역의 지금 날씨와 다음 날씨를 한눈에 볼 수 있습니다.'
 where note_id = '3.8.0' and position('[원정·자율] 원정과 자율 활동에 15분' in body) = 0;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261129030000', now())
