@@ -46,32 +46,35 @@ create table if not exists public.world_bot_stats (
 alter table public.world_bot_stats enable row level security;
 revoke all on public.world_bot_stats from public, anon, authenticated;
 
-create or replace function public.world_bot_rules() returns jsonb language sql immutable set search_path to '' as $f$ select $br${"max": 3, "bosses": ["gwiheo", "mukjeok", "gapgwi", "baekya", "dohaesu", "ttangul"], "names": {"artificer": "북령 호송대장 여운비", "scout": "반요촌 길잡이 여울", "exorcist": "적월 무녀 단비", "medic": "정청 서기관 연서희", "sealmaster": "새 출납관 한비", "analyst": "흑련 거둠꾼 월하", "tamer": "수향 잠수꾼 청파", "bloodknight": "철벽 고찰 강두철", "spearman": "남명 장군 갈매", "formation": "천명 관측관 서하람"}, "heal_item": "rejuv_pill", "items": 2, "heal_at": 15, "heal_p": 0.7, "coop": {"analyst": 0.18, "medic": 0.14, "scout": 0.14, "tamer": 0.13, "artificer": 0.09, "bloodknight": 0.07, "sealmaster": 0.06, "exorcist": 0.04, "formation": 0.08, "spearman": 0.08}, "brace": {"sealmaster": 0.14, "exorcist": 0.16, "analyst": 0.12, "artificer": 0.06, "scout": 0.05, "tamer": 0.04, "medic": 0.01, "bloodknight": 0.02, "spearman": 0.03, "formation": 0.04}, "main": {"analyst": "art_mend", "sealmaster": "seal_chain", "bloodknight": "bk_drink", "tamer": "tm_herd", "medic": "med_aid", "artificer": "an_break", "exorcist": "an_command", "scout": "sc_mark", "spearman": "sp_charge", "formation": "fm_gate"}, "main_p": 0.75, "early": ["an_share", "exo_cover", "art_array"], "late_mul": 1.7, "mech_ok": 0.88, "jitter": 0.25, "dmg_mul": 1.0}$br$::jsonb $f$;
+create or replace function public.world_bot_rules() returns jsonb language sql immutable set search_path to '' as $f$ select $br${"max": 3, "roles": {"tank": ["artificer", "bloodknight"], "heal": ["medic", "formation"], "dps": ["analyst", "spearman", "scout", "tamer", "exorcist", "sealmaster"]}, "comp": {"tank": 1, "heal": 1, "dps": 2}, "role_names": {"tank": "방패", "heal": "치유", "dps": "공격"}, "bosses": ["gwiheo", "mukjeok", "gapgwi", "baekya", "dohaesu", "ttangul"], "names": {"artificer": "북령 호송대장 여운비", "scout": "반요촌 길잡이 여울", "exorcist": "적월 무녀 단비", "medic": "정청 서기관 연서희", "sealmaster": "새 출납관 한비", "analyst": "흑련 거둠꾼 월하", "tamer": "수향 잠수꾼 청파", "bloodknight": "철벽 고찰 강두철", "spearman": "남명 장군 갈매", "formation": "천명 관측관 서하람"}, "heal_item": "rejuv_pill", "items": 2, "heal_at": 15, "heal_p": 0.7, "coop": {"analyst": 0.18, "medic": 0.14, "scout": 0.14, "tamer": 0.13, "artificer": 0.09, "bloodknight": 0.07, "sealmaster": 0.06, "exorcist": 0.04, "formation": 0.08, "spearman": 0.08}, "brace": {"sealmaster": 0.14, "exorcist": 0.16, "analyst": 0.12, "artificer": 0.06, "scout": 0.05, "tamer": 0.04, "medic": 0.01, "bloodknight": 0.02, "spearman": 0.03, "formation": 0.04}, "main": {"analyst": "art_mend", "sealmaster": "seal_chain", "bloodknight": "bk_drink", "tamer": "tm_herd", "medic": "med_aid", "artificer": "an_break", "exorcist": "an_command", "scout": "sc_mark", "spearman": "sp_charge", "formation": "fm_gate"}, "main_p": 0.75, "early": ["an_share", "exo_cover", "art_array"], "late_mul": 1.7, "mech_ok": 0.88, "jitter": 0.25, "dmg_mul": {"all": 1.0}, "tune": {}}$br$::jsonb $f$;
 grant execute on function public.world_bot_rules() to authenticated;
 
-create or replace function public.world_bot_stats_of(p_job text, p_level int) returns jsonb
+create or replace function public.world_bot_stats_of(p_job text, p_level int, p_boss text) returns jsonb
  language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
 as $f$
-declare r jsonb := public.world_bot_rules(); s jsonb; mul numeric := coalesce((r ->> 'dmg_mul')::numeric, 1);
+declare r jsonb := public.world_bot_rules(); s jsonb; mul numeric := coalesce((r -> 'dmg_mul' ->> p_boss)::numeric, (r -> 'dmg_mul' ->> 'all')::numeric, 1);
 begin
   select b.stats into s from public.world_bot_stats b where b.job = p_job and b.level = greatest(38, least(55, p_level));
   if s is null then raise exception '동료 봇 능력치가 없습니다(%, Lv%).', p_job, p_level; end if;
   return s || jsonb_build_object('hp_atk', coalesce((s ->> 'hp_atk')::numeric, (s ->> 'attack')::numeric),
     'attack', round((s ->> 'attack')::numeric * mul), 'bot', true);
 end $f$;
-select pg_temp.yh_share('public.world_bot_stats_of(text, int)');
+select pg_temp.yh_share('public.world_bot_stats_of(text, int, text)');
 
-create or replace function public.world_gw_bot_add(p_fight uuid, p_job text, p_level int, p_slot int) returns uuid
+create or replace function public.world_gw_bot_add(p_fight uuid, p_job text, p_level int, p_slot int, p_n int) returns uuid
  language plpgsql set search_path to 'pg_catalog', 'public'
 as $f$
 declare u uuid := md5(p_fight::text || ':bot:' || p_slot)::uuid; nm text := public.world_bot_rules() -> 'names' ->> p_job;
+  b text := (select boss_id from public.world_gw_fights where fight_id = p_fight); t jsonb;
 begin
   if nm is null then raise exception '알 수 없는 직업입니다.'; end if;
+  t := coalesce(public.world_bot_rules() -> 'tune' -> b -> p_n::text, '{}'::jsonb);
   insert into public.world_gw_members(fight_id, owner_id, name, job_key, level, stats, bot, joined_at)
-  values (p_fight, u, nm, p_job, p_level, public.world_bot_stats_of(p_job, p_level), p_job, now() + make_interval(secs => p_slot));
+  values (p_fight, u, nm, p_job, p_level, public.world_bot_stats_of(p_job, p_level, b)
+    || jsonb_build_object('solo_dmg', coalesce((t ->> 'dmg')::int, 0), 'solo_guard', coalesce((t ->> 'guard')::int, 0)), p_job, now() + make_interval(secs => p_slot));
   return u;
 end $f$;
-select pg_temp.yh_share('public.world_gw_bot_add(uuid, text, int, int)');
+select pg_temp.yh_share('public.world_gw_bot_add(uuid, text, int, int, int)');
 
 create or replace function public.world_gw_open_bots(p_boss text, p_bots text[]) returns jsonb
  language plpgsql set search_path to 'pg_catalog', 'public'
@@ -80,10 +83,12 @@ declare r jsonb := public.world_bot_rules(); j text;
 begin
   if public.fn_owner_auth_uid() is null then raise exception '로그인이 필요합니다.'; end if;
   if not (r -> 'bosses' ? coalesce(p_boss, '')) then raise exception '동료 봇과 함께할 수 없는 우두머리입니다.'; end if;
-  if coalesce(cardinality(p_bots), 0) < 1 or cardinality(p_bots) > (r ->> 'max')::int then raise exception '동료 봇은 1~%명까지 데려갈 수 있습니다.', r ->> 'max'; end if;
+  if coalesce(cardinality(p_bots), 0) <> (r ->> 'max')::int then raise exception '동료 봇은 %명을 데려갑니다.', r ->> 'max'; end if;
   foreach j in array p_bots loop
     if not (r -> 'names' ? coalesce(j, '')) then raise exception '알 수 없는 직업입니다.'; end if;
   end loop;
+  if (select count(distinct x) from unnest(p_bots) x) <> cardinality(p_bots) then raise exception '같은 직업의 봇은 한 명만 데려갈 수 있습니다.'; end if;
+
   perform set_config('yh.gw_bots', array_to_string(p_bots, ','), true);
   return public.world_gw_open(p_boss, 'hard');
 end $f$;
@@ -102,8 +107,12 @@ $q$  if md = 'hard' and n + 1 + coalesce(cardinality(string_to_array(nullif(curr
 $q$  insert into public.world_gw_members(fight_id, owner_id, name, job_key, level) values (fid, uid, c.character_name, c.job_key, c.level);$q$,
 $q$  insert into public.world_gw_members(fight_id, owner_id, name, job_key, level) values (fid, uid, c.character_name, c.job_key, c.level);
   if md = 'hard' and nullif(current_setting('yh.gw_bots', true), '') is not null then
+    for x in select k, (public.world_bot_rules() -> 'comp' ->> k)::int n from jsonb_object_keys(public.world_bot_rules() -> 'comp') k loop
+      if (select count(*) from unnest(string_to_array(current_setting('yh.gw_bots', true), ',') || c.job_key) z where public.world_bot_rules() -> 'roles' -> x.k ? z) <> x.n then
+        raise exception '동료는 내 직업을 넣어 방패 %·치유 %·공격 %이 되도록 골라야 합니다.', public.world_bot_rules() -> 'comp' ->> 'tank', public.world_bot_rules() -> 'comp' ->> 'heal', public.world_bot_rules() -> 'comp' ->> 'dps'; end if;
+    end loop;
     for x in select b, o from unnest(string_to_array(current_setting('yh.gw_bots', true), ',')) with ordinality u(b, o) loop
-      perform public.world_gw_bot_add(fid, x.b, c.level, x.o::int);
+      perform public.world_gw_bot_add(fid, x.b, c.level, x.o::int, cardinality(string_to_array(current_setting('yh.gw_bots', true), ',')));
     end loop;
     perform set_config('yh.gw_bots', '', true);
   end if;$q$,
@@ -437,6 +446,10 @@ begin
       end if;
       a := a || coalesce(g, '{}'::jsonb);
     end if;
+    if f.boss_id = 'baekya' and (coalesce((f.board -> 'stun' ->> b.owner_id::text)::int = f.round, false)
+        or (f.board ? 'wn' and (a ->> 'a' = 'attack' or (a ->> 'a' = 'coop' and coalesce((select (s.effect ->> 'strike')::boolean from public.world_coop_skills s where s.skill_id = a ->> 's'), false))))) then
+      a := jsonb_build_object('a', 'guard');
+    end if;
     update public.world_gw_members set act = a, rest = false where fight_id = p_fight and owner_id = b.owner_id;
   end loop;
 end $f$;
@@ -492,7 +505,265 @@ do $d$ declare b text; begin
   end loop;
 end $d$;
 
-create or replace function public.world_bot_dh_trace(b jsonb, rb jsonb, wetm boolean, uid uuid, c int, brace boolean, wet0 int, blocked boolean, glim int default 0) returns jsonb
+create or replace function public.world_bot_by_dist(p_a int, p_b int) returns int
+ language sql immutable set search_path to 'pg_catalog', 'public'
+as $f$ select case when p_a is null or p_b is null or p_a not between 1 and 14 or p_b not between 1 and 14 then 9
+  else least(abs(((p_a - 1) % 7) - ((p_b - 1) % 7)), 7 - abs(((p_a - 1) % 7) - ((p_b - 1) % 7))) + case when (p_a <= 7) = (p_b <= 7) then 0 else 1 end end $f$;
+select pg_temp.yh_share('public.world_bot_by_dist(int, int)');
+
+create or replace function public.world_bot_by_pred(p_m public.world_gw_members) returns int
+ language sql immutable set search_path to 'pg_catalog', 'public'
+as $f$ select case when p_m.act ? 'm' and (p_m.act ->> 'm')::int = any (public.world_by_nb(p_m.pos)) then (p_m.act ->> 'm')::int else p_m.pos::int end $f$;
+select pg_temp.yh_share('public.world_bot_by_pred(public.world_gw_members)');
+
+create or replace function public.world_bot_by_esc(p_c int, p_cells int[]) returns int
+ language sql immutable set search_path to 'pg_catalog', 'public'
+as $f$ select coalesce(min(public.world_bot_by_dist(p_c, z)), 9) from generate_series(1, 14) z where not (z = any (p_cells)) $f$;
+select pg_temp.yh_share('public.world_bot_by_esc(int, int[])');
+
+create or replace function public.world_bot_by_look(p_c int, p_cells int[], p_lf int, p_w numeric) returns numeric
+ language sql immutable set search_path to 'pg_catalog', 'public'
+as $f$ select case when not (p_c = any (p_cells)) then 0 when p_lf <= 0 then 0
+  when public.world_bot_by_esc(p_c, p_cells) > p_lf then p_w else 0.5 + 2.0 / p_lf end $f$;
+select pg_temp.yh_share('public.world_bot_by_look(int, int[], int, numeric)');
+
+create or replace function public.world_bot_by_roles(p_fight uuid) returns jsonb
+ language plpgsql stable set search_path to 'pg_catalog', 'public'
+as $f$
+declare f public.world_gw_fights%rowtype; b jsonb; lamps int[]; h jsonb; roles jsonb := '{}'; x record; bots uuid[] := '{}'; bpos int[] := '{}'; bprev int[] := '{}'; lock_ uuid[] := '{}';
+  i int; j int; best int; bd numeric; dn numeric; d int; c int; need int; area int[]; cell int; un int[]; taken int[] := '{}'; bc int; lf int; tg public.world_gw_members%rowtype; spt text[];
+begin
+  select * into f from public.world_gw_fights where fight_id = p_fight;
+  b := coalesce(f.board, '{}'::jsonb);
+  lamps := array(select jsonb_array_elements_text(coalesce(b -> 'lamps', '[]'::jsonb))::int);
+  for x in select * from public.world_gw_members where fight_id = p_fight and out_rounds = 0 and not rest and bot is not null order by joined_at, owner_id loop
+    bots := bots || x.owner_id; bpos := bpos || x.pos::int; bprev := bprev || case when x.prev ~ '^[0-9]+$' then x.prev::int end;
+    if coalesce((b -> 'stun' ->> x.owner_id::text)::int = f.round, false)
+       or exists (select 1 from jsonb_array_elements(coalesce(b -> 'hz', '[]'::jsonb)) e where e ->> 'k' = 'clock' and e ->> 't' = x.owner_id::text and (e ->> 'left')::int <= 0) then
+      lock_ := lock_ || x.owner_id;
+    end if;
+  end loop;
+  if coalesce(cardinality(bots), 0) = 0 then return roles; end if;
+  spt := array(select e ->> 't' from jsonb_array_elements(coalesce(b -> 'hz', '[]'::jsonb)) e where e ->> 'k' = 'spread');
+  if b ? 'wn' then
+  un := array(select z from generate_series(1, 7) z where not (z = any (lamps)) order by z);
+  if coalesce(cardinality(un), 0) > 0 then
+    loop
+      best := null; bd := 99; bc := null;
+      for i in 1 .. cardinality(bots) loop
+        if roles ? bots[i]::text or bots[i] = any (lock_) then continue; end if;
+        foreach c in array un loop
+          if c = any (taken) then continue; end if;
+          d := public.world_bot_by_dist(bpos[i], c);
+          if d < bd then bd := d; best := i; bc := c; end if;
+        end loop;
+      end loop;
+      exit when best is null;
+      if not (b ? 'wn') and bd > 3 then exit; end if;
+      taken := taken || bc;
+      roles := roles || jsonb_build_object(bots[best]::text, jsonb_build_object('k', case when b ? 'wn' then 'light' else 'relight' end, 'cell', bc, 'c', bc));
+    end loop;
+  end if;
+  end if;
+  for h in select e from jsonb_array_elements(coalesce(b -> 'hz', '[]'::jsonb)) e
+            where e ->> 'k' in ('gust', 'tower', 'big', 'stack') and not (b ? 'wn' and e ->> 'k' = 'big') order by (e ->> 'k' = 'stack'), (e ->> 'id')::int loop
+    lf := greatest(0, (h ->> 'left')::int);
+    if h ->> 'k' = 'gust' then
+      c := (h ->> 's')::int;
+      if not (c = any (lamps)) and lf = 0 then continue; end if;
+      need := 1; area := array[c];
+    elsif h ->> 'k' = 'tower' then
+      c := (h ->> 'c')::int; need := (h ->> 'need')::int; area := array[c];
+    elsif h ->> 'k' = 'big' then
+      c := (h ->> 'c')::int; need := 1; area := public.world_by_area(c);
+    else
+      select * into tg from public.world_gw_members where fight_id = p_fight and owner_id = (h ->> 't')::uuid;
+      if tg.owner_id is null or tg.pos is null then continue; end if;
+      c := tg.pos; need := case when tg.out_rounds > 0 or tg.rest then 2 else 1 end; area := array[c];
+      need := need - (select count(*) from jsonb_each(roles) r where r.key <> h ->> 't' and (r.value ->> 'cell')::int = any (public.world_by_area(c)))::int;
+      if need <= 0 then continue; end if;
+    end if;
+    for j in 1 .. need loop
+      best := null; bd := 99;
+      for i in 1 .. cardinality(bots) loop
+        if roles ? bots[i]::text then continue; end if;
+        if h ->> 'k' = 'stack' and bots[i]::text = h ->> 't' then continue; end if;
+        if (h ->> 'k' = 'stack' or (h ->> 'k' = 'tower' and need > 1)) and bots[i]::text = any (spt) then continue; end if;
+        select min(public.world_bot_by_dist(bpos[i], z)) into d from unnest(area) z;
+        if bots[i] = any (lock_) and d > 0 then continue; end if;
+        if d > lf + 1 then continue; end if;
+        dn := d - case when bprev[i] is not null and (select min(public.world_bot_by_dist(bprev[i], z)) from unnest(area) z) > d then 0.5 else 0 end;
+        if dn < bd then bd := dn; best := i; end if;
+      end loop;
+      if best is null then exit; end if;
+      select z into cell from unnest(area) z order by public.world_bot_by_dist(bpos[best], z), z limit 1;
+      roles := roles || jsonb_build_object(bots[best]::text, jsonb_build_object('k', h ->> 'k', 'id', h -> 'id', 'cell', cell, 'c', c, 'left', lf, 't', h -> 't'));
+    end loop;
+  end loop;
+  if not (b ? 'wn') then
+  un := array(select z from generate_series(1, 7) z where not (z = any (lamps)) order by z);
+  if coalesce(cardinality(un), 0) > 0 then
+    loop
+      best := null; bd := 99; bc := null;
+      for i in 1 .. cardinality(bots) loop
+        if roles ? bots[i]::text or bots[i] = any (lock_) then continue; end if;
+        foreach c in array un loop
+          if c = any (taken) then continue; end if;
+          d := public.world_bot_by_dist(bpos[i], c);
+          if d < bd then bd := d; best := i; bc := c; end if;
+        end loop;
+      end loop;
+      exit when best is null;
+      if not (b ? 'wn') and bd > 3 then exit; end if;
+      taken := taken || bc;
+      roles := roles || jsonb_build_object(bots[best]::text, jsonb_build_object('k', case when b ? 'wn' then 'light' else 'relight' end, 'cell', bc, 'c', bc));
+    end loop;
+  end if;
+  end if;
+  return roles;
+end $f$;
+select pg_temp.yh_share('public.world_bot_by_roles(uuid)');
+
+create or replace function public.world_bot_mech_baekya(p_fight uuid, p_uid uuid) returns jsonb
+ language plpgsql set search_path to 'pg_catalog', 'public'
+as $f$
+declare f public.world_gw_fights%rowtype; me public.world_gw_members%rowtype; o public.world_gw_members%rowtype; b jsonb; lamps int[]; hz jsonb; h jsonb; wn boolean;
+  role jsonb; cands int[]; cand int; best int; bp numeric; p numeric; pd numeric; bpd numeric; pdue_here numeric := 0; lf int; c int; tp int; tpos int; cells int[];
+  near_n int; mycl int; res jsonb; miss jsonb; a text; need boolean := false; noatk boolean := false; locked boolean := false; claimed int[] := '{}'; mv int;
+begin
+  select * into f from public.world_gw_fights where fight_id = p_fight;
+  select * into me from public.world_gw_members where fight_id = p_fight and owner_id = p_uid;
+  if f.mode <> 'hard' or me.pos is null then return null; end if;
+  b := coalesce(f.board, '{}'::jsonb); hz := coalesce(b -> 'hz', '[]'::jsonb); wn := b ? 'wn';
+  lamps := array(select jsonb_array_elements_text(coalesce(b -> 'lamps', '[]'::jsonb))::int);
+  if coalesce((b -> 'stun' ->> p_uid::text)::int = f.round, false) then
+    return jsonb_build_object('need', true, 'act', jsonb_build_object('a', 'guard'), 'miss', jsonb_build_object('a', 'guard'), 'noatk', true);
+  end if;
+  if exists (select 1 from jsonb_array_elements(hz) e where e ->> 'k' = 'clock' and e ->> 't' = p_uid::text and (e ->> 'left')::int <= 0) then locked := true; end if;
+  select min((e ->> 'left')::int) into mycl from jsonb_array_elements(hz) e where e ->> 'k' = 'clock' and e ->> 't' = p_uid::text;
+  role := public.world_bot_by_roles(p_fight) -> p_uid::text;
+  for o in select * from public.world_gw_members where fight_id = p_fight and out_rounds = 0 and not rest and owner_id <> p_uid and world_gw_members.act ->> 'a' = 'light' loop
+    claimed := claimed || public.world_bot_by_pred(o);
+  end loop;
+  cands := case when locked then array[me.pos::int] else array[me.pos::int] || public.world_by_nb(me.pos) end;
+  best := me.pos; bp := 1e9; bpd := 0;
+  foreach cand in array cands loop
+    p := case when cand = me.pos then 0 else 0.3 end; pd := 0;
+    for h in select * from jsonb_array_elements(hz) loop
+      lf := greatest(0, (h ->> 'left')::int);
+      if mycl is not null and mycl >= 1 and lf >= mycl then lf := lf - 1; end if;
+      if h ->> 'k' = 'arrow' then
+        if coalesce((h ->> 'frozen')::boolean, false) then
+          if cand = (h ->> 'c')::int and wn then p := p + 1; end if;
+          continue;
+        end if;
+        if (h ->> 'left')::int <= 0 then
+          if cand = (h ->> 'c')::int then pd := pd + 30; end if;
+        else p := p + public.world_bot_by_look(cand, array[(h ->> 'c')::int], lf, 25); end if;
+      elsif h ->> 'k' = 'big' then
+        if not (role ->> 'k' = 'big' and role ->> 'id' = h ->> 'id') then
+          cells := public.world_by_area((h ->> 'c')::int);
+          if (h ->> 'left')::int <= 0 then
+            if cand = any (cells) then pd := pd + 60; end if;
+          else p := p + public.world_bot_by_look(cand, cells, lf, 50); end if;
+        end if;
+      elsif h ->> 'k' = 'brush' then
+        cells := public.world_by_sweep_cells((h ->> 's')::int, coalesce((public.world_boss_fight_rules(p_fight) -> 'board' -> 'brush' ->> 'width')::int, 1));
+        if (h ->> 'left')::int <= 0 then
+          if cand = any (cells) then pd := pd + 40; end if;
+        else p := p + public.world_bot_by_look(cand, cells, lf, 35); end if;
+      elsif h ->> 'k' = 'stack' then
+        if h ->> 't' = p_uid::text and cand <> me.pos then p := p + case when lf = 0 then 6 else 2 end; end if;
+      elsif h ->> 'k' = 'spread' then
+        select * into o from public.world_gw_members where fight_id = p_fight and owner_id = (h ->> 't')::uuid;
+        if o.owner_id is null or o.pos is null then continue; end if;
+        if o.owner_id = p_uid then
+          select count(*) into near_n from public.world_gw_members y where y.fight_id = p_fight and y.out_rounds = 0 and not y.rest and y.owner_id <> p_uid
+            and public.world_bot_by_pred(y) = any (public.world_by_area(cand));
+          if lf = 0 then pd := pd + 20 * near_n; else p := p + 4 * near_n; end if;
+        else
+          tpos := o.pos; tp := public.world_bot_by_pred(o);
+          if lf = 0 then
+            if cand = any (public.world_by_area(tp)) then pd := pd + 30;
+            elsif o.act is null and public.world_bot_by_dist(cand, tpos) <= 2 then pd := pd + 8; end if;
+          else
+            p := p + public.world_bot_by_look(cand, public.world_by_area(tpos), lf, 25);
+            if public.world_bot_by_dist(cand, tpos) <= 2 then p := p + (3 - public.world_bot_by_dist(cand, tpos)); end if;
+          end if;
+        end if;
+      end if;
+    end loop;
+    if role is not null then
+      c := (role ->> 'cell')::int; lf := coalesce((role ->> 'left')::int, 9);
+      if role ->> 'k' = 'stack' then
+        select * into o from public.world_gw_members where fight_id = p_fight and owner_id = (role ->> 't')::uuid;
+        tp := public.world_bot_by_pred(o);
+        if lf <= 0 then
+          if not (cand = any (public.world_by_area(tp))) then pd := pd + 50; end if;
+        else p := p + 3 * public.world_bot_by_dist(cand, o.pos) + case when public.world_bot_by_dist(cand, o.pos) > lf then 30 else 0 end; end if;
+      elsif role ->> 'k' in ('tower', 'gust', 'big') then
+        if lf <= 0 and role ->> 'k' <> 'big' and cand <> c then pd := pd + 70;
+        elsif lf <= 0 and role ->> 'k' = 'big' and not (cand = any (public.world_by_area((role ->> 'c')::int))) then pd := pd + 70;
+        else p := p + 3 * public.world_bot_by_dist(cand, c) + case when public.world_bot_by_dist(cand, c) > lf then 40 else 0 end; end if;
+      elsif role ->> 'k' = 'light' then
+        p := p + 3 * public.world_bot_by_dist(cand, c);
+      elsif role ->> 'k' = 'relight' then
+        p := p + public.world_bot_by_dist(cand, c);
+      end if;
+    end if;
+    if wn and cand <= 7 and not (cand = any (lamps)) and not (cand = any (claimed)) then p := p - 10; end if;
+    if cand = me.pos then pdue_here := pd; end if;
+    if p + pd < bp then bp := p + pd; best := cand; bpd := pd; end if;
+  end loop;
+  if pdue_here > 0 or bpd > 0 then need := true; end if;
+  if role ->> 'k' = 'gust' and best = (role ->> 'cell')::int and (role ->> 'left')::int <= 0 and best = any (lamps) then
+    a := 'light'; need := true;
+  elsif role ->> 'k' = 'big' and (role ->> 'left')::int <= 0 and best = any (public.world_by_area((role ->> 'c')::int)) then
+    a := 'sweep'; c := (role ->> 'c')::int; need := true;
+  elsif wn and best <= 7 and not (best = any (lamps)) and not (best = any (claimed)) then
+    a := 'light'; need := true;
+  elsif exists (select 1 from jsonb_array_elements(hz) e where e ->> 'k' in ('arrow', 'big') and (e ->> 'c')::int = best and (e ->> 'left')::int <= 0 and not coalesce((e ->> 'frozen')::boolean, false)) then
+    a := 'sweep'; c := best; need := true;
+  elsif wn and me.hp < (public.world_bot_rules() ->> 'heal_at')::int and me.items_used < (public.world_bot_rules() ->> 'items')::int then
+    a := 'item'; need := true;
+  elsif wn then
+    a := 'guard'; need := true;
+  elsif role ->> 'k' = 'gust' and best = (role ->> 'cell')::int and not (best = any (lamps)) then
+    a := 'light';
+  elsif role ->> 'k' = 'relight' and best = (role ->> 'cell')::int and not (best = any (lamps)) then
+    a := 'light';
+  elsif bpd > 0 then
+    a := 'guard'; noatk := true;
+  elsif coalesce((f.mech ->> 'aoe')::boolean, false) then
+    a := 'guard'; need := true; noatk := true;
+  end if;
+  if locked then need := true; end if;
+  if role ->> 'k' in ('tower', 'stack') and (role ->> 'left')::int <= 0 then need := true; end if;
+  if wn then noatk := true; end if;
+  res := case when a is not null then jsonb_build_object('a', a) else '{}'::jsonb end
+    || case when a = 'sweep' then jsonb_build_object('c', c::text) when a = 'item' then jsonb_build_object('i', public.world_bot_rules() ->> 'heal_item', 't', p_uid) else '{}'::jsonb end
+    || case when best <> me.pos then jsonb_build_object('m', best) else '{}'::jsonb end;
+  if res = '{}'::jsonb and not need then return null; end if;
+  if not need then return jsonb_build_object('need', false, 'act', res, 'noatk', noatk); end if;
+  if locked then
+    select z into mv from unnest(public.world_by_nb(me.pos)) z order by z limit 1;
+    miss := (res - 'm') || jsonb_build_object('m', mv);
+  elsif wn then
+    miss := jsonb_build_object('a', 'guard') || case when res ? 'm' and coalesce(res ->> 'a', '') <> 'light' then jsonb_build_object('m', res -> 'm') else '{}'::jsonb end;
+  elsif a in ('light', 'sweep') then
+    miss := jsonb_build_object('a', 'attack') || case when res ? 'm' then jsonb_build_object('m', res -> 'm') else '{}'::jsonb end;
+  elsif res ? 'm' then
+    miss := res - 'm';
+  elsif a = 'guard' then
+    miss := jsonb_build_object('a', 'attack');
+  else
+    miss := jsonb_build_object('a', 'guard');
+  end if;
+  return jsonb_build_object('need', true, 'act', res, 'miss', miss, 'noatk', noatk);
+end $f$;
+select pg_temp.yh_share('public.world_bot_mech_baekya(uuid, uuid)');
+
+create or replace function public.world_bot_dh_trace(b jsonb, rb jsonb, wetm boolean, uid uuid, c int, brace boolean, wet0 int, blocked boolean, glim int default 0, tfail boolean default false) returns jsonb
  language plpgsql immutable set search_path to 'pg_catalog', 'public'
 as $f$
 declare h jsonb; sc numeric := 0; p int := c; i int; n int; nx int; wet int := wet0; tpos int; rift int[]; ex int; fell boolean := false; pf int;
@@ -529,6 +800,11 @@ begin
       sc := sc - 60; if wetm then wet := least(3, wet + 1); end if;
     elsif h ->> 'k' = 'tentacle' and uid in ((h ->> 'a')::uuid, (h ->> 'b')::uuid) then
       tpos := p;
+      if tfail then
+        sc := sc - 60;
+        nx := public.world_dh_step(p, 'C');
+        if nx is not null and not nx = any (rift) then p := nx; end if;
+      end if;
     end if;
   end loop;
   if fell then return jsonb_build_object('s', -5000, 'fell', true, 'p', p, 't', coalesce(tpos, p), 'pf', p); end if;
@@ -544,14 +820,14 @@ begin
   end loop;
   return jsonb_build_object('s', sc - case when wetm then 2 * wet else 0 end, 'p', p, 't', coalesce(tpos, p), 'pf', pf);
 end $f$;
-select pg_temp.yh_share('public.world_bot_dh_trace(jsonb, jsonb, boolean, uuid, int, boolean, int, boolean, int)');
+select pg_temp.yh_share('public.world_bot_dh_trace(jsonb, jsonb, boolean, uuid, int, boolean, int, boolean, int, boolean)');
 
 create or replace function public.world_bot_dh_plan(p_fight uuid) returns jsonb
  language plpgsql set search_path to 'pg_catalog', 'public'
 as $f$
 declare f public.world_gw_fights%rowtype; rb jsonb; x public.world_gw_members; hz jsonb; need int := 0; guiders uuid[] := '{}'; due_g boolean := false; g_left int := 99; keep_only boolean := false;
   hd int; na int; wetm boolean; blocked boolean := false; opts jsonb := '{}'; ch jsonb := '{}'; o jsonb; tr jsonb; c int; k int; s numeric;
-  tn jsonb; a uuid; bb uuid; tl int; oa jsonb; ob jsonb; bs numeric; pa jsonb; pb jsonb; tdist int; dist int;
+  tn jsonb; a uuid; bb uuid; tl int; oa jsonb; ob jsonb; bs numeric; pa jsonb; pb jsonb; tdist int; dist int; tent boolean; tf int; e0 jsonb; prim uuid[];
 begin
   select * into f from public.world_gw_fights where fight_id = p_fight;
   if not found or f.boss_id <> 'dohaesu' or f.status <> 'fight' then return null; end if;
@@ -569,22 +845,29 @@ begin
   end if;
   if need > 0 and hd is not null then
     guiders := array(select owner_id from public.world_gw_members where fight_id = p_fight and out_rounds = 0 and bot is not null and pos is not null
-      order by public.world_dh_dist(pos, hd), joined_at limit need);
-    blocked := not keep_only and cardinality(guiders) * 2 >= na
-      and (select count(*) from public.world_gw_members where owner_id = any (guiders) and fight_id = p_fight and public.world_dh_dist(pos, hd) <= 1) = cardinality(guiders);
+      order by public.world_dh_dist(pos, hd), joined_at limit need + 1);
+    prim := guiders[1:need];
+    blocked := not keep_only and cardinality(prim) * 2 >= na
+      and (select count(*) from public.world_gw_members where owner_id = any (prim) and fight_id = p_fight and public.world_dh_dist(pos, hd) <= 1) = cardinality(prim);
   end if;
   for x in select * from public.world_gw_members where fight_id = p_fight and out_rounds = 0 and bot is not null and pos is not null order by joined_at loop
     o := '[]';
+    tent := exists (select 1 from jsonb_array_elements(coalesce(f.board -> 'hz', '[]'::jsonb)) e where e ->> 'k' = 'tentacle' and (e ->> 'left')::int = 0 and x.owner_id::text in (e ->> 'a', e ->> 'b'));
     foreach c in array array[x.pos] || public.world_dh_nb(x.pos) loop
       for k in 0 .. 1 loop
-        tr := public.world_bot_dh_trace(f.board, rb, wetm, x.owner_id, c, k = 1, coalesce(x.gval, 0), blocked, g_left);
-        s := (tr ->> 's')::numeric - case when k = 1 then 6 else 0 end - case when c = x.pos then 0 else 0.5 end;
-        if x.owner_id = any (guiders) then
-          s := s - case when keep_only then 15 * greatest(0, public.world_dh_dist((tr ->> 'p')::int, hd) - 1) + 3 * public.world_dh_dist((tr ->> 'p')::int, hd)
-            when g_left = 0 then 0 else 60 * greatest(0, public.world_dh_dist((tr ->> 'pf')::int, hd) - g_left) + 4 * public.world_dh_dist((tr ->> 'pf')::int, hd) end;
-          if due_g and c = hd then s := s + 300; end if;
-        end if;
-        o := o || jsonb_build_array(tr || jsonb_build_object('s', s, 'c', c, 'br', k = 1));
+        e0 := null;
+        for tf in 0 .. case when tent then 1 else 0 end loop
+          tr := public.world_bot_dh_trace(f.board, rb, wetm, x.owner_id, c, k = 1, coalesce(x.gval, 0), blocked, g_left, tf = 1);
+          s := (tr ->> 's')::numeric - case when k = 1 then 6 else 0 end - case when c = x.pos then 0 else 0.5 end;
+          if x.owner_id = any (guiders) then
+            s := s - case when keep_only then 15 * greatest(0, public.world_dh_dist((tr ->> 'p')::int, hd) - 1) + 3 * public.world_dh_dist((tr ->> 'p')::int, hd)
+              when g_left = 0 then 0 else 60 * greatest(0, public.world_dh_dist((tr ->> 'pf')::int, hd) - g_left) + 4 * public.world_dh_dist((tr ->> 'pf')::int, hd) end;
+            if due_g and c = hd then s := s + 300; end if;
+          end if;
+          if tf = 0 then e0 := tr || jsonb_build_object('s', s, 'c', c, 'br', k = 1);
+          else e0 := e0 || jsonb_build_object('sf', s); end if;
+        end loop;
+        o := o || jsonb_build_array(e0);
       end loop;
     end loop;
     opts := opts || jsonb_build_object(x.owner_id::text, o);
@@ -597,8 +880,9 @@ begin
     for oa in select * from jsonb_array_elements(coalesce(opts -> a::text, (select jsonb_build_array(jsonb_build_object('s', 0, 'fixed', true, 'c', pos, 'p', pos, 't', pos)) from public.world_gw_members where fight_id = p_fight and owner_id = a))) loop
       for ob in select * from jsonb_array_elements(coalesce(opts -> bb::text, (select jsonb_build_array(jsonb_build_object('s', 0, 'fixed', true, 'c', pos, 'p', pos, 't', pos)) from public.world_gw_members where fight_id = p_fight and owner_id = bb))) loop
         tdist := public.world_dh_dist(case when tl = 0 then (oa ->> 't')::int else (oa ->> 'p')::int end, case when tl = 0 then (ob ->> 't')::int else (ob ->> 'p')::int end);
-        s := (oa ->> 's')::numeric + (ob ->> 's')::numeric
-          + case when tl = 0 then case when tdist >= dist then 0 else -400 end
+        s := case when tl = 0 and tdist < dist then coalesce((oa ->> 'sf')::numeric, (oa ->> 's')::numeric) + coalesce((ob ->> 'sf')::numeric, (ob ->> 's')::numeric) - 400
+            else (oa ->> 's')::numeric + (ob ->> 's')::numeric end
+          + case when tl = 0 then 0
                  else 8 * least(tdist, 6) - case when tl <= 2 then 40 * greatest(0, dist + 1 - tdist) else 0 end end;
         if s > bs then bs := s; pa := oa; pb := ob; end if;
       end loop;
@@ -661,6 +945,494 @@ begin
   return null;
 end $f$;
 select pg_temp.yh_share('public.world_bot_mech_dohaesu(uuid, uuid)');
+
+create or replace function public.world_bot_gg_step(p_v int, p_a text, p_max int) returns int
+ language sql immutable set search_path to 'pg_catalog', 'public'
+as $f$ select case p_a when 'attack' then least(p_max, p_v + 1) when 'deal' then greatest(0, p_v - 5) else p_v end $f$;
+select pg_temp.yh_share('public.world_bot_gg_step(int, text, int)');
+
+create or replace function public.world_bot_gg_reach(p_v int, p_r int, p_max int) returns jsonb
+ language sql immutable set search_path to 'pg_catalog', 'public'
+as $f$
+  with recursive w(n, v, atk, first, pri) as (
+    select 0, p_v, 0, null::text, 0
+    union all
+    select w.n + 1, public.world_bot_gg_step(w.v, a.a, p_max), w.atk + case when a.a = 'attack' then 1 else 0 end, coalesce(w.first, a.a),
+      case when w.first is null then a.p else w.pri end
+      from w cross join (values ('attack', 0), ('deal', 1), ('guard', 2)) a(a, p) where w.n < p_r
+  ), b as (
+    select distinct on (v) v, atk, first from w where n = p_r order by v, atk desc, pri
+  )
+  select coalesce(jsonb_object_agg(v::text, jsonb_build_array(atk, first)), '{}'::jsonb) from b
+$f$;
+select pg_temp.yh_share('public.world_bot_gg_reach(int, int, int)');
+
+create or replace function public.world_bot_gg_pred(p_m public.world_gw_members, p_r int, p_max int) returns jsonb
+ language plpgsql stable set search_path to 'pg_catalog', 'public'
+as $f$
+declare v int := coalesce(p_m.gval, 0); a text := coalesce(p_m.act ->> 'a', case when p_m.bot is null then 'attack' else 'guard' end); p int := p_m.pos;
+begin
+  if p_m.act ? 'm' and (p_m.act ->> 'm')::int = any (public.world_gg_nb(p_m.pos)) then p := (p_m.act ->> 'm')::int; end if;
+  v := public.world_bot_gg_step(v, a, p_max);
+  if p_m.bot is null and p_r > 1 then v := least(p_max, v + p_r - 1); end if;
+  return jsonb_build_object('pos', p, 'v', v);
+end $f$;
+select pg_temp.yh_share('public.world_bot_gg_pred(public.world_gw_members, int, int)');
+
+create or replace function public.world_bot_gg_plan(p_fight uuid) returns jsonb
+ language plpgsql stable set search_path to 'pg_catalog', 'public'
+as $f$
+declare f public.world_gw_fights%rowtype; rb jsonb; h jsonb; cells int[]; r int; mx int; x public.world_gw_members%rowtype; pr jsonb;
+  hum_v int := 0; covered int[] := '{}'; bots uuid[] := '{}'; bpos int[] := '{}'; bval int[] := '{}'; asg jsonb := '{}'; c int; i int; best int; bd int;
+  ab uuid[] := '{}'; ac int[] := '{}'; rs jsonb[] := '{}'; need int; nadue int; kneed int; k1 text; k2 text; k3 text; sc int; bs int := -1; pick text[]; nb int;
+begin
+  select * into f from public.world_gw_fights where fight_id = p_fight;
+  rb := public.world_boss_fight_rules(p_fight) -> 'board'; mx := coalesce((rb ->> 'max')::int, 9);
+  select e into h from jsonb_array_elements(coalesce(f.board -> 'hz', '[]'::jsonb)) e where e ->> 'k' = 'ledger' limit 1;
+  if h is null then return null; end if;
+  cells := array(select jsonb_array_elements_text(h -> 'cells')::int);
+  r := greatest(0, (h ->> 'left')::int) + 1;
+  select count(*) into nadue from public.world_gw_members where fight_id = p_fight
+    and ((bot is null and out_rounds = 0 and not rest) or (bot is not null and out_rounds <= r - 1));
+  kneed := least(cardinality(cells), nadue);
+  for x in select * from public.world_gw_members where fight_id = p_fight and out_rounds = 0 and (not rest or bot is not null) order by joined_at, owner_id loop
+    if x.bot is null then
+      pr := public.world_bot_gg_pred(x, r, mx);
+      if (pr ->> 'pos')::int = any (cells) then hum_v := hum_v + (pr ->> 'v')::int; covered := covered || (pr ->> 'pos')::int; end if;
+    else
+      bots := bots || x.owner_id; bpos := bpos || x.pos::int; bval := bval || coalesce(x.gval, 0)::int;
+    end if;
+  end loop;
+  foreach c in array cells loop
+    if c = any (covered) then continue; end if;
+    for i in 1 .. coalesce(cardinality(bots), 0) loop
+      if bpos[i] = c and not (bots[i] = any (ab)) then
+        ab := ab || bots[i]; ac := ac || c; rs := rs || public.world_bot_gg_reach(bval[i], r, mx); covered := covered || c; exit;
+      end if;
+    end loop;
+  end loop;
+  foreach c in array cells loop
+    if c = any (covered) then continue; end if;
+    best := null; bd := 99;
+    for i in 1 .. coalesce(cardinality(bots), 0) loop
+      if bots[i] = any (ab) then continue; end if;
+      if public.world_gg_dist(bpos[i], c) <= r and public.world_gg_dist(bpos[i], c) < bd then best := i; bd := public.world_gg_dist(bpos[i], c); end if;
+    end loop;
+    if best is null then continue; end if;
+    ab := ab || bots[best]; ac := ac || c; rs := rs || public.world_bot_gg_reach(bval[best], r, mx); covered := covered || c;
+  end loop;
+  if coalesce(cardinality(covered), 0) < kneed then return jsonb_build_object('ok', false, 'cells', to_jsonb(cells), 'left', h ->> 'left'); end if;
+  need := (h ->> 't')::int - hum_v;
+  nb := coalesce(cardinality(ab), 0);
+  for k1 in select jsonb_object_keys(case when nb >= 1 then rs[1] else '{"0":[0,null]}'::jsonb end) loop
+    for k2 in select jsonb_object_keys(case when nb >= 2 then rs[2] else '{"0":[0,null]}'::jsonb end) loop
+      for k3 in select jsonb_object_keys(case when nb >= 3 then rs[3] else '{"0":[0,null]}'::jsonb end) loop
+        if k1::int + k2::int + k3::int <> need then continue; end if;
+        sc := coalesce((rs[1] -> k1 ->> 0)::int, 0) + coalesce((rs[2] -> k2 ->> 0)::int, 0) + coalesce((rs[3] -> k3 ->> 0)::int, 0);
+        if sc > bs then bs := sc; pick := array[k1, k2, k3]; end if;
+      end loop;
+    end loop;
+  end loop;
+  for i in 1 .. nb loop
+    asg := asg || jsonb_build_object(ab[i]::text, jsonb_build_object('cell', ac[i], 'tgt', case when pick is null then null else pick[i]::int end,
+      'first', case when pick is null then 'attack' else rs[i] -> pick[i] ->> 1 end));
+  end loop;
+  return jsonb_build_object('ok', pick is not null, 'cells', to_jsonb(cells), 'left', h ->> 'left', 'who', asg);
+end $f$;
+select pg_temp.yh_share('public.world_bot_gg_plan(uuid)');
+
+create or replace function public.world_bot_mech_gapgwi(p_fight uuid, p_uid uuid) returns jsonb
+ language plpgsql set search_path to 'pg_catalog', 'public'
+as $f$
+declare f public.world_gw_fights%rowtype; me public.world_gw_members%rowtype; rb jsonb; mx int; hz jsonb; h jsonb; closed int[]; plan jsonb; my jsonb;
+  cand int; best int; bp numeric; p numeric; col int; lf int; pp int; pm public.world_gw_members%rowtype; cells int[]; d int;
+  act jsonb; miss jsonb; need boolean := false; a text; due_bar boolean := false; bar_pend boolean := false; jdue int[] := '{}'; tdue boolean := false;
+begin
+  select * into f from public.world_gw_fights where fight_id = p_fight;
+  select * into me from public.world_gw_members where fight_id = p_fight and owner_id = p_uid;
+  if f.mode <> 'hard' or me.pos is null then return null; end if;
+  rb := public.world_boss_fight_rules(p_fight) -> 'board'; mx := coalesce((rb ->> 'max')::int, 9);
+  hz := coalesce(f.board -> 'hz', '[]'::jsonb);
+  closed := array(select jsonb_array_elements_text(coalesce(f.board -> 'closed', '[]'::jsonb))::int);
+  plan := public.world_bot_gg_plan(p_fight);
+  my := case when coalesce((plan ->> 'ok')::boolean, false) then plan -> 'who' -> p_uid::text end;
+  if plan is not null then cells := array(select jsonb_array_elements_text(plan -> 'cells')::int); else cells := '{}'; end if;
+  for h in select * from jsonb_array_elements(hz) loop
+    if h ->> 'k' = 'bargain' then if (h ->> 'left')::int <= 0 then due_bar := true; else bar_pend := true; end if; end if;
+  end loop;
+  best := me.pos; bp := 1e9;
+  foreach cand in array array[me.pos::int] || public.world_gg_nb(me.pos) loop
+    col := ((cand - 1) % 5) + 1;
+    p := case when cand = me.pos then 0 else 0.5 end;
+    if col = any (closed) then p := p + 50; end if;
+    for h in select * from jsonb_array_elements(hz) loop
+      lf := greatest(0, (h ->> 'left')::int);
+      if h ->> 'k' = 'close' and col = (h ->> 'col')::int then p := p + case when lf = 0 then 50 else 8 end; end if;
+      if h ->> 'k' = 'judge' and col = (h ->> 'col')::int then p := p + case when lf = 0 then 40 when lf = 1 then 6 else 1 end; end if;
+      if h ->> 'k' = 'tether' and p_uid::text in (h ->> 'a', h ->> 'b') then
+        select * into pm from public.world_gw_members where fight_id = p_fight and owner_id = case when h ->> 'a' = p_uid::text then (h ->> 'b')::uuid else (h ->> 'a')::uuid end;
+        pp := pm.pos;
+        if pm.act ? 'm' and (pm.act ->> 'm')::int = any (public.world_gg_nb(pm.pos)) then pp := (pm.act ->> 'm')::int; end if;
+        d := public.world_gg_dist(cand, pp);
+        if d < (rb -> 'tether' ->> 'dist')::int then p := p + ((rb -> 'tether' ->> 'dist')::int - d) * case when lf = 0 then 15 else 3 end; end if;
+      end if;
+    end loop;
+    if plan is not null then
+      lf := greatest(0, (plan ->> 'left')::int);
+      if my is not null then
+        d := public.world_gg_dist(cand, (my ->> 'cell')::int);
+        p := p + case when lf = 0 and d > 0 then 60 when d > lf then 45 else d * 2 end;
+      elsif cand = any (cells) then
+        p := p + case when lf = 0 and (coalesce(me.gval, 0) > 0 or coalesce((plan ->> 'ok')::boolean, false) is false) then 30 when lf = 0 then 4 else 2 end;
+      end if;
+    end if;
+    if p < bp then bp := p; best := cand; end if;
+  end loop;
+  for h in select * from jsonb_array_elements(hz) loop
+    if (h ->> 'left')::int > 0 then continue; end if;
+    if h ->> 'k' = 'judge' then jdue := jdue || (h ->> 'col')::int; need := true; end if;
+    if h ->> 'k' = 'close' then need := true; end if;
+    if h ->> 'k' = 'tether' and p_uid::text in (h ->> 'a', h ->> 'b') then tdue := true; need := true; end if;
+  end loop;
+  if my is not null then
+    a := my ->> 'first';
+    if (plan ->> 'left')::int <= 0 then need := true; end if;
+  elsif due_bar then
+    a := 'guard'; need := true;
+  elsif bar_pend and coalesce(me.gval, 0) >= 4 then
+    a := 'deal';
+  elsif (((best - 1) % 5) + 1) = any (jdue) then
+    a := 'guard';
+  elsif plan is not null and (plan ->> 'left')::int <= 0 and best = any (cells) then
+    need := true;
+  end if;
+  act := case when a is not null then jsonb_build_object('a', a) else '{}'::jsonb end || case when best <> me.pos then jsonb_build_object('m', best) else '{}'::jsonb end;
+  if act = '{}'::jsonb then return null; end if;
+  if not need then
+    return jsonb_build_object('need', false, 'act', act);
+  end if;
+  if act ? 'm' then miss := act - 'm';
+  else miss := jsonb_build_object('a', case when coalesce(act ->> 'a', 'attack') = 'attack' then 'guard' else 'attack' end); end if;
+  return jsonb_build_object('need', true, 'act', act, 'miss', miss, 'noatk', a = 'guard');
+end $f$;
+select pg_temp.yh_share('public.world_bot_mech_gapgwi(uuid, uuid)');
+
+create or replace function public.world_bot_mk_held(p_fight uuid, p_uid uuid) returns boolean
+ language sql stable set search_path to 'pg_catalog', 'public'
+as $f$
+  select coalesce((select (f.board -> 'held' ->> p_uid::text)::int = f.round - 1 from public.world_gw_fights f where f.fight_id = p_fight), false)
+$f$;
+select pg_temp.yh_share('public.world_bot_mk_held(uuid, uuid)');
+
+create or replace function public.world_bot_mk_keeper(p_fight uuid) returns uuid
+ language plpgsql stable set search_path to 'pg_catalog', 'public'
+as $f$
+declare lm jsonb := public.world_mk_lines(); h uuid; b uuid;
+begin
+  select x.owner_id into h from public.world_gw_members x where x.fight_id = p_fight and x.bot is null and x.out_rounds = 0 and not x.rest
+    and x.act ->> 'a' = 'brace' and coalesce((x.act ->> 'm')::int, x.pos) = 5 order by x.joined_at limit 1;
+  if h is not null then return h; end if;
+  select x.owner_id into b from public.world_gw_members x where x.fight_id = p_fight and x.bot is not null and x.out_rounds = 0
+    order by (x.pos = 5) desc,
+      (x.pos is not null and (lm -> 'nb' -> '5') @> to_jsonb(x.pos::int) and not public.world_bot_mk_held(p_fight, x.owner_id)) desc,
+      coalesce((x.stats ->> 'pres')::numeric, 30) desc, x.joined_at, x.owner_id limit 1;
+  return b;
+end $f$;
+select pg_temp.yh_share('public.world_bot_mk_keeper(uuid)');
+
+create or replace function public.world_bot_mech_mukjeok(p_fight uuid, p_uid uuid) returns jsonb
+ language plpgsql set search_path to 'pg_catalog', 'public'
+as $f$
+declare f public.world_gw_fights%rowtype; me public.world_gw_members%rowtype; lm jsonb := public.world_mk_lines();
+  k text; ph int; cells int[] := '{}'; lit int[]; claimed int[]; held boolean; kp uuid; warden boolean; keep boolean; need_keep boolean;
+  aoe boolean; mim text; cand int; s numeric; rec boolean; best int; bs numeric := -1e9; brec boolean := false; nb5 int[] := array[9, 3, 7, 1];
+  mv jsonb := '{}'::jsonb; must_move boolean;
+begin
+  select * into f from public.world_gw_fights where fight_id = p_fight;
+  select * into me from public.world_gw_members where fight_id = p_fight and owner_id = p_uid;
+  if f.status <> 'fight' or f.mode <> 'hard' or me.owner_id is null or me.out_rounds > 0 or me.pos is null then return null; end if;
+  k := coalesce(f.mech ->> 'k', 'normal'); ph := f.phase;
+  aoe := coalesce((f.mech ->> 'aoe')::boolean, false); mim := f.mech ->> 'mimic';
+  if k = 'line' then cells := array(select jsonb_array_elements_text(f.mech -> 'cells')::int); end if;
+  lit := array(select jsonb_array_elements_text(coalesce(f.board -> 'lit', '[]'::jsonb))::int);
+  claimed := array(select coalesce((x.act ->> 'm')::int, x.pos) from public.world_gw_members x
+    where x.fight_id = p_fight and x.owner_id <> p_uid and x.act ->> 'a' = 'recall');
+  held := public.world_bot_mk_held(p_fight, p_uid);
+  kp := public.world_bot_mk_keeper(p_fight);
+  warden := kp = p_uid;
+  need_keep := k = 'erase' or (k = 'line' and 5 = any (cells));
+  keep := warden and need_keep;
+  for cand in select c from unnest(array[me.pos::int] || case when held then '{}'::int[] else array(select jsonb_array_elements_text(lm -> 'nb' -> me.pos::text)::int) end) c loop
+    s := 0; rec := false;
+    if cand = any (cells) and not (keep and cand = 5) then s := s - 100; end if;
+    if ph = 3 and cand = me.pos and me.pos <> 5 and not held then s := s - 50; end if;
+    if cand = 5 then s := s + case when warden and (keep or ph = 3) then 30 when warden then 12 else -15 end; end if;
+    if warden and cand = any (nb5) then s := s + 10; end if;
+    if not warden and ph = 3 and cand = any (nb5) then s := s - 2; end if;
+    if cand <> me.pos then s := s - 1; end if;
+    if (not warden or (cand = any (nb5) and ph <> 3 and not need_keep)) and cand <> 5 and not (cand = any (lit)) and not (cand = any (claimed)) and k <> 'erase' and not aoe
+       and coalesce(mim, '') <> 'attack' and not (cand = any (cells)) then
+      s := s + 5; rec := true;
+    end if;
+    s := s + 0.01 * public.world_bot_frac(p_uid, f.round::text || ':' || cand::text);
+    if s > bs then bs := s; best := cand; brec := rec; end if;
+  end loop;
+  if best is distinct from me.pos then mv := jsonb_build_object('m', best); end if;
+  must_move := (me.pos = any (cells) and not (keep and me.pos = 5)) or (ph = 3 and me.pos <> 5 and not held);
+  if k = 'erase' then
+    if warden and best = 5 then
+      return jsonb_build_object('need', true, 'act', jsonb_build_object('a', 'brace') || mv, 'miss', jsonb_build_object('a', 'guard') || mv, 'noatk', true);
+    end if;
+    if kp is not null and not warden then
+      return jsonb_build_object('need', true, 'act', jsonb_build_object('a', 'call', 't', kp) || mv, 'miss', jsonb_build_object('a', 'call', 't', p_uid) || mv, 'noatk', true);
+    end if;
+    return jsonb_build_object('need', true, 'act', jsonb_build_object('a', 'guard') || mv, 'miss', jsonb_build_object('a', 'attack') || mv, 'noatk', true);
+  end if;
+  if keep and best = 5 then
+    return jsonb_build_object('need', true, 'act', jsonb_build_object('a', 'brace') || mv, 'miss', jsonb_build_object('a', 'guard') || mv, 'noatk', true);
+  end if;
+  if best = any (cells) and not (keep and best = 5) then
+    return jsonb_build_object('need', true, 'act', jsonb_build_object('a', 'guard') || mv, 'miss', jsonb_build_object('a', 'attack') || mv, 'noatk', true);
+  end if;
+  if brec then
+    return jsonb_build_object('need', true, 'act', jsonb_build_object('a', 'recall') || mv, 'miss', jsonb_build_object('a', 'attack') || mv);
+  end if;
+  if aoe then
+    return jsonb_build_object('need', true, 'act', jsonb_build_object('a', 'guard') || mv, 'miss', jsonb_build_object('a', 'attack') || mv, 'noatk', true);
+  end if;
+  if ph = 2 and mim = 'attack' then
+    return jsonb_build_object('need', true, 'act', jsonb_build_object('a', 'guard') || mv, 'miss', jsonb_build_object('a', 'attack') || mv, 'noatk', true);
+  end if;
+  if must_move and mv <> '{}'::jsonb then
+    return jsonb_build_object('need', true, 'act', mv, 'miss', '{}'::jsonb);
+  end if;
+  if mv <> '{}'::jsonb then
+    return jsonb_build_object('need', false, 'act', mv);
+  end if;
+  return null;
+end $f$;
+select pg_temp.yh_share('public.world_bot_mech_mukjeok(uuid, uuid)');
+
+create or replace function public.world_bot_du_geo() returns jsonb
+ language plpgsql stable set search_path to 'pg_catalog', 'public'
+as $f$
+declare cells jsonb := public.world_boss_rules() -> 'ttangul' -> 'board' -> 'cells'; idx jsonb := '{}'; g jsonb := '{}'; i int; q int; r int; d int; dv int[]; st jsonb; nb jsonb; o int; ov numeric[]; bv numeric[]; nq int; nr int; z int;
+begin
+  for i in 1 .. jsonb_array_length(cells) loop
+    idx := idx || jsonb_build_object((cells -> (i - 1) ->> 0) || ',' || (cells -> (i - 1) ->> 1), i);
+  end loop;
+  for i in 1 .. jsonb_array_length(cells) loop
+    q := (cells -> (i - 1) ->> 0)::int; r := (cells -> (i - 1) ->> 1)::int;
+    st := '[]'; nb := '[]'; o := null; bv := null;
+    for d in 0 .. 5 loop
+      dv := public.world_du_dir(d);
+      nq := q + dv[1][1]; nr := r + dv[1][2];
+      z := (idx ->> (nq || ',' || nr))::int;
+      st := st || coalesce(to_jsonb(z), 'null'::jsonb);
+      ov := array[greatest(abs(nq), abs(nr), abs(nq + nr)), abs(q * dv[1][1] + r * dv[1][2])];
+      if bv is null or ov[1] > bv[1] or (ov[1] = bv[1] and ov[2] > bv[2]) then bv := ov; o := d; end if;
+    end loop;
+    nb := coalesce((select jsonb_agg(v order by v::int) from jsonb_array_elements(st) v where v <> 'null'::jsonb and v::int <> 10), '[]');
+    g := g || jsonb_build_object(i::text, jsonb_build_object('ring', greatest(abs(q), abs(r), abs(q + r)), 'out', o, 's', st, 'nb', nb));
+  end loop;
+  return g;
+end $f$;
+select pg_temp.yh_share('public.world_bot_du_geo()');
+
+create or replace function public.world_bot_du_nbg(g jsonb, c int) returns int[]
+ language sql immutable set search_path to 'pg_catalog', 'public'
+as $f$ select coalesce(array(select jsonb_array_elements_text(g -> c::text -> 'nb')::int), '{}') $f$;
+select pg_temp.yh_share('public.world_bot_du_nbg(jsonb, int)');
+
+create or replace function public.world_bot_du_ringg(g jsonb, c int) returns int
+ language sql immutable set search_path to 'pg_catalog', 'public'
+as $f$ select (g -> c::text ->> 'ring')::int $f$;
+select pg_temp.yh_share('public.world_bot_du_ringg(jsonb, int)');
+
+create or replace function public.world_bot_du_stepg(g jsonb, c int, d int) returns int
+ language sql immutable set search_path to 'pg_catalog', 'public'
+as $f$ select (g -> c::text -> 's' ->> (((d % 6) + 6) % 6))::int $f$;
+select pg_temp.yh_share('public.world_bot_du_stepg(jsonb, int, int)');
+
+create or replace function public.world_bot_du_open(g jsonb, b jsonb, c int) returns boolean
+ language sql immutable set search_path to 'pg_catalog', 'public'
+as $f$
+  select c is not null and c <> 10 and g ? c::text and not (coalesce((b ->> 'gone')::boolean, false) and public.world_bot_du_ringg(g, c) = 2) and not (coalesce(b -> 'holes', '{}'::jsonb) ? c::text)
+$f$;
+select pg_temp.yh_share('public.world_bot_du_open(jsonb, jsonb, int)');
+
+create or replace function public.world_bot_du_ddb(g jsonb, b jsonb, a int, t int) returns int
+ language plpgsql immutable set search_path to 'pg_catalog', 'public'
+as $f$
+declare seen int[] := array[a]; fr int[] := array[a]; nx int[]; d int := 0; c int; z int;
+begin
+  if a is null or t is null then return 99; end if;
+  while d < 20 loop
+    if t = any (fr) then return d; end if;
+    nx := '{}';
+    foreach c in array fr loop foreach z in array public.world_bot_du_nbg(g, c) loop
+      if not z = any (seen) and (z = t or public.world_bot_du_open(g, b, z)) then seen := seen || z; nx := nx || z; end if;
+    end loop; end loop;
+    exit when cardinality(nx) = 0;
+    fr := nx; d := d + 1;
+  end loop;
+  return 99;
+end $f$;
+select pg_temp.yh_share('public.world_bot_du_ddb(jsonb, jsonb, int, int)');
+
+create or replace function public.world_bot_du_push(g jsonb, b jsonb, c int, d int, n int) returns int
+ language plpgsql immutable set search_path to 'pg_catalog', 'public'
+as $f$
+declare i int; nx int; dd int;
+begin
+  for i in 1 .. greatest(0, n) loop
+    dd := coalesce(d, (g -> c::text ->> 'out')::int);
+    nx := public.world_bot_du_stepg(g, c, dd);
+    if nx = 10 then exit; end if;
+    if nx is null or not public.world_bot_du_open(g, b, nx) then return null; end if;
+    c := nx;
+  end loop;
+  return c;
+end $f$;
+select pg_temp.yh_share('public.world_bot_du_push(jsonb, jsonb, int, int, int)');
+
+create or replace function public.world_bot_du_cell(g jsonb, b jsonb, rb jsonb, uid uuid, c int, brace boolean) returns jsonb
+ language plpgsql immutable set search_path to 'pg_catalog', 'public'
+as $f$
+declare h jsonb; sc numeric := 0; cells int[]; p int; l int; br int := case when brace then 1 else 0 end;
+begin
+  if not public.world_bot_du_open(g, b, c) then return jsonb_build_object('s', -5000, 'p', c, 'fell', true); end if;
+  if public.world_bot_du_ringg(g, c) = 1 then sc := sc + 2; end if;
+  sc := sc - 3 * (6 - (select count(*) from unnest(public.world_bot_du_nbg(g, c)) z where public.world_bot_du_open(g, b, z)) - case when public.world_bot_du_ringg(g, c) = 2 then 3 else 0 end);
+  p := c;
+  for h in select e from jsonb_array_elements(coalesce(b -> 'hz', '[]'::jsonb)) with ordinality q(e, o) order by case e ->> 'k' when 'weight' then 2 when 'shave' then 3 else 1 end, o loop
+    l := (h ->> 'left')::int;
+    cells := case when h ->> 'k' in ('weight', 'boulder', 'slide') then array(select jsonb_array_elements_text(h -> 'cells')::int) else '{}'::int[] end;
+    if h ->> 'k' = 'pull' then continue; end if;
+    if l > 0 then
+      if h ->> 'k' = 'fist' and (h ->> 't')::uuid = uid and public.world_bot_du_ringg(g, c) = 2 then sc := sc - 8 / l; end if;
+      if h ->> 'k' = 'shave' and public.world_bot_du_ringg(g, c) = 2 then sc := sc - 300 / l; end if;
+      if h ->> 'k' = 'weight' and c = any (cells) then sc := sc - 60 / l; end if;
+      if h ->> 'k' in ('slide', 'boulder') and c = any (cells) and l <= 1 then sc := sc - 15; end if;
+      continue;
+    end if;
+    if h ->> 'k' = 'fist' then
+      continue when (h ->> 't')::uuid <> uid;
+      sc := sc - case when brace then 5 else 20 end;
+      p := public.world_bot_du_push(g, b, p, null, coalesce((rb -> 'fist' ->> 'push')::int, 1) - br);
+    elsif h ->> 'k' = 'slide' and p = any (cells) then
+      sc := sc - 30; p := public.world_bot_du_push(g, b, p, null, coalesce((rb -> 'slide' ->> 'push')::int, 1) - br);
+    elsif h ->> 'k' = 'boulder' and p = any (cells) then
+      sc := sc - 35; p := public.world_bot_du_push(g, b, p, (h ->> 'dir')::int, coalesce((rb -> 'boulder' ->> 'push')::int, 1) - br);
+    elsif h ->> 'k' = 'tilt' then
+      p := public.world_bot_du_push(g, b, p, (h ->> 'dir')::int, coalesce((rb -> 'final' ->> 'push')::int, 1) - br);
+    elsif h ->> 'k' = 'weight' and p = any (cells) then p := null;
+    elsif h ->> 'k' = 'shave' and public.world_bot_du_ringg(g, p) = 2 then p := null;
+    end if;
+    if p is null then return jsonb_build_object('s', -5000, 'p', c, 'fell', true); end if;
+  end loop;
+  return jsonb_build_object('s', sc, 'p', p);
+end $f$;
+select pg_temp.yh_share('public.world_bot_du_cell(jsonb, jsonb, jsonb, uuid, int, boolean)');
+
+create or replace function public.world_bot_du_plan(p_fight uuid) returns jsonb
+ language plpgsql set search_path to 'pg_catalog', 'public'
+as $f$
+declare f public.world_gw_fights%rowtype; rb jsonb; x public.world_gw_members; pull jsonb; pc int; pl int; carriers uuid[] := '{}'; picker uuid; w int;
+  c int; z int; tr jsonb; s numeric; o jsonb; opts jsonb := '{}'; ch jsonb := '{}'; g jsonb; dd int; pickers jsonb := '{}';
+begin
+  select * into f from public.world_gw_fights where fight_id = p_fight;
+  if not found or f.boss_id <> 'ttangul' or f.status <> 'fight' then return null; end if;
+  rb := public.world_boss_fight_rules(p_fight) -> 'board';
+  g := public.world_bot_du_geo();
+  select e into pull from jsonb_array_elements(coalesce(f.board -> 'hz', '[]'::jsonb)) e where e ->> 'k' = 'pull' and not coalesce((e ->> 'wm')::boolean, false) and public.world_bot_du_open(g, f.board, (e ->> 'c')::int) order by (e ->> 'left')::int, (e ->> 'c')::int limit 1;
+  pc := (pull ->> 'c')::int; pl := (pull ->> 'left')::int;
+  if pull is not null or (coalesce(f.mech -> 'mechs', '[]'::jsonb) ? 'pull' and not coalesce((f.board ->> 'gone')::boolean, false)) then
+    carriers := array(select owner_id from public.world_gw_members where fight_id = p_fight and out_rounds = 0 and bot is not null and pos is not null and coalesce(gval, 0) > 0 order by joined_at);
+    while cardinality(carriers) + (select count(*) from jsonb_object_keys(pickers))::int < 2 loop
+      select y.owner_id, (w2)::int into picker, w from public.world_gw_members y, jsonb_array_elements_text(coalesce(f.board -> 'wedges', '[]'::jsonb)) w2
+        where y.fight_id = p_fight and y.out_rounds = 0 and y.bot is not null and y.pos is not null and y.pos <> (w2)::int and coalesce(y.gval, 0) = 0
+          and not pickers ? y.owner_id::text and not exists (select 1 from jsonb_each_text(pickers) pk where pk.value = w2)
+        order by public.world_bot_du_ddb(g, f.board, y.pos, (w2)::int) + case when pc is not null then public.world_bot_du_ddb(g, f.board, (w2)::int, pc) else 0 end
+          + case when y.job_key in ('artificer', 'bloodknight') then 1 else 0 end, y.joined_at, (w2)::int limit 1;
+      exit when picker is null;
+      pickers := pickers || jsonb_build_object(picker::text, w);
+      picker := null; w := null;
+    end loop;
+  end if;
+  for x in select * from public.world_gw_members where fight_id = p_fight and out_rounds = 0 and bot is not null and pos is not null order by joined_at loop
+    o := '[]';
+    foreach c in array array[x.pos] || public.world_bot_du_nbg(g, x.pos) loop
+      for z in 0 .. 1 loop
+        tr := public.world_bot_du_cell(g, f.board, rb, x.owner_id, c, z = 1);
+        s := (tr ->> 's')::numeric - case when z = 1 then 6 else 0 end - case when c = x.pos then 0 else 0.5 end;
+        if x.owner_id = any (carriers) and pc is not null then
+          if pl = 0 then s := s + case when c = pc and z = 0 then 400 else 0 end;
+          else dd := least(8, public.world_bot_du_ddb(g, f.board, coalesce((tr ->> 'p')::int, c), pc)); s := s - 60 * greatest(0, dd - greatest(0, pl - 1)) - 35 * dd; end if;
+        elsif pickers ? x.owner_id::text then
+          w := (pickers ->> x.owner_id::text)::int;
+          s := s + case when c = w and c <> x.pos then 250 else -40 * least(8, public.world_bot_du_ddb(g, f.board, c, w)) end;
+        end if;
+        o := o || jsonb_build_array(tr || jsonb_build_object('s', s, 'c', c, 'br', z = 1));
+      end loop;
+    end loop;
+    opts := opts || jsonb_build_object(x.owner_id::text, o);
+    ch := ch || jsonb_build_object(x.owner_id::text, (select e from jsonb_array_elements(o) e order by (e ->> 's')::numeric desc, (e ->> 'c')::int = x.pos desc limit 1));
+  end loop;
+  return jsonb_build_object('round', f.round, 'pc', pc, 'pl', pl, 'carriers', to_jsonb(carriers), 'pickers', pickers, 'opts', opts, 'ch', ch);
+end $f$;
+select pg_temp.yh_share('public.world_bot_du_plan(uuid)');
+
+create or replace function public.world_bot_mech_ttangul(p_fight uuid, p_uid uuid) returns jsonb
+ language plpgsql set search_path to 'pg_catalog', 'public'
+as $f$
+declare f public.world_gw_fights%rowtype; me public.world_gw_members%rowtype; pl jsonb; o jsonb; opt jsonb; stay jsonb; alt jsonb; best int; br boolean;
+  pc int; carrier boolean; aoe boolean; act jsonb; miss jsonb; mv jsonb; gap numeric;
+begin
+  select * into f from public.world_gw_fights where fight_id = p_fight;
+  if not found or f.boss_id <> 'ttangul' or f.status <> 'fight' then return null; end if;
+  select * into me from public.world_gw_members where fight_id = p_fight and owner_id = p_uid;
+  if not found or me.out_rounds > 0 or me.pos is null then return null; end if;
+  pl := public.world_bot_du_plan(p_fight);
+  o := pl -> 'ch' -> p_uid::text;
+  if o is null then return null; end if;
+  opt := pl -> 'opts' -> p_uid::text;
+  best := (o ->> 'c')::int; br := coalesce((o ->> 'br')::boolean, false);
+  pc := (pl ->> 'pc')::int;
+  carrier := coalesce(pl -> 'carriers' @> to_jsonb(p_uid::text), false);
+  aoe := coalesce((f.mech ->> 'aoe')::boolean, false);
+  mv := case when best is distinct from me.pos then jsonb_build_object('m', best) else '{}'::jsonb end;
+  select e into stay from jsonb_array_elements(opt) e where (e ->> 'c')::int = me.pos and not (e ->> 'br')::boolean limit 1;
+  if carrier and (pl ->> 'pl')::int = 0 and best = pc and not br and coalesce(me.gval, 0) > 0 then
+    act := jsonb_build_object('a', 'stop') || mv;
+    miss := case when best is distinct from me.pos and coalesce((stay ->> 's')::numeric, -9999) > -4000 then jsonb_build_object('a', 'stop') else jsonb_build_object('a', 'attack') || mv end;
+    return jsonb_build_object('need', true, 'act', act, 'miss', miss);
+  end if;
+  if br then
+    act := jsonb_build_object('a', 'brace') || mv;
+    select e into alt from jsonb_array_elements(opt) e where (e ->> 'c')::int = best and not (e ->> 'br')::boolean limit 1;
+    if coalesce((alt ->> 's')::numeric, -9999) > -4000 then miss := jsonb_build_object('a', 'attack') || mv;
+    elsif best is distinct from me.pos and coalesce((select (e ->> 's')::numeric from jsonb_array_elements(opt) e where (e ->> 'c')::int = me.pos and (e ->> 'br')::boolean limit 1), -9999) > -4000 then
+      miss := jsonb_build_object('a', 'brace');
+    else miss := act; end if;
+    return jsonb_build_object('need', true, 'act', act, 'miss', miss);
+  end if;
+  gap := (o ->> 's')::numeric - coalesce((stay ->> 's')::numeric, -9999);
+  if best is distinct from me.pos and gap >= 10 then
+    if coalesce((stay ->> 's')::numeric, -9999) > -4000 then miss := '{}'::jsonb;
+    else
+      select e into alt from jsonb_array_elements(opt) e where (e ->> 's')::numeric > -4000 and (e ->> 'c')::int <> best order by (e ->> 's')::numeric desc limit 1;
+      miss := case when alt is null then mv when (alt ->> 'br')::boolean then jsonb_build_object('a', 'brace', 'm', (alt ->> 'c')::int) else jsonb_build_object('m', (alt ->> 'c')::int) end;
+      if miss ? 'm' and (miss ->> 'm')::int = me.pos then miss := miss - 'm'; end if;
+    end if;
+    if aoe then return jsonb_build_object('need', true, 'act', jsonb_build_object('a', 'guard') || mv, 'miss', jsonb_build_object('a', 'attack') || (coalesce(miss, '{}'::jsonb) - 'a')); end if;
+    return jsonb_build_object('need', true, 'act', mv, 'miss', miss);
+  end if;
+  if aoe then return jsonb_build_object('need', true, 'act', jsonb_build_object('a', 'guard') || mv, 'miss', jsonb_build_object('a', 'attack') || mv); end if;
+  if best is distinct from me.pos then return jsonb_build_object('need', false, 'act', mv); end if;
+  return null;
+end $f$;
+select pg_temp.yh_share('public.world_bot_mech_ttangul(uuid, uuid)');
 
 
 CREATE OR REPLACE FUNCTION public.world_tourney_signup(p_mode text, p_partner uuid DEFAULT NULL::uuid)
@@ -779,9 +1551,9 @@ $q$  where tc.active and (coalesce(tc.category, '') not in ('운영', '레거시
 $q$  where tc.active and ((coalesce(tc.category, '') not in ('운영', '레거시') and not tc.retired) or ct.owner_id is not null);$q$]);
 
 insert into public.world_patch_notes(note_id, title, body) values ('4.1.0', $pt$4.1 · 함께 서는 이들$pt$, $pn$## 4.1
-- [깊은 판] 귀허의 주인·먹그림자·값귀·백야·도해수·땅울이의 깊은 판은 이제 둘 이상이 함께 섭니다. 혼자라면 대기실의 「동료 봇과 함께 서기」에서 동료 봇을 1~3명 데려갈 수 있습니다. 이야기판은 지금처럼 혼자서도 섭니다.
+- [깊은 판] 귀허의 주인·먹그림자·값귀·백야·도해수·땅울이의 깊은 판은 이제 둘 이상이 함께 섭니다. 혼자라면 대기실의 「동료 봇과 함께 서기」에서 동료 봇 셋을 데리고 넷이서 섭니다. 내 직업을 넣어 방패 1·치유 1·공격 2가 되도록 남은 자리의 동료를 역할마다 고릅니다. 이야기판은 지금처럼 혼자서도 섭니다.
 - [동료 봇] 본편에서 만난 열 사람이 직업마다 한 명씩 함께 섭니다 — 북령 호송대장 여운비(호위 무사)·반요촌 길잡이 여울(월궁 사수)·적월 무녀 단비(퇴마관)·정청 서기관 연서희(의무관)·새 출납관 한비(봉인술사)·흑련 거둠꾼 월하(암영 검객)·수향 잠수꾼 청파(조련사)·철벽 고찰 강두철(혈기사)·남명 장군 갈매(여명 창객)·천명 관측관 서하람(진법가).
-- [동료 봇] 봇은 조사원들이 실제로 싸워 온 모습대로 공격·버티기·협동 기술·회복품을 고르고, 수법도 대부분 제대로 처리하지만 가끔은 사람처럼 놓칩니다. 같은 인원의 사람끼리보다 조금 더 어렵습니다.
+- [동료 봇] 봇은 조사원들이 실제로 싸워 온 모습대로 공격·버티기·협동 기술·회복품을 고르고, 수법도 대부분 제대로 처리하지만 가끔은 사람처럼 놓칩니다. 넷이 사람끼리 설 때보다 조금 더 어렵습니다.
 - [동료 봇] 봇의 레벨은 데려간 조사원과 같고, 그 레벨에서 갖출 수 있는 그 직업 장비 한 벌의 능력으로 싸웁니다. 봇도 노림을 받고 쓰러지며, 회복품은 한 싸움에 둘까지 씁니다.
 - [동료 봇] 봇은 보상·기여도를 받지 않습니다. 처치 인정과 보상은 사람끼리 깬 것과 같습니다. 무용담에는 데려갈 수 없습니다.
 - [칭호] 깊은 판을 혼자 깨는 칭호(귀허·먹그림자·값귀·백야)는 이미 얻은 분은 그대로 갖고, 새로 얻을 수는 없습니다. 아직 얻지 않은 분의 칭호 목록에서는 빠집니다.

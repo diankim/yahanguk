@@ -1,7 +1,7 @@
 create table if not exists yh_botsim(id serial, hb boolean, boss text, tdmg int, tguard int, hjob text, bots text[], seed numeric, won boolean, secs int, rounds int, hp_pct int, falls int, bad int, at timestamptz default now());
 
 create or replace procedure pg_temp.yh_botsim(p_boss text, p_n int, p_bots int, p_lv int, p_tier int, p_seed0 numeric, p_dmg int default null, p_guard int default null, p_hb boolean default true) language plpgsql as $$
-declare u uuid; i int; hj text; bj text[]; fid uuid; st text; r int; br jsonb; reg text; rname text; mech jsonb; a jsonb; hp int; iu int; t int; lim int;
+declare u uuid; i int; hj text; bj text[]; fid uuid; st text; r int; br jsonb; reg text; rname text; mech jsonb; a jsonb; hp int; iu int; t int; lim int; rk text;
   jobs text[] := array['artificer','scout','exorcist','medic','sealmaster','analyst','tamer','bloodknight','spearman','formation'];
   hjobs text[] := array['spearman','exorcist','artificer','medic','analyst','sealmaster'];
 begin
@@ -12,7 +12,12 @@ begin
   for i in 1 .. p_n loop
     perform setseed(((p_seed0 + i) % 1000) / 1000.0);
     hj := hjobs[1 + (i - 1) % cardinality(hjobs)];
-    bj := array(select j from unnest(jobs) j where j <> hj order by random() limit p_bots);
+    hj := jobs[1 + floor(random() * 10)::int];
+    bj := '{}';
+    for rk in select k from jsonb_object_keys(public.world_bot_rules() -> 'comp') k loop
+      bj := bj || array(select j from jsonb_array_elements_text(public.world_bot_rules() -> 'roles' -> rk) j where j <> hj order by random()
+        limit (public.world_bot_rules() -> 'comp' ->> rk)::int - case when public.world_bot_rules() -> 'roles' -> rk ? hj then 1 else 0 end);
+    end loop;
     update public.world_gw_fights f set status = 'failed', ended_at = now() where f.status in ('wait', 'fight') and exists (select 1 from public.world_gw_members m where m.fight_id = f.fight_id and m.owner_id = u);
     update public.world_characters set inventory = '{}'::jsonb where owner_id = u;
     perform pg_temp.yh_spec(u, hj, p_lv, p_tier, 5, rname, '{"rejuv_pill": 5}'::jsonb);
