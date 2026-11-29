@@ -137,7 +137,8 @@ export function makeRoom(N, defs) {
   let bb;
   const { FUR, WALL, PAPER, GROUND } = defs;
   let pics = {}, env = null;
-  function put(buf, x, y, c) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return; buf[y * W + x] = c; if (buf === layer) { if (x < bb[0]) bb[0] = x; if (y < bb[1]) bb[1] = y; if (x > bb[2]) bb[2] = x; if (y > bb[3]) bb[3] = y; } }
+  let alphaK = 0;
+  function put(buf, x, y, c) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return; if (alphaK && buf[y * W + x]) { const o = buf[y * W + x], k = alphaK; c = pack(Math.round((o & 255) + ((c & 255) - (o & 255)) * k), Math.round((o >> 8 & 255) + ((c >> 8 & 255) - (o >> 8 & 255)) * k), Math.round((o >> 16 & 255) + ((c >> 16 & 255) - (o >> 16 & 255)) * k)); } buf[y * W + x] = c; if (buf === layer) { if (x < bb[0]) bb[0] = x; if (y < bb[1]) bb[1] = y; if (x > bb[2]) bb[2] = x; if (y > bb[3]) bb[3] = y; } }
   function fillPoly(buf, pts, c) {
     const ys = pts.map(p => p[1]); const y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(H - 1, Math.ceil(Math.max(...ys)));
     for (let y = y0; y <= y1; y++) {
@@ -203,7 +204,7 @@ export function makeRoom(N, defs) {
     if (FUR[it.k].spr) return drawSpr(it, FUR[it.k]);
     for (const p of rotParts(FUR[it.k], it.r || 0)) {
       if (p.t === 'ell') { const [cx, cy] = iso(it.x + p.x, it.y + p.y, p.z * ZU + z0); if (p.dith) fillEllDith(layer, cx, cy, p.rx, p.ry, P(p.c), p.dith); else fillEll(layer, cx, cy, p.rx, p.ry, P(p.c)); if (!p.flat && !p.dith) fillEll(layer, cx - p.rx * .3, cy - p.ry * .35, Math.max(1, p.rx * .35), Math.max(1, p.ry * .3), sh(p.c, 1.14)); }
-      else { drawBox(it.x, it.y, p, z0); if (p.view) drawView(it.x, it.y, p, z0); }
+      else { alphaK = p.a || 0; drawBox(it.x, it.y, p, z0); alphaK = 0; if (p.view) drawView(it.x, it.y, p, z0); }
     }
   }
   function drawView(gx, gy, p, z0) {
