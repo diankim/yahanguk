@@ -3,7 +3,7 @@ import { load, invalidate, panel, chip, loading, errorBox, safeZones, catItem, f
 import { equipRowLi, eqMini, bindRepair, DUR_NOTE } from './character.js';
 import { tokenRowHtml } from '../bond.js';
 import { helpQ } from '../tips.js';
-import { weaponJobs, canStash, openItemInfo, fillGwWhen, loadLocks, isLocked, lockFree, lockTag, gearBlock, gearReqHtml, USABLE, GEAR, SLOTS, slotOf, useItem, useQtyHtml, traitText, fxHtml, fxKindsOf, FX_KINDS, bossUse, cabinUse, useMaxOf, useLabel, openArmorBox } from './item.js';
+import { weaponJobs, jobGear, canStash, openItemInfo, fillGwWhen, loadLocks, isLocked, lockFree, lockTag, gearBlock, gearReqHtml, USABLE, GEAR, SLOTS, slotOf, useItem, useQtyHtml, traitText, fxHtml, fxKindsOf, FX_KINDS, bossUse, cabinUse, useMaxOf, useLabel, openArmorBox } from './item.js';
 import { bindQty, qtyOf, actBox, holdRepeat } from './itempick.js';
 import { baseOf, hqOf } from '../hq.js';
 import { GWIRYEONG, BIJANG, WEAK_NAMES } from '../rules.js';
@@ -123,13 +123,13 @@ function craftFilterBox(inv, kindCount, jobCount) {
   const sumK = craftKinds.size ? [...craftKinds].map(k => KIND_LABEL[k]).join('·') : '모든 물품';
   const sumS = (CRAFT_SORTS.find(x => x[0] === craftSort) || CRAFT_SORTS[0])[1];
   const on = craftFields.size + craftKinds.size + craftJobs.size;
-  const sumJ = craftJobs.size ? ` · ${[...craftJobs].map(j => nameOf(j)).join('·')} 무기` : '';
+  const sumJ = craftJobs.size ? ` · ${[...craftJobs].map(j => nameOf(j)).join('·')} 무기·방어구` : '';
   return `<details class="craft-filt" ${craftFiltOpen ? 'open' : ''}>
     <summary>${icon('filter', 14)}<b>거르기·정렬</b>${on ? `<i class="cf-on">${on}</i>` : ''}<span class="cf-sum">${esc(sumF)} · ${esc(sumK)}${esc(sumJ)} · ${esc(sumS)}</span></summary>
     <div class="cf-body">
       <div class="cf-row"><span class="cf-h">분야</span><div class="cf-tags">${FIELDS.map(f => tog('data-field', f, craftFields.has(f), nameOf(f), fieldN(f), inv.crafting_profession === f ? 'mine' : '')).join('')}</div></div>
       ${KIND_GROUPS.map(([g, ks]) => { const list = ks.filter(k => kindCount[k]); return list.length ? `<div class="cf-row"><span class="cf-h">${esc(g)}</span><div class="cf-tags">${list.map(k => tog('data-kind', k, craftKinds.has(k), KIND_LABEL[k], kindCount[k])).join('')}</div></div>` : ''; }).join('')}
-      <div class="cf-row"><span class="cf-h">무기 직업</span><div class="cf-tags">${JOB_ORDER.filter(j => jobCount[j]).map(j => tog('data-cjob', j, craftJobs.has(j), nameOf(j), jobCount[j], store.character?.job_key === j ? 'mine' : '')).join('')}</div></div>
+      <div class="cf-row"><span class="cf-h">직업 장비</span><div class="cf-tags">${JOB_ORDER.filter(j => jobCount[j]).map(j => tog('data-cjob', j, craftJobs.has(j), nameOf(j), jobCount[j], store.character?.job_key === j ? 'mine' : '')).join('')}</div></div>
       <div class="cf-row cf-foot"><label class="craft-sort"><span class="muted small">정렬</span><select id="craft-sort">${CRAFT_SORTS.map(([k, t]) => `<option value="${k}" ${craftSort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
         ${on ? '<button class="btn small ghost" id="craft-filt-clear">거르기 모두 풀기</button>' : ''}</div>
       <p class="muted small">내 제작 분야(${esc(nameOf(inv.crafting_profession || 'smithing'))}, 초록)의 제작법은 품질 +12입니다. 품질 85 이상이면 「우수품」이 나옵니다(30단계 추가 기술이 있으면 80). 분야는 캐릭터 › 성장 › 생활 전문화에서 정합니다.</p>
@@ -356,10 +356,10 @@ async function craft(body, inv, stg) {
     return [x.r.name, x.r.output_name || nameOf(x.r.output)].join(' ').toLowerCase().includes(t); })
     .filter(x => freeFind || !craftFields.size || craftFields.has(x.r.field || (cookOut.has(x.r.output) ? 'cooking' : '')))
     .filter(x => freeFind || !craftKinds.size || craftKinds.has(x.kind))
-    .filter(x => freeFind || !craftJobs.size || (x.kind === 'weapon' && weaponJobs(cmap.get(x.r.output)).some(j => craftJobs.has(j))))
+    .filter(x => freeFind || !craftJobs.size || (jobGear(cmap.get(x.r.output)) && weaponJobs(cmap.get(x.r.output)).some(j => craftJobs.has(j))))
     .filter(x => cq.trim() || craftFilter === 'all' || (craftFilter === 'fav' ? favs.has(x.r.id) : craftFilter === 'can' ? x.can : x.atLoc))
     .sort(favFirst);
-  const kindCount = {}, jobCount = {}; (inv.recipes || []).forEach(r => { const k = kindOf(r); kindCount[k] = (kindCount[k] || 0) + 1; if (k === 'weapon') weaponJobs(cmap.get(r.output)).forEach(j => { jobCount[j] = (jobCount[j] || 0) + 1; }); });
+  const kindCount = {}, jobCount = {}; (inv.recipes || []).forEach(r => { const k = kindOf(r); kindCount[k] = (kindCount[k] || 0) + 1; if (jobGear(cmap.get(r.output))) weaponJobs(cmap.get(r.output)).forEach(j => { jobCount[j] = (jobCount[j] || 0) + 1; }); });
   renderKeep(body, `
     ${stUse ? `<p class="muted small">${icon('chest', 13)} 안전지대에서는 창고 재료도 함께 씁니다(가방 먼저). 재료 수량에 창고 몫을 더해 보입니다.</p>` : stg?.in_safe ? `<p class="muted small">${icon('chest', 13)} ${esc(WEAK_NAMES)}에서는 창고 재료를 쓰지 않습니다. 가방에 든 재료만 셉니다.</p>` : ''}
     ${bagUsed(store.character) >= bagLimit(store.character) ? `<p class="bad small">가방이 가득 찼습니다(${bagUsed(store.character)}/${bagLimit(store.character)}칸). 완성품이 새 칸을 차지하면 제작할 수 없습니다.</p>` : ''}

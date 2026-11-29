@@ -8,7 +8,7 @@ import { SLOTS, USABLE, openItemInfo, weaponRank } from './item.js';
 import { factionColor } from '../geo.js';
 import { loadBond, bindTokenRow } from '../bond.js';
 import { hit } from '../changes.js';
-import { idleGain, idleXp, RESCUE, FACTION_PERK, FACTION_SCORE, SURVIVAL, WHITE_NIGHT, PROJECT, WEAPON_RANK, IDENTITY_NOTE } from '../rules.js';
+import { idleGain, idleXp, IDLE_MINUTES, RESCUE, FACTION_PERK, FACTION_SCORE, SURVIVAL, WHITE_NIGHT, PROJECT, WEAPON_RANK, IDENTITY_NOTE } from '../rules.js';
 const GROUND_NOTE = `본부에서 · ${SURVIVAL.ground} · ${SURVIVAL.groundEvery}분마다`;
 import { fqPops, fqPopHtml, bindFaction } from '../factionquest.js';
 import { showLetter } from '../lore.js';
@@ -40,7 +40,7 @@ const maintSkill = () => idleLineOf('maintenance')?.name || nameOf(store.charact
 const idleLineSel = k => { const list = idleChoices?.[k]; if (!list?.length) return ''; const cur = idleLineOf(k)?.line;
   return `<label class="idle-line"><span>올릴 기술</span><select data-idle-line="${k}">${list.map(x => `<option value="${esc(x.line)}" ${x.line === cur ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>`; };
 function idleReward(k, min, level, early = false) {
-  const h = min / 60, lo = early ? 0 : 1, gain = Math.max(lo, idleGain(h)), xp = level >= LEVEL_CAP ? 0 : Math.max(lo, idleXp(k, h));
+  const h = min / 60, lo = early ? 0 : 1, gain = Math.max(lo, idleGain(k, h)), xp = level >= LEVEL_CAP ? 0 : Math.max(lo, idleXp(k, h, level));
   const out = xp ? [`경험치 +${xpGot(xp)}`] : [];
   if (early && !gain && !xp) return ['받을 보상 없음'];
   if (k === 'training') out.push(`전투 숙련 +${gain}`, `${trainSkill()} 기술 +${gain}`);
@@ -49,7 +49,7 @@ function idleReward(k, min, level, early = false) {
   else out.push(`체력·정신·영력 각 +${gain}`);
   return out;
 }
-const DURATIONS = [[30, '30분'], [60, '1시간'], [240, '4시간'], [480, '8시간']];
+const DURATIONS = IDLE_MINUTES;
 const EROSION = ['안정', '경미', '주의', '위험', '붕괴 직전', '붕괴'];
 const ISLAND = new Set(['반요촌', '잿빛 갈대숲', '거꾸로 선 사당', '달 없는 저잣거리', '귀허']);
 function erosionNote(e, isl) {

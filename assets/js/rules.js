@@ -2,7 +2,31 @@ import { GAMEDATA as GD } from './gamedata.js';
 
 const PX = GD.partyExp || { flee_hp: 30, threat_pct: 45, bonus_pct: 10, bonus_cap: 3, overlap_min: 10 };
 
-export const EXP_ROUNDS = { 30: 3, 60: 6, 120: 10, 240: 16, 480: 24 };
+export const EXP_ROUNDS = GD.expXp?.rounds || { 15: 2, 30: 3, 60: 6, 120: 10, 240: 16, 480: 24 };
+export const durName = m => m >= 60 && m % 60 === 0 ? `${m / 60}시간` : `${m}분`;
+export const EXP_MINUTES = (GD.expXp?.minutes || [15, 30, 60, 120, 240, 480]).map(m => [m, durName(m)]);
+export const IDLE_MINUTES = (GD.idle?.minutes || [15, 30, 60, 240, 480]).map(m => [m, durName(m)]);
+export const durList = list => list.map(([, l]) => l).join(' · ');
+const FORECAST_MAIN = {
+  who: '천명원 관측관 운경',
+  open: '다른 지역 날씨 · 관측관에게 묻기',
+  scene: '관성대에서 내려온 관측관 운경이 접은 별판을 펼쳐 손가락으로 영역을 하나씩 짚었다.',
+  hello: { dawn: '이른 걸음이구려. 밤새 적은 하늘을 마침 정리하던 참이오.', day: '해가 높을 때는 구름 읽기가 쉽지. 어디 하늘이 궁금하오?', dusk: '해 질 녘엔 구름 끝이 붉어 내일이 잘 보이오.', night: '별이 또렷한 밤이오. 별판 그대로 일러 드리리다.' },
+  warn: { blood: '{t}에 곧 혈무가 깔리오. 붉은 안개 속에선 이름이 흐려지기 쉬우니 조심하시오.', snow: '{t}에 곧 눈이 내리겠소. 길이 더디니 짐을 가볍게 하시오.', rain: '{t}에 곧 큰비가 오겠소. 원거리 활은 시위가 젖기 쉽소.', fog: '{t}에 곧 짙은 안개가 끼겠소. 앞이 안 보일 때는 활보다 칼이 낫소.' },
+  calm: '당분간 어디도 크게 궂지는 않겠소. 나다니기 좋은 때요.',
+  bye: '날씨는 열두 시간마다 바뀌오. 그 뒤의 하늘은 그때 다시 물어 주시오.',
+};
+const FORECAST_HANUL = {
+  who: '구름성 구름지기 해늘',
+  open: '다른 지역 날씨 · 구름지기에게 묻기',
+  scene: '구름성에서 내려온 구름지기 해늘이 바람 자루를 들어 올려 구름 흐름을 한참 올려다보았다.',
+  hello: { dawn: '새벽 구름은 정직해요. 오늘 하늘을 먼저 읽어 둘게요.', day: '한낮엔 구름 그림자가 길을 알려 줘요. 어느 땅이 궁금해요?', dusk: '노을이 길면 내일 바람이 세요. 같이 봐요.', night: '밤엔 구름 대신 별 가리는 모양을 봐요. 그래도 틀린 적은 별로 없어요.' },
+  warn: { blood: '{t}에 곧 붉은 안개가 덮여요. 이름을 자주 불러 주며 다니세요.', snow: '{t}에 곧 눈이 와요. 털소 털 옷을 챙기세요.', rain: '{t}에 곧 큰비가 쏟아져요. 물길이 불어나니 나루를 조심하세요.', fog: '{t}에 곧 안개가 끼어요. 물목 가까이는 가지 마세요.' },
+  calm: '한동안은 어디나 바람이 순해요. 멀리 다녀오기 좋은 때예요.',
+  bye: '구름은 열두 시간마다 얼굴을 바꿔요. 그때 또 물어봐 주세요.',
+};
+export const FORECAST = { main: FORECAST_MAIN, hanul: FORECAST_HANUL };
+export const forecastOf = realm => FORECAST[realm] || FORECAST.main;
 export function expRoundOf(exp, now = Date.now()) {
   if (!exp?.started_at || !exp?.ends_at) return 0;
   const s = new Date(exp.started_at).getTime(), e = new Date(exp.ends_at).getTime(), total = EXP_ROUNDS[exp.minutes] || 24;
@@ -115,9 +139,13 @@ export const COOP_RULE = {
 };
 
 
-const ID = GD.idle || { rate: { training: 12, research: 10, maintenance: 8, rest: 3 }, gain: 12, eff: 0.35 };
-export const idleGain = h => Math.floor(h * ID.gain * ID.eff);
-export const idleXp = (k, h) => Math.floor(h * (ID.rate[k] ?? ID.rate.rest) * ID.eff);
+const ID = GD.idle || { xp_pct: { training: 10, research: 8, maintenance: 7, rest: 2.5 }, skill_h: 20, rest_h: 10 };
+const EX = GD.expXp || { searches: 30, fight: 0.42, near: { 60: 0.85 } };
+const nearOf = min => { const ks = Object.keys(EX.near || {}).map(Number).filter(k => k <= min).sort((a, b) => b - a); return ks.length ? EX.near[ks[0]] : 0.85; };
+export const expHourXp = level => EX.searches * nearOf(60) * (8 + EX.fight * (18 + 3 * Math.max(1, level)));
+export const IDLE_PCT = ID.xp_pct;
+export const idleGain = (k, h) => Math.floor(h * (k === 'rest' ? ID.rest_h : ID.skill_h));
+export const idleXp = (k, h, level) => Math.floor(h * expHourXp(level) * (ID.xp_pct[k] ?? ID.xp_pct.rest) / 100);
 
 const JC = GD.jobChange || { cd_min: 60 };
 export const IDENTITY_NOTE = `이름과 소속은 바꿀 수 없습니다. 직업은 안전지대 상점에서 파는 「환골탈태 서첩」으로 바꿀 수 있습니다(쓴 뒤 ${JC.cd_min}분 동안은 다시 쓸 수 없음).`;

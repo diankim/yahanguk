@@ -6,7 +6,7 @@ import { MAJOR_FACTIONS } from './common.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { HFEAST, NEOL } from '../rules.js';
-import { WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, FACTION_SPREAD, FACTION_BOOST, FACTION_HOME, FACTION_CAP, FACTION_SCORE, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN } from '../rules.js';
+import { WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, FACTION_SPREAD, FACTION_BOOST, FACTION_HOME, FACTION_CAP, FACTION_SCORE, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
 const mukStages = () => GD.domains?.mukjeok?.fx?.blur?.stages || [];
@@ -725,7 +725,7 @@ const S = [
     </ul>
     <h4>보내기</h4>
     <ul>
-      <li><b>기간</b>: 30분 · 1시간 · 2시간 · 4시간 · 8시간. 보낸 시간만큼 성과가 쌓이고, 직접 탐색했을 때와 비슷하게 받습니다.</li>
+      <li><b>기간</b>: ${durList(EXP_MINUTES)}. 보낸 시간만큼 성과가 쌓이고, 직접 탐색했을 때와 비슷하게 받습니다.</li>
       <li>탐색력이 바닥났을 때 원정을 보내 두면 시간을 버리지 않습니다.</li>
       <li><b>운임</b>: 출발할 때 노정패를 냅니다. 외곽 1개 · 심부 2개 · 핵심 3개. 모자라면 떠날 수 없습니다.</li>
       <li>원정 창은 지금 서 있는 곳을 먼저 골라 둡니다. 「같은 설정으로 다시 보내기」로 지난 원정지·기간·태세를 그대로 다시 보냅니다.</li>
@@ -1964,10 +1964,10 @@ const S = [
       <tr><td><b>휴식</b></td><td>체력 · 정신 · 영력 회복</td></tr></table>
     <p class="muted small">수련·정비는 카드에서 올릴 기술을 고를 수 있습니다(수련: 직업 계열·막기·응급 처치·분석 / 정비: 제작 분야 여덟). 고르지 않으면 직업 계열·생활 전문화 분야가 오릅니다.</p>
     <ul>
-      <li>시간은 30분 · 1시간 · 4시간 · 8시간 가운데 고릅니다. 시간 단추마다 받을 것이 미리 보입니다.</li>
+      <li>시간은 ${durList(IDLE_MINUTES)} 가운데 고릅니다. 시간 단추마다 받을 것이 미리 보입니다.</li>
       <li><b>보상</b>은 시간에 비례합니다.
-        <ul><li>숙련 경험·회복은 시간당 약 4.2입니다.</li>
-          <li>경험치는 수련이 가장 많고, 조사·정비·휴식 순입니다. 최고 레벨이면 경험치가 없습니다.</li>
+        <ul><li>고른 기술(숙련) 경험은 시간당 ${GD.idle?.skill_h ?? 20}, 휴식의 체력·정신·영력 회복은 시간당 ${GD.idle?.rest_h ?? 10}입니다.</li>
+          <li>경험치는 같은 레벨에서 원정 1시간에 받는 경험치(덤 빼고)의 수련 ${IDLE_PCT.training}% · 조사 ${IDLE_PCT.research}% · 정비 ${IDLE_PCT.maintenance}% · 휴식 ${IDLE_PCT.rest}%를 시간만큼 받습니다. 원정보다 훨씬 적어, 자율만으로 크게 자라지는 않습니다. 최고 레벨이면 경험치가 없습니다.</li>
           <li>끝나기 전에 「그만두기」를 누르면 지난 시간만큼만 받습니다.</li></ul></li>
       <li><b>자율 활동 중에 못 하는 것</b>: 이동 · 탐색 · 전투 · 채집 · 낚시 · 휴식 · 제작 · 분해 · 강화 · 수리 · 상점 · 거래소 · 직접 거래 · 원정 · 구조 · 의뢰 같은 현장 행동, 그리고 퀘스트 받기·보고 · 세력 일 · 창고 · 물품 사용처럼 그 자리에서 하는 일(이동·원정 중과 같습니다)</li>
       <li><b>자율 활동 중에도 되는 것</b>: 능력치 · 칭호 · 꾸미기 · 채팅 · 장비 바꾸기 · 전리품 분배</li>
