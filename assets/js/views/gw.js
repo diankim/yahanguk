@@ -323,8 +323,8 @@ const tipsHtml = tips => (tips || []).length ? `<details class="panel fold"><sum
   <div class="panel-body"><ul class="small">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div></details>` : '';
 
 function drawLobby(s) {
-  const B = bossOf(), ugHere = !!s.ultimate && s.here === false, ugMode = GD.ultimate?.mode_name || '무용담';
-  el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('flag', 14)} ${ugHere ? `${esc(ugMode)} · ${esc(store.character?.location || '')}` : `${B.arc} · ${B.place}`}</p><h1>${ugHere ? esc(s.ultimate.name || B.name) : B.name}</h1></div></div>
+  const B = bossOf();
+  el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('flag', 14)} ${B.arc} · ${B.place}</p><h1>${B.name}</h1></div></div>
     <section class="panel"><div class="panel-body">
       <p class="desc">${B.desc}</p>
       ${s.invite ? `<button class="btn primary" id="gw-join-inv">${icon('flag', 16)}<span>파티원의 도전에 합류</span></button>` : ''}
@@ -335,7 +335,7 @@ function drawLobby(s) {
         : `<p class="hint">${icon('pin', 14)} ${esc(s.why || '지금은 도전할 수 없습니다.')}</p>`}</div>
       ${s.ultimate ? `<div class="gw-mode gw-ult"><p class="small"><b>${esc(GD.boss?.[s.boss]?.modes?.ultimate || '무용담')}</b> · 객사 이야기꾼이 부풀린 이야기 속 싸움입니다. 둘에서 넷까지만 들어가고, 낌새를 미리 보여 주지 않습니다. 횟수 제한이 없고 져도 잃는 것이 없습니다.</p>
         ${s.ultimate.tip ? `<p class="small warn">${esc(s.ultimate.tip)}</p>` : ''}
-        <p class="small muted">${[ugHere ? '' : esc(s.ultimate.name || ''), (s.ultimate.acts || []).length > 1 ? s.ultimate.acts.map((a, i) => `${i + 1}막 ${esc(a)}`).join(' → ') : '', `깬 횟수 ${s.ultimate.kills ?? 0}번`].filter(Boolean).join(' · ')}</p>
+        <p class="small muted">${[esc(s.ultimate.name || ''), (s.ultimate.acts || []).length > 1 ? s.ultimate.acts.map((a, i) => `${i + 1}막 ${esc(a)}`).join(' → ') : '', `깬 횟수 ${s.ultimate.kills ?? 0}번`].filter(Boolean).join(' · ')}</p>
         ${s.ultimate.can_open ? `<button class="btn" id="gw-open-ult">${icon('sword', 16)}<span>${esc(GD.boss?.[s.boss]?.modes?.ultimate || '무용담')}에 서기</span></button>` : `<p class="hint">${icon('pin', 14)} ${esc(s.ultimate.why || '지금은 설 수 없습니다.')}</p>`}</div>` : ''}
       <p class="muted small">같은 곳에 파티원이 있으면 60초 동안 모입니다.</p>
       ${s.last ? `<a class="btn small ghost" href="#/gw/${esc(s.last)}">${icon('scroll', 15)}<span>지난 도전 기록 보기</span></a>` : ''}

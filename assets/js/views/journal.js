@@ -129,7 +129,7 @@ async function story(body, keep) {
   const [b, j, map] = keep && lastStory ? lastStory : (lastStory = await Promise.all([load('world_story_board'), journal(), load('world_map_snapshot', undefined, { maxAge: 30000 })]));
   const ext = (j?.quests || []).filter(q => q.kind === 'side' && arcOf(q));
   const arcs = [...ARCS.map(([n]) => n), ...new Set(ext.map(arcOf).filter(n => !ARCS.some(([a]) => a === n)))];
-  if (arc === null) { const on = ext.find(q => q.status === 'active'); arc = on && !(j?.quests || []).some(q => q.kind === 'main' && q.status === 'active') ? arcOf(on) : ''; }
+  if (arc === null) { const on = ext.filter(q => q.status === 'active').sort((x, y) => arcs.indexOf(arcOf(y)) - arcs.indexOf(arcOf(x)))[0]; arc = on && !(j?.quests || []).some(q => q.kind === 'main' && q.status === 'active') ? arcOf(on) : ''; }
   if (arc && !arcs.includes(arc)) arc = '';
   const arcBar = `<div class="chips kind-chips arc-chips" role="group" aria-label="이야기"><button class="chip ${arc ? '' : 'on'}" data-arc="">${MAIN_ARC}</button>${arcs.map(n => { const l = ext.filter(q => arcOf(q) === n); return `<button class="chip ${arc === n ? 'on' : ''}" data-arc="${esc(n)}">${esc(arcName(n))}${l.length ? ` <small>마침 ${l.filter(q => q.status === 'done').length}</small>` : ''}</button>`; }).join('')}</div>`;
   if (arc) { arcView(body, arcBar, ext.filter(q => arcOf(q) === arc), map); return; }
