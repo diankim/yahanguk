@@ -33,5 +33,8 @@ select pg_temp.yh_fix('world_expedition_duo_lines', array[
 
 do $c$ begin if exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and prosrc ~ 'when 30 then 3 when 60') then raise exception '원정 회차 표가 남아 있음'; end if; end $c$;
 
+update public.world_patch_notes set body = body || E'\n- [원정] 15분 원정 일지가 회차를 너무 많이 적던 것을 고쳤습니다.\n- [일지] 일지를 열면 진행 중인 이야기 가운데 가장 뒤 이야기부터 보입니다.\n- [우두머리] 우두머리 대기실 제목이 무용담을 여는 자리에서도 늘 그 우두머리 이름으로 보입니다.'
+where note_id = '3.8.0' and position('[원정] 15분 원정 일지가 회차를' in body) = 0;
+
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261129050000', now())
 on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;
