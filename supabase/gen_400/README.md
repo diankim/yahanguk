@@ -33,6 +33,7 @@
 8. **잿빛그늘숲 「판단 잎」** → 외래어라 「향긋한 띠잎」으로.
 
 ## 아직 안 한 것
+- **[3.8.3d를 4.0에 합칠 때 반드시 확인 — 11/29]** 3.8.3d(15분 원정·자율)가 원정 회차를 world_expedition_rounds(분) 한 곳으로 모으고 world_expedition_xp_rules()·world_idle_rules()에 minutes·rounds를 더했으며, 표 check(world_expeditions·world_idle_activities)와 world_expedition_start·world_party_expedition_propose·world_start_idle_activity·world_expedition_settle·complete·progress를 고쳤다. 4.0 생성 SQL(world/gen.py 출력과 붙이는 갈래 폴더)이 이 함수들이나 두 규칙 함수를 다시 만들면 옛 「case e.minutes when 30 then 3 … else 24」·「not in (30, …)」·옛 규칙 jsonb가 되살아난다 — 합친 뒤 `grep -rn "when 30 then 3\|not in (30\|NOT IN (30" supabase/gen_400` 0건, 복제 DB에서 15분 원정 출발→완주·15분 자율 수령을 다시 돌려 본다. 자율 효율 조정(3.8.3d에 함께 들어갈 예정)도 같은 확인.
 - (11/26 새벽) 복제 DB(PG16, 운영에서 읽기로만 받음)에서 생성 SQL 전체를 한 트랜잭션으로 돌려 통과 — 조사원으로 퀘스트 판·일지·지도·현장·상태판·탐색 6번 오류 없음. 운영 배포 때는 owner_inherit_begin/end로 감싸야 함. 남은 것: gamedata.js 다시 뽑기, CLAUDE.md 문서, 패치노트.
 - 무용담 · 도해수 교환 물품(물때 패로 바꿀 것)·여는 퀘스트 대본, 무용담 컷 시뮬, 4.0 가구·옷·동무 그림. 건넛누리 공동 사업은 5.0~6.0으로 미룸(사용자 결정 11/29, gen_part2/plan_content.md 「미룬 것」).
 - 보조 퀘스트 대사는 Claude 초안 — 서술 다듬기(GPT) 대상에 넣을지 [정할 것].
