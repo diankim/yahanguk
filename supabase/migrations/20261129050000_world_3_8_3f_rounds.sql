@@ -33,7 +33,18 @@ select pg_temp.yh_fix('world_expedition_duo_lines', array[
 
 do $c$ begin if exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and prosrc ~ 'when 30 then 3 when 60') then raise exception '원정 회차 표가 남아 있음'; end if; end $c$;
 
-update public.world_patch_notes set body = body || E'\n- [원정] 15분 원정 일지가 회차를 너무 많이 적던 것을 고쳤습니다.\n- [일지] 일지를 열면 진행 중인 이야기 가운데 가장 뒤 이야기부터 보입니다.\n- [우두머리] 우두머리 대기실 제목이 무용담을 여는 자리에서도 늘 그 우두머리 이름으로 보입니다.'
+select pg_temp.yh_fix('world_influence_score', array[
+$q$  with act as (
+    select c.major_faction_id f, count(*) n
+      from public.world_active_actors(p_at, (rr ->> 'window_h')::int, (rr ->> 'active_min')::int) a
+      join public.world_characters c on c.owner_id = a.actor_id where c.major_faction_id is not null group by 1),
+  sc as (select l.region_id, l.faction_id, sum(l.val) v, max(l.hr)$q$,
+$q$  with sc as (select l.region_id, l.faction_id, sum(l.val) v, count(distinct l.owner_id) filter (where l.val > 0) n, max(l.hr)$q$,
+$q$sqrt(greatest(1, coalesce(act.n, 1)))$q$, $q$sqrt(greatest(1, sc.n))$q$,
+$q$from sc left join act on act.f = sc.faction_id left join tp$q$, $q$from sc left join tp$q$
+]);
+
+update public.world_patch_notes set body = body || E'\n- [세력] 지역 점수를 나누는 인원을 그 세력 전체 활동 인원에서, 지난 3일 동안 그 지역에 실제로 영향력을 쌓은 조사원 수로 바꿨습니다. 혼자 지키거나 되찾을 때 몫이 줄지 않고, 여럿이 한 지역에 몰리면 지금처럼 줄어듭니다.\n- [원정] 15분 원정 일지가 회차를 너무 많이 적던 것을 고쳤습니다.\n- [일지] 일지를 열면 진행 중인 이야기 가운데 가장 뒤 이야기부터 보입니다.\n- [우두머리] 우두머리 대기실 제목이 무용담을 여는 자리에서도 늘 그 우두머리 이름으로 보입니다.'
 where note_id = '3.8.0' and position('[원정] 15분 원정 일지가 회차를' in body) = 0;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261129050000', now())
