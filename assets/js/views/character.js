@@ -8,7 +8,7 @@ import { SLOTS, USABLE, openItemInfo, weaponRank } from './item.js';
 import { factionColor } from '../geo.js';
 import { loadBond, bindTokenRow } from '../bond.js';
 import { hit } from '../changes.js';
-import { idleGain, idleXp, RESCUE, FACTION_PERK, FACTION_SCORE, SURVIVAL, WHITE_NIGHT, PROJECT, WEAPON_RANK, IDENTITY_NOTE } from '../rules.js';
+import { idleGain, idleXp, IDLE_MINUTES, RESCUE, FACTION_PERK, FACTION_SCORE, SURVIVAL, WHITE_NIGHT, PROJECT, WEAPON_RANK, IDENTITY_NOTE } from '../rules.js';
 const GROUND_NOTE = `본부에서 · ${SURVIVAL.ground} · ${SURVIVAL.groundEvery}분마다`;
 import { fqPops, fqPopHtml, bindFaction } from '../factionquest.js';
 import { showLetter } from '../lore.js';
@@ -48,7 +48,7 @@ function idleReward(k, min, level, early = false) {
   else out.push(`체력·정신·영력 각 +${gain}`);
   return out;
 }
-const DURATIONS = [[30, '30분'], [60, '1시간'], [240, '4시간'], [480, '8시간']];
+const DURATIONS = IDLE_MINUTES;
 const EROSION = ['안정', '경미', '주의', '위험', '붕괴 직전', '붕괴'];
 const ISLAND = new Set(['반요촌', '잿빛 갈대숲', '거꾸로 선 사당', '달 없는 저잣거리', '귀허']);
 function erosionNote(e, isl) {

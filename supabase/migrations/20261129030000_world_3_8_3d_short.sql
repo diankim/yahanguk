@@ -1,0 +1,91 @@
+create or replace function pg_temp.yh_fix(p_name text, p_pairs text[]) returns void language plpgsql as $f$
+declare d text; i int; n int;
+begin
+  if position('(' in p_name) > 0 then d := pg_get_functiondef(('public.' || p_name)::regprocedure);
+  else select pg_get_functiondef(p.oid) into strict d from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = p_name; end if;
+  for i in 1 .. array_length(p_pairs, 1) / 2 loop
+    n := (length(d) - length(replace(d, p_pairs[2 * i - 1], ''))) / length(p_pairs[2 * i - 1]);
+    if n <> 1 then raise exception '함수 % 모양이 예상과 다릅니다(조각 %: % 곳)', p_name, i, n; end if;
+    d := replace(d, p_pairs[2 * i - 1], p_pairs[2 * i]);
+  end loop;
+  execute d;
+end $f$;
+
+alter table public.world_expeditions drop constraint world_expeditions_minutes_check;
+alter table public.world_expeditions add constraint world_expeditions_minutes_check check (minutes = any (array[15, 30, 60, 120, 240, 480]));
+alter table public.world_idle_activities drop constraint world_idle_activities_duration_minutes_check;
+alter table public.world_idle_activities add constraint world_idle_activities_duration_minutes_check check (duration_minutes = any (array[15, 30, 60, 240, 480]));
+
+create or replace function public.world_expedition_xp_rules() returns jsonb language sql immutable set search_path to '' as $function$
+  select jsonb_build_object('searches', 30, 'fight', 0.42, 'near', jsonb_build_object('15', 0.85, '30', 0.85, '60', 0.85, '120', 0.85, '240', 0.8, '480', 0.7),
+    'full', jsonb_build_object('120', 0.2, '240', 0.3, '480', 0.4),
+    'minutes', jsonb_build_array(15, 30, 60, 120, 240, 480),
+    'rounds', jsonb_build_object('15', 2, '30', 3, '60', 6, '120', 10, '240', 16, '480', 24))
+$function$;
+
+create or replace function public.world_idle_rules() returns jsonb language sql immutable as $function$
+  select jsonb_build_object('rate', jsonb_build_object('training', 12, 'research', 10, 'maintenance', 8, 'rest', 3), 'gain', 12, 'eff', 0.35,
+    'minutes', jsonb_build_array(15, 30, 60, 240, 480))
+$function$;
+
+create or replace function public.world_expedition_rounds(p_minutes integer) returns integer language sql immutable set search_path to '' as $function$
+  select coalesce((public.world_expedition_xp_rules() -> 'rounds' ->> p_minutes::text)::int, 24)
+$function$;
+revoke all on function public.world_expedition_rounds(integer) from public, anon, authenticated;
+
+do $$
+declare r record;
+begin
+  for r in select p.oid::regprocedure::text sig, (select rolname from pg_roles where oid = p.proowner) own from pg_proc p
+           where p.pronamespace = 'public'::regnamespace and p.proname in ('world_expedition_settle', 'world_expedition_complete', 'world_expedition_progress', 'world_expedition_start', 'world_party_expedition_propose', 'world_start_idle_activity')
+      and (select rolname from pg_roles where oid = p.proowner) <> 'postgres'
+  loop
+    execute format('grant execute on function public.world_expedition_rounds(integer) to %I', r.own);
+    execute format('grant execute on function public.world_expedition_xp_rules() to %I', r.own);
+    execute format('grant execute on function public.world_idle_rules() to %I', r.own);
+  end loop;
+end $$;
+
+select pg_temp.yh_fix('world_expedition_settle', array[
+  $a$total := case e.minutes when 30 then 3 when 60 then 6 when 120 then 10 when 240 then 16 else 24 end;$a$,
+  $a$total := public.world_expedition_rounds(e.minutes);$a$]);
+
+select pg_temp.yh_fix('world_expedition_complete', array[
+  $a$total_rounds := case e.minutes when 30 then 3 when 60 then 6 when 120 then 10 when 240 then 16 else 24 end;$a$,
+  $a$total_rounds := public.world_expedition_rounds(e.minutes);$a$]);
+
+select pg_temp.yh_fix('world_expedition_progress', array[
+  $a$'rounds_done', greatest(0, least(case x.minutes when 30 then 3 when 60 then 6 when 120 then 10 when 240 then 16 else 24 end,$a$,
+  $a$'rounds_done', greatest(0, least(public.world_expedition_rounds(x.minutes),$a$,
+  $a$floor((case x.minutes when 30 then 3 when 60 then 6 when 120 then 10 when 240 then 16 else 24 end) * extract$a$,
+  $a$floor(public.world_expedition_rounds(x.minutes) * extract$a$,
+  $a$'total_rounds', case x.minutes when 30 then 3 when 60 then 6 when 120 then 10 when 240 then 16 else 24 end, 'ends_at'$a$,
+  $a$'total_rounds', public.world_expedition_rounds(x.minutes), 'ends_at'$a$,
+  $a$total := case e.minutes when 30 then 3 when 60 then 6 when 120 then 10 when 240 then 16 else 24 end;$a$,
+  $a$total := public.world_expedition_rounds(e.minutes);$a$]);
+
+select pg_temp.yh_fix('world_expedition_start(uuid,integer,text)', array[
+  $a$IF p_minutes IS NULL OR p_minutes NOT IN (30, 60, 120, 240, 480) THEN$a$,
+  $a$IF p_minutes IS NULL OR NOT (public.world_expedition_xp_rules() -> 'minutes') @> to_jsonb(p_minutes) THEN$a$]);
+
+select pg_temp.yh_fix('world_party_expedition_propose(uuid,integer,text)', array[
+  $a$if p_minutes is null or p_minutes not in (30, 60, 120, 240, 480) then$a$,
+  $a$if p_minutes is null or not (public.world_expedition_xp_rules() -> 'minutes') @> to_jsonb(p_minutes) then$a$]);
+
+select pg_temp.yh_fix('world_start_idle_activity(text,integer)', array[
+  $a$if p_duration_minutes not in (30,60,240,480) then raise exception '시간은 30분, 1시간, 4시간, 8시간 중에서 선택하세요.'; end if;$a$,
+  $a$if p_duration_minutes is null or not (public.world_idle_rules() -> 'minutes') @> to_jsonb(p_duration_minutes) then raise exception '시간은 15분, 30분, 1시간, 4시간, 8시간 중에서 선택하세요.'; end if;$a$]);
+
+update public.world_quest_steps s
+   set need = jsonb_set(s.need, '{tasks}', (select jsonb_agg(case when t ->> 't' = 'idle' and (t ->> 'min')::int = 30 then jsonb_set(t, '{min}', '15') else t end order by o)
+                                             from jsonb_array_elements(s.need -> 'tasks') with ordinality x(t, o))),
+       goal = replace(goal, '30분 이상', '15분 이상')
+ where exists (select 1 from jsonb_array_elements(s.need -> 'tasks') t where t ->> 't' = 'idle' and (t ->> 'min')::int = 30);
+
+select public.world_quest_label_refresh();
+
+update public.world_patch_notes set body = body || E'\n- [원정·자율] 원정과 자율 활동에 15분이 생겼습니다. 15분 원정은 두 회차이고, 보상은 보낸 시간만큼입니다. 「자율 활동을 30분 이상」 하라던 이야기 할 일은 15분 이상이면 됩니다.'
+where note_id = '3.8.0' and position('[원정·자율] 원정과 자율 활동에 15분' in body) = 0;
+
+insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261129030000', now())
+on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;

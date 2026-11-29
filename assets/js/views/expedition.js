@@ -1,10 +1,10 @@
 import { ask, store, on, act, rpc, nameOf, esc, icon, guard, $, $$, fmt, empty, openModal, bar, bagLimit, bagUsed, loadCharacter, xpGot } from '../core.js';
-import { PARTY_EXP } from '../rules.js';
+import { PARTY_EXP, EXP_MINUTES } from '../rules.js';
 import { GAMEDATA } from '../gamedata.js';
 import { chip, danger, load, loading, errorBox } from './common.js';
 import { hit } from '../changes.js';
 
-const DURATIONS = [[30, '30분'], [60, '1시간'], [120, '2시간'], [240, '4시간'], [480, '8시간']];
+const DURATIONS = EXP_MINUTES;
 const STANCES = [
   ['cautious', '신중', '조우를 피하고 일찍 치료합니다. 안전하지만 얻는 것이 적습니다.'],
   ['balanced', '균형', '싸울 때는 싸우고 물러날 때는 물러납니다.'],
