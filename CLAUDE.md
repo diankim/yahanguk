@@ -397,7 +397,7 @@ world_quickslots(8칸, world_quickslots_get·set), 캐릭터 › 상태 맨 위(
 
 ### 무기 소모
 
-- 근접 기력(spiritual_power, 근접 무기면 노란 「기력」 core.js spOf) 공격마다 2, 술법 영력 3(합동 토벌·결전 2, 7.7.7r), 원거리 equipment_traits.ammo(ammo_arrow·ammo_bolt·ammo_dart, 묶음 100, world_ammo_of) 한 발 하나. 없으면 피해 절반. 원정은 회차마다 둘, 떠날 때 없으면 원정 전투력 ×0.6. 새 원거리 무기에는 ammo를 단다.
+- 근접 기력·원거리 탄약·술법 영력은 모두 spiritual_power 한 칸(이름은 무기 갈래마다 — 서버 world_sp_name(갈래), 화면 core.js spOf): 근접·원거리 공격마다 2, 술법 3(합동 토벌·결전 2, 7.7.7r). 없으면 피해 절반(원거리 weak 'ammo'). 원정에서는 어느 갈래도 쓰지 않음. 3.8.5(사용자 결정 11/29 — 화살·편전 대신 탄약, 영력 회복약으로 채움): world_ammo_of는 늘 null(옛 equipment_traits.ammo는 남지만 안 읽음), 상점·편전 제작법에서 탄을 뺐고 화살(ammo_arrow)은 화살을 깎는 퀘스트 셋(sq_bone_market_2·sq_hq_training_2·jq_scout)에만 쓰이는 물품으로 남김(설명에 적음), 가진 화살·편전은 시세대로 전으로 돌려줌(장부 ammo_refund·알림 guide tip ammo_refund).
 - 현장에서 그래서 피해가 절반이면 화면 아래 알림(battle.js weakNote(갈래), 5초에 한 번). 서버 world_battle_action 응답 weak(ammo·sp·mp)를 읽고 문구는 읽지 않음, 파티 토벌은 world_pfight_resolve가 world_pfight_members.weak에 적어 스냅샷 members[].weak로(내 차례 줄이 새로 생겼을 때만, 1.0.4n). 봉연·결전·귀허·먹그림자(1.1.1n, 제보 67): 스냅샷이 남은 탄 world_ammo_left(uid) → {id, n}(원거리 무기만, 봉연 me.ammo·귀허 ammo)을 주고 화면 fightui.js ammoHtml이 내 막대 옆 칸(10발 아래 금빛·0 빨강), 공격 단추를 누를 때 탄이 없으면 ammoWarn → battle.js weakNote('ammo').
 
 ### 싸우는 중의 물품
