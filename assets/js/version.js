@@ -72,6 +72,7 @@ function setNotice(t) {
   if (!t) { el?.remove(); return; }
   if (noticeHidden(t)) { el?.remove(); return; }
   if (!el) { el = document.createElement('div'); el.className = 'deploy-notice'; el.setAttribute('role', 'status'); document.body.prepend(el); }
+  hideNotice(t);
   el.innerHTML = `${icon('bell', 16)}<span>${esc(t)}</span><button class="btn ghost small" type="button" aria-label="닫기">닫기</button>`;
   el.querySelector('button').onclick = () => { hideNotice(t); el.remove(); };
 }
