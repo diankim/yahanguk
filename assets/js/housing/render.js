@@ -1,5 +1,6 @@
 import { palOf, dimsOf } from './drawing.js';
 import { portraitPic } from './portraits.js';
+import { WALL_PAT, FLOOR_PAT } from './patterns.js';
 export const TW = 32, TH = 16, ZU = 20, WALLH = 78, PAD = 10;
 const rgb = h => { const n = parseInt(String(h).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 export const pack = (r, g, b) => (255 << 24 | b << 16 | g << 8 | r) >>> 0;
@@ -274,6 +275,7 @@ export function makeRoom(N, defs) {
   }
   function floorPix(gg, gx, gy, ga, gb, gd, gl, x, y) {
     const u = gx % 1, v = gy % 1, tx = Math.floor(gx), ty = Math.floor(gy);
+    if (FLOOR_PAT[gg.pat]) return FLOOR_PAT[gg.pat](gg, gx, gy, u, v, x, y, ga, gb, gd, gl);
     switch (gg.pat) {
       case 'plank': { const pl = Math.floor(gy * 3), pv = (gy * 3) % 1; if (pv < .1) return gd; if (((gx + pl * .73) % 2.5) < .05) return gd; return pl % 2 ? gb : (hash(x >> 1, y) < .1 ? gl : ga); }
       case 'mat': { const mat = (tx + ty) % 2, w = mat ? u : v; if (u < .05 || v < .05 || u > .95 || v > .95) return sh(gg.a, .62); return Math.floor(w * 10) % 2 ? gb : ga; }
@@ -290,6 +292,7 @@ export function makeRoom(N, defs) {
   function wallPix(pp, side, t, z, wc, wl, wd, x, y, dark) {
     if (z < 4) return side ? sh(dark, .85) : P(dark);
     if (z > WALLH - 3) return side ? sh(dark, .7) : sh(dark, .85);
+    if (WALL_PAT[pp.pat]) return WALL_PAT[pp.pat](pp, side, t, z, wc, wl, wd, x, y);
     switch (pp.pat) {
       case 'stripe': { const s = (t * 4) % 1; if (s < .14) return wd[side]; if ((z % 19) < 1.2) return wd[side]; return Math.floor(t * 4) % 2 ? wl[side] : wc[side]; }
       case 'dan': if (z > WALLH - 15) { const dot = Math.hypot(((t % 1) - .5) * TW / 2, (z - (WALLH - 9)) * .9); return dot < 3 ? (side ? sh('#9a3326', .84) : P('#9a3326')) : (side ? sh('#3a7c6d', .84) : P('#3a7c6d')); } if (z > WALLH - 17) return P('#d8b25a'); return hash(x, y) < .04 ? wl[side] : wc[side];
