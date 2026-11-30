@@ -304,8 +304,8 @@ grant execute on function public.world_merit_rules() to public;
 alter table public.world_influence_ledger add column if not exists rite boolean not null default false;
 
 create table if not exists public.world_merit_rare_buys (
-  owner_id uuid not null, week date not null, item_id text not null, price int not null, bought_at timestamptz not null default now(),
-  primary key (owner_id, week, item_id));
+  owner_id uuid not null, day date not null, item_id text not null, price int not null, bought_at timestamptz not null default now(),
+  primary key (owner_id, day, item_id));
 create table if not exists public.world_merit_rites (
   id bigserial primary key, owner_id uuid not null, day date not null, region_id text not null, faction_id text not null, at timestamptz not null default now());
 create index if not exists idx_world_merit_rites_day on public.world_merit_rites(day, region_id);
@@ -332,12 +332,12 @@ grant execute on function public.world_merit_rare_list(date) to public;
 create or replace function public.world_merit_rare_now(p_uid uuid) returns jsonb
  language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
 as $function$
-declare wk date := public.world_merit_week(); nxt timestamptz;
+declare wk date := public.world_merit_week(); nxt timestamptz; dy date := (now() at time zone 'Asia/Seoul')::date;
 begin
   nxt := ((wk + 7)::timestamp + make_interval(hours => (public.world_merit_rules() ->> 'reset_h')::int)) at time zone 'Asia/Seoul';
   return jsonb_build_object('until', nxt, 'items', (select coalesce(jsonb_agg(jsonb_build_object('item_id', r.v ->> 'id', 'price', (r.v ->> 'price')::int,
       'name', (select item_name from public.world_item_catalog where item_id = r.v ->> 'id'),
-      'bought', exists (select 1 from public.world_merit_rare_buys b where b.owner_id = p_uid and b.week = wk and b.item_id = r.v ->> 'id'))), '[]'::jsonb)
+      'bought', exists (select 1 from public.world_merit_rare_buys b where b.owner_id = p_uid and b.day = dy and b.item_id = r.v ->> 'id'))), '[]'::jsonb)
     from jsonb_array_elements(public.world_merit_rare_list(wk)) r(v)));
 end $function$;
 revoke all on function public.world_merit_rare_now(uuid) from public, anon, authenticated;
@@ -346,7 +346,7 @@ grant execute on function public.world_merit_rare_now(uuid) to fn_owner_field;
 create or replace function public.world_faction_vault_rare(p_item text) returns jsonb
  language plpgsql security definer set search_path to 'pg_catalog', 'public'
 as $function$
-declare uid uuid := public.fn_owner_auth_uid(); c public.world_characters%rowtype; p public.world_faction_progress%rowtype; wk date := public.world_merit_week();
+declare uid uuid := public.fn_owner_auth_uid(); c public.world_characters%rowtype; p public.world_faction_progress%rowtype; wk date := public.world_merit_week(); dy date := (now() at time zone 'Asia/Seoul')::date;
   it jsonb; cost int; nm text; tier int;
 begin perform public.world_travel_guard('비고 교환');
   if uid is null then raise exception '로그인이 필요합니다.'; end if;
@@ -360,8 +360,8 @@ begin perform public.world_travel_guard('비고 교환');
   select r.v into it from jsonb_array_elements(public.world_merit_rare_list(wk)) r(v) where r.v ->> 'id' = p_item;
   if it is null then raise exception '이번 주 귀한 진열에 없는 물품입니다.'; end if;
   nm := coalesce((select item_name from public.world_item_catalog where item_id = p_item), p_item);
-  if exists (select 1 from public.world_merit_rare_buys b where b.owner_id = uid and b.week = wk and b.item_id = p_item) then
-    raise exception '「%」은(는) 이번 주에 이미 샀습니다. 세력을 옮겨도 한 주에 한 번입니다.', nm; end if;
+  if exists (select 1 from public.world_merit_rare_buys b where b.owner_id = uid and b.day = dy and b.item_id = p_item) then
+    raise exception '「%」은(는) 오늘 이미 샀습니다. 세력을 옮겨도 하루에 하나입니다.', nm; end if;
   select (m ->> 'tier')::int into tier from jsonb_array_elements(public.world_bijang_rules() -> 'maps') m where m ->> 'id' = p_item;
   if tier is not null and public.world_bijang_held(uid, tier) >= coalesce((public.world_bijang_rules() ->> 'hold')::int, 1) then
     raise exception '같은 등급의 비장도를 이미 지니고 있습니다.' using hint = 'bj_hold'; end if;
@@ -370,7 +370,7 @@ begin perform public.world_travel_guard('비고 교환');
   if public.world_bag_room(coalesce(c.inventory, '{}'::jsonb), p_item, public.world_bag_limit(uid)) < 1 then raise exception '가방 자리가 모자랍니다.'; end if;
   update public.world_faction_progress set merit = merit - cost, updated_at = now() where owner_id = uid and faction_id = c.major_faction_id and merit >= cost;
   if not found then raise exception '공훈이 모자랍니다.'; end if;
-  insert into public.world_merit_rare_buys(owner_id, week, item_id, price) values (uid, wk, p_item, cost);
+  insert into public.world_merit_rare_buys(owner_id, day, item_id, price) values (uid, dy, p_item, cost);
   update public.world_characters set inventory = public.world_inv_add(coalesce(inventory, '{}'::jsonb), p_item, 1), updated_at = now() where owner_id = uid;
   return jsonb_build_object('content', nm || '을(를) 받았습니다(공훈 ' || cost || ').', 'merit', p.merit - cost);
 end $function$;
@@ -554,7 +554,8 @@ update public.world_patch_notes set body = body || E'\n## 3.8.6\n'
   || E'- [세력] 다른 세력의 본래 땅을 돌보면 그 세력과의 관계가 오릅니다(하루 상한 있음). 같은 지역에서 함께 활동한다고 관계가 떨어지지 않습니다.\n'
   || E'- [세력] 주간 정산은 이제 세력마다 그 주에 함께 돌본 몫을 모아, 그 주에 돌봄을 쌓은 세력 조사원이 똑같이 나눠 공훈을 받습니다.\n'
   || E'- [세력] 돌봄 의식: 세력 거점 비고에서 공훈을 내고 열린 바깥 지역 한 곳에 의식을 올리면 그 지역의 돌봄이 오릅니다(한 사람 하루 한 번, 한 지역에 하루 몇 번까지). 다른 세력 땅에 올리면 그 세력과의 관계도 오릅니다.\n'
-  || E'- [세력] 귀한 진열: 일곱 세력 비고에 같은 물품이 한 주에 한두 가지씩 바뀌어 올라옵니다(명소 재료 「…의 정」·비장도·빛나는 알). 한 사람이 한 주에 하나씩만 살 수 있고, 세력을 옮겨도 그 주에는 다시 살 수 없습니다.\n'
+  || E'- [세력] 귀한 진열: 일곱 세력 비고에 같은 물품 두 가지가 한 주 동안 열려 있고, 매주 월요일 04:00(주간 정산과 같은 때)에 다른 두 가지로 바뀝니다(명소 재료 「…의 정」·비장도·빛나는 알 가운데). 한 사람이 품목마다 하루에 하나씩만 살 수 있고, 세력을 옮겨도 그날은 다시 살 수 없습니다.
+'
   || E'- [사업] 내 세력 거점 사업에 물품 대신 공훈을 보탤 수 있습니다(하루 상한 있음, 사업 하루 몫 상한에 함께 셈).\n'
 where note_id = '3.8.0' and position('## 3.8.6' in body) = 0;
 
