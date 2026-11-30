@@ -59,7 +59,7 @@ export const CARE = {
 };
 const MRT = GD.merit || {}, MRI = MRT.rite || {}, MRP = MRT.project || {};
 export const MERIT = {
-  rare: `일곱 세력 비고에 같은 물품 ${MRT.rare?.n || 2}가지가 한 주 동안 열려 있고, 매주 월요일 ${String(MRT.reset_h ?? 0).padStart(2, '0')}:00(주간 정산과 같은 때)에 다른 ${MRT.rare?.n || 2}가지로 바뀝니다. 한 사람이 품목마다 하루에 하나씩만 살 수 있고, 다른 세력 비고에서 샀거나 세력을 옮겨도 그날은 다시 살 수 없습니다`,
+  rare: `일곱 세력 비고에 같은 물품 ${MRT.rare?.n || 2}가지가 한 주 동안 열려 있고, 매주 월요일 ${String(MRT.reset_h ?? 0).padStart(2, '0')}:00(주간 정산과 같은 때)에 다른 ${MRT.rare?.n || 2}가지로 바뀝니다. 한 사람이 품목마다 한 주에 하나씩만 살 수 있고, 다른 세력 비고에서 샀거나 세력을 옮겨도 그 주에는 다시 살 수 없습니다`,
   rareNames: () => (MRT.rare?.pool || []).map(x => `${MRT.names?.[x.id] || x.id} ${x.price}`).join(' · '),
   rite: `세력 거점 비고에서 공훈 ${MRI.cost ?? 100}을 내고 열린 바깥 지역 한 곳에 의식을 올리면 그 지역 돌봄이 ${MRI.pts ?? 30}몫 오릅니다(다른 돌봄처럼 ${(GD.care?.window_h || 72) / 24}일 뒤 빠짐). 한 사람 하루 ${MRI.person_day ?? 1}번, 한 지역에 하루 ${MRI.region_day ?? 3}번까지 올릴 수 있고, 다른 세력 땅에 올리면 그 세력과의 관계가 +${MRI.rel ?? 1} 오릅니다(돌봄 관계와 같은 하루 상한)`,
   project: `내 세력 거점 사업에 공훈을 보탤 수 있습니다. 공훈 1 = ${MRP.per ?? 50}몫, 한 사람 하루 공훈 ${MRP.day ?? 100}까지이고 사업 하루 몫 상한에 함께 셉니다. 보탠 몫으로 공훈이 다시 생기지는 않습니다`,
