@@ -165,7 +165,7 @@ async function openMove() {
   const ws = info?.weapons || [];
   registerNames(ws.map(w => [w.id, w.name]));
   const froms = ws.filter(w => w.level > 0 && !w.locked);
-  if (!froms.length) { toast('가방에 강화한 무기가 없습니다. 옮길 무기를 가방에 넣고 오세요.', 'warn'); return; }
+  if (!froms.length) { toast(ws.some(w => w.level > 0) ? '강화한 무기가 잠겨 있습니다. 물품 정보에서 잠금을 풀고 다시 오세요.' : '가방에 강화한 무기가 없습니다. 옮길 무기를 가방에 넣고 오세요.', 'warn'); return; }
   const job = store.character?.job_key;
   const opt = w => `<option value="${esc(w.id)}">${esc(w.name)} · ${w.tier}단계${w.level ? ` · +${w.level}` : ''}${Array.isArray(w.jobs) && job && !w.jobs.includes(job) ? ' (지금 직업은 못 씀)' : ''}</option>`;
   const m = openModal({ title: '강화 옮기기', body: `
@@ -180,7 +180,7 @@ async function openMove() {
     const tos = ws.filter(w => w.id !== f.id && !w.locked && w.tier <= f.tier && w.level < f.level)
       .sort((a, b) => (Array.isArray(b.jobs) && b.jobs.includes(job)) - (Array.isArray(a.jobs) && a.jobs.includes(job)) || b.tier - a.tier);
     toSel.innerHTML = tos.map(opt).join('');
-    why.hidden = !!tos.length; why.textContent = tos.length ? '' : `가방에 ${f.tier}단계거나 그 밑 단계이고 강화가 +${f.level}보다 낮은 다른 무기가 없습니다.`;
+    why.hidden = !!tos.length; why.textContent = tos.length ? '' : ws.some(w => w.id !== f.id && w.locked && w.tier <= f.tier && w.level < f.level) ? '받을 무기가 잠겨 있습니다. 물품 정보에서 잠금을 풀고 다시 오세요.' : `가방에 ${f.tier}단계거나 그 밑 단계이고 강화가 +${f.level}보다 낮은 다른 무기가 없습니다.`;
     go.disabled = !tos.length;
   };
   fromSel.onchange = fill; fill();

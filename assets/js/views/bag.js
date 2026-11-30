@@ -235,7 +235,7 @@ async function equip(body, inv) {
     return options.length ? `<ul class="spot-list">${options.map(o => {
       const blocked = gearBlock(o, c);
       const reqs = gearReqHtml(o, c);
-      return `<li><div><b><button type="button" class="linkish" data-eqinfo="${esc(o.id)}">${esc(o.name)}</button></b>${enhTag(o.id)} ${rarTag(o.rarity)}<small>${o.tier}단계 · ${esc(o.description || '')}</small>${traits(o)}${reqs ? `<small class="reqs">장착 조건 ${reqs}</small>` : ''}</div>
+      return `<li><div><b><button type="button" class="linkish" data-eqinfo="${esc(o.id)}">${esc(o.name)}</button>${enhTag(o.id)} ${rarTag(o.rarity)}</b><small>${o.tier}단계 · ${esc(o.description || '')}</small>${traits(o)}${reqs ? `<small class="reqs">장착 조건 ${reqs}</small>` : ''}</div>
         <button class="btn small" data-equip="${esc(o.id)}" ${blocked ? 'disabled' : ''}>장착</button></li>`; }).join('')}</ul>` : `<p class="muted small">바꿔 낄 수 있는 물품이 없습니다.</p>`;
   };
   const token = tokenRowHtml();
@@ -313,7 +313,7 @@ function setItemsHtml(x, inv, st) {
     return [st ? '없음' : '가방에 없음', 'bad'];
   };
   return `<ul class="spot-list gs-item-list">${slots.map(k => { const id = items[k], it = cmap.get(id), [w, tone] = where(id);
-    return `<li class="${rarRow(id)}"><div><small class="muted">${esc(SLOTS[k]?.[0] || k)}</small> <b><button type="button" class="linkish" data-eqinfo="${esc(id)}">${esc(it?.name || nameOf(id))}</button></b>${enhTag(id)} ${it ? rarTag(it.rarity) : ''}${it ? `<small>${it.tier}단계</small>` : ''}${traits(it)}</div>${chip(w, tone)}</li>`; }).join('')}</ul>`;
+    return `<li class="${rarRow(id)}"><div><small class="muted">${esc(SLOTS[k]?.[0] || k)}</small> <b><button type="button" class="linkish" data-eqinfo="${esc(id)}">${esc(it?.name || nameOf(id))}</button>${enhTag(id)} ${it ? rarTag(it.rarity) : ''}</b>${it ? `<small>${it.tier}단계</small>` : ''}${traits(it)}</div>${chip(w, tone)}</li>`; }).join('')}</ul>`;
 }
 const wideEq = () => matchMedia('(min-width: 900px)').matches;
 function traits(it) {
