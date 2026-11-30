@@ -750,6 +750,10 @@ body.chat-open .toasts { top: calc(var(--top-h) + 12px); bottom: auto; z-index: 
 
 /* 밝은 테마 보정 */
 [data-tone=light] body { background-image: none; }
+:root { --wn-ink: #f4f1ea; --wn-on: #222; }
+[data-tone=light] { --wn-ink: #3b4150; --wn-on: #f4f1ea; }
+[data-theme=heukbaek] .by-map .by-cell.by-brush { fill: color-mix(in srgb, #000 40%, var(--bg)); }
+[data-theme=heukbaek] .by-map .by-cell.by-brush.due { fill: color-mix(in srgb, #000 65%, var(--bg)); }
 [data-tone=light] .modal-backdrop { background: rgb(30 25 20 / .35); }
 [data-tone=light] .toast { box-shadow: none; }
 [data-tone=light] .map-frame { background: var(--surface-2); }
@@ -2468,7 +2472,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .gw-round { font-weight: 800; font-size: calc(15px * var(--fz, 1)); white-space: nowrap; }
 .gw-round b { font-size: calc(20px * var(--fz, 1)); margin-right: 1px; font-variant-numeric: tabular-nums; }
 .gw-turn { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; border-radius: 999px; font-size: calc(12px * var(--fz, 1)); font-weight: 700; white-space: nowrap; }
-.gw-turn.todo { background: var(--accent); color: #fff; animation: gw-turn 1s ease-in-out infinite alternate; }
+.gw-turn.todo { background: var(--accent); color: var(--accent-ink); animation: gw-turn 1s ease-in-out infinite alternate; }
 .gw-turn.done { border: 1px solid var(--ok); color: var(--ok); }
 @keyframes gw-turn { from { opacity: 1; } to { opacity: .55; } }
 .gw-band.fresh { box-shadow: 0 0 0 3px var(--gold); animation: gw-fresh 1.4s ease-out; }
@@ -2483,7 +2487,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .gg-cell { stroke: var(--line); stroke-width: 2; }
 .gg-cell.stall { fill: color-mix(in srgb, var(--gold) 10%, var(--bg)); }
 .gg-cell.street { fill: color-mix(in srgb, var(--text) 5%, var(--bg)); }
-.gg-cell.ledger { fill: color-mix(in srgb, #f4f1ea 55%, var(--bg)); stroke: #f4f1ea; }
+.gg-cell.ledger { fill: color-mix(in srgb, var(--wn-ink) 55%, var(--bg)); stroke: var(--wn-ink); }
 .gg-cell.judge { fill: color-mix(in srgb, var(--hp) 32%, var(--bg)); }
 .gg-cell.judge.due { fill: color-mix(in srgb, var(--hp) 58%, var(--bg)); stroke: var(--hp); }
 .gg-cell.closing { stroke: var(--hp); stroke-dasharray: 5 4; }
@@ -2529,7 +2533,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .by-cell { stroke: var(--line); stroke-width: 2; }
 .by-cell.outer.lit { fill: color-mix(in srgb, var(--gold) 26%, var(--bg)); }
 .by-cell.inner.lit { fill: color-mix(in srgb, var(--gold) 12%, var(--bg)); }
-.by-cell.pale { fill: color-mix(in srgb, #f4f1ea 30%, var(--bg)); }
+.by-cell.pale { fill: color-mix(in srgb, var(--wn-ink) 30%, var(--bg)); }
 .by-cell.mk-step { stroke: var(--gold); stroke-dasharray: 5 4; cursor: pointer; }
 .by-cell.here { stroke: var(--accent); stroke-width: 3; }
 .by-cell.dest { stroke: var(--gold); stroke-width: 4; stroke-dasharray: none; }
@@ -2541,28 +2545,28 @@ b.contest { color: var(--warn); font-weight: 600; }
 @keyframes by-flicker { 0% { opacity: 1; } 100% { opacity: .15; } }
 .by-core { fill: var(--bg); stroke: var(--hp); stroke-width: 2; }
 .by-core-t { fill: var(--hp); font-size: 13px; font-weight: 700; text-anchor: middle; }
-.by-hz circle { fill: rgba(244, 241, 234, .25); stroke: #f4f1ea; stroke-width: 1.5; }
+.by-hz circle { fill: color-mix(in srgb, var(--wn-ink) 25%, transparent); stroke: var(--wn-ink); stroke-width: 1.5; }
 .by-hz text, .by-tower text, .by-ring text, .by-clock text, .by-tag { text-anchor: middle; font-weight: 800; }
-.by-hz text { fill: #f4f1ea; font-size: 19px; }
-.by-hz.frozen circle { stroke-dasharray: 3 3; fill: rgba(244, 241, 234, .1); }
+.by-hz text { fill: var(--wn-ink); font-size: 19px; }
+.by-hz.frozen circle { stroke-dasharray: 3 3; fill: color-mix(in srgb, var(--wn-ink) 10%, transparent); }
 .by-hz.frozen text { font-size: 11px; fill: var(--muted); }
 .by-hz.sdrop circle { fill: color-mix(in srgb, var(--mp) 35%, transparent); stroke: var(--mp); }
 .by-hz.due circle, .by-tower.due rect { stroke: var(--hp); stroke-width: 3; }
 .by-hz.due text { fill: var(--hp); }
-.by-tower rect { fill: #f4f1ea; stroke: var(--line); }
+.by-tower rect { fill: var(--wn-ink); stroke: var(--line); }
 .by-tower text { fill: #222; font-size: 11px; }
 .by-tower text.sm { fill: var(--text); font-size: 12px; }
 .by-ring circle { fill: none; stroke-width: 3; }
 .by-ring.stack circle { stroke: var(--mp); }
-.by-ring.spread circle { stroke: #f4f1ea; stroke-dasharray: 6 4; stroke-width: 2; }
+.by-ring.spread circle { stroke: var(--wn-ink); stroke-dasharray: 6 4; stroke-width: 2; }
 .by-ring.stack text { fill: var(--mp); font-size: 12px; }
 .by-ring.spread text { fill: var(--text); font-size: 12px; }
 .by-ring.due circle { stroke-width: 4; }
 .by-clock text { fill: var(--gold); font-size: 14px; }
 .by-clock.due text { fill: var(--hp); }
 .by-tag { font-size: 12px; }
-.by-big circle { fill: rgba(244, 241, 234, .12); stroke: #f4f1ea; stroke-width: 3; stroke-dasharray: 10 5; }
-.by-big text { fill: #f4f1ea; font-size: 12px; font-weight: 800; text-anchor: middle; }
+.by-big circle { fill: color-mix(in srgb, var(--wn-ink) 12%, transparent); stroke: var(--wn-ink); stroke-width: 3; stroke-dasharray: 10 5; }
+.by-big text { fill: var(--wn-ink); font-size: 12px; font-weight: 800; text-anchor: middle; }
 .by-big.due circle { stroke: var(--hp); fill: color-mix(in srgb, var(--hp) 25%, transparent); }
 .by-big.due text { fill: var(--hp); }
 .by-gust { fill: var(--gold); font-size: 13px; font-weight: 800; text-anchor: middle; }
@@ -2572,7 +2576,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .by-tok text { fill: #eee; font-size: 12px; font-weight: 700; text-anchor: middle; }
 .by-tok.me circle { fill: var(--gold); stroke: #fff; stroke-width: 2; }
 .by-tok.me text { fill: #1a1410; }
-.by-tok.fade1 circle { opacity: .85; } .by-tok.fade2 circle { opacity: .65; } .by-tok.fade3 circle { fill: #f4f1ea; }
+.by-tok.fade1 circle { opacity: .85; } .by-tok.fade2 circle { opacity: .65; } .by-tok.fade3 circle { fill: var(--wn-ink); }
 .by-destmark { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 3 3; }
 .by-gim .btn[disabled] { opacity: .45; }
 @media (prefers-reduced-motion: reduce) { .by-lamp.flick { animation: none; opacity: .4; } }
@@ -2630,7 +2634,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .ug-t.wm-n { color: var(--gold); border-color: var(--gold); }
 .mk-cell.wm-cell { outline: 2px solid var(--gold); outline-offset: -3px; }
 .gw-wrap .rip, .hx-rip { fill: none; stroke-width: 3; pointer-events: none; opacity: 0; transform-box: fill-box; transform-origin: center; }
-.by-ring.spread .rip, .by-hz .rip { stroke: #f4f1ea; animation: tel-out 1.6s ease-out infinite; }
+.by-ring.spread .rip, .by-hz .rip { stroke: var(--wn-ink); animation: tel-out 1.6s ease-out infinite; }
 .by-big .rip, .hx-rip { stroke: var(--hp); animation: tel-out 1.6s ease-out infinite; }
 .hx-rip.burst { stroke: var(--gold); }
 .by-ring.stack .rip { stroke: var(--mp); animation: tel-in 1.6s ease-in infinite; }
