@@ -156,8 +156,9 @@ async function openRite() {
   const m = openLayer({ title: '돌봄 의식', body: '<div class="rite-host"><div class="loading"><span class="spinner"></span>불러오는 중…</div></div>' });
   let v;
   try { v = await rpc('world_faction_rite_list'); } catch (e) { $('.rite-host', m).innerHTML = `<p class="hint warn">${esc(e.message || '불러오지 못했습니다.')}</p>`; return; }
+  let fac = '';
   const draw = q => {
-    const list = (v.regions || []).filter(r => !q || r.name.includes(q));
+    const list = (v.regions || []).filter(r => (!q || r.name.includes(q)) && (!fac || (fac === '-' ? !r.home : r.home === fac)));
     $('.rite-list', m).innerHTML = list.slice(0, 200).map(r => {
       const full = r.used >= v.region_day;
       return `<li><div><b>${esc(r.name)}</b> <small class="muted">Lv${r.lv}${r.home ? ` · ${esc(MAJOR_FACTIONS[r.home]?.name || '')}` : ''} · 돌봄 ${Math.round(r.care)}% · 오늘 의식 ${r.used}/${v.region_day}</small></div>
@@ -170,10 +171,13 @@ async function openRite() {
     });
   };
   $('.rite-host', m).innerHTML = `<p class="small">${esc(MERIT.rite)}.</p><p class="chips">${chip(`오늘 남은 의식 ${v.left}/${v.person_day}`, v.left ? 'ok' : '')}</p>
+    <div class="pick-cats rite-fac">${[['', '전체'], ...Object.entries(MAJOR_FACTIONS).filter(([k]) => (v.regions || []).some(r => r.home === k)).map(([k, f]) => [k, f.name]), ...((v.regions || []).some(r => !r.home) ? [['-', '중립']] : [])]
+      .map(([k, n]) => `<button type="button" class="chip ${k ? '' : 'accent'}" data-rite-fac="${esc(k)}">${esc(n)}</button>`).join('')}</div>
     <input class="rite-q" type="search" placeholder="지역 찾기" aria-label="지역 찾기"><ul class="fq-vault rite-list"></ul>`;
   const qi = $('.rite-q', m);
   qi.oninput = e => { if (!e.isComposing) draw(qi.value.trim()); };
   qi.addEventListener('compositionend', () => draw(qi.value.trim()));
+  $$('[data-rite-fac]', m).forEach(b => b.onclick = () => { fac = b.dataset.riteFac; $$('[data-rite-fac]', m).forEach(x => x.classList.toggle('accent', x === b)); draw(qi.value.trim()); });
   draw('');
 }
 
