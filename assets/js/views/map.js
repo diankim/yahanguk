@@ -9,11 +9,13 @@ import { helpQ, helpLine } from '../tips.js';
 import { weakSafe, TRAVEL_FAMILIAR, MOUNT_REALM, TOKEN_CAP, TOKEN_TIP } from '../rules.js';
 import { mountRealmBar, bindMountRealm, mountRow, mountFold, mountRealmSum, mountFavFirst, mountFavBtn, bindMountFav } from './services.js';
 
-function careLamps(r, x, y) {
-  const c = r.care; if (!c?.f?.length) return '';
-  const n = c.f.length, full = c.c >= 100;
-  return `<g class="care-lamps${full ? ' full' : ''}" transform="translate(${x.toFixed(1)} ${(y - 17).toFixed(1)})">${c.f.map((f, i) => { const dx = (i - (n - 1) / 2) * 8;
-    return `<g transform="translate(${dx.toFixed(1)} 0)" style="--fc:${f === '-' ? 'var(--fg)' : factionColor(f)};animation-delay:${(i * 0.35).toFixed(2)}s"><path d="M0 -6.6 V-5 M-1.6 -5 H1.6" class="cl-cap"/><rect x="-3" y="-4.6" width="6" height="8" rx="2.4" class="cl-body"/><path d="M-1.6 -1 H1.6" class="cl-rib"/></g>`; }).join('')}</g>`;
+function careHatch(r, i, d) {
+  const c = r.care; if (!c?.f?.length) return null;
+  const n = c.f.length, w = 7, k = Math.max(0, Math.min(1, (c.c - 30) / 70));
+  const col = f => f === '-' ? 'var(--fg)' : factionColor(f);
+  const lines = c.f.map((f, j) => `<line x1="${j * w + w / 2}" y1="0" x2="${j * w + w / 2}" y2="10" class="care-line" style="stroke:${col(f)}"/>`).join('');
+  return { def: `<pattern id="care-${i}" width="${n * w}" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">${lines}</pattern>`,
+    path: `<path d="${d}" class="cell-care" style="fill:url(#care-${i});--ck:${k.toFixed(2)};--cf:${col(c.f[0])}"/>` };
 }
 
 const bjMaps = () => store.hud?.bijang?.maps || [];
@@ -91,7 +93,7 @@ async function drawWorld(body, soft) {
         </div>
         <div class="map-realm" id="map-realm"></div><div class="map-edges" id="map-edges"></div>
         <div class="map-peek" id="map-peek" hidden></div>
-        <div class="map-legend"><span><i class="lg here"></i>현재 위치</span><span><i class="lg safe"></i>안전지대</span><span><i class="lg lock"></i>레벨 부족</span><span><i class="lg route"></i>경로</span><span><i class="lg care"></i>돌봄 등불</span><span><i class="lg survey"></i>답사 완료</span><span><i class="lg seafish"></i>바다낚시</span>${bjMaps().length ? '<span><i class="lg bj"></i>펼친 비장도</span>' : ''}${RAID_ON ? '<span><i class="lg sealed"></i>봉연에 잠김</span><span><i class="lg shadow"></i>사슬 벗은 그림자</span>' : ''}${RAID_ON && realm === 'hanul' ? '<span><i class="lg neol"></i>엉긴 너울</span>' : ''}</div>
+        <div class="map-legend"><span><i class="lg here"></i>현재 위치</span><span><i class="lg safe"></i>안전지대</span><span><i class="lg lock"></i>레벨 부족</span><span><i class="lg route"></i>경로</span><span><i class="lg care"></i>돌봄</span><span><i class="lg survey"></i>답사 완료</span><span><i class="lg seafish"></i>바다낚시</span>${bjMaps().length ? '<span><i class="lg bj"></i>펼친 비장도</span>' : ''}${RAID_ON ? '<span><i class="lg sealed"></i>봉연에 잠김</span><span><i class="lg shadow"></i>사슬 벗은 그림자</span>' : ''}${RAID_ON && realm === 'hanul' ? '<span><i class="lg neol"></i>엉긴 너울</span>' : ''}</div>
       </div>
       <div class="map-side" id="map-detail"></div>
     </div>
@@ -229,13 +231,14 @@ function paint() {
   const g = geometry(), b = bounds(), fitK = Math.min(W / b.w, H / b.h), zoom = view.k / fitK, boxes0 = [];
   viewRealm = realm;
 
-  let land = '', hatch = '';
+  let land = '', hatch = ''; const careDefs = [];
   for (const r of regions) {
     const poly = g.cells.get(r.region_id); if (!poly?.length) continue;
     const cls = r.region_id === here?.region_id ? ' here' : r.region_id === selected ? ' sel' : '';
     land += `<path d="${pathOf(poly)}" class="cell${cls}" style="--fc:${cellColor(r.region_id)}" data-region="${esc(r.region_id)}"/>`;
     if (r.level_locked) hatch += `<path d="${pathOf(poly)}" class="cell-lock" data-region="${esc(r.region_id)}"/>`;
     if (zones.get(r.region_id)?.contested) hatch += `<path d="${pathOf(poly)}" class="cell-contest"/>`;
+    const ch = careHatch(r, careDefs.length, pathOf(poly)); if (ch) { careDefs.push(ch.def); hatch += ch.path; }
   }
   let inner = '', border = '', coast = '', seaCoast = '';
   for (const e of g.edges) {
@@ -333,7 +336,6 @@ function paint() {
       ${!safe && surveyed.has(r.region_id) ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sel ? 9.6 : 8.1}" class="survey-edge"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sel ? 8.25 : 6.75}" class="survey-ring"/>` : ''}
       ${r.region_id === here?.region_id ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" class="here-ring"/>` : ''}
       ${zones.get(r.region_id)?.contested ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" class="contest-ring"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" class="contest-ring late"/>` : ''}
-      ${careLamps(r, x, y)}
       ${sealed.has(r.region_id) ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9.5" class="seal-ring"/>` : ''}
       ${shadow && shadow.region === r.region_name && shadow.boss_key === 'neol' ? `<g class="neol-mark ${shadow.status}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-11" y="-11" width="22" height="22" class="nl-sq"/><path d="M-9 -19c3-3 6-3 9 0s6 3 9 0M-9 -14c3-3 6-3 9 0s6 3 9 0" class="nl-wave"/></g>` : ''}
       ${shadow && shadow.region === r.region_name && shadow.boss_key !== 'neol' ? `<g class="shadow-mark ${shadow.status}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-11" y="-11" width="22" height="22" class="sh-sq"/><path d="M0 -24 L2.6 -19.4 L7 -17 L2.6 -14.6 L0 -10 L-2.6 -14.6 L-7 -17 L-2.6 -19.4 Z" class="sh-star"/></g>` : ''}
@@ -348,6 +350,7 @@ function paint() {
   svg.innerHTML = `<defs>
       <pattern id="sea-wave" width="28" height="14" patternUnits="userSpaceOnUse"><path d="M0 7q7-5 14 0t14 0" class="sea-line"/></pattern>
       <pattern id="contest-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="10" class="contest-line"/></pattern>
+      ${careDefs.join('')}
       <pattern id="lock-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="hatch-line"/></pattern>
     </defs>
     <rect width="${W}" height="${H}" class="sea"/><rect width="${W}" height="${H}" fill="url(#sea-wave)"/>
