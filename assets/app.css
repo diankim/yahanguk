@@ -4267,3 +4267,13 @@ body.wn.wn-soft::after { opacity: .4; animation: none; }
 .ug-prev .ug-big { height: 220px; width: auto; }
 .ug-prev:has(.ug-pet) { flex-direction: row; justify-content: center; flex-wrap: wrap; }
 .ug-prev-note { text-align: center; margin-top: 6px; }
+
+.care-lamps { pointer-events: none; }
+.care-lamps .cl-body { fill: var(--fc); stroke: var(--bg); stroke-width: 1.1; }
+.care-lamps .cl-rib { stroke: color-mix(in srgb, var(--bg) 55%, transparent); stroke-width: .8; }
+.care-lamps .cl-cap { stroke: var(--fg); stroke-width: 1.2; stroke-linecap: round; fill: none; }
+.care-lamps.full > g { animation: care-flicker 2.6s ease-in-out infinite; }
+@keyframes care-flicker { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .care-lamps.full > g { animation: none; } }
+.lg.care { width: 7px; height: 9px; border-radius: 3px; background: var(--gold); }
+b.care-txt { color: var(--gold); font-weight: 600; }

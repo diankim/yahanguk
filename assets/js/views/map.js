@@ -7,6 +7,13 @@ import { hit as touched } from '../changes.js';
 import { GAMEDATA } from '../gamedata.js';
 import { helpQ, helpLine } from '../tips.js';
 import { weakSafe, TRAVEL_FAMILIAR, TOKEN_CAP, TOKEN_TIP } from '../rules.js';
+
+function careLamps(r, x, y) {
+  const c = r.care; if (!c?.f?.length) return '';
+  const n = c.f.length, full = c.c >= 100;
+  return `<g class="care-lamps${full ? ' full' : ''}" transform="translate(${x.toFixed(1)} ${(y - 17).toFixed(1)})">${c.f.map((f, i) => { const dx = (i - (n - 1) / 2) * 8;
+    return `<g transform="translate(${dx.toFixed(1)} 0)" style="--fc:${f === '-' ? 'var(--fg)' : factionColor(f)};animation-delay:${(i * 0.35).toFixed(2)}s"><path d="M0 -6.6 V-5 M-1.6 -5 H1.6" class="cl-cap"/><rect x="-3" y="-4.6" width="6" height="8" rx="2.4" class="cl-body"/><path d="M-1.6 -1 H1.6" class="cl-rib"/></g>`; }).join('')}</g>`;
+}
 import { mountFavFirst, mountFavBtn, bindMountFav } from './services.js';
 
 const bjMaps = () => store.hud?.bijang?.maps || [];
@@ -72,7 +79,7 @@ async function drawWorld(body, soft) {
           <button class="icon-btn" data-zoom="fit" aria-label="전체 보기">${icon('refresh')}</button>
         </div>
         <div class="map-peek" id="map-peek" hidden></div>
-        <div class="map-legend"><span><i class="lg here"></i>현재 위치</span><span><i class="lg safe"></i>안전지대</span><span><i class="lg lock"></i>레벨 부족</span><span><i class="lg route"></i>경로</span><span><i class="lg survey"></i>답사 완료</span><span><i class="lg seafish"></i>바다낚시</span>${bjMaps().length ? '<span><i class="lg bj"></i>펼친 비장도</span>' : ''}${RAID_ON ? '<span><i class="lg sealed"></i>봉연에 잠김</span><span><i class="lg shadow"></i>사슬 벗은 그림자</span>' : ''}</div>
+        <div class="map-legend"><span><i class="lg here"></i>현재 위치</span><span><i class="lg safe"></i>안전지대</span><span><i class="lg lock"></i>레벨 부족</span><span><i class="lg route"></i>경로</span><span><i class="lg care"></i>돌봄 등불</span><span><i class="lg survey"></i>답사 완료</span><span><i class="lg seafish"></i>바다낚시</span>${bjMaps().length ? '<span><i class="lg bj"></i>펼친 비장도</span>' : ''}${RAID_ON ? '<span><i class="lg sealed"></i>봉연에 잠김</span><span><i class="lg shadow"></i>사슬 벗은 그림자</span>' : ''}</div>
       </div>
       <div class="map-side" id="map-detail"></div>
     </div>
@@ -293,6 +300,7 @@ function paint() {
       ${!safe && surveyed.has(r.region_id) ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sel ? 9.6 : 8.1}" class="survey-edge"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sel ? 8.25 : 6.75}" class="survey-ring"/>` : ''}
       ${r.region_id === here?.region_id ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" class="here-ring"/>` : ''}
       ${zones.get(r.region_id)?.contested ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" class="contest-ring"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" class="contest-ring late"/>` : ''}
+      ${careLamps(r, x, y)}
       ${sealed.has(r.region_id) ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9.5" class="seal-ring"/>` : ''}
       ${shadow && shadow.region === r.region_name ? `<g class="shadow-mark ${shadow.status}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-11" y="-11" width="22" height="22" class="sh-sq"/><path d="M0 -24 L2.6 -19.4 L7 -17 L2.6 -14.6 L0 -10 L-2.6 -14.6 L-7 -17 L-2.6 -19.4 Z" class="sh-star"/></g>` : ''}
       ${bjAt(r.region_id).length ? `<g class="bj-mark" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M-5 -19 L5 -9 M5 -19 L-5 -9" class="bj-x"/></g>` : ''}
@@ -421,7 +429,7 @@ function drawDetail() {
     <article class="panel region-detail" style="--fc:${factionColor(factionOf(r.region_id))}">
       <header class="panel-head"><h2>${esc(r.region_name)}</h2>${isHere ? chip('현재 위치', 'accent') : ''}</header>
       <div class="panel-body">
-        <p class="terr-line"><i></i>${esc(r.territory_name || '')} · ${esc(r.faction_control || '무주 금역')}${zone?.contested ? ' · <b class="contest">분쟁 중</b>' : ''}${sealed.has(r.region_id) ? ' · <b class="sealed">봉연에 잠김</b>' : ''}${shadow && shadow.region === r.region_name ? ` · <b class="shadow">${esc(shadowText(shadow))}</b>` : ''}</p>
+        <p class="terr-line"><i></i>${esc(r.territory_name || '')} · ${esc(r.faction_control || '무주 금역')}${r.care ? ` · <b class="care-txt">돌봄 ${r.care.c}%</b>` : ''}${sealed.has(r.region_id) ? ' · <b class="sealed">봉연에 잠김</b>' : ''}${shadow && shadow.region === r.region_name ? ` · <b class="shadow">${esc(shadowText(shadow))}</b>` : ''}</p>
         ${bjAt(r.region_id).map(m => `<p class="hint accent">${icon('chest', 14)} 펼친 ${esc(m.name)}이(가) 이곳을 가리킵니다 · 와서 「비장도 따라 파기」</p>`).join('')}
         <div class="chips">${zone?.is_safe_zone ? chip('안전지대', 'ok') : danger(r.danger_level)}${chip(nameOf(r.region_type))}${chip(`Lv.${r.min_level}+`)}</div>
         ${zone?.is_safe_zone ? `<p class="hint ok">${icon('shield', 14)} ${esc(zone.shop_name || '상점')}${weakSafe(r.region_id) ? ' · 빈약한 안전지대' : ` · 거래소${zone.has_stable ? ' · 마구간' : ''}`} · 전투 없음</p>` : ''}
