@@ -767,6 +767,11 @@ body.chat-open .toasts { top: calc(var(--top-h) + 12px); bottom: auto; z-index: 
 [data-tone=light] { --wn-ink: #3b4150; --wn-on: #f4f1ea; }
 [data-theme=heukbaek] .by-map .by-cell.by-brush { fill: color-mix(in srgb, #000 40%, var(--bg)); }
 [data-theme=heukbaek] .by-map .by-cell.by-brush.due { fill: color-mix(in srgb, #000 65%, var(--bg)); }
+[data-tone=light] body.wn::after { background: radial-gradient(ellipse at center, rgb(70 82 104 / 0) 50%, rgb(70 82 104 / .16) 100%); backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-tone=light] .c-yellow { color: #8a6a12; }
+[data-tone=light] .hs-pal-it.g3 b, [data-tone=light] .pet-card.g3:not(.locked) b { color: #3d6fb0; }
+[data-tone=light] .hs-pal-it.g4 b, [data-tone=light] .pet-card.g4:not(.locked) b { color: #7a4cb0; }
+[data-tone=light] .hs-pal-it.g5 b, [data-tone=light] .pet-card.g5:not(.locked) b { color: #b0581c; }
 [data-tone=light] .modal-backdrop { background: rgb(30 25 20 / .35); }
 [data-tone=light] .toast { box-shadow: none; }
 [data-tone=light] .map-frame { background: var(--surface-2); }
@@ -2524,10 +2529,10 @@ b.contest { color: var(--warn); font-weight: 600; }
 .gg-cell.here { stroke: var(--accent); stroke-width: 3; }
 .gg-cell.dest { stroke: var(--gold); stroke-width: 4; stroke-dasharray: none; }
 .gg-tag { fill: var(--gold); font-size: 11px; text-anchor: end; font-weight: 700; }
-.gg-tag.hot { fill: #fff; font-size: 13px; }
+.gg-tag.hot { fill: var(--wn-ink); font-size: 13px; }
 .gg-coltag { font-size: 12px; font-weight: 800; text-anchor: middle; fill: var(--hp); }
 .gg-coltag.close { fill: var(--muted); }
-.gg-coltag.due { fill: #fff; }
+.gg-coltag.due { fill: var(--wn-ink); }
 .gg-ledtag { fill: #1a1410; font-size: 10.5px; font-weight: 800; text-anchor: start; }
 .gg-tag.led { font-size: 10px; }
 .gg-map > :not(.gg-cell), .by-map > :not(.by-cell), .hx-map > :not(.hx-cell) { pointer-events: none; }
@@ -2535,7 +2540,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .gg-hot.due { color: var(--hp); }
 .gg-ledtag.due { fill: var(--hp); }
 .gg-basket circle { fill: color-mix(in srgb, var(--mp) 35%, transparent); stroke: var(--mp); }
-.gg-basket text { fill: #fff; font-size: 13px; font-weight: 800; text-anchor: middle; }
+.gg-basket text { fill: var(--wn-ink); font-size: 13px; font-weight: 800; text-anchor: middle; }
 .gg-basket.due circle { stroke: var(--hp); stroke-width: 3; }
 .gg-tether line { stroke: var(--hp); stroke-width: 3; stroke-dasharray: 7 5; }
 .gg-tether text { fill: var(--hp); font-size: 12px; font-weight: 800; text-anchor: middle; }
@@ -2623,7 +2628,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .hx-cell.dest { stroke: var(--gold); stroke-width: 3.5; stroke-dasharray: none; }
 .hx-no { fill: var(--muted); font-size: 9px; text-anchor: middle; pointer-events: none; }
 .hx-pil rect { fill: var(--gold); stroke: #1a1410; stroke-width: 1; pointer-events: none; }
-.hx-pil rect.cap { fill: #f4f1ea; }
+.hx-pil rect.cap { fill: var(--wn-ink); }
 .hx-core circle { fill: var(--bg); stroke: var(--mp); stroke-width: 2.5; }
 .hx-core text { fill: var(--mp); font-size: 12px; font-weight: 800; text-anchor: middle; pointer-events: none; }
 .hx-core text.n { font-size: 19px; }
