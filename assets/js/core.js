@@ -402,12 +402,25 @@ export const particle = (word, form) => josa(String(word ?? '') + form).slice(St
 export function esc(s) { return josa(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 export function h(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
 
+const TOAST_MAX = 2, TOAST_OLD_MS = 1200;
+const toastOut = el => { if (el.dataset.out) return; el.dataset.out = '1'; clearTimeout(el._t); el.classList.add('out'); setTimeout(() => el.remove(), 300); };
+const toastArm = (el, ms) => { clearTimeout(el._t); el._t = setTimeout(() => toastOut(el), ms); };
 export function toast(message, kind = 'info', ms = 0) {
   const box = $('#toasts'); if (!box) return;
-  const el = h(`<div class="toast toast-${kind}" role="status">${esc(message)}</div>`);
   if (kind === 'error') window.dispatchEvent(new CustomEvent('yh-sfx', { detail: 'error' }));
+  const life = ms || (kind === 'error' ? 4200 : 2800), live = [...box.children].filter(x => !x.dataset.out);
+  const last = live[live.length - 1];
+  if (last && last.dataset.msg === String(message) && last.dataset.kind === kind) {
+    const n = Number(last.dataset.n || 1) + 1; last.dataset.n = n;
+    let c = last.querySelector('.toast-n'); if (!c) { c = document.createElement('b'); c.className = 'toast-n'; last.append(c); }
+    c.textContent = `×${n}`; toastArm(last, life); return;
+  }
+  const el = h(`<div class="toast toast-${kind}" role="status">${esc(message)}</div>`);
+  el.dataset.msg = String(message); el.dataset.kind = kind;
+  for (const x of live) toastArm(x, TOAST_OLD_MS);
+  live.slice(0, Math.max(0, live.length - (TOAST_MAX - 1))).forEach(toastOut);
   box.append(el);
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, ms || (kind === 'error' ? 4200 : 2800));
+  toastArm(el, life);
 }
 
 export async function guard(btn, fn, { success } = {}) {
