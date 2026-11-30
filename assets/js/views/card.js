@@ -8,7 +8,7 @@ import { bond, bondSnap, loadBond, openPropose, tokenSvg } from '../bond.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { chip, invalidate } from './common.js';
 import { factionColor, FACTION_SEAL } from '../geo.js';
-import { brokenName, NAMELESS } from '../rules.js';
+import { brokenName, NAMELESS, PARTY } from '../rules.js';
 import { nameStyle } from '../chat.js';
 import { patternLayer, sealMark } from '../cosmetics.js';
 import { nickTag, noteOf, setNote } from '../people.js';
@@ -40,7 +40,8 @@ async function draw(box, id) {
     const me = store.character || {};
     const sparWhy = !c.same_place ? '같은 곳에 있어야 함' : c.downed ? '상대 전투불능' : c.away ? '상대 원정 중' : c.traveling ? '상대 이동 중' : c.in_combat ? '상대 전투 중'
       : me.downed_at ? '내가 전투불능' : me.travel_destination ? '내가 이동 중' : '';
-    const canInvite = !c.mine && !c.in_party && !c.is_dead && (!c.my_party_role || c.my_party_role === 'leader');
+    const canInvite = !c.mine && !c.same_party && !c.is_dead && (!c.my_party_role || c.my_party_role === 'leader');
+    const inviteWhy = !c.mine && !c.same_party && !c.is_dead && c.my_party_role && c.my_party_role !== 'leader' ? PARTY.onlyLeader : '';
     const acts = c.mine ? `<a class="btn small" href="#/settings/profile" data-close>${icon('gear', 14)}<span>내 프로필 수정</span></a>` : c.blocked ? '' : `
       ${rel === 'friends' ? `<button class="btn small" data-do="unfriend">${icon('users', 14)}<span>친구 끊기</span></button>`
         : rel === 'outgoing' ? `<button class="btn small" data-do="unfriend">${icon('close', 14)}<span>친구 신청 취소</span></button>`
@@ -50,7 +51,8 @@ async function draw(box, id) {
       ${rel === 'friends' ? `<button class="btn small" data-do="note">${icon('scroll', 14)}<span>별명·메모</span></button>` : ''}
       ${rel === 'friends' && !c.is_dead ? `<button class="btn small" data-do="letter">${icon('letter', 14)}<span>서신 보내기</span></button>` : ''}
       ${c.is_dead ? '' : sparWhy ? `<button class="btn small" disabled title="${esc(sparWhy)}">${icon('sword', 14)}<span>비무 · ${esc(sparWhy)}</span></button>` : `<button class="btn small" data-do="spar" title="목숨을 걸지 않는 겨루기(체력·물품은 줄지 않음)">${icon('sword', 14)}<span>비무 신청</span></button>`}
-      ${canInvite ? `<button class="btn small" data-do="invite">${icon('users', 14)}<span>파티 초대</span></button>` : ''}
+      ${canInvite ? `<button class="btn small" data-do="invite"${c.in_party ? ` title="${esc(PARTY.otherParty)}"` : ''}>${icon('users', 14)}<span>파티 초대${c.in_party ? ' · 다른 파티' : ''}</span></button>`
+        : inviteWhy ? `<button class="btn small" disabled title="${esc(inviteWhy)}">${icon('users', 14)}<span>파티 초대 · ${esc(inviteWhy)}</span></button>` : ''}
       ${!c.is_dead && circles().some(x => (x.role === 'leader' || x.role === 'manager') && !x.members.some(mm => mm.owner_id === c.owner_id)) ? `<button class="btn small" data-do="circle">${icon('chat', 14)}<span>모임에 초대</span></button>` : ''}
       ${c.housing ? `<button class="btn small" data-do="house">${icon('home', 14)}<span>${c.mine ? '내 별채' : '별채 구경'}</span></button>` : ''}
       ${c.same_party ? chip('같은 파티', 'accent') : ''}

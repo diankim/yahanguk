@@ -1,0 +1,144 @@
+create or replace function pg_temp.yh_fix(p_name text, p_pairs text[]) returns void language plpgsql as $f$
+declare d text; i int; n int;
+begin
+  if position('(' in p_name) > 0 then d := pg_get_functiondef(('public.' || p_name)::regprocedure);
+  else select pg_get_functiondef(p.oid) into strict d from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = p_name; end if;
+  for i in 1 .. array_length(p_pairs, 1) / 2 loop
+    n := (length(d) - length(replace(d, p_pairs[2 * i - 1], ''))) / length(p_pairs[2 * i - 1]);
+    if n <> 1 then raise exception '함수 % 모양이 예상과 다릅니다(조각 %: % 곳)', p_name, i, n; end if;
+    d := replace(d, p_pairs[2 * i - 1], p_pairs[2 * i]);
+  end loop;
+  execute d;
+end $f$;
+
+select pg_temp.yh_fix('world_party_invite', array[
+  $q$ if exists(select 1 from public.world_party_members where owner_id=p_invitee_id) then raise exception '대상이 이미 파티에 소속되어 있습니다.'; end if;$q$,
+  $q$ if exists(select 1 from public.world_party_members where owner_id=p_invitee_id and party_id=pid) then raise exception '이미 같은 파티의 동료입니다.'; end if;$q$]);
+
+select pg_temp.yh_fix('world_notify_group', array[
+  $q$'party_leave',$q$, $q$'party_leave', 'party_join', 'party_kick', 'party_leader', 'party_disband',$q$]);
+
+create or replace function public.world_party_accept(p_invite_id uuid, p_switch boolean default false) returns jsonb
+language plpgsql security definer set search_path to '' as $f$
+declare uid uuid := public.fn_owner_auth_uid(); i public.world_party_invites%rowtype; nm text; mine uuid;
+begin
+  if uid is null then raise exception '로그인이 필요합니다.'; end if;
+  select * into i from public.world_party_invites where invite_id = p_invite_id;
+  if i.invite_id is null or i.invitee_id <> uid or i.status <> 'pending' then raise exception '유효한 파티 초대가 없습니다.'; end if;
+  if not exists (select 1 from public.world_parties where party_id = i.party_id) then raise exception '초대한 파티가 이미 해산했습니다.'; end if;
+  select party_id into mine from public.world_party_members where owner_id = uid;
+  if mine = i.party_id then raise exception '이미 이 파티의 동료입니다.'; end if;
+  if mine is not null then
+    if not p_switch then raise exception '지금 있는 파티를 떠나야 이 초대를 받을 수 있습니다.' using hint = 'in_party'; end if;
+    perform public.world_party_leave();
+  end if;
+  perform public.world_party_respond(p_invite_id, true);
+  select character_name into nm from public.world_characters where owner_id = uid;
+  insert into public.world_notifications(user_id, kind, title, content, payload)
+  select pm.owner_id, 'party_join', '동료 합류', coalesce(nm, '조사원') || '님이 파티에 합류했습니다.', jsonb_build_object('party_id', i.party_id)
+    from public.world_party_members pm where pm.party_id = i.party_id and pm.owner_id <> uid;
+  return jsonb_build_object('ok', true, 'switched', mine is not null, 'content', case when mine is not null then '전 파티를 떠나 새 파티에 합류했습니다.' else '파티에 합류했습니다.' end);
+end $f$;
+
+create or replace function public.world_party_kick(p_target uuid) returns jsonb
+language plpgsql security definer set search_path to '' as $f$
+declare uid uuid := public.fn_owner_auth_uid(); pid uuid; nm text; me text;
+begin
+  if uid is null then raise exception '로그인이 필요합니다.'; end if;
+  select party_id into pid from public.world_party_members where owner_id = uid and role = 'leader';
+  if pid is null then raise exception '파티장만 동료를 내보낼 수 있습니다.'; end if;
+  perform 1 from public.world_parties where party_id = pid for update;
+  if p_target = uid then raise exception '자신은 내보낼 수 없습니다. 「파티 나가기」나 「파티 해산」을 쓰세요.'; end if;
+  if not exists (select 1 from public.world_party_members where party_id = pid and owner_id = p_target) then raise exception '우리 파티의 동료가 아닙니다.'; end if;
+  select character_name into nm from public.world_characters where owner_id = p_target;
+  select character_name into me from public.world_characters where owner_id = uid;
+  delete from public.world_party_members where party_id = pid and owner_id = p_target;
+  insert into public.world_notifications(user_id, kind, title, content, payload)
+  values (p_target, 'party_kick', '파티에서 나옴', coalesce(me, '파티장') || '님이 당신을 파티에서 내보냈습니다.', jsonb_build_object('party_id', pid));
+  insert into public.world_notifications(user_id, kind, title, content, payload)
+  select pm.owner_id, 'party_leave', '동료 떠남', coalesce(nm, '조사원') || '님이 파티에서 나갔습니다.', jsonb_build_object('party_id', pid)
+    from public.world_party_members pm where pm.party_id = pid and pm.owner_id <> uid;
+  return jsonb_build_object('ok', true, 'content', coalesce(nm, '조사원') || '님을 파티에서 내보냈습니다.');
+end $f$;
+
+create or replace function public.world_party_promote(p_target uuid) returns jsonb
+language plpgsql security definer set search_path to '' as $f$
+declare uid uuid := public.fn_owner_auth_uid(); pid uuid; nm text;
+begin
+  if uid is null then raise exception '로그인이 필요합니다.'; end if;
+  select party_id into pid from public.world_party_members where owner_id = uid and role = 'leader';
+  if pid is null then raise exception '파티장만 파티장을 넘길 수 있습니다.'; end if;
+  perform 1 from public.world_parties where party_id = pid for update;
+  if p_target = uid then raise exception '이미 파티장입니다.'; end if;
+  if not exists (select 1 from public.world_party_members where party_id = pid and owner_id = p_target) then raise exception '우리 파티의 동료가 아닙니다.'; end if;
+  select character_name into nm from public.world_characters where owner_id = p_target;
+  update public.world_party_members set role = 'member' where party_id = pid and owner_id = uid;
+  update public.world_party_members set role = 'leader' where party_id = pid and owner_id = p_target;
+  update public.world_parties set leader_id = p_target where party_id = pid;
+  insert into public.world_notifications(user_id, kind, title, content, payload)
+  select pm.owner_id, 'party_leader', '파티장 바뀜',
+         case when pm.owner_id = p_target then '이제 당신이 파티장입니다. 초대·내보내기·전리품 분배를 맡습니다.' else coalesce(nm, '조사원') || '님이 새 파티장이 되었습니다.' end,
+         jsonb_build_object('party_id', pid)
+    from public.world_party_members pm where pm.party_id = pid and pm.owner_id <> uid;
+  return jsonb_build_object('ok', true, 'content', coalesce(nm, '조사원') || '님에게 파티장을 넘겼습니다.');
+end $f$;
+
+create or replace function public.world_party_disband() returns jsonb
+language plpgsql security definer set search_path to '' as $f$
+declare uid uuid := public.fn_owner_auth_uid(); pid uuid; me text;
+begin
+  if uid is null then raise exception '로그인이 필요합니다.'; end if;
+  select party_id into pid from public.world_party_members where owner_id = uid and role = 'leader';
+  if pid is null then raise exception '파티장만 파티를 해산할 수 있습니다.'; end if;
+  perform 1 from public.world_parties where party_id = pid for update;
+  if exists (select 1 from public.world_party_loot_pool where party_id = pid and status = 'available') then
+    raise exception '분배하지 않은 공동 전리품이 있습니다. 먼저 분배한 뒤 해산하세요.';
+  end if;
+  select character_name into me from public.world_characters where owner_id = uid;
+  insert into public.world_notifications(user_id, kind, title, content, payload)
+  select pm.owner_id, 'party_disband', '파티 해산', coalesce(me, '파티장') || '님이 파티를 해산했습니다.', jsonb_build_object('party_id', pid)
+    from public.world_party_members pm where pm.party_id = pid and pm.owner_id <> uid;
+  update public.world_party_invites set status = 'cancelled', responded_at = now() where party_id = pid and status = 'pending';
+  delete from public.world_parties where party_id = pid;
+  return jsonb_build_object('ok', true, 'disbanded', true, 'content', '파티를 해산했습니다.');
+end $f$;
+
+create or replace function public.world_party_invite_cancel(p_invite_id uuid) returns jsonb
+language plpgsql security definer set search_path to '' as $f$
+declare uid uuid := public.fn_owner_auth_uid(); i public.world_party_invites%rowtype;
+begin
+  if uid is null then raise exception '로그인이 필요합니다.'; end if;
+  select * into i from public.world_party_invites where invite_id = p_invite_id for update;
+  if i.invite_id is null or i.status <> 'pending' then raise exception '기다리는 초대가 없습니다.'; end if;
+  if i.inviter_id <> uid and not exists (select 1 from public.world_party_members where party_id = i.party_id and owner_id = uid and role = 'leader') then
+    raise exception '보낸 사람이나 파티장만 초대를 거둘 수 있습니다.';
+  end if;
+  update public.world_party_invites set status = 'cancelled', responded_at = now() where invite_id = i.invite_id;
+  update public.world_notifications set read_at = coalesce(read_at, now()) where user_id = i.invitee_id and kind = 'party_invite' and payload ->> 'invite_id' = i.invite_id::text;
+  return jsonb_build_object('ok', true, 'content', '초대를 거두었습니다.');
+end $f$;
+
+alter function public.world_party_accept(uuid, boolean) owner to fn_owner_field;
+alter function public.world_party_kick(uuid) owner to fn_owner_field;
+alter function public.world_party_promote(uuid) owner to fn_owner_field;
+alter function public.world_party_disband() owner to fn_owner_field;
+alter function public.world_party_invite_cancel(uuid) owner to fn_owner_field;
+grant execute on function public.world_party_respond(uuid, boolean) to fn_owner_field;
+set role fn_owner_field;
+revoke all on function public.world_party_accept(uuid, boolean), public.world_party_kick(uuid), public.world_party_promote(uuid), public.world_party_disband(), public.world_party_invite_cancel(uuid) from public, anon;
+grant execute on function public.world_party_accept(uuid, boolean), public.world_party_kick(uuid), public.world_party_promote(uuid), public.world_party_disband(), public.world_party_invite_cancel(uuid) to authenticated, service_role;
+reset role;
+
+update public.world_patch_notes set body = body
+  || E'- [파티] 파티장 이름 옆에 왕관 표시가 붙고, 파티원 화면에는 초대·내보내기·전리품 분배를 누가 하는지 안내가 보입니다. 조사원 카드에서도 파티장이 아니면 초대 단추에 그 까닭이 보입니다.\n'
+  || E'- [파티] 파티장은 동료를 내보내거나 파티장을 넘기거나 파티를 해산할 수 있고, 보낸 초대를 거둘 수 있습니다.\n'
+  || E'- [파티] 다른 파티에 있는 사람도 초대할 수 있습니다. 받은 사람이 수락하면 묻고 나서 지금 파티를 떠나 바로 합류합니다(먼저 나가거나 해산하지 않아도 됩니다).\n'
+  || E'- [파티] 동료가 합류하거나, 내보내지거나, 파티장이 바뀌거나, 파티가 해산되면 알림이 옵니다.\n'
+  || E'- [화면] 밝은 테마에서 바탕에 묻히던 글자·표시 색을 진하게 맞췄습니다.\n'
+  || E'- [싸움 화면] 백야 판이 더 크게 보입니다.\n'
+  || E'- [비무] 신청 마감을 「금요일 23시 59분」으로 표시합니다.\n'
+  || E'- [화면] 로그인 화면과 도움말에 「출처·라이선스」를 더했습니다.\n'
+where note_id = '3.8.0' and position('## 3.8.6' in body) > 0 and position('[파티] 파티장 이름 옆에 왕관' in body) = 0;
+
+insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261201000000', now())
+on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;

@@ -130,7 +130,7 @@ function partyHtml(p, s) {
   const near = mates.filter(m => isNear(m) && !m.downed).length;
   const state = m => m.downed ? '<b class="bad">전투불능</b>' : m.expedition ? `원정 중 · ${fmt.remain(new Date(m.expedition.ends_at) - Date.now())} 남음` : m.traveling ? `${esc(m.traveling)}(으)로 이동 중` : m.in_combat ? '전투 중' : '';
   const row = m => `<li class="${isNear(m) ? 'near' : ''}"><span class="fdot" style="--fc:${factionColor(m.major_faction_id)}"></span>
-      <b>${cardName(m.owner_id, m.character_name)}</b>${m.role === 'leader' ? '<small class="accent">파티장</small>' : ''}${mtChip(m, isNear(m))}
+      <b>${cardName(m.owner_id, m.character_name)}</b>${m.role === 'leader' ? `<span class="pt-lead">${icon('crown', 12)}파티장</span>` : ''}${mtChip(m, isNear(m))}
       <small>${esc(m.location || '')}${isNear(m) ? ' (같은 곳)' : ''}${state(m) ? ' · ' + state(m) : ''}</small>
       <small class="pt-stat">체력 ${m.health} · 정신 ${m.mental ?? '-'} · 침식 ${m.erosion ?? 0}</small>
       ${m.downed && m.location === here && m.owner_id !== me ? `<button class="btn small primary" data-here="구조" data-rescue="${esc(m.owner_id)}">구조</button>` : ''}
