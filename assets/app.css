@@ -1900,7 +1900,7 @@ body.chat-open .chat-grip { display: grid; place-items: center; height: 20px; cu
 .frame-c i:nth-child(2) { right: 0; top: 0; border-right-width: 3px; border-top-width: 3px; }
 .frame-c i:nth-child(3) { left: 0; bottom: 0; border-left-width: 3px; border-bottom-width: 3px; }
 .frame-c i:nth-child(4) { right: 0; bottom: 0; border-right-width: 3px; border-bottom-width: 3px; }
-.act-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.act-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .tile { position: relative; display: grid; place-items: center; align-content: center; gap: 3px; min-height: 64px; padding: 6px 4px; border-radius: 14px; border: var(--bw) solid transparent; background: var(--surface-2); color: var(--text); font-weight: 600; font-size: calc(12.5px * var(--fz, 1)); text-decoration: none; cursor: pointer; }
 .tile .ico { color: var(--gold); }
 .tile.primary { background: var(--accent); color: var(--accent-ink); }
