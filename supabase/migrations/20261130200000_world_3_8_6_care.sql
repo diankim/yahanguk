@@ -291,7 +291,7 @@ select pg_temp.yh_fix('world_map_snapshot', array[
 
 create or replace function public.world_merit_rules() returns jsonb language sql immutable as $f$
   select jsonb_build_object(
-    'reset_h', 4,
+    'reset_h', 0,
     'rare', jsonb_build_object('n', 2, 'pool', jsonb_build_array(
       jsonb_build_object('id', 'mz_herb_j', 'price', 500), jsonb_build_object('id', 'mz_wood_j', 'price', 500), jsonb_build_object('id', 'mz_stone_j', 'price', 500),
       jsonb_build_object('id', 'bj_map_1', 'price', 450), jsonb_build_object('id', 'bj_map_2', 'price', 550), jsonb_build_object('id', 'bj_map_3', 'price', 600),
@@ -539,6 +539,9 @@ select pg_temp.yh_fix('world_character_purge(uuid)', array[
   delete from public.world_merit_rites where owner_id = p_uid;
   delete from public.world_merit_project where owner_id = p_uid;$a$]);
 
+select cron.unschedule('yh-faction-week') where exists (select 1 from cron.job where jobname = 'yh-faction-week');
+select cron.schedule('yh-faction-week', '0 15 * * 0', 'select public.world_faction_weekly()');
+
 update public.world_map_regions set control_faction_id = home_faction_id, faction_control = public.world_mf_name(home_faction_id),
        control_changed_at = now(), contested = false
  where home_faction_id is not null and (control_faction_id is distinct from home_faction_id or contested);
@@ -554,7 +557,7 @@ update public.world_patch_notes set body = body || E'\n## 3.8.6\n'
   || E'- [세력] 다른 세력의 본래 땅을 돌보면 그 세력과의 관계가 오릅니다(하루 상한 있음). 같은 지역에서 함께 활동한다고 관계가 떨어지지 않습니다.\n'
   || E'- [세력] 주간 정산은 이제 세력마다 그 주에 함께 돌본 몫을 모아, 그 주에 돌봄을 쌓은 세력 조사원이 똑같이 나눠 공훈을 받습니다.\n'
   || E'- [세력] 돌봄 의식: 세력 거점 비고에서 공훈을 내고 열린 바깥 지역 한 곳에 의식을 올리면 그 지역의 돌봄이 오릅니다(한 사람 하루 한 번, 한 지역에 하루 몇 번까지). 다른 세력 땅에 올리면 그 세력과의 관계도 오릅니다.\n'
-  || E'- [세력] 귀한 진열: 일곱 세력 비고에 같은 물품 두 가지가 한 주 동안 열려 있고, 매주 월요일 04:00(주간 정산과 같은 때)에 다른 두 가지로 바뀝니다(명소 재료 「…의 정」·비장도·빛나는 알 가운데). 한 사람이 품목마다 하루에 하나씩만 살 수 있고, 세력을 옮겨도 그날은 다시 살 수 없습니다.
+  || E'- [세력] 귀한 진열: 일곱 세력 비고에 같은 물품 두 가지가 한 주 동안 열려 있고, 매주 월요일 00:00(주간 정산과 같은 때)에 다른 두 가지로 바뀝니다(명소 재료 「…의 정」·비장도·빛나는 알 가운데). 한 사람이 품목마다 하루에 하나씩만 살 수 있고, 세력을 옮겨도 그날은 다시 살 수 없습니다.
 '
   || E'- [사업] 내 세력 거점 사업에 물품 대신 공훈을 보탤 수 있습니다(하루 상한 있음, 사업 하루 몫 상한에 함께 셈).\n'
 where note_id = '3.8.0' and position('## 3.8.6' in body) = 0;
