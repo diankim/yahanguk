@@ -27,7 +27,7 @@ begin
   delete from public.world_expeditions where owner_id = u and status = 'active';
   update public.world_characters c set travel_destination = null, travel_arrives_at = null, downed_at = null,
     inventory = coalesce((select jsonb_object_agg(x.key, x.value) from jsonb_each(c.inventory) x join public.world_item_catalog i on i.item_id = x.key
-                           where i.category not in ('weapon', 'armor', 'hat', 'shoes', 'norigae', 'amulet', 'mask', 'tool', 'furniture', 'outfit')), '{}')
+                           where i.category = 'consumable'), '{}')
    where owner_id = u;
   delete from public.world_character_equipment where owner_id = u;
   delete from public.world_gear_enhance where owner_id = u;

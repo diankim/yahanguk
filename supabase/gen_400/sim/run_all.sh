@@ -94,8 +94,10 @@ SQL
     else
       local late=""; local pol=$a3
       if [[ "$pol" == *+late ]]; then pol=${pol%+late}; late="select set_config('yh.sim_late', '5:300', false);"; fi
-      psql -d "$W" -Atq -c "$late call public.yh_sim_fight_p('$a1', array[$a2], '$pol', $a4, $a5, null, '2026-12-01 13:00+09', $a6);" -c "select jsonb_build_object('kind', 'raid', 'boss', boss, 'n', n, 'pol', '$a3', 'seed', seed, 'won', won, 'secs', secs, 'hp_pct', hp_left, 'falls', falls, 'info', info)
-          from yh_sim_runs order by id desc limit 1;" 2>&1 | grep '"kind": "raid"' | tail -1 >> "$R"
+      local o3
+      o3=$(psql -d "$W" -Atq -v ON_ERROR_STOP=1 -c "$late call public.yh_sim_fight_p('$a1', array[$a2], '$pol', $a4, $a5, null, '2026-12-01 13:00+09', $a6);" -c "select jsonb_build_object('kind', 'raid', 'boss', boss, 'n', n, 'pol', '$a3', 'seed', seed, 'won', won, 'secs', secs, 'hp_pct', hp_left, 'falls', falls, 'info', info)
+          from yh_sim_runs order by id desc limit 1;" 2>&1)
+      if echo "$o3" | grep -q '"kind": "raid"'; then echo "$o3" | grep '"kind": "raid"' | tail -1 >> "$R"; else python3 -c 'import json,sys; print(json.dumps({"err": sys.argv[1], "msg": sys.argv[2][-300:]}, ensure_ascii=False))' "$line" "$o3" >> "$R"; fi
     fi
   done
 }
