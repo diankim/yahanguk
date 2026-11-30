@@ -18,8 +18,40 @@ alter table public.world_region_care enable row level security;
 revoke all on public.world_region_care from anon, authenticated;
 
 create table if not exists public.world_care_rel (
-  day date not null, faction_a text not null, faction_b text not null, given numeric not null default 0,
+  day date not null, faction_a text not null, faction_b text not null, given numeric not null default 0, rite numeric not null default 0,
   primary key (day, faction_a, faction_b));
+alter table public.world_care_rel add column if not exists rite numeric not null default 0;
+
+create or replace function public.world_faction_rel_note(p_a text, p_b text, p_old numeric, p_new numeric) returns void
+ language plpgsql set search_path to 'pg_catalog', 'public'
+as $function$
+declare o text := public.world_faction_stance(p_old); n text := public.world_faction_stance(p_new);
+begin
+  if p_new is null or o = n then return; end if;
+  insert into public.world_faction_log(kind, faction_id, other_id, content)
+  values ('relation', p_a, p_b, public.world_josa(public.world_mf_name(p_a), '과', '와') || ' ' || public.world_mf_name(p_b) || '의 관계가 ' || o || '에서 ' || public.world_josa(n, '으로', '로') || ' 바뀌었습니다.');
+end $function$;
+revoke all on function public.world_faction_rel_note(text, text, numeric, numeric) from public, anon, authenticated;
+
+create or replace function public.world_care_rel_add(p_day date, p_a text, p_b text, p_target numeric, p_rite numeric) returns numeric
+ language plpgsql set search_path to 'pg_catalog', 'public'
+as $function$
+declare fa text := least(p_a, p_b); fb text := greatest(p_a, p_b); cap numeric := (public.world_care_rules() -> 'rel' ->> 'pair_day')::numeric;
+  g record; inc numeric; sc numeric;
+begin
+  perform pg_advisory_xact_lock(hashtext('yh_care_rel:' || fa || ':' || fb));
+  select coalesce(x.given, 0) given, coalesce(x.rite, 0) rite into g from (select 1) d left join public.world_care_rel x on x.day = p_day and x.faction_a = fa and x.faction_b = fb;
+  inc := greatest(0, least(cap - g.given, case when coalesce(p_rite, 0) > 0 then p_rite else coalesce(p_target, 0) - (g.given - g.rite) end));
+  if inc <= 0 then return 0; end if;
+  update public.world_faction_relations fr set score = least(100, round(fr.score + inc, 4)), updated_at = now()
+   where fr.faction_a = fa and fr.faction_b = fb returning fr.score into sc;
+  if sc is null then return 0; end if;
+  insert into public.world_care_rel(day, faction_a, faction_b, given, rite) values (p_day, fa, fb, inc, case when coalesce(p_rite, 0) > 0 then inc else 0 end)
+  on conflict (day, faction_a, faction_b) do update set given = public.world_care_rel.given + excluded.given, rite = public.world_care_rel.rite + excluded.rite;
+  perform public.world_faction_rel_note(fa, fb, sc - inc, sc);
+  return inc;
+end $function$;
+revoke all on function public.world_care_rel_add(date, text, text, numeric, numeric) from public, anon, authenticated;
 alter table public.world_care_rel enable row level security;
 revoke all on public.world_care_rel from anon, authenticated;
 grant select on public.world_region_care, public.world_influence_ledger to fn_owner_field;
@@ -79,32 +111,17 @@ create or replace function public.world_care_rel_tick(p_at timestamp with time z
  language plpgsql set search_path to 'pg_catalog', 'public'
 as $function$
 declare h jsonb := public.world_care_rules() -> 'rel'; per numeric := (h ->> 'per')::numeric; pd numeric := (h ->> 'person_day')::numeric;
-  cap numeric := (h ->> 'pair_day')::numeric; today date := (p_at at time zone 'Asia/Seoul')::date; x record; sc numeric; inc numeric; n int := 0;
-  old_stance text; new_stance text;
+  cap numeric := (h ->> 'pair_day')::numeric; today date := (p_at at time zone 'Asia/Seoul')::date; x record; n int := 0;
 begin
   for x in
     with d as (select l.owner_id, l.faction_id mine, mr.home_faction_id theirs, sum(l.raw) r
                  from public.world_influence_ledger l join public.world_map_regions mr on mr.region_id = l.region_id
                 where l.hr > p_at - interval '2 days' and (l.hr at time zone 'Asia/Seoul')::date = today
                   and l.faction_id <> '-' and not l.rite and mr.home_faction_id is not null and mr.home_faction_id <> l.faction_id
-                group by 1, 2, 3),
-    t as (select least(d.mine, d.theirs) fa, greatest(d.mine, d.theirs) fb, least(cap, sum(least(pd, floor(d.r / per)))) tgt from d group by 1, 2)
-    select t.fa, t.fb, t.tgt - coalesce(g.given, 0) inc from t left join public.world_care_rel g on g.day = today and g.faction_a = t.fa and g.faction_b = t.fb
-     where t.tgt > coalesce(g.given, 0)
+                group by 1, 2, 3)
+    select least(d.mine, d.theirs) fa, greatest(d.mine, d.theirs) fb, least(cap, sum(least(pd, floor(d.r / per)))) tgt from d group by 1, 2
   loop
-    inc := x.inc;
-    update public.world_faction_relations fr set score = least(100, round(fr.score + inc, 4)), updated_at = p_at
-     where fr.faction_a = x.fa and fr.faction_b = x.fb returning fr.score into sc;
-    insert into public.world_care_rel(day, faction_a, faction_b, given) values (today, x.fa, x.fb, inc)
-    on conflict (day, faction_a, faction_b) do update set given = public.world_care_rel.given + excluded.given;
-    if sc is not null then
-      n := n + 1;
-      old_stance := public.world_faction_stance(sc - inc); new_stance := public.world_faction_stance(sc);
-      if new_stance <> old_stance then
-        insert into public.world_faction_log(kind, faction_id, other_id, content)
-        values ('relation', x.fa, x.fb, public.world_josa(public.world_mf_name(x.fa), '과', '와') || ' ' || public.world_mf_name(x.fb) || '의 관계가 ' || old_stance || '에서 ' || public.world_josa(new_stance, '으로', '로') || ' 바뀌었습니다.');
-      end if;
-    end if;
+    if public.world_care_rel_add(today, x.fa, x.fb, x.tgt, 0) > 0 then n := n + 1; end if;
   end loop;
   delete from public.world_care_rel where day < today - 7;
   return n;
@@ -113,7 +130,7 @@ end $function$;
 create or replace function public.world_influence_tick() returns jsonb
  language plpgsql set search_path to 'pg_catalog', 'public'
 as $function$
-declare t0 timestamptz; t1 timestamptz := now(); r record; old_stance text; new_stance text; sc numeric; rel int;
+declare t0 timestamptz; t1 timestamptz := now(); r record; sc numeric; rel int;
 begin
   select value::timestamptz into t0 from public.world_app_meta where key = 'influence_at';
   t0 := greatest(coalesce(t0, t1 - interval '1 hour'), t1 - interval '3 hours');
@@ -122,7 +139,6 @@ begin
   perform public.world_care_score(t1);
 
   for r in select fr.faction_a, fr.faction_b, fr.score from public.world_faction_relations fr loop
-    old_stance := public.world_faction_stance(r.score);
     update public.world_faction_relations fr set score = greatest(-100, least(100, round(fr.score + (fr.base - fr.score) * 0.01
       + least(1, 0.5 * (select count(distinct pm.party_id) from public.world_party_members pm
             join public.world_characters ca on ca.owner_id = pm.owner_id and ca.major_faction_id = r.faction_a
@@ -130,11 +146,7 @@ begin
             where exists (select 1 from public.world_events e where e.actor_id = ca.owner_id and e.created_at > t0)
               and exists (select 1 from public.world_events e where e.actor_id = cb.owner_id and e.created_at > t0))), 2))), updated_at = t1
       where fr.faction_a = r.faction_a and fr.faction_b = r.faction_b returning score into sc;
-    new_stance := public.world_faction_stance(sc);
-    if new_stance <> old_stance then
-      insert into public.world_faction_log(kind, faction_id, other_id, content)
-      values ('relation', r.faction_a, r.faction_b, public.world_josa(public.world_mf_name(r.faction_a), '과', '와') || ' ' || public.world_mf_name(r.faction_b) || '의 관계가 ' || old_stance || '에서 ' || public.world_josa(new_stance, '으로', '로') || ' 바뀌었습니다.');
-    end if;
+    perform public.world_faction_rel_note(r.faction_a, r.faction_b, r.score, sc);
   end loop;
   rel := public.world_care_rel_tick(t1);
 
@@ -147,11 +159,12 @@ create or replace function public.world_faction_weekly() returns jsonb
  language plpgsql set search_path to ''
 as $function$
 declare m jsonb := public.world_care_rules() -> 'merit'; per numeric := (m ->> 'per')::numeric; cap int := (m ->> 'week_cap')::int;
-  who uuid; paid int := 0; total int := 0;
+  who uuid; paid int := 0; total int := 0; w_end timestamptz;
 begin
   select owner_id into who from public.world_staff order by owner_id limit 1;
+  w_end := ((public.world_merit_week(now())::timestamp + make_interval(hours => (public.world_merit_rules() ->> 'reset_h')::int)) at time zone 'Asia/Seoul') + interval '2 minutes';
   with w as (select l.owner_id, l.faction_id, sum(l.raw) r from public.world_influence_ledger l
-              where l.hr > now() - interval '7 days' and l.faction_id <> '-' and not l.rite group by 1, 2 having sum(l.raw) > 0),
+              where l.hr > w_end - interval '7 days' and l.hr <= w_end and l.faction_id <> '-' and not l.rite group by 1, 2 having sum(l.raw) > 0),
   pool as (select w.faction_id, sum(w.r) r from w group by 1),
   heads as (select w.owner_id, w.faction_id from w join public.world_characters c on c.owner_id = w.owner_id and c.major_faction_id = w.faction_id
               join public.world_faction_progress fp on fp.owner_id = w.owner_id and fp.faction_id = w.faction_id and fp.join_done_at is not null),
@@ -278,9 +291,9 @@ begin
 end $f$;
 
 create or replace function public.world_care_map(p_region text) returns jsonb language sql stable security definer set search_path to 'pg_catalog', 'public' as $f$
-  select jsonb_build_object('c', round(rc.care), 'f', coalesce((select jsonb_agg(m.v ->> 'f' order by m.ord) from jsonb_array_elements(rc.mix) with ordinality m(v, ord)
-            where m.ord <= 4 and (m.v ->> 'p')::numeric >= rc.pts * 0.15), '[]'::jsonb))
-    from public.world_region_care rc where rc.region_id = p_region and rc.care >= (public.world_care_rules() ->> 'map_min')::numeric
+  select jsonb_build_object('c', round(rc.care), 'f', case when rc.care >= (public.world_care_rules() ->> 'map_min')::numeric then coalesce((select jsonb_agg(m.v ->> 'f' order by m.ord) from jsonb_array_elements(rc.mix) with ordinality m(v, ord)
+            where m.ord <= 4 and (m.v ->> 'p')::numeric >= rc.pts * 0.15), '[]'::jsonb) else '[]'::jsonb end)
+    from public.world_region_care rc where rc.region_id = p_region and rc.care >= 1
 $f$;
 revoke all on function public.world_care_map(text) from public, anon;
 grant execute on function public.world_care_map(text) to authenticated;
@@ -401,8 +414,8 @@ create or replace function public.world_faction_rite(p_region text) returns json
  language plpgsql security definer set search_path to 'pg_catalog', 'public'
 as $function$
 declare uid uuid := public.fn_owner_auth_uid(); c public.world_characters%rowtype; p public.world_faction_progress%rowtype; r jsonb := public.world_merit_rules() -> 'rite';
-  h jsonb := public.world_care_rules() -> 'rel'; dy date := (now() at time zone 'Asia/Seoul')::date; m record; cost int := (r ->> 'cost')::int; pts numeric := (r ->> 'pts')::numeric;
-  fa text; fb text; given numeric; inc numeric := 0; sc numeric; old_stance text; new_stance text; cv numeric;
+  dy date := (now() at time zone 'Asia/Seoul')::date; m record; cost int := (r ->> 'cost')::int; pts numeric := (r ->> 'pts')::numeric;
+  inc numeric := 0; cv numeric;
 begin perform public.world_travel_guard('돌봄 의식');
   if uid is null then raise exception '로그인이 필요합니다.'; end if;
   perform public.world_seal_guard();
@@ -427,24 +440,7 @@ begin perform public.world_travel_guard('돌봄 의식');
   insert into public.world_influence_ledger(hr, owner_id, faction_id, region_id, raw, val, rite) values (now(), uid, c.major_faction_id, p_region, pts, pts, true)
   on conflict (owner_id, region_id, hr) do update set raw = public.world_influence_ledger.raw + excluded.raw, val = public.world_influence_ledger.val + excluded.val;
   if m.home_faction_id is not null and m.home_faction_id <> c.major_faction_id then
-    fa := least(c.major_faction_id, m.home_faction_id); fb := greatest(c.major_faction_id, m.home_faction_id);
-    perform pg_advisory_xact_lock(hashtext('yh_care_rel:' || fa || ':' || fb));
-    select coalesce(g.given, 0) into given from public.world_care_rel g where g.day = dy and g.faction_a = fa and g.faction_b = fb;
-    inc := least((r ->> 'rel')::numeric, greatest(0, (h ->> 'pair_day')::numeric - coalesce(given, 0)));
-    if inc > 0 then
-      update public.world_faction_relations fr set score = least(100, round(fr.score + inc, 4)), updated_at = now()
-       where fr.faction_a = fa and fr.faction_b = fb returning fr.score into sc;
-      insert into public.world_care_rel(day, faction_a, faction_b, given) values (dy, fa, fb, inc)
-      on conflict (day, faction_a, faction_b) do update set given = public.world_care_rel.given + excluded.given;
-      if sc is not null then
-        old_stance := public.world_faction_stance(sc - inc); new_stance := public.world_faction_stance(sc);
-        if new_stance <> old_stance then
-          insert into public.world_faction_log(kind, faction_id, other_id, content)
-          values ('relation', fa, fb, public.world_josa(public.world_mf_name(fa), '과', '와') || ' ' || public.world_mf_name(fb) || '의 관계가 ' || old_stance || '에서 ' || public.world_josa(new_stance, '으로', '로') || ' 바뀌었습니다.');
-        end if;
-      else inc := 0;
-      end if;
-    end if;
+    inc := public.world_care_rel_add(dy, c.major_faction_id, m.home_faction_id, 0, (r ->> 'rel')::numeric);
   end if;
   perform public.world_care_score(now());
   select care into cv from public.world_region_care where region_id = p_region;
@@ -540,7 +536,7 @@ select pg_temp.yh_fix('world_character_purge(uuid)', array[
   delete from public.world_merit_project where owner_id = p_uid;$a$]);
 
 select cron.unschedule('yh-faction-week') where exists (select 1 from cron.job where jobname = 'yh-faction-week');
-select cron.schedule('yh-faction-week', '0 15 * * 0', 'select public.world_faction_weekly()');
+select cron.schedule('yh-faction-week', '5 15 * * 0', 'select public.world_faction_weekly()');
 
 update public.world_map_regions set control_faction_id = home_faction_id, faction_control = public.world_mf_name(home_faction_id),
        control_changed_at = now(), contested = false
