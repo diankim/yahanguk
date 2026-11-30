@@ -6,11 +6,11 @@ import { raidLocks, raidShadow } from './raid.js';
 import { hit as touched } from '../changes.js';
 import { GAMEDATA } from '../gamedata.js';
 import { helpQ, helpLine } from '../tips.js';
-import { weakSafe, TRAVEL_FAMILIAR, TOKEN_CAP, TOKEN_TIP } from '../rules.js';
+import { weakSafe, TRAVEL_FAMILIAR, TOKEN_CAP, TOKEN_TIP, CARE } from '../rules.js';
 
 function careHatch(r, i, d) {
   const c = r.care; if (!c?.f?.length) return null;
-  const n = c.f.length, w = 7, k = Math.max(0, Math.min(1, (c.c - 30) / 70));
+  const n = c.f.length, w = 7, k = Math.max(0, Math.min(1, (c.c - CARE.mapMin) / (100 - CARE.mapMin)));
   const col = f => f === '-' ? 'var(--fg)' : factionColor(f);
   const lines = c.f.map((f, j) => `<line x1="${j * w + w / 2}" y1="0" x2="${j * w + w / 2}" y2="10" class="care-line" style="stroke:${col(f)}"/>`).join('');
   return { def: `<pattern id="care-${i}" width="${n * w}" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">${lines}</pattern>`,

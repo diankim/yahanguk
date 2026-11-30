@@ -52,6 +52,10 @@ export const CARE = {
   rel: `다른 세력의 본래 땅을 돌보면 그 세력과의 관계가 오릅니다. 한 사람이 그날 그 세력 땅에 쌓은 몫 ${CRL.per || 30}마다 +1(한 사람 하루 ${CRL.person_day || 3}까지), 두 세력 사이 하루 ${CRL.pair_day || 10}까지`,
   merit: `매주 월요일 00:00, 세력마다 그 주에 조사원들이 함께 돌본 몫을 모아, 그 주에 돌봄을 쌓은 세력 조사원이 똑같이 나눠 받습니다(나눈 몫 ${CMR.per || 10}마다 공훈 1, 한 사람 한 주 ${CMR.week_cap || 30}까지)`,
   land: '모든 지역은 본래 주인 세력의 땅으로 정해져 있고, 다른 세력이 빼앗을 수 없습니다',
+  mapMin: CRE.map_min ?? 30,
+  own: `채집량 +${CRE.land?.own?.gather_qty_pct ?? 8}% · 희귀품 +${CRE.land?.own?.rare_loot_pct ?? 3}% · 회복량 +${CRE.land?.own?.healing_pct ?? 5}%`,
+  ally: `채집량 +${CRE.land?.ally?.gather_qty_pct ?? 4}% · 회복량 +${CRE.land?.ally?.healing_pct ?? 3}%`,
+  foe: `요괴 조우 +${CRE.land?.foe?.encounter_pct ?? 8}% · 정신 손실 +${CRE.land?.foe?.mental_loss_pct ?? 5}%`,
 };
 const MRT = GD.merit || {}, MRI = MRT.rite || {}, MRP = MRT.project || {};
 export const MERIT = {
@@ -73,14 +77,13 @@ export const FACTION_DONATE = { rate: FPK.donate?.rate ?? 50, cap: FPK.donate?.c
 export const FACTION_CAP = `한 사람이 한 시간 정산에 쌓는 돌봄 몫은 지역마다 ${FSR.region_cap || 40}, 모든 지역을 합쳐 ${FSR.person_cap || 60}까지, 하루(한국 시각)에는 지역마다 ${FSR.day_region_cap || 60}, 모든 지역을 합쳐 ${FSR.day_cap || 90}까지`;
 export function inflMine(m) {
   if (!m) return null;
-  const t = new Date(m.next_at), at = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+  const at = new Date(m.next_at).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false });
   const dayFull = m.day_cap != null && (m.day >= m.day_cap || m.day_all >= m.day_all_cap);
   const full = dayFull || m.n >= m.cap || m.all >= m.all_cap;
   const day = m.day_cap != null ? ` · 오늘 이 지역 ${m.day}/${m.day_cap} · 오늘 모든 지역 ${m.day_all}/${m.day_all_cap}` : '';
   const why = dayFull ? '오늘 몫이 다 찼습니다. 더 해도 오늘은 쌓이지 않고, 한국 시각 자정부터 다시 쌓입니다.'
     : full ? `몫이 다 찼습니다. 더 해도 ${at} 정산에는 들어가지 않고, ${at}부터 다시 쌓입니다.` : '얻는 몫은 도움말 › 세력 › 돌봄.';
-  const care = m.care != null ? `돌봄 ${Math.round(m.care)}%` : '';
-  return { full, text: [care, dayFull ? `오늘 몫 다 참 ${m.day}/${m.day_cap}` : `이번 정산 몫 ${full ? "다 참 " : ""}${m.n}/${m.cap}`].filter(Boolean).join(' · '), tip: `이 지역 돌봄도 ${Math.round(m.care || 0)}%(최근 ${CW}일 동안 ${m.people || 0}명이 돌봄). 이번 정산(${at})까지 쌓은 내 몫 ${m.n}/${m.cap} · 모든 지역 합 ${m.all}/${m.all_cap}${day}. ${why} ${CARE.fx}. ${FACTION_CAP}.` };
+  return { full, text: `돌봄 ${Math.round(m.care || 0)}%${dayFull ? ' · 오늘 내 몫 가득' : full ? ' · 이번 정산 내 몫 가득' : ''}`, tip: `이 지역 돌봄도 ${Math.round(m.care || 0)}%(최근 ${CW}일 동안 ${m.people || 0}명이 돌봄). 이번 정산(${at})까지 쌓은 내 몫 ${m.n}/${m.cap} · 모든 지역 합 ${m.all}/${m.all_cap}${day}. ${why} ${CARE.fx}. ${FACTION_CAP}.` };
 }
 export const PARTY_EXP = {
   who: '「파티 원정」으로 함께 떠난 동료',
