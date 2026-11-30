@@ -43,7 +43,7 @@ begin
           group by 1, 2, 3 having sum(ev.pts) > 0),
   per2 as (select f, region_id, actor_id, pts * least(1, (rr ->> 'person_cap')::numeric / sum(pts) over (partition by actor_id)) pts from per),
   used as (select l.owner_id, l.region_id, sum(l.raw) r from public.world_influence_ledger l
-            where l.hr > p_to - interval '2 days' and (l.hr at time zone 'Asia/Seoul')::date = dy group by 1, 2),
+            where l.hr > p_to - interval '2 days' and (l.hr at time zone 'Asia/Seoul')::date = dy and not l.rite group by 1, 2),
   d1 as (select p.f, p.region_id, p.actor_id, greatest(0, least(p.pts, (rr ->> 'day_region_cap')::numeric - coalesce(u.r, 0))) pts
            from per2 p left join used u on u.owner_id = p.actor_id and u.region_id = p.region_id),
   ut as (select owner_id, sum(r) r from used group by 1),
@@ -86,7 +86,7 @@ begin
     with d as (select l.owner_id, l.faction_id mine, mr.home_faction_id theirs, sum(l.raw) r
                  from public.world_influence_ledger l join public.world_map_regions mr on mr.region_id = l.region_id
                 where l.hr > p_at - interval '2 days' and (l.hr at time zone 'Asia/Seoul')::date = today
-                  and l.faction_id <> '-' and mr.home_faction_id is not null and mr.home_faction_id <> l.faction_id
+                  and l.faction_id <> '-' and not l.rite and mr.home_faction_id is not null and mr.home_faction_id <> l.faction_id
                 group by 1, 2, 3),
     t as (select least(d.mine, d.theirs) fa, greatest(d.mine, d.theirs) fb, least(cap, sum(least(pd, floor(d.r / per)))) tgt from d group by 1, 2)
     select t.fa, t.fb, t.tgt - coalesce(g.given, 0) inc from t left join public.world_care_rel g on g.day = today and g.faction_a = t.fa and g.faction_b = t.fb
@@ -150,21 +150,26 @@ declare m jsonb := public.world_care_rules() -> 'merit'; per numeric := (m ->> '
   who uuid; paid int := 0; total int := 0;
 begin
   select owner_id into who from public.world_staff order by owner_id limit 1;
-  with w as (select l.owner_id, sum(l.raw) r, count(distinct l.region_id) n from public.world_influence_ledger l
-              where l.hr > now() - interval '7 days' group by 1),
+  with w as (select l.owner_id, l.faction_id, sum(l.raw) r from public.world_influence_ledger l
+              where l.hr > now() - interval '7 days' and l.faction_id <> '-' and not l.rite group by 1, 2 having sum(l.raw) > 0),
+  pool as (select w.faction_id, sum(w.r) r from w group by 1),
+  heads as (select w.owner_id, w.faction_id from w join public.world_characters c on c.owner_id = w.owner_id and c.major_faction_id = w.faction_id
+              join public.world_faction_progress fp on fp.owner_id = w.owner_id and fp.faction_id = w.faction_id and fp.join_done_at is not null),
+  share as (select h.owner_id, h.faction_id, least(cap, floor(pl.r / per / count(*) over (partition by h.faction_id)))::int amt, count(*) over (partition by h.faction_id) n
+              from heads h join pool pl on pl.faction_id = h.faction_id),
   got as (
-    update public.world_faction_progress p set merit = coalesce(p.merit, 0) + least(cap, floor(w.r / per))::int, updated_at = now()
-      from w join public.world_characters c on c.owner_id = w.owner_id
-     where p.owner_id = w.owner_id and p.faction_id = c.major_faction_id and p.join_done_at is not null and floor(w.r / per) >= 1
-    returning p.owner_id, least(cap, floor(w.r / per))::int amt, w.n)
+    update public.world_faction_progress p set merit = coalesce(p.merit, 0) + s.amt, updated_at = now()
+      from share s where p.owner_id = s.owner_id and p.faction_id = s.faction_id and s.amt >= 1
+    returning p.owner_id, p.faction_id, s.amt, s.n)
   insert into public.world_notifications(user_id, kind, title, content, payload)
-  select g.owner_id, 'faction_week', '주간 세력 정산', '이번 주 ' || g.n || '곳을 돌봐 공훈 ' || g.amt || '을(를) 받았습니다.', jsonb_build_object('merit', g.amt, 'regions', g.n)
+  select g.owner_id, 'faction_week', '주간 세력 정산', '이번 주 ' || public.world_mf_name(g.faction_id) || ' 조사원 ' || g.n || '명이 함께 돌본 몫을 나눠 공훈 ' || g.amt || '을(를) 받았습니다.',
+         jsonb_build_object('merit', g.amt, 'people', g.n)
     from got g;
   get diagnostics paid = row_count;
   select count(*) into total from public.world_region_care where pts > 0;
   if paid > 0 and who is not null then
     insert into public.world_chat_messages(channel_type, sender_id, sender_name, content)
-    values ('global', who, '세력 소식', '주간 세력 정산 — 이번 주 조사원들이 함께 ' || total || '곳을 돌봤습니다. 세력 조사원 ' || paid || '명이 돌본 만큼 공훈을 받았습니다.');
+    values ('global', who, '세력 소식', '주간 세력 정산 — 이번 주 조사원들이 함께 ' || total || '곳을 돌봤습니다. 세력마다 함께 돌본 몫을 돌본 조사원 ' || paid || '명이 똑같이 나눠 공훈을 받았습니다.');
   end if;
   return jsonb_build_object('paid', paid, 'regions', total);
 end $function$;
@@ -228,7 +233,7 @@ begin
           where mr.active and not mr.is_safe_zone group by 1)
   select coalesce(max(least(cap, pts)) filter (where region_id = p_region), 0), coalesce(sum(least(cap, pts)), 0) into here, total from per;
   select coalesce(sum(l.raw) filter (where l.region_id = p_region), 0), coalesce(sum(l.raw), 0) into dh, dt
-    from public.world_influence_ledger l where l.owner_id = p_uid and l.hr > now() - interval '2 days' and (l.hr at time zone 'Asia/Seoul')::date = dy;
+    from public.world_influence_ledger l where l.owner_id = p_uid and l.hr > now() - interval '2 days' and (l.hr at time zone 'Asia/Seoul')::date = dy and not l.rite;
   select care, people into cv from public.world_region_care where region_id = p_region;
   return jsonb_build_object('n', round(here, 1), 'cap', cap, 'all', round(total, 1), 'all_cap', pcap,
     'day', round(least((rr ->> 'day_region_cap')::numeric, dh + here), 1), 'day_cap', (rr ->> 'day_region_cap')::numeric,
@@ -284,6 +289,256 @@ select pg_temp.yh_fix('world_map_snapshot', array[
   $a$'reachable',r.region_id=any(reach),$a$,
   $a$'reachable',r.region_id=any(reach),'care',public.world_care_map(r.region_id),$a$]);
 
+create or replace function public.world_merit_rules() returns jsonb language sql immutable as $f$
+  select jsonb_build_object(
+    'reset_h', 4,
+    'rare', jsonb_build_object('n', 2, 'pool', jsonb_build_array(
+      jsonb_build_object('id', 'mz_herb_j', 'price', 500), jsonb_build_object('id', 'mz_wood_j', 'price', 500), jsonb_build_object('id', 'mz_stone_j', 'price', 500),
+      jsonb_build_object('id', 'bj_map_1', 'price', 450), jsonb_build_object('id', 'bj_map_2', 'price', 550), jsonb_build_object('id', 'bj_map_3', 'price', 600),
+      jsonb_build_object('id', 'pet_egg_3', 'price', 500))),
+    'rite', jsonb_build_object('cost', 100, 'pts', 30, 'person_day', 1, 'region_day', 3, 'rel', 1),
+    'project', jsonb_build_object('per', 50, 'day', 100))
+$f$;
+grant execute on function public.world_merit_rules() to public;
+
+alter table public.world_influence_ledger add column if not exists rite boolean not null default false;
+
+create table if not exists public.world_merit_rare_buys (
+  owner_id uuid not null, week date not null, item_id text not null, price int not null, bought_at timestamptz not null default now(),
+  primary key (owner_id, week, item_id));
+create table if not exists public.world_merit_rites (
+  id bigserial primary key, owner_id uuid not null, day date not null, region_id text not null, faction_id text not null, at timestamptz not null default now());
+create index if not exists idx_world_merit_rites_day on public.world_merit_rites(day, region_id);
+create index if not exists idx_world_merit_rites_owner on public.world_merit_rites(owner_id, day);
+create table if not exists public.world_merit_project (
+  owner_id uuid not null, day date not null, merit int not null default 0, primary key (owner_id, day));
+alter table public.world_merit_rare_buys enable row level security;
+alter table public.world_merit_rites enable row level security;
+alter table public.world_merit_project enable row level security;
+revoke all on public.world_merit_rare_buys, public.world_merit_rites, public.world_merit_project from anon, authenticated;
+
+create or replace function public.world_merit_week(p_at timestamptz default now()) returns date language sql stable as $f$
+  select date_trunc('week', (p_at at time zone 'Asia/Seoul') - make_interval(hours => (public.world_merit_rules() ->> 'reset_h')::int))::date
+$f$;
+grant execute on function public.world_merit_week(timestamptz) to public;
+
+create or replace function public.world_merit_rare_list(p_week date) returns jsonb language sql stable as $f$
+  select coalesce(jsonb_agg(x.v order by x.k), '[]'::jsonb) from (
+    select v, md5(p_week::text || ':' || (v ->> 'id')) k from jsonb_array_elements(public.world_merit_rules() -> 'rare' -> 'pool') v
+    order by md5(p_week::text || ':' || (v ->> 'id')) limit (public.world_merit_rules() -> 'rare' ->> 'n')::int) x
+$f$;
+grant execute on function public.world_merit_rare_list(date) to public;
+
+create or replace function public.world_merit_rare_now(p_uid uuid) returns jsonb
+ language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
+as $function$
+declare wk date := public.world_merit_week(); nxt timestamptz;
+begin
+  nxt := ((wk + 7)::timestamp + make_interval(hours => (public.world_merit_rules() ->> 'reset_h')::int)) at time zone 'Asia/Seoul';
+  return jsonb_build_object('until', nxt, 'items', (select coalesce(jsonb_agg(jsonb_build_object('item_id', r.v ->> 'id', 'price', (r.v ->> 'price')::int,
+      'name', (select item_name from public.world_item_catalog where item_id = r.v ->> 'id'),
+      'bought', exists (select 1 from public.world_merit_rare_buys b where b.owner_id = p_uid and b.week = wk and b.item_id = r.v ->> 'id'))), '[]'::jsonb)
+    from jsonb_array_elements(public.world_merit_rare_list(wk)) r(v)));
+end $function$;
+revoke all on function public.world_merit_rare_now(uuid) from public, anon, authenticated;
+grant execute on function public.world_merit_rare_now(uuid) to fn_owner_field;
+
+create or replace function public.world_faction_vault_rare(p_item text) returns jsonb
+ language plpgsql security definer set search_path to 'pg_catalog', 'public'
+as $function$
+declare uid uuid := public.fn_owner_auth_uid(); c public.world_characters%rowtype; p public.world_faction_progress%rowtype; wk date := public.world_merit_week();
+  it jsonb; cost int; nm text; tier int;
+begin perform public.world_travel_guard('비고 교환');
+  if uid is null then raise exception '로그인이 필요합니다.'; end if;
+  perform public.world_seal_guard();
+  select * into c from public.world_characters where owner_id = uid for update;
+  if c.major_faction_id is null then raise exception '대세력에 들어야 합니다.'; end if;
+  p := public.world_faction_sync(uid);
+  if p.join_done_at is null then raise exception '가입 퀘스트를 마치면 비고가 열립니다.'; end if;
+  if c.location not in (select m.region_name from public.world_map_regions m where m.region_id = any (public.world_faction_home(c.major_faction_id))) then raise exception '세력 안전지대에서만 비고를 열 수 있습니다.'; end if;
+  if c.health <= 0 or c.downed_at is not null then raise exception '전투불능 상태에서는 살 수 없습니다.'; end if;
+  select r.v into it from jsonb_array_elements(public.world_merit_rare_list(wk)) r(v) where r.v ->> 'id' = p_item;
+  if it is null then raise exception '이번 주 귀한 진열에 없는 물품입니다.'; end if;
+  nm := coalesce((select item_name from public.world_item_catalog where item_id = p_item), p_item);
+  if exists (select 1 from public.world_merit_rare_buys b where b.owner_id = uid and b.week = wk and b.item_id = p_item) then
+    raise exception '「%」은(는) 이번 주에 이미 샀습니다. 세력을 옮겨도 한 주에 한 번입니다.', nm; end if;
+  select (m ->> 'tier')::int into tier from jsonb_array_elements(public.world_bijang_rules() -> 'maps') m where m ->> 'id' = p_item;
+  if tier is not null and public.world_bijang_held(uid, tier) >= coalesce((public.world_bijang_rules() ->> 'hold')::int, 1) then
+    raise exception '같은 등급의 비장도를 이미 지니고 있습니다.' using hint = 'bj_hold'; end if;
+  cost := (it ->> 'price')::int;
+  if p.merit < cost then raise exception '공훈이 모자랍니다(% 필요, 지금 %).', cost, p.merit; end if;
+  if public.world_bag_room(coalesce(c.inventory, '{}'::jsonb), p_item, public.world_bag_limit(uid)) < 1 then raise exception '가방 자리가 모자랍니다.'; end if;
+  update public.world_faction_progress set merit = merit - cost, updated_at = now() where owner_id = uid and faction_id = c.major_faction_id and merit >= cost;
+  if not found then raise exception '공훈이 모자랍니다.'; end if;
+  insert into public.world_merit_rare_buys(owner_id, week, item_id, price) values (uid, wk, p_item, cost);
+  update public.world_characters set inventory = public.world_inv_add(coalesce(inventory, '{}'::jsonb), p_item, 1), updated_at = now() where owner_id = uid;
+  return jsonb_build_object('content', nm || '을(를) 받았습니다(공훈 ' || cost || ').', 'merit', p.merit - cost);
+end $function$;
+revoke all on function public.world_faction_vault_rare(text) from public, anon;
+grant execute on function public.world_faction_vault_rare(text) to authenticated;
+
+create or replace function public.world_faction_rite_list() returns jsonb
+ language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
+as $function$
+declare uid uuid := public.fn_owner_auth_uid(); r jsonb := public.world_merit_rules() -> 'rite'; dy date := (now() at time zone 'Asia/Seoul')::date; c record; done int;
+begin
+  if uid is null then raise exception '로그인이 필요합니다.'; end if;
+  select major_faction_id, location into c from public.world_characters where owner_id = uid;
+  select count(*) into done from public.world_merit_rites where owner_id = uid and day = dy;
+  return jsonb_build_object('cost', (r ->> 'cost')::int, 'pts', (r ->> 'pts')::int, 'person_day', (r ->> 'person_day')::int, 'region_day', (r ->> 'region_day')::int,
+    'left', greatest(0, (r ->> 'person_day')::int - done), 'full', (public.world_care_rules() ->> 'full')::numeric,
+    'regions', (select coalesce(jsonb_agg(jsonb_build_object('id', m.region_id, 'name', m.region_name, 'lv', m.min_level, 'home', m.home_faction_id,
+        'care', coalesce(rc.care, 0), 'used', (select count(*) from public.world_merit_rites w where w.day = dy and w.region_id = m.region_id))
+        order by m.min_level, m.region_name), '[]'::jsonb)
+      from public.world_map_regions m left join public.world_region_care rc on rc.region_id = m.region_id
+      where m.active and not m.is_safe_zone and not coalesce((public.world_domain_rules() -> m.territory_id ->> 'pin')::boolean, false)
+        and public.world_region_open(uid, m.region_id)));
+end $function$;
+revoke all on function public.world_faction_rite_list() from public, anon;
+grant execute on function public.world_faction_rite_list() to authenticated;
+
+create or replace function public.world_faction_rite(p_region text) returns jsonb
+ language plpgsql security definer set search_path to 'pg_catalog', 'public'
+as $function$
+declare uid uuid := public.fn_owner_auth_uid(); c public.world_characters%rowtype; p public.world_faction_progress%rowtype; r jsonb := public.world_merit_rules() -> 'rite';
+  h jsonb := public.world_care_rules() -> 'rel'; dy date := (now() at time zone 'Asia/Seoul')::date; m record; cost int := (r ->> 'cost')::int; pts numeric := (r ->> 'pts')::numeric;
+  fa text; fb text; given numeric; inc numeric := 0; sc numeric; old_stance text; new_stance text; cv numeric;
+begin perform public.world_travel_guard('돌봄 의식');
+  if uid is null then raise exception '로그인이 필요합니다.'; end if;
+  perform public.world_seal_guard();
+  select * into c from public.world_characters where owner_id = uid for update;
+  if c.major_faction_id is null then raise exception '대세력에 들어야 합니다.'; end if;
+  p := public.world_faction_sync(uid);
+  if p.join_done_at is null then raise exception '가입 퀘스트를 마치면 올릴 수 있습니다.'; end if;
+  if c.location not in (select x.region_name from public.world_map_regions x where x.region_id = any (public.world_faction_home(c.major_faction_id))) then raise exception '세력 안전지대에서만 의식을 올릴 수 있습니다.'; end if;
+  if c.health <= 0 or c.downed_at is not null then raise exception '전투불능 상태에서는 올릴 수 없습니다.'; end if;
+  select * into m from public.world_map_regions x where x.region_id = p_region and x.active and not x.is_safe_zone
+     and not coalesce((public.world_domain_rules() -> x.territory_id ->> 'pin')::boolean, false);
+  if not found or not public.world_region_open(uid, p_region) then raise exception '의식을 올릴 수 없는 지역입니다.'; end if;
+  perform pg_advisory_xact_lock(hashtext('yh_rite:' || p_region));
+  if (select count(*) from public.world_merit_rites where owner_id = uid and day = dy) >= (r ->> 'person_day')::int then
+    raise exception '오늘은 이미 의식을 올렸습니다(하루 %번).', (r ->> 'person_day')::int; end if;
+  if (select count(*) from public.world_merit_rites where region_id = p_region and day = dy) >= (r ->> 'region_day')::int then
+    raise exception '「%」에는 오늘 의식이 %번 올라 더 올릴 수 없습니다.', m.region_name, (r ->> 'region_day')::int; end if;
+  if p.merit < cost then raise exception '공훈이 모자랍니다(% 필요, 지금 %).', cost, p.merit; end if;
+  update public.world_faction_progress set merit = merit - cost, updated_at = now() where owner_id = uid and faction_id = c.major_faction_id and merit >= cost;
+  if not found then raise exception '공훈이 모자랍니다.'; end if;
+  insert into public.world_merit_rites(owner_id, day, region_id, faction_id) values (uid, dy, p_region, c.major_faction_id);
+  insert into public.world_influence_ledger(hr, owner_id, faction_id, region_id, raw, val, rite) values (now(), uid, c.major_faction_id, p_region, pts, pts, true)
+  on conflict (owner_id, region_id, hr) do update set raw = public.world_influence_ledger.raw + excluded.raw, val = public.world_influence_ledger.val + excluded.val;
+  if m.home_faction_id is not null and m.home_faction_id <> c.major_faction_id then
+    fa := least(c.major_faction_id, m.home_faction_id); fb := greatest(c.major_faction_id, m.home_faction_id);
+    perform pg_advisory_xact_lock(hashtext('yh_care_rel:' || fa || ':' || fb));
+    select coalesce(g.given, 0) into given from public.world_care_rel g where g.day = dy and g.faction_a = fa and g.faction_b = fb;
+    inc := least((r ->> 'rel')::numeric, greatest(0, (h ->> 'pair_day')::numeric - coalesce(given, 0)));
+    if inc > 0 then
+      update public.world_faction_relations fr set score = least(100, round(fr.score + inc, 4)), updated_at = now()
+       where fr.faction_a = fa and fr.faction_b = fb returning fr.score into sc;
+      insert into public.world_care_rel(day, faction_a, faction_b, given) values (dy, fa, fb, inc)
+      on conflict (day, faction_a, faction_b) do update set given = public.world_care_rel.given + excluded.given;
+      if sc is not null then
+        old_stance := public.world_faction_stance(sc - inc); new_stance := public.world_faction_stance(sc);
+        if new_stance <> old_stance then
+          insert into public.world_faction_log(kind, faction_id, other_id, content)
+          values ('relation', fa, fb, public.world_josa(public.world_mf_name(fa), '과', '와') || ' ' || public.world_mf_name(fb) || '의 관계가 ' || old_stance || '에서 ' || public.world_josa(new_stance, '으로', '로') || ' 바뀌었습니다.');
+        end if;
+      else inc := 0;
+      end if;
+    end if;
+  end if;
+  perform public.world_care_score(now());
+  select care into cv from public.world_region_care where region_id = p_region;
+  return jsonb_build_object('region', m.region_name, 'care', coalesce(cv, 0), 'merit', p.merit - cost, 'rel', inc,
+    'content', public.world_josa(m.region_name, '에', '에') || ' 돌봄 의식을 올렸습니다(공훈 ' || cost || ') · 돌봄 ' || round(coalesce(cv, 0)) || '%' ||
+      case when inc > 0 then ' · ' || public.world_josa(public.world_mf_name(m.home_faction_id), '과', '와') || '의 관계 +' || rtrim(rtrim(inc::text, '0'), '.') else '' end);
+end $function$;
+revoke all on function public.world_faction_rite(text) from public, anon;
+grant execute on function public.world_faction_rite(text) to authenticated;
+
+create or replace function public.world_merit_give_info(p_uid uuid, p_key text) returns jsonb
+ language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
+as $function$
+declare r jsonb := public.world_merit_rules() -> 'project'; c record; used int; mer int;
+begin
+  if p_uid is null or p_key not like 'f:%' or public.world_project_role(p_uid, p_key) is distinct from 'member' then return null; end if;
+  select major_faction_id into c from public.world_characters where owner_id = p_uid;
+  select merit into mer from public.world_faction_progress where owner_id = p_uid and faction_id = c.major_faction_id;
+  select merit into used from public.world_merit_project where owner_id = p_uid and day = (now() at time zone 'Asia/Seoul')::date;
+  return jsonb_build_object('merit', coalesce(mer, 0), 'per', (r ->> 'per')::int, 'day', (r ->> 'day')::int, 'used', coalesce(used, 0));
+end $function$;
+revoke all on function public.world_merit_give_info(uuid, text) from public, anon, authenticated;
+grant execute on function public.world_merit_give_info(uuid, text) to fn_owner_field;
+
+create or replace function public.world_project_give_merit(p_merit int) returns jsonb
+ language plpgsql security definer set search_path to 'pg_catalog', 'public'
+as $function$
+declare uid uuid := public.fn_owner_auth_uid(); c public.world_characters%rowtype; k text; p jsonb; mr jsonb := public.world_merit_rules() -> 'project'; per int := (mr ->> 'per')::int;
+  today date := (now() at time zone 'Asia/Seoul')::date; cap int := (public.world_project_rules() -> 'pay' ->> 'day_cap')::int; before_pts int; used int; mer int; spend int; pts bigint;
+  ct public.world_project_contrib%rowtype; row_before int; before_total bigint; ups jsonb := '[]'::jsonb; up jsonb; rid text; th bigint;
+begin perform public.world_travel_guard('사업 납품');
+  if uid is null then raise exception '로그인이 필요합니다.'; end if;
+  perform public.world_seal_guard();
+  if p_merit is null or p_merit < 1 or p_merit > 10000 then raise exception '공훈 수가 올바르지 않습니다.'; end if;
+  select * into c from public.world_characters where owner_id = uid;
+  if c.major_faction_id is null then raise exception '대세력에 들어야 합니다.'; end if;
+  k := 'f:' || c.major_faction_id; p := public.world_project_rule(k);
+  if p is null then raise exception '없는 사업입니다.'; end if;
+  perform 1 from public.world_projects where project_key = k for update;
+  select * into c from public.world_characters where owner_id = uid for update;
+  if coalesce(c.is_dead, false) or c.health <= 0 or c.downed_at is not null then raise exception '전투불능 상태에서는 보탤 수 없습니다.'; end if;
+  if public.world_project_role(uid, k) is distinct from 'member' then raise exception '가입 퀘스트를 마친 세력 조사원만 공훈을 보탤 수 있습니다.'; end if;
+  rid := (public.world_region_at(c.location)).region_id;
+  if not (p -> 'hubs' ? coalesce(rid, '')) then
+    raise exception '%에서 보탭니다.', (select string_agg(m.region_name, '·') from public.world_map_regions m where m.region_id in (select jsonb_array_elements_text(p -> 'hubs')));
+  end if;
+  select merit into mer from public.world_faction_progress where owner_id = uid and faction_id = c.major_faction_id for update;
+  insert into public.world_merit_project(owner_id, day) values (uid, today) on conflict do nothing;
+  select merit into used from public.world_merit_project where owner_id = uid and day = today for update;
+  before_pts := public.world_project_day_pts(uid, today);
+  spend := least(p_merit, (mr ->> 'day')::int - used, coalesce(mer, 0), greatest(0, ceil((cap - before_pts)::numeric / per))::int);
+  if spend <= 0 then
+    raise exception '%', case when used >= (mr ->> 'day')::int then '오늘은 공훈을 더 보탤 수 없습니다(하루 ' || (mr ->> 'day') || ' 공훈까지).'
+      when before_pts >= cap then '오늘은 사업 몫이 가득 찼습니다(모든 사업을 합쳐 하루 ' || to_char(cap, 'FM999,999,990') || '몫까지).' else '공훈이 모자랍니다.' end;
+  end if;
+  pts := least(spend::bigint * per, (cap - before_pts)::bigint);
+  update public.world_faction_progress set merit = merit - spend, updated_at = now() where owner_id = uid and faction_id = c.major_faction_id;
+  update public.world_merit_project set merit = merit + spend where owner_id = uid and day = today;
+  insert into public.world_project_contrib(project_key, owner_id, day) values (k, uid, today) on conflict do nothing;
+  select * into ct from public.world_project_contrib where project_key = k and owner_id = uid for update;
+  row_before := case when ct.day = today then ct.day_pts else 0 end;
+  before_total := ct.total;
+  update public.world_project_contrib set total = total + pts, cur = cur + pts, day = today, day_pts = row_before + pts::int, updated_at = now()
+   where project_key = k and owner_id = uid;
+  update public.world_projects set total = total + pts, points = points + pts, updated_at = now() where project_key = k;
+  loop
+    up := public.world_project_stage_up(k, uid);
+    exit when up is null;
+    ups := ups || up;
+  end loop;
+  for th in select distinct ((t.rule ->> 'n')::bigint) from public.world_title_catalog t where t.rule ? 'project' and (t.rule ->> 'project' like '%:%' or t.rule ->> 'project' in ('faction', 'common')) loop
+    if before_total < th and before_total + pts >= th then perform public.world_title_award_check(uid, 'project'); exit; end if;
+  end loop;
+  return jsonb_build_object('pts', pts, 'spent', spend, 'stage_up', ups,
+    'content', '공훈 ' || spend || '을(를) 보태 ' || to_char(pts, 'FM999,999,990') || '몫이 되었습니다 · 오늘 ' || to_char(before_pts + pts, 'FM999,999,990') || '/' || to_char(cap, 'FM999,999,990') ||
+      case when jsonb_array_length(ups) > 0 and ups -> -1 ? 'lap' then ' · 사업이 한 바퀴를 더 채웠습니다!' when jsonb_array_length(ups) > 0 then ' · 사업이 ' || (ups -> -1 ->> 'stage') || '단계를 마쳤습니다!' else '' end,
+    'view', public.world_project_view(k));
+end $function$;
+revoke all on function public.world_project_give_merit(int) from public, anon;
+grant execute on function public.world_project_give_merit(int) to authenticated;
+
+select pg_temp.yh_fix('world_faction_snapshot()', array[
+  $a$'vault', (select coalesce($a$,
+  $a$'rare', public.world_merit_rare_now(uid), 'vault', (select coalesce($a$]);
+select pg_temp.yh_fix('world_project_view(text)', array[
+  $a$'after', pr.stage >= 5, 'laps', pr.laps);$a$,
+  $a$'after', pr.stage >= 5, 'laps', pr.laps, 'merit_give', public.world_merit_give_info(uid, k));$a$]);
+select pg_temp.yh_fix('world_character_purge(uuid)', array[
+  $a$delete from public.world_quest_abandons where owner_id = p_uid;$a$,
+  $a$delete from public.world_quest_abandons where owner_id = p_uid;
+  delete from public.world_merit_rare_buys where owner_id = p_uid;
+  delete from public.world_merit_rites where owner_id = p_uid;
+  delete from public.world_merit_project where owner_id = p_uid;$a$]);
+
 update public.world_map_regions set control_faction_id = home_faction_id, faction_control = public.world_mf_name(home_faction_id),
        control_changed_at = now(), contested = false
  where home_faction_id is not null and (control_faction_id is distinct from home_faction_id or contested);
@@ -293,10 +548,14 @@ delete from public.world_region_contest;
 select public.world_care_score(now());
 
 update public.world_patch_notes set body = body || E'\n## 3.8.6\n'
-  || E'- [세력] 세력끼리 땅을 빼앗는 겨루기를 없앴습니다. 모든 지역은 본래 주인 세력의 땅으로 정해지고, 분쟁·지배 변경도 더 일어나지 않습니다. 지금 다른 세력 손에 있던 땅은 본래 주인에게 돌아갔습니다.\n'
-  || E'- [세력] 영향력은 「돌봄」으로 바뀝니다. 누구든(대세력이 없어도) 안전지대 밖에서 활동하면 그 지역의 돌봄도가 함께 차고, 돌봄도가 찬 지역에서는 그곳에 있는 모두가 채집·희귀품·회복 덤을 받습니다. 아무도 찾지 않으면 사흘에 걸쳐 내려갑니다.\n'
+  || E'- [세력] 땅을 빼앗고 지키는 겨루기는 세력마다 사람이 고르게 많고 활발할 때 어울리는 방식입니다. 지금은 세력마다 활동량이 크게 달라질 때가 잦아, 어느 쪽에도 공평한 선을 잡기 어려웠습니다. 그래서 겨루기 대신 모두가 함께 채우는 방식으로 바꿉니다.\n'
+  || E'- [세력] 모든 지역은 본래 주인 세력의 땅으로 정해지고, 분쟁·지배 변경도 더 일어나지 않습니다. 지금 다른 세력 손에 있던 땅은 본래 주인에게 돌아갔습니다.\n'
+  || E'- [세력] 영향력은 「돌봄」으로 바뀝니다. 누구든(대세력이 없어도) 안전지대 밖에서 활동하면 그 지역의 돌봄도가 함께 차고, 돌봄도가 찬 지역에서는 그곳에 있는 모두가 채집·희귀품·회복 덤을 받습니다. 아무도 찾지 않으면 사흘에 걸쳐 내려갑니다. 돌봄도가 찬 지역은 지도에 돌본 세력 색 빗금으로 보입니다.\n'
   || E'- [세력] 다른 세력의 본래 땅을 돌보면 그 세력과의 관계가 오릅니다(하루 상한 있음). 같은 지역에서 함께 활동한다고 관계가 떨어지지 않습니다.\n'
-  || E'- [세력] 주간 정산은 이제 한 주 동안 돌본 만큼 조사원마다 공훈을 줍니다.\n'
+  || E'- [세력] 주간 정산은 이제 세력마다 그 주에 함께 돌본 몫을 모아, 그 주에 돌봄을 쌓은 세력 조사원이 똑같이 나눠 공훈을 받습니다.\n'
+  || E'- [세력] 돌봄 의식: 세력 거점 비고에서 공훈을 내고 열린 바깥 지역 한 곳에 의식을 올리면 그 지역의 돌봄이 오릅니다(한 사람 하루 한 번, 한 지역에 하루 몇 번까지). 다른 세력 땅에 올리면 그 세력과의 관계도 오릅니다.\n'
+  || E'- [세력] 귀한 진열: 일곱 세력 비고에 같은 물품이 한 주에 한두 가지씩 바뀌어 올라옵니다(명소 재료 「…의 정」·비장도·빛나는 알). 한 사람이 한 주에 하나씩만 살 수 있고, 세력을 옮겨도 그 주에는 다시 살 수 없습니다.\n'
+  || E'- [사업] 내 세력 거점 사업에 공훈을 보탤 수 있습니다(하루 상한 있음, 사업 하루 몫 상한에 함께 셈).\n'
 where note_id = '3.8.0' and position('## 3.8.6' in body) = 0;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261130200000', now())

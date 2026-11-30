@@ -4714,3 +4714,11 @@ details.trl-box[open] > summary .trl-sum { display: none; }
 .care-line { stroke-width: var(--care-w); stroke-linecap: butt; }
 .lg.care { background: repeating-linear-gradient(45deg, var(--gold) 0 2px, transparent 2px 5px); border-radius: 2px; }
 b.care-txt { color: var(--gold); font-weight: 600; }
+.fq-rare { border: 1px solid var(--line); border-radius: var(--r, 8px); padding: 8px 10px; margin: 8px 0 12px; display: grid; gap: 6px; }
+.fq-rare h4 { margin: 0; font-size: calc(14px * var(--fz, 1)); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.fq-rare .fq-vault { margin: 0; }
+.fq-rite { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rite-q { width: 100%; margin: 4px 0 8px; }
+.rite-list { max-height: 50vh; overflow: auto; }
+.pj-merit { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+.pj-merit > span { flex: 1 1 220px; min-width: 0; }
