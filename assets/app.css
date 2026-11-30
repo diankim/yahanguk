@@ -4787,3 +4787,4 @@ b.care-txt { color: var(--gold); font-weight: 600; }
 .auth-card .auth-agree input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; }
 .kv.finds [data-fmore] { text-decoration: none; color: var(--muted); font-size: calc(12px * var(--fz, 1)); border: 1px solid var(--line); border-radius: 10px; padding: 0 7px; margin-left: 2px; }
 .spot-list li > div > .enh-tag, .spot-list li > div > .rar-tag { justify-self: start; }
+.toast .toast-n { margin-left: 6px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
