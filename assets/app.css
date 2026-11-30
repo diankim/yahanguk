@@ -4319,3 +4319,4 @@ b.care-txt { color: var(--gold); font-weight: 600; }
 .sc-k { cursor: pointer; }
 .sc-k input { margin: 0 4px 0 0; }
 .auth-card .auth-agree input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; }
+.spot-list li > div > .enh-tag, .spot-list li > div > .rar-tag { justify-self: start; }
