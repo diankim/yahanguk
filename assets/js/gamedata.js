@@ -102,7 +102,8 @@ export const GAMEDATA = {
   "agile": {"agi_k":2,"eva_k":0.175,"flee_k":0.5,"tank_k":0.5,"eva_cap":40,"quiet_k":0.8,"sneak_k":0.65,"crit_cap":60,"eva_base":3,"flee_cap":95,"flee_min":10,"hazard_k":0.75,"flee_base":50,"quiet_cap":50,"scout_eva":6,"sneak_cap":75,"sneak_min":10,"hazard_cap":90,"hazard_w_k":0.05,"scout_flee":15,"sneak_base":25,"hazard_base":30,"scout_sneak":10},
   "questXp": {"mid":6,"band":[[1,25],[6,40],[11,40],[16,75],[21,90],[26,75],[31,100]],"grace":3,"low_pct":20,"mid_pct":50},
   "factionSpread": {"floor":90,"steps":[[0,100],[1,75],[2,55],[3,40],[4,25]],"hold_h":48,"idle_h":24,"day_cap":90,"home_pct":150,"window_h":72,"boost_max":1.3,"active_min":60,"flip_ratio":1.25,"person_cap":60,"region_cap":40,"day_region_cap":60},
-  "care": {"fx":{"healing_pct":3,"rare_loot_pct":2,"gather_qty_pct":5},"rel":{"per":30,"pair_day":10,"person_day":3},"full":150,"merit":{"per":10,"week_cap":30},"window_h":72,"keep_days":8},
+  "care": {"fx":{"healing_pct":3,"rare_loot_pct":2,"gather_qty_pct":5},"rel":{"per":30,"pair_day":10,"person_day":3},"full":150,"merit":{"per":10,"week_cap":30},"map_min":30,"window_h":72,"keep_days":8},
+  "merit": {"rare":{"n":2,"pool":[{"id":"mz_herb_j","price":500},{"id":"mz_wood_j","price":500},{"id":"mz_stone_j","price":500},{"id":"bj_map_1","price":450},{"id":"bj_map_2","price":550},{"id":"bj_map_3","price":600},{"id":"pet_egg_3","price":500}]},"rite":{"pts":30,"rel":1,"cost":100,"person_day":1,"region_day":3},"names":{"bj_map_1":"낡은 비장도","bj_map_2":"귀한 비장도","bj_map_3":"봉인된 비장도","mz_herb_j":"명초의 정","mz_wood_j":"명목의 정","pet_egg_3":"빛나는 알","mz_stone_j":"명석의 정"},"project":{"day":100,"per":50},"reset_h":4},
   "factionPerk": {
     "donate": {"cap":60,"rate":50},
     "night_office": {"exp_xp_pct":10},

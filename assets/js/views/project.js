@@ -1,8 +1,8 @@
 import { $, $$, esc, icon, fmt, act, rpc, ask, guard, openModal, bar } from '../core.js';
-import { PROJECT } from '../rules.js';
+import { PROJECT, MERIT } from '../rules.js';
 import { helpQ } from '../tips.js';
 import { hqOf } from '../hq.js';
-import { openItemPick } from './itempick.js';
+import { openItemPick, qtyHtml, bindQty, qtyOf } from './itempick.js';
 import { catItem, rarRow } from './common.js';
 
 const RAR = ['', 'common', 'uncommon', 'rare', 'epic', 'legend', 'legend', 'legend', 'legend'];
@@ -43,9 +43,18 @@ function body(v) {
     ${v.benefit && !v.benefit.ok ? `<p class="hint warn">${icon('pin', 14)} ${esc(v.benefit.why)}</p>` : ''}
     <ul class="pj-items">${(v.items || []).map(it => itemCard(it, v)).join('')}</ul>
     ${v.can?.give ? '' : `<p class="hint">${icon('pin', 14)} ${esc(v.can?.why || '')}</p>`}
+    ${meritBox(v)}
     <div class="btn-row pj-foot"><span class="muted small">${v.storage ? '가방에 모자란 것은 창고에서 꺼내 넘깁니다.' : '가방에 든 것만 넘깁니다.'} 장착 중·잠금·강화한 장비는 빠집니다.</span>
       <button type="button" class="btn primary" data-here="사업 납품" id="pj-give" ${v.can?.give && any ? '' : 'disabled'}>${icon('bag', 15)}<span>골라 넘기기</span></button></div>
   </div>`;
+}
+
+function meritBox(v) {
+  const g = v.merit_give; if (!g) return '';
+  const left = Math.max(0, Math.min(g.day - g.used, g.merit, Math.ceil(Math.max(0, (v.today?.cap || 0) - (v.today?.pts || 0)) / g.per)));
+  return `<div class="pj-merit"><span class="small">공훈으로 보태기 · 공훈 1 = ${fmt.num(g.per)}몫 · 오늘 ${fmt.num(g.used)}/${fmt.num(g.day)}${helpQ(MERIT.project, '공훈 보태기')}<small class="muted"> · 가진 공훈 ${fmt.num(g.merit)}</small></span>
+    ${left > 0 ? `${qtyHtml({ key: 'pj-merit', max: left, min: 1, value: Math.min(left, 10), all: true, small: true })}
+    <button type="button" class="btn small" data-here="사업 납품" id="pj-merit">보태기</button>` : `<small class="muted">${g.used >= g.day ? '오늘은 다 보탰습니다' : g.merit < 1 ? '공훈이 없습니다' : '오늘 사업 몫이 찼습니다'}</small>`}</div>`;
 }
 
 function rowsOf(v) {
@@ -81,6 +90,14 @@ function draw(m, v) {
   box.innerHTML = body(v);
   $$('[data-pj-info]', box).forEach(b => b.onclick = () => import('./item.js').then(x => x.openItemInfo(b.dataset.pjInfo)));
   $$('[data-pj-src]', box).forEach(b => b.onclick = () => import('../sources.js').then(x => x.openAllSources(b.dataset.pjSrc)));
+  bindQty(box);
+  const mb = $('#pj-merit', box);
+  if (mb) mb.onclick = async () => {
+    const n = qtyOf(box, 'pj-merit'); if (!n) return;
+    if (!(await ask(`공훈 ${fmt.num(n)}을(를) 보태 약 ${fmt.num(n * v.merit_give.per)}몫을 넣을까요?`, { title: '공훈으로 보태기', ok: '보태기' }))) return;
+    const r = await guard(mb, () => act('world_project_give_merit', { p_merit: n }));
+    if (r?.view) draw(m, r.view);
+  };
   const g = $('#pj-give', box);
   const rows = rowsOf(v), unit = Object.fromEntries(rows.map(r => [r.id, r.unit || 0])), left = Math.max(0, (v.today?.cap || 0) - (v.today?.pts || 0));
   const sumText = sel => {

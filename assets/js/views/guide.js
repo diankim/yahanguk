@@ -6,7 +6,7 @@ import { MAJOR_FACTIONS } from './common.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { HFEAST, NEOL } from '../rules.js';
-import { WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, BOT } from '../rules.js';
+import { WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, BOT, MERIT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
 const mukStages = () => GD.domains?.mukjeok?.fx?.blur?.stages || [];
@@ -1396,6 +1396,9 @@ const S = [
         <ul><li>등급이 오를수록 품목이 늘어납니다. 물건을 사들이지는 않습니다.</li>
           <li>칭호·테두리·이름 색·탈것은 하나만 받고, 세력을 떠나도 남습니다.</li>
           <li>세력 탈것은 모두 넷이 함께 타고 노정패 운임이 2입니다. 수향연맹 화방선이 ×2.5, 나머지는 ×2.4입니다.</li></ul></li>
+      <li><b>귀한 진열</b>: ${MERIT.rare}. 품목과 공훈: ${esc(MERIT.rareNames())}.</li>
+      <li><b>돌봄 의식</b>: ${MERIT.rite}.</li>
+      <li><b>공훈으로 사업 보태기</b>: ${MERIT.project}.</li>
     </ul>
     <table class="guide-table"><tr><th>등급</th><th>세력마다 하나씩 있는 비고 물품</th></tr>
       <tr><td>2등급</td><td>세력 칭호 · 세심단(공훈 300)</td></tr>
@@ -1444,6 +1447,7 @@ const S = [
       <li>${CARE.fx}.</li>
       <li>${FACTION_CAP}. 현장 머리의 「이번 정산 몫 n/40」에서 얼마나 찼는지 보고, 눌러 보면 오늘 몫과 그 지역 돌봄도가 나옵니다. 매시 정각에 정산합니다.</li>
       <li><b>주간 정산</b>: ${CARE.merit}.</li>
+      <li><b>돌봄 의식</b>: ${MERIT.rite}.</li>
     </ul>
     <h4>세력 관계</h4>
     <ul>

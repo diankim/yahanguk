@@ -1,7 +1,8 @@
 import { act, rpc, esc, icon, guard, $, $$, fmt, openModal, openLayer, closeModal, ask, nameOf, store, josa, particle, JOBS } from './core.js';
-import { brokenName, FACTION_DONATE } from './rules.js';
+import { brokenName, FACTION_DONATE, MERIT } from './rules.js';
+import { helpQ } from './tips.js';
 import { openItemInfo } from './views/item.js';
-import { chip, invalidate, rarRow } from './views/common.js';
+import { chip, invalidate, rarRow, MAJOR_FACTIONS } from './views/common.js';
 import { ownSlot, fillOwned } from './owned.js';
 import { factionColor } from './geo.js';
 import { replayLog } from './replay.js';
@@ -114,6 +115,7 @@ export function fqPopHtml(key, s) {
     return `${kp.vault ? `<p class="fq-keeper"><b>${esc(kp.vault.who || '')}</b> “${esc(kp.vault.line || '')}”</p>` : ''}
       <div class="chips">${chip(`공훈 ${fmt.num(s.merit)}`, 'ok')}</div>
       ${!s.join_done ? `<p class="hint">${icon('shield', 14)} 가입 퀘스트를 마치면 열립니다.</p>` : !s.at_home ? `<p class="hint">${icon('pin', 14)} ${esc((s.home_names || []).join('·'))}에서 열 수 있습니다.</p>` : ''}
+      ${rareHtml(s, vaultOpen)}
       ${listFilterHtml(vaultFilt, { cats: VAULT_CATS, have: new Set((s.vault || []).map(v => v.kind)), label: '비고 물품 찾기' })}
       <ul class="fq-vault">${(s.vault || []).map(v => `<li class="${v.kind === 'item' ? rarRow(v.item_id) : ''} ${v.locked ? 'locked' : ''} ${v.owned ? 'owned' : ''}" ${listRowAttrs(v.kind, v.name)}><div>
           <b>${v.kind === 'item' ? `<button type="button" class="linkish" data-fq-info="${esc(v.item_id)}">${esc(v.name)}</button>` : v.kind === 'name_style' ? `<span class="fq-ns ns-${esc(v.item_id.slice(3))}">${esc(v.name)}</span>` : esc(v.name)} ${kindChip(v)}</b>
@@ -139,7 +141,50 @@ export function fqPopHtml(key, s) {
   return '';
 }
 
+function rareHtml(s, open) {
+  const r = s.rare || {}; if (!(r.items || []).length) return '';
+  const until = r.until ? new Date(r.until).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
+  return `<section class="fq-rare"><h4>이번 주 귀한 진열${helpQ(MERIT.rare, '귀한 진열')}<small class="muted">${until ? ` · ${esc(until)}에 바뀜` : ''}</small></h4>
+    <ul class="fq-vault">${r.items.map(v => `<li class="${rarRow(v.item_id)} ${v.bought ? 'owned' : ''}"><div><b><button type="button" class="linkish" data-fq-info="${esc(v.item_id)}">${esc(v.name || nameOf(v.item_id))}</button></b>
+      <small class="muted">공훈 ${fmt.num(v.price)} · 한 주에 하나</small></div>
+      ${v.bought ? chip('이번 주 삼', 'ok') : actBox({ qty: false, btns: [`<button class="btn small primary" data-here="비고 교환" data-fq-rare="${esc(v.item_id)}" ${open && (s.merit || 0) >= v.price ? '' : 'disabled'}>사기</button>`] })}</li>`).join('')}</ul>
+    <div class="btn-row fq-rite"><span class="muted small">돌봄 의식 · 공훈 ${MERIT.rite_cost}로 한 지역 돌봄 +${MERIT.rite_pts}몫${helpQ(MERIT.rite, '돌봄 의식')}</span>
+      <button class="btn small" type="button" data-here="돌봄 의식" data-fq-rite ${open ? '' : 'disabled'}><span>의식 올리기</span></button></div></section>`;
+}
+
+async function openRite() {
+  const m = openLayer({ title: '돌봄 의식', body: '<div class="rite-host"><div class="loading"><span class="spinner"></span>불러오는 중…</div></div>' });
+  let v;
+  try { v = await rpc('world_faction_rite_list'); } catch (e) { $('.rite-host', m).innerHTML = `<p class="hint warn">${esc(e.message || '불러오지 못했습니다.')}</p>`; return; }
+  const draw = q => {
+    const list = (v.regions || []).filter(r => !q || r.name.includes(q));
+    $('.rite-list', m).innerHTML = list.slice(0, 200).map(r => {
+      const full = r.used >= v.region_day;
+      return `<li><div><b>${esc(r.name)}</b> <small class="muted">Lv${r.lv}${r.home ? ` · ${esc(MAJOR_FACTIONS[r.home]?.name || '')}` : ''} · 돌봄 ${Math.round(r.care)}% · 오늘 의식 ${r.used}/${v.region_day}</small></div>
+        <button class="btn small primary" data-rite="${esc(r.id)}" data-rite-name="${esc(r.name)}" ${v.left > 0 && !full ? '' : 'disabled'}>올리기</button></li>`;
+    }).join('') || '<li class="muted">찾는 지역이 없습니다.</li>';
+    $$('[data-rite]', m).forEach(b => b.onclick = async () => {
+      if (!(await ask(`${b.dataset.riteName}에 공훈 ${fmt.num(v.cost)}을(를) 내고 돌봄 의식을 올릴까요?`, { title: '돌봄 의식', ok: '올리기' }))) return;
+      const r = await guard(b, () => act('world_faction_rite', { p_region: b.dataset.rite }));
+      if (r && m.close) m.close();
+    });
+  };
+  $('.rite-host', m).innerHTML = `<p class="small">${esc(MERIT.rite)}.</p><p class="chips">${chip(`오늘 남은 의식 ${v.left}/${v.person_day}`, v.left ? 'ok' : '')}</p>
+    <input class="rite-q" type="search" placeholder="지역 찾기" aria-label="지역 찾기"><ul class="fq-vault rite-list"></ul>`;
+  const qi = $('.rite-q', m);
+  qi.oninput = e => { if (!e.isComposing) draw(qi.value.trim()); };
+  qi.addEventListener('compositionend', () => draw(qi.value.trim()));
+  draw('');
+}
+
 export function bindFaction(body, s) {
+  $$('[data-fq-rare]', body).forEach(b => b.onclick = async () => {
+    const v = (s.rare?.items || []).find(x => x.item_id === b.dataset.fqRare); if (!v) return;
+    if (!(await ask(`${v.name}을(를) 공훈 ${fmt.num(v.price)}(으)로 살까요?\n이번 주에는 어느 세력 비고에서도 다시 살 수 없습니다.`, { title: '귀한 진열', ok: '사기' }))) return;
+    guard(b, () => act('world_faction_vault_rare', { p_item: v.item_id }));
+  });
+  $$('[data-fq-rite]', body).forEach(b => b.onclick = () => openRite());
+
   $$('[data-fq-report]', body).forEach(b => b.onclick = () => guard(b, async () => {
     const r = await act('world_faction_report');
     playDialogue(r, s.faction_id); return null;
