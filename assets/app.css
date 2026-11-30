@@ -4713,7 +4713,7 @@ details.trl-box[open] > summary .trl-sum { display: none; }
 .bot-pick .bot-job small { color: var(--muted); font-size: calc(11.5px * var(--fz, 1)); }
 .bot-pick .bot-job.on { outline: 2px solid var(--accent); }
 
-:root { --care-lo: .45; --care-hi: .85; --care-w: 3; }
+:root { --care-lo: .1; --care-hi: .25; --care-w: 1.5; }
 .cell-care { pointer-events: none; fill-opacity: calc(var(--care-lo) + (var(--care-hi) - var(--care-lo)) * var(--ck, 0)); stroke: none; }
 .care-line { stroke-width: var(--care-w); stroke-linecap: butt; }
 .lg.care { background: repeating-linear-gradient(45deg, var(--gold) 0 2px, transparent 2px 5px); border-radius: 2px; }

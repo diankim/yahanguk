@@ -733,7 +733,7 @@ world_quickslots(8칸, world_quickslots_get·set), 캐릭터 › 상태 맨 위(
 - 떠나기 world_leave_major_faction(원정 중 불가, 평판 0). world_join_major_faction은 떠난 지 12시간 뒤(payload.left).
 - 관계 world_faction_relations(−100~100, 동맹 40·우호 15·중립·경계 −15·적대 −40, world_faction_rel·world_faction_stance): 한 파티로 활동하면 +0.5(쌍마다 시간당 +1까지), 남의 땅 돌봄(위), 거점 사업 돕기(§3.5d), base로 1%씩 회귀.
 - 효과 world_social_effect: 돌봄 덤(위) + 내 세력 땅 채집 +8·희귀품 +3·회복 +5, 동맹 땅 채집 +4·회복 +3, 적대 세력의 바깥 땅 조우 +8·정신 손실 +5. 같은 곳 파티원(전투불능 제외, 3명까지) 한 명마다 받는 피해 −3·있으면 회복 +4, 동맹 동료 단서 +5·희귀품 +2, 적대 동료 정신 손실 +5.
-- 화면: 「세력 판도」(world_faction_board — factions 조사원·본래 땅·이번 주 돌봄, relations, regions 돌봄이 찬 지역·mix 세 세력), 지도 땅 색 = 주인 세력(분쟁 표시는 contested가 늘 false라 안 뜸), 지도 돌봄 빗금(사용자 요청 11/30 — world_map_snapshot regions[].care = world_care_map(지역) {c 돌봄도, f 몫 15% 이상 세력 넷까지, '-'는 대세력 없음}, 돌봄도 map_min 30% 이상만, map.js careHatch가 지역 칸에 분쟁 빗금과 반대(↗) 방향 빗금 — 줄마다 세력 색을 번갈아, 진하기 30% 45%→100% 85%·선 3(app.css --care-lo·--care-hi·--care-w, 사용자 결정 11/30 — 등불 그림은 거둠), 범례 「돌봄」, 지역 칸 「돌봄 n%」), 조사원 카드 세력 칩(geo.js factionColor, FACTION_COLORS — 남명회 #c2571f·천명원 #a68a3c).
+- 화면: 「세력 판도」(world_faction_board — factions 조사원·본래 땅·이번 주 돌봄, relations, regions 돌봄이 찬 지역·mix 세 세력), 지도 땅 색 = 주인 세력(분쟁 표시는 contested가 늘 false라 안 뜸), 지도 돌봄 빗금(사용자 요청 11/30 — world_map_snapshot regions[].care = world_care_map(지역) {c 돌봄도, f 몫 15% 이상 세력 넷까지, '-'는 대세력 없음}, 돌봄도 map_min 30% 이상만, map.js careHatch가 지역 칸에 분쟁 빗금과 반대(↗) 방향 빗금 — 줄마다 세력 색을 번갈아, 진하기 30% 10%→100% 25%·선 1.5, 빗금 무늬는 지도 좌표에 붙어 확대·이동 때 땅과 함께 움직임 — map.js careHatch tf(app.css --care-lo·--care-hi·--care-w, 사용자 결정 11/30 — 등불 그림은 거둠), 범례 「돌봄」, 지역 칸 「돌봄 n%」), 조사원 카드 세력 칩(geo.js factionColor, FACTION_COLORS — 남명회 #c2571f·천명원 #a68a3c).
 
 ## 12. 경제와 거래
 
