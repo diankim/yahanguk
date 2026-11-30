@@ -6,7 +6,7 @@ import { raidLocks, raidShadow } from './raid.js';
 import { hit as touched } from '../changes.js';
 import { GAMEDATA } from '../gamedata.js';
 import { helpQ, helpLine } from '../tips.js';
-import { weakSafe, TRAVEL_FAMILIAR, MOUNT_REALM, TOKEN_CAP, TOKEN_TIP, CARE } from '../rules.js';
+import { weakSafe, TRAVEL_FAMILIAR, MOUNT_REALM, TOKEN_CAP, TOKEN_TIP, CARE, REALM_NAMES, ownerless } from '../rules.js';
 import { mountRealmBar, bindMountRealm, mountRow, mountFold, mountRealmSum, mountFavFirst, mountFavBtn, bindMountFav } from './services.js';
 
 function careHatch(r, i, d, tf) {
@@ -24,7 +24,6 @@ const SUBS = [['world', '세계 지도', 'map'], ['travel', '이동·탈것', 'r
 const shadowText = w => w.status === 'fight' ? `${w.boss || '사슬 벗은 그림자'} ${w.boss_key === 'neol' ? '흩어 보내는 중' : '토벌 중'}` : w.status === 'signup' ? `${w.boss || '사슬 벗은 그림자'} · 모이는 중`
   : `${w.boss || '사슬 벗은 그림자'} 출현 예정${w.spawn_at ? ` · ${new Date(w.spawn_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })}` : ''}`;
 let realm = null, realmFit = null;
-const REALM_NAMES = { main: '본토', hanul: '건넛누리' };
 const realmOf = r => GAMEDATA.domains?.[r?.territory_id]?.realm || 'main';
 const viewRegions = () => mapData.regions.filter(r => realmOf(r) === realm);
 const realmGap = (a, b) => realmOf(a) !== realmOf(b) ? GAMEDATA.domains?.[b.territory_id]?.gap ?? GAMEDATA.domains?.[a.territory_id]?.gap ?? null : null;
@@ -504,7 +503,7 @@ function drawDetail() {
     <article class="panel region-detail" style="--fc:${cellColor(r.region_id)}">
       <header class="panel-head"><h2>${esc(r.region_name)}</h2>${isHere ? chip('현재 위치', 'accent') : ''}</header>
       <div class="panel-body">
-        <p class="terr-line"><i></i>${esc(r.territory_name || '')} · ${esc(r.faction_control || '무주 금역')}${r.care ? ` · <b class="care-txt">돌봄 ${r.care.c}%</b>` : ''}${sealed.has(r.region_id) ? ' · <b class="sealed">봉연에 잠김</b>' : ''}${shadow && shadow.region === r.region_name ? ` · <b class="shadow">${esc(shadowText(shadow))}</b>` : ''}</p>
+        <p class="terr-line"><i></i>${esc(r.territory_name || '')} · ${esc(realmOf(r) === 'main' ? r.faction_control || ownerless(r.territory_id) : ownerless(r.territory_id))}${r.care ? ` · <b class="care-txt">돌봄 ${r.care.c}%</b>` : ''}${sealed.has(r.region_id) ? ' · <b class="sealed">봉연에 잠김</b>' : ''}${shadow && shadow.region === r.region_name ? ` · <b class="shadow">${esc(shadowText(shadow))}</b>` : ''}</p>
         ${bjAt(r.region_id).map(m => `<p class="hint accent">${icon('chest', 14)} 펼친 ${esc(m.name)}이(가) 이곳을 가리킵니다 · 와서 「비장도 따라 파기」</p>`).join('')}
         <div class="chips">${zone?.is_safe_zone ? chip('안전지대', 'ok') : danger(r.danger_level)}${chip(nameOf(r.region_type))}${chip(`Lv.${r.min_level}+`)}</div>
         ${zone?.is_safe_zone ? `<p class="hint ok">${icon('shield', 14)} ${esc(zone.shop_name || '상점')}${weakSafe(r.region_id) ? ' · 빈약한 안전지대' : ` · 거래소${zone.has_stable ? ' · 마구간' : ''}`} · 전투 없음</p>` : ''}
