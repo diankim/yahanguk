@@ -187,6 +187,9 @@ textarea { resize: none; }
 .auth-hero p { color: var(--muted); max-width: 440px; }
 .auth-card { display: grid; gap: 14px; }
 .auth-card .segmented { margin: 0; }
+.auth-card .auth-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 0; font-size: calc(11px * var(--fz, 1)); }
+.auth-card .auth-links a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.auth-card .auth-links a b { font-weight: 700; color: var(--text); }
 .auth-card .auth-credit { justify-self: center; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: calc(11px * var(--fz, 1)); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .credit-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
 .credit-list li { display: grid; gap: 2px; justify-items: start; }
