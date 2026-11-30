@@ -38,6 +38,8 @@ async function refresh() {
   } catch (e) { if (el) el.innerHTML = errorBox(e.message); }
   finally { busy = false; }
 }
+const signupEnd = s => { const d = new Date(+new Date(s) - 60000 + 9 * 3600000); return `${'일월화수목금토'[d.getUTCDay()]}요일 ${d.getUTCHours()}시 ${d.getUTCMinutes()}분`; };
+
 function plan() {
   const t = sub ? view : null;
   if (!t || document.hidden) return;
@@ -65,7 +67,7 @@ function tCard(t, b, c) {
   const inv = c.inventory || {};
   return panel(`${MODE[t.mode]} · ${STATUS[t.status] || t.status}`, `
     <dl class="kv"><div><dt>열리는 때</dt><dd>${new Date(t.starts_at).toLocaleString('ko-KR', { weekday: 'short', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</dd></div>
-      <div><dt>개최지</dt><dd>${esc(t.venue_name || '')}</dd></div><div><dt>신청</dt><dd>${fmt.num(t.count)}${t.mode === 'solo' ? '명' : '팀'}${open ? ` · ${new Date(t.signup_ends).toLocaleString('ko-KR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })} 마감` : ''}</dd></div></dl>
+      <div><dt>개최지</dt><dd>${esc(t.venue_name || '')}</dd></div><div><dt>신청</dt><dd>${fmt.num(t.count)}${t.mode === 'solo' ? '명' : '팀'}${open ? ` · ${signupEnd(t.signup_ends)} 마감` : ''}</dd></div></dl>
     ${(t.entries || []).length ? `<p class="small muted">${t.entries.map(esc).join(' · ')}</p>` : ''}
     ${mine ? `<p class="hint good">${icon('check', 14)} ${esc((mine.names || []).join('·'))}${mine.status === 'absent' ? ' · 불참 처리됨' : ' · 신청함'}</p>` : ''}
     ${canTac ? `<details class="tn-tac" open><summary>${icon('target', 14)} 작전</summary>
