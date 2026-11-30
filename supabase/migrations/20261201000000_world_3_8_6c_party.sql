@@ -118,16 +118,14 @@ begin
   return jsonb_build_object('ok', true, 'content', '초대를 거두었습니다.');
 end $f$;
 
+revoke all on function public.world_party_accept(uuid, boolean), public.world_party_kick(uuid), public.world_party_promote(uuid), public.world_party_disband(), public.world_party_invite_cancel(uuid) from public, anon;
+grant execute on function public.world_party_accept(uuid, boolean), public.world_party_kick(uuid), public.world_party_promote(uuid), public.world_party_disband(), public.world_party_invite_cancel(uuid) to authenticated, service_role;
+grant execute on function public.world_party_respond(uuid, boolean) to fn_owner_field;
 alter function public.world_party_accept(uuid, boolean) owner to fn_owner_field;
 alter function public.world_party_kick(uuid) owner to fn_owner_field;
 alter function public.world_party_promote(uuid) owner to fn_owner_field;
 alter function public.world_party_disband() owner to fn_owner_field;
 alter function public.world_party_invite_cancel(uuid) owner to fn_owner_field;
-grant execute on function public.world_party_respond(uuid, boolean) to fn_owner_field;
-set role fn_owner_field;
-revoke all on function public.world_party_accept(uuid, boolean), public.world_party_kick(uuid), public.world_party_promote(uuid), public.world_party_disband(), public.world_party_invite_cancel(uuid) from public, anon;
-grant execute on function public.world_party_accept(uuid, boolean), public.world_party_kick(uuid), public.world_party_promote(uuid), public.world_party_disband(), public.world_party_invite_cancel(uuid) to authenticated, service_role;
-reset role;
 
 create table if not exists public.world_sanctions (
   sanction_id bigint generated always as identity primary key,
@@ -160,7 +158,7 @@ language plpgsql stable security definer set search_path to '' as $f$
 declare u timestamptz := public.world_sanction_mute_until(public.fn_owner_auth_uid());
 begin
   if u is not null then
-    raise exception '채팅이 금지된 상태입니다(% 까지). 채팅·귓속말·서신·방명록을 쓸 수 없습니다.', to_char(u at time zone 'Asia/Seoul', 'MM"월" DD"일" HH24:MI') using hint = 'muted';
+    raise exception '채팅이 금지된 상태입니다(%까지). 채팅·귓속말·서신·방명록을 쓸 수 없습니다.', to_char(u at time zone 'Asia/Seoul', 'MM"월" DD"일" HH24:MI') using hint = 'muted';
   end if;
 end $f$;
 
@@ -240,17 +238,14 @@ begin
       'by', (select character_name from public.world_characters where owner_id = s.by_id)) order by s.created_at desc) from public.world_sanctions s where s.owner_id = p_target), '[]'::jsonb));
 end $f$;
 
+revoke all on function public.world_sanction_mute_until(uuid), public.world_sanction_guard(), public.world_sanction_list(uuid), public.world_sanction_apply(uuid, text, int, text), public.world_sanction_lift(bigint) from public, anon, authenticated;
+grant execute on function public.world_sanction_list(uuid), public.world_sanction_apply(uuid, text, int, text), public.world_sanction_lift(bigint) to authenticated;
+grant execute on function public.world_sanction_rules() to authenticated, fn_owner_field;
+grant execute on function public.world_sanction_mute_until(uuid), public.world_sanction_guard() to fn_owner_field;
+grant execute on function public.world_sanction_guard() to fn_owner_19141, fn_owner_19419;
 alter function public.world_sanction_mute_until(uuid) owner to fn_owner_field;
 alter function public.world_sanction_guard() owner to fn_owner_field;
 alter function public.world_sanction_list(uuid) owner to fn_owner_field;
-revoke all on function public.world_sanction_apply(uuid, text, int, text), public.world_sanction_lift(bigint) from public, anon;
-grant execute on function public.world_sanction_apply(uuid, text, int, text), public.world_sanction_lift(bigint) to authenticated;
-grant execute on function public.world_sanction_rules() to authenticated, fn_owner_field;
-set role fn_owner_field;
-revoke all on function public.world_sanction_mute_until(uuid), public.world_sanction_guard(), public.world_sanction_list(uuid) from public, anon, authenticated;
-grant execute on function public.world_sanction_list(uuid) to authenticated;
-grant execute on function public.world_sanction_guard() to fn_owner_19141, fn_owner_19419;
-reset role;
 
 select pg_temp.yh_fix('world_hook_before_user_created', array[
   $q$  if exists (select 1 from public.world_app_meta where key = 'invite_required') then$q$,
@@ -259,6 +254,10 @@ select pg_temp.yh_fix('world_hook_before_user_created', array[
   end if;
   if exists (select 1 from public.world_app_meta where key = 'invite_required') then$q$]);
 
+
+select pg_temp.yh_fix('world_battle_action', array[
+  $q$RAISE EXCEPTION '파티 토벌 중입니다. 파티 토벌 화면에서 이번 라운드 행동을 고르세요.'; END IF;$q$,
+  $q$RAISE EXCEPTION '이 싸움은 따로 열린 토벌 화면(비장고 파수꾼·파티 토벌)에서 합니다. 그 화면으로 옮겨 이번 라운드 행동을 고르세요.' USING HINT = 'pfight'; END IF;$q$]);
 
 update public.world_patch_notes set body = body
   || E'- [파티] 파티장 이름 옆에 왕관 표시가 붙고, 파티원 화면에는 초대·내보내기·전리품 분배를 누가 하는지 안내가 보입니다. 조사원 카드에서도 파티장이 아니면 초대 단추에 그 까닭이 보입니다.\n'
@@ -270,6 +269,7 @@ update public.world_patch_notes set body = body
   || E'- [비무] 신청 마감을 「금요일 23시 59분」으로 표시합니다.\n'
   || E'- [화면] 로그인 화면과 도움말에 「출처·라이선스」를 더했습니다.\n'
   || E'- [운영] 로그인 화면과 점검 페이지 아래에 「로그인 문의」·「개인정보 처리방침」·「운영정책」을 두었습니다. 로그인이 안 되거나 초대권이 받아들여지지 않으면 「로그인 문의」의 메일로 알려 주세요.\n'
+  || E'- [비장고] 혼자 비장고 파수꾼과 싸울 때 현장 화면에 남아 행동이 막히던 것을 고쳐, 바로 토벌 화면으로 옮겨 가게 했습니다.\n'
   || E'- [운영] 새로 가입할 때 만 14세 이상인지와 운영정책·개인정보 처리방침 동의를 확인합니다.\n'
 where note_id = '3.8.0' and position('## 3.8.6' in body) > 0 and position('[파티] 파티장 이름 옆에 왕관' in body) = 0;
 

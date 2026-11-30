@@ -180,6 +180,7 @@ async function send(action, item) {
   } catch (e) {
     toast(friendlyError(e), 'error');
     if (e?.hint === 'no_battle') onEnd?.(null);
+    if (e?.hint === 'pfight') rpc('world_pfight_mine').then(id => { if (id) window.yahangGo('pfight', id); }).catch(() => {});
   } finally { busy = false; tickCooldown(); }
 }
 function refreshVitals() {
