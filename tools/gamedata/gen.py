@@ -65,6 +65,7 @@ def build(dsn):
     d['agile'] = q(dsn, "select world_agile_rules()")
     d['questXp'] = q(dsn, "select world_quest_xp_rules()")
     d['factionSpread'] = q(dsn, "select world_faction_spread_rules()")
+    d['care'] = q(dsn, "select world_care_rules()")
     d['factionPerk'] = q(dsn, "select world_faction_perk_rules()")
     d['battleItems'] = q(dsn, "select world_battle_item_rules()")
     d['itemNames'] = q(dsn, """select coalesce(json_object_agg(i.item_id, i.item_name order by i.item_id), '{}') from world_item_catalog i where i.item_id in (
