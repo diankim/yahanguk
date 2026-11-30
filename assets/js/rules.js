@@ -447,6 +447,18 @@ export const KIN = {
 };
 
 const MT = GD.mentor || { gap: 10, near_min: 10, day_cap: 60, pair_cap: 30, xp_day: 50, kinds: {}, skip: [], shop: [], post: { hours: 2, note: 30, wants: {} } };
+export const PARTY = {
+  help: '파티장(왕관 표시)만 조사원을 초대하고, 동료를 내보내고, 파티장을 넘기고, 파티를 해산합니다. 파티원은 「파티 나가기」로 언제든 떠날 수 있습니다. 다른 파티에 있는 사람도 초대할 수 있고, 받은 사람이 수락하면 그 파티를 떠나 합류합니다. 파티장이 나가면 가장 먼저 들어온 동료가 파티장이 됩니다.',
+  memberNote: leader => `초대·내보내기·전리품 분배는 파티장 ${leader}이(가) 합니다. 함께하고 싶은 조사원이 있으면 파티장에게 부탁하세요.`,
+  switchAsk: '지금 있는 파티를 떠나야 이 초대를 받을 수 있습니다. 떠나고 새 파티에 합류할까요?\n(지금 파티장이면 가장 먼저 들어온 동료가 파티장이 되고, 혼자면 파티가 해산됩니다.)',
+  inPartyNote: '수락하면 지금 파티를 떠나 합류합니다.',
+  onlyLeader: '파티장만 초대할 수 있음',
+  otherParty: '다른 파티에 있음 — 수락하면 그쪽을 떠나 합류',
+  kickAsk: n => `${n}님을 파티에서 내보낼까요?`,
+  promoteAsk: n => `${n}님에게 파티장을 넘길까요? 넘기면 초대·내보내기·분배는 ${n}님이 맡습니다.`,
+  disbandAsk: '파티를 해산할까요? 모든 동료가 파티에서 나오고, 보낸 초대도 함께 취소됩니다.',
+};
+
 export const MENTOR = {
   ...MT,
   role: (me, other) => other - me >= MT.gap ? 'mentor' : me - other >= MT.gap ? 'mentee' : '',

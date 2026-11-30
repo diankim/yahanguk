@@ -4759,3 +4759,7 @@ b.care-txt { color: var(--gold); font-weight: 600; }
 .pj-merit > span { flex: 1 1 220px; min-width: 0; }
 
 @media (max-width: 640px) { .segmented[data-seg="char-sub"] { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.pt-lead { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--gold) 22%, transparent); color: var(--gold); font-size: calc(11px * var(--fz, 1)); font-weight: 700; vertical-align: 1px; }
+.pt-lead .ico { stroke-width: 2; }
+.pt-lead-acts { flex-basis: 100%; justify-content: flex-end; gap: 4px; }
+@media (max-width: 640px) { .people li:has(> .pt-lead-acts) { flex-wrap: wrap; } .people li > .pt-lead-acts { margin-left: 46px; flex-basis: calc(100% - 46px); justify-content: flex-start; } }
