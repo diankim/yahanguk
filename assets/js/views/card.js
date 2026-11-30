@@ -2,7 +2,7 @@ import { petImage } from '../housing/petsprite.js';
 import { avatarImage, registerDesigns } from '../housing/avatarsprite.js';
 import { openDesignReport, wornDesigns } from './outfitdesign.js';
 import { reportFlag, pickReport } from '../reportflag.js';
-import { rpc, act, ask, guard, store, nameOf, esc, icon, emblem, profileOf, fmt, openLayer, openModal, closeModal, closeLayers, $ } from '../core.js';
+import { rpc, act, ask, guard, store, nameOf, esc, icon, emblem, profileOf, fmt, openLayer, openModal, closeModal, closeLayers, isGM, $ } from '../core.js';
 import { circles, inviteToCircle } from '../circles.js';
 import { bond, bondSnap, loadBond, openPropose, tokenSvg } from '../bond.js';
 import { kinTokenSvg } from '../kintoken.js';
@@ -58,7 +58,8 @@ async function draw(box, id) {
       ${c.same_party ? chip('같은 파티', 'accent') : ''}
       ${isPartner ? chip('정인', 'accent') : canBond ? `<button class="btn small" data-do="bond">${tokenSvg('heart', 14)}<span>연리 맺기</span></button>` : ''}
       ${c.same_place && !c.is_dead && !c.downed ? `<button class="btn small" data-do="trade">${icon('coin', 14)}<span>거래 제안</span></button>` : ''}
-      ${c.same_place && c.downed && !c.is_dead ? `<button class="btn small primary" data-do="rescue" data-here="구조">${icon('heart', 14)}<span>구조</span></button>` : ''}`;
+      ${c.same_place && c.downed && !c.is_dead ? `<button class="btn small primary" data-do="rescue" data-here="구조">${icon('heart', 14)}<span>구조</span></button>` : ''}
+      ${isGM(me.owner_id) && !isGM(c.owner_id) ? `<button class="btn small" data-do="sanction">${icon('flag', 14)}<span>운영진 제재</span></button>` : ''}`;
     box.innerHTML = `
       <div class="profile-card">${patternLayer(c.profile?.pattern)}<div class="pc-emblem">${emblem(c.owner_id, c.profile, 72)}</div>
         <div class="pc-info"><h3><span class="card-name${nameStyle(c.profile?.chat_hue, c.owner_id).cls}${c.nameless ? ' name-broken' : ''}" style="--hu:${nameStyle(c.profile?.chat_hue, c.owner_id).hu}"${c.nameless ? ` title="${esc(c.owner_id === store.character?.owner_id ? NAMELESS.mine : NAMELESS.other)}"` : ''}>${esc(c.nameless ? brokenName(c.character_name) : c.character_name)}</span>${sealMark(c.profile?.seal)}${c.gm ? '<span class="gm-badge" title="운영진(GM)">GM</span>' : ''}${rel === 'friends' ? `<span class="friend-mark" title="친구" aria-label="친구">${icon('users', 13)}</span>` : ''}${c.yohwa === 'frenzy' ? '<em class="yohwa-mark" title="요괴화 — 요괴의 힘이 몸을 차지한 채 한 시간을 버티는 중입니다">요괴화</em>' : ''}</h3>
@@ -105,6 +106,7 @@ async function run(b, c, box) {
     const r = await act('world_party_invite', { p_invitee_id: id }); again(); return r;
   });
   if (k === 'circle') return inviteToCircle(id, c.character_name);
+  if (k === 'sanction') return (await import('../sanction.js')).openSanction(id, c.character_name);
   if (k === 'bond') return openPropose(id, c.character_name);
   if (k === 'trade') { close(); const { openDirectTrade } = await import('./services.js'); return openDirectTrade(id); }
   if (k === 'spar') return guard(b, () => act('world_spar_challenge', { p_target: id }));
