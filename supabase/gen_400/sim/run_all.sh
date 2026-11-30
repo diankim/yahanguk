@@ -7,7 +7,7 @@ OUT=${YH_SIM_OUT:-$HERE/out}
 STAGE=${1:-}
 PAR=${2:-4}
 if [ -z "$STAGE" ]; then
-  echo "usage: run_all.sh <check|hard|ug|ugdh|raid|all> [parallel]"; exit 1
+  echo "usage: run_all.sh <check|hard|ug|ugdh|raid|neol|all> [parallel]"; exit 1
 fi
 mkdir -p "$OUT"
 Q="$OUT/queue.$STAGE"; R="$OUT/$STAGE.jsonl"; : > "$Q"
@@ -59,8 +59,9 @@ if [ "$STAGE" = ug ] || [ "$STAGE" = all ]; then
     for s in 0.31 0.32 0.33; do gw $b "$T4A" perfect ultimate $s '{"tier": 8, "enh": 5}'; done
   done
 fi
-if [ "$STAGE" = raid ] || [ "$STAGE" = all ]; then
-  for b in neol shadow; do
+if [ "$STAGE" = raid ] || [ "$STAGE" = all ] || [ "$STAGE" = neol ]; then
+  BOSSES="neol shadow"; [ "$STAGE" = neol ] && BOSSES=neol
+  for b in $BOSSES; do
     for s in 0.31 0.32 0.33 0.34 0.35; do raid $b "$R13" best $s 3600 100; raid $b "$R13" half $s 3600 100; done
     for s in 0.36 0.37 0.38; do raid $b "$R13" none $s 3600 100; done
     for s in 0.41 0.42 0.43; do raid $b "$R8" best $s 3600 100; raid $b "$R20" best $s 3600 100; done
