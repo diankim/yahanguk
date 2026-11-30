@@ -138,7 +138,7 @@ const S = [
           <li><b>음량</b>: 「전체 음량」으로 배경음악·환경음·효과음을 한꺼번에 조절하고, 그 아래에서 하나씩 따로 정합니다.</li>
           <li><b>알림음</b>은 종류마다 켜고 끕니다. 귓속말 · 채팅에서 내 이름이 불림 · 탐색력 가득 · 쉬기 다시 가능 · 원정 귀환 · 자율 활동 끝이 있습니다.</li>
           <li>게임 창을 여럿 열면 소리는 한 창에서만 납니다. 휴대폰은 화면을 끄거나 다른 앱으로 가면 소리를 멈춥니다.</li>
-          <li>악기 소리: FluidR3 GM 사운드폰트 · Frank Wen · CC BY 3.0</li></ul></li>
+          <li>악기 소리: FluidR3 GM 사운드폰트 · Frank Wen · CC BY 3.0 <button type="button" class="btn sm" data-credits>출처·라이선스</button></li></ul></li>
       <li><b>패치노트·공지</b> 도움말·설정 위의 「패치노트」에서 바뀐 내용을 봅니다. 맨 위에는 늘 펼쳐진 공지가 있고, 채팅의 「#패치노트」를 누르면 바로 열립니다.</li>
       <li><b>한 계정 한 곳 접속</b> 한 계정은 한 브라우저에서만 접속합니다. 다른 곳에서 로그인하면 먼저 접속한 곳은 스스로 로그아웃하고, 로그인 화면에 까닭이 뜹니다. 로그아웃은 설정 페이지 위 단추·설정 › 계정·프로필 창에 있습니다.</li>
       <li><b>제보·소감</b> 도움말·설정의 「제보·소감」으로 오류·밸런스·제안·소감을 운영진에게 보냅니다.
@@ -2612,6 +2612,7 @@ export function render(el, { standalone = false } = {}) {
     if (!standalone && $('[data-gw-can]', list)) import('./item.js').then(m => m.fillGwWhen(list)).catch(() => {});
   };
   $('#g-q', el).oninput = e => { gq = e.target.value; paint(); };
+  el.addEventListener('click', e => { if (e.target.closest('[data-credits]')) import('../credits.js').then(m => m.openCredits()); });
   $$('[data-gk]', el).forEach(b => b.onclick = () => { gsel = b.dataset.gk; gq = ''; $('#g-q', el).value = ''; paint(); $('#g-list', el)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   if (standalone) { paint(); return; }
   $('#tut-again', el).onclick = () => startTutorial(0);
