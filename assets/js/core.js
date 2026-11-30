@@ -72,6 +72,7 @@ export function friendlyError(e) {
   if (/permission denied/i.test(msg)) return '이 작업을 할 권한이 없습니다.';
   if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return '서버에 연결할 수 없습니다. 네트워크를 확인하세요.';
   if (/Invalid login credentials/i.test(msg)) return '아이디 또는 비밀번호가 올바르지 않습니다.';
+  if (/User is banned|user_banned/i.test(msg) || e?.code === 'user_banned') return '이용이 정지된 계정입니다. 알림으로 받은 까닭을 보거나, 이의가 있으면 아래 「로그인 문의」로 알려 주세요.';
   if (/Email not confirmed/i.test(msg)) return '이메일 인증을 완료한 뒤 로그인하세요.';
   if (/User already registered|already been registered/i.test(msg)) return '이미 쓰이는 아이디입니다. 다른 아이디를 정하세요.';
   if (/Email signups are disabled|Signups not allowed/i.test(msg)) return '지금은 가입을 받지 않습니다. 운영진에게 알려 주세요.';

@@ -4300,3 +4300,13 @@ b.care-txt { color: var(--gold); font-weight: 600; }
 .pt-lead .ico { stroke-width: 2; }
 .pt-lead-acts { flex-basis: 100%; justify-content: flex-end; gap: 4px; }
 @media (max-width: 640px) { .people li:has(> .pt-lead-acts) { flex-wrap: wrap; } .people li > .pt-lead-acts { margin-left: 46px; flex-basis: calc(100% - 46px); justify-content: flex-start; } }
+.auth-card .auth-agree { display: flex; align-items: flex-start; gap: 8px; font-size: calc(12px * var(--fz, 1)); line-height: 1.5; color: var(--muted); }
+.auth-card .auth-agree a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+.sc-form { display: grid; gap: 10px; margin-bottom: 12px; }
+.sc-form .btn.primary { justify-self: start; }
+.sc-kinds { flex-wrap: wrap; gap: 6px; }
+.sc-state { display: inline-flex; margin-left: 6px; vertical-align: 1px; }
+.sc-state .chip { width: auto; }
+.sc-k { cursor: pointer; }
+.sc-k input { margin: 0 4px 0 0; }
+.auth-card .auth-agree input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; }

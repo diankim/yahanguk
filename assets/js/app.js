@@ -154,7 +154,8 @@ function renderAuth(mode = 'login', notice = '') {
       <label class="field"><span>아이디</span><input name="uid" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="latin" required maxlength="40" placeholder="영문 소문자·숫자 4~16자"></label>
       <label class="field"><span>비밀번호</span><input name="password" type="password" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}" required minlength="6" placeholder="6자 이상"></label>
       ${mode === 'signup' ? `<label class="field"><span>비밀번호 확인</span><input name="password2" type="password" autocomplete="new-password" required minlength="6"></label>
-      <label class="field"><span>초대권 번호</span><input name="invite" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="영문 대문자·숫자 8자"></label>` : ''}
+      <label class="field"><span>초대권 번호</span><input name="invite" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="영문 대문자·숫자 8자"></label>
+      <label class="check auth-agree"><input type="checkbox" name="agree"><span>만 14세 이상이며, <a href="policy.html#rules" target="_blank" rel="noopener">운영정책</a>과 <a href="policy.html#privacy" target="_blank" rel="noopener">개인정보 처리방침</a>을 읽고 동의합니다.</span></label>` : ''}
       <p class="form-msg ${notice ? 'show' : ''}" id="auth-msg">${esc(notice)}</p>
       <button class="btn primary block" type="submit">${mode === 'login' ? '로그인' : '계정 만들기'}</button>
       <p class="fine">${mode === 'login' ? '처음이라면 회원가입 후 캐릭터를 만들어 입국합니다. 이미 계정이 있으면 초대권 없이 그대로 로그인합니다.' : '새 가입에는 조사원에게 받은 초대권 번호가 필요합니다(서버를 다시 연 때부터 7일 동안). 아이디는 로그인에만 쓰이고 다른 조사원에게 보이지 않습니다. 가입 후 캐릭터 이름·직업·소속을 정합니다. ' + IDENTITY_NOTE}</p>
@@ -179,6 +180,7 @@ function renderAuth(mode = 'login', notice = '') {
     if (!raw || pw.length < 6) return say('아이디와 6자 이상의 비밀번호를 입력하세요.');
     if (mode === 'signup' && !ID_RULE.test(raw)) return say('아이디는 영문 소문자와 숫자 4~16자로 정하세요.');
     if (mode === 'signup' && pw !== String(f.get('password2') || '')) return say('비밀번호 확인이 일치하지 않습니다.');
+    if (mode === 'signup' && !f.get('agree')) return say('만 14세 이상인지와 운영정책·개인정보 처리방침 동의를 확인해 주세요.');
     btn.disabled = true;
     expectLogin();
     try {
@@ -188,7 +190,7 @@ function renderAuth(mode = 'login', notice = '') {
         await claimSession();
       } else {
         const invite = String(f.get('invite') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-        const { data, error } = await db.auth.signUp({ email, password: pw, options: invite ? { data: { invite } } : undefined });
+        const { data, error } = await db.auth.signUp({ email, password: pw, options: { data: { ...(invite ? { invite } : {}), agree: '1', agree_at: new Date().toISOString() } } });
         if (error) throw error;
         if (data.session) await claimSession();
         if (!data.session) return renderAuth('login', '가입은 되었지만 바로 로그인되지 않았습니다. 운영진에게 알려 주세요.');

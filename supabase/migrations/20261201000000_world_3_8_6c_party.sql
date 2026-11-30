@@ -129,6 +129,137 @@ revoke all on function public.world_party_accept(uuid, boolean), public.world_pa
 grant execute on function public.world_party_accept(uuid, boolean), public.world_party_kick(uuid), public.world_party_promote(uuid), public.world_party_disband(), public.world_party_invite_cancel(uuid) to authenticated, service_role;
 reset role;
 
+create table if not exists public.world_sanctions (
+  sanction_id bigint generated always as identity primary key,
+  owner_id uuid not null,
+  kind text not null check (kind in ('warn', 'mute', 'suspend', 'ban')),
+  reason text not null,
+  until timestamptz,
+  by_id uuid,
+  created_at timestamptz not null default now(),
+  lifted_at timestamptz,
+  lifted_by uuid
+);
+create index if not exists idx_world_sanctions_owner on public.world_sanctions(owner_id, kind) where lifted_at is null;
+alter table public.world_sanctions enable row level security;
+revoke all on public.world_sanctions from public, anon, authenticated;
+grant select, insert, update on public.world_sanctions to fn_owner_field;
+grant usage on sequence public.world_sanctions_sanction_id_seq to fn_owner_field;
+
+create or replace function public.world_sanction_rules() returns jsonb language sql immutable set search_path to '' as $f$
+  select '{"order": ["warn", "mute", "suspend", "ban"], "names": {"warn": "경고", "mute": "채팅 금지", "suspend": "기간 정지", "ban": "영구 정지"}, "hours": [1, 24, 72, 168, 720], "reason_max": 200}'::jsonb
+$f$;
+
+create or replace function public.world_sanction_mute_until(p_uid uuid) returns timestamptz
+language sql stable security definer set search_path to '' as $f$
+  select max(s.until) from public.world_sanctions s where s.owner_id = p_uid and s.kind = 'mute' and s.lifted_at is null and s.until > now()
+$f$;
+
+create or replace function public.world_sanction_guard() returns void
+language plpgsql stable security definer set search_path to '' as $f$
+declare u timestamptz := public.world_sanction_mute_until(public.fn_owner_auth_uid());
+begin
+  if u is not null then
+    raise exception '채팅이 금지된 상태입니다(% 까지). 채팅·귓속말·서신·방명록을 쓸 수 없습니다.', to_char(u at time zone 'Asia/Seoul', 'MM"월" DD"일" HH24:MI') using hint = 'muted';
+  end if;
+end $f$;
+
+create or replace function pg_temp.yh_guard_first(p_fn text) returns void language plpgsql as $f$
+declare d text;
+begin
+  select pg_get_functiondef(p.oid) into strict d from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = p_fn;
+  if position('world_sanction_guard()' in d) > 0 then return; end if;
+  if d !~* E'\\n[ \\t]*begin[ \\t]*\\n' then raise exception '% 에서 begin 줄을 못 찾음', p_fn; end if;
+  execute regexp_replace(d, E'\\n([ \\t]*begin)[ \\t]*\\n', E'\n\\1\n  perform public.world_sanction_guard();\n', 'i');
+end $f$;
+select pg_temp.yh_guard_first('world_chat_send');
+select pg_temp.yh_guard_first('world_circle_send');
+select pg_temp.yh_guard_first('world_party_chat_send');
+select pg_temp.yh_guard_first('world_letter_send');
+select pg_temp.yh_guard_first('world_housing_guest_write');
+
+create or replace function public.world_sanction_apply(p_target uuid, p_kind text, p_hours int, p_reason text) returns jsonb
+language plpgsql security definer set search_path to '' as $f$
+declare uid uuid := public.fn_owner_auth_uid(); r jsonb := public.world_sanction_rules(); u timestamptz; nm text; why text := left(btrim(coalesce(p_reason, '')), 200); sid bigint; msg text;
+begin
+  if uid is null or not exists (select 1 from public.world_staff where owner_id = uid) then raise exception '운영진만 제재할 수 있습니다.'; end if;
+  if p_target is null or p_target = uid then raise exception '제재할 조사원을 확인하세요.'; end if;
+  if exists (select 1 from public.world_staff where owner_id = p_target) then raise exception '운영진은 제재할 수 없습니다.'; end if;
+  if not (r -> 'names' ? coalesce(p_kind, '')) then raise exception '제재 종류를 고르세요.'; end if;
+  if why = '' then raise exception '까닭을 적어 주세요.'; end if;
+  if p_kind in ('mute', 'suspend') then
+    if not ((r -> 'hours') @> to_jsonb(p_hours)) then raise exception '기간을 고르세요.'; end if;
+    u := now() + make_interval(hours => p_hours);
+  end if;
+  if not exists (select 1 from auth.users au where au.id = p_target) then raise exception '대상 계정을 찾을 수 없습니다.'; end if;
+  select character_name into nm from public.world_characters where owner_id = p_target;
+  insert into public.world_sanctions(owner_id, kind, reason, until, by_id) values (p_target, p_kind, why, u, uid) returning sanction_id into sid;
+  if p_kind in ('suspend', 'ban') then
+    update auth.users set banned_until = greatest(coalesce(banned_until, now()), coalesce(u, 'infinity'::timestamptz)) where auth.users.id = p_target;
+    if to_regclass('auth.refresh_tokens') is not null then execute 'delete from auth.refresh_tokens where user_id = $1' using p_target::text; end if;
+    if to_regclass('auth.sessions') is not null then execute 'delete from auth.sessions where user_id = $1' using p_target; end if;
+    update public.world_active_sessions set session_id = gen_random_uuid() where owner_id = p_target;
+  end if;
+  msg := case p_kind
+    when 'warn' then '운영정책 위반으로 경고를 받았습니다. 까닭: ' || why
+    when 'mute' then to_char(u at time zone 'Asia/Seoul', 'MM"월" DD"일" HH24:MI') || '까지 채팅·귓속말·서신·방명록을 쓸 수 없습니다. 까닭: ' || why
+    when 'suspend' then to_char(u at time zone 'Asia/Seoul', 'MM"월" DD"일" HH24:MI') || '까지 이용이 정지되었습니다. 까닭: ' || why
+    else '영구 이용 정지되었습니다. 까닭: ' || why end;
+  insert into public.world_notifications(user_id, kind, title, content, payload)
+  values (p_target, 'sanction', '운영진 제재 · ' || (r -> 'names' ->> p_kind), msg || ' · 이의가 있으면 로그인 화면의 「로그인 문의」로 알려 주세요.', jsonb_build_object('sanction_id', sid, 'kind', p_kind));
+  return jsonb_build_object('ok', true, 'sanction_id', sid, 'content', coalesce(nm, '조사원') || '님에게 「' || (r -> 'names' ->> p_kind) || '」을(를) 걸었습니다.');
+end $f$;
+
+create or replace function public.world_sanction_lift(p_id bigint) returns jsonb
+language plpgsql security definer set search_path to '' as $f$
+declare uid uuid := public.fn_owner_auth_uid(); s public.world_sanctions%rowtype; nx timestamptz;
+begin
+  if uid is null or not exists (select 1 from public.world_staff where owner_id = uid) then raise exception '운영진만 제재를 풀 수 있습니다.'; end if;
+  select * into s from public.world_sanctions where sanction_id = p_id for update;
+  if not found or s.lifted_at is not null then raise exception '걸려 있는 제재가 아닙니다.'; end if;
+  update public.world_sanctions set lifted_at = now(), lifted_by = uid where sanction_id = p_id;
+  if s.kind in ('suspend', 'ban') then
+    select max(coalesce(until, 'infinity'::timestamptz)) into nx from public.world_sanctions
+     where owner_id = s.owner_id and kind in ('suspend', 'ban') and lifted_at is null and coalesce(until, 'infinity'::timestamptz) > now();
+    update auth.users set banned_until = nx where auth.users.id = s.owner_id;
+  end if;
+  if s.kind <> 'warn' then
+    insert into public.world_notifications(user_id, kind, title, content, payload)
+    values (s.owner_id, 'sanction', '운영진 제재 풀림', '걸려 있던 제재가 풀렸습니다.', jsonb_build_object('sanction_id', p_id, 'lifted', true));
+  end if;
+  return jsonb_build_object('ok', true, 'content', '제재를 풀었습니다.');
+end $f$;
+
+create or replace function public.world_sanction_list(p_target uuid) returns jsonb
+language plpgsql stable security definer set search_path to '' as $f$
+declare uid uuid := public.fn_owner_auth_uid();
+begin
+  if uid is null or not exists (select 1 from public.world_staff where owner_id = uid) then raise exception '운영진만 볼 수 있습니다.'; end if;
+  return jsonb_build_object('rules', public.world_sanction_rules(), 'list', coalesce((select jsonb_agg(jsonb_build_object('id', s.sanction_id, 'kind', s.kind, 'reason', s.reason, 'until', s.until,
+      'at', s.created_at, 'lifted_at', s.lifted_at, 'active', s.lifted_at is null and (s.kind in ('warn', 'ban') or s.until > now()),
+      'by', (select character_name from public.world_characters where owner_id = s.by_id)) order by s.created_at desc) from public.world_sanctions s where s.owner_id = p_target), '[]'::jsonb));
+end $f$;
+
+alter function public.world_sanction_mute_until(uuid) owner to fn_owner_field;
+alter function public.world_sanction_guard() owner to fn_owner_field;
+alter function public.world_sanction_list(uuid) owner to fn_owner_field;
+revoke all on function public.world_sanction_apply(uuid, text, int, text), public.world_sanction_lift(bigint) from public, anon;
+grant execute on function public.world_sanction_apply(uuid, text, int, text), public.world_sanction_lift(bigint) to authenticated;
+grant execute on function public.world_sanction_rules() to authenticated, fn_owner_field;
+set role fn_owner_field;
+revoke all on function public.world_sanction_mute_until(uuid), public.world_sanction_guard(), public.world_sanction_list(uuid) from public, anon, authenticated;
+grant execute on function public.world_sanction_list(uuid) to authenticated;
+grant execute on function public.world_sanction_guard() to fn_owner_19141, fn_owner_19419;
+reset role;
+
+select pg_temp.yh_fix('world_hook_before_user_created', array[
+  $q$  if exists (select 1 from public.world_app_meta where key = 'invite_required') then$q$,
+  $q$  if coalesce(event -> 'user' -> 'user_metadata' ->> 'agree', '') <> '1' then
+    return jsonb_build_object('error', jsonb_build_object('http_code', 403, 'message', '만 14세 이상인지와 운영정책·개인정보 처리방침 동의를 확인해 주세요.'));
+  end if;
+  if exists (select 1 from public.world_app_meta where key = 'invite_required') then$q$]);
+
+
 update public.world_patch_notes set body = body
   || E'- [파티] 파티장 이름 옆에 왕관 표시가 붙고, 파티원 화면에는 초대·내보내기·전리품 분배를 누가 하는지 안내가 보입니다. 조사원 카드에서도 파티장이 아니면 초대 단추에 그 까닭이 보입니다.\n'
   || E'- [파티] 파티장은 동료를 내보내거나 파티장을 넘기거나 파티를 해산할 수 있고, 보낸 초대를 거둘 수 있습니다.\n'
@@ -138,6 +269,8 @@ update public.world_patch_notes set body = body
   || E'- [싸움 화면] 백야 판이 더 크게 보입니다.\n'
   || E'- [비무] 신청 마감을 「금요일 23시 59분」으로 표시합니다.\n'
   || E'- [화면] 로그인 화면과 도움말에 「출처·라이선스」를 더했습니다.\n'
+  || E'- [운영] 로그인 화면과 점검 페이지 아래에 「로그인 문의」·「개인정보 처리방침」·「운영정책」을 두었습니다. 로그인이 안 되거나 초대권이 받아들여지지 않으면 「로그인 문의」의 메일로 알려 주세요.\n'
+  || E'- [운영] 새로 가입할 때 만 14세 이상인지와 운영정책·개인정보 처리방침 동의를 확인합니다.\n'
 where note_id = '3.8.0' and position('## 3.8.6' in body) > 0 and position('[파티] 파티장 이름 옆에 왕관' in body) = 0;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261201000000', now())
