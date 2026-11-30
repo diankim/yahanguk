@@ -118,6 +118,7 @@ begin
   return jsonb_build_object('ok', true, 'content', '초대를 거두었습니다.');
 end $f$;
 
+grant create on schema public to fn_owner_field;
 revoke all on function public.world_party_accept(uuid, boolean), public.world_party_kick(uuid), public.world_party_promote(uuid), public.world_party_disband(), public.world_party_invite_cancel(uuid) from public, anon;
 grant execute on function public.world_party_accept(uuid, boolean), public.world_party_kick(uuid), public.world_party_promote(uuid), public.world_party_disband(), public.world_party_invite_cancel(uuid) to authenticated, service_role;
 grant execute on function public.world_party_respond(uuid, boolean) to fn_owner_field;
@@ -246,6 +247,7 @@ grant execute on function public.world_sanction_guard() to fn_owner_19141, fn_ow
 alter function public.world_sanction_mute_until(uuid) owner to fn_owner_field;
 alter function public.world_sanction_guard() owner to fn_owner_field;
 alter function public.world_sanction_list(uuid) owner to fn_owner_field;
+revoke create on schema public from fn_owner_field;
 
 select pg_temp.yh_fix('world_hook_before_user_created', array[
   $q$  if exists (select 1 from public.world_app_meta where key = 'invite_required') then$q$,
