@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from rules import BOT_RULES
 
-PARTS = ['a_core.sql', 'b_pick.sql', 'c_tourney.sql', 'd_rules.sql', 'f_finds.sql']
+PARTS = ['a_core.sql', 'b_pick.sql', 'c_tourney.sql', 'd_rules.sql', 'f_finds.sql', 'g_tutorial.sql']
 
 
 def q(s, tag):

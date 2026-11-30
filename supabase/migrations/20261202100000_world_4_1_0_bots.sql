@@ -1609,6 +1609,32 @@ end $f$;
 revoke all on function public.world_region_finds(text) from public, anon;
 grant execute on function public.world_region_finds(text) to authenticated;
 
+CREATE OR REPLACE FUNCTION public.world_tutorial_snapshot()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public'
+AS $function$
+declare uid uuid := public.fn_owner_auth_uid(); f jsonb;
+begin
+  if uid is null then raise exception '로그인이 필요합니다.'; end if;
+  if not exists (select 1 from public.world_characters where owner_id = uid) then raise exception '캐릭터를 먼저 만드세요.'; end if;
+  select flags into f from public.world_tutorial_state where owner_id = uid;
+  return jsonb_build_object(
+    'flags', coalesce(f, '{}'::jsonb),
+    'saved', f is not null,
+    'ui', (select jsonb_build_object('prefs', u.prefs, 'at', u.updated_at) from public.world_ui_prefs u where u.owner_id = uid),
+    'progress', jsonb_build_object(
+      'supply', (select count(*) from (select 1 from public.world_events e where e.actor_id = uid and e.event_type = 'supply' limit 3) x),
+      'outside', (select count(*) from (select 1 from public.world_events e where e.actor_id = uid and e.event_type = 'explore' limit 3) x)
+                 + (select count(*) from (select 1 from public.world_events e where e.actor_id = uid and e.event_type = 'travel'
+                      and exists (select 1 from public.world_map_regions r where r.region_id = e.payload ->> 'region_id' and not coalesce(r.is_safe_zone, false)) limit 3) x),
+      'search', (select count(*) from (select 1 from public.world_events e where e.actor_id = uid and e.event_type = 'explore' limit 3) x),
+      'gather', (select count(*) from (select 1 from public.world_events e where e.actor_id = uid and e.event_type = 'gather' limit 3) x),
+      'victory', (select count(*) from (select 1 from public.world_events e where e.actor_id = uid and e.event_type = 'combat' and e.payload ->> 'defeated' = 'true' limit 3) x),
+      'clue', (select count(*) from (select 1 from public.world_events e where e.actor_id = uid and e.event_type = 'explore' and e.payload ->> 'outcome' = 'clue' limit 3) x)));
+end $function$;
+
 insert into public.world_patch_notes(note_id, title, body) values ('4.1.0', $pt$4.1 · 함께 서는 이들$pt$, $pn$## 4.1
 - [깊은 판] 귀허의 주인·먹그림자·값귀·백야·도해수·땅울이의 깊은 판은 이제 둘 이상이 함께 섭니다. 혼자라면 대기실의 「동료 봇과 함께 서기」에서 동료 봇 셋을 데리고 넷이서 섭니다. 내 직업을 넣어 방패 1·치유 1·공격 2가 되도록 남은 자리의 동료를 역할마다 고릅니다. 이야기판은 지금처럼 혼자서도 섭니다.
 - [동료 봇] 본편에서 만난 열 사람이 직업마다 한 명씩 함께 섭니다 — 북령 호송대장 여운비(호위 무사)·수향 잠수꾼 청파(월궁 사수)·적월 무녀 단비(퇴마관)·정청 서기관 연서희(의무관)·묵창 출납 서리 희수(봉인술사)·흑련 거둠꾼 월하(암영 검객)·반요촌 길잡이 여울(조련사)·남명 정찰대장 갈매(혈기사)·정청 감찰관 한설(여명 창객)·천명 관측관 서하람(진법가).
@@ -1619,7 +1645,8 @@ insert into public.world_patch_notes(note_id, title, body) values ('4.1.0', $pt$
 - [비무] 팀전은 이제 혼자 신청합니다. 경기 직전에 그날 나서는 사람끼리 무작위로 두 사람씩 짝을 짓고, 사람이 홀수면 남은 한 사람은 그 회차 참가자 평균 능력의 동료 봇과 짝이 됩니다. 같은 파티끼리 함께 신청하는 길은 없어졌습니다.
 - [가방] 소모품에 「기운」 칩(전투·발견·버팀·이동·회복)을 더했습니다. 음식·비약이 주는 기운의 효과 갈래로 거릅니다.
 - [가방] 재료에 「갈래」 칩(어류·식재료·채집·전리품·기타)을 더했습니다. 창고에서도 재료를 같은 갈래로 나눠 봅니다.
-- [지도] 지역을 누르면 그곳에서 얻는 것이 보입니다 — 답사도 30%부터 채집 재료·낚시터, 70%부터 토벌 전리품, 100%면 특산물, 찾은 명소. 재료 이름을 누르면 물품 정보가 열립니다.$pn$)
+- [지도] 지역을 누르면 그곳에서 얻는 것이 보입니다 — 답사도 30%부터 채집 재료·낚시터, 70%부터 토벌 전리품, 100%면 특산물, 찾은 명소. 재료 이름을 누르면 물품 정보가 열립니다.
+- [접속] 접속할 때 불러오는 처음 안내 정보를 가볍게 해, 여럿이 한꺼번에 새로고침할 때 느려지던 것을 줄였습니다.$pn$)
 on conflict (note_id) do update set title = excluded.title, body = excluded.body;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261202100000', now())
