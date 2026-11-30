@@ -533,7 +533,6 @@ function drawDetail() {
         <div class="chips">${zone?.is_safe_zone ? chip('안전지대', 'ok') : danger(r.danger_level)}${chip(nameOf(r.region_type))}${chip(`Lv.${r.min_level}+`)}</div>
         ${zone?.is_safe_zone ? `<p class="hint ok">${icon('shield', 14)} ${esc(zone.shop_name || '상점')}${weakSafe(r.region_id) ? ' · 빈약한 안전지대' : ` · 거래소${zone.has_stable ? ' · 마구간' : ''}`} · 전투 없음</p>` : ''}
         <p class="desc">${esc(r.description || '')}</p>
-        ${!zone?.is_safe_zone ? `<dl class="kv"><div><dt>요괴</dt><dd>${monsters.length ? monsters.map(m => esc(m.monster_name)).join(', ') : '미확인'}</dd></div></dl><dl class="kv finds" data-finds></dl>` : ''}
         ${route && route.length > 1 ? `<div class="route-box"><b data-quote>${icon('route', 14)} 경로 ${est.hops}구간 · 약 ${fmt.remain(est.secs * 1000)}${est.walk ? ' · 걸어서' : ''}${famTag(r.region_id)}</b>
           <ol class="route-steps">${route.map((x, i) => `<li class="${i === 0 ? 'from' : i === route.length - 1 ? 'to' : ''}">${esc(x.region_name)}</li>`).join('')}</ol>
           <p class="muted small">여러 구간을 한 번에 이어 갑니다. 중간 지역에서는 멈추지 않고 마지막 도착만 알립니다. 준비금 ${fmt.jeon(5 * est.hops)}<span data-quote-fare>${fareLine(est)}</span></p><div data-quote-walk>${walkHint(est)}</div></div>` : ''}
@@ -547,6 +546,7 @@ function drawDetail() {
           <div class="btn-row" data-ride-go-row ${rideLeft() && rideGroup ? '' : 'hidden'}><button class="btn small primary" data-ride-go>지금 출발</button><span class="muted small">수락한 파티원과 바로 떠납니다</span></div>
           <div class="btn-row">${members.length > 1 ? `<button class="btn small primary" data-ride-all ${rideLeft() ? 'disabled' : ''}>${icon('users', 14)}<span>모두에게 동승 요청</span></button>` : ''}${members.map(m => `<button class="btn small" data-ride="${esc(m.owner_id)}" ${rideLeft() ? 'disabled' : ''}>${icon('users', 14)}<span>${esc(m.character_name)} 동승 요청</span></button>`).join('')}</div></div>` : ''}
         ${!reason && !isHere && route?.length > 1 && !members.length && (partyData?.members || []).some(m => m.owner_id !== c.owner_id) ? `<p class="muted small help-line">${icon('users', 14)} ${(partyData?.members || []).some(m => m.owner_id !== c.owner_id && m.location === c.location) ? '같은 곳의 파티원이 싸우는 중이거나 쓰러져 있어 동승을 요청할 수 없습니다' : '같은 곳에 있는 파티원이 없어 동승을 요청할 수 없습니다'}${helpQ(RIDE_TIP, '동승 안내')}</p>` : ''}
+        ${!zone?.is_safe_zone ? `<dl class="kv"><div><dt>요괴</dt><dd>${monsters.length ? monsters.map(m => esc(m.monster_name)).join(', ') : '미확인'}</dd></div></dl><dl class="kv finds" data-finds></dl>` : ''}
       </div>
     </article>`;
   if (route && route.length > 1 && !reason) fillQuote(box, r.region_id, est);
