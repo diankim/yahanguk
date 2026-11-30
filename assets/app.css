@@ -762,7 +762,7 @@ body.chat-open .toasts { top: calc(var(--top-h) + 12px); bottom: auto; z-index: 
 [data-theme=heukbaek] .by-map .by-cell.by-brush { fill: color-mix(in srgb, #000 40%, var(--bg)); }
 [data-theme=heukbaek] .by-map .by-cell.by-brush.due { fill: color-mix(in srgb, #000 65%, var(--bg)); }
 [data-tone=light] body.wn::after { background: radial-gradient(ellipse at center, rgb(70 82 104 / 0) 50%, rgb(70 82 104 / .16) 100%); backdrop-filter: none; -webkit-backdrop-filter: none; }
-[data-tone=light] { --ok: #1f9a58; --warn: #c47a08; --bad: #d1372d; --hp: #cc3b2e; --mp: #3566dc; --sp: #9447d6; --ki: #b08400; --er: #7446c2; }
+[data-tone=light] { --ok: #4a9e6e; --warn: #d98a2b; --bad: #d64a3c; --hp: #e0604a; --mp: #3f8fc4; --sp: #8a62c8; --ki: #e6a93a; --er: #a0609e; }
 [data-tone=light] .modal-backdrop { background: rgb(30 25 20 / .35); }
 [data-tone=light] .toast { box-shadow: none; }
 [data-tone=light] .map-frame { background: var(--surface-2); }
