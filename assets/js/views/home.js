@@ -160,7 +160,7 @@ function drawBattle(pty) {
   const onCall = b => guard(b, async () => { const r = await act('world_pfight_call'); if (r?.fight_id) window.yahangGo('pfight', r.fight_id); return r; });
   renderBattle($('#battle-box', el), snap, r => { if (!r) invalidate('world_field_snapshot'); draw(); }, near ? { call: near, onCall } : null);
   if (entering) { window.scrollTo(0, 0); requestAnimationFrame(() => { if (el.isConnected && $('#battle-box', el)) window.scrollTo(0, 0); }); }
-  if (pty?.party) rpc('world_pfight_mine').then(id => { if (id && el?.isConnected) window.yahangGo('pfight', id); }).catch(() => {});
+  rpc('world_pfight_mine').then(id => { if (id && el?.isConnected) window.yahangGo('pfight', id); }).catch(() => {});
 }
 
 function sceneTint(r) {
