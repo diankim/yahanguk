@@ -102,3 +102,21 @@ $q$    st := coalesce(nullif(current_setting('yh.duel_bots', true), '')::jsonb -
 select pg_temp.yh_fix('world_tourney_finish', array[
 $q$  for u in select unnest(members) from public.world_tourney_entries where entry_id = ch loop$q$,
 $q$  for u in select x.u from public.world_tourney_entries e, unnest(e.members) x(u) where e.entry_id = ch and exists (select 1 from public.world_characters c where c.owner_id = x.u) loop$q$]);
+
+select pg_temp.yh_fix('world_scene_folks', array[
+  $q$    if nm is null then continue; end if;$q$,
+  $q$    if nm is null and r ? 'bot' then
+      total := total + 1;
+      if jsonb_array_length(res) < cap then
+        res := res || jsonb_build_array(r - 'bot' || jsonb_build_object('id', pid, 'name', split_part(r -> 'bot' ->> 'name', ' ', -1), 'job', r -> 'bot' ->> 'job', 'look', '{}'::jsonb, 'pet', null, 'me', false, 'bot', true));
+      end if;
+      continue;
+    end if;
+    if nm is null then continue; end if;$q$]);
+
+select pg_temp.yh_fix('world_tourney_view', array[
+  $q$jsonb_build_object('id', z.u, 'role', 'fighter', 'side', z.s)$q$,
+  $q$jsonb_build_object('id', z.u, 'role', 'fighter', 'side', z.s) || case when coalesce(t.bots, '{}'::jsonb) ? z.u::text then jsonb_build_object('bot', t.bots -> z.u::text) else '{}'::jsonb end$q$,
+  $q$      || coalesce((select jsonb_agg(jsonb_build_object('id', x.owner_id)) from public.world_tourney_entrants x where x.t_id = p_t), '[]'::jsonb)));$q$,
+  $q$      || coalesce((select jsonb_agg(jsonb_build_object('id', x.owner_id)) from public.world_tourney_entrants x where x.t_id = p_t), '[]'::jsonb)
+      || coalesce((select jsonb_agg(jsonb_build_object('id', b.k, 'bot', b.v)) from jsonb_each(coalesce(t.bots, '{}'::jsonb)) b(k, v)), '[]'::jsonb)));$q$]);

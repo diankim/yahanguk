@@ -248,6 +248,13 @@ function place(lay, list) {
 }
 
 const lit = (c, k) => { const r = c & 255, g = c >> 8 & 255, b = c >> 16 & 255, f = v => Math.min(255, Math.round(v + (255 - v) * k)); return (255 << 24 | f(b) << 16 | f(g) << 8 | f(r)) >>> 0; };
+const shade = (put, buf, foot) => (x, y) => {
+  if (x < 0 || y < 0 || x >= W || y >= H) return;
+  const a = Math.pow(Math.max(0, Math.min(1, (foot - y) / 34)), 0.8) * 0.96;
+  if (a < 0.04) return;
+  const b = buf[y * W + x], mix = (s, d) => Math.round(s * (1 - a) + d * a);
+  put(x, y, (255 << 24 | mix(b >> 16 & 255, 16) << 16 | mix(b >> 8 & 255, 11) << 8 | mix(b & 255, 12)) >>> 0);
+};
 const grey = c => { const v = Math.round(((c & 255) + (c >> 8 & 255) + (c >> 16 & 255)) / 3 * 0.8); return (255 << 24 | v << 16 | v << 8 | v) >>> 0; };
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : Math.sin(t * Math.PI);
 const line = (put, x0, y0, x1, y1, c) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) put(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), c); };
@@ -309,7 +316,8 @@ export function mountScene(box, key) {
       const st = state.get(s.f.id) || {};
       const ps = pose(s), down = duel && duel.down?.has(s.f.id) && Date.now() >= duel.down.get(s.f.id);
       const frame = ps.frame || (st.until > now ? st.frame : 'stand');
-      const pp = down ? (x, y, c) => put(x, y, grey(c)) : ps.tint > 0 ? (x, y, c) => put(x, y, lit(c, ps.tint)) : put;
+      const p0 = down ? (x, y, c) => put(x, y, grey(c)) : ps.tint > 0 ? (x, y, c) => put(x, y, lit(c, ps.tint)) : put;
+      const pp = s.f.bot ? shade(p0, buf, s.y + ps.dy + (down ? 3 : 0)) : p0;
       drawAvatar(pp, s.f.look, down ? 'blink' : frame, s.x + ps.dx, s.y + ps.dy + (down ? 3 : 0), s.flip, s.f.job);
       const e = fx.find(x => x.id === s.f.id);
       if (e) {
@@ -360,7 +368,7 @@ export function mountScene(box, key) {
     tags.innerHTML = spots.filter(s => s.f.me || s.f.role === 'couple' || s.f.role === 'fighter' || shown.has(s.f.id)).map(s => {
       const e = fx.find(x => x.id === s.f.id), a = e && SCENE_ACTS[e.act];
       const cls = s.f.me ? ' me' : s.f.role === 'couple' || s.f.role === 'fighter' ? ' cp' : '';
-      return `<span class="scene-nm${cls}" style="left:${(s.x / W * 100).toFixed(2)}%;top:${(s.y / H * 100).toFixed(2)}%">${s.f.me ? `나 · ${esc(s.f.name)}` : esc(s.f.name)}</span>`
+      return `<span class="scene-nm${cls}" style="left:${(s.x / W * 100).toFixed(2)}%;top:${(s.y / H * 100).toFixed(2)}%">${s.f.me ? `나 · ${esc(s.f.name)}` : `${esc(s.f.name)}${s.f.bot ? " (봇)" : ""}`}</span>`
         + (a ? `<span class="scene-bub" style="left:${(s.x / W * 100).toFixed(2)}%;top:${((s.y - 46) / H * 100).toFixed(2)}%">${esc(a.label)}</span>` : '');
     }).join('') + floats.filter(f => f.t0 <= now).map(f => { const age = now - f.t0, sc = 1 + 0.9 * Math.max(0, 1 - age / 160), op = age > 850 ? Math.max(0, 1 - (age - 850) / 250) : 1;
         return `<span class="scene-dmg ${f.cls}" style="left:${(f.who.x / W * 100).toFixed(2)}%;top:${((f.who.y - 38 - (f.row || 0) * 15 - Math.min(age, 500) / 90) / H * 100).toFixed(2)}%;transform:translate(-50%,-100%) scale(${sc.toFixed(2)});opacity:${op.toFixed(2)}">${esc(f.txt)}</span>`; }).join('')
