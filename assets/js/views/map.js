@@ -483,7 +483,9 @@ function factionLegend() {
 }
 
 const findsAt = new Map();
-const itemLinks = ids => ids.map(id => `<button type="button" class="linkish" data-finfo="${esc(id)}">${esc(nameOf(id))}</button>`).join(', ');
+const FIND_MAX = 5;
+const itemLinks = ids => { const b = id => `<button type="button" class="linkish" data-finfo="${esc(id)}">${esc(nameOf(id))}</button>`;
+  return ids.length <= FIND_MAX + 1 ? ids.map(b).join(', ') : `${ids.slice(0, FIND_MAX).map(b).join(', ')}<span class="fd-more" hidden>, ${ids.slice(FIND_MAX).map(b).join(', ')}</span> <button type="button" class="linkish muted" data-fmore>외 ${ids.length - FIND_MAX}가지</button>`; };
 async function fillFinds(box, rid) {
   const el = $('[data-finds]', box); if (!el) return;
   let f = findsAt.get(rid);
@@ -502,6 +504,7 @@ async function fillFinds(box, rid) {
   if (d.meisho?.length) rows.push(row('명소', d.meisho.map(esc).join(', ')));
   el.innerHTML = rows.join('');
   $$('[data-finfo]', el).forEach(b => b.onclick = () => import('./item.js').then(m => m.openItemInfo(b.dataset.finfo)));
+  $$('[data-fmore]', el).forEach(b => b.onclick = () => { b.previousElementSibling.hidden = false; b.hidden = true; });
 }
 on('changed', ({ name }) => { if (touched('survey', name)) findsAt.clear(); });
 function drawDetail() {
