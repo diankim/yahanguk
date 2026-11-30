@@ -52,6 +52,16 @@ export const catItem = id => catalogMap()?.get(id) || catMap?.get(baseOf(id)) ||
 export const fxNames = () => (catalogMap(), fxNameMap);
 export const catalogList = () => { const m = catalogMap(); return m ? [...m.values()] : null; };
 export const itemDesc = id => catItem(id)?.description || '';
+let enhMap = null, enhAt = 0, enhUid = null, enhP = null;
+export function loadEnh() {
+  const uid = store.user?.id; if (!uid) return Promise.resolve({});
+  if (enhMap && enhUid === uid && Date.now() - enhAt < 600000) return Promise.resolve(enhMap);
+  return enhP ||= db.from('world_gear_enhance').select('item_id,level').eq('owner_id', uid).then(({ data }) => {
+    enhMap = Object.fromEntries((data || []).filter(r => r.level > 0).map(r => [r.item_id, r.level])); enhAt = Date.now(); enhUid = uid; enhP = null; return enhMap;
+  }, () => { enhP = null; return enhMap || {}; });
+}
+export const enhOf = id => (enhUid === store.user?.id && enhMap?.[id]) || 0;
+export const enhTag = id => enhOf(id) ? `<span class="enh-tag" title="강화 +${enhOf(id)}">+${enhOf(id)}</span>` : '';
 export const rarRow = id => { const r = id && catItem(id)?.rarity; return r ? `rr r-${r}` : ''; };
 catalogMap();
 export async function ensureCatalog() {
@@ -91,6 +101,7 @@ on('changed', ({ name = '', data, field } = {}) => {
   if (hit('storage', name) && !(hit('storageIfUsed', name) && !Object.keys(data?.from_storage || {}).length)) invalidate('world_storage_snapshot');
   if (!hit('invQuiet', name)) for (const k of ['world_shop_snapshot', 'world_smithy_snapshot', 'world_enhance_quote', 'world_repair_quote']) invalidate(k);
   if (hit('dismantle', name)) invalidate('world_dismantle_info');
+  if (hit('enh', name)) enhAt = 0;
   if (hit('mounts', name)) invalidate('world_mount_snapshot');
   if (hit('gearSets', name)) invalidate('world_gear_set_list');
   if (hit('owned', name)) { invalidate('world_pet_snapshot'); forgetHome(); }
