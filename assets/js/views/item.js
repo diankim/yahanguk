@@ -5,7 +5,7 @@ import { itemSources, regionBtn, sourcesMore, SRC_KINDS, shopNow, shopNowHtml, n
 import { baseOf, isHq, pairOf, hqOf } from '../hq.js';
 import { isFurniture } from '../housing/count.js';
 import { ownRow, fillOwned } from '../owned.js';
-import { GWIRYEONG, weakSafe, gwWhen, BIJANG, weaponRankNeed, CABIN } from '../rules.js';
+import { GWIRYEONG, weakSafe, gwWhen, BIJANG, weaponRankNeed, CABIN, BUFF_KINDS } from '../rules.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { qtyHtml, bindQty, qtyOf, actBox } from './itempick.js';
 import { PETS, petImage } from '../housing/petsprite.js';
@@ -89,6 +89,12 @@ const fxKindOf = seg => (FX_ORDER.find(([, , re]) => re.test(seg)) || [])[0] || 
 export function fxHtml(text) {
   return String(text || '').split(' · ').map(seg => { const k = fxKindOf(seg.trim()); return k ? `<span class="fxk fxk-${k}">${esc(seg)}</span>` : esc(seg); }).join(' · ');
 }
+export const buffKindsOf = id => {
+  const fx = catItem(baseOf(id))?.fx, names = fxNames() || {}, out = new Set();
+  for (const b of fx?.buffs || []) for (const k of Object.keys(names[b]?.e || {})) { const g = BUFF_KINDS.find(x => x[2].includes(k)); if (g) out.add(g[0]); }
+  return out;
+};
+export const matKindOf = id => catItem(baseOf(id))?.sg || 'etc';
 export const fxKindsOf = id => { const t = USABLE[id]; return t ? new Set(String(t).split(' · ').map(x => fxKindOf(x.trim())).filter(Boolean)) : new Set(); };
 export const GEAR = new Set(['tool', 'weapon', 'armor', 'hat', 'shoes', 'norigae', 'amulet', 'mask', 'accessory', 'equipment']);
 const DISMANTLABLE = new Set(['weapon', 'armor', 'hat', 'shoes', 'norigae', 'amulet', 'mask', 'tool']);

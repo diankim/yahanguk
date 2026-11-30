@@ -3,10 +3,10 @@ import { load, invalidate, panel, chip, loading, errorBox, safeZones, catItem, f
 import { equipRowLi, eqMini, bindRepair, DUR_NOTE } from './character.js';
 import { tokenRowHtml } from '../bond.js';
 import { helpQ } from '../tips.js';
-import { weaponJobs, jobGear, canStash, openItemInfo, fillGwWhen, loadLocks, isLocked, lockFree, lockTag, gearBlock, gearReqHtml, USABLE, GEAR, SLOTS, slotOf, useItem, useQtyHtml, traitText, fxHtml, fxKindsOf, FX_KINDS, bossUse, cabinUse, useMaxOf, useLabel, openArmorBox } from './item.js';
+import { weaponJobs, jobGear, canStash, openItemInfo, fillGwWhen, loadLocks, isLocked, lockFree, lockTag, gearBlock, gearReqHtml, USABLE, GEAR, SLOTS, slotOf, useItem, useQtyHtml, traitText, fxHtml, fxKindsOf, FX_KINDS, buffKindsOf, matKindOf, bossUse, cabinUse, useMaxOf, useLabel, openArmorBox } from './item.js';
 import { bindQty, qtyOf, actBox, holdRepeat } from './itempick.js';
 import { baseOf, hqOf } from '../hq.js';
-import { GWIRYEONG, BIJANG, WEAK_NAMES } from '../rules.js';
+import { GWIRYEONG, BIJANG, WEAK_NAMES, MAT_KINDS, BUFF_KINDS } from '../rules.js';
 import { hit } from '../changes.js';
 import { ownKind, ownSlot, fillOwned } from '../owned.js';
 import { GAMEDATA } from '../gamedata.js';
@@ -17,7 +17,7 @@ const CATS = [['all', '전체'], ['consumable', '소모품'], ['material', '재�
 const LOC_BONUS = 12;
 const LOC_ALIAS = { '야행국 본부 정청': ['본부 로비', '야행국 본부 · 정청'], '연무장·팔괘진': ['훈련실', '야행국 본부 · 연무장'], '장서각 지하서고': ['기록 보관실', '야행국 본부 · 장서각'] };
 const atPlace = (loc, here) => !!loc && (loc === here || (LOC_ALIAS[loc] || []).includes(here));
-let fxPick = new Set();
+let fxPick = new Set(), buffPick = new Set(), matPick = 'all';
 let el, sub = 'items', cat = 'all', craftFilter = 'can', off = [], q = '', cq = '';
 const FIELDS = ['smithing', 'carpentry', 'artifice', 'sealing', 'weaving', 'leatherwork', 'alchemy', 'cooking'];
 const craftFields = new Set();
@@ -173,7 +173,8 @@ async function items(body, inv, stg) {
   const rows = Object.entries(inv.inventory || {}).filter(([, n]) => Number(n) > 0)
     .map(([id, n]) => ({ id, n: Number(n), it: cmap.get(id) }))
     .filter(r => cat === 'all' || catOf(r.it) === cat)
-    .filter(r => !fxPick.size || !(cat === 'all' || cat === 'consumable') || [...fxKindsOf(r.id)].some(k => fxPick.has(k)))
+    .filter(r => !(fxPick.size || buffPick.size) || !(cat === 'all' || cat === 'consumable') || [...fxKindsOf(r.id)].some(k => fxPick.has(k)) || [...buffKindsOf(r.id)].some(k => buffPick.has(k)))
+    .filter(r => cat !== 'material' || matPick === 'all' || matKindOf(r.id) === matPick)
     .filter(r => !q.trim() || nameOf(r.id).toLowerCase().includes(q.trim().toLowerCase()))
     .sort(sorter(acq));
   const c = store.character, used = bagUsed(c), cap = bagLimit(c);
@@ -181,7 +182,9 @@ async function items(body, inv, stg) {
       <small>같은 물품은 한 칸에 묶음으로 쌓입니다(장비·가구·옷 1개 · 그 밖 50개, 물품 정보에서 확인). 가득 차면 전리품을 두고 오고, 구매·제작이 막힙니다. 사건 해결·지역 완전 답사·수향연맹 소속으로 넓어집니다.</small></div>
     <label class="search"><span>${icon('search', 16)}</span><input id="bag-q" type="search" placeholder="가방 안 물품 찾기 (이름)" value="${esc(q)}"></label>
     ${segmented('bag-cat', CATS, cat)}
-    ${cat === 'all' || cat === 'consumable' ? `<div class="chips fx-pick" role="group" aria-label="회복 종류로 거르기"><span class="muted small">효과</span>${FX_KINDS.map(([k, n]) => `<button type="button" class="chip fxk-${k} ${fxPick.has(k) ? 'on' : ''}" data-fxk="${k}" aria-pressed="${fxPick.has(k)}">${n}</button>`).join('')}</div>` : ''}
+    ${cat === 'all' || cat === 'consumable' ? `<div class="chips fx-pick" role="group" aria-label="회복 종류로 거르기"><span class="muted small">효과</span>${FX_KINDS.map(([k, n]) => `<button type="button" class="chip fxk-${k} ${fxPick.has(k) ? 'on' : ''}" data-fxk="${k}" aria-pressed="${fxPick.has(k)}">${n}</button>`).join('')}</div>
+      <div class="chips fx-pick" role="group" aria-label="기운 종류로 거르기"><span class="muted small">기운</span>${BUFF_KINDS.map(([k, n]) => `<button type="button" class="chip ${buffPick.has(k) ? 'on' : ''}" data-bfk="${k}" aria-pressed="${buffPick.has(k)}">${n}</button>`).join('')}</div>` : ''}
+    ${cat === 'material' ? `<div class="chips fx-pick" role="group" aria-label="재료 갈래로 거르기"><span class="muted small">갈래</span>${MAT_KINDS.map(([k, n]) => `<button type="button" class="chip ${matPick === k ? 'on' : ''}" data-mtk="${k}" aria-pressed="${matPick === k}">${n}</button>`).join('')}</div>` : ''}
     <div class="bag-sort"><label><span>정렬</span><select id="bag-sort">${Object.entries(SORTS).map(([k, [n]]) => `<option value="${k}" ${k === sortKey ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <button class="btn small" id="bag-dir" aria-label="정렬 방향 바꾸기">${icon('back', 14)}<span>${SORTS[sortKey][sortRev ? 2 : 1]}</span></button>
       <label class="check" title="같은 물품을 묶음 크기만큼 한 칸씩 나눠 보입니다"><input type="checkbox" id="bag-split" ${splitView ? 'checked' : ''}><span>칸대로 나눠 보기</span></label></div>
@@ -208,6 +211,8 @@ async function items(body, inv, stg) {
   $('[data-storage]', body).onclick = () => import('./services.js').then(m => m.openStorage());
   bindSegmented(body, 'bag-cat', k => { cat = k; items(body, inv, stg); });
   body.querySelectorAll('[data-fxk]').forEach(b => b.onclick = () => { const k = b.dataset.fxk; fxPick.has(k) ? fxPick.delete(k) : fxPick.add(k); items(body, inv, stg); });
+  body.querySelectorAll('[data-bfk]').forEach(b => b.onclick = () => { const k = b.dataset.bfk; buffPick.has(k) ? buffPick.delete(k) : buffPick.add(k); items(body, inv, stg); });
+  body.querySelectorAll('[data-mtk]').forEach(b => b.onclick = () => { matPick = b.dataset.mtk; items(body, inv, stg); });
   $('#bag-sort', body).onchange = e => { sortKey = e.target.value; sortRev = false; saveSort(); items(body, inv, stg); };
   $('#bag-dir', body).onclick = () => { sortRev = !sortRev; saveSort(); items(body, inv, stg); };
   $('#bag-split', body).onchange = e => { splitView = e.target.checked; try { localStorage.setItem('yh-bag-split', splitView ? '1' : '0'); } catch {} items(body, inv, stg); };

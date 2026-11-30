@@ -1568,6 +1568,47 @@ select pg_temp.yh_fix('world_title_snapshot', array[
 $q$  where tc.active and (coalesce(tc.category, '') not in ('운영', '레거시') or ct.owner_id is not null);$q$,
 $q$  where tc.active and ((coalesce(tc.category, '') not in ('운영', '레거시') and not tc.retired) or ct.owner_id is not null);$q$]);
 
+select pg_temp.yh_fix('world_inventory_snapshot', array[
+  $o$'tl',(select t.line from public.world_tool_lines t where t.item_id = world_item_catalog.item_id limit 1)))$o$,
+  $n$'tl',(select t.line from public.world_tool_lines t where t.item_id = world_item_catalog.item_id limit 1),'sg',(select public.world_item_mat_groups()) ->> coalesce(base_item_id, item_id)))$n$
+]);
+
+create or replace function public.world_item_mat_groups() returns jsonb
+ language sql stable security definer set search_path to 'pg_catalog', 'public'
+as $f$
+  with f as (select fish_id id from public.world_fish_species union select 'fish_fillet'),
+  g as (select distinct unnest(loot_items) id from public.world_gathering_spots),
+  d as (select distinct jsonb_object_keys(drops) id from public.world_region_monsters where drops is not null union select unnest(array['seal_shard', 'neol_drop']))
+  select coalesce(jsonb_object_agg(i.item_id, case
+    when i.item_id in (select id from f) then 'fish'
+    when i.item_id like 'fd\_%' or i.item_id like 'mt\_%' then 'food'
+    when i.item_id like 'mz\_%' or i.item_id in (select id from g) then 'gather'
+    when i.item_id in (select id from d) then 'loot'
+    else 'etc' end), '{}'::jsonb)
+  from public.world_item_catalog i where i.category = 'material' and i.base_item_id is null
+$f$;
+select pg_temp.yh_share('public.world_item_mat_groups()');
+grant execute on function public.world_item_mat_groups() to authenticated;
+
+create or replace function public.world_region_finds(p_region text) returns jsonb
+ language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
+as $f$
+declare uid uuid := auth.uid(); p int;
+begin
+  if uid is null then raise exception '로그인이 필요합니다.'; end if;
+  if not exists (select 1 from public.world_map_regions r where r.region_id = p_region) then return null; end if;
+  if not public.world_region_open(uid, p_region) then return jsonb_build_object('open', false); end if;
+  p := coalesce((public.world_field_survey(uid, p_region) ->> 'pct')::int, 0);
+  return jsonb_build_object('open', true, 'pct', p,
+    'gather', case when p >= 30 then (select coalesce(jsonb_agg(distinct li), '[]'::jsonb) from public.world_gathering_spots gs join public.world_exploration_nodes gn on gn.node_id = gs.node_id, unnest(gs.loot_items) li where gn.region_id = p_region and gs.active) end,
+    'drops', case when p >= 70 then (select coalesce(jsonb_agg(distinct dd.key), '[]'::jsonb) from public.world_region_monsters dm, jsonb_each(coalesce(dm.drops, '{}'::jsonb)) dd where dm.region_id = p_region and dm.role <> 'raider') end,
+    'rare', case when p >= 100 then (select coalesce(jsonb_agg(si), '[]'::jsonb) from public.world_region_profiles rp, unnest(rp.signature_items) si where rp.region_id = p_region and si not in ('courier_token', 'spirit_compass')) end,
+    'fish', case when p >= 30 then (select coalesce(jsonb_agg(g.ground_name order by g.ground_name), '[]'::jsonb) from public.world_fish_grounds g where g.region_id = p_region) end,
+    'meisho', (select coalesce(jsonb_agg(m.meisho_name order by m.sort), '[]'::jsonb) from public.world_meisho m join public.world_meisho_finds f on f.meisho_id = m.meisho_id and f.owner_id = uid where m.region_id = p_region and m.active));
+end $f$;
+revoke all on function public.world_region_finds(text) from public, anon;
+grant execute on function public.world_region_finds(text) to authenticated;
+
 insert into public.world_patch_notes(note_id, title, body) values ('4.1.0', $pt$4.1 · 함께 서는 이들$pt$, $pn$## 4.1
 - [깊은 판] 귀허의 주인·먹그림자·값귀·백야·도해수·땅울이의 깊은 판은 이제 둘 이상이 함께 섭니다. 혼자라면 대기실의 「동료 봇과 함께 서기」에서 동료 봇 셋을 데리고 넷이서 섭니다. 내 직업을 넣어 방패 1·치유 1·공격 2가 되도록 남은 자리의 동료를 역할마다 고릅니다. 이야기판은 지금처럼 혼자서도 섭니다.
 - [동료 봇] 본편에서 만난 열 사람이 직업마다 한 명씩 함께 섭니다 — 북령 호송대장 여운비(호위 무사)·수향 잠수꾼 청파(월궁 사수)·적월 무녀 단비(퇴마관)·정청 서기관 연서희(의무관)·묵창 출납 서리 희수(봉인술사)·흑련 거둠꾼 월하(암영 검객)·반요촌 길잡이 여울(조련사)·남명 정찰대장 갈매(혈기사)·정청 감찰관 한설(여명 창객)·천명 관측관 서하람(진법가).
@@ -1575,7 +1616,10 @@ insert into public.world_patch_notes(note_id, title, body) values ('4.1.0', $pt$
 - [동료 봇] 봇의 레벨은 데려간 조사원과 같고, 그 레벨에서 갖출 수 있는 그 직업 장비 한 벌의 능력으로 싸웁니다. 봇도 노림을 받고 쓰러지며, 회복품은 한 싸움에 둘까지 씁니다.
 - [동료 봇] 봇은 보상·기여도를 받지 않습니다. 처치 인정과 보상은 사람끼리 깬 것과 같습니다. 무용담에는 데려갈 수 없습니다.
 - [칭호] 깊은 판을 혼자 깨는 칭호(귀허·먹그림자·값귀·백야)는 이미 얻은 분은 그대로 갖고, 새로 얻을 수는 없습니다. 아직 얻지 않은 분의 칭호 목록에서는 빠집니다.
-- [비무] 팀전은 이제 혼자 신청합니다. 경기 직전에 그날 나서는 사람끼리 무작위로 두 사람씩 짝을 짓고, 사람이 홀수면 남은 한 사람은 그 회차 참가자 평균 능력의 동료 봇과 짝이 됩니다. 같은 파티끼리 함께 신청하는 길은 없어졌습니다.$pn$)
+- [비무] 팀전은 이제 혼자 신청합니다. 경기 직전에 그날 나서는 사람끼리 무작위로 두 사람씩 짝을 짓고, 사람이 홀수면 남은 한 사람은 그 회차 참가자 평균 능력의 동료 봇과 짝이 됩니다. 같은 파티끼리 함께 신청하는 길은 없어졌습니다.
+- [가방] 소모품에 「기운」 칩(전투·발견·버팀·이동·회복)을 더했습니다. 음식·비약이 주는 기운의 효과 갈래로 거릅니다.
+- [가방] 재료에 「갈래」 칩(어류·식재료·채집·전리품·기타)을 더했습니다. 창고에서도 재료를 같은 갈래로 나눠 봅니다.
+- [지도] 지역을 누르면 그곳에서 얻는 것이 보입니다 — 답사도 30%부터 채집 재료·낚시터, 70%부터 토벌 전리품, 100%면 특산물, 찾은 명소. 재료 이름을 누르면 물품 정보가 열립니다.$pn$)
 on conflict (note_id) do update set title = excluded.title, body = excluded.body;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261202100000', now())

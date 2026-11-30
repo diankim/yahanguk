@@ -668,3 +668,12 @@ export const MOUNT_REALM = {
   tip: '탈것은 제 땅에서만 탑니다(본토 탈것은 본토, 건넛누리 탈것은 건넛누리). 땅을 건너면 저절로 내리고, 그 땅에서 마지막으로 탄 탈것이 있으면 그것으로 다시 태웁니다. 땅 사이 길은 걸어서 건넙니다. 교역선은 탈것과 따로라 어느 땅에서나 탑니다.',
   route: '땅이 다른 구간은 걸어서 갑니다',
 };
+
+export const MAT_KINDS = [['all', '전체'], ['fish', '어류'], ['food', '식재료'], ['gather', '채집'], ['loot', '전리품'], ['etc', '기타']];
+export const BUFF_KINDS = [
+  ['fight', '전투', ['combat_damage_pct', 'incoming_damage_pct', 'crit_pct', 'evade_pct', 'melee_damage_pct', 'ranged_damage_pct', 'magic_damage_pct', 'defense', 'flee_pct']],
+  ['find', '발견', ['gather_qty_pct', 'rare_loot_pct', 'clue_bonus_pct', 'fish_bite_pct', 'fish_rare_pct', 'fish_size_pct', 'encounter_pct', 'mz_next']],
+  ['hold', '버팀', ['mental_loss_pct', 'erosion_pct', 'mental_per_action']],
+  ['move', '이동', ['travel_time_pct']],
+  ['heal', '회복', ['healing_pct']],
+];

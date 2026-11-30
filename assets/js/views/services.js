@@ -3,7 +3,7 @@ import { hit } from '../changes.js';
 import { load, loadPrices, chip, loading, errorBox, foldOpen, rarRow, loadEnh, enhTag } from './common.js';
 import { openItemInfo, loadLocks, isLocked, lockFree, lockTag } from './item.js';
 import { helpQ, helpLine } from '../tips.js';
-import { MARKET_SOLD, SHOP_CAP, WEAK_NAMES, MOUNT_REALM, TOKEN_CAP } from '../rules.js';
+import { MARKET_SOLD, SHOP_CAP, WEAK_NAMES, MOUNT_REALM, TOKEN_CAP, MAT_KINDS } from '../rules.js';
 import { ownSlot, ownKind, fillOwned } from '../owned.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { hqCount } from '../hq.js';
@@ -517,11 +517,12 @@ export function openDirectTrade(to) {
 let storeMode = 'put';
 const ST = GD.storage, STORE_PRICES = ST.prices;
 const storeSplit = () => { try { return localStorage.getItem('yh-bag-split') !== '0'; } catch { return true; } };
+const ST_CATS = [['all', '전체'], ['gear', '장비'], ['consumable', '소모품'], ...MAT_KINDS.slice(1).map(([k, n]) => [`m:${k}`, k === 'etc' ? '그 밖 재료' : n]), ['etc', '기타']];
 export async function renderStorage(box) {
   box.innerHTML = loading();
   try {
     const [s, , , inv] = await Promise.all([load('world_storage_snapshot', undefined, { maxAge: 300000 }), loadLocks(), loadEnh(), load('world_inventory_snapshot', undefined, { maxAge: 30000 }).catch(() => null)]);
-    const catMap = new Map((inv?.catalog || []).map(i => [i.id, pickCat(i.category)]));
+    const catMap = new Map((inv?.catalog || []).map(i => [i.id, pickCat(i.category) === 'material' ? `m:${i.sg || 'etc'}` : pickCat(i.category)]));
     const rarMap = new Map((inv?.catalog || []).map(i => [i.id, i.rarity || 'common']));
     const c = store.character, have = c?.inventory || {};
     const src = s.sources || {}, steps = Number(src.bought_steps || 0);
@@ -554,7 +555,7 @@ export async function renderStorage(box) {
       ${bar(s.used, s.capacity, s.used >= s.capacity ? 'enemy' : 'xp')}
       ${ro ? `<p class="notice-line">${icon('chest', 14)} 보기만 할 수 있습니다 · ${esc(s.reason || '넣고 꺼내기는 안전지대에서만 됩니다.')}</p>` : ''}
       <div class="seg-mini" role="tablist">${ro ? '' : `<button class="${mode === 'put' ? 'on' : ''}" data-mode="put">맡기기</button>`}<button class="${mode === 'take' ? 'on' : ''}" data-mode="take">${ro ? '보관 물품' : '꺼내기'}</button><button class="${mode === 'grow' ? 'on' : ''}" data-mode="grow">넓히기</button></div>
-      ${listFilterHtml(storeFilt, { label: '창고 물품 찾기', cls: 'st-filter', hidden: mode === 'grow' })}
+      ${listFilterHtml(storeFilt, { label: '창고 물품 찾기', cls: 'st-filter', hidden: mode === 'grow', cats: ST_CATS, have: new Set([...stored.keys(), ...putList.map(([k]) => k)].map(k => catMap.get(k) || 'etc')) })}
       <section data-list="put" ${mode === 'put' ? '' : 'hidden'}>
         <p class="muted small">창고 여유 ${Math.max(0, s.capacity - s.used)}칸 · 칸은 가방과 같이 묶음으로 셉니다. 장착 중인 마지막 하나·임무 물품은 맡길 수 없습니다. 강화한 장비는 맡겨도 강화 단계가 그대로 남습니다.</p>
         <ul class="item-list shop-list">${putList.map(([k, n]) => row(k, null, n, putMax(k), 'put', putMax(k) <= 0 ? '<span class="bad">창고에 자리가 없습니다</span>' : equippedSet.has(k) ? '장착 중 하나는 남김' : lockTag(k) ? `<b class="lk-note">${esc(lockTag(k))}</b>` : '')).join('') || `<li>${empty('맡길 물품이 없습니다.', 'bag')}</li>`}</ul>

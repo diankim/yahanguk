@@ -482,6 +482,28 @@ function factionLegend() {
   return `<div class="faction-legend" data-realm="${esc(realm || '')}">${[...seen].map(([, [n, c]]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')}</div>`;
 }
 
+const findsAt = new Map();
+const itemLinks = ids => ids.map(id => `<button type="button" class="linkish" data-finfo="${esc(id)}">${esc(nameOf(id))}</button>`).join(', ');
+async function fillFinds(box, rid) {
+  const el = $('[data-finds]', box); if (!el) return;
+  let f = findsAt.get(rid);
+  if (!f || Date.now() - f.at > 300000) {
+    try { f = { at: Date.now(), d: await rpc('world_region_finds', { p_region: rid }) }; findsAt.set(rid, f); } catch { return; }
+  }
+  if (!el.isConnected) return;
+  const d = f.d; if (!d) return;
+  if (!d.open) { el.innerHTML = `<div><dt>채집</dt><dd class="muted">아직 열리지 않은 곳</dd></div>`; return; }
+  const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  const rows = [row('채집', d.gather ? (d.gather.length ? itemLinks(d.gather) : '없음') : `<span class="muted">답사도 30%부터 보임 · 지금 ${d.pct}%</span>`)];
+  if (d.drops?.length) rows.push(row('전리품', itemLinks(d.drops)));
+  else if (d.gather && !d.drops) rows.push(row('전리품', `<span class="muted">답사도 70%부터 보임</span>`));
+  if (d.rare?.length) rows.push(row('특산', itemLinks(d.rare)));
+  if (d.fish?.length) rows.push(row('낚시터', d.fish.map(esc).join(', ')));
+  if (d.meisho?.length) rows.push(row('명소', d.meisho.map(esc).join(', ')));
+  el.innerHTML = rows.join('');
+  $$('[data-finfo]', el).forEach(b => b.onclick = () => import('./item.js').then(m => m.openItemInfo(b.dataset.finfo)));
+}
+on('changed', ({ name }) => { if (touched('survey', name)) findsAt.clear(); });
 function drawDetail() {
   const box = $('#map-detail', el); if (!box) return;
   const r = mapData.regions.find(x => x.region_id === selected); if (!r) { box.innerHTML = ''; return; }
@@ -508,7 +530,7 @@ function drawDetail() {
         <div class="chips">${zone?.is_safe_zone ? chip('안전지대', 'ok') : danger(r.danger_level)}${chip(nameOf(r.region_type))}${chip(`Lv.${r.min_level}+`)}</div>
         ${zone?.is_safe_zone ? `<p class="hint ok">${icon('shield', 14)} ${esc(zone.shop_name || '상점')}${weakSafe(r.region_id) ? ' · 빈약한 안전지대' : ` · 거래소${zone.has_stable ? ' · 마구간' : ''}`} · 전투 없음</p>` : ''}
         <p class="desc">${esc(r.description || '')}</p>
-        ${!zone?.is_safe_zone ? `<dl class="kv"><div><dt>요괴</dt><dd>${monsters.length ? monsters.map(m => esc(m.monster_name)).join(', ') : '미확인'}</dd></div></dl>` : ''}
+        ${!zone?.is_safe_zone ? `<dl class="kv"><div><dt>요괴</dt><dd>${monsters.length ? monsters.map(m => esc(m.monster_name)).join(', ') : '미확인'}</dd></div></dl><dl class="kv finds" data-finds></dl>` : ''}
         ${route && route.length > 1 ? `<div class="route-box"><b data-quote>${icon('route', 14)} 경로 ${est.hops}구간 · 약 ${fmt.remain(est.secs * 1000)}${est.walk ? ' · 걸어서' : ''}${famTag(r.region_id)}</b>
           <ol class="route-steps">${route.map((x, i) => `<li class="${i === 0 ? 'from' : i === route.length - 1 ? 'to' : ''}">${esc(x.region_name)}</li>`).join('')}</ol>
           <p class="muted small">여러 구간을 한 번에 이어 갑니다. 중간 지역에서는 멈추지 않고 마지막 도착만 알립니다. 준비금 ${fmt.jeon(5 * est.hops)}<span data-quote-fare>${fareLine(est)}</span></p><div data-quote-walk>${walkHint(est)}</div></div>` : ''}
@@ -525,6 +547,7 @@ function drawDetail() {
       </div>
     </article>`;
   if (route && route.length > 1 && !reason) fillQuote(box, r.region_id, est);
+  if (!zone?.is_safe_zone) fillFinds(box, r.region_id);
   const go = $('#travel-go', box);
   if (go) go.onclick = () => guard(go, async () => { try { return await act('world_travel_route', { p_region_id: r.region_id }); } catch (e) { if (travelCdFromError(e)) { drawDetail(); if (!$('#map-peek', el)?.hidden) showPeek(selected); } throw e; } });
   const cdEl = $('[data-tcd]', box);
