@@ -146,8 +146,8 @@ function rareHtml(s, open) {
   const until = r.until ? new Date(r.until).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
   return `<section class="fq-rare"><h4>이번 주 귀한 진열${helpQ(MERIT.rare, '귀한 진열')}<small class="muted">${until ? ` · ${esc(until)}에 바뀜` : ''}</small></h4>
     <ul class="fq-vault">${r.items.map(v => `<li class="${rarRow(v.item_id)} ${v.bought ? 'owned' : ''}"><div><b><button type="button" class="linkish" data-fq-info="${esc(v.item_id)}">${esc(v.name || nameOf(v.item_id))}</button></b>
-      <small class="muted">공훈 ${fmt.num(v.price)} · 한 주에 하나</small></div>
-      ${v.bought ? chip('이번 주 삼', 'ok') : actBox({ qty: false, btns: [`<button class="btn small primary" data-here="비고 교환" data-fq-rare="${esc(v.item_id)}" ${open && (s.merit || 0) >= v.price ? '' : 'disabled'}>사기</button>`] })}</li>`).join('')}</ul>
+      <small class="muted">공훈 ${fmt.num(v.price)} · 하루에 하나</small></div>
+      ${v.bought ? chip('오늘 삼', 'ok') : actBox({ qty: false, btns: [`<button class="btn small primary" data-here="비고 교환" data-fq-rare="${esc(v.item_id)}" ${open && (s.merit || 0) >= v.price ? '' : 'disabled'}>사기</button>`] })}</li>`).join('')}</ul>
     <div class="btn-row fq-rite"><span class="muted small">돌봄 의식 · 공훈 ${MERIT.rite_cost}로 한 지역 돌봄 +${MERIT.rite_pts}몫${helpQ(MERIT.rite, '돌봄 의식')}</span>
       <button class="btn small" type="button" data-here="돌봄 의식" data-fq-rite ${open ? '' : 'disabled'}><span>의식 올리기</span></button></div></section>`;
 }
@@ -184,7 +184,7 @@ async function openRite() {
 export function bindFaction(body, s) {
   $$('[data-fq-rare]', body).forEach(b => b.onclick = async () => {
     const v = (s.rare?.items || []).find(x => x.item_id === b.dataset.fqRare); if (!v) return;
-    if (!(await ask(`${v.name}을(를) 공훈 ${fmt.num(v.price)}(으)로 살까요?\n이번 주에는 어느 세력 비고에서도 다시 살 수 없습니다.`, { title: '귀한 진열', ok: '사기' }))) return;
+    if (!(await ask(`${v.name}을(를) 공훈 ${fmt.num(v.price)}(으)로 살까요?\n오늘은 어느 세력 비고에서도 다시 살 수 없습니다.`, { title: '귀한 진열', ok: '사기' }))) return;
     guard(b, () => act('world_faction_vault_rare', { p_item: v.item_id }));
   });
   $$('[data-fq-rite]', body).forEach(b => b.onclick = () => openRite());
