@@ -50,8 +50,16 @@ export const CARE = {
   gauge: `돌봄도는 최근 ${CW}일 동안 그 지역에 쌓인 몫의 합으로 셉니다. ${CRE.full || 150}이면 가득(100%)이고, 아무도 찾지 않으면 ${CW}일에 걸쳐 내려갑니다`,
   fx: `돌봄도가 가득 찬 지역에서는 그곳에 있는 모두가 채집량 +${CFX.gather_qty_pct ?? 5}% · 희귀품 +${CFX.rare_loot_pct ?? 2}% · 회복량 +${CFX.healing_pct ?? 3}%를 받습니다(돌봄도에 비례)`,
   rel: `다른 세력의 본래 땅을 돌보면 그 세력과의 관계가 오릅니다. 한 사람이 그날 그 세력 땅에 쌓은 몫 ${CRL.per || 30}마다 +1(한 사람 하루 ${CRL.person_day || 3}까지), 두 세력 사이 하루 ${CRL.pair_day || 10}까지`,
-  merit: `매주 월요일 04:00, 대세력 조사원은 그 주에 돌본 몫 ${CMR.per || 10}마다 공훈 1을 받습니다(한 주 ${CMR.week_cap || 30}까지)`,
+  merit: `매주 월요일 04:00, 세력마다 그 주에 조사원들이 함께 돌본 몫을 모아, 그 주에 돌봄을 쌓은 세력 조사원이 똑같이 나눠 받습니다(나눈 몫 ${CMR.per || 10}마다 공훈 1, 한 사람 한 주 ${CMR.week_cap || 30}까지)`,
   land: '모든 지역은 본래 주인 세력의 땅으로 정해져 있고, 다른 세력이 빼앗을 수 없습니다',
+};
+const MRT = GD.merit || {}, MRI = MRT.rite || {}, MRP = MRT.project || {};
+export const MERIT = {
+  rare: `일곱 세력 비고에 같은 물품이 한 주에 ${MRT.rare?.n || 2}가지씩 바뀌어 올라옵니다(매주 월요일 0${MRT.reset_h ?? 4}:00). 한 사람이 품목마다 한 주에 하나만 살 수 있고, 다른 세력 비고에서 샀거나 세력을 옮겨도 그 주에는 다시 살 수 없습니다`,
+  rareNames: () => (MRT.rare?.pool || []).map(x => `${MRT.names?.[x.id] || x.id} ${x.price}`).join(' · '),
+  rite: `세력 거점 비고에서 공훈 ${MRI.cost ?? 100}을 내고 열린 바깥 지역 한 곳에 의식을 올리면 그 지역 돌봄이 ${MRI.pts ?? 30}몫 오릅니다(다른 돌봄처럼 ${(GD.care?.window_h || 72) / 24}일 뒤 빠짐). 한 사람 하루 ${MRI.person_day ?? 1}번, 한 지역에 하루 ${MRI.region_day ?? 3}번까지 올릴 수 있고, 다른 세력 땅에 올리면 그 세력과의 관계가 +${MRI.rel ?? 1} 오릅니다(돌봄 관계와 같은 하루 상한)`,
+  project: `내 세력 거점 사업에 공훈을 보탤 수 있습니다. 공훈 1 = ${MRP.per ?? 50}몫, 한 사람 하루 공훈 ${MRP.day ?? 100}까지이고 사업 하루 몫 상한에 함께 셉니다. 보탠 몫으로 공훈이 다시 생기지는 않습니다`,
+  rite_cost: MRI.cost ?? 100, rite_pts: MRI.pts ?? 30, per: MRP.per ?? 50, day: MRP.day ?? 100,
 };
 const FPK = GD.factionPerk || {};
 const FPN = FPK.north_league || {}, FPO = FPK.night_office || {};
