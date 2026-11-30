@@ -67,7 +67,7 @@ begin
     bu := md5(p_t::text || ':tourney-bot')::uuid;
     select names[1] into na from public.world_tourney_entries where entry_id = ea;
     nb := public.world_bot_rules() -> 'names' ->> bj;
-    update public.world_tourney_entries set members = array[a, bu], names = array[na, nb] where entry_id = ea;
+    update public.world_tourney_entries set members = array[a, bu], names = array[na, split_part(nb, ' ', -1) || ' (봇)'] where entry_id = ea;
     update public.world_tourneys set bots = jsonb_build_object(bu::text, jsonb_build_object('name', nb, 'job', bj, 'level', round(coalesce(lv, 1)), 'agility', round(coalesce(ag, 5)), 'stats', avg)) where t_id = p_t;
     insert into public.world_notifications(user_id, kind, title, content, payload)
     values (a, 'tourney_partner', '비무회 팀전 짝', '이번 팀전은 나서는 사람이 홀수라 동료 봇 ' || nb || '와(과) 한 팀으로 ' || venue || '에서 나섭니다(참가자 평균 능력).', jsonb_build_object('t_id', p_t));
