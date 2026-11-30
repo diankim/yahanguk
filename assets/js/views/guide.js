@@ -5,7 +5,7 @@ import { AFFIL_VS_FACTION, jobLoreHtml, affilLoreHtml, primerHtml } from '../lor
 import { MAJOR_FACTIONS } from './common.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
-import { WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, FACTION_SPREAD, FACTION_BOOST, FACTION_HOME, FACTION_CAP, FACTION_SCORE, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT } from '../rules.js';
+import { WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
 const mukStages = () => GD.domains?.mukjeok?.fx?.blur?.stages || [];
@@ -186,10 +186,9 @@ const S = [
     <h4>지도 보기</h4>
     <ul>
       <li>단추·휠·끌기·두 손가락으로 확대·축소·이동합니다.</li>
-      <li>초록 마름모가 안전지대입니다. 땅 색은 그곳을 지배하는 세력이고, 회색은 중립입니다.</li>
+      <li>초록 마름모가 안전지대입니다. 땅 색은 그 땅의 주인 세력이고, 회색은 중립입니다.</li>
       <li><b>지도 표시</b>
         <ul><li><b>빗금</b>: 지금 레벨로 들어갈 수 없는 곳</li>
-          <li><b>붉은 빗금과 점선 테두리, 표식에서 퍼지는 붉은 고리</b>: 세력이 다투는 「분쟁 중」인 곳</li>
           <li><b>보라 마름모 테와 네 갈래 별</b>: 사슬 벗은 그림자가 나타날 곳</li>
           <li><b>점 바깥의 금빛 테</b>: 내가 완전히 답사한 곳</li>
           <li><b>밝은 물빛 해안</b>: 바다낚시가 되는 곳</li>
@@ -1359,48 +1358,37 @@ const S = [
     <ul>
       <li>퀘스트에서 만난 인물은 「세력 인물」에 남습니다.</li>
       <li><b>세력 떠나기·옮기기</b>: 거점 칸의 「세력 떠나기」로 나옵니다.
-        <ul><li>평판이 0이 되고 세력 채팅·거점·세력 효과가 사라집니다. 쌓은 영향력은 세력에 남습니다.</li>
+        <ul><li>평판이 0이 되고 세력 채팅·거점·세력 효과가 사라집니다. 그동안 돌본 기록은 남습니다.</li>
           <li>떠난 뒤 12시간이 지나면 다른 세력에 가입할 수 있습니다.</li>
           <li>원정 중에는 떠날 수 없습니다.</li></ul></li>
     </ul>`],
-  ['contest', '세력 판도와 겨루기', `
-    <h4>영향력</h4>
-    <p>대세력 조사원이 안전지대 밖에서 활동하면 그 지역에 자기 세력의 <b>영향력</b>이 쌓입니다. 캐릭터 › 세력 › 세력 판도에서 봅니다.</p>
-    <table class="guide-table"><tr><th>활동</th><th>영향력</th></tr>
+  ['contest', '세력 판도와 돌봄', `
+    <h4>땅</h4>
+    <ul>
+      <li>${CARE.land}. 지도의 땅 색이 그 땅의 주인 세력이고, 회색은 중립 직할령입니다.</li>
+    </ul>
+    <table class="guide-table"><tr><th>곳</th><th>효과</th></tr>
+      <tr><td>내 세력 땅</td><td>채집량 +8% · 희귀품 +3% · 회복량 +5%</td></tr>
+      <tr><td>동맹 세력 땅</td><td>채집량 +4% · 회복량 +3%</td></tr>
+      <tr><td>적대 세력의 바깥 지역</td><td>요괴 조우 +8% · 정신 손실 +5%</td></tr></table>
+    <h4>돌봄</h4>
+    <p>${CARE.what}. 캐릭터 › 세력 › 세력 판도와 현장 머리에서 봅니다.</p>
+    <table class="guide-table"><tr><th>활동</th><th>돌봄 몫</th></tr>
       <tr><td>토벌 승리</td><td>1 · 정예 2 · 우두머리 4</td></tr>
       <tr><td>탐색</td><td>0.3</td></tr>
       <tr><td>채집</td><td>0.3</td></tr>
       <tr><td>원정</td><td>20분마다 1, 최대 24</td></tr></table>
     <ul>
-      <li>${FACTION_CAP}. 현장 머리의 「이번 정산 몫 n/40」에서 얼마나 찼는지 보고, 눌러 보면 오늘 몫도 나옵니다. 매시 정각에 정산합니다.</li>
-      <li>${FACTION_SCORE.score}.</li>
-    </ul>
-    <h4>지배와 분쟁</h4>
-    <ul>
-      <li>${FACTION_SCORE.floor}.</li>
-      <li>${FACTION_SCORE.flip}.</li>
-      <li>${FACTION_SCORE.idle}.</li>
-      <li>안전지대는 바뀌지 않습니다.</li>
-      <li>지도와 현장 머리에 지배 세력 색과 분쟁 표시가 보이고, 세력 소식이 전체 채팅과 알림으로 갑니다.</li>
-      <li>직할령의 Lv1~3 여덟 곳은 <b>중립</b>이라 겨루기에 들지 않습니다. 세력마다 낮은·중간·높은 지역이 고루 있습니다.</li>
-    </ul>
-    <table class="guide-table"><tr><th>곳</th><th>효과</th></tr>
-      <tr><td>내 세력이 지배</td><td>채집량 +8% · 희귀품 +3% · 회복량 +5%</td></tr>
-      <tr><td>동맹 세력이 지배</td><td>채집량 +4% · 회복량 +3%</td></tr>
-      <tr><td>적대 세력이 지배하는 바깥 지역</td><td>요괴 조우 +8% · 정신 손실 +5%</td></tr>
-      <tr><td>분쟁 중</td><td>누구나 희귀품 +3% · 요괴 조우 +5%</td></tr></table>
-    <h4>겨루기 규칙</h4>
-    <ul>
-      <li><b>독식 보정</b>: ${FACTION_SPREAD}</li>
-      <li><b>약세 보정</b>: ${FACTION_BOOST}.</li>
-      <li><b>지키는 쪽</b>: ${FACTION_HOME}.</li>
-      <li><b>주간 정산</b>: 매주 월요일 04:00에 지킨 지역을 세력 소식으로 남깁니다. 지킨 지역 하나마다 그 주에 활동한 조사원에게 공훈 5를 줍니다.</li>
+      <li>${CARE.gauge}.</li>
+      <li>${CARE.fx}.</li>
+      <li>${FACTION_CAP}. 현장 머리의 「이번 정산 몫 n/40」에서 얼마나 찼는지 보고, 눌러 보면 오늘 몫과 그 지역 돌봄도가 나옵니다. 매시 정각에 정산합니다.</li>
+      <li><b>주간 정산</b>: ${CARE.merit}.</li>
     </ul>
     <h4>세력 관계</h4>
     <ul>
       <li>관계는 −100~100입니다: 동맹 40 이상 · 우호 15 이상 · 중립 · 경계 −15 이하 · 적대 −40 이하.</li>
       <li>두 세력 조사원이 한 파티로 활동하면 한 시간에 최대 +1 움직입니다.</li>
-      <li>같은 지역에서 둘 다 영향력을 쌓으면 최대 −1.5씩 움직입니다.</li>
+      <li>${CARE.rel}.</li>
       <li>그리고 천천히 처음 값으로 돌아갑니다.</li>
       ${relStartHtml()}
     </ul>`],

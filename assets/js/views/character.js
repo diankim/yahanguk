@@ -8,7 +8,7 @@ import { SLOTS, USABLE, openItemInfo, weaponRank } from './item.js';
 import { factionColor } from '../geo.js';
 import { loadBond, bindTokenRow } from '../bond.js';
 import { hit } from '../changes.js';
-import { idleGain, idleXp, IDLE_MINUTES, RESCUE, FACTION_PERK, FACTION_SCORE, SURVIVAL, WHITE_NIGHT, PROJECT, WEAPON_RANK, IDENTITY_NOTE } from '../rules.js';
+import { idleGain, idleXp, IDLE_MINUTES, RESCUE, FACTION_PERK, CARE, SURVIVAL, WHITE_NIGHT, PROJECT, WEAPON_RANK, IDENTITY_NOTE } from '../rules.js';
 const GROUND_NOTE = `본부에서 · ${SURVIVAL.ground} · ${SURVIVAL.groundEvery}분마다`;
 import { fqPops, fqPopHtml, bindFaction } from '../factionquest.js';
 import { showLetter } from '../lore.js';
@@ -661,22 +661,22 @@ async function openFactionGuide(id) {
   $('[data-show]', m)?.addEventListener('click', () => { closeModal(); focusRegion(BASE[id]); window.yahangGo('map', 'world'); });
   $('[data-join-now]', m)?.addEventListener('click', e => guard(e.currentTarget, async () => { const r = await act('world_join_major_faction', { p_faction_id: id }); closeModal(); return r; }));
 }
-const FACTION_BOARD_TIP = `대세력 조사원이 안전지대 밖에서 토벌·탐색·채집·원정을 하면 그 지역에 세력 영향력이 쌓이고, 한 시간마다 정산합니다. ${FACTION_SCORE.floor}. ${FACTION_SCORE.flip}. 안전지대는 바뀌지 않습니다. 내 세력이 지배하는 곳에서는 채집 +8%·희귀품 +3%·회복량 +5%, 적대 세력이 지배하는 곳에서는 요괴 조우 +8%·정신 손실 +5%, 분쟁 중인 곳은 모두에게 희귀품 +3%·요괴 조우 +5%. 차지한 지역이 적은 세력은 약세 보정, 남의 땅을 많이 차지하거나 앞서 있는 세력은 독식 보정을 받습니다. 자세한 수치는 도움말 › 세력.`;
-const FACTION_REL_TIP = '다른 세력 조사원과 한 파티로 활동하면 관계가 오르고, 같은 지역에서 영향력을 다투면 내려갑니다. 동맹(40 이상) 세력 조사원과 같은 곳에 있으면 단서 +5%·희귀품 +2%, 적대(−40 이하)면 정신 손실 +5%.';
+const FACTION_BOARD_TIP = `${CARE.land}. ${CARE.what}. ${CARE.gauge}. ${CARE.fx}. 내 세력 땅에서는 채집 +8%·희귀품 +3%·회복량 +5%, 적대 세력 땅에서는 요괴 조우 +8%·정신 손실 +5%. 자세한 수치는 도움말 › 세력.`;
+const FACTION_REL_TIP = `다른 세력 조사원과 한 파티로 활동하면 관계가 오릅니다. ${CARE.rel}. 동맹(40 이상) 세력 조사원과 같은 곳에 있으면 단서 +5%·희귀품 +2%, 적대(−40 이하)면 정신 손실 +5%.`;
 function boardPanel(b) {
-  const nm = id => b.factions.find(f => f.id === id)?.name || nameOf(id) || '무주';
-  const dot = id => `<span class="fdot" style="--fc:${factionColor(id)}"></span>`;
+  const nm = id => id === '-' ? '대세력 없음' : (b.factions.find(f => f.id === id)?.name || nameOf(id) || '중립');
+  const dot = id => `<span class="fdot" style="--fc:${factionColor(id === '-' ? null : id)}"></span>`;
   const rels = b.relations.filter(r => b.mine ? (r.a === b.mine || r.b === b.mine) : Math.abs(r.score) >= 15)
     .sort((x, y) => y.score - x.score);
   const ago = t => fmt.ago(t);
   return panel('세력 판도', `
-    <ul class="fboard">${b.factions.map(f => `<li class="${f.id === b.mine ? 'mine' : ''}" style="--fc:${factionColor(f.id)}"><b>${esc(f.name)}${f.id === b.mine ? ' <small class="accent">내 세력</small>' : ''}</b>조사원 ${f.members} · 지배 ${f.regions}곳 · 영향력 ${fmt.num(f.influence)}${f.boost > 1 ? ` · 약세 보정 ×${f.boost}` : ''}</li>`).join('')}</ul>
+    <ul class="fboard">${b.factions.map(f => `<li class="${f.id === b.mine ? 'mine' : ''}" style="--fc:${factionColor(f.id)}"><b>${esc(f.name)}${f.id === b.mine ? ' <small class="accent">내 세력</small>' : ''}</b>조사원 ${f.members} · 본래 땅 ${f.regions}곳 · 이번 주 돌봄 ${fmt.num(f.care)}</li>`).join('')}</ul>
     <div class="grid-2" style="margin-top:8px">
       <div><h3 class="small">${b.mine ? `${esc(nm(b.mine))}의 관계` : '세력 관계'}${helpQ(FACTION_REL_TIP, '세력 관계 안내')}</h3>
         <ul class="frel">${rels.map(r => { const o = b.mine ? (r.a === b.mine ? r.b : r.a) : null;
           return `<li><span>${o ? `${dot(o)}${esc(nm(o))}` : `${dot(r.a)}${esc(nm(r.a))} · ${dot(r.b)}${esc(nm(r.b))}`}</span><b class="stance-${esc(r.stance.split(' ')[0])}">${esc(r.stance)} ${r.score > 0 ? '+' : ''}${r.score}</b></li>`; }).join('') || '<li class="muted">두드러진 관계가 없습니다.</li>'}</ul></div>
-      <div><h3 class="small">다투는 지역</h3>
-        <ul class="fregion">${b.regions.slice(0, 8).map(r => `<li><span>${dot(r.control)}${esc(r.name)}${r.contested ? ` <b class="contest">분쟁 중${r.since ? ` ${Math.min(FACTION_SCORE.hold, Math.floor((Date.now() - new Date(r.since)) / 3600000))}/${FACTION_SCORE.hold}시간` : ''}</b>${r.by ? ` <small class="muted">${esc(nm(r.by))} 앞섬</small>` : ''}` : ''}${r.control !== r.home ? ` <small class="muted">(본래 ${esc(nm(r.home))})</small>` : ''}</span><small>${r.top.map(t => `${esc(nm(t.f))} ${t.p}`).join(' · ')}</small></li>`).join('') || '<li class="muted">아직 영향력을 다투는 곳이 없습니다.</li>'}</ul>
+      <div><h3 class="small">돌봄이 찬 지역</h3>
+        <ul class="fregion">${b.regions.slice(0, 8).map(r => `<li><span>${dot(r.home)}${esc(r.name)} <b>${Math.round(r.care)}%</b> <small class="muted">${r.people}명</small></span><small>${(r.mix || []).map(t => `${esc(nm(t.f))} ${Math.round(t.p)}`).join(' · ')}</small></li>`).join('') || '<li class="muted">아직 돌봄이 쌓인 곳이 없습니다.</li>'}</ul>
         ${b.log.length ? `<h3 class="small" style="margin-top:8px">소식</h3><ul class="flog">${b.log.slice(0, 6).map(l => `<li><span>${esc(l.text)}</span><small>${ago(l.at)}</small></li>`).join('')}</ul>` : ''}</div>
     </div>`, { ico: 'flag', extra: helpQ(FACTION_BOARD_TIP, '세력 판도 안내') });
 }
@@ -690,7 +690,7 @@ const missionsHtml = mine => mine.length ? `<ul class="mission-list">${mine.map(
     ${m.claimed ? chip('완료', 'ok') : `<button class="btn small ${done ? 'primary' : ''}" data-here="소속 임무" data-mission="${esc(m.mission_id)}" ${done ? '' : 'disabled'}>${done ? '보상 받기' : '진행 중'}</button>`}</li>`; }).join('')}</ul>` : empty('진행할 수 있는 임무가 없습니다.');
 const baseHtml = (c, base, board) => { const major = c.major_faction_id; return `
   <p class="desc">${esc(MAJOR_FACTIONS[major]?.desc || '')}</p><p class="accent small">${esc(PERKS[major] || '')}</p>
-  <div class="chips">${chip(`평판 ${fmt.num(c.faction_reputation)}`, 'accent')}${(() => { const bst = board?.factions?.find(f => f.id === major)?.boost; return bst > 1 ? chip(`약세 보정 영향력 ×${bst}`, 'ok') : ''; })()}${chip(`거점: ${base?.base_region_name || nameOf(base?.base_region_id)}`)}${base?.at_base ? chip('거점에 있음', 'ok') : chip('거점 밖')}</div>
+  <div class="chips">${chip(`평판 ${fmt.num(c.faction_reputation)}`, 'accent')}${chip(`거점: ${base?.base_region_name || nameOf(base?.base_region_id)}`)}${base?.at_base ? chip('거점에 있음', 'ok') : chip('거점 밖')}</div>
   ${(base?.contents || []).length ? `<ul class="mission-list">${base.contents.map(x => `<li><div><b>${esc(x.title)}</b><small>${esc(x.description || '')}</small><small class="muted">Lv.${x.min_level}+${x.reward ? ' · ' + esc(itemsText(x.reward.items || x.reward)) : ''}</small></div>
     ${x.used_today ? chip('오늘 완료') : `<button class="btn small" data-base="${esc(x.content_id)}" ${base.at_base && c.level >= x.min_level ? '' : 'disabled'}>수행</button>`}</li>`).join('')}</ul>
     ${base.at_base ? '' : `<p class="hint">${icon('pin', 14)} 거점 콘텐츠는 ${esc(base.base_region_name || '거점')}에 있을 때 이용할 수 있습니다.</p>`}` : empty('이용할 수 있는 거점 콘텐츠가 없습니다.')}
@@ -707,7 +707,7 @@ function bindPop(root) {
   $$('[data-mission]', root).forEach(b => b.onclick = () => guard(b, () => act('world_faction_mission_action', { p_mission_id: b.dataset.mission })));
   $$('[data-base]', root).forEach(b => b.onclick = () => guard(b, () => act('world_faction_base_action', { p_content_id: b.dataset.base })));
   const lv = $('#leave-faction', root);
-  if (lv) lv.onclick = async () => { if (await ask(`${nameOf(major)}에서 나갈까요?\n평판이 0이 되고 세력 채팅·거점·세력 효과가 사라집니다. 쌓은 영향력은 세력에 남습니다. 떠난 뒤 12시간이 지나야 다른 세력에 가입할 수 있습니다.`, { title: '세력 떠나기', ok: '떠나기', danger: true })) guard(lv, async () => { const r = await act('world_leave_major_faction'); closeModal(); return r; }); };
+  if (lv) lv.onclick = async () => { if (await ask(`${nameOf(major)}에서 나갈까요?\n평판이 0이 되고 세력 채팅·거점·세력 효과가 사라집니다. 그동안 돌본 기록은 남습니다. 떠난 뒤 12시간이 지나야 다른 세력에 가입할 수 있습니다.`, { title: '세력 떠나기', ok: '떠나기', danger: true })) guard(lv, async () => { const r = await act('world_leave_major_faction'); closeModal(); return r; }); };
   if (fq?.faction_id) bindFaction(root, fq);
 }
 function openPop(key) {
