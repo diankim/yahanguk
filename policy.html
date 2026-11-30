@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko" data-theme="yahang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0c10">
+<meta name="robots" content="noindex">
+<meta name="yh-contact" content="yahanguk.help@gmail.com">
+<title>야행국 · 운영 안내</title>
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .pl { max-width: 820px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .pl-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--text); text-decoration: none; }
+  .pl-brand b { font-family: var(--font-serif); font-size: 17px; letter-spacing: .08em; }
+  .pl-brand .seal { width: 32px; height: 32px; font-size: 18px; border-radius: 9px; }
+  .pl-tabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 0; background: var(--bg); border-bottom: var(--bw, 1px) solid var(--line); margin-bottom: 14px; }
+  .pl-tabs a { padding: 6px 12px; border: var(--bw, 1px) solid var(--line); border-radius: 999px; color: var(--text); text-decoration: none; font-size: calc(13px * var(--fz, 1)); }
+  .pl-tabs a:hover, .pl-tabs a:focus-visible { border-color: var(--accent); }
+  .pl-doc { margin: 0 0 16px; padding: 16px 18px; scroll-margin-top: 64px; }
+  .pl-doc h1 { margin: 0 0 4px; font-family: var(--font-serif); font-size: calc(20px * var(--fz, 1)); }
+  .pl-doc .pl-date { margin: 0 0 12px; color: var(--muted); font-size: calc(12px * var(--fz, 1)); }
+  .pl-doc h2 { margin: 18px 0 6px; font-size: calc(15px * var(--fz, 1)); }
+  .pl-doc p, .pl-doc li { line-height: 1.7; }
+  .pl-doc p { margin: 0 0 8px; }
+  .pl-doc ul, .pl-doc ol { margin: 0 0 8px; padding-left: 20px; }
+  .pl-doc table { width: 100%; border-collapse: collapse; font-size: calc(13px * var(--fz, 1)); margin: 4px 0 10px; }
+  .pl-doc th, .pl-doc td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: var(--bw, 1px) solid var(--line); }
+  .pl-doc th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .pl-wrap { overflow-x: auto; }
+  .pl-mail { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+  .pl-mail code { padding: 4px 10px; border: var(--bw, 1px) solid var(--line); border-radius: 8px; font-size: calc(14px * var(--fz, 1)); user-select: all; }
+  .pl-back { display: inline-block; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main class="pl">
+  <a class="pl-brand" href="./"><span class="seal">夜</span><b>夜行局 야행국</b></a>
+  <nav class="pl-tabs" aria-label="문서">
+    <a href="#contact">로그인 문의</a><a href="#privacy">개인정보 처리방침</a><a href="#rules">운영정책</a>
+  </nav>
+
+  <section class="card pl-doc" id="contact">
+    <h1>로그인 문의</h1>
+    <p>로그인이 안 되거나 초대권이 받아들여지지 않을 때는 아래 메일로 알려 주세요. 게임에 들어갈 수 있다면 도움말·설정의 「제보·소감」이 더 빠릅니다.</p>
+    <div class="pl-mail"><code data-mail></code><button type="button" class="btn small" data-copy>주소 복사</button></div>
+    <h2>비밀번호를 잊었을 때</h2>
+    <p>야행국은 가입할 때 실제 메일 주소를 받지 않아, 메일로 비밀번호를 다시 정하는 기능이 없습니다. 대신 운영진이 본인인지 확인한 뒤 임시 비밀번호를 드립니다. 메일에 아래를 적어 주세요.</p>
+    <ol>
+      <li>아이디(로그인할 때 쓰는 영문·숫자)</li>
+      <li>캐릭터 이름</li>
+      <li>본인만 알 만한 최근 일 두세 가지(마지막으로 있던 곳, 직업·대세력, 최근에 만든 것이나 얻은 칭호 등)</li>
+    </ol>
+    <p>임시 비밀번호로 들어간 뒤에는 설정 › 계정에서 꼭 새 비밀번호로 바꿔 주세요. 운영진은 비밀번호를 먼저 묻지 않습니다.</p>
+    <h2>초대권이 받아들여지지 않을 때</h2>
+    <ul>
+      <li>초대권 번호는 영문 대문자와 숫자 8자입니다. 헷갈리기 쉬운 0·1·I·L·O는 번호에 쓰이지 않습니다.</li>
+      <li>초대권은 받은 때부터 7일 안에만 쓸 수 있고, 한 번 쓴 번호는 다시 쓸 수 없습니다.</li>
+      <li>그래도 안 되면 메일에 초대권 번호, 누구에게 받았는지, 화면에 뜬 문구를 적어 주세요.</li>
+    </ul>
+    <h2>「다른 곳에서 접속해 로그아웃되었습니다」가 뜰 때</h2>
+    <p>한 계정은 한 브라우저에서만 접속합니다. 다른 기기나 브라우저에서 로그인하면 먼저 접속한 곳은 저절로 로그아웃됩니다. 본인이 로그인한 적이 없는데 이 문구가 보이면 바로 비밀번호를 바꾸고 메일로 알려 주세요.</p>
+  </section>
+
+  <section class="card pl-doc" id="privacy">
+    <h1>개인정보 처리방침</h1>
+    <p class="pl-date">시행일 2026년 12월 1일</p>
+    <p>야행국 운영진(이하 「운영진」)은 야행국을 운영하며 이용자의 개인정보를 아래와 같이 처리합니다. 야행국은 무료로 운영하는 소규모 온라인 게임이며, 게임에 꼭 필요한 정보만 처리합니다.</p>
+
+    <h2>1. 처리하는 개인정보와 목적</h2>
+    <div class="pl-wrap"><table>
+      <tr><th>구분</th><th>항목</th><th>목적</th></tr>
+      <tr><td>계정</td><td>아이디(내부에서는 「아이디@yahanguk.invalid」 꼴로 저장), 비밀번호(암호화해 저장하며 운영진도 볼 수 없음), 사용한 초대권 번호, 가입·최근 로그인 시각</td><td>가입·로그인, 본인 확인, 초대권 정원 관리</td></tr>
+      <tr><td>접속 기록</td><td>접속 IP 주소, 브라우저 정보, 요청 시각, 지금 접속 중인 기기의 표식</td><td>서비스 운영과 장애 확인, 한 계정 한 곳 접속, 부정 이용 방지</td></tr>
+      <tr><td>게임 이용 기록</td><td>캐릭터 정보, 활동 기록, 물품·거래·전(게임 재화) 기록</td><td>게임 진행 저장, 칭호·진행도 계산, 부정 이용 확인</td></tr>
+      <tr><td>이용자가 쓴 글·그림</td><td>채팅(전체·지역·세력·파티·모임)과 귓속말, 서신, 방명록, 프로필(소개·사진), 그림·도안, 제보·소감</td><td>이용자끼리 소통, 게임 안 표시, 문의·제보 처리</td></tr>
+      <tr><td>제보에 붙는 화면 정보(선택)</td><td>보던 화면 주소, 화면 크기, 브라우저 정보, 최근 오류 문구</td><td>오류 원인 확인. 제보할 때 「지금 화면 정보 함께 보내기」를 끄면 보내지 않음</td></tr>
+      <tr><td>문의 메일</td><td>보낸 메일 주소와 메일 내용</td><td>로그인 문의·삭제 요청 처리와 답장</td></tr>
+    </table></div>
+    <p>실명, 연락처, 생년월일, 결제 정보는 받지 않습니다. 프로필 사진은 이용자가 고른 경우에만 기기에서 작게 줄여 저장합니다.</p>
+
+    <h2>2. 보관 기간</h2>
+    <ul>
+      <li>채팅·귓속말·모임·파티 채팅: 2일 뒤 자동으로 지웁니다.</li>
+      <li>서신: 받은 서신함에서 고정하지 않은 서신은 3일 뒤 지웁니다.</li>
+      <li>읽은 알림: 14일 뒤 지웁니다.</li>
+      <li>전 사용 기록: 60일, 하루 소지금 기록: 120일 뒤 지웁니다.</li>
+      <li>접속 기록: 서버·호스팅 업체가 운영 기록으로 짧게(보통 7일 안팎) 보관한 뒤 지웁니다.</li>
+      <li>계정, 캐릭터, 게임 이용 기록, 제보: 계정 삭제를 요청할 때까지 보관합니다.</li>
+      <li>문의 메일: 처리가 끝난 뒤 1년까지 보관하고 지웁니다.</li>
+    </ul>
+    <p>야행국 운영을 끝내면 남은 개인정보를 모두 지웁니다.</p>
+
+    <h2>3. 계정 삭제와 이용자의 권리</h2>
+    <p>이용자는 언제든 자기 개인정보를 열람·정정하거나 삭제·처리 정지를 요청할 수 있습니다. 아래 문의처로 아이디와 캐릭터 이름을 적어 보내 주세요. 본인인지 확인한 뒤 처리합니다.</p>
+    <ul>
+      <li>계정 삭제를 요청하면 계정과 캐릭터를 지웁니다. 다른 이용자의 기록과 이어져 있어 바로 지울 수 없는 활동 기록·제보는 누구의 것인지 알 수 없게 바꿔(익명 처리) 남깁니다.</li>
+      <li>캐릭터만 새로 시작하고 싶다면 게임 안 계정 › 캐릭터 정리로 직접 할 수 있습니다. 이때 계정은 남습니다.</li>
+      <li>프로필·소개·사진은 설정 › 프로필에서 직접 고치거나 지울 수 있습니다.</li>
+    </ul>
+
+    <h2>4. 다른 곳에 맡기는 일(처리 위탁)과 외부 전송</h2>
+    <p>개인정보를 다른 사람에게 팔거나 넘기지 않습니다. 다만 게임을 돌리기 위해 아래 업체의 서비스를 씁니다.</p>
+    <div class="pl-wrap"><table>
+      <tr><th>업체</th><th>맡기는 일</th><th>위치</th></tr>
+      <tr><td>Supabase Inc.</td><td>서버·데이터베이스·로그인 관리</td><td>데이터는 서울 지역(AWS ap-northeast-2)에 저장</td></tr>
+      <tr><td>Cloudflare, Inc.</td><td>게임 화면 파일 전송(호스팅)</td><td>전 세계 전송망</td></tr>
+      <tr><td>Anthropic PBC</td><td>운영 도구(AI 도우미 Claude)로 제보·문의 정리와 답장 초안 작성, 운영 데이터 점검</td><td>미국</td></tr>
+      <tr><td>Google LLC</td><td>문의 메일 받기(Gmail), 글꼴 전송(Google Fonts)</td><td>미국 등</td></tr>
+      <tr><td>jsDelivr, esm.sh</td><td>글꼴·프로그램 파일 전송</td><td>전 세계 전송망</td></tr>
+    </table></div>
+    <p>글꼴·프로그램 파일을 받을 때 그 업체에 접속 IP 주소와 브라우저 정보가 전달됩니다. 운영진은 각 업체에 게임 운영에 필요한 만큼만 맡깁니다.</p>
+
+    <h2>5. 기기에 저장하는 정보</h2>
+    <p>로그인 상태, 화면 테마·글자 크기·소리 설정 같은 편의 정보를 이용자 기기의 브라우저 저장소에 둡니다. 광고나 행동 추적용 쿠키는 쓰지 않습니다.</p>
+
+    <h2>6. 안전하게 지키는 방법</h2>
+    <ul>
+      <li>비밀번호는 암호화해 저장하며, 운영진도 원래 비밀번호를 알 수 없습니다.</li>
+      <li>데이터베이스는 이용자가 자기 정보만 볼 수 있도록 접근 권한을 나눠 두었습니다.</li>
+      <li>운영 데이터베이스에는 운영진만 접근합니다.</li>
+    </ul>
+
+    <h2>7. 만 14세 미만</h2>
+    <p>야행국은 만 14세 미만 아동의 가입을 받지 않습니다. 만 14세 미만이 가입한 사실을 알게 되면 계정을 지웁니다.</p>
+
+    <h2>8. 개인정보 보호 담당과 문의처</h2>
+    <p>담당: 야행국 운영진</p>
+    <div class="pl-mail"><code data-mail></code><button type="button" class="btn small" data-copy>주소 복사</button></div>
+    <p>개인정보 침해에 대한 상담은 개인정보침해신고센터(국번 없이 118, privacy.kisa.or.kr), 개인정보분쟁조정위원회(1833-6972, www.kopico.go.kr)에도 할 수 있습니다.</p>
+
+    <h2>9. 방침이 바뀔 때</h2>
+    <p>이 방침을 바꾸면 시행 7일 전부터 게임 안 공지(패치노트·운영 공지)와 이 페이지로 알립니다.</p>
+  </section>
+
+  <section class="card pl-doc" id="rules">
+    <h1>운영정책</h1>
+    <p class="pl-date">시행일 2026년 12월 1일</p>
+
+    <h2>1. 계정과 초대권</h2>
+    <ul>
+      <li>야행국은 초대권이 있어야 가입할 수 있습니다. 전체 정원은 100명(계정 수와 아직 쓰지 않은 초대권을 합친 수)입니다.</li>
+      <li>초대권은 운영진이 만들어 줍니다. 받은 때부터 7일 안에 써야 하고, 한 장으로 한 계정만 만들 수 있습니다.</li>
+      <li>초대권을 사고팔 수 없습니다.</li>
+      <li>계정은 만든 사람만 쓰며, 다른 사람에게 빌려주거나 팔 수 없습니다. 한 계정은 한 곳에서만 접속합니다.</li>
+    </ul>
+
+    <h2>2. 하지 말아야 할 일</h2>
+    <ul>
+      <li>욕설, 괴롭힘, 차별·혐오 표현, 성적인 내용을 채팅·서신·방명록·프로필·그림에 쓰는 일</li>
+      <li>다른 사람의 개인정보(실명, 연락처, 사진 등)를 허락 없이 올리는 일</li>
+      <li>같은 말을 거듭 올리는 도배, 광고</li>
+      <li>버그나 오류를 알고도 되풀이해 이득을 얻는 일(알게 되면 「제보·소감」으로 알려 주세요)</li>
+      <li>자동으로 조작하는 프로그램(매크로 등)을 쓰거나, 서버에 비정상적인 요청을 보내는 일</li>
+      <li>운영진이나 다른 이용자를 사칭하는 일</li>
+    </ul>
+
+    <h2>3. 제재</h2>
+    <p>위반 정도에 따라 아래 순서로 제재합니다.</p>
+    <ol>
+      <li>경고</li>
+      <li>채팅 금지(기간을 정해)</li>
+      <li>기간 이용 정지</li>
+      <li>영구 이용 정지</li>
+    </ol>
+    <ul>
+      <li>버그나 부정한 방법으로 얻은 전·물품·경험치 등은 되돌리거나 거둬들입니다.</li>
+      <li>해킹 시도, 다른 사람의 개인정보 유출, 불법 촬영물 공유처럼 심각한 경우에는 앞 단계를 거치지 않고 바로 영구 정지할 수 있습니다.</li>
+      <li>제재를 받으면 그 까닭을 알려 드리며, 이의가 있으면 문의처로 알려 주세요.</li>
+    </ul>
+
+    <h2>4. 점검·업데이트·되돌리기 안내</h2>
+    <ul>
+      <li>업데이트·점검은 미리 접속 화면 맨 위 안내 띠와 게임 안 전체 채팅(「운영 공지」)으로 알립니다.</li>
+      <li>바뀐 내용은 패치노트(도움말·설정 위 「패치노트」)에 적습니다.</li>
+      <li>점검하는 동안에는 게임 대신 점검 페이지가 뜨며, 그곳에서도 도움말과 이 안내를 볼 수 있습니다.</li>
+      <li>큰 오류를 고치기 위해 서버 데이터를 앞선 시점으로 되돌려야 할 수 있습니다. 이때는 미리 공지하고, 되돌린 사이의 진행은 사라질 수 있습니다.</li>
+    </ul>
+
+    <h2>5. 서비스 운영</h2>
+    <ul>
+      <li>야행국은 무료로 운영하며, 서비스가 늘 끊기지 않는다고 보장하지는 않습니다.</li>
+      <li>게임 규칙과 수치는 균형을 위해 바뀔 수 있으며, 바뀐 내용은 패치노트로 알립니다.</li>
+      <li>운영을 끝내야 할 때는 미리 알리고, 남은 개인정보는 개인정보 처리방침에 따라 지웁니다.</li>
+    </ul>
+
+    <h2>6. 문의</h2>
+    <p>운영정책에 대한 문의와 제재 이의는 게임 안 「제보·소감」이나 <a href="#contact">로그인 문의</a>의 메일로 보내 주세요.</p>
+  </section>
+
+  <a class="btn pl-back" href="./">야행국으로 돌아가기</a>
+</main>
+<script type="module">
+  import { applySavedTheme } from './assets/js/theme.js';
+  try { applySavedTheme(); } catch {}
+  const mail = document.querySelector('meta[name="yh-contact"]')?.content || '';
+  document.querySelectorAll('[data-mail]').forEach(e => { e.textContent = mail; });
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(mail); b.textContent = '복사했습니다'; }
+    catch { const c = b.parentElement.querySelector('code'); const r = document.createRange(); r.selectNodeContents(c); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = '주소를 길게 눌러 복사하세요'; }
+    setTimeout(() => { b.textContent = '주소 복사'; }, 2500);
+  }));
+</script>
+</body>
+</html>
