@@ -4709,7 +4709,7 @@ details.trl-box[open] > summary .trl-sum { display: none; }
   .nl-row { font-size: calc(11px * var(--fz, 1)); line-height: 22px; grid-template-columns: auto minmax(0, 1fr) 44px; }
 }
 
-:root { --care-lo: .45; --care-hi: .85; --care-w: 3; }
+:root { --care-lo: .1; --care-hi: .25; --care-w: 1.5; }
 .cell-care { pointer-events: none; fill-opacity: calc(var(--care-lo) + (var(--care-hi) - var(--care-lo)) * var(--ck, 0)); stroke: none; }
 .care-line { stroke-width: var(--care-w); stroke-linecap: butt; }
 .lg.care { background: repeating-linear-gradient(45deg, var(--gold) 0 2px, transparent 2px 5px); border-radius: 2px; }
