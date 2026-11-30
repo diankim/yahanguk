@@ -26,7 +26,7 @@ import { regionIntro } from '../lore.js';
 import { USABLE } from './item.js';
 import { hit } from '../changes.js';
 import { LANTERN } from '../rules.js';
-import { HFEAST } from '../rules.js';
+import { HFEAST, ownerless } from '../rules.js';
 
 const THEME_SCENE = { city: '도성', wild: '들과 숲', shrine: '사당', water: '물가', mountain: '산악', desert: '황무지', deep: '지하', sky: '천문' };
 const OUTCOME = {
@@ -188,7 +188,7 @@ function scene(s, traveling, downed) {
       ${sceneFx(r)}
       <span class="frame-c" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <div class="scene-top">
-        <p class="eyebrow">${icon('pin', 14)} ${esc(r.territory_name || '')} · <span class="fdot" style="--fc:${factionColor(r.faction_id ?? z?.control_faction_id)}"></span>${esc(r.faction_name || '무주 금역')}${z?.contested ? ' · <b class="contest">분쟁 중</b>' : ''}${inflHtml(s.infl)}</p>
+        <p class="eyebrow">${icon('pin', 14)} ${esc(r.territory_name || '')} · <span class="fdot" style="--fc:${factionColor(r.faction_id ?? z?.control_faction_id)}"></span>${esc(r.faction_id ? r.faction_name : ownerless(r.territory_name))}${z?.contested ? ' · <b class="contest">분쟁 중</b>' : ''}${inflHtml(s.infl)}</p>
         <h1>${esc(r.region_name)}</h1>
         <div class="env-slot">${envChip()}</div>
         <div class="chips">${r.safe ? chip('안전지대', 'ok') : danger(r.danger)}${chip(THEME_SCENE[r.theme] || '야외')}${!r.safe ? chip(`답사 ${s.survey?.pct ?? 0}%`, 'accent') : ''}</div>

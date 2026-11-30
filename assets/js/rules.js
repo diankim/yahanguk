@@ -27,6 +27,9 @@ const FORECAST_HANUL = {
 };
 export const FORECAST = { main: FORECAST_MAIN, hanul: FORECAST_HANUL };
 export const forecastOf = realm => FORECAST[realm] || FORECAST.main;
+export const REALM_NAMES = { main: '본토', hanul: '건넛누리' };
+const terrRealm = t => (GD.domains?.[t] || Object.values(GD.domains || {}).find(d => d.name === t))?.realm || 'main';
+export const ownerless = t => terrRealm(t) === 'main' ? '무주 금역' : REALM_NAMES[terrRealm(t)] || '무주 금역';
 export function expRoundOf(exp, now = Date.now()) {
   if (!exp?.started_at || !exp?.ends_at) return 0;
   const s = new Date(exp.started_at).getTime(), e = new Date(exp.ends_at).getTime(), total = EXP_ROUNDS[exp.minutes] || 24;
