@@ -33,5 +33,5 @@ BOT_RULES = {
     'mech_ok': 0.88,
     'jitter': 0.25,
     'dmg_mul': {'all': 1.0},
-    'tune': {},
+    'tune': {'gwiheo': {'3': {'dmg': -10, 'guard': -10}}, 'baekya': {'3': {'dmg': 0, 'guard': 0}}, 'gapgwi': {'3': {'dmg': 5, 'guard': 5}}, 'dohaesu': {'3': {'dmg': -30, 'guard': -30}}, 'ttangul': {'3': {'dmg': -7, 'guard': -7}}, 'mukjeok': {'3': {'dmg': -40, 'guard': -40}}},
 }
