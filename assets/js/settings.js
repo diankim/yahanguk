@@ -185,7 +185,7 @@ function noteActs(n) {
   return '';
 }
 const GO_KIND = { garden_shoo: 'garden', bond_emote: 'house', title: 'char/titles', cosmetic: 'settings', reward: 'bag/items', bag_full: 'bag/items', trade_result: 'bag/items', skill_rerank: 'char/skills',
-  yohwa: 'char/status', notice: 'patch', friend_accepted: 'party', party_leave: 'party', party_exp_departed: 'home', tourney_partner: 'tourney',
+  yohwa: 'char/status', notice: 'patch', friend_accepted: 'party', party_leave: 'party', party_join: 'party', party_kick: 'party', party_leader: 'party', party_disband: 'party', party_exp_departed: 'home', tourney_partner: 'tourney',
   drawing_gift: 'house', drawing_removed: 'house', ucomm_done: 'log/commission', ucomm_note_removed: 'log/commission', outfit_gift: 'char/look', outfit_removed: 'char/look', outfit_got: 'char/look', project_stage: 'home', regular_stage: 'log/side' };
 const pastActs = n => { if (n.kind === 'trade_offer' && n.payload?.trade_id) return '<button class="btn small" data-tview="1">받은 거래 보기</button>';
   const a = noteActs(n); return /data-(invite|trade|friend|circle|bondn|spar|pexo|pexp|wed|rescue)="|data-join="1"/.test(a) ? '' : a; };
@@ -202,7 +202,7 @@ async function runAct(btn) {
     return true;
   }
   if (btn.dataset.invite) {
-    await guard(btn, async () => { try { return await act('world_party_respond', { p_invite_id: n.payload.invite_id, p_accept: btn.dataset.acc === '1' }); } finally { await markRead(n); } });
+    await guard(btn, async () => { try { return btn.dataset.acc === '1' ? await (await import('./partyact.js')).acceptPartyInvite(n.payload.invite_id) : await act('world_party_respond', { p_invite_id: n.payload.invite_id, p_accept: false }); } finally { await markRead(n); } });
     return true;
   }
   if (btn.dataset.trade) {
