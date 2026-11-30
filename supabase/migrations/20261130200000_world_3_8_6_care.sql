@@ -1,6 +1,6 @@
 create or replace function public.world_care_rules() returns jsonb language sql immutable as $f$
   select jsonb_build_object(
-    'window_h', 72, 'keep_days', 8, 'full', 150,
+    'window_h', 72, 'keep_days', 8, 'full', 150, 'map_min', 30,
     'fx', jsonb_build_object('gather_qty_pct', 5, 'rare_loot_pct', 2, 'healing_pct', 3),
     'rel', jsonb_build_object('per', 30, 'person_day', 3, 'pair_day', 10),
     'merit', jsonb_build_object('per', 10, 'week_cap', 30))
@@ -258,6 +258,31 @@ begin
      where r.active and not r.is_safe_zone and c.care > 0),
     'log', (select coalesce(jsonb_agg(jsonb_build_object('at', created_at, 'text', content) order by created_at desc), '[]') from (select * from public.world_faction_log where kind <> 'contest' order by id desc limit 12) l));
 end $function$;
+
+create or replace function pg_temp.yh_fix(p_name text, p_pairs text[]) returns void language plpgsql as $f$
+declare d text; i int; n int;
+begin
+  if position('(' in p_name) > 0 then d := pg_get_functiondef(('public.' || p_name)::regprocedure);
+  else select pg_get_functiondef(p.oid) into strict d from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = p_name; end if;
+  for i in 1 .. array_length(p_pairs, 1) / 2 loop
+    n := (length(d) - length(replace(d, p_pairs[2 * i - 1], ''))) / length(p_pairs[2 * i - 1]);
+    if n <> 1 then raise exception '함수 % 모양이 예상과 다릅니다(조각 %: % 곳)', p_name, i, n; end if;
+    d := replace(d, p_pairs[2 * i - 1], p_pairs[2 * i]);
+  end loop;
+  execute d;
+end $f$;
+
+create or replace function public.world_care_map(p_region text) returns jsonb language sql stable security definer set search_path to 'pg_catalog', 'public' as $f$
+  select jsonb_build_object('c', round(rc.care), 'f', coalesce((select jsonb_agg(m.v ->> 'f' order by m.ord) from jsonb_array_elements(rc.mix) with ordinality m(v, ord)
+            where m.ord <= 4 and (m.v ->> 'p')::numeric >= rc.pts * 0.15), '[]'::jsonb))
+    from public.world_region_care rc where rc.region_id = p_region and rc.care >= (public.world_care_rules() ->> 'map_min')::numeric
+$f$;
+revoke all on function public.world_care_map(text) from public, anon;
+grant execute on function public.world_care_map(text) to authenticated;
+
+select pg_temp.yh_fix('world_map_snapshot', array[
+  $a$'reachable',r.region_id=any(reach),$a$,
+  $a$'reachable',r.region_id=any(reach),'care',public.world_care_map(r.region_id),$a$]);
 
 update public.world_map_regions set control_faction_id = home_faction_id, faction_control = public.world_mf_name(home_faction_id),
        control_changed_at = now(), contested = false
