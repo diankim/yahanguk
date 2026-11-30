@@ -1292,6 +1292,8 @@ html.tut-lock, html.tut-lock body, html.tut-lock #main { overflow: hidden !impor
 .inv-title { display: block; min-width: 0; line-height: 1.45; } .inv-title > b { white-space: normal; overflow: visible; word-break: keep-all; overflow-wrap: anywhere; } .inv-title > .inv-qty, .inv-title > .inv-st { margin-left: 6px; white-space: nowrap; } .inv-title > .inv-st { display: inline-flex; vertical-align: 1px; }
 .inv-qty { flex: none; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--gold); }
 .inv-qty::before { content: '×'; margin-right: 1px; font-weight: 500; color: var(--muted); }
+.enh-tag { flex: none; margin-left: 4px; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: calc(11px * var(--fz, 1)); font-weight: 700; line-height: 1.45; color: var(--accent); font-variant-numeric: tabular-nums; vertical-align: 1px; }
+.chip.enh { color: var(--accent); border-color: var(--accent); font-weight: 700; }
 .inv-st { flex: none; align-self: center; display: inline-flex; align-items: center; gap: 2px; padding: 0 5px; line-height: 15px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 4px; color: var(--accent); font-size: calc(10.5px * var(--fz, 1)); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; } .inv-st svg { width: 10px; height: 10px; } .inv-st:hover { border-color: var(--accent); }
 .inv-quick { flex: none; width: 56px; justify-content: center; padding-inline: 0; }
 .focus-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 10px; border-radius: var(--r-sm); background: var(--surface-2); font-size: calc(12.5px * var(--fz, 1)); }

@@ -1,6 +1,6 @@
 import { ask, db, store, on, act, rpc, nameOf, esc, icon, guard, $, $$, fmt, openModal, closeModal, openLayer, closeLayers, effectText, toast, stackOf, JOBS, JOB_ORDER, FACTIONS, RAID_ON, useItemAct, JOB_LINE } from '../core.js';
 import { loreBundle, rebirthScene } from '../lore.js';
-import { load, loadPrices, chip, zonesNow, catItem, fxNames, catalogList, rarRow } from './common.js';
+import { load, loadPrices, chip, zonesNow, catItem, fxNames, catalogList, rarRow, loadEnh, enhOf } from './common.js';
 import { itemSources, regionBtn, sourcesMore, SRC_KINDS, shopNow, shopNowHtml, nearOf, nearH } from '../sources.js';
 import { baseOf, isHq, pairOf, hqOf } from '../hq.js';
 import { isFurniture } from '../housing/count.js';
@@ -228,7 +228,7 @@ export async function openItemInfo(id, { mode = 'view' } = {}) {
   const box = $('.item-info', m);
   try {
     const [inv, prices] = await Promise.all([load('world_inventory_snapshot', undefined, { maxAge: 10000 }), loadPrices().catch(() => []), loadLocks(),
-      load('world_storage_snapshot', undefined, { maxAge: 300000 }).catch(() => null)]);
+      load('world_storage_snapshot', undefined, { maxAge: 300000 }).catch(() => null), loadEnh()]);
     draw(box, id, inv, new Map((prices || []).map(p => [p.item_id, p])), mode);
   } catch (e) { box.innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
 }
@@ -278,7 +278,7 @@ function draw(box, id, inv, prices, mode) {
       <button class="btn small ${lacks ? '' : 'primary'}" data-recipe="${esc(r.id)}">${lacks ? '제작법 보기' : '만들 수 있음'}</button></li>`;
   };
   box.innerHTML = `
-    <div class="chips">${it ? chip(nameOf(it.category)) : ''}${it?.tier ? chip(`${it.tier}단계`) : ''}${chip(nameOf(it?.rarity || 'common'), 'rar')}
+    <div class="chips">${it ? chip(nameOf(it.category)) : ''}${it?.tier ? chip(`${it.tier}단계`) : ''}${chip(nameOf(it?.rarity || 'common'), 'rar')}${enhOf(id) ? chip(`강화 +${enhOf(id)}`, 'enh') : ''}
       ${equipped ? chip('장착 중', 'accent') : ''}${locked ? chip(lockTag(id), 'warn') : ''}${tradeable === false ? chip('거래 불가', 'bad') : tradeable ? chip('거래 가능', 'ok') : ''}</div>
     ${isFurniture(id) || hasPic(it) ? `<p class="fpic" data-fpic="${esc(id)}"></p>` : ''}
     ${it?.description ? `<p class="desc">${esc(it.description)}</p>` : ''}

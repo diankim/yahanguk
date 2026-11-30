@@ -1,5 +1,5 @@
 import { rarTag, db, store, on, act, rpc, toast, ask, openModal, closeModal, friendlyError, nameOf, esc, icon, guard, $, $$, fmt, empty, segmented, bindSegmented, bar, bagLimit, bagUsed, effectText, brief, stackOf, JOB_ORDER } from '../core.js';
-import { load, invalidate, panel, chip, loading, errorBox, safeZones, catItem, foldOpen, rarRow } from './common.js';
+import { load, invalidate, panel, chip, loading, errorBox, safeZones, catItem, foldOpen, rarRow, loadEnh, enhTag } from './common.js';
 import { equipRowLi, eqMini, bindRepair, DUR_NOTE } from './character.js';
 import { tokenRowHtml } from '../bond.js';
 import { helpQ } from '../tips.js';
@@ -82,6 +82,7 @@ async function draw(soft) {
     const inv = await load('world_inventory_snapshot', undefined, { maxAge: soft ? 600000 : 30000 });
     const head = $('.view-head .eyebrow', el); if (head) head.innerHTML = `${icon('bag', 14)} 소지금 ${fmt.jeon(store.character.gil)}`;
     const stg = sub === 'craft' || sub === 'items' ? await load('world_storage_snapshot', undefined, { maxAge: 300000 }).catch(() => null) : null;
+    await loadEnh();
     await ({ items, equip, craft })[sub](body, inv, stg);
   } catch (e) { body.innerHTML = errorBox(e.message); }
 }
@@ -198,7 +199,7 @@ async function items(body, inv, stg) {
       const boss = bossUse(id), cab = cabinUse(id);
       return `<li class="inv-item r-${esc(it?.rarity || 'common')}${tags.includes('장착 중') ? ' is-eq' : ''}"><button class="inv-row" data-info="${esc(id)}">
         <span class="inv-cat c-${esc(catOf(it))}">${esc(CAT_SHORT[it?.category] || '기타')}</span>
-        <span class="inv-name"><span class="inv-title"><b>${esc(nameOf(id))}</b><span class="inv-qty">${fmt.num(showQty)}</span>${(!part || part.first) && stored[id] ? `<span class="inv-st" data-stopen title="창고에 ${fmt.num(stored[id])}개 · 눌러서 창고 보기">${icon('chest', 10)}${fmt.num(stored[id])}</span>` : ''}</span>${it?.description ? `<small class="brief one" title="${esc(it.description)}">${esc(brief(it.description))}</small>` : ''}${baseOf(id) === 'gwiryeong_cho' ? `<small class="gw-note" data-gw-when data-gw-keep title="${esc(`${GWIRYEONG.short}. ${GWIRYEONG.supply}`)}">${esc(GWIRYEONG.short)}</small>` : ''}${USABLE[id] ? `<small class="use-fx one" title="${esc(USABLE[id])}">${icon('heart', 11)} <span>${fxHtml(USABLE[id])}</span></small>` : ''}${tags.length || boss || cab ? `<small class="inv-tags">${boss ? `<i class="boss" title="${esc(boss.tip)}">${icon('sword', 10)}${esc(boss.label)}</i>` : ''}${cab ? `<i class="boss cabin" title="${esc(cab.tip)}">${icon('ship', 10)}${esc(cab.label)}</i>` : ''}${tags.map(t => `<i class="${t === '장착 중' ? 'eq' : t.startsWith('잠금') ? 'lk' : /필요|전용/.test(t) ? 'bad' : ''}">${esc(t)}</i>`).join('')}</small>` : ''}</span>
+        <span class="inv-name"><span class="inv-title"><b>${esc(nameOf(id))}</b>${enhTag(id)}<span class="inv-qty">${fmt.num(showQty)}</span>${(!part || part.first) && stored[id] ? `<span class="inv-st" data-stopen title="창고에 ${fmt.num(stored[id])}개 · 눌러서 창고 보기">${icon('chest', 10)}${fmt.num(stored[id])}</span>` : ''}</span>${it?.description ? `<small class="brief one" title="${esc(it.description)}">${esc(brief(it.description))}</small>` : ''}${baseOf(id) === 'gwiryeong_cho' ? `<small class="gw-note" data-gw-when data-gw-keep title="${esc(`${GWIRYEONG.short}. ${GWIRYEONG.supply}`)}">${esc(GWIRYEONG.short)}</small>` : ''}${USABLE[id] ? `<small class="use-fx one" title="${esc(USABLE[id])}">${icon('heart', 11)} <span>${fxHtml(USABLE[id])}</span></small>` : ''}${tags.length || boss || cab ? `<small class="inv-tags">${boss ? `<i class="boss" title="${esc(boss.tip)}">${icon('sword', 10)}${esc(boss.label)}</i>` : ''}${cab ? `<i class="boss cabin" title="${esc(cab.tip)}">${icon('ship', 10)}${esc(cab.label)}</i>` : ''}${tags.map(t => `<i class="${t === '장착 중' ? 'eq' : t.startsWith('잠금') ? 'lk' : /필요|전용/.test(t) ? 'bad' : ''}">${esc(t)}</i>`).join('')}</small>` : ''}</span>
 </button>
         ${actsHtml(id, n, it, part, ri, showUse, equipped)}</li>`; }).join('')}</ul>`
       : empty(q.trim() ? `「${q.trim()}」에 맞는 물품이 없습니다.` : cat === 'all' ? '가방이 비어 있습니다. 탐사와 채집으로 물품을 모으세요.' : '이 분류의 물품이 없습니다.', 'bag')}
@@ -229,7 +230,7 @@ async function equip(body, inv) {
     return options.length ? `<ul class="spot-list">${options.map(o => {
       const blocked = gearBlock(o, c);
       const reqs = gearReqHtml(o, c);
-      return `<li><div><b><button type="button" class="linkish" data-eqinfo="${esc(o.id)}">${esc(o.name)}</button></b> ${rarTag(o.rarity)}<small>${o.tier}단계 · ${esc(o.description || '')}</small>${traits(o)}${reqs ? `<small class="reqs">장착 조건 ${reqs}</small>` : ''}</div>
+      return `<li><div><b><button type="button" class="linkish" data-eqinfo="${esc(o.id)}">${esc(o.name)}</button></b>${enhTag(o.id)} ${rarTag(o.rarity)}<small>${o.tier}단계 · ${esc(o.description || '')}</small>${traits(o)}${reqs ? `<small class="reqs">장착 조건 ${reqs}</small>` : ''}</div>
         <button class="btn small" data-equip="${esc(o.id)}" ${blocked ? 'disabled' : ''}>장착</button></li>`; }).join('')}</ul>` : `<p class="muted small">바꿔 낄 수 있는 물품이 없습니다.</p>`;
   };
   const token = tokenRowHtml();
@@ -307,7 +308,7 @@ function setItemsHtml(x, inv, st) {
     return [st ? '없음' : '가방에 없음', 'bad'];
   };
   return `<ul class="spot-list gs-item-list">${slots.map(k => { const id = items[k], it = cmap.get(id), [w, tone] = where(id);
-    return `<li class="${rarRow(id)}"><div><small class="muted">${esc(SLOTS[k]?.[0] || k)}</small> <b><button type="button" class="linkish" data-eqinfo="${esc(id)}">${esc(it?.name || nameOf(id))}</button></b> ${it ? rarTag(it.rarity) : ''}${it ? `<small>${it.tier}단계</small>` : ''}${traits(it)}</div>${chip(w, tone)}</li>`; }).join('')}</ul>`;
+    return `<li class="${rarRow(id)}"><div><small class="muted">${esc(SLOTS[k]?.[0] || k)}</small> <b><button type="button" class="linkish" data-eqinfo="${esc(id)}">${esc(it?.name || nameOf(id))}</button></b>${enhTag(id)} ${it ? rarTag(it.rarity) : ''}${it ? `<small>${it.tier}단계</small>` : ''}${traits(it)}</div>${chip(w, tone)}</li>`; }).join('')}</ul>`;
 }
 const wideEq = () => matchMedia('(min-width: 900px)').matches;
 function traits(it) {
