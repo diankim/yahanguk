@@ -662,7 +662,7 @@ async function openFactionGuide(id) {
   $('[data-show]', m)?.addEventListener('click', () => { closeModal(); focusRegion(BASE[id]); window.yahangGo('map', 'world'); });
   $('[data-join-now]', m)?.addEventListener('click', e => guard(e.currentTarget, async () => { const r = await act('world_join_major_faction', { p_faction_id: id }); closeModal(); return r; }));
 }
-const FACTION_BOARD_TIP = `${CARE.land}. ${CARE.what}. ${CARE.gauge}. ${CARE.fx}. 내 세력 땅에서는 채집 +8%·희귀품 +3%·회복량 +5%, 적대 세력 땅에서는 요괴 조우 +8%·정신 손실 +5%. 자세한 수치는 도움말 › 세력.`;
+const FACTION_BOARD_TIP = `${CARE.land}. ${CARE.what}. ${CARE.gauge}. ${CARE.fx}. 내 세력 땅에서는 ${CARE.own}, 동맹 세력 땅에서는 ${CARE.ally}, 적대 세력 땅에서는 ${CARE.foe}. 자세한 수치는 도움말 › 세력.`;
 const FACTION_REL_TIP = `다른 세력 조사원과 한 파티로 활동하면 관계가 오릅니다. ${CARE.rel}. 동맹(40 이상) 세력 조사원과 같은 곳에 있으면 단서 +5%·희귀품 +2%, 적대(−40 이하)면 정신 손실 +5%.`;
 function boardPanel(b) {
   const nm = id => id === '-' ? '대세력 없음' : (b.factions.find(f => f.id === id)?.name || nameOf(id) || '중립');

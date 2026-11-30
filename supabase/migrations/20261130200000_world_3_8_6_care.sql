@@ -3,7 +3,11 @@ create or replace function public.world_care_rules() returns jsonb language sql 
     'window_h', 72, 'keep_days', 8, 'full', 150, 'map_min', 30,
     'fx', jsonb_build_object('gather_qty_pct', 5, 'rare_loot_pct', 2, 'healing_pct', 3),
     'rel', jsonb_build_object('per', 30, 'person_day', 3, 'pair_day', 10),
-    'merit', jsonb_build_object('per', 10, 'week_cap', 30))
+    'merit', jsonb_build_object('per', 10, 'week_cap', 30),
+    'land', jsonb_build_object(
+      'own', jsonb_build_object('gather_qty_pct', 8, 'rare_loot_pct', 3, 'healing_pct', 5),
+      'ally', jsonb_build_object('gather_qty_pct', 4, 'healing_pct', 3),
+      'foe', jsonb_build_object('encounter_pct', 8, 'mental_loss_pct', 5)))
 $f$;
 grant execute on function public.world_care_rules() to public;
 
@@ -90,21 +94,24 @@ begin
   return n;
 end $function$;
 
-create or replace function public.world_care_score(p_at timestamp with time zone) returns void
+create or replace function public.world_care_score(p_at timestamp with time zone, p_region text default null) returns void
  language plpgsql set search_path to 'pg_catalog', 'public'
 as $function$
 declare cr jsonb := public.world_care_rules(); w interval := make_interval(hours => (cr ->> 'window_h')::int); fl numeric := (cr ->> 'full')::numeric;
 begin
-  with sc as (select l.region_id, sum(l.raw) v, count(distinct l.owner_id) n, max(l.hr) last_hr
-                from public.world_influence_ledger l where l.hr > p_at - w and l.hr <= p_at group by 1),
+  with sc as (select l.region_id, sum(l.raw) v, count(distinct l.owner_id) n
+                from public.world_influence_ledger l where l.hr > p_at - w and l.hr <= p_at and (p_region is null or l.region_id = p_region) group by 1),
   fm as (select x.region_id, jsonb_agg(jsonb_build_object('f', x.faction_id, 'p', round(x.v, 1)) order by x.v desc) mix
-           from (select l.region_id, l.faction_id, sum(l.raw) v from public.world_influence_ledger l where l.hr > p_at - w and l.hr <= p_at group by 1, 2) x group by 1)
-  insert into public.world_region_care(region_id, care, pts, people, mix, updated_at)
+           from (select l.region_id, l.faction_id, sum(l.raw) v from public.world_influence_ledger l
+                  where l.hr > p_at - w and l.hr <= p_at and (p_region is null or l.region_id = p_region) group by 1, 2) x group by 1)
+  insert into public.world_region_care as c (region_id, care, pts, people, mix, updated_at)
   select sc.region_id, round(least(100, sc.v * 100 / fl), 1), round(sc.v, 1), sc.n, coalesce(fm.mix, '[]'::jsonb), p_at
     from sc left join fm on fm.region_id = sc.region_id
-  on conflict (region_id) do update set care = excluded.care, pts = excluded.pts, people = excluded.people, mix = excluded.mix, updated_at = excluded.updated_at;
+  on conflict (region_id) do update set care = excluded.care, pts = excluded.pts, people = excluded.people, mix = excluded.mix, updated_at = excluded.updated_at
+   where (c.care, c.pts, c.people, c.mix) is distinct from (excluded.care, excluded.pts, excluded.people, excluded.mix);
   update public.world_region_care c set care = 0, pts = 0, people = 0, mix = '[]'::jsonb, updated_at = p_at
-   where c.pts <> 0 and not exists (select 1 from public.world_influence_ledger l where l.region_id = c.region_id and l.hr > p_at - w and l.hr <= p_at);
+   where c.pts <> 0 and (p_region is null or c.region_id = p_region)
+     and not exists (select 1 from public.world_influence_ledger l where l.region_id = c.region_id and l.hr > p_at - w and l.hr <= p_at);
 end $function$;
 
 create or replace function public.world_care_rel_tick(p_at timestamp with time zone) returns int
@@ -203,9 +210,9 @@ begin
     end if;
     if me.major_faction_id is not null and reg.control_faction_id is not null then
       rel := public.world_faction_rel(me.major_faction_id, reg.control_faction_id);
-      if rel >= 100 then v := v + case p_key when 'gather_qty_pct' then 8 when 'rare_loot_pct' then 3 when 'healing_pct' then 5 else 0 end;
-      elsif rel >= 40 then v := v + case p_key when 'gather_qty_pct' then 4 when 'healing_pct' then 3 else 0 end;
-      elsif rel <= -40 and not reg.is_safe_zone then v := v + case p_key when 'encounter_pct' then 8 when 'mental_loss_pct' then 5 else 0 end;
+      if rel >= 100 then v := v + coalesce((public.world_care_rules() -> 'land' -> 'own' ->> p_key)::numeric, 0);
+      elsif rel >= 40 then v := v + coalesce((public.world_care_rules() -> 'land' -> 'ally' ->> p_key)::numeric, 0);
+      elsif rel <= -40 and not reg.is_safe_zone then v := v + coalesce((public.world_care_rules() -> 'land' -> 'foe' ->> p_key)::numeric, 0);
       end if;
     end if;
   end if;
@@ -442,7 +449,7 @@ begin perform public.world_travel_guard('돌봄 의식');
   if m.home_faction_id is not null and m.home_faction_id <> c.major_faction_id then
     inc := public.world_care_rel_add(dy, c.major_faction_id, m.home_faction_id, 0, (r ->> 'rel')::numeric);
   end if;
-  perform public.world_care_score(now());
+  perform public.world_care_score(now(), p_region);
   select care into cv from public.world_region_care where region_id = p_region;
   return jsonb_build_object('region', m.region_name, 'care', coalesce(cv, 0), 'merit', p.merit - cost, 'rel', inc,
     'content', public.world_josa(m.region_name, '에', '에') || ' 돌봄 의식을 올렸습니다(공훈 ' || cost || ') · 돌봄 ' || round(coalesce(cv, 0)) || '%' ||
