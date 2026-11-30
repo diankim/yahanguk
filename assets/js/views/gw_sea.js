@@ -1,4 +1,5 @@
 import { esc, icon } from '../core.js';
+import { memTok } from './fightui.js';
 import { SEA_BOSS as T } from '../rules.js';
 import { TEL_DEFS, telWave, telChev } from './telfx.js';
 import { GAMEDATA as GD } from '../gamedata.js';
@@ -47,7 +48,7 @@ function tokens(s, at, extra) {
     const [x, y] = at(Number(c));
     list.slice(0, 4).forEach((m, i) => {
       const many = list.length > 1, dx = many ? (i % 2 ? 10 : -10) : 0, dy = many ? (i > 1 ? 9 : -7) : -2, r = list.length > 2 ? 9.5 : 11;
-      g += `<g data-mid="${esc(m.id)}" class="hx-tok ${m.id === s.me ? 'me' : ''} ${m.resting ? 'rest' : ''}"><circle cx="${fx(x + dx)}" cy="${fx(y + dy)}" r="${r}"/><text x="${fx(x + dx)}" y="${fx(y + dy + 4)}">${esc(String(m.name || '').slice(0, 1))}</text><title>${esc(m.name)}</title></g>${extra(m, x + dx, y + dy)}`;
+      g += `<g data-mid="${esc(m.id)}" class="hx-tok jb-${esc(m.job || '')} ${m.id === s.me ? 'me' : ''} ${m.resting ? 'rest' : ''}"><circle cx="${fx(x + dx)}" cy="${fx(y + dy)}" r="${r}"/>${memTok(m, x + dx, y + dy, Math.round(r * 1.45))}<title>${esc(m.name)}</title></g>${extra(m, x + dx, y + dy)}`;
     });
   }
   return g;

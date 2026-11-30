@@ -2,7 +2,7 @@ import { rpc, store, esc, icon, fmt, $, $$, toast, nameOf, spOf, myWeaponStyle, 
 import { fightFx } from '../inkfx.js';
 import { GW_DAILY, UG_RESULT, SEA_BOSS, BOT } from '../rules.js';
 import { loading, errorBox, chip } from './common.js';
-import { spearRing, spearInner, spearTitle, isSpear } from './fightui.js';
+import { spearRing, spearInner, spearTitle, isSpear, memTok } from './fightui.js';
 import { forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemListHtml, itemGroups, itemTray, resultBox,
   reloadCharacter, ammoHtml, ammoWarn, settleFight, tickUntil, serverClock, mobileLog, newestFirst, keepLogScroll, logRow, fightCol, fitFight, unfitFight, jobName, showResult, soloAidHtml, askPartySize, partyHere, drawLater } from './fightui.js';
 import { clearFightNotes } from '../settings.js';
@@ -15,6 +15,8 @@ import { hexOn, hexBoard, hexGim } from './gw_hex.js';
 import { seaOn, seaBoard, seaGim, seaMemTag, seaState, seaFell, seaDue, seaMoves } from './gw_sea.js';
 import { mkugCells, mkugMimic, mkugMemTag, mkugGim, mkugCue } from './gw_mkug.js';
 import { telSnap, telPlay } from './telfx.js';
+import { jobIcon } from '../jobicon.js';
+import { portraitImg } from '../portrait_book.js';
 
 const BOSS = {
   gwiheo: { name: '귀허의 주인', arc: '본편 · 요인록', place: '귀허', PHASE: { 1: '두 얼굴', 2: '사슬 넷', 3: '이름 빼앗기', 4: '귀허의 소용돌이' }, last: '소용돌이', mechs: ['chain', 'name', 'vortex'],
@@ -325,6 +327,15 @@ function ugTitle(won, s) {
 const tipsHtml = tips => (tips || []).length ? `<details class="panel fold"><summary class="panel-head"><h2>${icon('help', 16)} 파훼법 <small class="muted">쓰러뜨린 조사원만 봅니다</small></h2></summary>
   <div class="panel-body"><ul class="small">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div></details>` : '';
 
+function botCard(j, r, on) {
+  const [tag, who] = BOT.nameOf(j), face = BOT.face[j];
+  return `<button type="button" class="bot-card jb-${esc(j)} ${on ? 'on' : ''}" data-bj="${esc(j)}" data-br="${esc(r)}" aria-pressed="${on}">
+    ${face ? `<span class="bc-face" style="background-image:url('${esc(portraitImg(face))}')"></span>` : ''}<span class="bc-shade"></span>
+    <span class="bc-name"><b>${esc(who)}</b><small>${esc(tag)}</small></span>
+    <span class="bc-job">${jobIcon(j, 30)}<em>${esc(jobName(j))}</em></span>
+    ${on ? `<span class="bc-on">${icon('check', 14)}</span>` : ''}</button>`;
+}
+
 function pickBots(boss, btn) {
   const mine = store.character?.job_key, need = BOT.need(mine), sel = {};
   Object.keys(need).forEach(r => { sel[r] = BOT.roles[r].filter(j => j !== mine).slice(0, need[r]); });
@@ -333,8 +344,7 @@ function pickBots(boss, btn) {
     const all = Object.values(sel).flat(), done = Object.keys(need).every(r => sel[r].length === need[r]);
     body.innerHTML = `<p class="small">${esc(BOT.pick(jobName(mine)))}</p>
       ${Object.keys(need).filter(r => need[r] > 0).map(r => `<p class="small"><b>${esc(BOT.roleNames[r])}</b> ${need[r]}명</p>
-      <div class="bot-pick">${BOT.roles[r].map(j => `<button type="button" class="chip bot-job jb-${esc(j)} ${sel[r].includes(j) ? 'on' : ''}" data-bj="${esc(j)}" data-br="${esc(r)}" aria-pressed="${sel[r].includes(j)}">
-        <b>${esc(jobName(j))}</b><small>${esc(BOT.names[j])}</small></button>`).join('')}</div>`).join('')}
+      <div class="bot-pick">${BOT.roles[r].map(j => botCard(j, r, sel[r].includes(j))).join('')}</div>`).join('')}
       <div class="row-act"><button type="button" class="btn primary" id="bot-go" ${done ? '' : 'disabled'}>${icon('sword', 16)}<span>${done ? '넷이서 서기' : '동료를 고르세요'}</span></button></div>`;
     body.querySelectorAll('[data-bj]').forEach(b => b.onclick = () => {
       const j = b.dataset.bj, r = b.dataset.br, l = sel[r], i = l.indexOf(j);
@@ -436,7 +446,7 @@ function boardHtml(s, live) {
   return `<div class="mk-wrap"><div class="mk-board ${mech.k === 'erase' || mech.s === 'keep' ? 'erase' : ''}" role="grid" aria-label="아홉 칸 명부">${GRID.map(n => {
     const center = n === 5, st = center ? 'center' : lit.has(n) ? 'lit' : 'blank';
     const cls = ['mk-cell', st, ink.has(n) ? 'ink' : '', cells.has(n) ? 'mk-line' : '', marked.has(n) ? 'mk-mark' : '', moves.has(n) ? 'mk-step' : '', n === dest ? 'dest' : '', n === here ? 'here' : '', ...(ug?.[n]?.cls || [])].filter(Boolean).join(' ');
-    const ppl = (who[n] || []).slice(0, 4).map(m => { const mi = ug && mkugMimic(s, m.id); return `<span data-mid="${esc(m.id)}" class="mk-who ${m.id === s.me ? 'me' : ''} ${m.out || m.resting ? 'out' : ''} ${mi ? `ug-mim${mi.due ? ' due' : ''}` : ''}" title="${esc(m.name)}${mi ? ` · 흉내 ${mi.n}` : ''}">${esc(String(m.name || '').slice(0, 1))}${mi ? `<i>${mi.n}</i>` : ''}</span>`; }).join('');
+    const ppl = (who[n] || []).slice(0, 4).map(m => { const mi = ug && mkugMimic(s, m.id); return `<span data-mid="${esc(m.id)}" class="mk-who ${m.id === s.me ? 'me' : ''} ${m.out || m.resting ? 'out' : ''} ${mi ? `ug-mim${mi.due ? ' due' : ''}` : ''}" title="${esc(m.name)}${mi ? ` · 흉내 ${mi.n}` : ''}">${jobIcon(m.job, 12)}${mi ? `<i>${mi.n}</i>` : ''}</span>`; }).join('');
     const tag = center ? `<span class="mk-strokes" title="이름 획 ${b.strokes}/${b.max}">${ticks}</span>` : `<small>${st === 'lit' ? '빛남' : '빈칸'}${ink.has(n) ? (story() ? ' · 웅덩이' : ' · 먹 자국') : ''}${marked.has(n) ? ' · 점' : ''}</small>`;
     const label = `${CELL[n]} 칸${center ? ' · 이름' : st === 'lit' ? ' · 빛남' : ' · 빈칸'}${cells.has(n) ? (story() ? ' · 먹이 떨어짐' : ' · 먹줄') : ''}${marked.has(n) ? ' · 지우려는 칸(서 있으면 막음)' : ''}${ug?.[n] ? ` · ${ug[n].tips.join(' · ')}` : ''}${moves.has(n) ? ' · 눌러서 옮겨 서기' : ''}`;
     return `<button type="button" class="${cls}" ${moves.has(n) || (live && n === here) ? `data-mk-step="${n}"` : 'disabled'} aria-label="${esc(label)}" title="${esc(label)}">${ug?.[n]?.tags.length ? `<span class="ug-tags">${center ? tag : ''}${ug[n].tags.join('')}</span>` : tag}<span class="mk-ppl">${ppl}</span>${n === dest ? '<b class="mk-arrow">→</b>' : ''}</button>`;
@@ -483,7 +493,7 @@ function ggHtml(s, live) {
     const [x, y] = ggXY(Number(c));
     ms.slice(0, 4).forEach((m, i) => {
       const dx = ms.length > 1 ? (i % 2 ? 12 : -12) : 0, dy = ms.length > 2 ? (i > 1 ? 14 : -2) : 6;
-      g += `<g data-mid="${esc(m.id)}" class="gg-tok ${m.id === s.me ? 'me' : ''}"><circle cx="${x + dx}" cy="${y + dy}" r="12"/><text x="${x + dx}" y="${y + dy + 4}">${esc(String(m.name || '').slice(0, 1))}</text><text class="v" x="${x + dx}" y="${y + dy + 24}">${m.val ?? ''}섬</text><title>${esc(m.name)} · ${m.val ?? '?'}섬</title></g>`;
+      g += `<g data-mid="${esc(m.id)}" class="gg-tok jb-${esc(m.job || '')} ${m.id === s.me ? 'me' : ''}"><circle cx="${x + dx}" cy="${y + dy}" r="14"/>${memTok(m, x + dx, y + dy, 19)}<text class="v" x="${x + dx}" y="${y + dy + 24}">${m.val ?? ''}섬</text><title>${esc(m.name)} · ${m.val ?? '?'}섬</title></g>`;
     });
   }
   g += `<rect class="gg-scale" x="320" y="88" width="54" height="62" rx="6"/><text class="gg-scale-t" x="347" y="123">값귀</text>`;
@@ -565,7 +575,7 @@ function byBoard(s, live) {
     const busy = hz.some(h => ['arrow', 'sdrop', 'tower'].includes(h.k) && Number(h.c) === Number(c)), [x, y] = byCellAt(Number(c), busy ? 1 : 0);
     ms.slice(0, 4).forEach((m, i) => {
       const dx = (i % 2 ? 9 : -9) * (ms.length > 1 ? 1 : 0), dy = (i > 1 ? 10 : -4) * (ms.length > 1 ? 1 : 0), f = Number(fade[m.id] || 0);
-      tokens += `<g data-mid="${esc(m.id)}" class="by-tok ${m.id === s.me ? 'me' : ''} ${f ? `fade${Math.min(3, f)}` : ''}"><circle cx="${(x + dx).toFixed(0)}" cy="${(y + dy).toFixed(0)}" r="12"/><text x="${(x + dx).toFixed(0)}" y="${(y + dy + 5).toFixed(0)}">${esc(String(m.name || '').slice(0, 1))}</text><title>${esc(m.name)}${f ? ` · 바램 ${f}` : ''}</title></g>`;
+      tokens += `<g data-mid="${esc(m.id)}" class="by-tok jb-${esc(m.job || '')} ${m.id === s.me ? 'me' : ''} ${f ? `fade${Math.min(3, f)}` : ''}"><circle cx="${(x + dx).toFixed(0)}" cy="${(y + dy).toFixed(0)}" r="14"/>${memTok(m, x + dx, y + dy, 19)}<title>${esc(m.name)}${f ? ` · 바램 ${f}` : ''}</title></g>`;
     });
   }
   if (dest) { const [x, y] = byCellAt(dest); tokens += `<circle class="by-destmark" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="16"/>`; }

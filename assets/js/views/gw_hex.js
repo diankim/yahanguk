@@ -1,4 +1,5 @@
 import { esc, icon } from '../core.js';
+import { memTok } from './fightui.js';
 import { TEL_DEFS, telWave, telChev } from './telfx.js';
 
 const Q = [0, 1, 1, 0, -1, -1, 0, 2, 2, 2, 1, 0, -1, -2, -2, -2, -1, 0, 1];
@@ -65,7 +66,7 @@ export function hexBoard(s, live, moveTo) {
     const [x, y] = at(Number(c));
     ms.slice(0, 4).forEach((m, i) => {
       const many = ms.length > 1, dx = many ? (i % 2 ? 9 : -9) : 0, dy = many ? (i > 1 ? 8 : -6) : -3, nh = named.get(m.id);
-      tokens += `<g data-mid="${esc(m.id)}" class="hx-tok ${m.id === s.me ? 'me' : ''} ${m.resting ? 'rest' : ''}"><circle cx="${(x + dx).toFixed(0)}" cy="${(y + dy).toFixed(0)}" r="11"/><text x="${(x + dx).toFixed(0)}" y="${(y + dy + 4).toFixed(0)}">${esc(String(m.name || '').slice(0, 1))}</text><title>${esc(m.name)}</title></g>`;
+      tokens += `<g data-mid="${esc(m.id)}" class="hx-tok jb-${esc(m.job || '')} ${m.id === s.me ? 'me' : ''} ${m.resting ? 'rest' : ''}"><circle cx="${(x + dx).toFixed(0)}" cy="${(y + dy).toFixed(0)}" r="11"/>${memTok(m, x + dx, y + dy, 16)}<title>${esc(m.name)}</title></g>`;
       if (nh) tokens += `<g class="hx-name ${due(nh) ? 'due' : ''}"><circle cx="${(x + dx).toFixed(0)}" cy="${(y + dy).toFixed(0)}" r="16"/><text x="${(x + dx + 15).toFixed(0)}" y="${(y + dy - 11).toFixed(0)}">${num(nh)}</text></g>`;
     });
   }

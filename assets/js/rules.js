@@ -516,6 +516,8 @@ export const BOT = (() => {
   const roleOf = j => Object.keys(roles).find(r => (roles[r] || []).includes(j));
   return {
     max: b.max || 3, names: b.names || {}, bosses: b.bosses || [], roles, comp, roleNames: b.role_names || {}, roleOf, tag: '동료 봇',
+    face: { medic: 'yeonseohui', scout: 'cheongpa', tamer: 'yeoul', analyst: 'wolha', exorcist: 'danbi', spearman: 'hanseol', artificer: 'yeounbi', formation: 'seoharam', sealmaster: 'hisu', bloodknight: 'galmae' },
+    nameOf: j => { const n = (b.names || {})[j] || ''; const i = n.lastIndexOf(' '); return i > 0 ? [n.slice(0, i), n.slice(i + 1)] : ['', n]; },
     need: j => { const n = { ...comp }, r = roleOf(j); if (r) n[r] = Math.max(0, n[r] - 1); return n; },
     deep: `이야기판은 혼자서도 서지만, 깊은 판은 같은 곳의 파티원 2~4명이 함께 서거나 혼자라면 동료 봇 ${b.max || 3}명을 데리고 넷이서 섭니다.`,
     lobby: `혼자라면 동료 봇 ${b.max || 3}명을 데리고 넷이서(방패 ${comp.tank}·치유 ${comp.heal}·공격 ${comp.dps}) 섭니다. 봇은 보상과 기여도를 받지 않고, 처치 인정과 보상은 사람끼리 깬 것과 같습니다.`,

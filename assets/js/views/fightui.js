@@ -1,3 +1,4 @@
+import { JOB_PATHS } from '../jobicon.js';
 import { esc, icon, fmt, nameOf, JOBS, brief, $, $$, emit, loadCharacter, openLayer, spOf, scrollAfterModal, ask, store } from '../core.js';
 import { itemDesc, catItem, catalogList, load } from './common.js';
 import { USABLE, fxHtml } from './item.js';
@@ -260,3 +261,7 @@ export function askPartySize(kind, n, begin = false) {
   if (n === 1) { const [title, head, ok] = b[1]; return ask(`${head}\n${b.tail}\n파티원을 모아 함께 오기를 강하게 권합니다.`, { title, ok, cancel: '돌아가기', alarm: true }); }
   return ask(`${begin ? `지금 모인 ${n}명으로 시작합니다. 아직 오지 않은 파티원은 함께하지 못합니다.` : b.call(n)}\n${b[n]}\n${b.tail}`, { title: `${n}명이 함께 ${b.name}을 시작합니까?`, ok: b.ok, cancel: '돌아가기' });
 }
+
+export const memShort = m => m?.bot ? String(m.name || '').split(' ').pop() : String(m?.name || '');
+export const memTok = (m, cx, cy, s = 14) => { const h = s / 2, x = (+cx - h).toFixed(1), y = (+cy - h).toFixed(1);
+  return `<svg class="tok-ico" x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><title>${esc(m.name || '')}</title><path d="${JOB_PATHS[m.job] || JOB_PATHS.artificer}"/></svg>`; };
