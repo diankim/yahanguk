@@ -4722,3 +4722,5 @@ b.care-txt { color: var(--gold); font-weight: 600; }
 .rite-list { max-height: 50vh; overflow: auto; }
 .pj-merit { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
 .pj-merit > span { flex: 1 1 220px; min-width: 0; }
+
+@media (max-width: 640px) { .segmented[data-seg="char-sub"] { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
