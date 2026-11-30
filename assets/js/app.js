@@ -159,7 +159,7 @@ function renderAuth(mode = 'login', notice = '') {
       <p class="form-msg ${notice ? 'show' : ''}" id="auth-msg">${esc(notice)}</p>
       <button class="btn primary block" type="submit">${mode === 'login' ? '로그인' : '계정 만들기'}</button>
       <p class="fine">${mode === 'login' ? '처음이라면 회원가입 후 캐릭터를 만들어 입국합니다. 이미 계정이 있으면 초대권 없이 그대로 로그인합니다.' : '새 가입에는 조사원에게 받은 초대권 번호가 필요합니다(서버를 다시 연 때부터 7일 동안). 아이디는 로그인에만 쓰이고 다른 조사원에게 보이지 않습니다. 가입 후 캐릭터 이름·직업·소속을 정합니다. ' + IDENTITY_NOTE}</p>
-      <button type="button" class="auth-credit" id="auth-credit">출처·라이선스</button>
+      <p class="auth-links"><a href="policy.html#contact" target="_blank" rel="noopener">로그인 문의</a><a href="policy.html#privacy" target="_blank" rel="noopener"><b>개인정보 처리방침</b></a><a href="policy.html#rules" target="_blank" rel="noopener">운영정책</a><button type="button" class="auth-credit" id="auth-credit">출처·라이선스</button></p>
     </form>
     <button type="button" class="auth-tip" id="auth-tip" title="누르면 다음 안내">${icon('scroll', 14)}<span></span></button>
   </div>`));
