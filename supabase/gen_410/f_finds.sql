@@ -30,10 +30,11 @@ begin
   if not public.world_region_open(uid, p_region) then return jsonb_build_object('open', false); end if;
   p := coalesce((public.world_field_survey(uid, p_region) ->> 'pct')::int, 0);
   return jsonb_build_object('open', true, 'pct', p,
-    'gather', case when p >= 30 then (select coalesce(jsonb_agg(distinct li), '[]'::jsonb) from public.world_gathering_spots gs join public.world_exploration_nodes gn on gn.node_id = gs.node_id, unnest(gs.loot_items) li where gn.region_id = p_region and gs.active) end,
+    'gather', (select coalesce(jsonb_agg(distinct li), '[]'::jsonb) from public.world_gathering_spots gs join public.world_exploration_nodes gn on gn.node_id = gs.node_id join public.world_gathering_discoveries d on d.spot_id = gs.spot_id and d.owner_id = uid, unnest(gs.loot_items) li where gn.region_id = p_region and gs.active),
     'drops', case when p >= 70 then (select coalesce(jsonb_agg(distinct dd.key), '[]'::jsonb) from public.world_region_monsters dm, jsonb_each(coalesce(dm.drops, '{}'::jsonb)) dd where dm.region_id = p_region and dm.role <> 'raider') end,
     'rare', case when p >= 100 then (select coalesce(jsonb_agg(si), '[]'::jsonb) from public.world_region_profiles rp, unnest(rp.signature_items) si where rp.region_id = p_region and si not in ('courier_token', 'spirit_compass')) end,
-    'fish', case when p >= 30 then (select coalesce(jsonb_agg(g.ground_name order by g.ground_name), '[]'::jsonb) from public.world_fish_grounds g where g.region_id = p_region) end,
+    'fish', (select coalesce(jsonb_agg(jsonb_build_object('name', g.ground_name, 'fish', (select coalesce(jsonb_agg(s.fish_id order by s.sort), '[]'::jsonb) from public.world_fish_species s join public.world_fish_log l on l.fish_id = s.fish_id and l.owner_id = uid
+        where s.active and s.habitat = g.habitat and (s.grounds is null or cardinality(s.grounds) = 0 or g.region_id = any(s.grounds)))) order by g.ground_name), '[]'::jsonb) from public.world_fish_grounds g where g.region_id = p_region),
     'meisho', (select coalesce(jsonb_agg(m.meisho_name order by m.sort), '[]'::jsonb) from public.world_meisho m join public.world_meisho_finds f on f.meisho_id = m.meisho_id and f.owner_id = uid where m.region_id = p_region and m.active));
 end $f$;
 revoke all on function public.world_region_finds(text) from public, anon;

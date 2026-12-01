@@ -6,7 +6,7 @@ import { raidLocks, raidShadow } from './raid.js';
 import { hit as touched } from '../changes.js';
 import { GAMEDATA } from '../gamedata.js';
 import { helpQ, helpLine } from '../tips.js';
-import { weakSafe, TRAVEL_FAMILIAR, MOUNT_REALM, TOKEN_CAP, TOKEN_TIP, CARE, REALM_NAMES, ownerless } from '../rules.js';
+import { weakSafe, TRAVEL_FAMILIAR, MOUNT_REALM, TOKEN_CAP, TOKEN_TIP, CARE, REALM_NAMES, ownerless, FINDS } from '../rules.js';
 import { mountRealmBar, bindMountRealm, mountRow, mountFold, mountRealmSum, mountFavFirst, mountFavBtn, bindMountFav } from './services.js';
 
 function careHatch(r, i, d, tf) {
@@ -496,11 +496,11 @@ async function fillFinds(box, rid) {
   const d = f.d; if (!d) return;
   if (!d.open) { el.innerHTML = `<div><dt>채집</dt><dd class="muted">아직 열리지 않은 곳</dd></div>`; return; }
   const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
-  const rows = [row('채집', d.gather ? (d.gather.length ? itemLinks(d.gather) : '없음') : `<span class="muted">답사도 30%부터 보임 · 지금 ${d.pct}%</span>`)];
+  const rows = [row('채집', d.gather?.length ? itemLinks(d.gather) : `<span class="muted">${FINDS.noSpot}</span>`)];
   if (d.drops?.length) rows.push(row('전리품', itemLinks(d.drops)));
-  else if (d.gather && !d.drops) rows.push(row('전리품', `<span class="muted">답사도 70%부터 보임</span>`));
+  else if (!d.drops) rows.push(row('전리품', `<span class="muted">${FINDS.drops(d.pct)}</span>`));
   if (d.rare?.length) rows.push(row('특산', itemLinks(d.rare)));
-  if (d.fish?.length) rows.push(row('낚시터', d.fish.map(esc).join(', ')));
+  for (const g of d.fish || []) rows.push(row(esc(g.name), g.fish?.length ? itemLinks(g.fish) : `<span class="muted">${FINDS.noFish}</span>`));
   if (d.meisho?.length) rows.push(row('명소', d.meisho.map(esc).join(', ')));
   el.innerHTML = rows.join('');
   $$('[data-finfo]', el).forEach(b => b.onclick = () => import('./item.js').then(m => m.openItemInfo(b.dataset.finfo)));

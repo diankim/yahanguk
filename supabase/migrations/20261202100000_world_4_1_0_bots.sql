@@ -1600,10 +1600,11 @@ begin
   if not public.world_region_open(uid, p_region) then return jsonb_build_object('open', false); end if;
   p := coalesce((public.world_field_survey(uid, p_region) ->> 'pct')::int, 0);
   return jsonb_build_object('open', true, 'pct', p,
-    'gather', case when p >= 30 then (select coalesce(jsonb_agg(distinct li), '[]'::jsonb) from public.world_gathering_spots gs join public.world_exploration_nodes gn on gn.node_id = gs.node_id, unnest(gs.loot_items) li where gn.region_id = p_region and gs.active) end,
+    'gather', (select coalesce(jsonb_agg(distinct li), '[]'::jsonb) from public.world_gathering_spots gs join public.world_exploration_nodes gn on gn.node_id = gs.node_id join public.world_gathering_discoveries d on d.spot_id = gs.spot_id and d.owner_id = uid, unnest(gs.loot_items) li where gn.region_id = p_region and gs.active),
     'drops', case when p >= 70 then (select coalesce(jsonb_agg(distinct dd.key), '[]'::jsonb) from public.world_region_monsters dm, jsonb_each(coalesce(dm.drops, '{}'::jsonb)) dd where dm.region_id = p_region and dm.role <> 'raider') end,
     'rare', case when p >= 100 then (select coalesce(jsonb_agg(si), '[]'::jsonb) from public.world_region_profiles rp, unnest(rp.signature_items) si where rp.region_id = p_region and si not in ('courier_token', 'spirit_compass')) end,
-    'fish', case when p >= 30 then (select coalesce(jsonb_agg(g.ground_name order by g.ground_name), '[]'::jsonb) from public.world_fish_grounds g where g.region_id = p_region) end,
+    'fish', (select coalesce(jsonb_agg(jsonb_build_object('name', g.ground_name, 'fish', (select coalesce(jsonb_agg(s.fish_id order by s.sort), '[]'::jsonb) from public.world_fish_species s join public.world_fish_log l on l.fish_id = s.fish_id and l.owner_id = uid
+        where s.active and s.habitat = g.habitat and (s.grounds is null or cardinality(s.grounds) = 0 or g.region_id = any(s.grounds)))) order by g.ground_name), '[]'::jsonb) from public.world_fish_grounds g where g.region_id = p_region),
     'meisho', (select coalesce(jsonb_agg(m.meisho_name order by m.sort), '[]'::jsonb) from public.world_meisho m join public.world_meisho_finds f on f.meisho_id = m.meisho_id and f.owner_id = uid where m.region_id = p_region and m.active));
 end $f$;
 revoke all on function public.world_region_finds(text) from public, anon;
@@ -1619,7 +1620,7 @@ insert into public.world_patch_notes(note_id, title, body) values ('4.1.0', $pt$
 - [비무] 팀전은 이제 혼자 신청합니다. 경기 직전에 그날 나서는 사람끼리 무작위로 두 사람씩 짝을 짓고, 사람이 홀수면 남은 한 사람은 그 회차 참가자 평균 능력의 동료 봇과 짝이 됩니다. 같은 파티끼리 함께 신청하는 길은 없어졌습니다.
 - [가방] 소모품에 「기운」 칩(전투·발견·버팀·이동·회복)을 더했습니다. 음식·비약이 주는 기운의 효과 갈래로 거릅니다.
 - [가방] 재료에 「갈래」 칩(어류·식재료·채집·전리품·기타)을 더했습니다. 창고에서도 재료를 같은 갈래로 나눠 봅니다.
-- [지도] 지역을 누르면 그곳에서 얻는 것이 보입니다 — 답사도 30%부터 채집 재료·낚시터, 70%부터 토벌 전리품, 100%면 특산물, 찾은 명소. 재료 이름을 누르면 물품 정보가 열립니다.$pn$)
+- [지도] 지역을 누르면 그곳에서 내가 알아낸 것이 보입니다 — 찾은 채집터에서 나오는 재료, 낚시터마다 거기서 낚아 본 물고기, 답사도 70%부터 토벌 전리품, 100%면 특산물, 찾은 명소. 재료 이름을 누르면 물품 정보가 열립니다.$pn$)
 on conflict (note_id) do update set title = excluded.title, body = excluded.body;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261202100000', now())
