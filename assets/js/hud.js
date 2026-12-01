@@ -13,10 +13,12 @@ let root, tick, poll, refreshTimer, state = { idle: null, hud: null, exp: null }
 
 export function mountHud(el) {
   root = el;
+  root.classList.remove('open'); document.body.classList.remove('hud-open');
   root.innerHTML = `<button class="hud-strip" id="hud-strip" aria-expanded="false"></button><div class="hud-body" id="hud-body"></div>`;
   $('#hud-strip', root).onclick = () => {
     const open = root.classList.toggle('open');
     $('#hud-strip', root).setAttribute('aria-expanded', open);
+    document.body.classList.toggle('hud-open', open);
   };
   on('character', render);
   on('env', render);
@@ -162,7 +164,14 @@ function voyageDue(now) {
   refresh({ char: true, idle: false });
 }
 function openExpeditionView() { closeStrip(); window.dispatchEvent(new CustomEvent('yh-open-expedition')); }
-function closeStrip() { root?.classList.remove('open'); $('#hud-strip', root)?.setAttribute('aria-expanded', 'false'); }
+const holdPage = e => {
+  if (!document.body.classList.contains('hud-open') || window.innerWidth >= 1100) return;
+  if (!e.target.closest?.('#main, .topbar, .tabbar, .hud-strip')) return;
+  e.preventDefault();
+};
+window.addEventListener('touchmove', holdPage, { passive: false });
+window.addEventListener('wheel', holdPage, { passive: false });
+function closeStrip() { root?.classList.remove('open'); $('#hud-strip', root)?.setAttribute('aria-expanded', 'false'); document.body.classList.remove('hud-open'); }
 const onField = () => !location.hash || location.hash === '#' || /^#\/(home)?(\/|$)/.test(location.hash);
 window.addEventListener('hashchange', e => { closeStrip(); render(); if (store.character && onFightRoute(new URL(e.oldURL).hash) && !onFightRoute()) refresh({ char: false, idle: false }).catch(() => {}); });
 let qsList = null, qsBusy = false;
