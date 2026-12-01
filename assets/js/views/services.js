@@ -460,6 +460,7 @@ export async function renderMarket(box) {
       if (left > 0) {
         const v = li ? qtyOf(li, `take:${o.offer_id}`) : 0;
         o.quantity = left;
+        if (out.offer_id) o.offer_id = out.offer_id;
         const t = document.createElement('template'); t.innerHTML = row(o, false);
         const nu = t.content.firstElementChild, inp = $('[data-qty] input', nu);
         if (inp && v > 0) inp.value = Math.min(v, left);

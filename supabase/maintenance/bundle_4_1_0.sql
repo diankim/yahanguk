@@ -1689,6 +1689,15 @@ select pg_temp.yh_fix('world_garden_act(text,integer,text,uuid,text)', array[
   $o$return jsonb_build_object('ok', true, 'content', msg, 'got', case when p_act = 'harvest' then got end, 'from_storage', fs);$o$,
   $n$return jsonb_build_object('ok', true, 'content', msg, 'got', case when p_act = 'harvest' then got end, 'from_storage', fs, 'view', public.world_garden_view(p_owner));$n$]);
 
+select pg_temp.yh_fix('world_trade_offer_buy(uuid,integer)', array[
+  $o$item public.world_item_catalog%rowtype;$o$,
+  $n$item public.world_item_catalog%rowtype; nid uuid;$n$,
+  $o$values(s.seller_id,s.item_id,s.quantity-q,s.unit_price,'open',s.created_at,s.expires_at);$o$,
+  $n$values(s.seller_id,s.item_id,s.quantity-q,s.unit_price,'open',s.created_at,s.expires_at) returning offer_id into nid;$n$,
+  $o$'left',s.quantity-q);$o$,
+  $n$'left',s.quantity-q,'offer_id',nid);$n$
+]);
+
 update public.world_patch_notes set body = body || $pn$
 
 ## 4.1 · 함께 서는 이들
