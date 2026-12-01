@@ -259,8 +259,8 @@ async function fillSources(box, id) {
     const s = await itemSources(id) || {};
     const part = (label, all, n, near) => { const list = (all || []).slice(0, 2), tot = Math.max(n || 0, (all || []).length);
       return list.length ? `<span class="src"><b>${label}</b> ${list.map(r => regionBtn(r, false, nearH(near, r))).join(' · ')}${tot > list.length ? ` ${sourcesMore(id, tot - list.length)}` : ''}</span>` : ''; };
-    const spots = (s.spots || []).slice(0, 3), spotN = Math.max(Number(s.spots_n) || 0, spots.length);
-    const mine = spots.length ? `<span class="src src-spots"><b>${esc(SPOT_SRC.label)}</b> ${spots.map(x => `${regionBtn(x.r)} <small>${esc(`${x.n} › ${x.s}`)}</small>`).join(' · ')}${spotN > spots.length ? ` <small class="muted">${esc(SPOT_SRC.more(spotN - spots.length))}</small>` : ''}</span>` : '';
+    const sg = (s.spots || [])[0], sp = sg?.list?.[0], spotN = Number(s.spots_n) || 0;
+    const mine = sp ? `<span class="src src-spots"><b>${esc(SPOT_SRC.label)}</b> ${regionBtn(sg.r)} <small>${esc(`${sp.n} › ${sp.s}`)}</small>${spotN > 1 ? ` ${sourcesMore(id, spotN - 1)}` : ''}</span>` : '';
     const html = mine + SRC_KINDS.map(([k, label]) => part(label, s[k], s[`${k}_n`], nearOf(s, k))).filter(Boolean).join('');
     const buy = [s.smithy && '대장간', s.shop && '안전지대 상점(회차마다 바뀜)', s.vault && '세력 비고(공훈)'].filter(Boolean);
     const extra = [s.craft && '<span class="src"><b>제작</b> 가방 › 제작</span>', buy.length && `<span class="src"><b>사기</b> ${esc(buy.join(' · '))}</span>`, s.bijang && `<span class="src"><b>비장고</b> ${s.bijang === 'final' ? '마지막 방' : '상자'}</span>`, s.luck && '<span class="src"><b>드물게</b> 탐색 · 채집 · 낚시(잡았을 때)</span>', s.token && `<span class="src"><b>바꾸기</b> 동무 정표 ${s.token}개</span>`].filter(Boolean).join('');

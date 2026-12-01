@@ -1,5 +1,5 @@
 import { rpc, esc, icon, nameOf, toast, openLayer, closeLayers, closeModal, store } from './core.js';
-import { NEAR } from './rules.js';
+import { NEAR, SPOT_SRC } from './rules.js';
 
 export const SRC_KINDS = [['gather', '채집'], ['meisho', '명소'], ['sites', '조사'], ['monsters', '요괴'], ['fish', '낚시']];
 const oneCache = new Map(), allCache = new Map();
@@ -37,15 +37,24 @@ export async function goRegion(name) {
 }
 
 export function openRegionList(title, sections) {
-  const body = sections.filter(x => (x.names || []).length).map(x => `${x.label ? `<h3 class="sub-h">${esc(x.label)} <small class="muted">${x.names.length}곳 · ${x.near ? NEAR.head : '낮은 레벨부터'}</small></h3>` : ''}
+  const body = sections.filter(x => x.html || (x.names || []).length).map(x => x.html || `${x.label ? `<h3 class="sub-h">${esc(x.label)} <small class="muted">${x.names.length}곳 · ${x.near ? NEAR.head : '낮은 레벨부터'}</small></h3>` : ''}
     <div class="src-all">${x.names.map(r => regionBtn(r, false, nearH(x.near, r))).join('')}</div>`).join('') || '<p class="muted">-</p>';
   openLayer({ title, body: `<p class="muted small">지역 이름을 누르면 지도에서 짚어 줍니다.</p>${body}` });
+}
+
+function spotsHtml(s) {
+  const groups = (s.spots || []).filter(g => (g.list || []).length);
+  if (!groups.length) return '';
+  const n = Math.max(Number(s.spots_n) || 0, 1), shown = groups.reduce((a, g) => a + Number(g.k || 0), 0);
+  return `<h3 class="sub-h">${esc(SPOT_SRC.label)} <small class="muted">${esc(SPOT_SRC.count(n))} · ${esc(NEAR.head)}</small></h3>
+    <div class="src-spots-all">${groups.map(g => `<div class="src-spot-g">${regionBtn(g.r, false, nearH(s.near?.gather, g.r))}<ul>${g.list.map(x => `<li>${esc(x.n)} › ${esc(x.s)}</li>`).join('')}${g.k > g.list.length ? `<li class="muted">${esc(SPOT_SRC.more(g.k - g.list.length))}</li>` : ''}</ul></div>`).join('')}</div>
+    ${n > shown ? `<p class="muted small">${esc(SPOT_SRC.cut(groups.length, n - shown))}</p>` : ''}`;
 }
 
 export async function openAllSources(id) {
   let s;
   try { s = await itemSourcesAll(id) || {}; } catch (e) { toast(e.message, 'error'); return; }
-  openRegionList(`${nameOf(id)} · 얻는 곳`, SRC_KINDS.map(([k, label]) => ({ label, names: s[k] || [], near: nearOf(s, k) })));
+  openRegionList(`${nameOf(id)} · 얻는 곳`, [{ html: spotsHtml(s) }, ...SRC_KINDS.map(([k, label]) => ({ label, names: s[k] || [], near: nearOf(s, k) }))]);
 }
 
 document.addEventListener('click', e => {
