@@ -531,15 +531,35 @@ async function openTank(it) {
   bind();
 }
 async function openStore() {
+  const storeLi = (id, n) => `<li data-fid="${esc(id)}"><p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span>${/^hf_fd\d+$/.test(id) ? '' : `<button class="btn small" data-here="곳간 정리" data-st="take:${id}">꺼내기</button>`}<button class="btn small danger" data-here="곳간 정리" data-st="discard:${id}">버리기</button></span></li>`;
+  const bagLi = (id, n) => `<li data-fid="${esc(id)}"><p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span><button class="btn small" data-here="곳간 정리" data-st="put:${id}">곳간에 넣기</button></span></li>`;
+  const EMPTY = { store: '<li class="muted small empty">비어 있습니다.</li>', bag: '<li class="muted small empty">가방에 가구가 없습니다.</li>' };
+  const nums = () => { const st = Object.values(snap.store || {}).filter(n => n > 0); return { used: st.reduce((a, n) => a + n, 0), st: st.length, bag: Object.values(snap.bag || {}).filter(n => n > 0).length }; };
   const drawStore = () => {
-    const st = Object.entries(snap.store || {}).filter(([, n]) => n > 0), bag = Object.entries(snap.bag || {}).filter(([, n]) => n > 0);
-    const used = st.reduce((a, [, n]) => a + n, 0);
-    return `<p class="muted small">거둔 가구가 들어가는 곳입니다. 곳간 ${used}/${snap.store_cap}칸 · 꺼내면 가방으로 갑니다. 넣기·꺼내기는 안전지대에서, 버리기는 어디서나 됩니다. 곳간이 차면 새로 얻은 가구는 가방으로 갑니다.${snap.edit_block ? ` <b class="bad-text">넣기·꺼내기: ${esc(snap.edit_block)}</b>` : ''}</p>
-      <div class="seg-mini hs-st-tabs" role="tablist"><button class="${storeTab === 'store' ? 'on' : ''}" data-st-tab="store">곳간 ${st.length}</button><button class="${storeTab === 'bag' ? 'on' : ''}" data-st-tab="bag">가방 ${bag.length}</button></div>
+    const st = Object.entries(snap.store || {}).filter(([, n]) => n > 0), bag = Object.entries(snap.bag || {}).filter(([, n]) => n > 0), c = nums();
+    return `<p class="muted small">거둔 가구가 들어가는 곳입니다. 곳간 <span data-used>${c.used}</span>/${snap.store_cap}칸 · 꺼내면 가방으로 갑니다. 넣기·꺼내기는 안전지대에서, 버리기는 어디서나 됩니다. 곳간이 차면 새로 얻은 가구는 가방으로 갑니다.${snap.edit_block ? ` <b class="bad-text">넣기·꺼내기: ${esc(snap.edit_block)}</b>` : ''}</p>
+      <div class="seg-mini hs-st-tabs" role="tablist"><button class="${storeTab === 'store' ? 'on' : ''}" data-st-tab="store">곳간 <span data-kinds="store">${c.st}</span></button><button class="${storeTab === 'bag' ? 'on' : ''}" data-st-tab="bag">가방 <span data-kinds="bag">${c.bag}</span></button></div>
       <div class="hs-st-cols" data-tab="${storeTab}">
-        <section class="hs-st-col" data-col="store"><h4>곳간 <small class="muted">${used}/${snap.store_cap}칸</small></h4><ul class="hs-fgrid">${st.map(([id, n]) => `<li><p><b>${esc(furName(id))}</b> <small class="muted">×${n} · ${GRADE[gradeOf(id)]}</small></p><span>${/^hf_fd\d+$/.test(id) ? '' : `<button class="btn small" data-here="곳간 정리" data-st="take:${id}">꺼내기</button>`}<button class="btn small danger" data-here="곳간 정리" data-st="discard:${id}">버리기</button></span></li>`).join('') || '<li class="muted small empty">비어 있습니다.</li>'}</ul></section>
-        <section class="hs-st-col" data-col="bag"><h4>가방의 가구</h4><ul class="hs-fgrid">${bag.map(([id, n]) => `<li><p><b>${esc(furName(id))}</b> <small class="muted">×${n} · ${GRADE[gradeOf(id)]}</small></p><span><button class="btn small" data-here="곳간 정리" data-st="put:${id}">곳간에 넣기</button></span></li>`).join('') || '<li class="muted small empty">가방에 가구가 없습니다.</li>'}</ul></section>
+        <section class="hs-st-col" data-col="store"><h4>곳간 <small class="muted"><span data-used>${c.used}</span>/${snap.store_cap}칸</small></h4><ul class="hs-fgrid">${st.map(([id, n]) => storeLi(id, n)).join('') || EMPTY.store}</ul></section>
+        <section class="hs-st-col" data-col="bag"><h4>가방의 가구</h4><ul class="hs-fgrid">${bag.map(([id, n]) => bagLi(id, n)).join('') || EMPTY.bag}</ul></section>
       </div>`;
+  };
+  const setRow = (root, col, id, n) => {
+    const ul = $(`.hs-st-col[data-col="${col}"] .hs-fgrid`, root); if (!ul) return;
+    const li = [...ul.children].find(x => x.dataset.fid === id);
+    if (n <= 0) { if (li) li.outerHTML = ''; if (!ul.querySelector('[data-fid]')) ul.innerHTML = EMPTY[col]; return; }
+    if (li) { const f = $('[data-fn]', li); if (f) f.textContent = `×${n}`; return; }
+    const em = ul.querySelector('.empty'); if (em) em.outerHTML = '';
+    ul.insertAdjacentHTML('beforeend', (col === 'store' ? storeLi : bagLi)(id, n));
+  };
+  const bump = (root, dir, id, moved) => {
+    snap.store = snap.store || {}; snap.bag = snap.bag || {};
+    const ds = dir === 'put' ? moved : -moved, db = dir === 'put' ? -moved : dir === 'take' ? moved : 0;
+    snap.store[id] = Math.max(0, (snap.store[id] || 0) + ds); snap.bag[id] = Math.max(0, (snap.bag[id] || 0) + db);
+    setRow(root, 'store', id, snap.store[id]); if (db) setRow(root, 'bag', id, snap.bag[id]);
+    const c = nums();
+    $$('[data-used]', root).forEach(x => { x.textContent = c.used; });
+    const ks = $('[data-kinds="store"]', root), kb = $('[data-kinds="bag"]', root); if (ks) ks.textContent = c.st; if (kb) kb.textContent = c.bag;
   };
   const m = openModal({ title: '곳간', wide: true, body: drawStore() });
   const root = $('#modal');
@@ -551,14 +571,9 @@ async function openStore() {
     guard(b, async () => {
       if (dir === 'discard' && !(await ask(`${furName(id)} 하나를 버릴까요? 되돌릴 수 없습니다.`, { title: '가구 버리기', ok: '버리기', danger: true }))) return;
       const r = await act('world_housing_store_move', { p_item: id, p_qty: 1, p_dir: dir });
-      snap = cabin ? await rpc('world_cabin_view', { p_owner: null }) : await rpc('world_housing_snapshot', { p_owner: null }); resetState();
-      const body = $('#modal .modal-body') || $('#modal .modal > div:last-child');
-      if (body) {
-        const top = body.scrollTop, cols = [...body.querySelectorAll('.hs-st-col')].map(c => [c.dataset.col, c.querySelector('.hs-fgrid')?.scrollTop || 0]);
-        body.innerHTML = drawStore();
-        body.scrollTop = top; cols.forEach(([k, y]) => { const c = body.querySelector(`.hs-st-col[data-col="${k}"] .hs-fgrid`); if (c) c.scrollTop = y; });
-      }
-      draw(); return r;
+      bump(root, dir, id, Number(r?.moved ?? 1));
+      if (editing) draw();
+      return r;
     });
   });
   return m;
