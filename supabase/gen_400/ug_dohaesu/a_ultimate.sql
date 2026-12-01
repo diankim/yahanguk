@@ -93,9 +93,30 @@ end $f$;
 
 select pg_temp.yh_patch('public.world_ug_hz_cons(uuid,jsonb,integer)',
   $q$    elsif kd = 'mk' and h ->> 'k' = 'mimic' then$q$,
-  $q$    elsif kd in ('dh', 'du') and h ->> 'k' in ('spray', 'weight', 'boulder') then
+  $q$    elsif kd in ('dh', 'du') and h ->> 'k' in ('spray', 'weight', 'boulder', 'slide') then
       out := out || jsonb_build_array(jsonb_build_object('t', 'avoid', 'r', r, 'cells', coalesce(h -> 'cells', '[]'::jsonb)));
+    elsif kd = 'dh' and h ->> 'k' in ('head', 'breath') and f.board ? 'head' then
+      out := out || jsonb_build_array(jsonb_build_object('t', 'need', 'r', r, 'cells', jsonb_build_array((f.board ->> 'head')::int), 'a', 'guide',
+        'n', case when h ->> 'k' = 'head' then 1 else greatest(1, ceil((select count(*) from public.world_gw_members y where y.fight_id = p_fight and y.out_rounds = 0 and not y.rest) / 2.0)::int) end));
+    elsif kd = 'dh' and h ->> 'k' = 'whirl' then
+      out := out || jsonb_build_array(jsonb_build_object('t', 'avoid', 'r', p_nr, 'cells', jsonb_build_array((h ->> 'c')::int)));
+      if coalesce((h ->> 'life')::int, 0) > 1 and public.world_dh_step((h ->> 'c')::int, coalesce(f.board ->> 'dir', 'E')) is not null then
+        out := out || jsonb_build_array(jsonb_build_object('t', 'avoid', 'r', p_nr + 1, 'cells', jsonb_build_array(public.world_dh_step((h ->> 'c')::int, coalesce(f.board ->> 'dir', 'E')))));
+      end if;
     elsif kd = 'mk' and h ->> 'k' = 'mimic' then$q$);
+
+select pg_temp.yh_patch('public.world_ug_hz_cons(uuid,jsonb,integer)',
+  $q$  end loop;
+  return out;$q$,
+  $q$  end loop;
+  if kd = 'du' then
+    for h in select jsonb_build_object('c', k2::int, 'v', v2::int) from jsonb_each_text(coalesce(f.board -> 'holes', '{}'::jsonb)) q(k2, v2) loop
+      for r in p_nr .. p_nr + least(5, (h ->> 'v')::int - 1) loop
+        out := out || jsonb_build_array(jsonb_build_object('t', 'avoid', 'r', r, 'cells', jsonb_build_array((h ->> 'c')::int)));
+      end loop;
+    end loop;
+  end if;
+  return out;$q$);
 
 select pg_temp.yh_patch('public.world_ug_wm_start(uuid,integer)',
   $q$        return wm || jsonb_build_object('cons', cons, 'end', (wm ->> 'dl')::int + coalesce((cfg ->> 'arrow_left')::int, 2));
