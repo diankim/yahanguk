@@ -19,9 +19,19 @@ const BOOT_TAG = (() => {
   } catch {}
   return `nav=${nav};disc=${document.wasDiscarded ? 1 : 0};prev=${prev};n=${n}`;
 })();
+const REST_LIMIT = 4;
+let restBusy = 0;
+const restWait = [];
+const restNext = () => { while (restBusy < REST_LIMIT && restWait.length) { restBusy++; restWait.shift()(); } };
+const limitedFetch = (url, opts) => {
+  if (String(url?.url || url).includes('/auth/v1/')) return fetch(url, opts);
+  return new Promise(go => { restWait.push(go); restNext(); })
+    .then(() => fetch(url, opts))
+    .finally(() => { restBusy--; restNext(); });
+};
 export const db = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-  global: { headers: { 'X-Client-Info': `supabase-js-web/2.57.0 ${BOOT_TAG}` } },
+  global: { headers: { 'X-Client-Info': `supabase-js-web/2.57.0 ${BOOT_TAG}` }, fetch: limitedFetch },
 });
 
 const listeners = new Map();
