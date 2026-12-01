@@ -41,7 +41,23 @@ let el, off = [], snap = null, timer = null, busy = false, peopleTimer = null, p
 const peopleKeyOf = (r, p) => JSON.stringify([(r || []).map(x => x.owner_id || x.character_name).sort(), (p?.members || []).map(m => [m.owner_id, m.location, !!m.downed, !!m.in_combat, !!m.expedition])]);
 let noPartySeen = 0;
 function partyRead(maxAge) {
-  return load('world_party_overview', undefined, { maxAge }).catch(() => null).then(p => { noPartySeen = p?.party ? 0 : Date.now(); return p; });
+  return load('world_party_overview', undefined, { maxAge }).then(p => { noPartySeen = p?.party ? 0 : Date.now(); return p; }, () => undefined);
+}
+function patchPeople(roster, pty) {
+  const pp = $('.people-panel', el); if (!pp || !snap) return false;
+  if (pty !== undefined && !!$('.party-strip', el) !== !!partyHtml(pty, snap)) return false;
+  const swap = (node, html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); const nu = t.content.firstElementChild; node.replaceWith(nu); return nu; };
+  const roots = [swap(pp, people(roster, snap.corpses))];
+  const ps = $('.party-strip', el);
+  if (pty !== undefined && ps) roots.push(swap(ps, partyHtml(pty, snap)));
+  for (const r of roots) { bindPeople(r); $('#pt-exp', r)?.addEventListener('click', () => openExpeditionWindow()); }
+  return true;
+}
+function bindPeople(r) {
+  $$('[data-rescue]', r).forEach(b => b.onclick = () => guard(b, () => act('world_rescue_character', { p_target: b.dataset.rescue })));
+  $$('[data-aid]', r).forEach(b => b.onclick = () => openAid(b.dataset.aid, b.dataset.aidName));
+  $$('[data-respect]', r).forEach(b => b.onclick = () => guard(b, () => act('world_corpse_respect', { p_corpse_id: b.dataset.respect })));
+  $$('[data-loot]', r).forEach(b => b.onclick = async () => { if (await ask('유품을 수습할까요? 다른 조사원이 남긴 물건을 가져갑니다.', { title: '유품 수습', ok: '수습하기' })) guard(b, () => act('world_corpse_loot', { p_corpse_id: b.dataset.loot })); });
 }
 async function peopleCheck() {
   if (!el?.isConnected || document.hidden || busy || snap?.battle || document.querySelector('.modal-backdrop')) return;
@@ -49,8 +65,10 @@ async function peopleCheck() {
   invalidate('world_region_roster'); if (!skipParty) invalidate('world_party_overview');
   try {
     const [r, p] = await Promise.all([load('world_region_roster').catch(() => []), skipParty ? null : partyRead(0)]);
+    if (p === undefined && !skipParty) return;
     const key = peopleKeyOf(r, p);
-    if (key !== peopleKey) draw(); else peopleKey = key;
+    if (key === peopleKey) return;
+    if (patchPeople(r, skipParty ? undefined : p)) peopleKey = key; else draw();
   } catch {}
 }
 
@@ -487,10 +505,7 @@ function bind(s) {
     if (r.got) showFind(['map', '비장도'], { outcome: 'spot', content: r.content }); else toast(r.content, 'info');
     return r; }, { success: '' }));
   paintMeisho(Date.now());
-  $$('[data-rescue]', el).forEach(b => b.onclick = () => guard(b, () => act('world_rescue_character', { p_target: b.dataset.rescue })));
-  $$('[data-aid]', el).forEach(b => b.onclick = () => openAid(b.dataset.aid, b.dataset.aidName));
-  $$('[data-respect]', el).forEach(b => b.onclick = () => guard(b, () => act('world_corpse_respect', { p_corpse_id: b.dataset.respect })));
-  $$('[data-loot]', el).forEach(b => b.onclick = async () => { if (await ask('유품을 수습할까요? 다른 조사원이 남긴 물건을 가져갑니다.', { title: '유품 수습', ok: '수습하기' })) guard(b, () => act('world_corpse_loot', { p_corpse_id: b.dataset.loot })); });
+  bindPeople(el);
   const openExp = () => openExpedition();
   $('#exp-open', el)?.addEventListener('click', openExp); $('#exp-open2', el)?.addEventListener('click', openExp); $('#exp-open3', el)?.addEventListener('click', openExp);
   $('#camp', el)?.addEventListener('click', () => openRest(s.region));
