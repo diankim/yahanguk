@@ -495,15 +495,18 @@ function lockPage() {
   if (!document.body.classList.contains('has-modal')) { modalY = window.scrollY; modalHash = location.hash; }
   document.body.classList.add('has-modal');
 }
+let userScrollAt = 0;
+for (const k of ['touchstart', 'touchmove', 'wheel', 'keydown']) window.addEventListener(k, () => { userScrollAt = Date.now(); }, { passive: true });
+export const userScrolledSince = t => userScrollAt >= t;
 function unlockPage() {
   document.body.classList.remove('has-modal');
   fitModalKeyboard();
-  const y = modalY; modalY = null;
+  const y = modalY, t0 = Date.now(); modalY = null;
   if (y == null || location.hash !== modalHash) return;
-  const fix = () => { if (location.hash === modalHash && Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); };
+  const fix = () => { if (userScrollAt < t0 && location.hash === modalHash && Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); };
   requestAnimationFrame(fix); setTimeout(fix, 250); setTimeout(fix, 700);
 }
-export function scrollAfterModal(y, force = false) { if (modalY != null) modalY = y; else if (window.scrollY < y - 2 || (force && Math.abs(window.scrollY - y) > 2)) window.scrollTo(0, y); }
+export function scrollAfterModal(y, force = false) { if (modalY != null) modalY = y; if (window.scrollY < y - 2 || (force && Math.abs(window.scrollY - y) > 2)) window.scrollTo(0, y); }
 const focusIn = (el) => { try { el?.focus({ preventScroll: true }); } catch { el?.focus(); } };
 export function openModal({ title, body, wide = false, onClose, sticky = false } = {}) {
   closeModal();

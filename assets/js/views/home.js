@@ -1,7 +1,7 @@
 import { yohwaDownNow } from '../hud.js';
 import { cardName } from './card.js';
 import { sealMark } from '../cosmetics.js';
-import { deathAt, gmBadge, ask, store, on, act, rpc, nameOf, esc, icon, bar, guard, $, $$, fmt, empty, openModal, closeModal, toast, scrollAfterModal , spOf, hasWeapon } from '../core.js';
+import { deathAt, gmBadge, ask, store, on, act, rpc, nameOf, esc, icon, bar, guard, $, $$, fmt, empty, openModal, closeModal, toast, scrollAfterModal, userScrolledSince, spOf, hasWeapon } from '../core.js';
 import { face } from '../people.js';
 import { helpQ, helpLine } from '../tips.js';
 import { haveOf, baseOf } from '../hq.js';
@@ -103,11 +103,12 @@ async function draw() {
     if (!traveling) regionIntro(s.region?.region_id);
     const back = fieldY != null, y = fieldY ?? window.scrollY, t0 = Date.now(); fieldY = null;
     const oldQ = $('#quest-box', el)?.innerHTML, oldR = $('#raid-band', el)?.innerHTML;
-    if (el.offsetHeight) el.style.minHeight = `${el.offsetHeight}px`;
+    const hold = Math.max(el.offsetHeight, back ? fieldH : 0); fieldH = 0;
+    if (hold) el.style.minHeight = `${hold}px`;
     el.innerHTML =`${scene(s, traveling, downed)}${store.hud?.domain?.white_night ? `<p class="hint warn wn-band">${icon('mask', 14)}<span>${esc(WHITE_NIGHT.band)}</span></p>` : ''}${checklistHtml()}${raidBand()}${questBox()}${partyHtml(pty, s)}${s.region.safe ? town(s, roster) : field(s, roster, traveling || downed || !!store.expedition || !!idleSt || s.overflow > 0)}`;
     if (oldQ && $('#quest-box', el)) $('#quest-box', el).innerHTML = oldQ;
     if (oldR && $('#raid-band', el)) $('#raid-band', el).innerHTML = oldR;
-    const keepY = () => { if ((y > 0 || back) && el.isConnected) scrollAfterModal(y, back || userScrollAt < t0); };
+    const keepY = () => { if (userScrolledSince(t0)) return; if ((y > 0 || back) && el.isConnected) scrollAfterModal(y, true); };
     keepY();
     bind(s);
     const release = () => { keepY(); requestAnimationFrame(() => { if (el.isConnected) el.style.minHeight = ''; }); };
@@ -151,14 +152,13 @@ function openAid(target, name) {
   $$('[data-aid-use]', m).forEach(b => b.onclick = () => guard(b, async () => { const r = await act('world_party_use_item', { p_target: target, p_item_id: b.dataset.aidUse }); closeModal(); return r; }));
 }
 
-let fieldY = null, userScrollAt = 0;
-for (const k of ['touchmove', 'wheel', 'keydown']) window.addEventListener(k, () => { userScrollAt = Date.now(); }, { passive: true });
+let fieldY = null, fieldH = 0;
 function drawBattle(pty) {
   if (store.hud?.fight?.kind === 'pfight' && store.hud.fight.id) { window.yahangGo('pfight', store.hud.fight.id); return; }
   const me = store.character.owner_id, here = store.character.location;
   const near = (pty?.party ? pty.members || [] : []).filter(m => m.owner_id !== me && m.location === here && !m.downed && !m.expedition && !m.in_combat).length;
   const entering = !$('#battle-box', el);
-  if (fieldY == null && entering) fieldY = window.scrollY;
+  if (fieldY == null && entering) { fieldY = window.scrollY; fieldH = el.offsetHeight; }
   el.style.minHeight = '';
   el.innerHTML = `<div class="scene battle-scene theme-${esc(snap.region.theme || 'wild')}"${sceneTint(snap.region)}>${sceneFx(snap.region)}<span class="frame-c" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p class="eyebrow">${icon('pin', 14)} ${esc(snap.region.region_name)} · ${esc(snap.node.name)}</p></div>
     <div id="battle-box"></div>`;
