@@ -23,7 +23,8 @@ const HINT = {
   circle: '고른 모임의 모임원에게만 보입니다 · 색은 동료 › 모임 › 관리에서 바꿉니다',
 };
 let panel, col, fab, tab = 'global', msgs = [], partyMsgs = [], partyPoll, unread = 0;
-let live = false, lastFull = 0, blocked = new Set();
+let live = false, lastFull = 0, blocked = new Set(), downTypes = [];
+const TOPIC_TYPE = t => t === 'chat:global' ? 'global' : t.startsWith('chat:region:') ? 'region' : t.startsWith('chat:faction:') ? 'faction' : t.startsWith('whisper:') ? 'whisper' : null;
 let stick = true, forceEnd = true;
 let circleId = null, circleMsgs = {}, circleUnread = {}, circleLive = false, readTimer = null;
 try { circleId = sessionStorage.getItem('yh-chat-circle') || null; } catch {}
@@ -94,7 +95,8 @@ export function mountChat(colEl, fabEl) {
   setInterval(() => {
     if (away || document.hidden || tab === 'party') return;
     if (tab === 'circle') { if (!circleLive) loadCircleMsgs(); return; }
-    if (!live || Date.now() - lastFull > 300000) loadNew();
+    if (Date.now() - lastFull > 300000) loadNew();
+    else if (!live) loadNew(false, downTypes);
   }, 10000);
 }
 
@@ -288,19 +290,24 @@ async function load() {
   } catch (e) { drawError(friendlyError(e)); }
 }
 let newAt = 0, newFlight = null;
-function loadNew(force) {
+function loadNew(force, types) {
   if (newFlight) return force ? newFlight.then(() => loadNew(true)) : newFlight;
   if (!force && Date.now() - newAt < 3000) return Promise.resolve();
   newAt = Date.now();
-  return (newFlight = loadNewNow().finally(() => { newFlight = null; }));
+  return (newFlight = loadNewNow(types).finally(() => { newFlight = null; }));
 }
-async function loadNewNow() {
+async function loadNewNow(types) {
   const last = msgs[msgs.length - 1]?.created_at;
   if (!last) return load();
+  const part = Array.isArray(types) && types.length > 0;
+  let from = last;
+  if (part) for (const t of types) { const own = msgs.reduce((a, m) => m.channel_type === t && (!a || m.created_at > a) ? m.created_at : a, null); if (own && own < from) from = own; }
   try {
-    const { data, error } = await db.from('world_chat_messages').select(COLS).gt('created_at', last).order('created_at', { ascending: true }).limit(60);
+    let q = db.from('world_chat_messages').select(COLS).gt('created_at', from);
+    if (part) q = q.in('channel_type', types);
+    const { data, error } = await q.order('created_at', { ascending: true }).limit(60);
     if (error) throw error;
-    lastFull = Date.now();
+    if (!part) lastFull = Date.now();
     (data || []).forEach(addMsg);
   } catch {}
 }
@@ -549,7 +556,7 @@ function subscribe() {
   if (away) { bclear('chat'); return; }
   const c = store.character, me = store.user?.id;
   bgroup('chat', ['chat:global', c?.location && `chat:region:${c.location}`, c?.major_faction_id && `chat:faction:${c.major_faction_id}`, me && `whisper:${me}`], 'msg', p => { if (p?.spar) { window.dispatchEvent(new CustomEvent('yh-spar-news', { detail: p.spar })); return; } addMsg(p.new); },
-    l => { const was = live; live = l; if (l && !was) loadNew(); }, chatDenied);
+    l => { const was = live; live = l; if (l && !was) loadNew(); }, chatDenied, downs => { downTypes = [...new Set(downs.map(TOPIC_TYPE).filter(Boolean))]; });
 }
 let deniedAt = 0;
 function chatDenied(topic) {

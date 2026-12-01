@@ -28,11 +28,13 @@ function open(topic, event, fn, onUp, onDeny) {
   return () => { slot.dead = true; if (slot.ch) { const c = slot.ch; slot.ch = null; try { db.removeChannel(c); } catch {} } };
 }
 
-export function bgroup(key, topics, event, fn, onLive, onDeny) {
-  const g = groups[key] || (groups[key] = { subs: new Map(), up: new Set(), live: null, onLive: null });
-  g.onLive = onLive || null; g.onDeny = onDeny || null;
+export function bgroup(key, topics, event, fn, onLive, onDeny, onDown) {
+  const g = groups[key] || (groups[key] = { subs: new Map(), up: new Set(), live: null, onLive: null, down: '' });
+  g.onLive = onLive || null; g.onDeny = onDeny || null; g.onDown = onDown || null;
   const report = () => {
-    const live = g.subs.size > 0 && [...g.subs.keys()].every(t => g.up.has(t));
+    const downs = [...g.subs.keys()].filter(t => !g.up.has(t)), dk = downs.join('|');
+    if (dk !== g.down) { g.down = dk; try { g.onDown?.(downs); } catch {} }
+    const live = g.subs.size > 0 && !downs.length;
     if (live === g.live) return;
     g.live = live;
     try { g.onLive?.(live); } catch {}
