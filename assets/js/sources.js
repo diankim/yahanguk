@@ -6,6 +6,7 @@ const oneCache = new Map(), allCache = new Map();
 const cached = (m, fn, id) => { const key = `${id}|${store.character?.location || ''}`; if (!m.has(key)) m.set(key, rpc(fn, { p_item: id }).catch(e => { m.delete(key); throw e; })); return m.get(key); };
 export const itemSources = id => cached(oneCache, 'world_item_sources', id);
 export const itemSourcesAll = id => cached(allCache, 'world_item_sources_all', id);
+export const dropSources = () => { oneCache.clear(); allCache.clear(); };
 const nowCache = new Map();
 export function shopNow(id) {
   const c = nowCache.get(id); if (c && Date.now() < c.until) return c.p;

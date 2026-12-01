@@ -1656,6 +1656,24 @@ select pg_temp.yh_fix('world_party_use_item', array[
   $n$|| case when sp > 0 then ' ' || spn || ' +' || sp else '' end || case when er > 0 then ' 침식 -' || er else '' end$n$
 ]);
 
+select pg_temp.yh_fix('world_item_sources_all(text)', array[
+  $o$       t as (select distinct r.region_name$o$,
+  $n$       sp as (select r.region_name, n.node_name, s.spot_name, (hp.d -> r.region_name ->> 1)::float8 as c, s.min_level
+               from public.world_gathering_spots s join public.world_exploration_nodes n on n.node_id = s.node_id
+               join public.world_map_regions r on r.region_id = n.region_id
+               join public.world_gathering_discoveries gd on gd.spot_id = s.spot_id and gd.owner_id = public.fn_owner_auth_uid(), hp
+              where s.active and p_item = any (s.loot_items) and public.world_source_region_ok('gather', r.is_safe_zone, r.active)),
+       t as (select distinct r.region_name$n$,
+  $o$  select jsonb_build_object($o$,
+  $n$  select jsonb_build_object(
+    'spots', (select coalesce(jsonb_agg(jsonb_build_object('r', region_name, 'n', node_name, 's', spot_name) order by c nulls last, min_level, region_name, node_name, spot_name), '[]') from (select * from sp order by c nulls last, min_level, region_name, node_name, spot_name limit 6) x),
+    'spots_n', (select count(*) from sp),$n$
+]);
+
+update public.world_quest_steps
+   set lines = replace(lines::text, '이 고찰에 와서 나한테 울었네.', '이 고찰에 와서 나를 붙잡고 울었네.')::jsonb
+ where quest_id = 'mde_unbi_1' and step = 4 and lines::text like '%이 고찰에 와서 나한테 울었네.%';
+
 update public.world_patch_notes set body = body || $pn$
 
 ## 4.1 · 함께 서는 이들
@@ -1669,7 +1687,10 @@ update public.world_patch_notes set body = body || $pn$
 - [가방] 소모품에 「기운」 칩(전투·발견·버팀·이동·회복)을 더했습니다. 음식·비약이 주는 기운의 효과 갈래로 거릅니다.
 - [가방] 재료에 「갈래」 칩(어류·식재료·채집·전리품·기타)을 더했습니다. 창고에서도 재료를 같은 갈래로 나눠 봅니다.
 - [지도] 지역을 누르면 그곳에서 내가 알아낸 것이 보입니다 — 찾은 채집터에서 나오는 재료, 낚시터마다 거기서 낚아 본 물고기, 답사도 70%부터 토벌 전리품, 100%면 특산물, 찾은 명소. 재료 이름을 누르면 물품 정보가 열립니다.
-- [파티] 「돌보기」로 동료에게 영력 회복약(영초 차·청령단·영기환·월광 정수·천령 감로)도 쓸 수 있습니다. 의무관이 써도 영력·기력 회복량은 그대로입니다. 현장 파티 칸에 동료의 영력·기력도 보입니다.$pn$
+- [파티] 「돌보기」로 동료에게 영력 회복약(영초 차·청령단·영기환·월광 정수·천령 감로)도 쓸 수 있습니다. 의무관이 써도 영력·기력 회복량은 그대로입니다. 현장 파티 칸에 동료의 영력·기력도 보입니다.
+- [물품 정보] 「얻는 곳」 맨 위에 내가 찾은 채집터가 지역 이름과 「답사 지점 › 채집터」로 보입니다(가까운 곳부터 셋까지).
+- [대화] 퀘스트·세력 대사 창에 「이전」 단추가 생겼습니다. 잘못 눌러 넘긴 줄을 다시 볼 수 있습니다(키보드 ← 키도 됨).
+- [이야기] 명등기 일부 장면의 대사를 다듬었습니다.$pn$
  where note_id = '4.0.0' and position($pk$## 4.1 · 함께 서는 이들$pk$ in body) = 0;
 delete from public.world_patch_notes where note_id = '4.1.0';
 

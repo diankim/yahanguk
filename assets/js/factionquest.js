@@ -24,19 +24,21 @@ export function playDialogue(r, fid) {
   let i = 0;
   const m = openModal({ title: r.title || '세력', sticky: true, body: `<div class="dlg-box" tabindex="0" role="button" aria-label="다음 줄">
       <div class="dlg-plate" style="--fc:${hue}"></div><p class="dlg-text"></p>
-      <div class="dlg-foot"><small class="dlg-count"></small><small class="muted">누르면 다음 줄</small></div></div>
+      <div class="dlg-foot"><button type="button" class="btn small dlg-prev" aria-label="이전 줄" hidden>${icon('back', 12)}<span>이전</span></button><small class="dlg-count"></small><small class="muted">누르면 다음 줄</small></div></div>
       <div class="dlg-end" hidden>${r.extra || ''}${r.rank_name ? `<p class="hint good">${icon('flag', 14)} 지금 등급 · <b>${esc(r.rank_name)}</b></p>` : ''}${r.reward ? `<p class="hint">${icon('bag', 14)} 받은 것 · ${esc(r.reward)}</p>` : ''}${r.again ? `<p class="muted small">${esc(r.again)}</p>` : ''}<button class="btn primary" data-dlg-close>닫기</button></div>` });
-  const box = $('.dlg-box', m), plate = $('.dlg-plate', m), text = $('.dlg-text', m), cnt = $('.dlg-count', m), end = $('.dlg-end', m);
+  const box = $('.dlg-box', m), plate = $('.dlg-plate', m), text = $('.dlg-text', m), cnt = $('.dlg-count', m), end = $('.dlg-end', m), prev = $('.dlg-prev', m);
   const show = () => {
     const l = lines[i], who = l.s ? (r.cast?.[l.s]?.name || '') : '';
     plate.textContent = who; plate.hidden = !who;
     text.innerHTML = esc(fillLine(l.t)).replace(/\u0001([^\u0002]*)\u0002/g, '<s class="name-broken">$1</s>'); text.classList.toggle('narr', !l.s);
-    cnt.textContent = `${i + 1} / ${lines.length}`;
+    cnt.textContent = `${i + 1} / ${lines.length}`; prev.hidden = i === 0;
     if (i === lines.length - 1) end.hidden = false;
   };
   const next = () => { if (i < lines.length - 1) { i++; show(); } };
+  const back = () => { if (i > 0) { i--; show(); } };
   box.onclick = next;
-  box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); next(); } };
+  prev.onclick = e => { e.stopPropagation(); back(); try { box.focus({ preventScroll: true }); } catch { box.focus(); } };
+  box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); next(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); back(); } };
   $('[data-dlg-close]', m).onclick = () => closeModal();
   show(); try { box.focus({ preventScroll: true }); } catch { box.focus(); }
 }
