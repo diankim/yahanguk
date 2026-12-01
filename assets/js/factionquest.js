@@ -17,6 +17,8 @@ const RANK_PERK = {
 
 const jobWord = body => { const mine = (JOBS[store.character?.job_key]?.name || '').slice(0, 2), opts = Object.fromEntries(body.split('/').map(p => p.split('=')).filter(p => p.length === 2)); return opts[mine] ?? opts['*'] ?? Object.values(opts)[0] ?? ''; };
 const fillLine = t => { const nm = store.character?.character_name || '조사원'; return josa(String(t || '').replace(/\{깨진이름\}(을\(를\)|이\(가\)|은\(는\)|과\(와\)|\(으\)로|\(이\))?/g, (m, form) => '\u0001' + brokenName(nm) + '\u0002' + (form ? particle(nm, form) : '')).replaceAll('{이름}', nm).replace(/\{직업:([^}]*)\}/g, (m, body) => jobWord(body))); };
+const DLG_ARROW = back => `<svg viewBox="0 0 24 24" aria-hidden="true"${back ? ' style="transform:scaleX(-1)"' : ''}><path fill="currentColor" d="M6.2 2.6c1.6-.5 2.9.1 3.9 1.3l7.6 7.2c.6.5.6 1.3 0 1.8l-7.6 7.2c-1 1.2-2.3 1.8-3.9 1.3 2.4-2.6 5-5.8 7.6-9.4-2.6-3.6-5.2-6.8-7.6-9.4z"/><circle fill="currentColor" cx="19.6" cy="12" r="1.3"/></svg>`;
+
 export function playDialogue(r, fid) {
   const lines = r?.lines || [];
   if (!lines.length) return;
@@ -24,15 +26,15 @@ export function playDialogue(r, fid) {
   let i = 0;
   const m = openModal({ title: r.title || '세력', sticky: true, body: `<div class="dlg-box" tabindex="0">
       <div class="dlg-plate" style="--fc:${hue}"></div><p class="dlg-text"></p>
-      <div class="dlg-foot"><button type="button" class="btn small dlg-prev" aria-label="이전 줄">${icon('back', 12)}<span>이전</span></button><small class="dlg-count"></small><button type="button" class="btn small dlg-next" aria-label="다음 줄"><span>다음</span>${icon('chevron', 12)}</button></div></div>
-      <div class="dlg-end" hidden>${r.extra || ''}${r.rank_name ? `<p class="hint good">${icon('flag', 14)} 지금 등급 · <b>${esc(r.rank_name)}</b></p>` : ''}${r.reward ? `<p class="hint">${icon('bag', 14)} 받은 것 · ${esc(r.reward)}</p>` : ''}${r.again ? `<p class="muted small">${esc(r.again)}</p>` : ''}<button class="btn primary" data-dlg-close>닫기</button></div>` });
+      <div class="dlg-foot"><button type="button" class="dlg-arrow dlg-prev" aria-label="이전 줄" title="이전 줄">${DLG_ARROW(true)}</button><small class="dlg-count"></small><button type="button" class="dlg-arrow dlg-next" aria-label="다음 줄" title="다음 줄">${DLG_ARROW(false)}</button></div></div>
+      <div class="dlg-end">${r.extra || ''}${r.rank_name ? `<p class="hint good">${icon('flag', 14)} 지금 등급 · <b>${esc(r.rank_name)}</b></p>` : ''}${r.reward ? `<p class="hint">${icon('bag', 14)} 받은 것 · ${esc(r.reward)}</p>` : ''}${r.again ? `<p class="muted small">${esc(r.again)}</p>` : ''}<button class="btn primary" data-dlg-close>닫기</button></div>` });
   const box = $('.dlg-box', m), plate = $('.dlg-plate', m), text = $('.dlg-text', m), cnt = $('.dlg-count', m), end = $('.dlg-end', m), prev = $('.dlg-prev', m), nextBtn = $('.dlg-next', m);
   const show = () => {
     const l = lines[i], who = l.s ? (r.cast?.[l.s]?.name || '') : '';
     plate.textContent = who; plate.hidden = !who;
     text.innerHTML = esc(fillLine(l.t)).replace(/\u0001([^\u0002]*)\u0002/g, '<s class="name-broken">$1</s>'); text.classList.toggle('narr', !l.s);
     cnt.textContent = `${i + 1} / ${lines.length}`; prev.disabled = i === 0; nextBtn.disabled = i === lines.length - 1;
-    if (i === lines.length - 1) end.hidden = false;
+    if (i === lines.length - 1) end.classList.add('on');
   };
   const next = () => { if (i < lines.length - 1) { i++; show(); } };
   const back = () => { if (i > 0) { i--; show(); } };
