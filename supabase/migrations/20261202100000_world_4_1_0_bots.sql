@@ -1664,5 +1664,11 @@ update public.world_patch_notes set body = body || $pn$
  where note_id = '4.0.0' and position($pk$## 4.1 · 함께 서는 이들$pk$ in body) = 0;
 delete from public.world_patch_notes where note_id = '4.1.0';
 
+update public.world_patch_notes set body = replace(replace(replace(replace(body, $na0$제2부의 첫 이야기에 함께해 주셔서 고맙습니다.$na0$, $nb0$제2부의 첫 이야기를 소개합니다.$nb0$), $na1$장신구와 생활 도구가 들어옵니다.$na1$, $nb1$장신구와 생활 도구가 들어왔습니다.$nb1$), $na2$건넛누리 물가에 떠오릅니다($na2$, $nb2$건넛누리 물가에 떠오르기 시작했습니다($nb2$), $na3$
+· 건넛누리 보조 퀘스트 쉰여덟 편$na3$, $nb3$
+· **동료 봇** — 깊은 판은 이제 둘 이상이 함께 섭니다. 혼자라면 대기실에서 본편에서 만난 인물 셋을 동료 봇으로 데리고 넷이서 설 수 있습니다.
+· 건넛누리 보조 퀘스트 쉰여덟 편$nb3$)
+ where note_id = '0.0.0' and position($ng$바다 건너 새 땅의 문이 열렸습니다$ng$ in body) > 0 and position($nh$**동료 봇**$nh$ in body) = 0;
+
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261202100000', now())
 on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;
