@@ -185,11 +185,31 @@ async function openRite() {
   draw('');
 }
 
+export const FQ_PATCHED = /^world_faction_(vault_buy|vault_rare|request_claim|donate)$/;
+function setMerit(body, s, n) {
+  if (n == null || !Number.isFinite(Number(n))) return;
+  s.merit = Number(n);
+  for (const c of $$('.chip', body)) if (/^공훈 [\d,]+$/.test(c.textContent)) c.textContent = `공훈 ${fmt.num(s.merit)}`;
+  for (const b of $$('[data-fq-rare]', body)) {
+    const v = (s.rare?.items || []).find(x => x.item_id === b.dataset.fqRare);
+    if (v && s.join_done && s.at_home) b.disabled = s.merit < v.price;
+  }
+}
+function doneChip(btn, text, own = true) {
+  const li = btn.closest('li'), box = btn.closest('.act-box') || btn;
+  if (li && own) li.classList.add('owned');
+  box.outerHTML = chip(text, 'ok');
+}
+
 export function bindFaction(body, s) {
   $$('[data-fq-rare]', body).forEach(b => b.onclick = async () => {
     const v = (s.rare?.items || []).find(x => x.item_id === b.dataset.fqRare); if (!v) return;
     if (!(await ask(`${v.name}을(를) 공훈 ${fmt.num(v.price)}(으)로 살까요?\n오늘은 어느 세력 비고에서도 다시 살 수 없습니다.`, { title: '귀한 진열', ok: '사기' }))) return;
-    guard(b, () => act('world_faction_vault_rare', { p_item: v.item_id }));
+    guard(b, async () => {
+      const r = await act('world_faction_vault_rare', { p_item: v.item_id });
+      if (r) { v.bought = true; doneChip(b, '이번 주 삼'); setMerit(body, s, r.merit); }
+      return r;
+    });
   });
   $$('[data-fq-rite]', body).forEach(b => b.onclick = () => openRite());
 
@@ -202,12 +222,25 @@ export function bindFaction(body, s) {
     const r = await rpc('world_faction_scene_view', { p_kind: k, p_step: Number(n) });
     playDialogue(r, s.faction_id); return null;
   }));
-  $$('[data-fq-req]', body).forEach(b => b.onclick = () => guard(b, async () => { const r = await act('world_faction_request_claim', { p_req: b.dataset.fqReq }); return r; }));
+  $$('[data-fq-req]', body).forEach(b => b.onclick = () => guard(b, async () => {
+    const r = await act('world_faction_request_claim', { p_req: b.dataset.fqReq });
+    const q = (s.requests || []).find(x => x.key === b.dataset.fqReq);
+    if (r && q) { q.claimed = true; s.rep = (s.rep || 0) + (r.rep || 0); doneChip(b, '받음', false); setMerit(body, s, (s.merit || 0) + (r.merit || 0)); }
+    return r;
+  }));
   $$('[data-fq-buy]', body).forEach(b => b.onclick = async () => {
     const id = b.dataset.fqBuy, v = (s.vault || []).find(x => x.item_id === id), one = v && v.kind !== 'item';
     const qty = one ? 1 : Math.max(1, qtyOf(body, id));
     if (!(await ask(one ? `${v.name}을(를) 공훈 ${fmt.num(v.price)}(으)로 받을까요?` : `${v?.name || nameOf(id)} ×${qty}을(를) 공훈 ${fmt.num((v?.price || 0) * qty)}(으)로 살까요?`, { title: '비고', ok: one ? '받기' : '사기' }))) return;
-    guard(b, async () => { const r = await act('world_faction_vault_buy', { p_item: id, p_qty: one ? 1 : qty }); return r; });
+    guard(b, async () => {
+      const r = await act('world_faction_vault_buy', { p_item: id, p_qty: one ? 1 : qty });
+      if (r) {
+        const li = b.closest('li');
+        if (one && v) { v.owned = true; doneChip(b, '가짐'); } else if (li) fillOwned(li);
+        setMerit(body, s, r.merit);
+      }
+      return r;
+    });
   });
   $$('[data-fq-info]', body).forEach(b => b.onclick = () => openItemInfo(b.dataset.fqInfo));
   if ($('.fq-vault', body)) { bindListFilter(body, vaultFilt, () => $$('.fq-vault > li', body)); fillOwned(body); }
@@ -266,7 +299,19 @@ function bindDonate(body, s) {
       const rare = chosen.filter(x => PRECIOUS.has(x.it.rarity));
       if (rare.length && !(await ask(`희귀한 물품이 들어 있습니다. 넘기면 돌려받을 수 없습니다.\n${rare.map(x => `· ${x.it.name} ×${x.q} (${nameOf(x.it.rarity)})`).join('\n')}`, { title: '희귀품 기부 확인', ok: '그래도 기부' }))) return;
       if (!rare.length && !(await ask(`${chosen.map(x => `${x.it.name} ×${x.q}`).join(', ')}을(를) 기부할까요?`, { title: '세력 기부', ok: '기부' }))) return;
-      guard(btn, async () => { const r = await act('world_faction_donate', { p_items: Object.fromEntries(chosen.map(x => [x.it.item_id, x.q])) }); donPicks = {}; return r; });
+      guard(btn, async () => {
+        const r = await act('world_faction_donate', { p_items: Object.fromEntries(chosen.map(x => [x.it.item_id, x.q])) });
+        donPicks = {};
+        if (r) {
+          d.value = (d.value || 0) + (r.value || 0); d.merit = r.today ?? (d.merit || 0) + (r.merit || 0);
+          if (r.cap) d.cap = r.cap;
+          d.items = items.map(it => { const c = chosen.find(x => x.it.item_id === it.item_id); return c ? { ...it, qty: it.qty - c.q } : it; }).filter(it => it.qty > 0);
+          s.donate = d;
+          setMerit(body, s, (s.merit || 0) + (r.merit || 0));
+          redraw();
+        }
+        return r;
+      });
     };
     sum();
   };

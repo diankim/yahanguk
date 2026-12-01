@@ -12,7 +12,7 @@ import { openProject, projectBand, urgentSet } from './project.js';
 import { openRegular, regularTiles } from './regular.js';
 import { realmTile } from './realmbond.js';
 import { bindTips } from './fightui.js';
-import { renderShop, renderMarket, renderStable, renderSmithy, renderStorage, keepScroll } from './services.js';
+import { renderShop, renderMarket, renderStable, renderSmithy, renderStorage, keepScroll, localAct } from './services.js';
 import { openExpeditionWindow } from './expedition.js';
 import { renderBattle, stopBattle, STYLE, kindTag } from './battle.js';
 import { setScene } from '../sound.js';
@@ -600,7 +600,7 @@ function openFacility(k, s) {
   const box = $('.fac-body', m);
   const fill = () => (k === 'market' ? renderMarket : k === 'stable' ? renderStable : k === 'smithy' ? renderSmithy : k === 'storage' ? renderStorage : renderShop)(box);
   fill();
-  const offc = on('changed', ({ name } = {}) => { if (!box.isConnected) return offc(); if (!hit('invQuiet', name)) keepScroll(box, fill); });
+  const offc = on('changed', ({ name } = {}) => { if (!box.isConnected) return offc(); if (!hit('invQuiet', name) && !localAct(name)) keepScroll(box, fill); });
 }
 
 function restGain(r, full) {

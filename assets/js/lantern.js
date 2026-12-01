@@ -64,7 +64,11 @@ export async function openLantern() {
     $$('[data-lt-reply]', box).forEach(b => b.onclick = () => { const x = (v.caught || []).find(c => String(c.id) === b.dataset.ltReply); if (x) openReply(x, v, read); });
     $$('[data-lt-hide]', box).forEach(b => b.onclick = async () => {
       if (!(await ask(LANTERN.hideAsk, { title: '등불 숨기기', ok: '숨기기' }))) return;
-      guard(b, async () => { const r = await rpc('world_lantern_hide', { p_id: Number(b.dataset.ltHide) }); await read(); return r; });
+      guard(b, async () => {
+        const id = Number(b.dataset.ltHide), r = await rpc('world_lantern_hide', { p_id: id });
+        if (st.v) { st.v.caught = (st.v.caught || []).filter(x => Number(x.id) !== id); st.v.replies = (st.v.replies || []).filter(x => Number(x.id) !== id); }
+        draw(); return r;
+      });
     });
     $$('[data-lt-report]', box).forEach(b => b.onclick = () => openReport(Number(b.dataset.ltReport), read));
   }

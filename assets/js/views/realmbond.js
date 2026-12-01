@@ -1,6 +1,6 @@
 import { $, $$, esc, icon, fmt, act, rpc, ask, guard, openModal, bar, nameOf, empty } from '../core.js';
 import { REALM_BOND as RB } from '../rules.js';
-import { load, chip, panel, rarRow } from './common.js';
+import { load, chip, panel, rarRow, catItem } from './common.js';
 import { helpQ } from '../tips.js';
 import { pickRows, openItemPick, bundleChips } from './itempick.js';
 import { openItemInfo } from './item.js';
@@ -127,8 +127,22 @@ function donate(m, v) {
     const nm = id => sp.find(s => s.item_id === id)?.name || nameOf(id);
     if (!(await ask(`${chosen.map(([id, q]) => `${nm(id)} ×${q}`).join(', ')}을(를) ${v.name}에 기부할까요? 넘긴 물품은 돌려받지 못합니다.`, { title: '권역 기부', ok: '기부' }))) return;
     const r = await guard(btn, () => act('world_realm_bond_donate', { p_items: Object.fromEntries(chosen) }));
-    if (r?.ok) { picks = {}; await reload(m, v.realm); }
+    if (r?.ok) {
+      picks = {};
+      for (const [id, q] of chosen) { const x = (v.specials || []).find(y => y.item_id === id); if (x) x.have = Math.max(0, x.have - q); }
+      patch(m, v, r);
+    }
   };
+}
+
+function patch(m, v, r) {
+  if (r?.card) Object.assign(v, r.card);
+  if (r?.tokens != null) v.tokens = r.tokens;
+  v.room = Math.max(0, Math.min((v.today_cap ?? 0) - (v.today ?? 0), (v.all_cap ?? 0) - (v.all_today ?? 0)));
+  for (const x of v.vault || []) x.open = v.stage >= x.stage;
+  const sc = $('.modal-body', m), top = sc?.scrollTop || 0;
+  draw(m, v);
+  if (sc) sc.scrollTop = top;
 }
 
 function draw(m, v) {
@@ -140,13 +154,21 @@ function draw(m, v) {
   $$('[data-rb-info]', host).forEach(b => b.onclick = () => openItemInfo(b.dataset.rbInfo));
   $$('[data-rb-req]', host).forEach(b => b.onclick = async () => {
     const r = await guard(b, () => act('world_realm_bond_claim', { p_req: b.dataset.rbReq, p_realm: v.realm }));
-    if (r?.ok) await reload(m, v.realm);
+    if (r?.ok) {
+      const q = (v.board || []).find(x => x.key === b.dataset.rbReq);
+      if (q) {
+        q.claimed = true;
+        for (const g of q.give || []) for (const o of v.board || []) for (const h of o.give || []) if (h.item_id === g.item_id) h.have = Math.max(0, h.have - g.n);
+        for (const g of q.give || []) { const x = (v.specials || []).find(y => y.item_id === g.item_id); if (x) x.have = Math.max(0, x.have - g.n); }
+      }
+      patch(m, v, r);
+    }
   });
   $$('[data-rb-buy]', host).forEach(b => b.onclick = async () => {
     const x = (v.vault || []).find(y => y.id === b.dataset.rbBuy); if (!x) return;
     if (!(await ask(`${x.name}을(를) 인연 표 ${fmt.num(x.price)}(으)로 받을까요?`, { title: `${v.name} 비고`, ok: '받기' }))) return;
     const r = await guard(b, () => act('world_realm_bond_buy', { p_key: x.id }));
-    if (r?.ok) await reload(m, v.realm);
+    if (r?.ok) { if (x.kind !== 'item' || catItem(x.id)?.category === 'outfit') x.owned = true; patch(m, v, r); }
   });
   donate(m, v);
 }

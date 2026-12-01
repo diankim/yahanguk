@@ -32,12 +32,24 @@ export function lettersPanelHtml(b) {
     ${helpLine(`친구에게만 보낼 수 있습니다. 물품은 다섯 가지까지 붙이고, 물품이 든 서신은 안전지대(${WEAK_NAMES} 제외)에서 부치고 받습니다. 고정하지 않은 서신은 받은 지 ${days}일 뒤 지워지고, ${box}통을 넘으면 읽은 것부터·오래된 것부터 지워집니다(고정은 ${pins}통까지, 받지 않은 물품은 개인 창고로). 지워지면 알림이 오고 알림에서 글을 다시 읽을 수 있습니다.`, '서신 안내')}`;
 }
 
+function paintPanel(root, redraw) {
+  const host = $('.lt-head', root)?.parentElement;
+  if (!host || !snap) return redraw?.();
+  host.innerHTML = lettersPanelHtml(snap);
+  const L = snap.letters || [], unread = L.filter(l => !l.read).length, sm = host.closest('details')?.querySelector('summary small.muted');
+  if (sm) sm.textContent = unread ? `안 읽음 ${unread}` : `${L.length}통`;
+  if (!unread) host.closest('details')?.querySelector('summary .pt-dot')?.remove();
+  bindLettersPanel(host, redraw);
+}
+
 export function bindLettersPanel(root, redraw) {
-  const again = async () => { await loadLetters(true); redraw?.(); };
-  $$('[data-lt-new]', root).forEach(b => b.onclick = () => openCompose('', '', again));
+  const local = () => paintPanel(root, redraw);
+  const again = async () => { await loadLetters(true); local(); };
+  const sent = () => { if (snap) snap.sent_today = (snap.sent_today || 0) + 1; local(); };
+  $$('[data-lt-new]', root).forEach(b => b.onclick = () => openCompose('', '', sent));
   $$('[data-lt-open]', root).forEach(b => b.onclick = () => {
     const l = (snap?.letters || []).find(x => String(x.id) === b.dataset.ltOpen);
-    if (l) openLetter(l, again);
+    if (l) openLetter(l, local, again);
   });
 }
 
@@ -50,7 +62,7 @@ export function openRemoved(list) {
       ${Object.keys(l.items || {}).length ? `<p class="small">${icon('bag', 14)} 함께 온 물품: <b>${esc(itemsText(l.items))}</b></p>` : ''}</div>`).join('') : '<p class="muted small">글이 남아 있지 않습니다.</p>'}` });
 }
 
-function openLetter(l, again) {
+function openLetter(l, local, again) {
   const hasItems = Object.keys(l.items || {}).length > 0;
   const m = openModal({ title: '서신', body: `<div class="letter">
       <h3>「${esc(l.title)}」</h3><p class="muted small">${cardName(l.from, l.from_name)} · ${new Date(l.created_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
@@ -61,13 +73,20 @@ function openLetter(l, again) {
         ${l.from ? `<button class="btn" data-l="reply">${icon('letter', 14)}<span>답장</span></button>` : ''}
         <button class="btn" data-l="${l.pinned ? 'unpin' : 'pin'}">${l.pinned ? '고정 풀기' : '고정'}</button>
         <button class="btn ghost danger-text" data-l="delete">지우기</button></div></div>` });
-  if (!l.read) rpc('world_letter_mark', { p_id: l.id, p_op: 'read' }).then(() => { l.read = true; again(); }).catch(() => {});
+  if (!l.read) rpc('world_letter_mark', { p_id: l.id, p_op: 'read' }).then(() => { l.read = true; local(); }).catch(() => {});
   $$('[data-l]', m).forEach(b => b.onclick = async () => {
     const k = b.dataset.l;
     if (k === 'reply') { closeModal(); return openCompose(l.from, l.from_name, again, `답: ${l.title}`.slice(0, 24)); }
-    if (k === 'claim') return guard(b, async () => { const r = await act('world_letter_claim', { p_id: l.id }); closeModal(); again(); return r; });
+    if (k === 'claim') return guard(b, async () => { const r = await act('world_letter_claim', { p_id: l.id }); closeModal(); l.claimed = true; l.read = true; local(); return r; });
     if (k === 'delete' && !(await ask('이 서신을 지울까요?', { title: '서신 지우기', ok: '지우기', danger: true }))) return;
-    guard(b, async () => { const r = await rpc('world_letter_mark', { p_id: l.id, p_op: k }); closeModal(); again(); return r; });
+    guard(b, async () => {
+      const r = await rpc('world_letter_mark', { p_id: l.id, p_op: k });
+      closeModal();
+      if (k === 'unpin') { again(); return r; }
+      if (k === 'delete' && snap) snap.letters = (snap.letters || []).filter(x => x.id !== l.id);
+      if (k === 'pin') { l.pinned = true; l.read = true; }
+      local(); return r;
+    });
   });
 }
 

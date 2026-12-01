@@ -10,6 +10,9 @@ import { hqCount } from '../hq.js';
 const MK_OPEN = GD.market?.open_max || 20;
 import { pickCat, pickRows, pickerHtml, bindPicker, openItemPick, bundleChips, listRowAttrs, listFilterHtml, bindListFilter, qtyHtml, bindQty, qtyOf, actBox } from './itempick.js';
 
+const localNames = new Map();
+export const localAct = name => (localNames.get(name) || 0) > 0;
+const actHere = async (name, args) => { localNames.set(name, (localNames.get(name) || 0) + 1); try { return await act(name, args); } finally { localNames.set(name, localNames.get(name) - 1); } };
 const infoName = (id, label, cat) => `${kindChip(id, cat)}<button class="linkish item-name" data-info="${esc(id)}">${esc(label || nameOf(id))}</button>`;
 const bindInfo = box => $$('[data-info]', box).forEach(b => b.onclick = e => { e.preventDefault(); openItemInfo(b.dataset.info); });
 
@@ -229,55 +232,99 @@ async function enhancePane(body) {
 
 async function repairPane(body) {
   const q = await load('world_repair_quote', undefined, { maxAge: 60000 });
-  const items = q?.items || [];
-  body.innerHTML = items.length ? `
-    <ul class="item-list">${items.map(i => `<li class="${rarRow(i.item_id)}"><div class="item-main"><b>${infoName(i.item_id, i.name)}</b><span class="qty">${fmt.jeon(i.cost)}</span>
-      <small>내구도 ${fmt.num(i.durability)} / ${fmt.num(i.max)}${i.equipped ? ' · 장착 중' : ''}</small></div>
-      <div class="item-act"><button class="btn small" data-here="수리" data-rep-one="${esc(i.item_id)}" ${store.character?.gil < i.cost ? 'disabled' : ''}>고치기</button></div></li>`).join('')}</ul>
-    <div class="shop-foot"><span>${items.length}개 · 합계 <b>${fmt.jeon(q.total)}</b>${store.character?.gil < q.total ? ' <span class="bad">· 전이 모자랍니다</span>' : ''}</span>
-      <button class="btn primary" id="rep-all" data-here="수리" ${store.character?.gil < q.total ? 'disabled' : ''}>모두 고치기</button></div>
-    <p class="muted small">하나씩 고치거나 한 번에 모두 새것처럼 고칩니다. 값은 어느 쪽이든 같습니다.</p>${kitAllHtml(q, store.character?.inventory)}`
-    : empty('고칠 장비가 없습니다. 모두 멀쩡합니다.', 'shield');
-  bindInfo(body); bindKitAll(body, () => repairPane(body));
-  $$('[data-rep-one]', body).forEach(b => b.onclick = async () => {
-    await guard(b, () => act('world_equipment_repair', { p_item_id: b.dataset.repOne, p_method: 'gil' }));
-    repairPane(body);
-  });
-  const go = $('#rep-all', body);
-  if (go) go.onclick = async () => {
-    if (!await ask(`장비 ${items.length}개를 ${fmt.jeon(q.total)}에 모두 고칠까요?`, { title: '일괄 수리', ok: '모두 고치기' })) return;
-    await guard(go, () => act('world_equipment_repair_all'));
-    repairPane(body);
+  const items = [...(q?.items || [])];
+  const gil = () => store.character?.gil ?? 0;
+  const total = () => items.reduce((a, i) => a + (Number(i.cost) || 0), 0);
+  const durText = i => `내구도 ${fmt.num(i.durability)} / ${fmt.num(i.max)}${i.equipped ? ' · 장착 중' : ''}`;
+  const repRow = i => `<li class="${rarRow(i.item_id)}" data-rep-row="${esc(i.item_id)}"><div class="item-main"><b>${infoName(i.item_id, i.name)}</b><span class="qty">${fmt.jeon(i.cost)}</span>
+      <small>${durText(i)}</small></div>
+      <div class="item-act"><button class="btn small" data-here="수리" data-rep-one="${esc(i.item_id)}" ${gil() < i.cost ? 'disabled' : ''}>고치기</button></div></li>`;
+  const footHtml = () => `<span>${items.length}개 · 합계 <b>${fmt.jeon(total())}</b>${gil() < total() ? ' <span class="bad">· 전이 모자랍니다</span>' : ''}</span>
+      <button class="btn primary" id="rep-all" data-here="수리" ${gil() < total() ? 'disabled' : ''}>모두 고치기</button>`;
+  const none = () => { body.innerHTML = empty('고칠 장비가 없습니다. 모두 멀쩡합니다.', 'shield'); };
+  if (!items.length) return none();
+  body.innerHTML = `
+    <ul class="item-list">${items.map(repRow).join('')}</ul>
+    <div class="shop-foot">${footHtml()}</div>
+    <p class="muted small">하나씩 고치거나 한 번에 모두 새것처럼 고칩니다. 값은 어느 쪽이든 같습니다.</p>${kitAllHtml(q, store.character?.inventory)}`;
+  const bindAll = () => {
+    const go = $('#rep-all', body);
+    if (go) go.onclick = async () => {
+      if (!await ask(`장비 ${items.length}개를 ${fmt.jeon(total())}에 모두 고칠까요?`, { title: '일괄 수리', ok: '모두 고치기' })) return;
+      if (await guard(go, () => actHere('world_equipment_repair_all'))) { items.length = 0; none(); }
+    };
   };
+  $$('[data-rep-one]', body).forEach(b => b.onclick = async () => {
+    const id = b.dataset.repOne, out = await guard(b, () => actHere('world_equipment_repair', { p_item_id: id, p_method: 'gil' }));
+    if (!out) return;
+    const li = $(`[data-rep-row="${CSS.escape(id)}"]`, body), at = items.findIndex(i => i.item_id === id);
+    if (at >= 0 && Number(out.durability) < Number(out.max)) {
+      Object.assign(items[at], { durability: out.durability, max: out.max });
+      const sm = li?.querySelector('small'); if (sm) sm.textContent = durText(items[at]);
+    } else { if (at >= 0) items.splice(at, 1); li?.remove(); }
+    if (!items.length) return none();
+    $$('[data-rep-one]', body).forEach(x => { const it = items.find(i => i.item_id === x.dataset.repOne); if (it && x.dataset.busy !== '1') x.disabled = gil() < it.cost; });
+    $('.shop-foot', body).innerHTML = footHtml(); bindAll();
+    const ka = $('.kit-all', body); if (ka) { ka.outerHTML = kitAllHtml({ items }, store.character?.inventory); bindKitAll(body, () => repairPane(body)); }
+  });
+  bindInfo(body); bindKitAll(body, () => repairPane(body)); bindAll();
 }
 
 async function dismantlePane(body) {
   const [inv, di] = await Promise.all([load('world_inventory_snapshot', undefined, { maxAge: 30000 }), load('world_dismantle_info', undefined, { maxAge: 600000 }).catch(() => ({})), loadLocks()]);
   const cat = new Map((inv.catalog || []).map(i => [i.id, i])), equipped = new Set(Object.values(inv.equipment || {}));
+  const rowOf = (k, n, d = di?.[k] || {}) => ({ k, n, it: cat.get(k), free: Math.min(n - (equipped.has(k) ? 1 : 0), lockFree(k, n)), d });
   const rows = Object.entries(inv.inventory || {}).filter(([k, n]) => n > 0 && GEAR_CATS.has(cat.get(k)?.category))
-    .map(([k, n]) => ({ k, n, it: cat.get(k), free: Math.min(n - (equipped.has(k) ? 1 : 0), lockFree(k, n)), d: di?.[k] || {} }))
+    .map(([k, n]) => rowOf(k, n))
     .sort((a, b) => (a.it.tier || 0) - (b.it.tier || 0) || nameOf(a.k).localeCompare(nameOf(b.k), 'ko'));
   const yieldText = y => Object.entries(y || {}).map(([k, v]) => `${nameOf(k)} ×${v}`).join(' · ');
-  body.innerHTML = rows.length ? `<ul class="item-list">${rows.map(({ k, n, it, free, d }) => {
-      const why = free < 1 ? (lockFree(k, n) < 1 ? '잠가 지키는 몫' : '장착 중인 마지막 하나') : '';
-      const low = d.line && d.rank < d.need;
-      const what = !d.line ? '' : low ? `<span class="bad">재료 없음 · ${esc(d.line_name)} 경험 +12만(${esc(d.line_name)} ${d.need}단계부터 재료)</span>`
-        : `돌려받는 재료: ${esc(yieldText(d.yield) || '—')} · ${esc(d.line_name)} 경험 +12`;
-      return `<li class="${rarRow(k)}"><div class="item-main"><b>${infoName(k)}</b><span class="qty">×${fmt.num(n)}</span><small>${it.tier || 1}단계${why ? ` · <span class="bad">${esc(why)}</span>` : ''}</small>${what ? `<small>${what}</small>` : ''}</div>
-        ${actBox({ key: `dis:${k}`, max: Math.max(0, free), value: 1, off: !!why, btns: [`<button class="btn small" data-here="분해" data-dis="${esc(k)}" data-low="${low ? 1 : ''}" ${why ? 'disabled' : ''}>분해</button>`] })}</li>`; }).join('')}</ul>`
-    : empty('분해할 장비가 없습니다.', 'bag');
+  const isLow = d => !!(d.line && d.rank < d.need);
+  const disRow = ({ k, n, it, free, d }) => {
+    const why = free < 1 ? (lockFree(k, n) < 1 ? '잠가 지키는 몫' : '장착 중인 마지막 하나') : '';
+    const low = isLow(d);
+    const what = !d.line ? '' : low ? `<span class="bad">재료 없음 · ${esc(d.line_name)} 경험 +12만(${esc(d.line_name)} ${d.need}단계부터 재료)</span>`
+      : `돌려받는 재료: ${esc(yieldText(d.yield) || '—')} · ${esc(d.line_name)} 경험 +12`;
+    return `<li class="${rarRow(k)}" data-dis-row="${esc(k)}"><div class="item-main"><b>${infoName(k)}</b><span class="qty">×${fmt.num(n)}</span><small>${it.tier || 1}단계${why ? ` · <span class="bad">${esc(why)}</span>` : ''}</small>${what ? `<small>${what}</small>` : ''}</div>
+        ${actBox({ key: `dis:${k}`, max: Math.max(0, free), value: 1, off: !!why, btns: [`<button class="btn small" data-here="분해" data-dis="${esc(k)}" data-low="${low ? 1 : ''}" ${why ? 'disabled' : ''}>분해</button>`] })}</li>`;
+  };
+  body.innerHTML = rows.length ? `<ul class="item-list">${rows.map(disRow).join('')}</ul>` : empty('분해할 장비가 없습니다.', 'bag');
   body.innerHTML += `${helpLine(`장비를 부수면 그 장비를 맡는 제작 계열(단조·목공·법구 공예·봉인 공예·직조·가죽 공예) 경험 12를 얻습니다. 그 계열 단계가 장비 단계 조건(1단계 1 · 2단계 3 · 3단계 6 · 4단계 9 · 5단계 12 · 6단계 15)에 닿았으면 제작법 재료의 절반도 돌려받고, 모자라면 재료 없이 경험만 얻습니다.`, '분해 안내')}`;
-  bindInfo(body); bindQty(body);
-  $$('[data-dis]', body).forEach(b => b.onclick = async () => {
-    const d = di?.[b.dataset.dis] || {}, row = rows.find(r => r.k === b.dataset.dis);
-    const n = Math.max(1, Math.min(row?.free || 1, qtyOf(body, `dis:${b.dataset.dis}`) || 1)), what = n > 1 ? `${n}개` : '하나';
-    const ok = b.dataset.low
-      ? await ask(`${d.line_name} 기술이 ${d.need}단계가 되지 않아(지금 ${d.rank}단계) 재료를 돌려받지 못합니다. 분해하면 ${d.line_name} 경험 ${12 * n}만 얻고 「${nameOf(b.dataset.dis)}」 ${what}는 사라집니다.`, { title: '경험만 얻는 분해', ok: '경험만 받고 분해', cancel: '그만두기' })
-      : await ask(`${nameOf(b.dataset.dis)} ${what}를 분해할까요? 되돌릴 수 없습니다.${n > 1 ? '\n장착 중인 것과 잠가 지키는 몫은 분해하지 않습니다.' : ''}`, { title: n > 1 ? '한꺼번에 분해' : '분해', ok: '분해하기' });
-    if (!ok) return;
-    await guard(b, () => n > 1 ? act('world_dismantle_batch', { p_item_id: b.dataset.dis, p_times: n }) : act('world_dismantle_item', { p_item_id: b.dataset.dis }));
-    dismantlePane(body);
-  });
+  const swap = (k, html) => {
+    const li = $(`[data-dis-row="${CSS.escape(k)}"]`, body); if (!li) return;
+    const v = qtyOf(li, `dis:${k}`);
+    if (!html) {
+      const ul = li.parentElement; li.replaceWith();
+      if (ul && !ul.querySelector('li')) ul.outerHTML = empty('분해할 장비가 없습니다.', 'bag');
+      return;
+    }
+    const t = document.createElement('template'); t.innerHTML = html;
+    const nu = t.content.firstElementChild, inp = $('[data-qty] input', nu);
+    if (inp && v > 0) inp.value = Math.min(v, Number(inp.max) || 0) || inp.value;
+    li.replaceWith(nu); bindRow(nu);
+  };
+  const bindRow = root => {
+    bindInfo(root); bindQty(root);
+    $$('[data-dis]', root).forEach(b => b.onclick = async () => {
+      const k = b.dataset.dis, d = di?.[k] || {}, row = rows.find(r => r.k === k);
+      const n = Math.max(1, Math.min(row?.free || 1, qtyOf(body, `dis:${k}`) || 1)), what = n > 1 ? `${n}개` : '하나';
+      const ok = b.dataset.low
+        ? await ask(`${d.line_name} 기술이 ${d.need}단계가 되지 않아(지금 ${d.rank}단계) 재료를 돌려받지 못합니다. 분해하면 ${d.line_name} 경험 ${12 * n}만 얻고 「${nameOf(k)}」 ${what}는 사라집니다.`, { title: '경험만 얻는 분해', ok: '경험만 받고 분해', cancel: '그만두기' })
+        : await ask(`${nameOf(k)} ${what}를 분해할까요? 되돌릴 수 없습니다.${n > 1 ? '\n장착 중인 것과 잠가 지키는 몫은 분해하지 않습니다.' : ''}`, { title: n > 1 ? '한꺼번에 분해' : '분해', ok: '분해하기' });
+      if (!ok) return;
+      const out = await guard(b, () => n > 1 ? actHere('world_dismantle_batch', { p_item_id: k, p_times: n }) : actHere('world_dismantle_item', { p_item_id: k }));
+      if (!out) return;
+      const have = store.character?.inventory || {}, line = out.line || d.line, rk = Number(store.character?.skill_progress?.[line]?.rank) || 0;
+      const lows = new Map(rows.map(r => [r.k, isLow(r.d)]));
+      if (line && rk) for (const r of rows) if (r.d.line === line && r.d.rank < rk) r.d.rank = rk;
+      for (let i = rows.length - 1; i >= 0; i--) {
+        const r = rows[i], cnt = Number(have[r.k]) || 0;
+        if (cnt <= 0) { rows.splice(i, 1); swap(r.k, ''); continue; }
+        if (r.k === k || cnt !== r.n) { Object.assign(r, rowOf(r.k, cnt, r.d)); swap(r.k, disRow(r)); }
+        else if (lows.get(r.k) !== isLow(r.d)) swap(r.k, disRow(r));
+      }
+    });
+  };
+  bindRow(body);
 }
 
 function noEnterSubmit(form) {
@@ -340,10 +387,11 @@ export async function renderMarket(box) {
     const c = store.character, me = c.owner_id, have = c.inventory || {};
     const ref = new Map((prices || []).map(p => [p.item_id, p]));
     const tradeable = giveable(have, ref);
-    const sellRows = pickRows(tradeable.map(([k, n]) => ({ id: k, have: n, sub: ref.get(k)?.reference_price ? `기준 시세 ${fmt.jeon(ref.get(k).reference_price)}` : '' })), inv?.catalog);
+    const sellRowsOf = list => pickRows(list.map(([k, n]) => ({ id: k, have: n, sub: ref.get(k)?.reference_price ? `기준 시세 ${fmt.jeon(ref.get(k).reference_price)}` : '' })), inv?.catalog);
+    const sellRows = sellRowsOf(tradeable);
     const hiddenNote = untradeNote(have, ref);
     const mine = (offers || []).filter(o => o.seller_id === me), others = (offers || []).filter(o => o.seller_id !== me);
-    const row = (o, own) => `<li class="r-${esc(rarOf(o.item_id))}" ${listRowAttrs(catMap.get(o.item_id), nameOf(o.item_id))}><div class="item-main"><b>${infoName(o.item_id)}</b>${rTag(o.item_id)}<span class="qty">×${o.quantity}</span>
+    const row = (o, own) => `<li class="r-${esc(rarOf(o.item_id))}" data-offer="${esc(o.offer_id)}" ${listRowAttrs(catMap.get(o.item_id), nameOf(o.item_id))}><div class="item-main"><b>${infoName(o.item_id)}</b>${rTag(o.item_id)}<span class="qty">×${o.quantity}</span>
         <small class="mk-price">개당 <b>${fmt.jeon(o.unit_price)}</b> · 합계 <b>${fmt.jeon(o.unit_price * o.quantity)}</b>${ref.get(o.item_id) ? ` · 기준가 ${fmt.jeon(ref.get(o.item_id).reference_price)}` : ''}</small>${own ? '' : ownSlot(o.item_id)}${mkDesc.get(o.item_id) ? `<small class="brief">${esc(brief(mkDesc.get(o.item_id)))}</small>` : ''}</div>
         ${own ? actBox({ qty: false, btns: [`<button class="btn small" data-cancel="${o.offer_id}">등록 취소</button>`] }) : actBox({ key: `take:${o.offer_id}`, max: o.quantity, value: o.quantity, btns: [`<button class="btn small primary" data-here="거래소 구매" data-take="${o.offer_id}">사기</button>`] })}</li>`;
     const rules = `<details class="mk-rules"><summary>${icon('help', 14)} 거래 규칙</summary>
@@ -360,12 +408,12 @@ export async function renderMarket(box) {
           <p class="muted small tf-hint" id="trade-hint"></p>
           <button class="btn primary tf-go" type="submit" data-here="거래소 등록" ${mine.length >= MK_OPEN ? 'disabled' : ''}>${icon('plus', 16)}<span>판매 등록 (${mine.length}/${MK_OPEN}건)</span></button></form>` : empty('거래할 수 있는 물품이 없습니다.', 'coin')}
       ${hiddenNote}
-      <h3 class="sub-h">내 등록 ${mine.length}</h3>
+      <h3 class="sub-h" data-mine-n>내 등록 ${mine.length}</h3>
       ${mine.length ? `<ul class="item-list mk-mine">${mine.map(o => row(o, true)).join('')}</ul>` : `<p class="muted small">등록한 물품이 없습니다.</p>`}
       ${soldHtml(sold)}
       ${rules}`);
     const list = $('.mk-list', body);
-    if (list) bindListFilter(body, buyFilt, () => $$('li', list), n => { $('.mk-none', body).hidden = n > 0; });
+    const refilter = list ? bindListFilter(body, buyFilt, () => $$('li', list), n => { const nn = $('.mk-none', body); if (nn) nn.hidden = n > 0; }) : null;
     fillOwned(body);
     const form = $('#trade-form', body);
     if (form) {
@@ -401,13 +449,43 @@ export async function renderMarket(box) {
         guard(form.querySelector('[type=submit]'), () => act('world_trade_offer_create', { p_item_id: form.item.value, p_qty: qty, p_unit_price: price }));
       };
     }
-    bindQty(body);
-    $$('[data-take]', body).forEach(b => b.onclick = async () => {
+    const liOf = id => $(`li[data-offer="${CSS.escape(id)}"]`, body);
+    const bindTake = root => $$('[data-take]', root).forEach(b => b.onclick = async () => {
       const o = others.find(x => x.offer_id === b.dataset.take); if (!o) return;
       const q = o.quantity > 1 ? Math.min(o.quantity, Math.max(1, qtyOf(body, `take:${o.offer_id}`))) : 1;
-      if (await ask(`${nameOf(o.item_id)} ×${q}을(를) ${fmt.jeon(o.unit_price * q)}에 살까요?`, { title: '거래소 구매', ok: '사기' })) guard(b, () => act('world_trade_offer_buy', { p_offer_id: o.offer_id, p_qty: q }));
+      if (!await ask(`${nameOf(o.item_id)} ×${q}을(를) ${fmt.jeon(o.unit_price * q)}에 살까요?`, { title: '거래소 구매', ok: '사기' })) return;
+      const out = await guard(b, () => actHere('world_trade_offer_buy', { p_offer_id: o.offer_id, p_qty: q }));
+      if (!out) return;
+      const left = Math.max(0, Number(out.left ?? o.quantity - q) || 0), li = liOf(o.offer_id);
+      if (left > 0) {
+        const v = li ? qtyOf(li, `take:${o.offer_id}`) : 0;
+        o.quantity = left;
+        const t = document.createElement('template'); t.innerHTML = row(o, false);
+        const nu = t.content.firstElementChild, inp = $('[data-qty] input', nu);
+        if (inp && v > 0) inp.value = Math.min(v, left);
+        nu.hidden = !!li?.hidden;
+        li?.replaceWith(nu); bindQty(nu); bindInfo(nu); bindTake(nu); fillOwned(nu);
+      } else {
+        others.splice(others.indexOf(o), 1); li?.replaceWith();
+        const cnt = $('.mk-count', body); if (cnt) cnt.textContent = `판매 중 ${others.length}건`;
+        if (!others.length) { $('.mk-none', body)?.replaceWith(); $('.mk-list', body)?.replaceWith(document.createRange().createContextualFragment(empty('다른 조사원이 등록한 물품이 없습니다.', 'shop'))); }
+        else refilter?.();
+      }
     });
-    $$('[data-cancel]', body).forEach(b => b.onclick = () => guard(b, () => act('world_trade_offer_cancel', { p_offer_id: b.dataset.cancel })));
+    const bindCancel = root => $$('[data-cancel]', root).forEach(b => b.onclick = async () => {
+      const id = b.dataset.cancel;
+      if (!await guard(b, () => actHere('world_trade_offer_cancel', { p_offer_id: id }))) return;
+      const at = mine.findIndex(o => o.offer_id === id); if (at >= 0) mine.splice(at, 1);
+      liOf(id)?.replaceWith();
+      const h = $('[data-mine-n]', body); if (h) h.textContent = `내 등록 ${mine.length}`;
+      if (!mine.length) $('.mk-mine', body)?.replaceWith(document.createRange().createContextualFragment('<p class="muted small">등록한 물품이 없습니다.</p>'));
+      const go = $('.tf-go', body); if (go) { go.disabled = mine.length >= MK_OPEN; const sp = go.querySelector('span'); if (sp) sp.textContent = `판매 등록 (${mine.length}/${MK_OPEN}건)`; }
+      const list = giveable(store.character?.inventory || {}, ref);
+      if (!form && list.length) return keepScroll(box, () => renderMarket(box));
+      sellRows.splice(0, sellRows.length, ...sellRowsOf(list));
+      const pb = form?.querySelector('.pick-btn'); if (pb) pb.disabled = !sellRows.length;
+    });
+    bindQty(body); bindTake(body); bindCancel(body);
     bindInfo(body);
   } catch (e) { body.innerHTML = errorBox(e.message); }
 }
@@ -511,7 +589,7 @@ export function openDirectTrade(to) {
   const m = openModal({ title: '거래소', wide: true, body: '<div class="fac-body"></div>' });
   const box = $('.fac-body', m);
   renderMarket(box);
-  const offc = on('changed', ({ name } = {}) => { if (!box.isConnected) return offc(); if (!hit('invQuiet', name)) keepScroll(box, () => renderMarket(box)); });
+  const offc = on('changed', ({ name } = {}) => { if (!box.isConnected) return offc(); if (!hit('invQuiet', name) && !localAct(name)) keepScroll(box, () => renderMarket(box)); });
 }
 
 let storeMode = 'put';
@@ -524,46 +602,57 @@ export async function renderStorage(box) {
     const [s, , , inv] = await Promise.all([load('world_storage_snapshot', undefined, { maxAge: 300000 }), loadLocks(), loadEnh(), load('world_inventory_snapshot', undefined, { maxAge: 30000 }).catch(() => null)]);
     const catMap = new Map((inv?.catalog || []).map(i => [i.id, pickCat(i.category) === 'material' ? `m:${i.sg || 'etc'}` : pickCat(i.category)]));
     const rarMap = new Map((inv?.catalog || []).map(i => [i.id, i.rarity || 'common']));
-    const c = store.character, have = c?.inventory || {};
+    const c = store.character, have = () => store.character?.inventory || {};
     const src = s.sources || {}, steps = Number(src.bought_steps || 0);
     const ro = !s.can_move, mode = ro && storeMode === 'put' ? 'take' : storeMode;
     const equippedSet = new Set(equippedIds());
-    const canGive = k => Math.max(0, (Number(have[k]) || 0) - (equippedSet.has(k) ? 1 : 0));
+    const canGive = k => Math.max(0, (Number(have()[k]) || 0) - (equippedSet.has(k) ? 1 : 0));
     const stored = new Map((s.items || []).map(i => [i.item_id, Number(i.qty) || 0]));
-    const free = Math.max(0, s.capacity - s.used);
-    const roomOf = k => { const st = stackOf(k), q = stored.get(k) || 0; return free * st + (q % st ? st - q % st : 0); };
+    const labels = new Map((s.items || []).map(i => [i.item_id, i.name]));
+    const srvRoom = new Map((s.items || []).map(i => [i.item_id, Number(i.room) || 0]));
+    let used = Number(s.used) || 0, fresh = true;
+    const cellsIn = (k, q) => Math.ceil(Math.max(0, q) / stackOf(k));
+    const free = () => Math.max(0, s.capacity - used);
+    const roomOf = k => { const st = stackOf(k), q = stored.get(k) || 0; return free() * st + (q % st ? st - q % st : 0); };
     const putMax = k => Math.min(canGive(k), roomOf(k));
-    const putList = Object.entries(have).filter(([k, n]) => n > 0 && canGive(k) > 0);
-    const bagSpace = bagLimit(c) - bagUsed(c);
+    const bagSpace = () => bagLimit(store.character) - bagUsed(store.character);
+    const bagRoom = k => { if (fresh) return srvRoom.get(k) || 0; const st = stackOf(k), q = Number(have()[k]) || 0; return Math.max(0, bagSpace()) * st + (q % st ? st - q % st : 0); };
     const cellsOf = (id, n, m) => { const st = stackOf(id), k = Math.ceil(Math.max(0, n - (m === 'put' && equippedSet.has(id) ? 1 : 0)) / st); return `${m === 'put' ? '가방' : '창고'} ${k}칸${st > 1 ? ` · 묶음 ${st}개` : ''}${m === 'put' && stored.get(id) ? ` · 창고 ${fmt.num(stored.get(id))}` : ''}`; };
-    const row = (id, label, n, max, m, note, part) => `<li class="r-${esc(rarMap.get(id) || 'common')}" ${listRowAttrs(catMap.get(id), label || nameOf(id))}>
+    const row = (id, label, n, max, m, note, part) => `<li class="r-${esc(rarMap.get(id) || 'common')}" data-st-id="${esc(id)}" ${listRowAttrs(catMap.get(id), label || nameOf(id))}>
         <div class="item-main"><b>${infoName(id, label)}</b>${enhTag(id)}<span class="qty">×${fmt.num(n)}</span><small class="muted">${part ? `${part}번째 칸 · 묶음 ${stackOf(id)}개 · 창고에 모두 ${fmt.num(stored.get(id) || n)}` : cellsOf(id, n, m)}</small>${note ? `<small>${note}</small>` : ''}</div>
         ${ro && m === 'put' ? '' : actBox({ key: `${m}:${id}${part ? `:${part}` : ''}`, max: m === 'take' ? n : max, value: max || n, off: m === 'put' && !max, btns: m === 'take'
-          ? [`<button class="btn small act-dc" data-here="창고 정리" data-toss="${esc(id)}" data-toss-name="${esc(label || nameOf(id))}" ${lockFree(id, have[id], stored.get(id)) < 1 ? 'disabled title="잠가 지키는 몫이라 버릴 수 없습니다"' : ''}>버리기</button>`, ro ? '' : `<button class="btn small primary" data-here="창고 이용" data-take="${esc(id)}" ${max ? '' : 'disabled'}>꺼내기</button>`]
+          ? [`<button class="btn small act-dc" data-here="창고 정리" data-toss="${esc(id)}" data-toss-name="${esc(label || nameOf(id))}" ${lockFree(id, have()[id], stored.get(id)) < 1 ? 'disabled title="잠가 지키는 몫이라 버릴 수 없습니다"' : ''}>버리기</button>`, ro ? '' : `<button class="btn small primary" data-here="창고 이용" data-take="${esc(id)}" ${max ? '' : 'disabled'}>꺼내기</button>`]
           : [`<button class="btn small primary" data-here="창고 이용" data-put="${esc(id)}" ${max ? '' : 'disabled'}>맡기기</button>`] })}</li>`;
-    const takeRows = i => {
-      const st = stackOf(i.item_id), n = Number(i.qty) || 0, full = !ro && i.room <= 0 ? '<span class="bad">가방에 자리가 없습니다</span>' : '';
-      const note = [full, lockTag(i.item_id) ? `<b class="lk-note">${esc(lockTag(i.item_id))}</b>` : ''].filter(Boolean).join(' · ');
-      if (!storeSplit() || st <= 1 || n <= st) return [row(i.item_id, i.name, n, Math.min(n, i.room), 'take', note)];
-      return Array.from({ length: Math.ceil(n / st) }, (_, k) => { const q = Math.min(st, n - k * st); return row(i.item_id, i.name, q, Math.min(q, i.room), 'take', note, k + 1); });
+    const putRow = k => row(k, null, Number(have()[k]) || 0, putMax(k), 'put', putMax(k) <= 0 ? '<span class="bad">창고에 자리가 없습니다</span>' : equippedSet.has(k) ? '장착 중 하나는 남김' : lockTag(k) ? `<b class="lk-note">${esc(lockTag(k))}</b>` : '');
+    const takeRows = id => {
+      const st = stackOf(id), n = stored.get(id) || 0, room = bagRoom(id), label = labels.get(id), full = !ro && room <= 0 ? '<span class="bad">가방에 자리가 없습니다</span>' : '';
+      const note = [full, lockTag(id) ? `<b class="lk-note">${esc(lockTag(id))}</b>` : ''].filter(Boolean).join(' · ');
+      if (!storeSplit() || st <= 1 || n <= st) return [row(id, label, n, Math.min(n, room), 'take', note)];
+      return Array.from({ length: Math.ceil(n / st) }, (_, k) => { const q = Math.min(st, n - k * st); return row(id, label, q, Math.min(q, room), 'take', note, k + 1); });
     };
+    const putSig = k => `${have()[k] || 0}|${putMax(k)}|${stored.get(k) || 0}`;
+    const takeSig = id => `${stored.get(id) || 0}|${Math.min(stored.get(id) || 0, bagRoom(id))}|${bagRoom(id) > 0}|${have()[id] || 0}`;
+    const putList = Object.entries(have()).filter(([k, n]) => n > 0 && canGive(k) > 0);
     const parts = [['기본', src.base], ['전으로 넓힘', src.bought], ['홍인사', src.story], ['요인록~명등기', src.arc], ['세력 평판', src.faction], ['지역 답사', src.survey], ['직업 숙련', src.jobs], ['연담', src.regular]]
       .filter(([, v]) => Number(v) > 0).map(([n, v]) => `${n} ${v}`).join(' · ');
+    const usedChip = () => `<span class="chip ${used >= s.capacity ? 'warn' : 'accent'}" data-st-used>${icon('chest', 14)} ${used} / ${s.capacity}칸</span>`;
+    const freeText = () => `창고 여유 ${free()}칸 · 칸은 가방과 같이 묶음으로 셉니다. 장착 중인 마지막 하나·임무 물품은 맡길 수 없습니다. 강화한 장비는 맡겨도 강화 단계가 그대로 남습니다.`;
+    const bagText = () => `가방 여유 ${Math.max(0, bagSpace())}칸 · 가방에 들어가는 만큼만 꺼냅니다.`;
     box.innerHTML = `
       <div class="shop-head"><div><b>개인 창고</b><small>어느 안전지대에서 열어도 같은 창고입니다 · ${esc(parts)}</small></div>
-        <span class="chip ${s.used >= s.capacity ? 'warn' : 'accent'}">${icon('chest', 14)} ${s.used} / ${s.capacity}칸</span></div>
-      ${bar(s.used, s.capacity, s.used >= s.capacity ? 'enemy' : 'xp')}
+        ${usedChip()}</div>
+      ${bar(used, s.capacity, used >= s.capacity ? 'enemy' : 'xp')}
       ${ro ? `<p class="notice-line">${icon('chest', 14)} 보기만 할 수 있습니다 · ${esc(s.reason || '넣고 꺼내기는 안전지대에서만 됩니다.')}</p>` : ''}
       <div class="seg-mini" role="tablist">${ro ? '' : `<button class="${mode === 'put' ? 'on' : ''}" data-mode="put">맡기기</button>`}<button class="${mode === 'take' ? 'on' : ''}" data-mode="take">${ro ? '보관 물품' : '꺼내기'}</button><button class="${mode === 'grow' ? 'on' : ''}" data-mode="grow">넓히기</button></div>
       ${listFilterHtml(storeFilt, { label: '창고 물품 찾기', cls: 'st-filter', hidden: mode === 'grow', cats: ST_CATS, have: new Set([...stored.keys(), ...putList.map(([k]) => k)].map(k => catMap.get(k) || 'etc')) })}
       <section data-list="put" ${mode === 'put' ? '' : 'hidden'}>
-        <p class="muted small">창고 여유 ${Math.max(0, s.capacity - s.used)}칸 · 칸은 가방과 같이 묶음으로 셉니다. 장착 중인 마지막 하나·임무 물품은 맡길 수 없습니다. 강화한 장비는 맡겨도 강화 단계가 그대로 남습니다.</p>
-        <ul class="item-list shop-list">${putList.map(([k, n]) => row(k, null, n, putMax(k), 'put', putMax(k) <= 0 ? '<span class="bad">창고에 자리가 없습니다</span>' : equippedSet.has(k) ? '장착 중 하나는 남김' : lockTag(k) ? `<b class="lk-note">${esc(lockTag(k))}</b>` : '')).join('') || `<li>${empty('맡길 물품이 없습니다.', 'bag')}</li>`}</ul>
+        <p class="muted small" data-st-free>${freeText()}</p>
+        <ul class="item-list shop-list">${putList.map(([k]) => putRow(k)).join('') || `<li data-st-none>${empty('맡길 물품이 없습니다.', 'bag')}</li>`}</ul>
       </section>
       <section data-list="take" ${mode === 'take' ? '' : 'hidden'}>
-        ${ro ? '' : `<p class="muted small">가방 여유 ${Math.max(0, bagSpace)}칸 · 가방에 들어가는 만큼만 꺼냅니다.</p>`}
+        ${ro ? '' : `<p class="muted small" data-bag-free>${bagText()}</p>`}
         <label class="check st-split" title="같은 물품을 묶음 크기만큼 한 칸씩 나눠 보입니다"><input type="checkbox" id="st-split" ${storeSplit() ? 'checked' : ''}><span>칸대로 나눠 보기</span></label>
-        <ul class="item-list shop-list">${(s.items || []).flatMap(i => takeRows(i)).join('') || `<li>${empty('창고가 비어 있습니다.', 'chest')}</li>`}</ul>
+        <ul class="item-list shop-list">${(s.items || []).flatMap(i => takeRows(i.item_id)).join('') || `<li data-st-none>${empty('창고가 비어 있습니다.', 'chest')}</li>`}</ul>
       </section>
       <section data-list="grow" ${mode === 'grow' ? '' : 'hidden'}>
         <ul class="spot-list">
@@ -584,24 +673,64 @@ export async function renderStorage(box) {
       $$('[data-list]', box).forEach(l => l.hidden = l.dataset.list !== storeMode);
       $('.st-filter', box).hidden = storeMode === 'grow';
     });
-    bindListFilter(box, storeFilt, () => $$('[data-list="put"] li[data-mk-cat], [data-list="take"] li[data-mk-cat]', box));
-    const move = (b, fn, id) => guard(b, () => {
+    const refilter = bindListFilter(box, storeFilt, () => $$('[data-list="put"] li[data-mk-cat], [data-list="take"] li[data-mk-cat]', box));
+    const listOf = m => $(`[data-list="${m}"] ul`, box);
+    const rowsOf = (m, id) => $$(`li[data-st-id="${CSS.escape(id)}"]`, listOf(m));
+    const sigs = { put: new Map(putList.map(([k]) => [k, putSig(k)])), take: new Map([...stored.keys()].map(k => [k, takeSig(k)])) };
+    const bindRows = root => {
+      bindQty(root); bindInfo(root);
+      $$('[data-put]', root).forEach(b => b.onclick = () => move(b, 'world_storage_put', b.dataset.put));
+      $$('[data-take]', root).forEach(b => b.onclick = () => move(b, 'world_storage_take', b.dataset.take));
+      $$('[data-toss]', root).forEach(b => b.onclick = async () => {
+        const q = Math.floor(Number(b.closest('li').querySelector('input')?.value) || 0);
+        if (q <= 0) return;
+        if (!await ask(`${b.dataset.tossName} ×${fmt.num(q)}을(를) 창고에서 버릴까요? 되돌릴 수 없습니다.`, { title: '창고에서 버리기', ok: '버리기', danger: true })) return;
+        const out = await guard(b, () => actHere('world_storage_discard', { p_item: b.dataset.toss, p_qty: q }));
+        if (out) patch(b.dataset.toss, -(Number(out.discarded) || q));
+      });
+    };
+    const swap = (m, id, html) => {
+      const ul = listOf(m); if (!ul) return;
+      const old = rowsOf(m, id), keep = new Map(old.flatMap(li => $$('[data-qty]', li).map(st => [st.dataset.qty, Number(st.querySelector('input').value) || 0])));
+      const t = document.createElement('template'); t.innerHTML = html;
+      const nu = [...t.content.children];
+      nu.forEach(li => $$('[data-qty]', li).forEach(st => { const inp = st.querySelector('input'), v = keep.get(st.dataset.qty); if (v > 0) inp.value = Math.min(v, Number(inp.max) || 0) || inp.value; }));
+      if (old.length) { old[0].before(...nu); old.forEach(li => li.remove()); } else if (nu.length) { $('li[data-st-none]', ul)?.remove(); ul.append(...nu); }
+      nu.forEach(bindRows);
+      if (!ul.querySelector('li')) ul.innerHTML = `<li data-st-none>${m === 'put' ? empty('맡길 물품이 없습니다.', 'bag') : empty('창고가 비어 있습니다.', 'chest')}</li>`;
+    };
+    const sync = (m, id, force) => {
+      const has = m === 'put' ? (Number(have()[id]) || 0) > 0 && canGive(id) > 0 : (stored.get(id) || 0) > 0;
+      const sig = has ? (m === 'put' ? putSig(id) : takeSig(id)) : '';
+      if (!force && (sigs[m].get(id) ?? '') === sig) return;
+      if (has) sigs[m].set(id, sig); else sigs[m].delete(id);
+      swap(m, id, has ? (m === 'put' ? putRow(id) : takeRows(id).join('')) : '');
+    };
+    const patch = (id, delta) => {
+      const before = stored.get(id) || 0, after = Math.max(0, before + delta);
+      used += cellsIn(id, after) - cellsIn(id, before);
+      if (after) stored.set(id, after); else stored.delete(id);
+      if (!labels.has(id)) labels.set(id, nameOf(id));
+      fresh = false;
+      sync('put', id, true); sync('take', id, true);
+      const ids = new Set([...sigs.put.keys(), ...Object.keys(have())].filter(k => k !== id));
+      ids.forEach(k => sync('put', k)); [...stored.keys()].filter(k => k !== id).forEach(k => sync('take', k));
+      $('[data-st-used]', box).outerHTML = usedChip();
+      const b = $(':scope > .bar', box); if (b) b.outerHTML = bar(used, s.capacity, used >= s.capacity ? 'enemy' : 'xp');
+      const fp = $('[data-st-free]', box); if (fp) fp.textContent = freeText();
+      const bp = $('[data-bag-free]', box); if (bp) bp.textContent = bagText();
+      refilter();
+    };
+    const move = async (b, fn, id) => {
       const q = Math.floor(Number(b.closest('li').querySelector('input')?.value) || 0);
-      return act(fn, { p_item: id, p_qty: q > 0 ? q : null });
-    });
-    bindQty(box);
+      const out = await guard(b, () => actHere(fn, { p_item: id, p_qty: q > 0 ? q : null }));
+      if (out) patch(id, (fn === 'world_storage_put' ? 1 : -1) * (Number(out.moved) || 0));
+    };
+    bindRows(box);
     const sp = $('#st-split', box);
     if (sp) sp.onchange = () => { try { localStorage.setItem('yh-bag-split', sp.checked ? '1' : '0'); } catch {} keepScroll(box, () => renderStorage(box)); };
-    $$('[data-put]', box).forEach(b => b.onclick = () => move(b, 'world_storage_put', b.dataset.put));
-    $$('[data-take]', box).forEach(b => b.onclick = () => move(b, 'world_storage_take', b.dataset.take));
-    $$('[data-toss]', box).forEach(b => b.onclick = async () => {
-      const q = Math.floor(Number(b.closest('li').querySelector('input')?.value) || 0);
-      if (q <= 0) return;
-      if (await ask(`${b.dataset.tossName} ×${fmt.num(q)}을(를) 창고에서 버릴까요? 되돌릴 수 없습니다.`, { title: '창고에서 버리기', ok: '버리기', danger: true })) guard(b, () => act('world_storage_discard', { p_item: b.dataset.toss, p_qty: q }));
-    });
     const g = $('#st-grow', box);
     if (g) g.onclick = async () => { if (await ask(`${fmt.jeon(src.next_price)}을 내고 창고를 4칸 넓힐까요?`, { title: '창고 넓히기', ok: '넓히기' })) guard(g, () => act('world_storage_expand')); };
-    bindInfo(box);
   } catch (e) { box.innerHTML = errorBox(e.message); }
 }
 
@@ -618,7 +747,7 @@ export function openStorage() {
   const m = openModal({ title: '창고', wide: true, body: '<div class="fac-body"></div>' });
   const box = $('.fac-body', m);
   renderStorage(box);
-  const offc = on('changed', ({ name } = {}) => { if (!box.isConnected) return offc(); if (!hit('invQuiet', name)) keepScroll(box, () => renderStorage(box)); });
+  const offc = on('changed', ({ name } = {}) => { if (!box.isConnected) return offc(); if (!hit('invQuiet', name) && !localAct(name)) keepScroll(box, () => renderStorage(box)); });
 }
 
 export async function renderStable(box) {
@@ -628,13 +757,13 @@ export async function renderStable(box) {
     const here = (m.mounts || []).filter(x => x.at_stable && x.acquire_method !== 'faction');
     const c = store.character;
     const mine = (m.mounts || []).filter(x => x.owned);
-    const tokens = Number(m.mount_tokens || 0);
+    let tokens = Number(m.mount_tokens || 0);
     const trainLi = x => { const lv = Number(x.training || 0), cost = 20 * (lv + 1);
-      return `<li ${x.equipped ? '' : mountRow(x)}><div><b>${mountFavBtn(m, x)}${esc(x.mount_name)}${x.equipped ? ' · 타는 중' : ''}</b><small>${esc(MOUNT_REALM.name(m, MOUNT_REALM.of(x)))} · 단련 ${lv}/5 · 이동 속도 +${lv * 4}%</small></div>
+      return `<li data-mt="${esc(x.mount_id)}" ${x.equipped ? '' : mountRow(x)}><div><b>${mountFavBtn(m, x)}${esc(x.mount_name)}${x.equipped ? ' · 타는 중' : ''}</b><small>${esc(MOUNT_REALM.name(m, MOUNT_REALM.of(x)))} · 단련 ${lv}/5 · 이동 속도 +${lv * 4}%</small></div>
           ${lv >= 5 ? chip('단련 완료', 'ok') : `<button class="btn small" data-here="탈것 단련" data-train="${esc(x.mount_id)}" ${tokens < cost ? 'disabled' : ''}>노정패 ${cost}개로 단련</button>`}</li>`; };
     const now = mine.find(x => x.equipped), spare = mountFavFirst(m, mine.filter(x => !x.equipped)), mrBar = mountRealmBar(m);
-    const trainTip = `가진 노정패 ${fmt.num(tokens)} / ${fmt.num(TOKEN_CAP)}개 · 단계마다 이동 속도 +4% (최고 5단계)`;
-    box.innerHTML = `<div class="mt-bar"><p class="muted small">${esc(trainTip)}</p>${mrBar.html}</div>`
+    const tipOf = () => `가진 노정패 ${fmt.num(tokens)} / ${fmt.num(TOKEN_CAP)}개 · 단계마다 이동 속도 +4% (최고 5단계)`;
+    box.innerHTML = `<div class="mt-bar"><p class="muted small" data-mt-tip>${esc(tipOf())}</p>${mrBar.html}</div>`
       + mountFold('st-now', '지금 탈것', now ? now.mount_name : '걸어서', now ? `<ul class="spot-list train-list">${trainLi(now)}</ul>` : empty('지금은 걸어 다닙니다.', 'route'), { first: true })
       + (spare.length ? mountFold('st-own', '가진 탈것 단련', mountRealmSum(m, spare), `<ul class="spot-list train-list">${spare.map(trainLi).join('')}</ul>`) : '')
       + mountFold('st-buy', '들일 수 있는 탈것', here.length ? `${here.length}` : '', here.length ? `<div class="mount-grid">${here.map(x => `<article ${mountRow(x)} class="mount ${x.owned ? 'on' : ''}">
@@ -643,8 +772,18 @@ export async function renderStable(box) {
         <small class="muted">${esc(conditions(x, c))}</small>
         ${x.owned ? chip('보유 중', 'ok') : `<button class="btn small primary" data-here="탈것 들이기" data-buy="${esc(x.mount_id)}">${fmt.jeon(x.price)}에 들이기</button>`}</article>`).join('')}</div>`
       : empty('이 마구간에서 들일 수 있는 탈것이 없습니다.', 'route'), { ico: 'shop' });
-    bindMountRealm(box, m, mrBar.st); bindMountFav(box);
-    $$('[data-train]', box).forEach(b => b.onclick = () => guard(b, async () => { const out = await act('world_mount_train', { p_mount_id: b.dataset.train }); renderStable(box); return out; }));
+    bindMountRealm(box, m, mrBar.st); bindMountFav(box, m);
+    const bindTrain = root => $$('[data-train]', root).forEach(b => b.onclick = async () => {
+      const id = b.dataset.train, out = await guard(b, () => actHere('world_mount_train', { p_mount_id: id }));
+      if (!out) return;
+      const x = mine.find(y => y.mount_id === id); if (!x) return;
+      const lv = Number(x.training || 0); tokens = Math.max(0, tokens - 20 * (lv + 1)); x.training = Number(out.training ?? lv + 1);
+      const li = $(`li[data-mt="${CSS.escape(id)}"]`, box);
+      if (li) { const t = document.createElement('template'); t.innerHTML = trainLi(x); const nu = t.content.firstElementChild; nu.hidden = li.hidden; li.replaceWith(nu); bindMountFav(nu, m); bindTrain(nu); }
+      const tip = $('[data-mt-tip]', box); if (tip) tip.textContent = tipOf();
+      $$('[data-train]', box).forEach(y => { const z = mine.find(w => w.mount_id === y.dataset.train); if (z && y.dataset.busy !== '1') y.disabled = tokens < 20 * (Number(z.training || 0) + 1); });
+    });
+    bindTrain(box);
     $$('[data-buy]', box).forEach(b => b.onclick = async () => { if (await ask('이 탈것을 들일까요?', { title: '탈것 들이기', ok: '들이기' })) guard(b, () => act('world_mount_acquire', { p_mount_id: b.dataset.buy })); });
   } catch (e) { box.innerHTML = errorBox(e.message); }
 }
@@ -676,7 +815,7 @@ export const kitAllHtml = (rq, have) => { const n = (rq?.items || []).length; if
 export const bindKitAll = (root, after) => $$('[data-kit-all]', root).forEach(b => b.onclick = async () => {
   const kits = Number(b.dataset.kits) || 0;
   if (!await ask(`수리 도구로 닳은 장비를 모두 손볼까요? 장비 하나에 도구 하나씩, 가진 도구(${kits}개)만큼 씁니다.`, { title: '수리 도구로 모두 고치기', ok: '고치기' })) return;
-  await guard(b, () => act('world_equipment_repair_kit_all')); after?.();
+  if (await guard(b, () => actHere('world_equipment_repair_kit_all'))) after?.();
 });
 export const mountRow = m => listRowAttrs(MOUNT_REALM.of(m), m.mount_name);
 const MSTAR = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.8l2.85 5.95 6.55.8-4.8 4.55 1.2 6.5L12 17.4l-5.8 3.2 1.2-6.5-4.8-4.55 6.55-.8z" stroke-linejoin="round"/></svg>';
@@ -684,7 +823,14 @@ const mFavs = snap => new Set(snap?.favs || []);
 export const mountFavFirst = (snap, list) => { const f = [...(snap?.favs || [])]; const at = m => { const i = f.indexOf(m.mount_id); return i < 0 ? 1e9 : i; }; return list.map((m, i) => [m, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map(([m]) => m); };
 export const mountFavBtn = (snap, m) => { if (!m.owned) return ''; const on = mFavs(snap).has(m.mount_id), t = on ? '즐겨찾기에서 빼기' : '즐겨찾기에 넣기 · 목록 위에 먼저 보입니다';
   return `<button type="button" class="fav-star ${on ? 'on' : ''}" data-mfav="${esc(m.mount_id)}" aria-pressed="${on}" aria-label="${t}" title="${t}">${MSTAR}</button>`; };
-export const bindMountFav = root => $$('[data-mfav]', root).forEach(b => b.onclick = e => { e.stopPropagation(); guard(b, () => act('world_mount_fav_toggle', { p_mount: b.dataset.mfav })); });
+export const bindMountFav = (root, snap) => $$('[data-mfav]', root).forEach(b => b.onclick = async e => {
+  e.stopPropagation();
+  const out = await guard(b, () => actHere('world_mount_fav_toggle', { p_mount: b.dataset.mfav }));
+  if (!out || !b.isConnected) return;
+  if (snap && Array.isArray(out.favs)) snap.favs = out.favs;
+  const on = !!out.on, t = on ? '즐겨찾기에서 빼기' : '즐겨찾기에 넣기 · 목록 위에 먼저 보입니다';
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t); b.title = t;
+});
 export const mountFold = (key, title, sum, body, { ico = 'route', first = false } = {}) => `<details class="panel fold mt-fold" data-fold="${key}" ${foldOpen(key, first || !mrPhone()) ? 'open' : ''}>
   <summary class="panel-head"><h2>${icon(ico, 16)}${esc(title)}${sum ? ` <small class="muted">${esc(sum)}</small>` : ''}</h2></summary><div class="panel-body">${body}</div></details>`;
 export const mountRealmSum = (snap, list) => Object.entries(snap?.realm_names || {}).map(([k, n]) => [n, list.filter(m => MOUNT_REALM.of(m) === k).length]).filter(([, c]) => c).map(([n, c]) => `${n} ${c}`).join(' · ');

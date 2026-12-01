@@ -76,7 +76,9 @@ export async function openPortraitBook(onChange) {
     $('[data-take]', d)?.addEventListener('click', ev => guard(ev.currentTarget, async () => {
       const r = await act('world_portrait_take', { p_key: k });
       toast(`${r?.name || b.n} 액자를 곳간에 넣었습니다.`);
-      x.have = true; d.close(); paint(); onChange?.();
+      x.have = true; d.close();
+      const lab = box.querySelector(`[data-k="${CSS.escape(k)}"] small`); if (lab) lab.textContent = '액자 있음'; else paint();
+      onChange?.(r);
       return r;
     }));
   });

@@ -160,10 +160,10 @@ function openWeave(d, st, done) {
   $('[data-go]', l).onclick = e => guard(e.currentTarget, async () => { const res = await act('world_furn_weave', { p_id: d.id, p_n: qtyOf(l, 'n') || 1 }); l.close(); done?.(res); return res; });
 }
 
-export async function furnBook(box, { onChange } = {}) {
-  box.innerHTML = '<p class="muted small">불러오는 중…</p>';
+export async function furnBook(box, { onChange } = {}, data = null) {
+  if (!data) box.innerHTML = '<p class="muted small">불러오는 중…</p>';
   let r, st;
-  try { [r, st] = await Promise.all([load('world_outfit_design_list', undefined, { maxAge: 0 }), load('world_storage_snapshot', undefined, { maxAge: 300000 }).catch(() => null)]); }
+  try { [r, st] = await Promise.all([data || load('world_outfit_design_list', undefined, { maxAge: 0 }), load('world_storage_snapshot', undefined, { maxAge: 300000 }).catch(() => null)]); }
   catch (e) { box.innerHTML = errorBox(e.message); return; }
   const items = (r.items || []).filter(d => d.slot === 'furn'), trash = (r.trash || []).filter(d => d.slot === 'furn');
   const have = Number(r.furn_items) || 0, keep = FURN.keep || 20, full = items.length >= keep;
@@ -179,20 +179,27 @@ export async function furnBook(box, { onChange } = {}) {
     ${items.length ? `<ul class="od-list">${items.map(card).join('')}</ul>` : '<p class="muted small">아직 그린 가구가 없습니다.</p>'}
     ${trash.length ? `<details class="fold od-trash"><summary>지운 도안 ${trash.length}</summary><ul class="od-list">${trash.map(d => `<li class="od-card"><img class="od-pic fd-pic" src="${furnPic(d)}" alt=""><div class="od-meta"><b>${esc(d.t || FURN.name)}</b></div><div class="od-acts"><button class="btn small" data-restore="${d.id}">되살리기</button></div></li>`).join('')}</ul></details>` : ''}
   </div>`;
-  const again = res => { onChange?.(res); furnBook(box, { onChange }); };
+  const again = (res, x) => {
+    onChange?.(res);
+    let next = Array.isArray(res?.items) ? res : null;
+    if (!next && res?.item && res?.id != null) next = { ...r, items: (r.items || []).map(v => String(v.id) === String(res.id) ? { ...v, woven: true } : v) };
+    if (!next && x?.gave) next = { ...r, given_today: (Number(r.given_today) || 0) + 1 };
+    if (!next && x?.hide != null) next = { ...r, items: (r.items || []).filter(v => String(v.id) !== String(x.hide)) };
+    furnBook(box, { onChange }, next);
+  };
   const find = id => items.find(x => String(x.id) === String(id));
   $('[data-new]', box).onclick = () => openFurnEditor(again, null, have);
   $$('[data-edit]', box).forEach(b => b.onclick = () => { const d = find(b.dataset.edit); if (d) openFurnEditor(again, d, have); });
   $$('[data-copy]', box).forEach(b => b.onclick = () => { const d = find(b.dataset.copy); if (d) openFurnEditor(again, null, have, d); });
   $$('[data-weave]', box).forEach(b => b.onclick = () => { const d = find(b.dataset.weave); if (d) openWeave(d, st, again); });
-  $$('[data-give]', box).forEach(b => b.onclick = () => { const d = find(b.dataset.give); if (d) openDesignGive(d, furnPic(d), '받은 사람이 가구를 지어 별채에 놓을 수 있고', r, again); });
+  $$('[data-give]', box).forEach(b => b.onclick = () => { const d = find(b.dataset.give); if (d) openDesignGive(d, furnPic(d), '받은 사람이 가구를 지어 별채에 놓을 수 있고', r, res => again(res, { gave: true })); });
   $$('[data-del]', box).forEach(b => b.onclick = async () => {
     const d = find(b.dataset.del); if (!d) return;
     if (!(await ask(`가구 도안 「${d.t || FURN.name}」을(를) 지울까요? 이미 지은 가구는 그대로 남고, 「지운 도안」에서 되살릴 수 있습니다.`, { title: '도안 지우기', ok: '지우기' }))) return;
     guard(b, async () => { const res = await act('world_outfit_design_delete', { p_id: d.id }); again(res); return res; });
   });
   $$('[data-restore]', box).forEach(b => b.onclick = () => guard(b, async () => { const res = await act('world_outfit_design_restore', { p_id: Number(b.dataset.restore) }); again(res); return res; }));
-  $$('[data-report]', box).forEach(b => b.onclick = () => openDesignReport(Number(b.dataset.report), again));
+  $$('[data-report]', box).forEach(b => b.onclick = () => openDesignReport(Number(b.dataset.report), () => again(null, { hide: b.dataset.report })));
 }
 
 export function openFurnBook(onChange) {

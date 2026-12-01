@@ -10,7 +10,7 @@ import { loadBond, bindTokenRow } from '../bond.js';
 import { hit } from '../changes.js';
 import { idleGain, idleXp, IDLE_MINUTES, RESCUE, FACTION_PERK, CARE, SURVIVAL, WHITE_NIGHT, PROJECT, WEAPON_RANK, IDENTITY_NOTE } from '../rules.js';
 const GROUND_NOTE = `본부에서 · ${SURVIVAL.ground} · ${SURVIVAL.groundEvery}분마다`;
-import { fqPops, fqPopHtml, bindFaction } from '../factionquest.js';
+import { fqPops, fqPopHtml, bindFaction, FQ_PATCHED } from '../factionquest.js';
 import { showLetter } from '../lore.js';
 import { GAMEDATA } from '../gamedata.js';
 import { helpQ, helpLine } from '../tips.js';
@@ -63,7 +63,7 @@ function erosionNote(e, isl) {
   const next = e >= 80 ? '100에 닿으면 정신이 0이 됩니다.' : e >= 55 ? '80부터 붕괴 직전입니다.' : e >= 30 ? '55부터 위험 단계입니다.' : '30부터 불이익이 생깁니다.';
   return `<p class="muted small">${isl ? '<b>귀허도 요기 순응</b>: 섬에서는 침식으로 공격력이 줄지 않고 다른 불이익도 절반이며, 위험 단계부터 요기가 힘이 됩니다. ' : ''}${bad.length ? `<b class="bad-text">지금 침식 효과: ${esc(bad.join(' · '))}</b> · 대신 ${esc(good)}. ` : ''}${esc(next)} 위험한 곳·삼경·어두운 곳을 탐색하거나 싸움에서 지면 오릅니다. 정화 부적·휴식으로 낮추세요.</p>`;
 }
-let el, sub = 'status', off = [];
+let el, sub = 'status', off = [], popStale = null;
 
 export async function render(root, s) {
   if (!store.character) return;
@@ -74,7 +74,7 @@ export async function render(root, s) {
     ${segmented('char-sub', SUBS, sub)}<div id="char-body"></div>`;
   paintTitleDot();
   bindSegmented(el, 'char-sub', k => { if (k === 'house') return window.yahangGo?.('house'); sub = k; window.history.replaceState(null, '', `#/char/${k}`); draw(); });
-  off.forEach(f => f()); off = [on('changed', ev => { if (midBattle(ev)) return; lastChange = ev.name || ''; draw(true); })];
+  off.forEach(f => f()); off = [on('changed', ev => { if (midBattle(ev)) return; lastChange = ev.name || ''; if (popStale !== null && $('#modal')?.dataset.fpop && FQ_PATCHED.test(lastChange)) { popStale = true; return; } draw(true); })];
   await draw();
 }
 export function destroy() { off.forEach(f => f()); off = []; }
@@ -713,7 +713,8 @@ function bindPop(root) {
 }
 function openPop(key) {
   const p = popOf(key); if (!p) return;
-  const m = openModal({ title: p[0], body: p[1], wide: key === 'vault' || key === 'donate' });
+  const m = openModal({ title: p[0], body: p[1], wide: key === 'vault' || key === 'donate', onClose: () => { const st = popStale; popStale = null; if (st) setTimeout(() => { if (el?.isConnected) draw(true); }); } });
+  popStale = false;
   m.dataset.fpop = key; bindPop($('.modal-body', m));
 }
 function refreshPop() {

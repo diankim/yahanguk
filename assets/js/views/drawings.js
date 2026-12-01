@@ -28,7 +28,7 @@ export async function openGallery(onChange) {
       <p class="muted small">작은 그림은 「작은 그림 액자」, 큰 그림은 「큰 그림 액자」에 걸립니다. 꾸미기에서 액자를 고른 뒤 「그림 걸기」를 누르세요.</p>`;
   };
   paint();
-  const changed = r => { if (r?.mine) b = setBook(r); paint(); onChange?.(); };
+  const changed = (r, x) => { if (r?.mine) b = setBook(r); paint(); onChange?.(r, x); };
   box.addEventListener('click', e => {
     const t = e.target.closest('[data-new],[data-edit],[data-give],[data-del]'); if (!t) return;
     const find = id => (b.mine || []).find(x => String(x.id) === id);
@@ -38,7 +38,7 @@ export async function openGallery(onChange) {
     guard(t, async () => {
       const d = find(t.dataset.del);
       if (!(await ask(`그림 「${d?.t || '이름 없는 그림'}」을(를) 지울까요? 걸어 둔 액자는 빈 액자가 되고, 되돌릴 수 없습니다.`, { title: '그림 지우기', ok: '지우기', danger: true }))) return;
-      const r = await rpc('world_drawing_delete', { p_id: Number(t.dataset.del) }); changed(r); return r;
+      const r = await rpc('world_drawing_delete', { p_id: Number(t.dataset.del) }); changed(r, { deleted: Number(t.dataset.del) }); return r;
     });
   });
   return layer;

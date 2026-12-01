@@ -1683,6 +1683,12 @@ update public.world_quest_steps
    set lines = replace(lines::text, '이 고찰에 와서 나한테 울었네.', '이 고찰에 와서 나를 붙잡고 울었네.')::jsonb
  where quest_id = 'mde_unbi_1' and step = 4 and lines::text like '%이 고찰에 와서 나한테 울었네.%';
 
+select pg_temp.yh_fix('world_garden_act(text,integer,text,uuid,text)', array[
+  $o$return jsonb_build_object('ok', true, 'content', '훠이! 까마귀가 날아갔습니다.');$o$,
+  $n$return jsonb_build_object('ok', true, 'content', '훠이! 까마귀가 날아갔습니다.', 'view', public.world_garden_view(p_owner));$n$,
+  $o$return jsonb_build_object('ok', true, 'content', msg, 'got', case when p_act = 'harvest' then got end, 'from_storage', fs);$o$,
+  $n$return jsonb_build_object('ok', true, 'content', msg, 'got', case when p_act = 'harvest' then got end, 'from_storage', fs, 'view', public.world_garden_view(p_owner));$n$]);
+
 update public.world_patch_notes set body = body || $pn$
 
 ## 4.1 · 함께 서는 이들
@@ -1702,7 +1708,8 @@ update public.world_patch_notes set body = body || $pn$
 - [이야기] 명등기 일부 장면의 대사를 다듬었습니다.
 - [화면] 휴대폰에서 상단 상태바를 펼친 동안 뒤 화면이 같이 스크롤되거나, 펼칠 때 화면이 아래로 밀리던 것을 고쳤습니다.
 - [별채] 곳간에서 꺼내기·넣기·버리기를 해도 목록이 맨 위로 올라가지 않습니다.
-- [화면] 현장에서 전투를 마치고 돌아올 때 화면이 위쪽에 머물렀다가 내려가던 것, 돌아온 뒤 위로 올리면 원래 자리로 끌려 내려가던 것을 고쳤습니다.$pn$
+- [화면] 현장에서 전투를 마치고 돌아올 때 화면이 위쪽에 머물렀다가 내려가던 것, 돌아온 뒤 위로 올리면 원래 자리로 끌려 내려가던 것을 고쳤습니다.
+- [화면] 창고·대장간·거래소·마구간·별채(동무·수조·곳간·도안·그림첩·초상)·뒤뜰 밭·항구·세력 비고·권역 인연·서신·등불 편지·무용담 교환에서 한 줄을 처리할 때 창 전체를 다시 불러오지 않고 그 줄만 바뀝니다. 깜빡임과 목록이 맨 위로 올라가던 일이 줄고, 적어 둔 수량도 그대로 남습니다.$pn$
  where note_id = '4.0.0' and position($pk$## 4.1 · 함께 서는 이들$pk$ in body) = 0;
 delete from public.world_patch_notes where note_id = '4.1.0';
 

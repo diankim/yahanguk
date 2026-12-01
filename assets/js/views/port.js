@@ -5,6 +5,7 @@ import { helpQ } from '../tips.js';
 import { TRADE, CABIN } from '../rules.js';
 import { baseOf, hqCount } from '../hq.js';
 import { loadTradeRecord, tradeRecordHtml } from './traderec.js';
+import { keepScroll } from './services.js';
 
 let el = null, rec = null, v = null, want = null, pick = null, cmp = null, mode = 'direct', party = false, bonus = 'time', timer = null, offs = [], busy = false, reTry = 0, stg = null, ART = null, artP = null;
 const frames = new Map();
@@ -286,9 +287,13 @@ function tick() {
   if (due && t - reTry > 6000) { reTry = t; reload(); }
 }
 
-async function run(name, args, btn, after) {
+async function run(name, args, btn, after, local) {
   if (busy) return; busy = true;
-  try { const r = await guard(btn, () => act(name, args)); if (r) { await after?.(r); await reload(); } return r; } finally { busy = false; }
+  try {
+    const r = await guard(btn, () => act(name, args));
+    if (r && el) { await after?.(r); await keepScroll(el, async () => { if (local && r.ship && v) { local(r); if (store.character) v.gil = store.character.gil; draw(); } else await reload(); }); }
+    return r;
+  } finally { busy = false; }
 }
 
 async function onClick(e) {
@@ -300,7 +305,7 @@ async function onClick(e) {
   if (k === 'mode') { mode = b.dataset.mode; return draw(); }
   if (k === 'get') return run('world_trade_ship_get', {}, b);
   if (k === 'rename') return rename();
-  if (k === 'repair') { if (!(await ask(`배를 끝까지 고칩니다. ${fmt.jeon(v.ship.repair_gil)}이 듭니다.`, { title: '배 고치기', ok: '고치기' }))) return; return run('world_trade_repair', { p_points: null }, b); }
+  if (k === 'repair') { if (!(await ask(`배를 끝까지 고칩니다. ${fmt.jeon(v.ship.repair_gil)}이 듭니다.`, { title: '배 고치기', ok: '고치기' }))) return; return run('world_trade_repair', { p_points: null }, b, null, r => { v.ship = r.ship; }); }
   if (k === 'buy') return buy(b.dataset.good);
   if (k === 'load') return loadFood(b.dataset.item);
   if (k === 'sell') return sell(b);
@@ -360,5 +365,5 @@ function rename() {
   const max = TRADE.name_max || 12;
   const L = openLayer({ title: '배 이름 짓기', body: `<label class="field"><span>배 이름 (${max}자까지, 비우면 배 종류 이름)</span><input type="text" maxlength="${max}" value="${esc(v.ship?.name === v.ship?.kind ? '' : v.ship?.name || '')}" data-nm></label><div class="btn-row"><button class="btn primary" data-ok>짓기</button></div>` });
   const inp = $('[data-nm]', L);
-  $('[data-ok]', L).onclick = async () => { L.close(); await run('world_trade_ship_name', { p_name: inp.value.trim() || null }, null); };
+  $('[data-ok]', L).onclick = async () => { L.close(); await run('world_trade_ship_name', { p_name: inp.value.trim() || null }, null, null, r => { v.ship = r.ship; }); };
 }

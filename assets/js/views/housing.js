@@ -1,4 +1,4 @@
-import { rpc, act, store, on, esc, icon, $, $$, toast, guard, ask, openModal, closeModal, nameOf, GRADES, userScrolledSince } from '../core.js';
+import { rpc, act, store, on, esc, icon, $, $$, toast, guard, ask, openModal, openLayer, closeModal, nameOf, GRADES, userScrolledSince } from '../core.js';
 import { loading, errorBox, panel, catItem } from './common.js';
 import { makeRoom, TW, TH, WALLH, ZU } from '../housing/render.js';
 import { FUR, WALL, PAPER, GROUND } from '../housing/furniture.js';
@@ -167,7 +167,7 @@ function draw() {
     <div class="hs-wrap ${editing ? 'editing' : ''}">
       <div class="hs-stage"><div class="frame-c"><i></i><i></i><i></i><i></i></div><canvas id="hs-cv" aria-label="${esc(snap.owner_name)}의 별채"></canvas>${editing ? toolbar() : ''}${editing || !designRows().length ? '' : reportFlag('data-hrep', '도안 제보')}</div>
       ${editing ? palette() : ''}
-      ${!editing ? rowsHtml() : ''}
+      ${!editing ? `<div data-hs-rows style="display:contents">${rowsHtml()}</div>` : ''}
     </div>
     ${me && !editing && !cabin ? ownerPanel() : ''}
     ${me && !editing && !cabin ? mergePanel() : ''}
@@ -299,9 +299,28 @@ function kinBar(k) {
 async function kinAct(b, what, o) {
   const k = findKin(o); if (!k) return;
   if (what === 'greet') return guard(b, () => kinGreet(k));
-  if (what === 'talk') return guard(b, () => kinTalk(k, r => { k.left = r.left; if (r.fx_until) k.fx_until = r.fx_until; draw(); }));
-  if (what === 'gift') return kinGift(k, () => { k.gift = false; draw(); });
-  if (what === 'wear') return guard(b, () => kinWear(k, !k.wear, r => { k.wear = r.wear; draw(); }));
+  if (what === 'talk') return guard(b, () => kinTalk(k, r => { k.left = r.left; if (r.fx_until) k.fx_until = r.fx_until; rowsOrDraw(); }));
+  if (what === 'gift') return kinGift(k, () => { k.gift = false; rowsOrDraw(); });
+  if (what === 'wear') return guard(b, () => kinWear(k, !k.wear, r => { k.wear = r.wear; rowsOrDraw(); }));
+}
+function refreshRows() {
+  const box = el && !editing ? $('[data-hs-rows]', el) : null; if (!box) return false;
+  box.innerHTML = rowsHtml(); bindRows(box); return true;
+}
+function rowsOrDraw() { if (!refreshRows()) draw(); }
+function bindRows(scope) {
+  $$('[data-pet]', scope).forEach(b => b.addEventListener('click', () => petAct(b, b.dataset.pet, b.dataset.pk)));
+  $$('[data-kin]', scope).forEach(b => b.addEventListener('click', () => kinAct(b, b.dataset.kin, b.dataset.ko)));
+  $$('[data-kinroom]', scope).forEach(b => b.addEventListener('click', () => guard(b, async () => {
+    const k = findKin(b.dataset.kinroom); if (!k) return;
+    return kinRoom(cur, r => { k.room = r.room; setupFolks(); rowsOrDraw(); paint(); });
+  })));
+  $$('[data-care]', scope).forEach(b => b.addEventListener('click', () => petCare(b, b.dataset.care, b.dataset.pk)));
+  $$('[data-petroom]', scope).forEach(b => b.addEventListener('click', () => guard(b, async () => {
+    const p = findPet(b.dataset.petroom); if (!p) return;
+    const r = await rpc('world_pet_room_set', { p_pet: p.id, p_room: cur, p_keeper: p.keeper || null });
+    p.room = r.room; setupPet(); setupFolks(); rowsOrDraw(); paint(); return r;
+  })));
 }
 function petBar(p) {
   const me = keeper(), today = p.today || {}, m = p.mess || {}, k = esc(petKey(p));
@@ -397,9 +416,12 @@ function bind() {
     setupPet(); setupFolks(); draw(); return r;
   })));
   $('#hs-store')?.addEventListener('click', openStore);
-  $('#hs-book')?.addEventListener('click', () => openGallery(() => { if (!editing) reload(); }));
-  $('#hs-portrait')?.addEventListener('click', () => import('./portraits.js').then(m => m.openPortraitBook(() => { if (!editing) reload(); })));
-  $('#hs-furn')?.addEventListener('click', () => import('./furndesign.js').then(m => m.openFurnBook(res => { if (res?.item && !editing) reload(); })));
+  $('#hs-book')?.addEventListener('click', () => openGallery(drawingChanged));
+  $('#hs-portrait')?.addEventListener('click', () => import('./portraits.js').then(m => m.openPortraitBook(res => storeGot(res?.item, 1))));
+  $('#hs-furn')?.addEventListener('click', () => import('./furndesign.js').then(m => m.openFurnBook(res => {
+    if (!res?.item) return;
+    if (snap?.furns?.[res.item.replace(/^hf_/, '')] || editing) storeGot(res.item, Number(res.n) || 1); else reload();
+  })));
   $('#hs-pic')?.addEventListener('click', () => {
     const s = sel; if (!s || !WALL[s.k]?.frame) return;
     pickDrawing(WALL[s.k].frame, s.d, d => {
@@ -411,18 +433,7 @@ function bind() {
   $$('[data-merge]', el).forEach(b => b.addEventListener('click', () => guard(b, () => mergeAct(b, b.dataset.merge))));
   $('#hs-pets')?.addEventListener('click', openPets);
   petsFocus();
-  $$('[data-pet]', el).forEach(b => b.addEventListener('click', () => petAct(b, b.dataset.pet, b.dataset.pk)));
-  $$('[data-kin]', el).forEach(b => b.addEventListener('click', () => kinAct(b, b.dataset.kin, b.dataset.ko)));
-  $$('[data-kinroom]', el).forEach(b => b.addEventListener('click', () => guard(b, async () => {
-    const k = findKin(b.dataset.kinroom); if (!k) return;
-    return kinRoom(cur, r => { k.room = r.room; setupFolks(); draw(); });
-  })));
-  $$('[data-care]', el).forEach(b => b.addEventListener('click', () => petCare(b, b.dataset.care, b.dataset.pk)));
-  $$('[data-petroom]', el).forEach(b => b.addEventListener('click', () => guard(b, async () => {
-    const p = findPet(b.dataset.petroom); if (!p) return;
-    const r = await rpc('world_pet_room_set', { p_pet: p.id, p_room: cur, p_keeper: p.keeper || null });
-    p.room = r.room; setupPet(); setupFolks(); draw(); return r;
-  })));
+  bindRows(el);
   $('#hs-gb')?.addEventListener('submit', e => {
     e.preventDefault(); const f = e.currentTarget, body = f.body.value.trim(); if (!body) return;
     guard(f.querySelector('button'), async () => { snap = await rpc('world_housing_guest_write', { p_owner: snap.owner_id, p_body: body }); resetKeepEdit(); return { content: '방명록에 남겼습니다.' }; });
@@ -436,6 +447,18 @@ function bind() {
     cv.addEventListener('mousemove', e => { if (!pick || pick.type !== 'fur') return; const [gx, gy] = gridFor(...bufXY(e), pick.k); const h = { x: Math.floor(gx), y: Math.floor(gy) }; if (!hover || h.x !== hover.x || h.y !== hover.y) { hover = h; paint(); } });
     cv.addEventListener('mouseleave', () => { hover = null; paint(); });
   }
+}
+function storeGot(id, n) {
+  if (!id || !snap || snap.role !== 'owner') return;
+  snap.store = snap.store || {}; snap.store[id] = (snap.store[id] || 0) + n;
+  if (editing) redrawEdit();
+}
+function drawingChanged(r, x) {
+  const ds = snap?.drawings; if (!ds) return;
+  let hit = false;
+  if (x?.deleted != null && ds[x.deleted]) { delete ds[x.deleted]; hit = true; }
+  const id = r?.saved; if (id != null && ds[id]) { const d = (r.mine || []).find(v => String(v.id) === String(id)); if (d) { ds[id] = d; hit = true; } }
+  if (hit) paint();
 }
 function resetKeepEdit() { if (!editing) { resetState(); } draw(); }
 function redrawEdit() { const y = window.scrollY; draw(); window.scrollTo(0, y); }
@@ -510,25 +533,54 @@ async function openTank(it) {
   const args = { p_room: cur, p_x: it.x, p_y: it.y, p_owner: snap.owner_id };
   let v;
   try { v = await rpc('world_housing_tank_view', args); } catch (e) { return toast(e.message, 'error'); }
-  const body = () => `<p class="muted small">낚은 물고기를 ${v.cap}마리까지 넣어 둘 수 있습니다. 꺼내면 가방으로 돌아옵니다. 넣고 꺼내기는 안전지대에서 합니다. 물고기가 든 수조는 옮기거나 거둘 수 없습니다.</p>
-    <h4>수조 안 <small class="muted">${v.fish.length}/${v.cap}</small></h4>
-    ${v.fish.length ? `<ul class="hs-fgrid">${v.fish.map(f => `<li><p><b>${esc(f.name || nameOf(f.id))}</b>${f.named ? ' <small class="muted">명어</small>' : ''}</p>${v.can ? `<button class="btn small" data-here="수조 돌보기" data-tk-take="${f.i}">꺼내기</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted small">아직 아무것도 없습니다.</p>'}
-    ${v.can ? `<h4>가방의 물고기</h4>${v.bag.length ? `<ul class="hs-fgrid">${v.bag.map(f => `<li><p><b>${esc(f.name)}</b> <small class="muted">×${f.n}${f.named ? ' · 명어' : ''}</small></p><button class="btn small" data-here="수조 돌보기" data-tk-put="${esc(f.id)}" ${v.fish.length >= v.cap ? 'disabled' : ''}>넣기</button></li>`).join('')}</ul>` : '<p class="muted small">가방에 물고기가 없습니다.</p>'}` : ''}`;
-  const m = openModal({ title: FUR[it.k].name, wide: true, body: body() });
-  const box = m;
-  const bind = () => {
-    $$('[data-tk-put]', box).forEach(b => b.onclick = () => run(b, { p_act: 'put', p_item: b.dataset.tkPut }));
-    $$('[data-tk-take]', box).forEach(b => b.onclick = () => run(b, { p_act: 'take', p_idx: Number(b.dataset.tkTake) }));
+  const full = () => v.fish.length >= v.cap;
+  const fishHtml = () => v.fish.length ? `<ul class="hs-fgrid">${v.fish.map(f => `<li><p><b>${esc(f.name || nameOf(f.id))}</b>${f.named ? ' <small class="muted">명어</small>' : ''}</p>${v.can ? `<button class="btn small" data-here="수조 돌보기" data-tk-take="${f.i}">꺼내기</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted small">아직 아무것도 없습니다.</p>';
+  const bagLi = f => `<li data-tb="${esc(f.id)}"><p><b>${esc(f.name)}</b> <small class="muted" data-tn>×${f.n}${f.named ? ' · 명어' : ''}</small></p><button class="btn small" data-here="수조 돌보기" data-tk-put="${esc(f.id)}" ${full() ? 'disabled' : ''}>넣기</button></li>`;
+  const bagEmpty = '<p class="muted small">가방에 물고기가 없습니다.</p>';
+  const bagHtml = () => v.bag.length ? `<ul class="hs-fgrid">${v.bag.map(bagLi).join('')}</ul>` : bagEmpty;
+  const body = `<p class="muted small">낚은 물고기를 ${v.cap}마리까지 넣어 둘 수 있습니다. 꺼내면 가방으로 돌아옵니다. 넣고 꺼내기는 안전지대에서 합니다. 물고기가 든 수조는 옮기거나 거둘 수 없습니다.</p>
+    <h4>수조 안 <small class="muted" data-tk-n>${v.fish.length}/${v.cap}</small></h4>
+    <div data-tk-fish>${fishHtml()}</div>
+    ${v.can ? `<h4>가방의 물고기</h4><div data-tk-bag>${bagHtml()}</div>` : ''}`;
+  const box = openModal({ title: FUR[it.k].name, wide: true, body });
+  const names = new Map([...v.fish, ...v.bag].map(f => [f.id, { name: f.name, named: f.named }]));
+  const setBag = id => {
+    const wrap = $('[data-tk-bag]', box); if (!wrap) return;
+    const f = v.bag.find(x => x.id === id), li = wrap.querySelector(`[data-tb="${CSS.escape(id)}"]`);
+    if (!f) { li?.remove(); if (!v.bag.length) wrap.innerHTML = bagEmpty; return; }
+    if (li) { const t = $('[data-tn]', li); if (t) t.textContent = `×${f.n}${f.named ? ' · 명어' : ''}`; return; }
+    let ul = $('ul', wrap); if (!ul) { wrap.innerHTML = '<ul class="hs-fgrid"></ul>'; ul = $('ul', wrap); }
+    const nx = v.bag[v.bag.indexOf(f) + 1], at = nx && ul.querySelector(`[data-tb="${CSS.escape(nx.id)}"]`);
+    if (at) at.insertAdjacentHTML('beforebegin', bagLi(f)); else ul.insertAdjacentHTML('beforeend', bagLi(f));
   };
-  const run = (b, extra) => guard(b, async () => {
-    snap = await act('world_housing_tank', { ...args, ...extra });
-    resetKeepEdit();
-    v = await rpc('world_housing_tank_view', args);
-    const tb = box.querySelector('.modal-body') || box;
-    tb.innerHTML = body(); bind();
+  const bagN = (id, d) => {
+    const inv = store.character?.inventory, f = v.bag.find(x => x.id === id);
+    const n = inv && id in inv ? Number(inv[id]) || 0 : Math.max(0, (f?.n || 0) + d);
+    if (f) { if (n > 0) f.n = n; else v.bag.splice(v.bag.indexOf(f), 1); }
+    else if (n > 0) {
+      const g = { id, n, ...(names.get(id) || { name: nameOf(id), named: false }) };
+      const i = v.bag.findIndex(x => (x.named ? 1 : 0) < (g.named ? 1 : 0) || ((x.named ? 1 : 0) === (g.named ? 1 : 0) && String(x.name).localeCompare(String(g.name), 'ko') > 0));
+      if (i < 0) v.bag.push(g); else v.bag.splice(i, 0, g);
+    }
+    setBag(id);
+  };
+  const run = (b, extra, fid) => guard(b, async () => {
+    const res = await act('world_housing_tank', { ...args, ...extra });
+    if (res && typeof res === 'object') snap = res;
+    const si = (snap.items || []).find(x => (x.m || 0) === args.p_room && x.x === it.x && x.y === it.y && FUR[x.k]?.tank);
+    const fl = Array.isArray(si?.f) ? si.f : [];
+    const st = state?.items?.find(x => x.x === it.x && x.y === it.y && FUR[x.k]?.tank);
+    if (st && args.p_room === cur) { if (fl.length) { st.f = [...fl]; st.fg = fl.map(id => catItem(id)?.rarity === 'legendary'); } else { delete st.f; delete st.fg; } paint(); }
+    v.fish = fl.map((id, i) => ({ i, id, ...(names.get(id) || { name: nameOf(id), named: false }) }));
+    const fb = $('[data-tk-fish]', box); if (fb) fb.innerHTML = fishHtml();
+    const n = $('[data-tk-n]', box); if (n) n.textContent = `${v.fish.length}/${v.cap}`;
+    if (v.can) { if (fid) bagN(fid, extra.p_act === 'put' ? -1 : 1); $$('[data-tk-put]', box).forEach(x => { x.disabled = full(); }); }
     return null;
   });
-  bind();
+  box.addEventListener('click', e => {
+    const p = e.target.closest('[data-tk-put]'); if (p) return run(p, { p_act: 'put', p_item: p.dataset.tkPut }, p.dataset.tkPut);
+    const t = e.target.closest('[data-tk-take]'); if (t) { const i = Number(t.dataset.tkTake); return run(t, { p_act: 'take', p_idx: i }, v.fish[i]?.id); }
+  });
 }
 async function openStore() {
   const storeLi = (id, n) => `<li data-fid="${esc(id)}"><p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span>${/^hf_fd\d+$/.test(id) ? '' : `<button class="btn small" data-here="곳간 정리" data-st="take:${id}">꺼내기</button>`}<button class="btn small danger" data-here="곳간 정리" data-st="discard:${id}">버리기</button></span></li>`;
@@ -584,75 +636,113 @@ function petsFocus() { let k = null; try { k = sessionStorage.getItem('yh-pets-o
 async function openPets(keepY = 0) {
   let ps;
   try { ps = await rpc('world_pet_snapshot'); } catch (e) { return toast(e.message, 'error'); }
-  const inv = store.character?.inventory || {};
-  const items = Object.entries(inv).filter(([k, n]) => n > 0 && (k.startsWith('pt_') || k.startsWith('pet_egg_')));
-  const mine = new Map((ps.mine || []).map(p => [p.id, p])), prof = ps.profile || null, room_ = ps.room || null;
-  const book = (ps.skin_book || []).filter(b => PET_SKINS[b.k]), skinsOf = id => book.filter(b => b.pet === id);
-  const placed = ps.placed || (room_?.pet_id ? [room_.pet_id] : []), sl = ps.slots || { cap: 1, used: placed.length };
+  const meId = store.character?.owner_id;
+  let mine, prof, room_, book, placed, sl, nx, cost, houseSync = false, houseLoad = false;
+  const derive = () => {
+    mine = new Map((ps.mine || []).map(p => [p.id, p])); prof = ps.profile || null; room_ = ps.room || null;
+    book = (ps.skin_book || []).filter(b => PET_SKINS[b.k]);
+    placed = ps.placed || (room_?.pet_id ? [room_.pet_id] : []); sl = ps.slots || { cap: 1, used: placed.length };
+    nx = sl.next && typeof sl.next === 'object' ? sl.next : null;
+    cost = nx ? [nx.gil ? `${Number(nx.gil).toLocaleString()}전` : '', ...Object.entries(nx.items || {}).map(([id, n]) => `${nameOf(id)} ×${n}`)].filter(Boolean).join(' · ') : '';
+  };
+  derive();
+  const skinsOf = id => book.filter(b => b.pet === id);
   const nm = id => mine.get(id)?.nick || PETS[id]?.name || '';
   const pic = id => id ? `<img src="${petImage(id, mine.get(id)?.adult, { scale: 2, skin: mine.get(id)?.skin })}" alt="">` : '<span class="ps-empty"></span>';
-  const nx = sl.next && typeof sl.next === 'object' ? sl.next : null;
-  const cost = nx ? [nx.gil ? `${Number(nx.gil).toLocaleString()}전` : '', ...Object.entries(nx.items || {}).map(([id, n]) => `${nameOf(id)} ×${n}`)].filter(Boolean).join(' · ') : '';
-  const buy = ps.house && nx ? `<span class="btn-row"><button class="btn small" data-slotbuy data-here="동무 자리 늘리기">${icon('plus', 13)} 동무 자리 늘리기</button><small class="muted">${esc(cost)}</small></span>` : '';
-  const housed = !ps.house ? '<span class="muted small">별채를 얻으면 동무를 둘 수 있습니다.</span>'
-    : `${placed.length ? `<span class="ps-many">${placed.map(id => `<span class="ps-one">${pic(id)}<b>${esc(nm(id))}</b><button class="btn small" data-unplace="${esc(id)}">내보내기</button></span>`).join('')}</span>` : '<span class="muted small">도감에서 「별채에 두기」</span>'}${buy}`;
-  const slots = `<div class="pet-slots">
+  const tamer = store.character?.job_key === 'tamer';
+  const helpHtml = () => helpLine(`${tamer ? '조련사는 데리고 다니는 동무와 함께 싸웁니다(동무의 힘은 친밀도로 정해집니다). 별채에 둔 동무는 싸우지 않습니다.' : '꼬마 동무는 능력치 효과가 없습니다.'} 데리고 다니는 동무는 한 마리로 조사원 카드에 함께 보이고(별채가 없어도 됩니다), 별채에는 동무 자리만큼 두어 방 안을 돌아다니게 합니다. 한 지붕에 사는 정인은 서로 자기 동무를 둡니다. 같은 동무를 두 곳에 함께 둘 수는 없어서, 다른 곳으로 고르면 앞 자리에서 빠집니다.${ps.house && sl.cap === 1 ? ' 자리가 하나뿐이면 「별채에 두기」가 별채 동무를 바꿉니다.' : ''}`, '동무 안내');
+  const slotsHtml = () => {
+    const buy = ps.house && nx ? `<span class="btn-row"><button class="btn small" data-slotbuy data-here="동무 자리 늘리기">${icon('plus', 13)} 동무 자리 늘리기</button><small class="muted">${esc(cost)}</small></span>` : '';
+    const housed = !ps.house ? '<span class="muted small">별채를 얻으면 동무를 둘 수 있습니다.</span>'
+      : `${placed.length ? `<span class="ps-many">${placed.map(id => `<span class="ps-one">${pic(id)}<b>${esc(nm(id))}</b><button class="btn small" data-unplace="${esc(id)}">내보내기</button></span>`).join('')}</span>` : '<span class="muted small">도감에서 「별채에 두기」</span>'}${buy}`;
+    return `<div class="pet-slots">
       <div class="pet-slot"><small class="eyebrow">데리고 다니는 동무 · 조사원 카드에 보임</small>${pic(prof)}<span class="ps-body">${prof ? `<b>${esc(nm(prof))}</b><span class="muted small">친밀도 ${mine.get(prof)?.affinity || 0}</span><span class="btn-row"><button class="btn small primary" data-carry>돌보기</button><button class="btn small" data-prof="">쉬게 하기</button></span>` : '<span class="muted small">도감에서 「데리고 다니기」</span>'}</span></div>
       <div class="pet-slot many"><small class="eyebrow">별채 동무 ${ps.house ? `${placed.length}/${sl.cap} ` : ''}· 방 안을 돌아다님</small><span class="ps-body">${housed}</span></div>
     </div>`;
+  };
+  const bagHtml = () => {
+    const inv = store.character?.inventory || {};
+    const items = Object.entries(inv).filter(([k, n]) => n > 0 && (k.startsWith('pt_') || k.startsWith('pet_egg_')));
+    return `${tokenRow(inv)}${items.length ? `<h4>열 수 있는 바구니·알</h4><ul class="hs-list">${items.map(([k, n]) => `<li><span>${esc(nameOf(k))} ×${n}</span><button class="btn small primary" data-adopt="${esc(k)}">열기</button></li>`).join('')}</ul>` : ''}`;
+  };
+  const headHtml = () => `동무 도감 ${mine.size}/${(ps.species || []).length}${book.length ? ` <button class="linkish small" data-skinbook>${esc(PET_SKIN.book)} ${book.filter(b => b.got).length}/${book.length}</button>` : ''}`;
   const acts = s => {
     const out = [prof === s.id ? '<em class="on">데리고 다님</em>' : `<button class="btn small" data-prof="${s.id}">데리고 다니기</button>`];
     if (room_) out.push(placed.includes(s.id) ? '<em class="on">별채에 있음</em>' : `<button class="btn small" data-place="${s.id}">별채에 두기</button>`);
     return out.join('');
   };
-  const tamer = store.character?.job_key === 'tamer';
-  const body = `${helpLine(`${tamer ? '조련사는 데리고 다니는 동무와 함께 싸웁니다(동무의 힘은 친밀도로 정해집니다). 별채에 둔 동무는 싸우지 않습니다.' : '꼬마 동무는 능력치 효과가 없습니다.'} 데리고 다니는 동무는 한 마리로 조사원 카드에 함께 보이고(별채가 없어도 됩니다), 별채에는 동무 자리만큼 두어 방 안을 돌아다니게 합니다. 한 지붕에 사는 정인은 서로 자기 동무를 둡니다. 같은 동무를 두 곳에 함께 둘 수는 없어서, 다른 곳으로 고르면 앞 자리에서 빠집니다.${ps.house && sl.cap === 1 ? ' 자리가 하나뿐이면 「별채에 두기」가 별채 동무를 바꿉니다.' : ''}`, '동무 안내')}
-    ${slots}
-    ${tokenRow(inv)}
-    ${items.length ? `<h4>열 수 있는 바구니·알</h4><ul class="hs-list">${items.map(([k, n]) => `<li><span>${esc(nameOf(k))} ×${n}</span><button class="btn small primary" data-adopt="${esc(k)}">열기</button></li>`).join('')}</ul>` : ''}
-    <h4>동무 도감 ${mine.size}/${(ps.species || []).length}${book.length ? ` <button class="linkish small" data-skinbook>${esc(PET_SKIN.book)} ${book.filter(b => b.got).length}/${book.length}</button>` : ''}</h4>
-    <div class="pet-codex">${(ps.species || []).map(s => { const m = mine.get(s.id), kind = KINDS[PETS[s.id]?.kind] || ''; return `<div class="pet-card g${s.grade} ${m ? '' : 'locked'}">
+  const cardHtml = s => { const m = mine.get(s.id), kind = KINDS[PETS[s.id]?.kind] || ''; return `<div class="pet-card g${s.grade} ${m ? '' : 'locked'}" data-psc="${esc(s.id)}">
       <span class="pet-face" data-tip="${esc(`${s.name}${kind ? ` · ${kind}` : ''} — ${PETS[s.id]?.desc || ''}`)}"><img src="${petImage(s.id, m?.adult, { dark: !m, scale: 3, skin: m?.skin })}" alt=""><b>${esc(m?.nick || s.name)}</b></span><small>${kind ? `<i class="pet-kind">${esc(kind)}</i>` : ''}${GRADE[s.grade]}${m ? ` · 친밀도 ${m.affinity}` : ''}</small>
-      ${m ? `<span class="pet-act">${acts(s)}<button class="linkish small" data-nick="${s.id}">별명</button>${m.grown ? `<button class="linkish small" data-look="${s.id}" data-baby="${m.baby ? '' : '1'}" title="조사원 카드·별채에 보이는 모습">${m.baby ? '자란 모습으로' : '아기 모습으로'}</button>` : ''}${skinsOf(s.id).length ? `<button class="linkish small" data-skins="${s.id}" title="조사원 카드·별채에 보이는 무늬">무늬${m.skin ? ` · ${esc(PET_SKINS[m.skin]?.name || '')}` : ''}</button>` : ''}</span>` : `<small class="muted">${esc(s.how || '')}</small>`}</div>`; }).join('')}</div>`;
-  openModal({ title: '꼬마 동무', body, wide: true });
-  const root = $('#modal');
+      ${m ? `<span class="pet-act">${acts(s)}<button class="linkish small" data-nick="${s.id}">별명</button>${m.grown ? `<button class="linkish small" data-look="${s.id}" data-baby="${m.baby ? '' : '1'}" title="조사원 카드·별채에 보이는 모습">${m.baby ? '자란 모습으로' : '아기 모습으로'}</button>` : ''}${skinsOf(s.id).length ? `<button class="linkish small" data-skins="${s.id}" title="조사원 카드·별채에 보이는 무늬">무늬${m.skin ? ` · ${esc(PET_SKINS[m.skin]?.name || '')}` : ''}</button>` : ''}</span>` : `<small class="muted">${esc(s.how || '')}</small>`}</div>`; };
+  const parts = () => ({ help: helpHtml(), slots: slotsHtml(), bag: bagHtml(), head: headHtml() });
+  const last = parts(), lastCard = new Map((ps.species || []).map(s => [s.id, cardHtml(s)]));
+  const body = `<div data-ps="help">${last.help}</div><div data-ps="slots">${last.slots}</div><div data-ps="bag">${last.bag}</div>
+    <h4 data-ps="head">${last.head}</h4>
+    <div class="pet-codex">${[...lastCard.values()].join('')}</div>`;
+  const root = openModal({ title: '꼬마 동무', body, wide: true, onClose: () => {
+    if (!houseSync) return; houseSync = false;
+    if (!el || cabin || !snap?.open) return;
+    if (houseLoad && !editing) { houseLoad = false; reload(); return; }
+    setupPet(); refreshRows(); paint();
+  } });
+  const syncHouse = () => {
+    if (!Array.isArray(snap?.pets) || !snap.open || cabin || !meId) return;
+    houseSync = true;
+    snap.pets = snap.pets.filter(p => p.keeper !== meId || placed.includes(p.id));
+    for (const p of snap.pets) { if (p.keeper !== meId) continue; const m = mine.get(p.id); if (m) Object.assign(p, { nick: m.nick, affinity: m.affinity, adult: m.adult, grown: m.grown, skin: m.skin }); }
+    if (placed.some(id => !snap.pets.some(p => p.keeper === meId && p.id === id))) houseLoad = true;
+  };
+  const sync = () => {
+    derive();
+    const p = parts();
+    for (const [k, h] of Object.entries(p)) { if (last[k] === h) continue; last[k] = h; const x = root.querySelector(`[data-ps="${k}"]`); if (x) x.innerHTML = h; }
+    for (const s of ps.species || []) { const h = cardHtml(s); if (lastCard.get(s.id) === h) continue; lastCard.set(s.id, h); const x = root.querySelector(`[data-psc="${CSS.escape(s.id)}"]`); if (x) x.outerHTML = h; }
+    syncHouse();
+  };
+  const setSkin = (id, r) => { const m = mine.get(id); if (m) m.skin = r?.skin ?? null; sync(); };
   const mb = $('.modal-body', root), back = () => { if (mb && typeof keepY === 'number' && keepY > 0) mb.scrollTop = keepY; };
   const t0 = Date.now();
   back(); setTimeout(() => { if (!userScrolledSince(t0)) back(); }, 40);
-  const yNow = () => mb?.scrollTop || 0;
-  root?.addEventListener('click', async e => {
+  root.addEventListener('click', async e => {
     const b = e.target.closest('[data-adopt],[data-place],[data-prof],[data-nick],[data-token],[data-look],[data-carry],[data-unplace],[data-slotbuy],[data-skins],[data-skinbook]'); if (!b) return;
-    if (b.dataset.skins) { openSkins(mine.get(b.dataset.skins), yNow(), skinsOf(b.dataset.skins)); return; }
-    if (b.dataset.skinbook != null) { openSkinBook(book, mine, yNow()); return; }
+    if (b.dataset.skins) { const id = b.dataset.skins; openSkins(mine.get(id), skinsOf(id), r => setSkin(id, r)); return; }
+    if (b.dataset.skinbook != null) { openSkinBook(book, mine, setSkin); return; }
     if (b.dataset.carry != null) { openCarry(mine.get(prof), ps); return; }
     if (b.dataset.nick) {
-      const id = b.dataset.nick, cur = mine.get(id)?.nick || '', y0 = yNow();
-      openModal({ title: '별명 짓기', body: `<form id="pet-nick" class="hs-gb-form"><input name="nick" maxlength="8" value="${esc(cur)}" placeholder="${esc(PETS[id]?.name || '')}" autocomplete="off"><button class="btn small primary">짓기</button></form><p class="muted small">8자까지 · 한글·영문·숫자 · 비우면 원래 이름으로 돌아갑니다.</p>` });
-      $('#pet-nick')?.addEventListener('submit', ev => {
+      const id = b.dataset.nick, was = mine.get(id)?.nick || '';
+      const ly = openLayer({ title: '별명 짓기', body: `<form class="hs-gb-form"><input name="nick" maxlength="8" value="${esc(was)}" placeholder="${esc(PETS[id]?.name || '')}" autocomplete="off"><button class="btn small primary">짓기</button></form><p class="muted small">8자까지 · 한글·영문·숫자 · 비우면 원래 이름으로 돌아갑니다.</p>` });
+      $('form', ly)?.addEventListener('submit', ev => {
         ev.preventDefault(); const f = ev.currentTarget;
-        guard(f.querySelector('button'), async () => { await rpc('world_pet_nickname', { p_pet: id, p_name: f.nick.value }); closeModal(); await reload(); openPets(y0); return { content: '별명을 지었습니다.' }; });
+        guard(f.querySelector('button'), async () => { const r = await rpc('world_pet_nickname', { p_pet: id, p_name: f.nick.value }); const m = mine.get(id); if (m) m.nick = r?.nickname ?? null; ly.close(); sync(); return { content: '별명을 지었습니다.' }; });
       });
       return;
     }
     if (b.dataset.slotbuy != null && !(await ask(`동무 자리를 하나 늘릴까요?\n${cost}이(가) 들어갑니다. 재료는 가방에서 먼저, 모자라면 창고에서 씁니다.`, { title: '동무 자리 늘리기', ok: '늘리기' }))) return;
     if (b.dataset.place && store.character?.job_key === 'tamer' && b.dataset.place === prof && !(await ask('조련사는 데리고 다니는 동무와 함께 싸웁니다. 별채에 두면 싸움에서 빠집니다.', { title: '별채에 두기', ok: '별채에 두기' }))) return;
     guard(b, async () => {
-      let r;
-      if (b.dataset.look) r = await rpc('world_pet_look', { p_pet: b.dataset.look, p_baby: !!b.dataset.baby });
-      else if (b.dataset.adopt) r = await act('world_pet_adopt', { p_item: b.dataset.adopt });
-      else if (b.dataset.token != null) r = await act('world_pet_token_trade');
-      else if (b.dataset.slotbuy != null) r = await act('world_pet_slot_buy');
-      else if (b.dataset.unplace) r = await rpc('world_pet_unplace', { p_pet: b.dataset.unplace });
-      else if (b.dataset.prof !== undefined) r = await rpc('world_pet_profile_set', { p_pet: b.dataset.prof || null });
-      else r = await rpc('world_pet_place', { p_pet: b.dataset.place || null });
-      const y = yNow(); closeModal(); await reload(); openPets(y);
+      let r, fetch = false;
+      if (b.dataset.look) {
+        r = await rpc('world_pet_look', { p_pet: b.dataset.look, p_baby: !!b.dataset.baby });
+        const m = mine.get(b.dataset.look); if (m) { m.baby = !!r?.baby; m.adult = !!m.grown && !m.baby; }
+      } else if (b.dataset.adopt) { r = await act('world_pet_adopt', { p_item: b.dataset.adopt }); fetch = true; }
+      else if (b.dataset.token != null) { r = await act('world_pet_token_trade'); fetch = true; }
+      else if (b.dataset.slotbuy != null) { r = await act('world_pet_slot_buy'); if (r?.slots) ps.slots = r.slots; else fetch = true; }
+      else if (b.dataset.unplace) { const id = b.dataset.unplace; r = await rpc('world_pet_unplace', { p_pet: id }); ps.placed = placed.filter(x => x !== id); }
+      else if (b.dataset.prof !== undefined) { const id = b.dataset.prof || null; r = await rpc('world_pet_profile_set', { p_pet: id }); ps.profile = id; if (id) ps.placed = placed.filter(x => x !== id); }
+      else {
+        const id = b.dataset.place || null; r = await rpc('world_pet_place', { p_pet: id });
+        if (id) { if (prof === id) ps.profile = null; ps.placed = placed.length >= (sl.cap || 1) && (sl.cap || 1) <= 1 ? [id] : [...placed.filter(x => x !== id), id]; } else ps.placed = [];
+      }
+      if (fetch) ps = await rpc('world_pet_snapshot');
+      else if (ps.slots && ps.placed) ps.slots = { ...ps.slots, used: ps.placed.length };
+      sync();
       return r?.content ? r : { content: '바꿨습니다.' };
     });
   });
 }
 const skinHidden = () => `<div class="skin-opt locked hidden"><div class="skin-pics"><span class="skin-q">?</span><span class="skin-q">?</span></div><b>${esc(PET_SKIN.hiddenName)}</b><small class="skin-src">${esc(PET_SKIN.hidden)}</small></div>`;
 const skinLock = b => `<small class="skin-src">${esc(b.src || PET_SKIN.basic)}</small>${b.how === 'earn' ? `<span class="skin-bar"><i style="width:${Math.min(100, Math.round(100 * (b.n || 0) / Math.max(1, b.need || 1)))}%"></i></span><small class="skin-state">${esc(PET_SKIN.prog(b.n, b.need))}</small>` : ''}`;
-function openSkins(m, y0, list = []) {
+function openSkins(m, list = [], onPick) {
   if (!m) return;
   const can = new Set(m.skins || []), info = new Map(list.map(b => [b.k, b]));
   const opts = [null, ...list.map(b => b.k).filter(k => PET_SKINS[k])];
@@ -661,13 +751,14 @@ function openSkins(m, y0, list = []) {
     return `<div class="skin-opt${on ? ' on' : ''}${lock ? ' locked' : ''}"><div class="skin-pics"><img src="${petImage(m.id, false, { scale: 3, skin: k })}" alt=""><img src="${petImage(m.id, true, { scale: 3, skin: k })}" alt=""></div>
       <b>${esc(sk ? sk.name : '원래 무늬')}</b><small class="muted">${esc(sk ? sk.desc : PETS[m.id]?.desc || '')}</small>
       ${lock ? skinLock(info.get(k) || {}) : on ? '<em class="on">쓰는 중</em>' : `<button class="btn small primary" data-skin="${esc(k || '')}">이 모습으로</button>`}</div>`; };
-  openModal({ title: `${m.nick || PETS[m.id]?.name || ''} 무늬`, body: `<p class="muted small">고른 무늬는 조사원 카드·별채·행사 장면에 보입니다. 아기 모습·자란 모습 모두 바뀝니다.</p><div class="skin-grid">${opts.map(card).join('')}</div>` });
-  $('#modal')?.addEventListener('click', e => {
+  const ly = openLayer({ title: `${m.nick || PETS[m.id]?.name || ''} 무늬`, body: `<p class="muted small">고른 무늬는 조사원 카드·별채·행사 장면에 보입니다. 아기 모습·자란 모습 모두 바뀝니다.</p><div class="skin-grid">${opts.map(card).join('')}</div>` });
+  ly.addEventListener('click', e => {
     const b = e.target.closest('[data-skin]'); if (!b) return;
-    guard(b, async () => { const r = await rpc('world_pet_skin', { p_pet: m.id, p_skin: b.dataset.skin || null }); closeModal(); await reload(); openPets(y0); return r; });
+    guard(b, async () => { const r = await rpc('world_pet_skin', { p_pet: m.id, p_skin: b.dataset.skin || null }); ly.close(); onPick?.(r); return r; });
   });
+  return ly;
 }
-function openSkinBook(book, mine, y0) {
+function openSkinBook(book, mine, onPick) {
   const card = b => { if (b.hidden) return skinHidden();
     const sk = PET_SKINS[b.k], ok = b.got && b.have;
     return `<div class="skin-opt${ok ? '' : ' locked'}"><div class="skin-pics"><img src="${petImage(b.pet, true, { scale: 3, skin: b.k })}" alt=""></div>
@@ -675,11 +766,12 @@ function openSkinBook(book, mine, y0) {
       ${!b.got ? skinLock(b) : !b.have ? `<small class="skin-state">${esc(PET_SKIN.got)} · ${esc(PET_SKIN.noPet)}</small>` : `<small class="skin-state ok">${esc(PET_SKIN.can)}</small><button class="btn small" data-bookpet="${esc(b.pet)}">무늬 고르기</button>`}</div>`; };
   const rank = b => (b.hidden ? 3 : b.got && b.have ? 0 : b.got ? 1 : 2);
   const list = [...book].sort((a, b) => rank(a) - rank(b));
-  openModal({ title: `${PET_SKIN.book} ${book.filter(b => b.got).length}/${book.length}`, body: `${helpLine(PET_SKIN.bookHelp, PET_SKIN.book)}<div class="skin-grid">${list.map(card).join('')}</div>`, wide: true });
-  $('#modal')?.addEventListener('click', e => {
+  const ly = openLayer({ title: `${PET_SKIN.book} ${book.filter(b => b.got).length}/${book.length}`, body: `${helpLine(PET_SKIN.bookHelp, PET_SKIN.book)}<div class="skin-grid">${list.map(card).join('')}</div>`, wide: true });
+  ly.addEventListener('click', e => {
     const b = e.target.closest('[data-bookpet]'); if (!b) return;
-    const id = b.dataset.bookpet; openSkins(mine.get(id), y0, book.filter(x => x.pet === id));
+    const id = b.dataset.bookpet; openSkins(mine.get(id), book.filter(x => x.pet === id), r => { ly.close(); onPick?.(id, r); });
   });
+  return ly;
 }
 function openCarry(p, ps) {
   if (!p) return;
@@ -713,7 +805,7 @@ function petCare(btn, kind, pk) {
     const r = kind === 'cure' ? await act('world_pet_care', args) : await rpc('world_pet_care', args);
     p.mess = r.mess; if (r.affinity != null) p.affinity = r.affinity;
     setupPoops(); fx.push({ key: kind === 'cure' ? 'star' : 'heart', pk, until: Date.now() + 1600 });
-    if (!editing) { const y = window.scrollY; draw(); window.scrollTo(0, y); }
+    if (!editing) { refreshRows(); paint(); }
     return { content: r.content };
   });
 }
@@ -746,7 +838,7 @@ function afterPet(r, kind, p) {
   p.affinity = r.affinity; p.adult = r.adult; p.grown = r.grown;
   if (!keeper()) p.today = { ...(p.today || {}), [kind]: true };
   if (r.grew) { toast('꼬마 동무가 훌쩍 자랐습니다!', 'ok'); if (sim) sim.adult = !!r.adult; }
-  if (!editing) { const y = window.scrollY; draw(); window.scrollTo(0, y); }
+  if (!editing) { refreshRows(); paint(); }
 }
 
 const PET_GO = { bed: 'sleep', bowl: 'eat', toy: 'play', perch: 'perch' };

@@ -291,10 +291,10 @@ function recipeLine(slot, rules, st) {
   return { html, why };
 }
 
-export async function designBook(box, snap, { onWear, onDel } = {}) {
-  box.innerHTML = '<p class="muted small">불러오는 중…</p>';
+export async function designBook(box, snap, { onWear, onDel } = {}, data = null) {
+  if (!data) box.innerHTML = '<p class="muted small">불러오는 중…</p>';
   let r, st;
-  try { [r, st] = await Promise.all([load('world_outfit_design_list', undefined, { maxAge: 60000 }), load('world_storage_snapshot', undefined, { maxAge: 300000 }).catch(() => null)]); }
+  try { [r, st] = await Promise.all([data || load('world_outfit_design_list', undefined, { maxAge: 60000 }), load('world_storage_snapshot', undefined, { maxAge: 300000 }).catch(() => null)]); }
   catch (e) { box.innerHTML = errorBox(e.message); return; }
   const rules = r.rules || {}, items = (r.items || []).filter(d => d.slot !== 'furn'), trash = (r.trash || []).filter(d => d.slot !== 'furn');
   const clothes = items.filter(d => !FREE.has(d.slot)), faces = items.filter(d => d.slot === 'face'), hairs = items.filter(d => d.slot === 'hair');
@@ -334,18 +334,24 @@ export async function designBook(box, snap, { onWear, onDel } = {}) {
     ${list(hairs, '아직 그린 머리가 없습니다.')}
     ${trash.length ? `<details class="fold od-trash"><summary>지운 도안 ${trash.length}</summary><ul class="od-list">${trash.map(d => `<li class="od-card"><img class="od-pic" src="${designPic(d, { job: snap.job, look: snap.look })}" alt=""><div class="od-meta"><b>${esc(d.t || '이름 없는 도안')}</b><small class="muted">${SLOT_NAME[d.slot]}</small></div><div class="od-acts"><button class="btn small" data-restore="${d.id}">되살리기</button></div></li>`).join('')}</ul></details>` : ''}
   </div>`;
-  const again = () => designBook(box, snap, { onWear, onDel });
+  const again = (res, x) => {
+    let next = Array.isArray(res?.items) ? res : null;
+    if (!next && x?.woven != null) next = { ...r, items: (r.items || []).map(v => String(v.id) === String(x.woven) ? { ...v, woven: true } : v) };
+    if (!next && x?.gave) next = { ...r, given_today: (Number(r.given_today) || 0) + 1 };
+    if (!next && x?.hide != null) next = { ...r, items: (r.items || []).filter(v => String(v.id) !== String(x.hide)) };
+    return designBook(box, snap, { onWear, onDel }, next);
+  };
   const find = id => items.find(x => String(x.id) === String(id));
   $('[data-new]', box).onclick = () => openDesignEditor(snap, rules, again);
-  $$('[data-newf]', box).forEach(b => b.onclick = () => openFreeEditor(b.dataset.newf, snap, res => { if (onWear && res?.saved) onWear(b.dataset.newf, null, res.saved); else again(); }));
+  $$('[data-newf]', box).forEach(b => b.onclick = () => openFreeEditor(b.dataset.newf, snap, res => { if (onWear && res?.saved) onWear(b.dataset.newf, null, res.saved); else again(res); }));
   $$('[data-edit]', box).forEach(b => b.onclick = () => {
     const d = find(b.dataset.edit); if (!d) return;
-    const back = res => { if (onWear && res?.saved && FREE.has(d.slot)) onWear(d.slot, null, d.id); else again(); };
+    const back = res => { if (onWear && res?.saved && FREE.has(d.slot)) onWear(d.slot, null, d.id); else again(res); };
     if (FREE.has(d.slot)) openFreeEditor(d.slot, snap, back, d); else openDesignEditor(snap, rules, back, { edit: d });
   });
   $$('[data-copy]', box).forEach(b => b.onclick = () => {
     const d = find(b.dataset.copy); if (!d) return;
-    if (FREE.has(d.slot)) openFreeEditor(d.slot, snap, res => { if (onWear && res?.saved) onWear(d.slot, null, res.saved); else again(); }, null, d);
+    if (FREE.has(d.slot)) openFreeEditor(d.slot, snap, res => { if (onWear && res?.saved) onWear(d.slot, null, res.saved); else again(res); }, null, d);
     else openDesignEditor(snap, rules, again, { from: d });
   });
   $$('[data-wear]', box).forEach(b => b.onclick = () => { const d = find(b.dataset.wear); if (d) onWear(d.slot, FREE.has(d.slot) ? null : d.base, d.id); });
@@ -355,17 +361,17 @@ export async function designBook(box, snap, { onWear, onDel } = {}) {
     const l = openLayer({ title: '옷 짓기', body: `<div class="od-weave"><img class="od-pic" src="${designPic(d, { job: snap.job, look: snap.look })}" alt="">
       <p>${esc(d.t || '이 도안')}으로 ${SLOT_NAME[d.slot]}을 지어 옷장에 넣습니다. 도안은 도안첩에 그대로 남습니다.</p>${rl.html}
       <div class="btn-row"><button class="btn primary" data-go data-here="옷 짓기" ${rl.why ? 'disabled' : ''}>짓기</button>${rl.why ? `<small class="od-why bad">${esc(rl.why)}</small>` : ''}</div></div>` });
-    $('[data-go]', l).onclick = e => guard(e.currentTarget, async () => { const res = await act('world_outfit_design_weave', { p_id: d.id }); l.close(); again(); return res; });
+    $('[data-go]', l).onclick = e => guard(e.currentTarget, async () => { const res = await act('world_outfit_design_weave', { p_id: d.id }); l.close(); if (res?.look && Array.isArray(snap.owned) && !snap.owned.includes(res.look)) snap.owned.push(res.look); again(res, { woven: d.id }); return res; });
   });
-  $$('[data-give]', box).forEach(b => b.onclick = () => { const d = find(b.dataset.give); if (d) openDesignGive(d, designPic(d, { job: snap.job, look: snap.look }), d.slot === 'hair' ? '받은 사람이 바로 쓸 수 있고' : '받은 사람이 옷을 지어 입을 수 있고', r, again); });
+  $$('[data-give]', box).forEach(b => b.onclick = () => { const d = find(b.dataset.give); if (d) openDesignGive(d, designPic(d, { job: snap.job, look: snap.look }), d.slot === 'hair' ? '받은 사람이 바로 쓸 수 있고' : '받은 사람이 옷을 지어 입을 수 있고', r, res => again(res, { gave: true })); });
   $$('[data-del]', box).forEach(b => b.onclick = async () => {
     const d = find(b.dataset.del); if (!d) return;
     const tail = FREE.has(d.slot) ? `쓰던 ${SLOT_NAME[d.slot]}이라면 처음 고른 모양으로 돌아가고, 「지운 도안」에서 되살릴 수 있습니다.${d.slot === 'face' ? ' 새 눈·입을 그리면 가장 먼저 지운 눈·입 자리에 덮어 담깁니다.' : ''}` : '이미 지은 옷은 그대로 입을 수 있고, 「지운 도안」에서 되살릴 수 있습니다. 오늘 그린 장수는 돌아오지 않습니다.';
     if (!(await ask(`도안 「${d.t || '이름 없는 도안'}」을(를) 지울까요? ${tail}`, { title: '도안 지우기', ok: '지우기' }))) return;
-    guard(b, async () => { const res = await act('world_outfit_design_delete', { p_id: d.id }); onDel?.(d); again(); return res; });
+    guard(b, async () => { const res = await act('world_outfit_design_delete', { p_id: d.id }); onDel?.(d); again(res); return res; });
   });
-  $$('[data-restore]', box).forEach(b => b.onclick = () => guard(b, async () => { const res = await act('world_outfit_design_restore', { p_id: Number(b.dataset.restore) }); again(); return res; }));
-  $$('[data-report]', box).forEach(b => b.onclick = () => openDesignReport(Number(b.dataset.report), again));
+  $$('[data-restore]', box).forEach(b => b.onclick = () => guard(b, async () => { const res = await act('world_outfit_design_restore', { p_id: Number(b.dataset.restore) }); again(res); return res; }));
+  $$('[data-report]', box).forEach(b => b.onclick = () => openDesignReport(Number(b.dataset.report), () => again(null, { hide: b.dataset.report })));
 }
 
 export async function openDesignGive(d, pic, how, r, done) {

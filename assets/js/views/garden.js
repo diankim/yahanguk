@@ -28,9 +28,14 @@ async function reload() {
   try {
     const s = await rpc('world_garden_view', { p_owner: ownerArg });
     if (!el) return;
-    snap = s; fetchedAt = Date.now(); off = new Date(s.now).getTime() - fetchedAt;
-    draw(); planReload();
+    take(s);
   } catch (e) { if (el) el.innerHTML = head('뒤뜰 밭') + errorBox(e.message); }
+}
+function take(s) {
+  const same = snap && cv?.isConnected && snap.size === s.size && snap.own === s.own;
+  snap = s; fetchedAt = Date.now(); off = new Date(s.now).getTime() - fetchedAt;
+  if (same) soft(); else { const y = window.scrollY; draw(); if (y > 0) window.scrollTo(0, y); }
+  planReload();
 }
 const now = () => Date.now() + off;
 function planReload() {
@@ -218,16 +223,26 @@ function listHtml() {
   return `<ul class="gd-grid" style="--n:${snap.size}">${cells().sort((a, b) => a - b).map(cellCard).join('')}</ul>`;
 }
 
-function draw() {
-  if (!el || !snap) return;
+const crowHtml = () => snap.crow ? `<div class="notice gd-crow">${icon('bell', 16)}<span>까마귀가 ${cellName(snap.crow.cell)} 작물을 쪼아 먹고 있습니다. 쫓지 않으면 ${GARDEN.crowEvery(snap.rules)}마다 한 입씩 더 먹습니다.</span><button class="btn small primary" data-gd="shoo">쫓기</button></div>` : '';
+function headActions() {
   const own = snap.own, ps = snap.plots || [];
   const anyRipe = ps.some(p => { const s = stateOf(p); return s.ripe && !s.rot; }), anyDry = ps.some(p => stateOf(p).dry);
   const actions = `<a class="btn small" href="#/house${ownerArg ? '/' + esc(ownerArg) : ''}">${icon('home', 15)} 별채로</a>
     ${own ? `<button class="btn small ${anyDry ? 'primary' : ''}" data-gd="waterAll" data-here="밭 가꾸기" ${ps.length ? '' : 'disabled'}>모두 물 주기</button>
     <button class="btn small ${anyRipe ? 'primary' : ''}" data-gd="harvestAll" data-here="밭 가꾸기" ${anyRipe ? gate(!safeWhy(), safeWhy()) : 'disabled title="다 자란 작물이 없습니다"'}>모두 거두기</button>
     ${snap.next ? `<button class="btn small" data-gd="expand" data-here="밭 가꾸기">넓히기</button>` : ''}` : ''}${helpQ(GARDEN.help, '뒤뜰 밭')}`;
-  el.innerHTML = head(`${snap.owner_name}의 뒤뜰 밭`, `${snap.size}×${snap.size}`, actions) + `
-    ${snap.crow ? `<div class="notice gd-crow">${icon('bell', 16)}<span>까마귀가 ${cellName(snap.crow.cell)} 작물을 쪼아 먹고 있습니다. 쫓지 않으면 ${GARDEN.crowEvery(snap.rules)}마다 한 입씩 더 먹습니다.</span><button class="btn small primary" data-gd="shoo">쫓기</button></div>` : ''}
+  return actions;
+}
+function soft() {
+  const ha = $('.view-head .head-actions', el), cb = $('#gd-crowbox', el);
+  if (ha) ha.innerHTML = headActions();
+  if (cb) cb.innerHTML = crowHtml();
+  paintSide(); paint();
+}
+function draw() {
+  if (!el || !snap) return;
+  el.innerHTML = head(`${snap.owner_name}의 뒤뜰 밭`, `${snap.size}×${snap.size}`, headActions()) + `
+    <div id="gd-crowbox">${crowHtml()}</div>
     <div class="gd-wrap"><div class="hs-stage gd-stage"><div class="frame-c"><i></i><i></i><i></i><i></i></div><div class="gd-cvbox"><canvas id="gd-cv" aria-label="뒤뜰 밭"></canvas><div class="gd-tags" aria-hidden="true"></div></div></div>
     <div class="gd-side">${panel('고른 칸', `<div id="gd-detail">${detailHtml()}</div>`, { ico: 'leaf' })}${panel('밭 칸', `<div id="gd-list">${listHtml()}</div>`, { ico: 'scroll' })}</div></div>`;
   cv = $('#gd-cv', el);
@@ -277,7 +292,7 @@ async function run(a, cell = null, item = null, fert = null) {
   try {
     const r = await act('world_garden_act', { p_act: a, p_cell: cell, p_item: item, p_owner: ownerArg, p_fert: fert });
     if (r?.content) toast(r.content, 'ok');
-    await reload();
+    if (r?.view?.plots && el) take(r.view); else await reload();
   } catch (e) { toast(e.message, 'error'); } finally { busy = false; }
 }
 
