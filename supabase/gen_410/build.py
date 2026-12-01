@@ -21,8 +21,10 @@ def patch_note():
     for bad in ('확인할 것', '초안', '[정할 것]', 'TODO'):
         if bad in body:
             sys.exit(f'패치노트 본문에 남은 메모: {bad}')
-    return (f"insert into public.world_patch_notes(note_id, title, body) values ('4.1.0', {q(title, 'pt')}, {q(body, 'pn')})\n"
-            f"on conflict (note_id) do update set title = excluded.title, body = excluded.body;\n")
+    sec = f"\n\n## {title}\n" + '\n'.join(l for l in body.split('\n') if not l.startswith('## '))
+    return (f"update public.world_patch_notes set body = body || {q(sec, 'pn')}\n"
+            f" where note_id = '4.0.0' and position({q('## ' + title, 'pk')} in body) = 0;\n"
+            f"delete from public.world_patch_notes where note_id = '4.1.0';\n")
 
 
 def main():
