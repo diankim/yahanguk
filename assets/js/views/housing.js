@@ -1,4 +1,4 @@
-import { rpc, act, store, on, esc, icon, $, $$, toast, guard, ask, openModal, closeModal, nameOf, GRADES } from '../core.js';
+import { rpc, act, store, on, esc, icon, $, $$, toast, guard, ask, openModal, closeModal, nameOf, GRADES, userScrolledSince } from '../core.js';
 import { loading, errorBox, panel, catItem } from './common.js';
 import { makeRoom, TW, TH, WALLH, ZU } from '../housing/render.js';
 import { FUR, WALL, PAPER, GROUND } from '../housing/furniture.js';
@@ -617,7 +617,8 @@ async function openPets(keepY = 0) {
   openModal({ title: '꼬마 동무', body, wide: true });
   const root = $('#modal');
   const mb = $('.modal-body', root), back = () => { if (mb && typeof keepY === 'number' && keepY > 0) mb.scrollTop = keepY; };
-  back(); setTimeout(back, 40);
+  const t0 = Date.now();
+  back(); setTimeout(() => { if (!userScrolledSince(t0)) back(); }, 40);
   const yNow = () => mb?.scrollTop || 0;
   root?.addEventListener('click', async e => {
     const b = e.target.closest('[data-adopt],[data-place],[data-prof],[data-nick],[data-token],[data-look],[data-carry],[data-unplace],[data-slotbuy],[data-skins],[data-skinbook]'); if (!b) return;

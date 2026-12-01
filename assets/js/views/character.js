@@ -1,5 +1,5 @@
 import { pickRows, pickerHtml, bindPicker, openItemPick } from './itempick.js';
-import { deathAt as deathTime, xpGot, rarTag, midBattle, gmBadge, ask, store, on, act, rpc, nameOf, JOBS, FACTIONS, esc, icon, bar, guard, $, $$, fmt, empty, segmented, bindSegmented, effectText, openModal, closeModal, toast, LEVEL_CAP, spOf, RAID_ON, scrollAfterModal, useItemAct, GRADES, JOB_LINE, COMBAT_LINES } from '../core.js';
+import { deathAt as deathTime, xpGot, rarTag, midBattle, gmBadge, ask, store, on, act, rpc, nameOf, JOBS, FACTIONS, esc, icon, bar, guard, $, $$, fmt, empty, segmented, bindSegmented, effectText, openModal, closeModal, toast, LEVEL_CAP, spOf, RAID_ON, scrollAfterModal, useItemAct, GRADES, JOB_LINE, COMBAT_LINES, userScrolledSince } from '../core.js';
 import { load, invalidate, panel, chip, loading, errorBox, MAJOR_FACTIONS, itemsText, safeZones, currentRegion, foldOpen } from './common.js';
 import { openStatus, yohwaOf, yohwaLine, yohwaDowned } from '../hud.js';
 import { focusRegion } from './map.js';
@@ -82,11 +82,11 @@ export function destroy() { off.forEach(f => f()); off = []; }
 async function draw(soft) {
   const body = $('#char-body', el); if (!body) return;
   if (!soft) body.innerHTML = loading();
-  const y = window.scrollY;
+  const y = window.scrollY, t0 = Date.now();
   dotSeen(sub);
   try { await ({ status, growth, faction, realm: realmTab, skills, idle, titles, look: lookTab })[sub](body); }
   catch (e) { body.innerHTML = errorBox(e.message); }
-  if (soft && y > 0 && body.isConnected) scrollAfterModal(y);
+  if (soft && y > 0 && body.isConnected && !userScrolledSince(t0)) scrollAfterModal(y);
 }
 
 export function combatRows(cur) {

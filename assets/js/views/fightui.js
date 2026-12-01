@@ -1,5 +1,5 @@
 import { JOB_PATHS } from '../jobicon.js';
-import { esc, icon, fmt, nameOf, JOBS, brief, $, $$, emit, loadCharacter, openLayer, spOf, scrollAfterModal, ask, store } from '../core.js';
+import { esc, icon, fmt, nameOf, JOBS, brief, $, $$, emit, loadCharacter, openLayer, spOf, scrollAfterModal, ask, store, userScrolledSince } from '../core.js';
 import { itemDesc, catItem, catalogList, load } from './common.js';
 import { USABLE, fxHtml } from './item.js';
 import { baseOf, isHq, haveOf } from '../hq.js';
@@ -130,7 +130,7 @@ export function itemTray({ title, bodyId, fill }) {
 export const resultBox = (ok, title, body = '', sub = '') => `<div class="raid-result ${ok ? 'ok' : 'bad'}"><b>${title}</b>${sub ? `<p class="rr-sub">${sub}</p>` : ''}
     ${body}</div>`;
 export function showResult(root) {
-  const box = root && $('.raid-result', root); if (!box) return;
+  const box = root && $('.raid-result', root); if (!box || userScrolledSince(Date.now() - 1500)) return;
   const head = Math.max(56, ...[...document.querySelectorAll('header, aside.hud, .app-header')].filter(x => /sticky|fixed/.test(getComputedStyle(x).position) && x.getBoundingClientRect().top < 160 && x.getBoundingClientRect().bottom < innerHeight / 2).map(x => x.getBoundingClientRect().bottom));
   scrollAfterModal(Math.max(0, Math.round(window.scrollY + box.getBoundingClientRect().top - head - 8)), true);
 }

@@ -1,4 +1,4 @@
-import { rarTag, openModal, closeModal, ask, db, store, on, act, rpc, emit, loadCharacter, friendlyError, nameOf, esc, icon, guard, $, $$, fmt, empty, toast, bagLimit, bagUsed, equippedIds, bar, registerNames, brief, MARKET_ONLY, stackOf, kindChip } from '../core.js';
+import { rarTag, openModal, closeModal, ask, db, store, on, act, rpc, emit, loadCharacter, friendlyError, nameOf, esc, icon, guard, $, $$, fmt, empty, toast, bagLimit, bagUsed, equippedIds, bar, registerNames, brief, MARKET_ONLY, stackOf, kindChip, userScrolledSince } from '../core.js';
 import { hit } from '../changes.js';
 import { load, loadPrices, chip, loading, errorBox, foldOpen, rarRow, loadEnh, enhTag } from './common.js';
 import { openItemInfo, loadLocks, isLocked, lockFree, lockTag } from './item.js';
@@ -610,9 +610,9 @@ function scrollerOf(el) {
   return document.scrollingElement;
 }
 export async function keepScroll(box, fn) {
-  const sc = scrollerOf(box), top = sc?.scrollTop || 0;
+  const sc = scrollerOf(box), top = sc?.scrollTop || 0, t0 = Date.now();
   box.style.minHeight = `${box.offsetHeight}px`;
-  try { await fn(); } finally { box.style.minHeight = ''; if (sc) sc.scrollTop = top; }
+  try { await fn(); } finally { box.style.minHeight = ''; if (sc && !userScrolledSince(t0)) sc.scrollTop = top; }
 }
 export function openStorage() {
   const m = openModal({ title: '창고', wide: true, body: '<div class="fac-body"></div>' });

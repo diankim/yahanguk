@@ -1,4 +1,4 @@
-import { rarTag, db, store, on, act, rpc, toast, ask, openModal, closeModal, friendlyError, nameOf, esc, icon, guard, $, $$, fmt, empty, segmented, bindSegmented, bar, bagLimit, bagUsed, effectText, brief, stackOf, JOB_ORDER } from '../core.js';
+import { rarTag, db, store, on, act, rpc, toast, ask, openModal, closeModal, friendlyError, nameOf, esc, icon, guard, $, $$, fmt, empty, segmented, bindSegmented, bar, bagLimit, bagUsed, effectText, brief, stackOf, JOB_ORDER, userScrolledSince } from '../core.js';
 import { load, invalidate, panel, chip, loading, errorBox, safeZones, catItem, foldOpen, rarRow, loadEnh, enhTag } from './common.js';
 import { equipRowLi, eqMini, bindRepair, DUR_NOTE } from './character.js';
 import { tokenRowHtml } from '../bond.js';
@@ -145,9 +145,10 @@ async function stay(sel, fn, box = document.querySelector('.view-host') || docum
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('hashchange', () => { box.style.minHeight = ''; delete box.dataset.stayHold; window.removeEventListener('scroll', onScroll); }, { once: true });
   }
+  const t0 = Date.now();
   await fn();
   const el = document.querySelector(sel);
-  if (before != null && el) {
+  if (before != null && el && !userScrolledSince(t0)) {
     const d = el.getBoundingClientRect().top - before;
     if (Math.abs(d) > 1) window.scrollBy(0, d);
   }

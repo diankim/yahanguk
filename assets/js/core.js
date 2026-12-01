@@ -496,7 +496,9 @@ function lockPage() {
   document.body.classList.add('has-modal');
 }
 let userScrollAt = 0;
-for (const k of ['touchstart', 'touchmove', 'wheel', 'keydown']) window.addEventListener(k, () => { userScrollAt = Date.now(); }, { passive: true });
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+for (const k of ['touchmove', 'wheel']) window.addEventListener(k, () => { userScrollAt = Date.now(); }, { passive: true });
+window.addEventListener('keydown', e => { if (SCROLL_KEYS.has(e.key) && !e.target?.closest?.('input, textarea, select, [contenteditable]')) userScrollAt = Date.now(); }, { passive: true });
 export const userScrolledSince = t => userScrollAt >= t;
 function unlockPage() {
   document.body.classList.remove('has-modal');

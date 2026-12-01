@@ -1,4 +1,4 @@
-import { store, on, act, rpc, ask, nameOf, esc, icon, guard, $, $$, fmt, empty, segmented, bindSegmented, bar, RAID_ON, openModal, closeModal, MARKET_ONLY, toast } from '../core.js';
+import { store, on, act, rpc, ask, nameOf, esc, icon, guard, $, $$, fmt, empty, segmented, bindSegmented, bar, RAID_ON, openModal, closeModal, MARKET_ONLY, toast, userScrolledSince } from '../core.js';
 import { openRegular, regularListHtml } from './regular.js';
 import { loreBundle, refreshLore } from '../lore.js';
 import { load, loadPrices, panel, chip, loading, errorBox, currentRegion, foldOpen, rarRow } from './common.js';
@@ -93,7 +93,8 @@ function bindQuests(body) {
     const inSide = sub === 'side' && !findQ.trim() && (lastSide?.[0]?.quests || []).some(q => q.quest_id === qid && q.kind === 'side' && !arcOf(q));
     if ((!li || li.offsetParent === null) && inSide && (sField || sStatus)) {
       sField = ''; sStatus = '';
-      side(body, true).then(() => { const t = body.querySelector(`[data-qid="${CSS.escape(qid)}"]`); if (!t) return; t.closest('details:not([open])')?.setAttribute('open', ''); t.querySelector('details')?.setAttribute('open', ''); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+      const t0 = Date.now();
+      side(body, true).then(() => { if (userScrolledSince(t0)) return; const t = body.querySelector(`[data-qid="${CSS.escape(qid)}"]`); if (!t) return; t.closest('details:not([open])')?.setAttribute('open', ''); t.querySelector('details')?.setAttribute('open', ''); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
       return;
     }
     if (!li || li.offsetParent === null) {
