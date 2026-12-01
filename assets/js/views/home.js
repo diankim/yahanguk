@@ -132,7 +132,7 @@ function partyHtml(p, s) {
   const row = m => `<li class="${isNear(m) ? 'near' : ''}"><span class="fdot" style="--fc:${factionColor(m.major_faction_id)}"></span>
       <b>${cardName(m.owner_id, m.character_name)}</b>${m.role === 'leader' ? `<span class="pt-lead">${icon('crown', 12)}파티장</span>` : ''}${mtChip(m, isNear(m))}
       <small>${esc(m.location || '')}${isNear(m) ? ' (같은 곳)' : ''}${state(m) ? ' · ' + state(m) : ''}</small>
-      <small class="pt-stat">체력 ${m.health} · 정신 ${m.mental ?? '-'} · 침식 ${m.erosion ?? 0}</small>
+      <small class="pt-stat">체력 ${m.health} · 정신 ${m.mental ?? '-'}${m.sp ? ` · ${esc(m.sp.name)} ${m.sp.n}` : ''} · 침식 ${m.erosion ?? 0}</small>
       ${m.downed && m.location === here && m.owner_id !== me ? `<button class="btn small primary" data-here="구조" data-rescue="${esc(m.owner_id)}">구조</button>` : ''}
       ${!m.downed && !m.expedition && isNear(m) ? `<button class="btn small" data-aid="${esc(m.owner_id)}" data-aid-name="${esc(m.character_name)}">돌보기</button>` : ''}</li>`;
   return `<section class="panel party-strip"><header class="panel-head"><h2>${icon('users', 16)} 파티 · ${p.members.length}명 <i class="help-q" role="img" aria-label="파티 안내" data-tip="${esc(`${near ? `같은 곳의 동료 ${near}명: 받는 피해 −${3 * Math.min(near, 3)}%·회복량 +4%. ` : '같은 곳에 있는 동료가 있으면 받는 피해가 줄고 회복량이 늘어납니다. '}${PARTY_EXP.who}와는 ${PARTY_EXP.fight}. 그리고 ${PARTY_EXP.bonus}.`)}">?</i></h2>
@@ -140,13 +140,14 @@ function partyHtml(p, s) {
     <div class="panel-body"><ul class="pt-list">${mates.map(row).join('')}</ul></div></section>`;
 }
 
-const AID_ITEMS = ['tonic', 'herbal_extract', 'herb', 'rejuv_pill', 'grand_pill', 'medicine_base', 'calm_brew', 'ward_talisman', 'purify_water'];
+const AID_SP = ['spirit_tea', 'clear_spirit_pill', 'spirit_qi_pill', 'moonlight_essence', 'heavenly_dew'];
+const AID_ITEMS = ['tonic', 'herbal_extract', 'herb', 'rejuv_pill', 'grand_pill', 'medicine_base', 'calm_brew', 'ward_talisman', 'purify_water', ...AID_SP];
 function openAid(target, name) {
   const inv = store.character.inventory || {}, medic = store.character.job_key === 'medic';
   const have = haveOf(AID_ITEMS, inv).map(k => [k, USABLE[k] || USABLE[baseOf(k)] || '']);
-  const m = openModal({ title: `${name} 돌보기`, body: `<p class="muted small">같은 곳에 있는 동료에게 약·부적을 씁니다.${medic ? ' 의무관이 쓰면 효과가 1.4배입니다.' : ''} 쓰러진 동료는 구조해야 합니다.</p>
-    ${have.length ? `<ul class="item-list">${have.map(([k, d]) => `<li class="${rarRow(k)}"><div class="item-main"><b>${esc(nameOf(k))} ×${fmt.num(inv[k])}</b><small>${esc(d)}${medic ? ' (×1.4)' : ''}</small></div><div class="item-act"><button class="btn small primary" data-here="동료 돌보기" data-aid-use="${esc(k)}">쓰기</button></div></li>`).join('')}</ul>`
-      : empty('가방에 동료에게 쓸 약·부적이 없습니다.')}` });
+  const m = openModal({ title: `${name} 돌보기`, body: `<p class="muted small">같은 곳에 있는 동료에게 약·부적·영력 회복약을 씁니다.${medic ? ' 의무관이 쓰면 체력·정신 회복이 1.4배입니다(영력·기력은 그대로).' : ''} 쓰러진 동료는 구조해야 합니다.</p>
+    ${have.length ? `<ul class="item-list">${have.map(([k, d]) => `<li class="${rarRow(k)}"><div class="item-main"><b>${esc(nameOf(k))} ×${fmt.num(inv[k])}</b><small>${esc(d)}${medic && !AID_SP.includes(baseOf(k)) ? ' (×1.4)' : ''}</small></div><div class="item-act"><button class="btn small primary" data-here="동료 돌보기" data-aid-use="${esc(k)}">쓰기</button></div></li>`).join('')}</ul>`
+      : empty('가방에 동료에게 쓸 약·부적·영력 회복약이 없습니다.')}` });
   $$('[data-aid-use]', m).forEach(b => b.onclick = () => guard(b, async () => { const r = await act('world_party_use_item', { p_target: target, p_item_id: b.dataset.aidUse }); closeModal(); return r; }));
 }
 
