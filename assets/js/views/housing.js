@@ -552,7 +552,12 @@ async function openStore() {
       if (dir === 'discard' && !(await ask(`${furName(id)} 하나를 버릴까요? 되돌릴 수 없습니다.`, { title: '가구 버리기', ok: '버리기', danger: true }))) return;
       const r = await act('world_housing_store_move', { p_item: id, p_qty: 1, p_dir: dir });
       snap = cabin ? await rpc('world_cabin_view', { p_owner: null }) : await rpc('world_housing_snapshot', { p_owner: null }); resetState();
-      const body = $('#modal .modal-body') || $('#modal .modal > div:last-child'); if (body) body.innerHTML = drawStore();
+      const body = $('#modal .modal-body') || $('#modal .modal > div:last-child');
+      if (body) {
+        const top = body.scrollTop, cols = [...body.querySelectorAll('.hs-st-col')].map(c => [c.dataset.col, c.querySelector('.hs-fgrid')?.scrollTop || 0]);
+        body.innerHTML = drawStore();
+        body.scrollTop = top; cols.forEach(([k, y]) => { const c = body.querySelector(`.hs-st-col[data-col="${k}"] .hs-fgrid`); if (c) c.scrollTop = y; });
+      }
       draw(); return r;
     });
   });
