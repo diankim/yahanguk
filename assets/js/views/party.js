@@ -25,7 +25,7 @@ export async function render(root) {
   el = root;
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('users', 14)} 함께 걷는 이들</p><h1>동료</h1></div>
     <button class="btn small ghost" id="party-refresh">${icon('back', 14)}<span>새로 보기</span></button></div><div id="party-body">${loading()}</div>`;
-  off.forEach(f => f()); off = [on('changed', ({ name = '' }) => draw(hit('people', name)))];
+  off.forEach(f => f()); off = [on('changed', ({ name = '' }) => { if (hit('letterLocal', name)) return; draw(hit('people', name)); })];
   $('#party-refresh', el).onclick = e => guard(e.currentTarget, () => draw(true), { success: '' });
   clearInterval(poll); poll = setInterval(() => { if (!document.hidden && el?.isConnected && !el.contains(document.activeElement?.closest('select,input'))) draw(false, true); }, 45000);
   await draw(true);

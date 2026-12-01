@@ -37,6 +37,7 @@ export const CHANGES = {
   boardPet: /pet_/,
   boardOther: /battle_action|field_|expedition|craft|fish|token_trade|trade_(direct|offer)|market|shop/,
   people: /party|circle|bond|letter|loot|friend|block|wedding|rescue|mentor/,
+  letterLocal: /^world_letter_(claim|mark|send)$/,
   env: /travel|rescue|character_delete/,
   expedition: /expedition/,
   fieldQuiet: /battle_action/,

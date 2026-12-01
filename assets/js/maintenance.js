@@ -8,7 +8,7 @@ const msg = q('[data-maint-message]'), when = q('[data-maint-checked]'), next = 
 const state = q('[data-maint-state]'), stateText = q('[data-maint-state-text]'), title = q('[data-maint-title]'), notes = q('[data-maint-notes]'), retry = q('[data-maint-retry]');
 const DEFAULT_MSG = msg?.textContent || '';
 const clock = d => d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-let nextAt = 0, busy = false;
+let nextAt = 0, busy = false, leaving = false;
 const LOADED = Date.now();
 
 function show(s) {
@@ -31,15 +31,18 @@ function show(s) {
 }
 
 async function check() {
-  if (busy) return;
+  if (busy || leaving) return;
   busy = true; if (retry) { retry.disabled = true; retry.textContent = '확인하는 중…'; }
   try {
     const s = await serverState();
     show(s);
     if (when) when.textContent = clock(new Date());
     if (s.state === 'open') {
+      leaving = true;
       let back = ''; try { back = sessionStorage.getItem('yh-return') || ''; sessionStorage.removeItem('yh-return'); } catch {}
-      setTimeout(() => location.replace('index.html' + back), 600);
+      const wait = 600 + Math.floor(Math.random() * 60000);
+      if (msg) msg.textContent = `한꺼번에 몰리지 않도록 차례로 들어갑니다. ${Math.ceil(wait / 1000)}초 안에 저절로 들어갑니다.`;
+      setTimeout(() => location.replace('index.html' + back), wait);
       return;
     }
     if (Date.now() - LOADED > 5 * 60000 && !document.querySelector('.help-ov')) { location.reload(); return; }
