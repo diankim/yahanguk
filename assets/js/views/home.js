@@ -257,8 +257,22 @@ function town(s, roster) {
     ${s.stamina ? townStamina(s.stamina) : ''}
     ${projectBand(r.project)}
     <div class="facilities">${tiles.map(([k, ic, n, d]) => `<button class="facility" data-fac="${k}">${icon(ic, 26)}<b>${esc(n)}</b><small ${k === 'inn' ? 'data-rest-line' : k === 'depart' ? 'data-tcd-home' : ''}>${esc(k === 'depart' && travelCdLeft() > 0 ? `다시 출발까지 ${fmt.remain(travelCdLeft())}` : d)}</small></button>`).join('')}${ugBoards(s).map(([k, b]) => `<a class="facility" href="#/gw/${esc(b.boss)}">${icon('flag', 26)}<b>${esc(b.name)}</b><small>${esc(ugReq())}</small></a><button class="facility" type="button" data-ug-shop="${esc(k)}">${icon('chest', 26)}<b>${esc(b.name)} 교환</b><small>${esc(ugShopTip(b))}</small></button>`).join('')}</div>
+    ${(s.spots || []).length ? spotsPanel(s, !!idleSt || !!store.expedition, true) : ''}
     ${fishPanel(!!idleSt || !!store.expedition)}
     ${people(roster, s.corpses)}`;
+}
+
+function spotsPanel(s, blocked, town) {
+  return `<section class="panel">
+        <header class="panel-head"><h2>${icon('leaf', 16)}채집터${helpQ('채집은 12초마다 한 번(같은 채집터는 5분 뒤에 다시) 할 수 있고, 한국 시각 하루 처음 10번은 탐색력이 들지 않습니다(그 뒤로는 탐색력 1).', '채집 안내')}</h2><span class="muted small">${s.hidden_spots && !town ? `숨은 채집터 ${s.hidden_spots}` : ''}</span></header>
+        <div class="panel-body">
+          ${(s.spots || []).length ? `<ul class="spots">${s.spots.map(p => `<li data-need-spot="${esc((p.items || []).join(','))}">
+              <div><b>${esc(p.name)}${pjTag(s, p.items)}</b><small>${esc(CAT[p.category] || '')} · ${(p.items || []).map(id => `<span data-need-item="${esc(id)}">${esc(nameOf(id))}</span>`).join(', ')}</small></div>
+              <button class="btn small primary" data-gather="${esc(p.spot_id)}" data-ready="${p.ready_at ? new Date(p.ready_at).getTime() : ''}" ${blocked ? 'disabled data-blocked="1"' : ''}>채집</button></li>`).join('')}</ul>`
+            : empty(s.hidden_spots ? '이곳의 채집터를 아직 찾지 못했습니다. 탐색해 보세요.' : '이곳에는 채집터가 없습니다.', 'leaf')}
+          ${meishoHtml(s.meisho, blocked)}
+        </div>
+      </section>`;
 }
 
 function townStamina(st) {
@@ -354,16 +368,7 @@ function field(s, roster, blocked) {
         </div>
       </section>
 
-      <section class="panel">
-        <header class="panel-head"><h2>${icon('leaf', 16)}채집터${helpQ('채집은 12초마다 한 번(같은 채집터는 5분 뒤에 다시) 할 수 있고, 한국 시각 하루 처음 10번은 탐색력이 들지 않습니다(그 뒤로는 탐색력 1).', '채집 안내')}</h2><span class="muted small">${s.hidden_spots ? `숨은 채집터 ${s.hidden_spots}` : ''}</span></header>
-        <div class="panel-body">
-          ${(s.spots || []).length ? `<ul class="spots">${s.spots.map(p => `<li data-need-spot="${esc((p.items || []).join(','))}">
-              <div><b>${esc(p.name)}${pjTag(s, p.items)}</b><small>${esc(CAT[p.category] || '')} · ${(p.items || []).map(id => `<span data-need-item="${esc(id)}">${esc(nameOf(id))}</span>`).join(', ')}</small></div>
-              <button class="btn small primary" data-gather="${esc(p.spot_id)}" data-ready="${p.ready_at ? new Date(p.ready_at).getTime() : ''}" ${blocked ? 'disabled data-blocked="1"' : ''}>채집</button></li>`).join('')}</ul>`
-            : empty(s.hidden_spots ? '이곳의 채집터를 아직 찾지 못했습니다. 탐색해 보세요.' : '이곳에는 채집터가 없습니다.', 'leaf')}
-          ${meishoHtml(s.meisho, blocked)}
-        </div>
-      </section>
+      ${spotsPanel(s, blocked)}
 
       </div>
       ${fishPanel(blocked)}
