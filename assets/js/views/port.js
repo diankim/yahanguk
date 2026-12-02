@@ -231,7 +231,7 @@ function yardPanel() {
       <small class="tr-items">${items.map(([k, i]) => `<span class="${i.have >= i.need ? 'ok' : ''}">${esc(i.name)} ${i.have}/${i.need}${i.have < i.need ? ` <em class="muted">(가진 ${have(k)})</em>` : ''}</span>`).join(' · ')}</small></li>`; }).join('');
   const body = `${ladder}<h3 class="sub-h">다음 배 · ${esc(p.name)} ${helpQ(TRADE.yardTip, '조선소')}</h3>
     <p class="tr-req"><span class="${lvOk ? 'ok' : 'bad'}">Lv.${p.lv}</span> · <span class="${gilOk ? 'ok' : 'bad'}">${fmt.jeon(p.gil)}</span></p>
-    ${w ? `<p class="hint warn">${icon('ship', 14)} ${esc(w)}</p>` : ''}
+    ${w && w !== why() ? `<p class="hint warn">${icon('ship', 14)} ${esc(w)}</p>` : ''}
     <ul class="tr-cats">${cats}</ul>
     <div class="btn-row"><button class="btn primary" data-tr="upgrade" data-here="배 짓기" ${off(w || (!p.done ? '아직 넣지 않은 재료가 있습니다.' : !lvOk ? `Lv.${p.lv}부터 지을 수 있습니다.` : !gilOk ? `전이 모자랍니다(필요 ${fmt.jeon(p.gil)}).` : ''))}>${icon('hammer', 15)} ${esc(p.name)} 짓기</button></div>`;
   const tn = Object.values(p.cats || {}).flatMap(c => Object.values(c.items || {})), pct = Math.floor(100 * tn.reduce((a, i) => a + i.have, 0) / Math.max(1, tn.reduce((a, i) => a + i.need, 0)));
@@ -259,6 +259,7 @@ function draw() {
   const sub = v.here ? TRADE.port(v.here)?.dock || '' : '';
   el.innerHTML = head(title, sub, `<span class="tr-gil">${icon('coin', 14)} ${fmt.jeon(v.gil)}</span>${helpQ(TRADE.help, '교역선')}`) + band()
     + (!v.here && !v.ship ? `<p class="hint">${esc(TRADE.away)}</p>` : '')
+    + (v.ship && why() ? `<p class="hint warn">${icon('ship', 14)} ${esc(why())} 그래서 배 고치기·짐 싣고 팔기·배 띄우기(보내 두기 포함)·조선 재료 넣기 단추가 꺼져 있습니다.</p>` : '')
     + `<div class="tr-wrap"><div class="tr-col">${boardPanel()}${cmpPanel()}${portsPanel()}</div><div class="tr-col">${shipPanel()}${holdPanel()}${sailPanel()}${yardPanel()}</div></div>${ledgerPanel()}`;
   const ld = $('.tr-p-ledger', el);
   if (ld) { ld.addEventListener('toggle', () => { if (ld.open) fillLedger(); }); if (ld.open) fillLedger(); }
