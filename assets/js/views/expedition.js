@@ -1,5 +1,5 @@
 import { ask, store, on, act, rpc, nameOf, esc, icon, guard, $, $$, fmt, empty, openModal, bar, bagLimit, bagUsed, loadCharacter, xpGot } from '../core.js';
-import { PARTY_EXP, EXP_MINUTES } from '../rules.js';
+import { PARTY_EXP, EXP_MINUTES, EXP_ROUNDS } from '../rules.js';
 import { GAMEDATA } from '../gamedata.js';
 import { chip, danger, load, loading, errorBox } from './common.js';
 import { hit } from '../changes.js';
@@ -104,7 +104,7 @@ export function renderExpedition(box, ov) {
         <div class="ground-list">${[...opts.filter(o => o.node_id === hereId), ...opts.filter(o => o.node_id !== hereId)].map(o => `<button class="ground ${o.node_id === pick.node ? 'on' : ''}" data-node="${esc(o.node_id)}" ${o.locked ? 'disabled' : ''}>
             <b class="g-name">${esc(o.name)}</b>
             <small>${o.node_id === hereId ? chip('지금 있는 곳', 'ok') : ''}${chip(DEPTH[o.depth] || '', o.depth >= 3 ? 'bad' : o.depth === 2 ? 'warn' : '')}${o.locked ? `Lv.${o.min_level}부터` : `${danger(o.danger)} 권장 Lv.${o.min_level}+ · 노정패 ${o.fare || 1}`}</small></button>`).join('')}</div>
-        <h3 class="sub-h">기간</h3><div class="chip-pick" data-pick="minutes">${DURATIONS.map(([m, l]) => `<button data-v="${m}" class="${m === pick.minutes ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <h3 class="sub-h">기간</h3><div class="chip-pick" data-pick="minutes">${DURATIONS.map(([m, l]) => `<button data-v="${m}" class="${m === pick.minutes ? 'on' : ''}"><b>${l}</b><small>${EXP_ROUNDS[m] || ''}회차</small></button>`).join('')}</div>
         <h3 class="sub-h">태세</h3><div class="stance-pick">${STANCES.map(([k, n, d]) => `<button data-stance="${k}" class="${k === pick.stance ? 'on' : ''}" title="${esc(d)}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
         <p class="stance-desc muted small">${esc((STANCES.find(x => x[0] === pick.stance) || [])[2] || '')}</p>
       </div>

@@ -702,7 +702,11 @@ body.chat-open .toasts { top: calc(var(--top-h) + 12px); bottom: auto; z-index: 
 .ground small { font-size: calc(12px * var(--fz, 1)); color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .ground.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
 .ground:disabled { opacity: .5; cursor: not-allowed; }
-.chip-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.chip-pick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.chip-pick button { display: grid; gap: 1px; justify-items: center; align-content: center; }
+.chip-pick button small { font-size: calc(10.5px * var(--fz, 1)); color: var(--muted); font-weight: 400; }
+.chip-pick button.on small { color: var(--gold); }
+@media (max-width: 520px) { .chip-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .chip-pick button, .stance-pick button { min-height: 38px; border-radius: var(--r-sm); border: var(--bw) solid var(--line); background: var(--surface-2); color: var(--text); font-weight: 600; cursor: pointer; padding: 6px; }
 .chip-pick button.on, .stance-pick button.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface-2)); }
 .stance-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
