@@ -1,6 +1,6 @@
 import { rpc, act, store, on, esc, icon, $, $$, toast, guard, ask, openModal, openLayer, closeModal, nameOf, GRADES, userScrolledSince } from '../core.js';
 import { loading, errorBox, panel, catItem } from './common.js';
-import { makeRoom, TW, TH, WALLH, ZU } from '../housing/render.js';
+import { makeRoom, TW, TH, WALLH, ZU, fishIcon } from '../housing/render.js';
 import { FUR, WALL, PAPER, GROUND } from '../housing/furniture.js';
 import { PETS, PET_SKINS, drawPet, drawEffect, petImage } from '../housing/petsprite.js';
 import { drawAvatar, registerDesigns } from '../housing/avatarsprite.js';
@@ -68,7 +68,7 @@ function resetState() {
   const cl = o => JSON.parse(JSON.stringify(o || []));
   const rs = roomsOf(); if (!rs[cur]?.open || rs[cur]?.why) cur = 0;
   const cr = curRoom();
-  state = { items: cl(snap.items).filter(inRoom).map(it => it.f ? { ...it, fg: it.f.map(id => catItem(id)?.rarity === 'legendary') } : it), wall: cl(snap.wall).filter(inRoom), paper: cr.paper, ground: cr.ground };
+  state = { items: cl(snap.items).filter(inRoom).map(it => it.f ? { ...it } : it), wall: cl(snap.wall).filter(inRoom), paper: cr.paper, ground: cr.ground };
   orig = counts(state); dirty = false; sel = null; pick = null;
   if (!cabin && snap.role === 'owner') rememberHome(snap);
   room = makeRoom(cr.size || snap.size, DEFS);
@@ -250,7 +250,7 @@ function loop() {
   const step = t => {
     if (!el || !cv) return;
     raf = requestAnimationFrame(step);
-    if (!pets.length && !fx.length && !folks.length) return;
+    if (!pets.length && !fx.length && !folks.length && !state?.items?.some(x => x.f?.length && FUR[x.k]?.tank)) return;
     if (t - lastDraw < 125 || document.hidden) return;
     lastDraw = t; pets.forEach(tickPet); folks.forEach(tickFolk); fx = fx.filter(f => f.until > Date.now()); paint();
   };
@@ -533,13 +533,17 @@ async function openTank(it) {
   const args = { p_room: cur, p_x: it.x, p_y: it.y, p_owner: snap.owner_id };
   let v;
   try { v = await rpc('world_housing_tank_view', args); } catch (e) { return toast(e.message, 'error'); }
-  const full = () => v.fish.length >= v.cap;
-  const fishHtml = () => v.fish.length ? `<ul class="hs-fgrid">${v.fish.map(f => `<li><p><b>${esc(f.name || nameOf(f.id))}</b>${f.named ? ' <small class="muted">명어</small>' : ''}</p>${v.can ? `<button class="btn small" data-here="수조 돌보기" data-tk-take="${f.i}">꺼내기</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted small">아직 아무것도 없습니다.</p>';
-  const bagLi = f => `<li data-tb="${esc(f.id)}"><p><b>${esc(f.name)}</b> <small class="muted" data-tn>×${f.n}${f.named ? ' · 명어' : ''}</small></p><button class="btn small" data-here="수조 돌보기" data-tk-put="${esc(f.id)}" ${full() ? 'disabled' : ''}>넣기</button></li>`;
+  const R = v.rules || { named_slots: 2, named_max: 1 }, slotOf = f => f.named ? R.named_slots : 1;
+  const used = () => v.fish.reduce((n, f) => n + slotOf(f), 0), namedIn = () => v.fish.filter(f => f.named).length;
+  const canPut = f => used() + slotOf(f) <= v.cap && !(f.named && namedIn() >= R.named_max);
+  const whyNot = f => f.named && namedIn() >= R.named_max ? `명어는 한 수조에 ${R.named_max}마리까지` : `칸이 모자랍니다(명어는 ${R.named_slots}칸)`;
+  const full = () => used() >= v.cap;
+  const fishHtml = () => v.fish.length ? `<ul class="hs-fgrid">${v.fish.map(f => `<li><p>${fishIcon(f.id)}<b>${esc(f.name || nameOf(f.id))}</b>${f.named ? ` <small class="muted">명어 · ${R.named_slots}칸</small>` : ''}</p>${v.can ? `<button class="btn small" data-here="수조 돌보기" data-tk-take="${f.i}">꺼내기</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted small">아직 아무것도 없습니다.</p>';
+  const bagLi = f => `<li data-tb="${esc(f.id)}"><p>${fishIcon(f.id)}<b>${esc(f.name)}</b> <small class="muted" data-tn>×${f.n}${f.named ? ` · 명어 ${R.named_slots}칸` : ''}</small></p><button class="btn small" data-here="수조 돌보기" data-tk-put="${esc(f.id)}" ${canPut(f) ? '' : `disabled title="${esc(whyNot(f))}"`}>넣기</button></li>`;
   const bagEmpty = '<p class="muted small">가방에 물고기가 없습니다.</p>';
   const bagHtml = () => v.bag.length ? `<ul class="hs-fgrid">${v.bag.map(bagLi).join('')}</ul>` : bagEmpty;
-  const body = `<p class="muted small">낚은 물고기를 ${v.cap}마리까지 넣어 둘 수 있습니다. 꺼내면 가방으로 돌아옵니다. 넣고 꺼내기는 안전지대에서 합니다. 물고기가 든 수조는 옮기거나 거둘 수 없습니다.</p>
-    <h4>수조 안 <small class="muted" data-tk-n>${v.fish.length}/${v.cap}</small></h4>
+  const body = `<p class="muted small">낚은 물고기를 ${v.cap}칸까지 넣어 둘 수 있습니다. 명어는 ${R.named_slots}칸을 차지하고 한 수조에 ${R.named_max}마리까지 들어갑니다. 꺼내면 가방으로 돌아옵니다. 넣고 꺼내기는 안전지대에서 합니다. 물고기가 든 수조는 옮기거나 거둘 수 없습니다.</p>
+    <h4>수조 안 <small class="muted" data-tk-n>${used()}/${v.cap}칸</small></h4>
     <div data-tk-fish>${fishHtml()}</div>
     ${v.can ? `<h4>가방의 물고기</h4><div data-tk-bag>${bagHtml()}</div>` : ''}`;
   const box = openModal({ title: FUR[it.k].name, wide: true, body });
@@ -548,7 +552,7 @@ async function openTank(it) {
     const wrap = $('[data-tk-bag]', box); if (!wrap) return;
     const f = v.bag.find(x => x.id === id), li = wrap.querySelector(`[data-tb="${CSS.escape(id)}"]`);
     if (!f) { li?.remove(); if (!v.bag.length) wrap.innerHTML = bagEmpty; return; }
-    if (li) { const t = $('[data-tn]', li); if (t) t.textContent = `×${f.n}${f.named ? ' · 명어' : ''}`; return; }
+    if (li) { const t = $('[data-tn]', li); if (t) t.textContent = `×${f.n}${f.named ? ` · 명어 ${R.named_slots}칸` : ''}`; return; }
     let ul = $('ul', wrap); if (!ul) { wrap.innerHTML = '<ul class="hs-fgrid"></ul>'; ul = $('ul', wrap); }
     const nx = v.bag[v.bag.indexOf(f) + 1], at = nx && ul.querySelector(`[data-tb="${CSS.escape(nx.id)}"]`);
     if (at) at.insertAdjacentHTML('beforebegin', bagLi(f)); else ul.insertAdjacentHTML('beforeend', bagLi(f));
@@ -570,11 +574,11 @@ async function openTank(it) {
     const si = (snap.items || []).find(x => (x.m || 0) === args.p_room && x.x === it.x && x.y === it.y && FUR[x.k]?.tank);
     const fl = Array.isArray(si?.f) ? si.f : [];
     const st = state?.items?.find(x => x.x === it.x && x.y === it.y && FUR[x.k]?.tank);
-    if (st && args.p_room === cur) { if (fl.length) { st.f = [...fl]; st.fg = fl.map(id => catItem(id)?.rarity === 'legendary'); } else { delete st.f; delete st.fg; } paint(); }
+    if (st && args.p_room === cur) { if (fl.length) st.f = [...fl]; else delete st.f; paint(); }
     v.fish = fl.map((id, i) => ({ i, id, ...(names.get(id) || { name: nameOf(id), named: false }) }));
     const fb = $('[data-tk-fish]', box); if (fb) fb.innerHTML = fishHtml();
-    const n = $('[data-tk-n]', box); if (n) n.textContent = `${v.fish.length}/${v.cap}`;
-    if (v.can) { if (fid) bagN(fid, extra.p_act === 'put' ? -1 : 1); $$('[data-tk-put]', box).forEach(x => { x.disabled = full(); }); }
+    const n = $('[data-tk-n]', box); if (n) n.textContent = `${used()}/${v.cap}칸`;
+    if (v.can) { if (fid) bagN(fid, extra.p_act === 'put' ? -1 : 1); $$('[data-tk-put]', box).forEach(x => { const f = v.bag.find(g => g.id === x.dataset.tkPut); const ok = f ? canPut(f) : !full(); x.disabled = !ok; x.title = ok ? '' : whyNot(f || {}); }); }
     return null;
   });
   box.addEventListener('click', e => {

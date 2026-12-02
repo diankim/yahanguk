@@ -1,6 +1,7 @@
 import { palOf, dimsOf } from './drawing.js';
 import { portraitPic } from './portraits.js';
 import { WALL_PAT, FLOOR_PAT } from './patterns.js';
+import { FISH_ART } from './fish_art.js';
 export const TW = 32, TH = 16, ZU = 20, WALLH = 78, PAD = 10;
 const rgb = h => { const n = parseInt(String(h).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 export const pack = (r, g, b) => (255 << 24 | b << 16 | g << 8 | r) >>> 0;
@@ -177,9 +178,9 @@ export function makeRoom(N, defs) {
   const dims = it => { const f = FUR[it.k]; if (!f) return [1, 1]; return it.r % 2 ? [f.D, f.W] : [f.W, f.D]; };
   function rotParts(f, r) {
     let Wd = f.W, ps = f.parts.map(p => Object.assign({ z: 0, t: 'box' }, p));
-    for (let i = 0; i < r; i++) { ps = ps.map(p => p.t === 'ell' ? Object.assign({}, p, { x: p.y, y: Wd - p.x }) : Object.assign({}, p, { x: p.y, y: Wd - p.x - p.w, w: p.d, d: p.w })); Wd = i % 2 ? f.W : f.D; }
-    const key = p => p.o != null ? p.o : p.t === 'ell' ? p.x + p.y : p.x + p.w / 2 + p.y + p.d / 2;
-    const e = 1e-6, on = (hi, lo) => hi.t !== 'ell' && lo.t !== 'ell' && Math.abs(hi.z - lo.z - lo.h) < .02 && hi.x >= lo.x - e && hi.x + hi.w <= lo.x + lo.w + e && hi.y >= lo.y - e && hi.y + hi.d <= lo.y + lo.d + e;
+    for (let i = 0; i < r; i++) { ps = ps.map(p => p.t === 'ell' || p.t === 'spr' ? Object.assign({}, p, { x: p.y, y: Wd - p.x }) : Object.assign({}, p, { x: p.y, y: Wd - p.x - p.w, w: p.d, d: p.w })); Wd = i % 2 ? f.W : f.D; }
+    const key = p => p.o != null ? p.o : p.t === 'ell' || p.t === 'spr' ? p.x + p.y : p.x + p.w / 2 + p.y + p.d / 2;
+    const e = 1e-6, on = (hi, lo) => hi.t !== 'ell' && lo.t !== 'ell' && hi.t !== 'spr' && lo.t !== 'spr' && Math.abs(hi.z - lo.z - lo.h) < .02 && hi.x >= lo.x - e && hi.x + hi.w <= lo.x + lo.w + e && hi.y >= lo.y - e && hi.y + hi.d <= lo.y + lo.d + e;
     const out = ps.sort((a, b) => (key(a) - key(b)) || (a.z - b.z));
     for (let n = 0, moved = true; moved && n < 64; n++) {
       moved = false;
@@ -202,22 +203,36 @@ export function makeRoom(N, defs) {
   }
   const FISH_C = ['#f0903a', '#e8e8e0', '#5a8ad0', '#e8c040', '#d85a4a', '#8ac05a', '#b88ad0', '#f0b8c8', '#7a9aa8', '#c8a060'];
   const TANK_SLOT = { 1: [[.42, .5, .34], [.62, .42, .5]], 2: [[.5, .42, .5], [.95, .6, .62], [1.35, .4, .44], [1.58, .6, .7], [.72, .3, .76]] };
-  function tankFish(f, fl, fg) {
-    const out = [], slots = TANK_SLOT[f.W] || TANK_SLOT[1];
-    fl.slice(0, slots.length).forEach((id, i) => {
-      let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-      const c = FISH_C[h % FISH_C.length], [x, y, z] = slots[i], dir = i % 2 ? 1 : -1;
-      if (fg[i]) out.push({ t: 'ell', x, y, z: z - .01, rx: 5, ry: 2.4, c: '#f0d060', o: -8.6 });
-      out.push({ t: 'ell', x: x - dir * .11, y, z, rx: 2, ry: 1.5, c: sh2(c), o: -8.5 }, { t: 'ell', x, y, z, rx: 4.2, ry: 1.9, c, o: -8.4 }, { t: 'ell', x: x + dir * .08, y: y - .02, z: z + .01, rx: .7, ry: .7, c: '#1a1a22', flat: 1, o: -8.3 });
+  const TANK_SWIM = { 1: { half: 7, z: [.3, .5] }, 2: { half: 15, z: [.42, .74] } };
+  const fishSeed = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  function tankFish(f, fl) {
+    const out = [], sw = TANK_SWIM[f.W] || TANK_SWIM[1], slots = TANK_SLOT[f.W] || TANK_SLOT[1], t = performance.now() / 1000, n = fl.length;
+    fl.forEach((id, i) => {
+      const h = fishSeed(id) + i * 977, a = FISH_ART[id];
+      if (!a) {
+        if (i >= slots.length) return;
+        const c = FISH_C[h % FISH_C.length], [x, y, z] = slots[i], dir = i % 2 ? 1 : -1;
+        out.push({ t: 'ell', x: x - dir * .11, y, z, rx: 2, ry: 1.5, c: sh2(c), o: -8.5 }, { t: 'ell', x, y, z, rx: 4.2, ry: 1.9, c, o: -8.4 }, { t: 'ell', x: x + dir * .08, y: y - .02, z: z + .01, rx: .7, ry: .7, c: '#1a1a22', flat: 1, o: -8.3 });
+        return;
+      }
+      const w = a.r[0].length, amp = Math.max(0, sw.half - w / 2), per = 7 + (h % 6), ph = (h % 628) / 100, ang = t * 2 * Math.PI / per + ph;
+      const z = sw.z[0] + (sw.z[1] - sw.z[0]) * (n > 1 ? i / (n - 1) : .5) + Math.sin(t * 1.6 + ph) * .05;
+      out.push({ t: 'spr', x: f.W / 2, y: f.D / 2, z, dx: amp * Math.sin(ang), flip: Math.cos(ang) > 0, art: a, o: -8.9 + i * .01 });
     });
     return out;
+  }
+  function drawFish(it, p, z0) {
+    const a = p.art, pal = a.pp || (a.pp = Object.fromEntries(Object.entries(a.p).map(([k, v]) => [k, P(v)])));
+    const [cx, cy] = iso(it.x + p.x, it.y + p.y, p.z * ZU + z0);
+    drawSprite((x, y, c) => put(layer, x, y, c), a.r, pal, Math.round(cx + p.dx - a.r[0].length / 2), Math.round(cy - a.r.length / 2), p.flip);
   }
   const sh2 = h => { const [r, g, b] = rgb(h); return '#' + [r, g, b].map(v => Math.round(v * .72).toString(16).padStart(2, '0')).join(''); };
   function drawItem(it) {
     const z0 = (it.z0 || 0) * ZU;
     if (FUR[it.k].spr) return drawSpr(it, FUR[it.k]);
-    const fd = FUR[it.k].tank && !it.demo ? { ...FUR[it.k], parts: [...FUR[it.k].parts.filter(p => p.o !== -15), ...tankFish(FUR[it.k], it.f || [], it.fg || [])] } : FUR[it.k];
+    const fd = FUR[it.k].tank && !it.demo ? { ...FUR[it.k], parts: [...FUR[it.k].parts.filter(p => p.o !== -15), ...tankFish(FUR[it.k], it.f || [])] } : FUR[it.k];
     for (const p of rotParts(fd, it.r || 0)) {
+      if (p.t === 'spr') { drawFish(it, p, z0); continue; }
       if (p.t === 'ell') { const [cx, cy] = iso(it.x + p.x, it.y + p.y, p.z * ZU + z0); if (p.dith) fillEllDith(layer, cx, cy, p.rx, p.ry, P(p.c), p.dith); else fillEll(layer, cx, cy, p.rx, p.ry, P(p.c)); if (!p.flat && !p.dith) fillEll(layer, cx - p.rx * .3, cy - p.ry * .35, Math.max(1, p.rx * .35), Math.max(1, p.ry * .3), sh(p.c, 1.14)); }
       else { alphaK = p.a || 0; drawBox(it.x, it.y, p, z0); alphaK = 0; if (p.view) drawView(it.x, it.y, p, z0); }
     }
@@ -373,4 +388,16 @@ export function makeRoom(N, defs) {
 export function drawSprite(put, rows, pal, x0, y0, flip = false) {
   const w = rows[0].length;
   for (let y = 0; y < rows.length; y++) for (let x = 0; x < w; x++) { const ch = rows[y][flip ? w - 1 - x : x]; if (ch !== '.' && pal[ch] != null) put(x0 + x, y0 + y, pal[ch]); }
+}
+
+const fishIcons = {};
+export function fishIcon(id) {
+  const a = FISH_ART[id]; if (!a) return '';
+  if (!fishIcons[id]) {
+    const w = a.r[0].length, h = a.r.length, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    a.r.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.' && a.p[ch]) { g.fillStyle = a.p[ch]; g.fillRect(x, y, 1, 1); } }));
+    fishIcons[id] = `<img class="fish-ic" src="${c.toDataURL()}" width="${w * 2}" height="${h * 2}" alt="">`;
+  }
+  return fishIcons[id];
 }

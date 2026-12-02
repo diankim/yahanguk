@@ -3879,6 +3879,7 @@ b.shadow { color: var(--sp); }
 .hs-fgrid li { display: flex; flex-direction: column; gap: 4px; padding: 7px 8px; border: 1px solid var(--line); border-radius: var(--r-sm); min-width: 0; }
 .hs-fgrid li p { margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .hs-fgrid li b { font-size: calc(13px * var(--fz, 1)); }
+.hs-fgrid .fish-ic { display: block; image-rendering: pixelated; margin-bottom: 3px; }
 .hs-fgrid li > span { display: flex; gap: 4px; justify-content: flex-end; margin-top: auto; }
 .hs-fgrid li > span .btn { flex: 1; }
 .hs-fgrid li.empty { grid-column: 1 / -1; border: 0; padding: 4px 0; }
