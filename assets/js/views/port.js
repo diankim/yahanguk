@@ -231,6 +231,7 @@ function yardPanel() {
       <small class="tr-items">${items.map(([k, i]) => `<span class="${i.have >= i.need ? 'ok' : ''}">${esc(i.name)} ${i.have}/${i.need}${i.have < i.need ? ` <em class="muted">(가진 ${have(k)})</em>` : ''}</span>`).join(' · ')}</small></li>`; }).join('');
   const body = `${ladder}<h3 class="sub-h">다음 배 · ${esc(p.name)} ${helpQ(TRADE.yardTip, '조선소')}</h3>
     <p class="tr-req"><span class="${lvOk ? 'ok' : 'bad'}">Lv.${p.lv}</span> · <span class="${gilOk ? 'ok' : 'bad'}">${fmt.jeon(p.gil)}</span></p>
+    ${w ? `<p class="hint warn">${icon('ship', 14)} ${esc(w)}</p>` : ''}
     <ul class="tr-cats">${cats}</ul>
     <div class="btn-row"><button class="btn primary" data-tr="upgrade" data-here="배 짓기" ${off(w || (!p.done ? '아직 넣지 않은 재료가 있습니다.' : !lvOk ? `Lv.${p.lv}부터 지을 수 있습니다.` : !gilOk ? `전이 모자랍니다(필요 ${fmt.jeon(p.gil)}).` : ''))}>${icon('hammer', 15)} ${esc(p.name)} 짓기</button></div>`;
   const tn = Object.values(p.cats || {}).flatMap(c => Object.values(c.items || {})), pct = Math.floor(100 * tn.reduce((a, i) => a + i.have, 0) / Math.max(1, tn.reduce((a, i) => a + i.need, 0)));
