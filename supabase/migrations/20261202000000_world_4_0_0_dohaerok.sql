@@ -1294,7 +1294,9 @@ begin
   end loop;
   return null;
 end $f$;
+grant create on schema public to fn_owner_field;
 alter function public.world_expedition_bonus_item(integer, text, double precision, text) owner to fn_owner_field;
+revoke create on schema public from fn_owner_field;
 revoke all on function public.world_expedition_bonus_item(integer, text, double precision, text) from public, anon, authenticated;
 select pg_temp.yh_hw_fix('public.world_expedition_settle(uuid, integer)'::regprocedure,
   'world_expedition_bonus_item(depth, e.stance, (e.minutes / 10.0) / total)', 'world_expedition_bonus_item(depth, e.stance, (e.minutes / 10.0) / total, r.region_id)');
@@ -1316,7 +1318,9 @@ create or replace function public.world_meisho_grade_at(p_region text, p_level i
 begin
   return coalesce((public.world_meisho_rules() #>> array['soil', 'realm', coalesce(public.world_region_realm(p_region), 'main')])::int, public.world_meisho_grade(p_level));
 end $f$;
+grant create on schema public to fn_owner_field;
 alter function public.world_meisho_grade_at(text, integer) owner to fn_owner_field;
+revoke create on schema public from fn_owner_field;
 revoke all on function public.world_meisho_grade_at(text, integer) from public, anon, authenticated;
 select pg_temp.yh_hw_fix('public.world_meisho_soil(text)'::regprocedure, 'g := public.world_meisho_grade(m.min_level);', 'g := public.world_meisho_grade_at(m.region_id, m.min_level);');
 select pg_temp.yh_hw_fix('public.world_meisho_card(uuid, text, jsonb)'::regprocedure, '''grade'', public.world_meisho_grade(m.min_level)', '''grade'', public.world_meisho_grade_at(m.region_id, m.min_level)');

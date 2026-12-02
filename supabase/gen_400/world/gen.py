@@ -627,7 +627,9 @@ begin
   end loop;
   return null;
 end $f$;
+grant create on schema public to fn_owner_field;
 alter function public.world_expedition_bonus_item(integer, text, double precision, text) owner to fn_owner_field;
+revoke create on schema public from fn_owner_field;
 revoke all on function public.world_expedition_bonus_item(integer, text, double precision, text) from public, anon, authenticated;
 select pg_temp.yh_hw_fix('public.world_expedition_settle(uuid, integer)'::regprocedure,
   'world_expedition_bonus_item(depth, e.stance, (e.minutes / 10.0) / total)', 'world_expedition_bonus_item(depth, e.stance, (e.minutes / 10.0) / total, r.region_id)');""")
