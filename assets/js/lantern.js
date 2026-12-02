@@ -52,7 +52,7 @@ export async function openLantern() {
       const body = st.draft.trim();
       if (!body) { toast('등불에 적을 글을 써 주세요.', 'error'); $('[data-lt-text]', box)?.focus(); return; }
       if ([...body].length > LANTERN.body_max) { toast(`등불에는 ${LANTERN.body_max}자까지 적을 수 있습니다.`, 'error'); return; }
-      guard(sendB, async () => { const r = await rpc('world_lantern_send', { p_body: body, p_shape: st.pick[0], p_color: st.pick[1] }); st.draft = ''; await read(); return r; });
+      guard(sendB, async () => { const r = await rpc('world_lantern_send', { p_body: body, p_shape: st.pick[0], p_color: st.pick[1] }); st.draft = ''; const t = $('[data-lt-text]', box); if (t) t.value = ''; await floatAway(); await read(); return r; });
     };
     const catchB = $('[data-lt-catch]', box);
     if (catchB) catchB.onclick = () => guard(catchB, async () => {
@@ -71,6 +71,12 @@ export async function openLantern() {
       });
     });
     $$('[data-lt-report]', box).forEach(b => b.onclick = () => openReport(Number(b.dataset.ltReport), read));
+  }
+  function floatAway() {
+    const pond = $('.lt-pond', box), svg = pond?.querySelector('svg');
+    if (!svg || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+    pond.classList.add('lt-sent');
+    return new Promise(res => setTimeout(res, 1400));
   }
   function showCaught(r) {
     const x = r.lantern;

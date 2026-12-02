@@ -4445,6 +4445,9 @@ body.wn.wn-soft::after { opacity: .4; animation: none; }
 .lt-pond small { color: color-mix(in srgb, #fff 82%, var(--lt-water)); font-size: calc(11.5px * var(--fz, 1)); position: relative; }
 .lt-pond.big { min-height: 150px; }
 .lt-pond.wide { min-height: 96px; }
+.lt-pond.lt-sent svg { animation: lt-sent 1.4s ease-in forwards; }
+.lt-pond.lt-sent small { opacity: 0; transition: opacity .4s; }
+@keyframes lt-sent { 0% { transform: translateY(0); opacity: 1; } 30% { transform: translate(-4px, -10px); } 100% { transform: translate(6px, -90px) scale(.6); opacity: 0; } }
 .lt-far { position: absolute; left: var(--lt-x); top: 34%; width: 10px; height: 12px; border-radius: 3px 3px 5px 5px; background: #ffd26a; box-shadow: 0 0 0 2px #1a120e; animation: lt-bob 3.4s ease-in-out infinite; animation-delay: var(--lt-d, 0s); }
 .lt-far:nth-child(2n) { top: 48%; background: #f26a4f; }
 .lt-far:nth-child(3n) { top: 40%; background: #78b8ee; }
