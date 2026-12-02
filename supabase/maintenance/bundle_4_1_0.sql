@@ -1707,8 +1707,38 @@ create table if not exists public.world_title_counts (
 alter table public.world_title_counts enable row level security;
 revoke all on public.world_title_counts from public, anon, authenticated;
 
+create table if not exists public.world_title_distinct (
+  owner_id uuid not null,
+  base text not null,
+  val text not null,
+  primary key (owner_id, base, val)
+);
+alter table public.world_title_distinct enable row level security;
+revoke all on public.world_title_distinct from public, anon, authenticated;
+
+create table if not exists public.world_gather_counts (
+  owner_id uuid not null,
+  item_id text not null,
+  n bigint not null default 0,
+  q bigint not null default 0,
+  mz boolean not null default false,
+  primary key (owner_id, item_id)
+);
+alter table public.world_gather_counts enable row level security;
+revoke all on public.world_gather_counts from public, anon, authenticated;
+
+create table if not exists public.world_craft_best (
+  owner_id uuid not null,
+  category text not null,
+  tier int not null,
+  primary key (owner_id, category)
+);
+alter table public.world_craft_best enable row level security;
+revoke all on public.world_craft_best from public, anon, authenticated;
+
 create table if not exists public.world_title_ev_bases (
   base text primary key,
+  kind text not null default 'ev',
   ev text not null,
   rule jsonb not null
 );
@@ -1719,6 +1749,10 @@ revoke all on public.world_title_ev_bases from public, anon, authenticated;
 create or replace function public.world_title_base(r jsonb) returns text
  language sql immutable set search_path to ''
 as $f$ select md5((r - 'n')::text) $f$;
+
+create or replace function public.world_events_keep_rules() returns jsonb
+ language sql immutable set search_path to ''
+as $f$ select '{"days": 7, "max_days": 30, "cap": 300000, "extra": [{"ev": "supply"}, {"ev": "explore"}, {"ev": "gather"}, {"ev": "combat", "p": {"defeated": true}}, {"ev": "explore", "p": {"outcome": "clue"}}]}'::jsonb $f$;
 
 create or replace function public.world_title_ev_match(r jsonb, pl jsonb, at timestamptz) returns boolean
  language sql stable set search_path to ''
@@ -1736,21 +1770,29 @@ as $f$
 declare added int;
 begin
   create temp table yh_new_bases on commit drop as
-  select distinct on (public.world_title_base(x)) public.world_title_base(x) as base, x ->> 'ev' as ev, x - 'n' as rule
+  select distinct on (public.world_title_base(x)) public.world_title_base(x) as base,
+         case when x ? 'ev' then 'ev' else 'distinct' end as kind, coalesce(x ->> 'ev', x ->> 'distinct') as ev, x - 'n' as rule
     from (select tc.rule as r from public.world_title_catalog tc where tc.rule is not null
-          union all select cc.rule from public.world_cosmetic_catalog cc where cc.rule is not null) s
-    cross join lateral (select s.r as x where s.r ? 'ev'
-                        union all select a from jsonb_array_elements(case when jsonb_typeof(s.r -> 'all') = 'array' then s.r -> 'all' else '[]'::jsonb end) a where a ? 'ev') y;
+          union all select cc.rule from public.world_cosmetic_catalog cc where cc.rule is not null
+          union all select v from jsonb_array_elements(public.world_events_keep_rules() -> 'extra') v) s
+    cross join lateral (select s.r as x where s.r ? 'ev' or s.r ? 'distinct'
+                        union all select a from jsonb_array_elements(case when jsonb_typeof(s.r -> 'all') = 'array' then s.r -> 'all' else '[]'::jsonb end) a where a ? 'ev' or a ? 'distinct') y;
   delete from yh_new_bases nb where exists (select 1 from public.world_title_ev_bases b where b.base = nb.base);
   select count(*) into added from yh_new_bases;
   if added > 0 then
-    insert into public.world_title_ev_bases(base, ev, rule) select base, ev, rule from yh_new_bases;
+    insert into public.world_title_ev_bases(base, kind, ev, rule) select base, kind, ev, rule from yh_new_bases;
     insert into public.world_title_counts(owner_id, base, n)
     select e.actor_id, b.base, count(*)
-      from public.world_events e join yh_new_bases b on b.ev = e.event_type
+      from public.world_events e join yh_new_bases b on b.kind = 'ev' and b.ev = e.event_type
      where e.actor_id is not null and public.world_title_ev_match(b.rule, e.payload, e.created_at)
      group by 1, 2
     on conflict (owner_id, base) do update set n = excluded.n;
+    insert into public.world_title_distinct(owner_id, base, val)
+    select distinct e.actor_id, b.base, e.payload ->> (b.rule ->> 'key')
+      from public.world_events e join yh_new_bases b on b.kind = 'distinct' and b.ev = e.event_type
+     where e.actor_id is not null and e.payload ? (b.rule ->> 'key') and e.payload ->> (b.rule ->> 'key') is not null
+       and (not b.rule ? 'has' or e.payload ? (b.rule ->> 'has'))
+    on conflict do nothing;
   end if;
   drop table yh_new_bases;
   return added;
@@ -1760,12 +1802,33 @@ revoke all on function public.world_title_counts_sync() from public, anon, authe
 create or replace function public.world_title_count_trg() returns trigger
  language plpgsql security definer set search_path to 'pg_catalog', 'public'
 as $f$
+declare pl jsonb := coalesce(new.payload, '{}'::jsonb);
 begin
   if new.actor_id is null then return new; end if;
   insert into public.world_title_counts(owner_id, base, n)
   select new.actor_id, b.base, 1 from public.world_title_ev_bases b
-   where b.ev = new.event_type and public.world_title_ev_match(b.rule, coalesce(new.payload, '{}'::jsonb), new.created_at)
+   where b.ev = new.event_type and b.kind = 'ev' and public.world_title_ev_match(b.rule, pl, new.created_at)
   on conflict (owner_id, base) do update set n = public.world_title_counts.n + 1;
+  insert into public.world_title_distinct(owner_id, base, val)
+  select new.actor_id, b.base, pl ->> (b.rule ->> 'key') from public.world_title_ev_bases b
+   where b.ev = new.event_type and b.kind = 'distinct' and pl ? (b.rule ->> 'key') and pl ->> (b.rule ->> 'key') is not null
+     and (not b.rule ? 'has' or pl ? (b.rule ->> 'has'))
+  on conflict do nothing;
+  if new.event_type = 'gather' and pl ? 'item_id' then
+    insert into public.world_gather_counts(owner_id, item_id, n, q, mz)
+    values (new.actor_id, pl ->> 'item_id', 1, coalesce((pl ->> 'qty')::int, 1), pl ? 'meisho_id')
+    on conflict (owner_id, item_id) do update set n = public.world_gather_counts.n + 1, q = public.world_gather_counts.q + excluded.q, mz = public.world_gather_counts.mz or excluded.mz;
+  end if;
+  if new.event_type = 'gather' and pl ? 'meisho_id' and jsonb_typeof(pl -> 'extra') = 'object' then
+    insert into public.world_gather_counts(owner_id, item_id, n, q, mz)
+    select new.actor_id, x, 0, 0, true from jsonb_object_keys(pl -> 'extra') x
+    on conflict (owner_id, item_id) do update set mz = true;
+  end if;
+  if new.event_type = 'craft' and pl ? 'output' then
+    insert into public.world_craft_best(owner_id, category, tier)
+    select new.actor_id, i.category, i.tier from public.world_item_catalog i where i.item_id = pl ->> 'output' and i.tier is not null
+    on conflict (owner_id, category) do update set tier = greatest(public.world_craft_best.tier, excluded.tier);
+  end if;
   return new;
 end $f$;
 revoke all on function public.world_title_count_trg() from public, anon, authenticated;
@@ -1776,27 +1839,32 @@ create trigger trg_world_a0_title_count after insert on public.world_events for 
 create or replace function public.world_title_ev_count(p_owner uuid, p_rule jsonb) returns bigint
  language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
 as $f$
-#variable_conflict use_column
+declare k text;
 begin
-  return (select * from (select case when exists (select 1 from public.world_title_ev_bases b where b.base = public.world_title_base(p_rule))
-    then coalesce((select c.n from public.world_title_counts c where c.owner_id = p_owner and c.base = public.world_title_base(p_rule)), 0) end) yhq limit 1);
+  select b.kind into k from public.world_title_ev_bases b where b.base = public.world_title_base(p_rule);
+  if k is null then return null; end if;
+  if k = 'distinct' then
+    return (select count(*) from public.world_title_distinct d where d.owner_id = p_owner and d.base = public.world_title_base(p_rule));
+  end if;
+  return coalesce((select c.n from public.world_title_counts c where c.owner_id = p_owner and c.base = public.world_title_base(p_rule)), 0);
 end $f$;
 
 do $$
 declare x text;
 begin
   for x in select rolname from pg_roles where rolname like 'fn\_owner%' or rolname = 'service_role' loop
-    execute format('grant select on public.world_title_counts, public.world_title_ev_bases to %I', x);
+    execute format('grant select on public.world_title_counts, public.world_title_ev_bases, public.world_title_distinct, public.world_gather_counts, public.world_craft_best to %I', x);
   end loop;
 end $$;
 select pg_temp.yh_share('public.world_title_base(jsonb)');
+select pg_temp.yh_share('public.world_events_keep_rules()');
 select pg_temp.yh_share('public.world_title_ev_match(jsonb, jsonb, timestamptz)');
 select pg_temp.yh_share('public.world_title_ev_count(uuid, jsonb)');
 
 select pg_temp.yh_fix('world_title_rule_ok(uuid,jsonb)', array[
   $o$ELSIF p_rule ? 'ev' THEN
     SELECT k INTO ik$o$,
-  $n$ELSIF p_rule ? 'ev' AND public.world_title_ev_count(p_owner, p_rule) IS NOT NULL THEN
+  $n$ELSIF (p_rule ? 'ev' OR p_rule ? 'distinct') AND public.world_title_ev_count(p_owner, p_rule) IS NOT NULL THEN
     RETURN public.world_title_ev_count(p_owner, p_rule) >= n;
   ELSIF p_rule ? 'ev' THEN
     SELECT k INTO ik$n$
@@ -1804,7 +1872,7 @@ select pg_temp.yh_fix('world_title_rule_ok(uuid,jsonb)', array[
 
 select pg_temp.yh_fix('world_title_rule_progress(uuid,jsonb)', array[
   $o$elsif p_rule ? 'ev' then$o$,
-  $n$elsif p_rule ? 'ev' and public.world_title_ev_count(p_owner, p_rule) is not null then
+  $n$elsif (p_rule ? 'ev' or p_rule ? 'distinct') and public.world_title_ev_count(p_owner, p_rule) is not null then
     v := public.world_title_ev_count(p_owner, p_rule);
   elsif p_rule ? 'ev' then$n$
 ]);
@@ -1812,11 +1880,104 @@ select pg_temp.yh_fix('world_title_rule_progress(uuid,jsonb)', array[
 select pg_temp.yh_fix('world_character_purge(uuid)', array[
   $o$  delete from public.world_title_presets where owner_id = p_uid;$o$,
   $n$  delete from public.world_title_presets where owner_id = p_uid;
-  delete from public.world_title_counts where owner_id = p_uid;$n$
+  delete from public.world_title_counts where owner_id = p_uid;
+  delete from public.world_title_distinct where owner_id = p_uid;
+  delete from public.world_gather_counts where owner_id = p_uid;
+  delete from public.world_craft_best where owner_id = p_uid;$n$
 ]);
 
 select set_config('statement_timeout', '0', true);
 select public.world_title_counts_sync();
+insert into public.world_gather_counts(owner_id, item_id, n, q, mz)
+select e.actor_id, e.payload ->> 'item_id', count(*), sum(coalesce((e.payload ->> 'qty')::int, 1)), bool_or(e.payload ? 'meisho_id')
+  from public.world_events e where e.event_type = 'gather' and e.actor_id is not null and e.payload ? 'item_id' group by 1, 2
+on conflict (owner_id, item_id) do update set n = excluded.n, q = excluded.q, mz = excluded.mz;
+insert into public.world_gather_counts(owner_id, item_id, n, q, mz)
+select distinct e.actor_id, x, 0, 0, true from public.world_events e, jsonb_object_keys(e.payload -> 'extra') x
+ where e.event_type = 'gather' and e.actor_id is not null and e.payload ? 'meisho_id' and jsonb_typeof(e.payload -> 'extra') = 'object'
+on conflict (owner_id, item_id) do update set mz = true;
+insert into public.world_craft_best(owner_id, category, tier)
+select e.actor_id, i.category, max(i.tier) from public.world_events e join public.world_item_catalog i on i.item_id = e.payload ->> 'output'
+ where e.event_type = 'craft' and e.actor_id is not null and i.tier is not null group by 1, 2
+on conflict (owner_id, category) do update set tier = excluded.tier;
+
+select pg_temp.yh_fix('world_codex_rule_count(uuid,jsonb)', array[
+  $o$    when 'gather' then (select count(distinct e.payload ->> 'item_id') from public.world_events e
+      where e.actor_id = p_owner and e.event_type = 'gather' and e.payload ->> 'item_id' in (select unnest(s.loot_items) from public.world_gathering_spots s where s.active))$o$,
+  $n$    when 'gather' then (select count(*) from public.world_gather_counts g
+      where g.owner_id = p_owner and g.n > 0 and g.item_id in (select unnest(s.loot_items) from public.world_gathering_spots s where s.active))$n$
+]);
+
+select pg_temp.yh_fix('world_gather_codex_snapshot()', array[
+  $o$'got', exists (select 1 from public.world_events e
+        where e.actor_id = uid and e.event_type = 'gather' and e.payload ? 'meisho_id' and (e.payload ->> 'item_id' = i.v or coalesce(e.payload -> 'extra', '{}'::jsonb) ? i.v)))$o$,
+  $n$'got', exists (select 1 from public.world_gather_counts g where g.owner_id = uid and g.item_id = i.v and g.mz))$n$,
+  $o$got as (select e.payload ->> 'item_id' as item_id, count(*) as n, sum(coalesce((e.payload ->> 'qty')::int, 1)) as q
+          from public.world_events e where e.actor_id = uid and e.event_type = 'gather' and e.payload ? 'item_id' group by 1)$o$,
+  $n$got as (select g.item_id, g.n, g.q from public.world_gather_counts g where g.owner_id = uid and g.n > 0)$n$
+]);
+
+select pg_temp.yh_fix('world_pet_skin_prog(uuid,jsonb,jsonb)', array[
+  $o$    select count(*) into v from (select 1 from public.world_events e join public.world_item_catalog i on i.item_id = e.payload ->> 'output'
+     where e.actor_id = p_uid and e.event_type = 'craft' and i.tier >= (p_rule ->> 'tier')::int
+       and i.category in (select jsonb_array_elements_text(p_rule -> 'cats')) limit 1) z;$o$,
+  $n$    select count(*) into v from (select 1 from public.world_craft_best b where b.owner_id = p_uid and b.tier >= (p_rule ->> 'tier')::int
+       and b.category in (select jsonb_array_elements_text(p_rule -> 'cats')) limit 1) z;$n$
+]);
+
+select pg_temp.yh_fix('world_tutorial_snapshot()', array[
+  $o$      'supply', (select count(*) from (select 1 from public.world_events e where e.actor_id = uid and e.event_type = 'supply' limit 3) x),
+      'outside', (select count(*) from (select 1 from public.world_events e where e.actor_id = uid and e.event_type = 'explore' limit 3) x)$o$,
+  $n$      'supply', least(3, coalesce(public.world_title_ev_count(uid, '{"ev": "supply"}'), 0)),
+      'outside', least(3, coalesce(public.world_title_ev_count(uid, '{"ev": "explore"}'), 0))$n$,
+  $o$      'search', (select count(*) from (select 1 from public.world_events e where e.actor_id = uid and e.event_type = 'explore' limit 3) x),
+      'gather', (select count(*) from (select 1 from public.world_events e where e.actor_id = uid and e.event_type = 'gather' limit 3) x),
+      'victory', (select count(*) from (select 1 from public.world_events e where e.actor_id = uid and e.event_type = 'combat' and e.payload ->> 'defeated' = 'true' limit 3) x),
+      'clue', (select count(*) from (select 1 from public.world_events e where e.actor_id = uid and e.event_type = 'explore' and e.payload ->> 'outcome' = 'clue' limit 3) x)));$o$,
+  $n$      'search', least(3, coalesce(public.world_title_ev_count(uid, '{"ev": "explore"}'), 0)),
+      'gather', least(3, coalesce(public.world_title_ev_count(uid, '{"ev": "gather"}'), 0)),
+      'victory', least(3, coalesce(public.world_title_ev_count(uid, '{"ev": "combat", "p": {"defeated": true}}'), 0)),
+      'clue', least(3, coalesce(public.world_title_ev_count(uid, '{"ev": "explore", "p": {"outcome": "clue"}}'), 0))));$n$
+]);
+
+select pg_temp.yh_fix('world_mentor_board()', array[
+  $o$'last_active', (select max(e.created_at) from public.world_events e where e.actor_id = p.owner_id))$o$,
+  $n$'last_active', coalesce((select max(e.created_at) from public.world_events e where e.actor_id = p.owner_id), c.updated_at))$n$
+]);
+
+create or replace function public.world_events_trim() returns int
+ language plpgsql security definer set search_path to 'pg_catalog', 'public'
+as $f$
+declare r jsonb := public.world_events_keep_rules(); n int;
+begin
+  with keep_from as (
+    select c.owner_id,
+           greatest(now() - make_interval(days => (r ->> 'max_days')::int),
+                    least(now() - make_interval(days => (r ->> 'days')::int),
+                          coalesce((select min(q.step_started_at) from public.world_quest_progress q where q.owner_id = c.owner_id and q.done_at is null), 'infinity'),
+                          coalesce((select max(q.done_at) from public.world_quest_progress q where q.owner_id = c.owner_id), 'infinity'),
+                          coalesce((select min(x.step_started_at) from public.world_quest_replays x where x.owner_id = c.owner_id), 'infinity'),
+                          coalesce((select min(f.step_started_at) from public.world_faction_progress f where f.owner_id = c.owner_id and (f.join_done_at is null or f.rank < 5)), 'infinity'))) as t
+      from public.world_characters c),
+  last_travel as (
+    select distinct on (e.actor_id) e.id from public.world_events e
+     where e.event_type = 'travel' and e.payload ? 'travel_history_id' order by e.actor_id, e.created_at desc),
+  gone as (
+    select e.id from public.world_events e left join keep_from k on k.owner_id = e.actor_id
+     where e.created_at < coalesce(k.t, now() - make_interval(days => (r ->> 'days')::int))
+       and e.created_at < now() - make_interval(days => (r ->> 'days')::int)
+       and e.id not in (select id from last_travel)
+     order by e.created_at limit (r ->> 'cap')::int)
+  delete from public.world_events e using gone where e.id = gone.id;
+  get diagnostics n = row_count;
+  return n;
+end $f$;
+revoke all on function public.world_events_trim() from public, anon, authenticated;
+
+select pg_temp.yh_fix('world_housekeeping()', array[
+  $o$  return jsonb_build_object('notifications', a, 'chat', b, 'circle', m, 'party', p, 'ledger', c, 'trails', t);$o$,
+  $n$  return jsonb_build_object('notifications', a, 'chat', b, 'circle', m, 'party', p, 'ledger', c, 'trails', t, 'events', public.world_events_trim());$n$
+]);
 
 update public.world_patch_notes set body = body || $pn$
 
@@ -1841,6 +2002,7 @@ update public.world_patch_notes set body = body || $pn$
 - [화면] 창고·대장간·거래소·마구간·별채(동무·수조·곳간·도안·그림첩·초상)·뒤뜰 밭·항구·세력 비고·권역 인연·서신·등불 편지·무용담 교환에서 한 줄을 처리할 때 창 전체를 다시 불러오지 않고 그 줄만 바뀝니다. 깜빡임과 목록이 맨 위로 올라가던 일이 줄고, 적어 둔 수량도 그대로 남습니다.
 - [화면] 현장에서 다른 조사원이 오가거나 동료 상태가 바뀔 때 현장 전체를 다시 그리지 않고 「여기 있는 이들」·파티 칸만 바뀝니다.
 - [채팅] 채팅 연결 일부가 끊겼을 때 끊긴 채널만 다시 읽어, 서버에 가는 요청을 줄였습니다.
+- [칭호] 칭호 창이 더 빨리 열리고, 행동할 때마다 하던 칭호 판정도 가벼워졌습니다. 칭호 진행 숫자와 얻는 조건은 그대로입니다.
 - [서버] 접속할 때나 화면을 바꿀 때 한꺼번에 몰려 나가던 요청을 차례로 나눠 보내, 사람이 많이 들어올 때도 서버가 덜 붐비게 했습니다.
 - [서버] 점검이 끝날 때 점검 화면에서 기다리던 분들이 한꺼번에 들어오지 않도록, 1분 안에서 차례로 들어오게 했습니다.$pn$
  where note_id = '4.0.0' and position($pk$## 4.1 · 함께 서는 이들$pk$ in body) = 0;
