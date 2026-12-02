@@ -1,4 +1,5 @@
 import { store, on, rpc, midBattle, throttle } from './core.js';
+import { hit } from './changes.js';
 
 const seenKey = k => `yh-dot-seen:${k}:${store.character?.owner_id || ''}`;
 const seen = k => { try { return !!localStorage.getItem(seenKey(k)); } catch { return false; } };
@@ -42,6 +43,6 @@ export function mountTitleDot() {
   setTimeout(refreshTitleDot, 2500);
   const soon = throttle(refreshTitleDot, 120000);
   on('character', () => paintTitleDot());
-  on('changed', ev => { if (midBattle(ev)) return; if (ev?.name === 'world_skill_choose') { setTimeout(refreshTitleDot, 300); return; } clearTimeout(timer); timer = setTimeout(soon, 1500); });
+  on('changed', ev => { if (midBattle(ev)) return; if (hit('dots', ev?.name)) { setTimeout(refreshTitleDot, 300); return; } clearTimeout(timer); timer = setTimeout(soon, 1500); });
   window.addEventListener('yh-note', e => { if (/title|cosmetic/.test(e.detail?.kind || '')) setTimeout(refreshTitleDot, 500); if (e.detail?.kind === 'faction_open') paintTitleDot(); if (e.detail?.kind === 'realm_bond') setTimeout(refreshTitleDot, 500); });
 }
