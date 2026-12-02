@@ -68,11 +68,53 @@ revoke all on function public.world_tank_used(jsonb) from public, anon, authenti
 select pg_temp.yh_share('public.world_tank_rules()');
 select pg_temp.yh_share('public.world_tank_used(jsonb)');
 
+create or replace function public.world_cabin_crew(p_owner uuid) returns uuid[]
+ language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
+as $f$
+declare sid uuid := (select s.ship_id from public.world_ships s where s.owner_id = p_owner);
+begin
+  if sid is null then return '{}'::uuid[]; end if;
+  return array(select a.owner_id from public.world_trade_aboard a join public.world_trade_voyages v on v.voyage_id = a.voyage_id
+                where v.status in ('board', 'sail', 'raid') and sid = any (v.ships) order by (a.owner_id = p_owner) desc, a.joined_at);
+end $f$;
+
+create or replace function public.world_cabin_folks(p_owner uuid) returns jsonb
+ language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
+as $f$
+begin
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', c.owner_id, 'name', c.character_name, 'job', c.job_key, 'look', public.world_avatar_look_of(c.owner_id), 'room', 0) order by o), '[]'::jsonb)
+            from unnest(public.world_cabin_crew(p_owner)) with ordinality u(id, o) join public.world_characters c on c.owner_id = u.id);
+end $f$;
+
+create or replace function public.world_cabin_card(p_owner uuid) returns boolean
+ language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
+as $f$
+declare uid uuid := public.fn_owner_auth_uid();
+begin
+  return uid is not null and uid <> p_owner and public.world_cabin_size(p_owner) > 0 and public.world_cabin_can_view(uid, p_owner);
+end $f$;
+
+select pg_temp.yh_fix('world_cabin_view(uuid)', array[
+  $o$    'pets', '[]'::jsonb, 'avatars', '[]'::jsonb, 'kin', '[]'::jsonb);$o$,
+  $n$    'pets', '[]'::jsonb, 'avatars', public.world_cabin_folks(own), 'kin', '[]'::jsonb,
+    'avatar_designs', public.world_outfit_design_map(uid, (select coalesce(array_agg(x), '{}'::bigint[]) from jsonb_array_elements(public.world_cabin_folks(own)) r, unnest(public.world_avatar_design_ids(r -> 'look')) x)));$n$
+]);
+
+select pg_temp.yh_fix('world_character_card(uuid)', array[
+  $o$'kin', public.world_kin_brief(c.owner_id, false),$o$,
+  $n$'kin', public.world_kin_brief(c.owner_id, false), 'cabin', public.world_cabin_card(c.owner_id),$n$
+]);
+
+select pg_temp.yh_share('public.world_cabin_crew(uuid)');
+select pg_temp.yh_share('public.world_cabin_folks(uuid)');
+select pg_temp.yh_share('public.world_cabin_card(uuid)');
+
 update public.world_patch_notes set body = body || $pn$
 
 ## 4.1.1
 - [별채] 수조 속 물고기가 어종마다 제 모습과 빛깔을 갖고, 수조 안을 천천히 오가며 헤엄칩니다. 명어는 저마다 따로 그린 모습으로 보입니다.
-- [별채] 명어는 수조에서 두 칸을 차지하고, 한 수조에 한 마리만 넣을 수 있습니다.$pn$
+- [별채] 명어는 수조에서 두 칸을 차지하고, 한 수조에 한 마리만 넣을 수 있습니다.
+- [교역선] 같은 파티원의 배 객실을 조사원 카드의 「객실 구경」으로 볼 수 있습니다(그 배가 대 있는 항구에 함께 있거나 그 배를 함께 타고 갈 때). 항해하는 동안에는 배에 탄 사람들이 객실 안에 서 있습니다.$pn$
  where note_id = '4.0.0' and position($pk$## 4.1.1$pk$ in body) = 0;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261202110000', now())

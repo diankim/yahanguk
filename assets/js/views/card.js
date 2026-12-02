@@ -55,6 +55,7 @@ async function draw(box, id) {
         : inviteWhy ? `<button class="btn small" disabled title="${esc(inviteWhy)}">${icon('users', 14)}<span>파티 초대 · ${esc(inviteWhy)}</span></button>` : ''}
       ${!c.is_dead && circles().some(x => (x.role === 'leader' || x.role === 'manager') && !x.members.some(mm => mm.owner_id === c.owner_id)) ? `<button class="btn small" data-do="circle">${icon('chat', 14)}<span>모임에 초대</span></button>` : ''}
       ${c.housing ? `<button class="btn small" data-do="house">${icon('home', 14)}<span>${c.mine ? '내 별채' : '별채 구경'}</span></button>` : ''}
+      ${c.cabin ? `<button class="btn small" data-do="cabin">${icon('ship', 14)}<span>객실 구경</span></button>` : ''}
       ${c.same_party ? chip('같은 파티', 'accent') : ''}
       ${isPartner ? chip('정인', 'accent') : canBond ? `<button class="btn small" data-do="bond">${tokenSvg('heart', 14)}<span>연리 맺기</span></button>` : ''}
       ${c.same_place && !c.is_dead && !c.downed ? `<button class="btn small" data-do="trade">${icon('coin', 14)}<span>거래 제안</span></button>` : ''}
@@ -114,6 +115,7 @@ async function run(b, c, box) {
     if (c.mine) { close(); return window.yahangGo?.('house', ''); }
     return guard(b, () => visitHouse(id, close));
   }
+  if (k === 'cabin') { close(); return window.yahangGo?.('house', 'cabin/' + id); }
   if (k === 'rescue') return guard(b, async () => { const r = await act('world_rescue_character', { p_target: id }); again(); return r; });
   if (k === 'block') {
     if (!(await ask(`${c.character_name}님을 차단할까요?\n친구 관계가 끊기고, 귓속말·친구 신청·파티 초대·거래 제안을 받지 않으며 채팅에서도 보이지 않습니다.`, { title: '차단하기', ok: '차단', danger: true }))) return;
