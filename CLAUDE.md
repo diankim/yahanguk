@@ -831,6 +831,7 @@ world_quickslots(8칸, world_quickslots_get·set), 캐릭터 › 상태 맨 위(
 현대적인 다크 판타지: 어두운 배경·절제된 포인트 색·야간 도시의 은은함·읽기 편한 글꼴과 명확한 위계·일관된 패널·버튼·상태 표시·장식보다 편의.
 
 - 이모지를 장식으로 쓰지 않는다(아이콘과 글).
+- 행동 결과로 한 번 보이는 연출(문 열림·등불 떠오름·수법 표시 등)은 「동작 줄이기」와 상관없이 늘 띄운다(사용자 결정 — 거듭 지적): 전역 멈춤 규칙 app.css prefers-reduced-motion의 예외 목록(.gw-wrap·.bj-doors·.lt-sent)에 그 선택자를 더하고, JS에서 matchMedia('(prefers-reduced-motion)')로 건너뛰지 않는다. 새 연출도 처음부터 이렇게.
 - 평면 디자인(그라데이션·그림자·흐림 없음). 예외(사용자 요청): 컷씬, 색 고르기 판·막대.
 - 테마 theme.js THEMES 34가지: 프리셋(야행·한지·청자·단청·쪽빛·황토·월하·홍매·송연·나전 등)과 흑·백 버전, 모서리·글꼴(고딕·명조·셈판 font sheet = --font-sheet 맑은 고딕 계열)·선 굵기, deco {tex(tile·brush·dot·bamboo·wave·lattice·star·grain·hanji·grid), frame(bracket·dot·round·double·line·none), head(plain·band·under·sheet)} → :root data-tex·data-frame·data-head(또렷한 선·점만). 새 테마도 deco를 단다. 바탕·강조·포인트 색 직접 고르기. 셈판(sempan)·흑백셈판(heukbaek)은 같은 틀(head sheet, app.css 끝)에 색만 다름: 창 전체가 표 계산 칸 — 위 머리줄 아래 붙은 열 머리 A B C…(.topbar::after, --top-h 76px)·왼쪽 고정 행 번호(.shell::after, 휴대폰 18px)·본문 뒤 격자(.shell::before, 칸 72×20), 패널·카드·현장 머리 그림·꺾쇠·테두리 장식은 걷고 모서리 모두 0, 단추는 흰 바탕 회색 테(주 단추만 엑셀 초록 테), 고른 칸·초점은 초록 테두리(--sh-sel), 게이지는 가는 단색 막대. 색은 --sh-head·--sh-line·--sh-headline·--sh-on·--sh-sel·--sh-btn 묶음 하나 — 흑백셈판은 이 묶음과 상태 색(--ok·--hp 등)·등급·이름 색·.scene --sc·.emblem --em·지도 물빛·바다낚시 변을 회색 단계로 덮고, 세력 색은 geo.js factionColor가 FACTION_GRAYS로, 사진·그림(img·canvas)만 grayscale. 상표 이름·로고는 쓰지 않음.
 - 색 고르기 colorpick.js: app.js installColorPicker가 모든 input[type=color] 누름을 가로채 openColorPicker → 「설정」하면 value를 바꿔 input·change. 사각형 판(가로 채도·세로 밝기)·색조 막대·Hex·추천색 24(PICKS: 바탕 8·강조 16).

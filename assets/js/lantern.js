@@ -74,7 +74,7 @@ export async function openLantern() {
   }
   function floatAway() {
     const pond = $('.lt-pond', box), svg = pond?.querySelector('svg');
-    if (!svg || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+    if (!svg) return Promise.resolve();
     pond.classList.add('lt-sent');
     return new Promise(res => setTimeout(res, 1400));
   }
