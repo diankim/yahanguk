@@ -25,12 +25,12 @@ def patch_note():
 
 
 def main():
-    out = (header() + '\n' + open(os.path.join(HERE, 'tank.sql'), encoding='utf-8').read() + '\n' + open(os.path.join(HERE, 'cabin.sql'), encoding='utf-8').read() + '\n' + open(os.path.join(HERE, 'static.sql'), encoding='utf-8').read() + '\n' + patch_note() + '\n'
+    out = (header() + '\n' + open(os.path.join(HERE, 'tank.sql'), encoding='utf-8').read() + '\n' + open(os.path.join(HERE, 'cabin.sql'), encoding='utf-8').read() + '\n' + open(os.path.join(HERE, 'static.sql'), encoding='utf-8').read() + '\n' + open(os.path.join(HERE, 'skill.sql'), encoding='utf-8').read() + '\n' + patch_note() + '\n'
            + f"insert into public.world_app_meta(key, value, changed_at) values ('db_version', '{STAMP}', now())\n"
            + "on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;\n")
     open(OUT, 'w', encoding='utf-8').write(out)
     m = os.path.join(ROOT, 'supabase/maintenance')
-    lock = 'lock table public.world_housing, public.world_ship_cabins, public.world_patch_notes, public.world_app_meta in access exclusive mode;\n'
+    lock = 'lock table public.world_housing, public.world_ship_cabins, public.world_skill_catalog, public.world_patch_notes, public.world_app_meta in access exclusive mode;\n'
     bundle = (open(os.path.join(m, 'owner_inherit_begin.sql'), encoding='utf-8').read() + '\n' + lock + '\n' + out + '\n'
               + open(os.path.join(m, 'owner_inherit_end.sql'), encoding='utf-8').read())
     open(os.path.join(m, 'bundle_4_1_1.sql'), 'w', encoding='utf-8').write(bundle)

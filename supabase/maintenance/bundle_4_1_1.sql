@@ -5,7 +5,7 @@ select distinct r.rolname::text as r from pg_proc p join pg_roles r on r.oid = p
  where p.pronamespace = 'public'::regnamespace and r.rolname like 'fn\_owner%' and not pg_has_role('postgres', r.oid, 'USAGE');
 do $i$ declare x text; begin for x in select r from yh_inh loop execute format('grant %I to postgres with inherit true', x); end loop; end $i$;
 
-lock table public.world_housing, public.world_ship_cabins, public.world_patch_notes, public.world_app_meta in access exclusive mode;
+lock table public.world_housing, public.world_ship_cabins, public.world_skill_catalog, public.world_patch_notes, public.world_app_meta in access exclusive mode;
 
 create or replace function pg_temp.yh_fix(p_name text, p_pairs text[]) returns void language plpgsql as $f$
 declare d text; i int; n int;
@@ -135,6 +135,16 @@ begin
 end $f$;
 revoke all on function public.world_static_catalog() from public, anon, authenticated;
 
+update public.world_skill_catalog set skill_name = '목재 다듬기', description = '택일 기술 · 목공으로 재료(다듬은 목재·강화 목재·옻·송진 등)를 만들면 만드는 개수 +25%(올림)'
+ where skill_id = 'carpentry_c24b';
+
+select pg_temp.yh_fix('world_craft_item', array[
+  $o$    if line = 'carpentry' and 'carpentry_c24b' = any (sk) and r.output_item in ('ammo_arrow', 'ammo_bolt', 'ammo_dart') then
+      out_qty := ceil(out_qty * 1.25)::int; notes := notes || '「살대 다듬기」 25% 더 만들었습니다'::text; end if;$o$,
+  $n$    if line = 'carpentry' and 'carpentry_c24b' = any (sk) and ocat = 'material' then
+      out_qty := ceil(out_qty * 1.25)::int; notes := notes || '「목재 다듬기」 25% 더 만들었습니다'::text; end if;$n$
+]);
+
 update public.world_patch_notes set body = body || $pn$
 
 ## 4.1.1
@@ -142,7 +152,8 @@ update public.world_patch_notes set body = body || $pn$
 - [별채] 명어는 수조에서 두 칸을 차지하고, 한 수조에 한 마리만 넣을 수 있습니다.
 - [교역선] 같은 파티원의 배 객실을 조사원 카드의 「객실 구경」으로 볼 수 있습니다(그 배가 대 있는 항구에 함께 있거나 그 배를 함께 타고 갈 때). 항해하는 동안에는 배에 탄 사람들이 객실 안에 서 있습니다.
 - [접속] 접속할 때 같은 정보를 두 번 받던 곳을 한 번으로 줄이고, 당장 보지 않는 목록은 현장 화면이 뜬 뒤에 받습니다. 물품·제작법 목록은 서버 대신 게임 파일에서 받아 업데이트 직후 접속이 가벼워집니다.
-- [채팅] 실시간 연결이 끊긴 동안 새 말이 없으면 다시 읽는 간격을 조금씩 늘립니다.$pn$
+- [채팅] 실시간 연결이 끊긴 동안 새 말이 없으면 다시 읽는 간격을 조금씩 늘립니다.
+- [기술] 목공 24단계 택일 ② 「살대 다듬기」를 「목재 다듬기」로 바꿨습니다. 목공으로 재료(다듬은 목재·강화 목재·옻·송진 등)를 만들면 만드는 개수가 25% 늘어납니다(올림). 화살을 만들지 않게 되어 효과가 비어 있던 기술입니다.$pn$
  where note_id = '4.0.0' and position($pk$## 4.1.1$pk$ in body) = 0;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261202110000', now())
