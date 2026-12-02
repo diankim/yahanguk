@@ -42,36 +42,52 @@ select pg_temp.yh_fix('world_mentor_board()', array[
   $n$'last_active', coalesce((select max(e.created_at) from public.world_events e where e.actor_id = p.owner_id), c.updated_at))$n$
 ]);
 
-create or replace function public.world_events_trim() returns int
+create or replace function public.world_events_keep_from(p_owner uuid) returns timestamptz
+ language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
+as $f$
+declare r jsonb := public.world_events_keep_rules();
+begin
+  return greatest(now() - make_interval(days => (r ->> 'max_days')::int),
+    least(now() - make_interval(days => (r ->> 'days')::int),
+          coalesce((select min(q.step_started_at) from public.world_quest_progress q where q.owner_id = p_owner and q.done_at is null), 'infinity'),
+          coalesce((select max(q.done_at) from public.world_quest_progress q where q.owner_id = p_owner), 'infinity'),
+          coalesce((select min(x.step_started_at) from public.world_quest_replays x where x.owner_id = p_owner), 'infinity'),
+          coalesce((select min(f.step_started_at) from public.world_faction_progress f where f.owner_id = p_owner and (f.join_done_at is null or f.rank < 5)), 'infinity')));
+end $f$;
+revoke all on function public.world_events_keep_from(uuid) from public, anon, authenticated;
+
+create or replace function public.world_events_trim() returns jsonb
  language plpgsql security definer set search_path to 'pg_catalog', 'public'
 as $f$
-declare r jsonb := public.world_events_keep_rules(); n int;
+declare r jsonb := public.world_events_keep_rules(); d interval := make_interval(days => (public.world_events_keep_rules() ->> 'days')::int);
+  n int; g int; rl int; j int;
 begin
-  with keep_from as (
-    select c.owner_id,
-           greatest(now() - make_interval(days => (r ->> 'max_days')::int),
-                    least(now() - make_interval(days => (r ->> 'days')::int),
-                          coalesce((select min(q.step_started_at) from public.world_quest_progress q where q.owner_id = c.owner_id and q.done_at is null), 'infinity'),
-                          coalesce((select max(q.done_at) from public.world_quest_progress q where q.owner_id = c.owner_id), 'infinity'),
-                          coalesce((select min(x.step_started_at) from public.world_quest_replays x where x.owner_id = c.owner_id), 'infinity'),
-                          coalesce((select min(f.step_started_at) from public.world_faction_progress f where f.owner_id = c.owner_id and (f.join_done_at is null or f.rank < 5)), 'infinity'))) as t
-      from public.world_characters c),
+  with keep_from as (select c.owner_id, public.world_events_keep_from(c.owner_id) as t from public.world_characters c),
   last_travel as (
     select distinct on (e.actor_id) e.id from public.world_events e
      where e.event_type = 'travel' and e.payload ? 'travel_history_id' order by e.actor_id, e.created_at desc),
   gone as (
     select e.id from public.world_events e left join keep_from k on k.owner_id = e.actor_id
-     where e.created_at < coalesce(k.t, now() - make_interval(days => (r ->> 'days')::int))
-       and e.created_at < now() - make_interval(days => (r ->> 'days')::int)
+     where e.created_at < coalesce(k.t, now() - d) and e.created_at < now() - d
        and e.id not in (select id from last_travel)
      order by e.created_at limit (r ->> 'cap')::int)
   delete from public.world_events e using gone where e.id = gone.id;
   get diagnostics n = row_count;
-  return n;
+  delete from public.world_gw_log l using public.world_gw_fights f
+   where l.fight_id = f.fight_id and f.status in ('won', 'failed') and coalesce(f.ended_at, f.updated_at) < now() - d;
+  get diagnostics g = row_count;
+  delete from public.world_raid_log l using public.world_raids x
+   where l.raid_id = x.raid_id and x.status in ('won', 'failed') and coalesce(x.ended_at, x.updated_at) < now() - d;
+  get diagnostics rl = row_count;
+  update public.world_expeditions x set journal = '[]'::jsonb
+   where x.status = 'done' and x.journal is not null and x.journal <> '[]'::jsonb and x.finished_at < now() - d
+     and x.finished_at < public.world_events_keep_from(x.owner_id);
+  get diagnostics j = row_count;
+  return jsonb_build_object('events', n, 'gw_log', g, 'raid_log', rl, 'journals', j);
 end $f$;
 revoke all on function public.world_events_trim() from public, anon, authenticated;
 
 select pg_temp.yh_fix('world_housekeeping()', array[
   $o$  return jsonb_build_object('notifications', a, 'chat', b, 'circle', m, 'party', p, 'ledger', c, 'trails', t);$o$,
-  $n$  return jsonb_build_object('notifications', a, 'chat', b, 'circle', m, 'party', p, 'ledger', c, 'trails', t, 'events', public.world_events_trim());$n$
+  $n$  return jsonb_build_object('notifications', a, 'chat', b, 'circle', m, 'party', p, 'ledger', c, 'trails', t, 'trim', public.world_events_trim());$n$
 ]);
