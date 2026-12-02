@@ -11,7 +11,7 @@ let el = null, rec = null, v = null, want = null, pick = null, cmp = null, mode 
 const frames = new Map();
 const loadArt = () => artP ||= import('../ship_art.js').then(m => { ART = m; return m; }).catch(() => { artP = null; return null; });
 const mobile = () => { try { return matchMedia('(max-width: 899px)').matches; } catch { return false; } };
-const MO_OPEN = new Set(['ship', 'board', 'hold', 'sail']);
+const MO_OPEN = new Set(['ship', 'board', 'hold', 'sail', 'ports']);
 const fpanel = (key, title, sum, body, { ico, cls = '', help = '', open } = {}) => `<details class="panel fold tr-fold ${cls}" data-fold="tr-${key}" ${foldOpen('tr-' + key, open ?? (!mobile() || MO_OPEN.has(key))) ? 'open' : ''}><summary class="panel-head"><h2>${ico ? icon(ico, 16) : ''}<span class="tr-title">${esc(title)}</span>${sum ? `<small class="muted tr-sum">${sum}</small>` : ''}${help}</h2></summary><div class="panel-body">${body}</div></details>`;
 
 export async function render(root, sub) {
@@ -198,12 +198,11 @@ function sailPanel() {
   const vy = v.brief?.voyage;
   const block = w || (v.ship.broken ? '배가 부서져 고치기 전에는 띄울 수 없습니다.' : '') || (vy && ['board', 'sail', 'raid'].includes(vy.status) ? '이미 띄우려는 배가 있습니다.' : '') || (v.brief?.boarding ? '다른 배에 오르기로 했습니다. 먼저 그 배에서 내리세요.' : '')
     || (v.tokens < tk ? `노정패가 모자랍니다. 필요 ${tk}개 / 가진 ${v.tokens}개.` : '')
-    || (!to ? '갈 항구를 고르세요.' : to.direct_min == null ? '두 항구 사이에 뱃길이 없습니다.' : !to.open ? `${to.name}은(는) 아직 갈 수 없습니다(Lv.${to.lv}).` : '');
+    || (!to ? '「다른 항구」 칸에서 갈 항구를 누르세요.' : to.direct_min == null ? '두 항구 사이에 뱃길이 없습니다.' : !to.open ? `${to.name}은(는) 아직 갈 수 없습니다(Lv.${to.lv}).` : '');
   const pmin = mode === 'direct' && party && bonus === 'time' && v.mates > 0 ? to?.party_min : null;
   const mins = to ? (pmin ?? (mode === 'direct' ? to.direct_min : to.send_min)) : null;
   const raid = to && to.minutes != null ? TRADE.raidPct(v.from, to.id, to.minutes) : null;
   const body = `${to ? `<p class="tr-to"><b>${esc(to.name)}</b>${mins != null ? ` · ${mode === 'direct' ? '타고 가면' : '보내면'} 약 ${mins}분` : ''}</p>` : ''}
-    <label class="field tr-dest"><span>갈 항구</span><select data-tr-dest><option value="">고르기</option>${(v.ports || []).filter(p => p.id !== v.here).map(p => `<option value="${esc(p.id)}" ${pick === p.id ? 'selected' : ''} ${p.open && p.direct_min != null ? '' : 'disabled'}>${esc(p.name)}${p.realm !== 'main' ? ' · 건넛누리' : ''}${p.direct_min == null ? ' · 뱃길 없음' : !p.open ? ` · Lv.${p.lv ?? '?'}부터` : ` · ${mode === 'direct' ? p.direct_min : p.send_min}분`}</option>`).join('')}</select></label>
     <div class="seg-mini" role="tablist">${['direct', 'send'].map(k => `<button type="button" class="${mode === k ? 'on' : ''}" data-tr="mode" data-mode="${k}">${esc(TRADE.modeName[k])}</button>`).join('')}</div>
     <p class="muted small">${esc(TRADE.modeTip[mode])}</p>
     ${raid != null ? `<p class="tr-raid small">${esc(TRADE.raidLine(raid))}${helpQ(TRADE.raidTip(), '뱃길 습격')}</p>` : ''}
@@ -266,7 +265,6 @@ function draw() {
   if (ld) { ld.addEventListener('toggle', () => { if (ld.open) fillLedger(); }); if (ld.open) fillLedger(); }
   bindQty(el, () => sellSum());
   sellSum();
-  const ds = $('[data-tr-dest]', el); if (ds) ds.onchange = () => { pick = ds.value || null; draw(); };
   const pc = $('[data-tr-party]', el); if (pc) pc.onchange = () => { party = pc.checked; draw(); };
   $$('input[name="tr-bonus"]', el).forEach(r => r.onchange = () => { bonus = r.value; draw(); });
   paintShips(true);
