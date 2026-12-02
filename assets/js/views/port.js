@@ -209,7 +209,7 @@ function sailPanel() {
     ${mode === 'direct' ? `<label class="tr-check"><input type="checkbox" data-tr-party ${party ? 'checked' : ''}><span>같은 항구의 파티원 태우기 ${helpQ(TRADE.boardTip, '함께 타기')}</span></label>
       ${party ? `<p class="muted small">${esc(TRADE.partyLine(v.mates || 0, to?.party_min ?? '?'))}</p><div class="tr-bonus">${['time', 'guard', 'haggle'].map(k => `<label class="${bonus === k ? 'on' : ''}"><input type="radio" name="tr-bonus" value="${k}" ${bonus === k ? 'checked' : ''}><b>${esc(TRADE.bonus?.[k]?.name || k)}</b><small>${esc(TRADE.bonusTip(k))}</small></label>`).join('')}</div>` : ''}` : ''}
     <div class="btn-row"><span class="muted small">노정패 ${tk}개 · 가진 ${fmt.num(v.tokens)}개</span><button class="btn primary" data-tr="sail" data-here="배 띄우기" ${off(block)}>${icon('ship', 15)} 배 띄우기</button></div>
-    ${block && to ? `<p class="hint warn small">${esc(block)}</p>` : ''}`;
+    ${block && !w ? `<p class="hint warn small">${esc(block)}</p>` : ''}`;
   return fpanel('sail', '배 띄우기', esc(to ? `${to.name} · 약 ${mins ?? '?'}분${raid != null ? ` · ${TRADE.raidLine(raid)}` : ''}` : '갈 곳 고르기'), body, { ico: 'route', cls: 'tr-p-sail' });
 }
 
