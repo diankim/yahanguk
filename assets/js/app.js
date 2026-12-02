@@ -376,8 +376,9 @@ function renderGame() {
   mountTitleDot();
   ensureCatalog();
   if (!location.hash.startsWith('#/')) location.replace(lastView() || '#/home');
-  const names = Promise.allSettled([preloadNames(), loadStaff()]);
-  if (hasNameCache()) { onHash(); names.finally(maybeStartTutorial); }
+  const cached = hasNameCache();
+  const names = Promise.allSettled([cached ? new Promise(r => setTimeout(() => preloadNames().then(r, r), 3000)) : preloadNames(), loadStaff()]);
+  if (cached) { onHash(); names.finally(maybeStartTutorial); }
   else names.finally(() => { onHash(); maybeStartTutorial(); });
 }
 

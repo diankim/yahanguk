@@ -39,7 +39,7 @@ export async function markTitlesSeen() {
   try { await rpc('world_title_mark_seen', { p_keys: null }); store.newTitles = 0; paintTitleDot(); } catch {}
 }
 export function mountTitleDot() {
-  refreshTitleDot();
+  setTimeout(refreshTitleDot, 2500);
   const soon = throttle(refreshTitleDot, 120000);
   on('character', () => paintTitleDot());
   on('changed', ev => { if (midBattle(ev)) return; if (ev?.name === 'world_skill_choose') { setTimeout(refreshTitleDot, 300); return; } clearTimeout(timer); timer = setTimeout(soon, 1500); });

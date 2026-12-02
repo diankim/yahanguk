@@ -13,7 +13,7 @@ export function mountWhisper(button) {
   btn = button;
   btn.onclick = () => openWhisperWindow();
   whLink();
-  refresh();
+  setTimeout(refresh, 2000);
   let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); return; } if (Date.now() - hiddenAt > 60000) refresh(); });
 }

@@ -1,4 +1,4 @@
-import { db, rpc, store, on, emit, registerNames, namesDump, nameOf, esc, icon, fmt, dbVersion, MARKET_ONLY, friendlyError } from '../core.js';
+import { db, rpc, store, on, emit, registerNames, namesDump, nameOf, esc, icon, fmt, dbVersion, staticCatalog, MARKET_ONLY, friendlyError } from '../core.js';
 import { armAlarm } from '../sound.js';
 import { GAMEDATA } from '../gamedata.js';
 import { baseOf } from '../hq.js';
@@ -69,12 +69,23 @@ export async function ensureCatalog() {
   if (invStatic) return;
   const v = await dbVersion();
   try { const c = JSON.parse(localStorage.getItem(INV_KEY) || 'null'); if (v && c?.v === v && c.catalog?.length && c.fxNames) { invStatic = { catalog: c.catalog, recipes: c.recipes || [], fxNames: c.fxNames }; useCatalog(c.catalog, c.fxNames); return; } } catch {}
+  if (await useStatic()) return;
   try { await load('world_inventory_snapshot'); } catch {}
+}
+async function useStatic() {
+  const sc = await staticCatalog(); if (!sc) return false;
+  if (!invStatic) {
+    invStatic = { catalog: sc.catalog, recipes: sc.recipes || [], fxNames: sc.fx_names || {} };
+    useCatalog(invStatic.catalog, invStatic.fxNames);
+    try { localStorage.setItem(INV_KEY, JSON.stringify({ v: sc.v, ...invStatic })); } catch {}
+  }
+  return true;
 }
 async function inventorySnap() {
   if (!invStatic) {
     const v = await dbVersion();
     try { const c = JSON.parse(localStorage.getItem(INV_KEY) || 'null'); if (v && c?.v === v && c.catalog?.length && c.fxNames) { invStatic = { catalog: c.catalog, recipes: c.recipes || [], fxNames: c.fxNames }; useCatalog(c.catalog, c.fxNames); } } catch {}
+    if (!invStatic) await useStatic();
   }
   if (invStatic && invLite) {
     try { const d = await rpc('world_inventory_state'); return { ...d, catalog: invStatic.catalog, recipes: invStatic.recipes }; }
@@ -195,12 +206,16 @@ export function currentRegion(mapSnap) {
 }
 export { fmt };
 
-let zones = null, zonesAt = 0;
+let zones = null, zonesAt = 0, zonesFlight = null;
 export async function safeZones() {
   if (zones && Date.now() - zonesAt < 600000) return zones;
-  const { data, error } = await db.from('world_map_regions').select('region_id,region_name,is_safe_zone,shop_name,has_stable,control_faction_id,territory_name,contested');
-  if (error) { if (zones) return zones; throw new Error(error.message); }
-  zones = new Map((data || []).map(r => [r.region_id, r])); zonesAt = Date.now();
-  return zones;
+  if (zonesFlight) return zonesFlight;
+  zonesFlight = (async () => {
+    const { data, error } = await db.from('world_map_regions').select('region_id,region_name,is_safe_zone,shop_name,has_stable,control_faction_id,territory_name,contested');
+    if (error) { if (zones) return zones; throw new Error(error.message); }
+    zones = new Map((data || []).map(r => [r.region_id, r])); zonesAt = Date.now();
+    return zones;
+  })().finally(() => { zonesFlight = null; });
+  return zonesFlight;
 }
 export function zonesNow() { return zones; }

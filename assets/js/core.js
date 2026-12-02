@@ -464,6 +464,18 @@ export async function loadStaff() {
 }
 let dbvP = null;
 export function dbVersion() { return dbvP ||= fetch(`version.json?vc=${Date.now()}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => j?.db_version || null).catch(() => { dbvP = null; return null; }); }
+let staticP = null;
+export function staticCatalog() {
+  return staticP ||= (async () => {
+    try {
+      const v = await dbVersion(); if (!v) return null;
+      const r = await fetch(`assets/data/catalog.json?v=${encodeURIComponent(v)}`);
+      if (!r.ok) return null;
+      const d = await r.json();
+      return d?.v === v && Array.isArray(d.catalog) && d.catalog.length && d.st ? d : null;
+    } catch { return null; }
+  })().then(d => { if (!d) staticP = null; return d; });
+}
 export const isGM = id => !!id && store.staff.has(id);
 export const gmBadge = id => isGM(id) ? '<span class="gm-badge" title="운영진(GM)">GM</span>' : '';
 
@@ -643,7 +655,9 @@ async function readStacks() {
     let saved = null; try { saved = localStorage.getItem(STACK_VER); } catch {}
     if (v && stacks?.size && wtypes && saved === v) { stacksFresh = true; return; }
     const data = [];
-    for (let at = 0; ; at += 1000) {
+    const sc = await staticCatalog();
+    if (sc) data.push(...sc.catalog.map(c => ({ item_id: c.id, stack_size: sc.st[c.id], category: c.category, wt: c.equipment_traits?.weapon_type || null })));
+    else for (let at = 0; ; at += 1000) {
       const { data: part, error } = await db.from('world_item_catalog').select('item_id,stack_size,category,wt:equipment_traits->>weapon_type').order('item_id').range(at, at + 999);
       if (error) throw new Error(error.message);
       data.push(...(part || []));

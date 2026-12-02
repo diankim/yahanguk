@@ -25,7 +25,7 @@ def patch_note():
 
 
 def main():
-    out = (header() + '\n' + open(os.path.join(HERE, 'tank.sql'), encoding='utf-8').read() + '\n' + open(os.path.join(HERE, 'cabin.sql'), encoding='utf-8').read() + '\n' + patch_note() + '\n'
+    out = (header() + '\n' + open(os.path.join(HERE, 'tank.sql'), encoding='utf-8').read() + '\n' + open(os.path.join(HERE, 'cabin.sql'), encoding='utf-8').read() + '\n' + open(os.path.join(HERE, 'static.sql'), encoding='utf-8').read() + '\n' + patch_note() + '\n'
            + f"insert into public.world_app_meta(key, value, changed_at) values ('db_version', '{STAMP}', now())\n"
            + "on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;\n")
     open(OUT, 'w', encoding='utf-8').write(out)

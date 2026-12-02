@@ -118,12 +118,31 @@ select pg_temp.yh_share('public.world_cabin_crew(uuid)');
 select pg_temp.yh_share('public.world_cabin_folks(uuid)');
 select pg_temp.yh_share('public.world_cabin_card(uuid)');
 
+create or replace function public.world_static_catalog() returns jsonb
+ language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
+as $f$
+declare cat jsonb; rec jsonb; fxn jsonb; st jsonb; g jsonb := public.world_item_mat_groups();
+begin
+  select coalesce(jsonb_agg(jsonb_build_object('id',item_id,'name',item_name,'category',category,'tier',tier,'rarity',rarity,'acquisition_difficulty',acquisition_difficulty,'drop_rate_modifier',drop_rate_modifier,'description',description,'required_stats',required_stats,'required_job',required_job,'required_faction',required_faction,'minimum_level',minimum_level,'equipment_traits',equipment_traits,'crafting_specialization',crafting_specialization) || jsonb_strip_nulls(jsonb_build_object('fx',use_fx,'mk',case when market_only then 1 end,'tl',(select t.line from public.world_tool_lines t where t.item_id = i.item_id limit 1),'sg',g ->> coalesce(base_item_id, item_id))) order by item_id),'[]'::jsonb),
+         coalesce(jsonb_object_agg(item_id, greatest(1, coalesce(stack_size, 1))), '{}'::jsonb)
+    into cat, st from public.world_item_catalog i;
+  select coalesce(jsonb_object_agg(s.status_key, jsonb_build_object('n', s.status_name, 'm', s.duration_minutes, 'e', s.effects)), '{}'::jsonb) into fxn
+    from public.world_status_catalog s
+   where s.status_key in (select jsonb_array_elements_text(coalesce(i.use_fx->'buffs','[]') || coalesce(i.use_fx->'cures','[]')) from public.world_item_catalog i where i.use_fx is not null);
+  select coalesce(jsonb_agg(jsonb_build_object('id',r.recipe_id,'name',r.recipe_name,'output',r.output_item,'qty',r.output_qty,'ingredients',r.ingredients,'tool',r.required_tool,'tool_tier',r.required_tool_tier,'location',r.required_location,'description',r.description,'output_name',o.item_name,'tool_name',t.item_name,'minimum_level',r.minimum_level,'required_job',r.required_job,'difficulty',r.recipe_difficulty,'quality_bonus',r.quality_bonus,'required_skill',r.required_skill,'required_skill_rank',r.required_skill_rank,'field',r.craft_field) order by r.recipe_id),'[]'::jsonb)
+    into rec from public.world_crafting_recipes r join public.world_item_catalog o on o.item_id=r.output_item left join public.world_item_catalog t on t.item_id=r.required_tool;
+  return jsonb_build_object('catalog', cat, 'fx_names', fxn, 'recipes', rec, 'st', st);
+end $f$;
+revoke all on function public.world_static_catalog() from public, anon, authenticated;
+
 update public.world_patch_notes set body = body || $pn$
 
 ## 4.1.1
 - [별채] 수조 속 물고기가 어종마다 제 모습과 빛깔을 갖고, 수조 안을 천천히 오가며 헤엄칩니다. 명어는 저마다 따로 그린 모습으로 보입니다.
 - [별채] 명어는 수조에서 두 칸을 차지하고, 한 수조에 한 마리만 넣을 수 있습니다.
-- [교역선] 같은 파티원의 배 객실을 조사원 카드의 「객실 구경」으로 볼 수 있습니다(그 배가 대 있는 항구에 함께 있거나 그 배를 함께 타고 갈 때). 항해하는 동안에는 배에 탄 사람들이 객실 안에 서 있습니다.$pn$
+- [교역선] 같은 파티원의 배 객실을 조사원 카드의 「객실 구경」으로 볼 수 있습니다(그 배가 대 있는 항구에 함께 있거나 그 배를 함께 타고 갈 때). 항해하는 동안에는 배에 탄 사람들이 객실 안에 서 있습니다.
+- [접속] 접속할 때 같은 정보를 두 번 받던 곳을 한 번으로 줄이고, 당장 보지 않는 목록은 현장 화면이 뜬 뒤에 받습니다. 물품·제작법 목록은 서버 대신 게임 파일에서 받아 업데이트 직후 접속이 가벼워집니다.
+- [채팅] 실시간 연결이 끊긴 동안 새 말이 없으면 다시 읽는 간격을 조금씩 늘립니다.$pn$
  where note_id = '4.0.0' and position($pk$## 4.1.1$pk$ in body) = 0;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261202110000', now())

@@ -14,16 +14,20 @@ export async function claimSession() {
 }
 export function takeKickNote() { try { const v = sessionStorage.getItem(NOTE) || ''; sessionStorage.removeItem(NOTE); return v; } catch { return ''; } }
 
-let lastCheck = 0, blive = false, relistenAt = 0;
+let lastCheck = 0, blive = false, relistenAt = 0, checkFlight = null;
 async function check(force = false) {
   if (pending) await pending;
   if (kicking || !store.user || document.hidden) return;
+  if (checkFlight) return checkFlight;
   if (!force && Date.now() - lastCheck < 10000) return;
   lastCheck = Date.now();
-  try { const r = await rpc('world_session_check'); if (r && r.active === false) kick(); }
-  catch (e) {
-    if (/로그인이 필요합니다|권한이 없습니다/.test(String(e?.message || e || ''))) kick();
-  }
+  checkFlight = (async () => {
+    try { const r = await rpc('world_session_check'); if (r && r.active === false) kick(); }
+    catch (e) {
+      if (/로그인이 필요합니다|권한이 없습니다/.test(String(e?.message || e || ''))) kick();
+    }
+  })().finally(() => { checkFlight = null; });
+  return checkFlight;
 }
 async function kick() {
   if (kicking) return; kicking = true;
