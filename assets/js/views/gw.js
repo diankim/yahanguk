@@ -209,7 +209,7 @@ function draw() {
     <div class="raid-wrap pf-wrap gw-wrap ${mk ? 'mk' : ''} ${mapped ? 'map' : ''} ${fight && s.joined ? 'playing' : ''} ${done ? 'ended' : ''}">
       ${fightCol('l', `<section class="panel raid-boss"><div class="panel-body">
         ${f.status === 'wait' ? `<p class="raid-time">${icon('hourglass', 14)} <span data-until="${esc(f.start_at)}">…</span> 뒤 시작 · 같은 곳의 파티원이 합류할 수 있습니다(4명까지)</p>
-            ${f.leader === s.me ? `<button class="btn primary" id="gw-begin">${icon('sword', 16)}<span>지금 시작하기</span></button>` : !s.joined ? `<button class="btn primary" id="gw-join">${icon('flag', 16)}<span>합류하기</span></button>` : `<p class="hint good">${icon('check', 14)} 합류했습니다. 곧 시작합니다.</p>`}` : ''}
+            ${f.leader === s.me ? `<button class="btn primary" id="gw-begin">${icon('sword', 16)}<span>지금 시작하기</span></button>` : !s.joined ? `<button class="btn primary" id="gw-join">${icon('flag', 16)}<span>합류하기</span></button>` : `<p class="hint good">${icon('check', 14)} 합류했습니다. 곧 시작합니다.</p>`}${s.joined && s.hold ? holdBox(s.hold) : ''}` : ''}
         ${f.status === 'wait' ? '' : `<div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span></div><b>${fmt.num(f.hp)} / ${fmt.num(f.max_hp)}</b></div>${ladder(f.phase)}`}
         ${ult() && f.status !== 'wait' ? ugBar(s, f.status === 'fight') : ''}
         ${mapped && f.status !== 'wait' ? `<div class="mk-duo">${fight ? roundBand(s) : ''}${mapHtml(s, fight && s.joined)}</div>` : fight ? roundBand(s) : ''}
@@ -385,6 +385,7 @@ function drawLobby(s) {
 
 function bind() {
   const f = snap?.fight; if (!f) return;
+  $$('[data-hold]', el).forEach(x => { x.onclick = () => run(x, () => rpc('world_gw_hold', { p_fight: f.id, p_kind: snap?.hold?.mine === x.dataset.hold ? null : x.dataset.hold })); });
   const b = $('#gw-begin', el); if (b) b.onclick = async () => { const hm = Number(BOSS_RULES()?.hard_min || 1); if (!story() && !ult() && (snap?.members || []).length < hm) { toast(SEA_BOSS.common.solo(hm), 'warn'); return; } if (!story() && !(await askPartySize(ult() ? 'ug' : bossOf().ask, (snap?.members || []).length || 1, true))) return; run(b, () => rpc('world_gw_begin', { p_fight: f.id })); };
   const j = $('#gw-join', el); if (j) j.onclick = () => run(j, () => rpc('world_gw_join', { p_fight: f.id }));
   const fb = $('#gw-forfeit', el);
@@ -630,6 +631,12 @@ function askVote(f) {
   askForfeitVote(`${bossOf().name} 싸움`, v).then(agree => run({ disabled: false, dataset: {}, id: '' }, () => rpc('world_gw_forfeit_vote', { p_fight: f.id, p_agree: !!agree })));
 }
 
+const holdFx = st => [st.dmg ? `주는 피해 ${st.dmg > 0 ? '+' : ''}${st.dmg}%` : '', st.guard ? `받는 피해 ${st.guard > 0 ? '−' : '+'}${Math.abs(st.guard)}%` : '', st.presence ? `이목 +${st.presence}` : ''].filter(Boolean).join(' · ');
+function holdBox(h) {
+  const list = Object.entries(h.stances || {});
+  if (!list.length) return '';
+  return `<div class="gw-hold"><p class="muted small">방패 직업 없이 서는 파티는 태세를 고를 수 있습니다(모이는 동안만, 다시 누르면 풉니다).</p><div class="btn-row">${list.map(([k, st]) => `<button class="btn small ${h.mine === k ? 'primary' : ''}" data-hold="${esc(k)}" ${st.can || h.mine === k ? '' : `disabled title="${esc(k === 'hold' ? '방패나 치유 직업이 함께하면 쓸 수 없습니다' : '방패 직업이 함께하면 쓸 수 없습니다')}"`}><b>${esc(st.name)}</b><small>${esc(holdFx(st))}${(st.who || []).length ? ` · ${st.who.length}명` : ''}</small></button>`).join('')}</div></div>`;
+}
 async function run(btn, fn) {
   if (sending) { queued = () => run(btn, fn); return; }
   sending = true; btn.disabled = true;
