@@ -702,8 +702,9 @@ body.chat-open .toasts { top: calc(var(--top-h) + 12px); bottom: auto; z-index: 
 .ground small { font-size: calc(12px * var(--fz, 1)); color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .ground.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
 .ground:disabled { opacity: .5; cursor: not-allowed; }
-.chip-pick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-.chip-pick button { display: grid; gap: 1px; justify-items: center; align-content: center; }
+.chip-pick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.chip-pick button { display: grid; gap: 2px; justify-items: center; align-content: center; min-width: 0; padding: 7px 2px; white-space: nowrap; overflow: hidden; }
+.chip-pick button b { font-size: calc(13.5px * var(--fz, 1)); }
 .chip-pick button small { font-size: calc(10.5px * var(--fz, 1)); color: var(--muted); font-weight: 400; }
 .chip-pick button.on small { color: var(--gold); }
 @media (max-width: 520px) { .chip-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -712,7 +713,7 @@ body.chat-open .toasts { top: calc(var(--top-h) + 12px); bottom: auto; z-index: 
 .stance-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .stance-pick button { display: grid; gap: 2px; text-align: left; align-content: start; }
 .stance-pick small { font-size: calc(11px * var(--fz, 1)); color: var(--muted); font-weight: 400; line-height: 1.4; }
-@media (max-width: 420px) { .chip-pick button { font-size: calc(12.5px * var(--fz, 1)); padding: 4px 2px; } }
+@media (max-width: 420px) { .chip-pick button { font-size: calc(12.5px * var(--fz, 1)); padding: 6px 2px; } }
 /* 태세 설명은 PC는 단추 안, 휴대폰은 단추를 한 줄로 두고 고른 태세 설명만 아래 한 줄 */
 .stance-desc { display: none; margin: 0; }
 @media (max-width: 640px) {
