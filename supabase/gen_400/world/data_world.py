@@ -188,6 +188,7 @@ ENTRY_SPOT = {
     'nm_snow': ('어귀의 돌무더기 바람막이', 'supplies'), 'dm_field': ('어귀의 물레 우물 둑', 'supplies'), 'dm_bamboo': ('어귀의 대숲 대문 곁', 'wood'),
     'dm_pool': ('어귀의 첫 돌홈 가장자리', 'spirit'), 'ho_outer': ('어귀의 연밥 다리 아래', 'water'), 'ho_coast': ('어귀의 금빛 갯바위', 'water'),
 }
+ENTRY_EXTRA = {'pd_city': ['coconut_fiber']}
 
 S = 'kelp_scale_shell'
 V = 'volcanic_glass'

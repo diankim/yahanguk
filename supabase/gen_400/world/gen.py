@@ -273,7 +273,7 @@ for r in R:
                 en, ec = D.ENTRY_SPOT[rid]
                 if en in spot_names: errors.append('채집터 이름 겹침: ' + en)
                 spot_names.add(en)
-                srows.append(dict(spot_id=U('spot', rid, 'entry'), node_id=nid, spot_name=en, category=ec, loot_items=spot_loot(rid, ec), min_level=lv, yield_min=1, yield_max=2, difficulty=1))
+                srows.append(dict(spot_id=U('spot', rid, 'entry'), node_id=nid, spot_name=en, category=ec, loot_items=(lambda l: l + [x for x in D.ENTRY_EXTRA.get(rid, []) if x not in l])(spot_loot(rid, ec)), min_level=lv, yield_min=1, yield_max=2, difficulty=1))
                 if ec not in D.SPOT_LOOT[rid]: errors.append(f'들머리 채집터 갈래가 SPOT_LOOT에 없음: {rid} {ec}')
                 continue
             for j in range(2):
