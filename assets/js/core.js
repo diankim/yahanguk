@@ -478,17 +478,32 @@ export async function loadStaff() {
 }
 let dbvP = null;
 export function dbVersion() { return dbvP ||= fetch(`version.json?vc=${Date.now()}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => j?.db_version || null).catch(() => { dbvP = null; return null; }); }
-let staticP = null;
-export function staticCatalog() {
-  return staticP ||= (async () => {
+const staticPs = new Map();
+function staticFile(name, ok) {
+  if (!staticPs.has(name)) staticPs.set(name, (async () => {
     try {
       const v = await dbVersion(); if (!v) return null;
-      const r = await fetch(`assets/data/catalog.json?v=${encodeURIComponent(v)}`);
+      const r = await fetch(`assets/data/${name}.json?v=${encodeURIComponent(v)}`);
       if (!r.ok) return null;
       const d = await r.json();
-      return d?.v === v && Array.isArray(d.catalog) && d.catalog.length && d.st ? d : null;
+      return d?.v === v && ok(d) ? d : null;
     } catch { return null; }
-  })().then(d => { if (!d) staticP = null; return d; });
+  })().then(d => { if (!d) staticPs.delete(name); return d; }));
+  return staticPs.get(name);
+}
+export const staticCatalog = () => staticFile('catalog', d => Array.isArray(d.catalog) && d.catalog.length && d.st);
+export async function mapSnapshot() {
+  const st = await staticFile('map', d => Array.isArray(d.regions) && d.regions.length);
+  if (!st) return rpc('world_map_snapshot');
+  const me = await rpc('world_map_me').catch(() => null);
+  if (!me) return rpc('world_map_snapshot');
+  const hide = new Set(me.hide || []), shut = new Set(me.shut || []), reach = new Set(me.reach || []);
+  const regions = st.regions.filter(r => !hide.has(r.region_id) && !shut.has(r.territory_id || '')).map(r => ({
+    ...r, ...me.ph, ...(me.prof?.[r.region_id] || {}),
+    travel_from: (r.travel_from || []).filter(t => !hide.has(t)),
+    level_locked: (me.level || 1) < r.min_level, reachable: reach.has(r.region_id), care: me.care?.[r.region_id] ?? null,
+  }));
+  return { regions, location: me.location, level: me.level, major_faction_id: me.major_faction_id, faction_reputation: me.faction_reputation, current_region_id: me.current_region_id };
 }
 export const isGM = id => !!id && store.staff.has(id);
 export const gmBadge = id => isGM(id) ? '<span class="gm-badge" title="운영진(GM)">GM</span>' : '';
