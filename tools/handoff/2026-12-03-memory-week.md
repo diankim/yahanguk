@@ -32,6 +32,8 @@
 
 ## 진행 기록
 
+- 12/3 ⑤-3 칭호 진행: world_title_progress_all이 같은 갈래(n만 다른) 칭호를 갈래마다 한 번만 세고 jsonb 붙이기를 배열로, world_raid_rule_count를 큰 CASE 한 문장(부를 때마다 계획)에서 IF 갈래로(20261203250000). 복제 53명 진행 값 전부 같음·토벌 셈 18갈래×53명 운영판과 같음, 26 → 15.9ms.
+
 - 12/3 ⑤-2 칭호: world_static_titles → assets/data/titles.json(87KB, 공개 칭호만 — 숨김은 이름·조건 안 나감), world_title_me + core.js titleSnapshot(20261203240000). 복제 53명 같음, 보내는 양 142 → 33KB. 시간은 그대로(31ms — 대부분 world_title_progress_all, 다음 거리).
 
 - 12/3 ⑤-1 지도: world_static_map → assets/data/map.json(94KB, 정적 — 사용자 결정으로 열림 조건 있는 땅·지역 48곳은 빼고 열린 사람에게만 world_map_me extra로), world_map_me(개인 몫만) + core.js mapSnapshot 합치기(20261203230000). 복제 53명 옛 응답과 전부 같음, DB가 보내는 양 평균 150 → 29KB·8 → 3.9ms(하루 3,500번). 로컬 화면: 운영엔 새 함수가 없어 옛 함수로 돌아가 정상 표시 확인. 남은 것: 칭호 목록(812번×145KB)·일지(419번×250KB).
