@@ -5,7 +5,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-FILES = {'catalog': 'world_static_catalog', 'map': 'world_static_map'}
+FILES = {'catalog': 'world_static_catalog', 'map': 'world_static_map', 'titles': 'world_static_titles'}
 
 
 def psql(dsn, q):

@@ -492,6 +492,19 @@ function staticFile(name, ok) {
   return staticPs.get(name);
 }
 export const staticCatalog = () => staticFile('catalog', d => Array.isArray(d.catalog) && d.catalog.length && d.st);
+export async function titleSnapshot() {
+  const st = await staticFile('titles', d => Array.isArray(d.titles) && d.titles.length);
+  if (!st) return rpc('world_title_snapshot');
+  const me = await rpc('world_title_me').catch(() => null);
+  if (!me) return rpc('world_title_snapshot');
+  const { mine = {}, prog = {}, extra = [], hid = [], hph = {}, ...rest } = me, disp = me.display ?? null;
+  const titles = [...st.titles.map(t => { const m = mine[t.key]; return { ...t, earned: !!m, new: !!m?.new, earned_at: m?.earned_at ?? null, equipped: !!m?.equipped, progress: m ? null : prog[t.key] ?? null }; }),
+    ...extra, ...hid.map(x => ({ ...hph, ...x }))]
+    .map(t => ({ ...t, display: disp == null ? null : t.key === disp }))
+    .sort((a, b) => (b.earned - a.earned) || (a.hidden - b.hidden) || (a.o - b.o) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+    .map(({ o, ...t }) => t);
+  return { ...rest, titles };
+}
 export async function mapSnapshot() {
   const st = await staticFile('map', d => Array.isArray(d.regions) && d.regions.length);
   if (!st) return rpc('world_map_snapshot');
