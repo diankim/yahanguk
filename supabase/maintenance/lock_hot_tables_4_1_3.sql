@@ -1,0 +1,1 @@
+lock table public.world_app_meta, public.world_patch_notes, public.world_skill_catalog, public.world_exp_skill_def, public.world_skill_picks, public.world_ship_cabins, public.world_ships in access exclusive mode;
