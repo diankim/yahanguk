@@ -22,5 +22,9 @@ revoke all on function public.world_pool_recycle() from public, anon, authentica
 select cron.unschedule('yh-pool-recycle') where exists (select 1 from cron.job where jobname = 'yh-pool-recycle');
 select cron.schedule('yh-pool-recycle', public.world_pool_recycle_rules()->>'every', 'select public.world_pool_recycle()');
 
+create or replace function public.world_events_keep_rules() returns jsonb
+ language sql immutable set search_path to ''
+as $f$ select '{"days": 7, "max_days": 14, "cap": 300000, "extra": [{"ev": "supply"}, {"ev": "explore"}, {"ev": "gather"}, {"ev": "combat", "p": {"defeated": true}}, {"ev": "explore", "p": {"outcome": "clue"}}]}'::jsonb $f$;
+
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261203170000', now())
   on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;
