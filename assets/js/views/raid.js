@@ -2,7 +2,7 @@ import { rpc, act, store, emit, esc, icon, fmt, $, $$, toast, ask, nameOf, RAID_
 import { fightFx } from '../inkfx.js';
 import { sceneHtml, mountScene } from '../scene.js';
 import { feastBandRow, bindFeastBand } from '../feast.js';
-import { SPAR_WATCH, NEOL } from '../rules.js';
+import { SPAR_WATCH, NEOL, FINAL_PACE } from '../rules.js';
 import { load, invalidate, loading, errorBox, chip } from './common.js';
 import { bgroup, bclear } from '../rtb.js';
 import { mountMeter } from './meter.js';
@@ -128,6 +128,7 @@ function build() {
         ${r.status === 'announced' || ended ? '' : '<div class="raid-says" id="raid-says" aria-live="polite"></div>'}
         ${forfeitVoteHtml(s.vote)}
         ${joinHtml(r, me)}
+        ${r.kind === 'final' && r.status === 'signup' ? `<p class="hint">${icon('hourglass', 14)} <b>${esc(FINAL_PACE.title)}</b> — ${esc(FINAL_PACE.text)}</p>` : ''}
         ${ended ? resultHtml(r, s.members) : ''}
       </div></section>
       ${playing ? actionsShell(me) : ''}`)}
