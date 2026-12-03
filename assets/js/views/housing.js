@@ -184,7 +184,8 @@ function cabinHead(can, edBlock) {
 function cabinFoot() {
   if (editing) return '';
   const me = snap.role === 'owner';
-  return panel(HEAD_NAME(), `<p class="muted small">${esc(CABIN.nextLine(snap.next))}</p><p class="muted small">${esc(me ? CABIN.editTip : CABIN.viewTip)}</p>`, { ico: 'ship' });
+  const gate = me ? `<p class="muted small">객실 공개 ${helpQ(CABIN.gateTip, '객실 공개')}</p><div class="chips">${(CABIN.gates || []).map(([k, l, d]) => `<button class="chip-btn ${(snap.gate || 'party') === k ? 'on' : ''}" data-cgate="${k}" title="${esc(d)}">${esc(l)}</button>`).join('')}</div>` : '';
+  return panel(HEAD_NAME(), `${gate}<p class="muted small">${esc(CABIN.nextLine(snap.next))}</p><p class="muted small">${esc(me ? CABIN.editTip : CABIN.viewTip)}</p>`, { ico: 'ship' });
 }
 function roomBar() {
   const rs = roomsOf(), me = snap.role === 'owner';
@@ -403,6 +404,7 @@ function bind() {
     pick = pick && pick.k === k && pick.type === type ? null : { type, k, r: 0 }; sel = null; redrawEdit();
   }));
   $$('[data-gate]', el).forEach(b => b.addEventListener('click', () => guard(b, async () => { const r = await rpc('world_housing_gate', { p_gate: b.dataset.gate }); snap.gate = r.gate; draw(); return { content: '대문을 바꿨습니다.' }; })));
+  $$('[data-cgate]', el).forEach(b => b.addEventListener('click', () => guard(b, async () => { const r = await rpc('world_cabin_set_gate', { p_gate: b.dataset.cgate }); snap.gate = r.gate; draw(); return { content: '객실 공개 범위를 바꿨습니다.' }; })));
   $('#hs-expand')?.addEventListener('click', e => guard(e.currentTarget, async () => {
     const cr = curRoom(), nx = cr.next; if (!nx) return;
     if (!(await ask(`${cur ? cr.name : '별채'}을(를) ${nx.size}×${nx.size}로 넓힐까요?\n${nx.gil.toLocaleString()}전과 ${Object.entries(nx.items).map(([i, n]) => `${nameOf(i)} ×${n}`).join(', ')}이(가) 들어갑니다. 재료는 가방에서 먼저, 모자라면 창고에서 씁니다.`, { title: `${cr.name || '별채'} 넓히기`, ok: '넓히기' }))) return;
