@@ -4,7 +4,7 @@ export const CHANGES = {
   equipped: /equip_item|gear_set_apply|equipment_repair|expedition_complete|reset_identity|dismantle/,
   invAlways: /equip|gear_set_apply|reset|expedition|dismantle|enhance|repair|skill|title|storage|notice/,
   map: /travel|mount|join_major_faction|field_|battle_|expedition|bijang|faction_rite$/,
-  survey: /field_|gather|expedition/,
+  survey: /^world_(field_search|expedition_complete)$/,
   journal: /regular_give|quest|story|battle|gather|craft|fish|travel|field_|expedition|faction|raid|token_trade|trade_(direct|offer)|market|shop|meisho_dig/,
   roster: /travel|rescue|party|expedition|downed|idle/,
   combat: /equip|gear_set_apply|stat|skill|title|reset|enhance|repair|use_item|battle|expedition|rest|purify|cure|raid|faction|bond|kin_|dismantle|level|craft|shop|token_trade|trade_(direct|offer)|discard|downgrade|storage|idle|yohwa|rescue|downed|travel|field_search|gather|fish|meisho_dig|hfeast_/,
