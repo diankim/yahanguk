@@ -6,6 +6,7 @@ import { TRADE, CABIN } from '../rules.js';
 import { baseOf, hqCount } from '../hq.js';
 import { loadTradeRecord, tradeRecordHtml } from './traderec.js';
 import { keepScroll } from './services.js';
+import { cardName } from './card.js';
 
 let el = null, rec = null, v = null, want = null, pick = null, cmp = null, mode = 'direct', party = false, bonus = 'time', timer = null, offs = [], busy = false, reTry = 0, stg = null, ART = null, artP = null;
 const frames = new Map();
@@ -238,6 +239,14 @@ function yardPanel() {
 }
 
 const ledgerSum = r => r ? esc(`판 ${fmt.num(r.sold_n)}개 · 항구 ${r.seen}/${r.port_n} · 칭호 ${(r.titles || []).filter(t => t.earned).length}/${(r.titles || []).length}`) : '내 교역 기록';
+function dockedPanel() {
+  if (!v.here || !Array.isArray(v.docked)) return '';
+  const rows = v.docked, help = helpQ(CABIN.dockedTip, CABIN.docked);
+  const body = rows.length ? `<ul class="item-list tr-docked">${rows.map(d => `<li><span class="grow"><b>${esc(d.name || TRADE.ship(d.tier)?.name || '배')}</b> <small class="muted">${esc(TRADE.ship(d.tier)?.name || '')}</small><br><small>선장 ${cardName(d.owner, d.captain)}</small></span>
+    ${d.view ? `<a class="btn small" href="#/house/cabin/${esc(d.owner)}">${icon('home', 14)} 객실 구경</a>` : `<button class="btn small" disabled title="${esc(CABIN.noView(d))}">${icon('home', 14)} 객실 구경</button>`}</li>`).join('')}</ul>`
+    : `<p class="muted small">${esc(CABIN.dockedNone)}</p>`;
+  return fpanel('docked', CABIN.docked, esc(`${rows.length}척${rows.some(d => d.view) ? ` · 구경 ${rows.filter(d => d.view).length}` : ''}`), body, { ico: 'ship', cls: 'tr-p-docked', help });
+}
 function ledgerPanel() {
   return fpanel('ledger', '장부', ledgerSum(rec), `<div class="tr-ledger">${rec ? tradeRecordHtml(rec) : loading()}</div>`, { ico: 'scroll', cls: 'tr-p-ledger', open: false });
 }
@@ -259,7 +268,7 @@ function draw() {
   el.innerHTML = head(title, sub, `<span class="tr-gil">${icon('coin', 14)} ${fmt.jeon(v.gil)}</span>${helpQ(TRADE.help, '교역선')}`) + band()
     + (!v.here && !v.ship ? `<p class="hint">${esc(TRADE.away)}</p>` : '')
     + (v.ship && why() ? `<p class="hint warn">${icon('ship', 14)} ${esc(why())} 그래서 배 고치기·짐 싣고 팔기·배 띄우기(보내 두기 포함)·조선 재료 넣기 단추가 꺼져 있습니다.</p>` : '')
-    + `<div class="tr-wrap"><div class="tr-col">${boardPanel()}${cmpPanel()}${portsPanel()}</div><div class="tr-col">${shipPanel()}${holdPanel()}${sailPanel()}${yardPanel()}</div></div>${ledgerPanel()}`;
+    + `<div class="tr-wrap"><div class="tr-col">${boardPanel()}${cmpPanel()}${portsPanel()}</div><div class="tr-col">${shipPanel()}${dockedPanel()}${holdPanel()}${sailPanel()}${yardPanel()}</div></div>${ledgerPanel()}`;
   const ld = $('.tr-p-ledger', el);
   if (ld) { ld.addEventListener('toggle', () => { if (ld.open) fillLedger(); }); if (ld.open) fillLedger(); }
   bindQty(el, () => sellSum());
