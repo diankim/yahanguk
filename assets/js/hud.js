@@ -14,7 +14,8 @@ let root, tick, poll, refreshTimer, state = { idle: null, hud: null, exp: null }
 export function mountHud(el) {
   root = el;
   root.classList.remove('open'); document.body.classList.remove('hud-open');
-  root.innerHTML = `<button class="hud-strip" id="hud-strip" aria-expanded="false"></button><div class="hud-body" id="hud-body"></div>`;
+  root.innerHTML = `<button class="hud-strip" id="hud-strip" aria-expanded="false"></button><div class="hud-body" id="hud-body"></div><div class="hud-dim" aria-hidden="true"></div>`;
+  $('.hud-dim', root).onclick = closeStrip;
   $('#hud-strip', root).onclick = () => {
     const open = root.classList.toggle('open');
     $('#hud-strip', root).setAttribute('aria-expanded', open);
@@ -166,7 +167,7 @@ function voyageDue(now) {
 function openExpeditionView() { closeStrip(); window.dispatchEvent(new CustomEvent('yh-open-expedition')); }
 const holdPage = e => {
   if (!document.body.classList.contains('hud-open') || window.innerWidth >= 1100) return;
-  if (!e.target.closest?.('#main, .topbar, .tabbar, .hud-strip')) return;
+  if (!e.target.closest?.('#main, .topbar, .tabbar, .hud-strip, .hud-dim')) return;
   e.preventDefault();
 };
 window.addEventListener('touchmove', holdPage, { passive: false });

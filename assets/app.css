@@ -302,6 +302,12 @@ textarea { resize: none; }
 .hud.open .hs-caret { transform: rotate(-90deg); }
 .hud-body { display: none; padding: 0 16px 14px; gap: 10px; max-height: calc(100dvh - var(--top-h) - 48px - var(--tab-h)); overflow-y: auto; overscroll-behavior: contain; }
 @media (max-width: 1099px) { html:has(body.hud-open) { overflow-anchor: none; } }
+.hud-dim { display: none; }
+@media (max-width: 1099px) {
+  .hud-strip { background: var(--bg); }
+  .hud-body { position: absolute; top: 100%; left: 0; right: 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .hud.open .hud-dim { display: block; position: fixed; inset: 0; z-index: -1; background: rgb(0 0 0 / .38); }
+}
 .hud.open .hud-body { display: grid; }
 .hud-card { padding: 12px; border-radius: var(--r); background: var(--surface); border: var(--bw) solid var(--line); display: grid; gap: 8px; }
 .hud-card h3 { font-size: calc(12px * var(--fz, 1)); color: var(--muted); font-weight: 600; letter-spacing: .04em; }
