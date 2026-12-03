@@ -383,7 +383,7 @@ function renderGame() {
 }
 
 function parseHash() {
-  const [, view = 'home', sub = ''] = location.hash.match(/^#\/([a-z]+)\/?([a-z0-9.-]*)/) || [];
+  const [, view = 'home', sub = ''] = location.hash.match(/^#\/([a-z]+)\/?([a-z0-9./-]*)/) || [];
   return { view: VIEWS[view] || PAGES[view] ? view : 'home', sub };
 }
 const LAST_VIEW = 'yh-last-view';
