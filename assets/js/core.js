@@ -20,13 +20,14 @@ const BOOT_TAG = (() => {
   return `nav=${nav};disc=${document.wasDiscarded ? 1 : 0};prev=${prev};n=${n}`;
 })();
 const REST_LIMIT = 4;
+const DEAD_CONN = /^(57P01|PGRST00[01])$/;
 let restBusy = 0;
 const restWait = [];
 const restNext = () => { while (restBusy < REST_LIMIT && restWait.length) { restBusy++; restWait.shift()(); } };
 const limitedFetch = (url, opts) => {
   if (String(url?.url || url).includes('/auth/v1/')) return fetch(url, opts);
   return new Promise(go => { restWait.push(go); restNext(); })
-    .then(() => fetch(url, opts))
+    .then(() => fetch(url, opts).then(r => r.status !== 503 ? r : r.clone().json().catch(() => ({})).then(b => DEAD_CONN.test(b?.code || '') ? new Promise(ok => setTimeout(ok, 250)).then(() => fetch(url, opts)) : r)))
     .finally(() => { restBusy--; restNext(); });
 };
 export const db = createClient(SUPABASE_URL, SUPABASE_KEY, {
