@@ -640,7 +640,7 @@ export async function renderStorage(box) {
     const putList = Object.entries(have()).filter(([k, n]) => n > 0 && canGive(k) > 0);
     const parts = [['기본', src.base], ['전으로 넓힘', src.bought], ['홍인사', src.story], ['요인록~명등기', src.arc], ['세력 평판', src.faction], ['지역 답사', src.survey], ['직업 숙련', src.jobs], ['연담', src.regular]]
       .filter(([, v]) => Number(v) > 0).map(([n, v]) => `${n} ${v}`).join(' · ');
-    const usedChip = () => `<span class="st-chips" data-st-used><span class="chip ${used >= s.capacity ? 'warn' : 'accent'}">${icon('chest', 14)} ${used} / ${s.capacity}칸</span><span class="chip ${gearIn >= PK ? 'warn' : ''}" title="${esc(GEAR_POCKET.tip(GD.gearPocket))}">${GEAR_POCKET.name} ${Math.min(gearIn, PK)} / ${PK}칸</span></span>`;
+    const usedChip = () => `<span class="stg-chips" data-st-used><span class="chip ${used >= s.capacity ? 'warn' : 'accent'}">${icon('chest', 14)} ${used} / ${s.capacity}칸</span><span class="chip ${gearIn >= PK ? 'warn' : ''}" title="${esc(GEAR_POCKET.tip(GD.gearPocket))}">${GEAR_POCKET.name} ${Math.min(gearIn, PK)} / ${PK}칸</span></span>`;
     const freeText = () => `창고 여유 ${free()}칸 · 칸은 가방과 같이 묶음으로 셉니다. 장착 중인 마지막 하나·임무 물품은 맡길 수 없습니다. 강화한 장비는 맡겨도 강화 단계가 그대로 남습니다.`;
     const bagText = () => `가방 여유 ${Math.max(0, bagSpace())}칸 · 가방에 들어가는 만큼만 꺼냅니다.`;
     box.innerHTML = `
