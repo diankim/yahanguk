@@ -199,7 +199,6 @@ async function gainsPop() {
   if (final) confetti();
 }
 function confetti() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
   cv.className = 'bj-confetti'; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
   document.body.append(cv);

@@ -68,15 +68,14 @@ function frameCanvas(si, f) {
   s.f[f].forEach((ri, y) => { const row = s.rows[ri]; for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; const n = parseInt(SHIP_PAL[ch].slice(1), 16), p = (y * s.w + i) * 4; d[p] = n >> 16 & 255; d[p + 1] = n >> 8 & 255; d[p + 2] = n & 255; d[p + 3] = 255; } });
   x.putImageData(im, 0, 0); frames.set(key, c); return c;
 }
-const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 let fNo = 0, fAt = 0;
 function paintShips(force) {
   if (!el || !ART) return;
   const t = Date.now();
-  if (!force && (still() || document.hidden || t - fAt < ART.SHIP_MS)) return;
+  if (!force && (document.hidden || t - fAt < ART.SHIP_MS)) return;
   if (!force) { fAt = t; fNo++; }
   for (const cv of $$('canvas[data-ship]', el)) {
-    const si = Number(cv.dataset.ship), s = ART.SHIP_ART[si], f = cv.classList.contains('still') || still() ? 0 : fNo % s.f.length;
+    const si = Number(cv.dataset.ship), s = ART.SHIP_ART[si], f = cv.classList.contains('still') ? 0 : fNo % s.f.length;
     if (cv.width !== s.w) { cv.width = s.w; cv.height = s.h; }
     const x = cv.getContext('2d'); x.clearRect(0, 0, s.w, s.h); x.drawImage(frameCanvas(si, f), 0, 0);
   }
