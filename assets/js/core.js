@@ -140,8 +140,8 @@ export async function act(name, args) {
   const mid = midBattle({ name, data }), field = mid ? null : onFieldView();
   if (mid && data?.me && store.character) { Object.assign(store.character, data.me); store.charAt = Date.now(); emit('character', store.character); }
   else try {
-    const lvl = store.character?.level, light = fieldLight(name, data);
-    await loadCharacter({ hud: !mid, field: !mid && onFieldView() && !light, inv: !mid && onInvView() && !hit('invQuiet', name) });
+    const lvl = store.character?.level, light = fieldLight(name, data), fld = !mid && onFieldView() && !light;
+    await loadCharacter({ hud: !mid, field: fld, lean: fld && hit('fieldLean', name) && !!placeOf(store.snaps['world_field_snapshotnull']), inv: !mid && onInvView() && !hit('invQuiet', name) });
     if (light) await patchField(light, data, lvl);
   } catch {}
   emit('changed', { name, data, args, field });
@@ -158,6 +158,14 @@ export function rideGoLater(group, at) {
 }
 const readOwn = () => db.from('world_characters').select('*').eq('owner_id', store.user.id).maybeSingle();
 const onFieldView = () => !location.hash || location.hash === '#' || /^#\/(home)?(\/|$)/.test(location.hash);
+const placeOf = f => f && !f.lean && f.region?.region_id ? `${f.region.region_id}:${f.node?.node_id ?? ''}` : null;
+function mergeLean(f) {
+  if (!f?.lean) return f;
+  const prev = store.snaps['world_field_snapshotnull'];
+  if (placeOf(prev) !== f.place) return undefined;
+  const { lean, place, ...rest } = f;
+  return { ...prev, ...rest };
+}
 const FIELD_LIGHT = new Set(['quiet', 'omen', 'cache', 'regional', 'hazard']);
 function fieldLight(name, data) {
   if (!/^world_field_search(_quiet)?$/.test(name) || !FIELD_LIGHT.has(data?.outcome) || !onFieldView()) return null;
@@ -178,25 +186,30 @@ let charMut = 0, charSeq = 0, charShown = 0, charUser = null;
 const charFlight = new Map();
 export function loadCharacter(opts = {}) {
   if (!store.user) return Promise.resolve(null);
-  const key = `${!!opts.hud}${!!opts.field}${!!opts.inv}`, f = charFlight.get(key);
+  const key = `${!!opts.hud}${!!opts.field}${!!opts.inv}${!!opts.lean}`, f = charFlight.get(key);
   if (f && f.mut === charMut && f.user === store.user.id) return f.p;
   const p = readCharacter(opts).finally(() => { if (charFlight.get(key)?.p === p) charFlight.delete(key); });
   charFlight.set(key, { p, mut: charMut, user: store.user.id });
   return p;
 }
-async function readCharacter({ hud = false, field = false, inv = false } = {}) {
+async function readCharacter({ hud = false, field = false, inv = false, lean = false } = {}) {
   const seq = ++charSeq, user = store.user.id;
   if (charUser !== user) { charUser = user; charShown = 0; }
   const both = hud || field || inv;
   const [, res] = await Promise.all([stacksFresh ? null : loadStacks(),
-    both ? rpc('world_me', { p_hud: hud, p_field: field, p_inv: inv }).then(d => ({ data: d?.character ?? null, snaps: d }), () => readOwn()) : readOwn(),
+    both ? rpc('world_me', field && lean ? { p_hud: hud, p_field: field, p_inv: inv, p_lean: true } : { p_hud: hud, p_field: field, p_inv: inv }).then(d => ({ data: d?.character ?? null, snaps: d }), () => readOwn()) : readOwn(),
     equipped ? null : loadEquipped()]);
   if (res.error) throw new Error(friendlyError(res.error));
   const data = res.data;
   if (store.user?.id !== user || seq < charShown) return store.user?.id === user ? store.character : null;
   charShown = seq;
   store.character = data; store.charAt = Date.now();
-  if (res.snaps) emit('snaps', { world_hud_snapshot: res.snaps.hud, world_field_snapshot: res.snaps.field, world_inventory_state: res.snaps.inv });
+  if (res.snaps) {
+    const fs = mergeLean(res.snaps.field), snaps = { world_hud_snapshot: res.snaps.hud, world_inventory_state: res.snaps.inv };
+    if (fs !== undefined) snaps.world_field_snapshot = fs;
+    emit('snaps', snaps);
+    if (fs === undefined) loadCharacter({ field: true }).catch(() => {});
+  }
   emit('character', data);
   return data;
 }

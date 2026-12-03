@@ -42,6 +42,7 @@ export const CHANGES = {
   env: /travel|rescue|character_delete/,
   expedition: /expedition/,
   fieldQuiet: /battle_action/,
+  fieldLean: /^world_(use_item(_batch)?|battle_action|field_gather|fish(_at)?|field_rest|survival_action|equip_item|unequip_item|item_discard|item_lock)$/,
   noteExpDone: /expedition_complete/,
   noteTrade: /trade_direct_respond/,
   noteFriend: /friend_(respond|request)$/,
