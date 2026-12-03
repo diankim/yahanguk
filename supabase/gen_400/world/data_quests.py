@@ -108,7 +108,7 @@ def crf(field, n):
 
 
 def sl(r):
-    return {'t': 'sell', 'r': [r], 'n': 1}
+    return {'t': 'sell', 'n': 1}
 
 
 def idle(k):
