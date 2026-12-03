@@ -307,6 +307,7 @@ textarea { resize: none; }
   .hud-strip { background: var(--bg); }
   .hud-body { position: absolute; top: 100%; left: 0; right: 0; background: var(--bg); border-bottom: 1px solid var(--line); }
   .hud.open .hud-dim { display: block; position: fixed; inset: 0; z-index: -1; background: rgb(0 0 0 / .38); }
+  body.hud-open .chat-fab { z-index: 29; pointer-events: none; }
 }
 .hud.open .hud-body { display: grid; }
 .hud-card { padding: 12px; border-radius: var(--r); background: var(--surface); border: var(--bw) solid var(--line); display: grid; gap: 8px; }
