@@ -60,7 +60,7 @@ begin
                    from jsonb_array_elements(q.sc) with ordinality t(e, k)),
       'cur', case when st is not null then st - 'title' end,
       'replay', case when done then (select jsonb_build_object('step', rp.step, 'cur', public.world_quest_step_state(uid, q.quest_id) - 'title')
-                                        from public.world_quest_replays rp where rp.owner_id = uid and rp.quest_id = q.quest_id) end);
+      from public.world_quest_replays rp where rp.owner_id = uid and rp.quest_id = q.quest_id) end);
   end loop;
   out := to_jsonb(arr);
   select coalesce(jsonb_agg(jsonb_build_object('quest_id', g.a, 'title', wq.title, 'n', g.n, 'cats', to_jsonb(g.cats)) order by wq.min_level, g.a), '[]'::jsonb) into hb
