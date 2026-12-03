@@ -498,9 +498,9 @@ export async function mapSnapshot() {
   const me = await rpc('world_map_me').catch(() => null);
   if (!me) return rpc('world_map_snapshot');
   const hide = new Set(me.hide || []), shut = new Set(me.shut || []), reach = new Set(me.reach || []);
-  const regions = st.regions.filter(r => !hide.has(r.region_id) && !shut.has(r.territory_id || '')).map(r => ({
+  const regions = [...st.regions.filter(r => !hide.has(r.region_id) && !shut.has(r.territory_id || '')), ...(me.extra || [])].sort((a, b) => a.o - b.o).map(({ o, ...r }) => ({
     ...r, ...me.ph, ...(me.prof?.[r.region_id] || {}),
-    travel_from: (r.travel_from || []).filter(t => !hide.has(t)),
+    travel_from: me.tf?.[r.region_id] || (r.travel_from || []).filter(t => !hide.has(t)),
     level_locked: (me.level || 1) < r.min_level, reachable: reach.has(r.region_id), care: me.care?.[r.region_id] ?? null,
   }));
   return { regions, location: me.location, level: me.level, major_faction_id: me.major_faction_id, faction_reputation: me.faction_reputation, current_region_id: me.current_region_id };
