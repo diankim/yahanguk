@@ -193,7 +193,7 @@ function openQuickslots(cur, inv, catalog) {
 let lastChange = '';
 async function status(body) {
   const ch = lastChange; lastChange = '';
-  const [sv, hud, prof, inv, , rs, , qsSnap] = await Promise.all([load('world_survival_snapshot'), load('world_hud_snapshot', undefined, { maxAge: 2000 }).catch(() => null),
+  const [sv, hud, prof, inv, , rs, , qsSnap] = await Promise.all([null, load('world_hud_snapshot', undefined, { maxAge: 2000 }).catch(() => null),
     load('world_combat_profile', undefined, { maxAge: 60000 }).catch(() => null), load('world_inventory_snapshot', undefined, { maxAge: 30000 }).catch(() => null), safeZones().catch(() => null),
     load('world_rest_status', undefined, { maxAge: 60000 }).catch(() => null), loadBond(!ch || hit('bond', ch)),
     load('world_quickslots_get', undefined, { maxAge: 600000 }).catch(() => null)]);
