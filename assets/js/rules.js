@@ -679,3 +679,8 @@ export const BUFF_KINDS = [
   ['move', '이동', ['travel_time_pct']],
   ['heal', '회복', ['healing_pct']],
 ];
+
+export const LV_SYNC = {
+  line: lv => `레벨 조율 · Lv${lv}`,
+  tip: lv => `이 싸움은 Lv${lv}에 맞춰 레벨로 받은 능력치를 낮춥니다. 장비·강화·기술은 그대로라 잘 갖춘 만큼 더 세게 싸웁니다.`,
+};

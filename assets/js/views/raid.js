@@ -8,7 +8,7 @@ import { bgroup, bclear } from '../rtb.js';
 import { mountMeter } from './meter.js';
 import { spearRing, spearInner, spearTitle, spearSet, isSpear } from './fightui.js';
 import { forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, FX_NAME, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemSectionsHtml, battleItems, itemTray,
-  resultBox, reloadCharacter, ammoHtml, ammoWarn, settleFight, untilText, tickUntil, mobileLog, newestFirst, atLogEdge, logRow, fitLog, fightCol, fitFight, unfitFight, jobName, showResult, soloAidHtml, drawLater } from './fightui.js';
+  resultBox, reloadCharacter, ammoHtml, ammoWarn, settleFight, untilText, tickUntil, mobileLog, newestFirst, atLogEdge, logRow, fitLog, fightCol, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, drawLater } from './fightui.js';
 import { catItem } from './common.js';
 import { clearFightNotes } from '../settings.js';
 import { baseOf } from '../hq.js';
@@ -290,7 +290,7 @@ function patchActions(me, members) {
   const tName = members.find(m => m.id === tgt)?.name || '나';
   const mine = members.find(m => m.me), spName = spOf()[0];
   const so = me.solo;
-  box.innerHTML = `${vitHtml('체력', me.hp, 'hp', me.hp < 35)}${vitHtml(spName, me.sp, spOf()[1])}${ammoHtml(me.ammo)}${so ? soloAidHtml(so.final_dmg ?? so.solo_dmg, so.final_guard ?? 0, so.solo_falls) : ''}
+  box.innerHTML = `${vitHtml('체력', me.hp, 'hp', me.hp < 35)}${vitHtml(spName, me.sp, spOf()[1])}${ammoHtml(me.ammo)}${so ? soloAidHtml(so.final_dmg ?? so.solo_dmg, so.final_guard ?? 0, so.solo_falls) : ''}${syncHtml(me.sync)}
     <div class="raid-mine"><span class="rm-txt">${mine ? `내 피해 <b>${fmt.num(mine.dmg || 0)}</b> · 기여 <b>${mine.share}%</b>${creditLine(mine.credits)}` : ''}</span><span class="rm-fx">${fxChips(Object.keys(me.fx || {}))}</span></div>`;
   outBox(me);
   const cb = $('#raid-coopbox', el);

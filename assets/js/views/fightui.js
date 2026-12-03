@@ -5,7 +5,7 @@ import { USABLE, fxHtml } from './item.js';
 import { baseOf, isHq, haveOf } from '../hq.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { weakNote } from './battle.js';
-import { SEA_BOSS, BOT } from '../rules.js';
+import { SEA_BOSS, BOT, LV_SYNC } from '../rules.js';
 const SURE = GD.coopRules?.sure_crit || 2;
 const SP_MAX = GD.spear?.max ?? 5, SP_NAME = GD.spear?.name || '창끝 기세';
 export const isSpear = () => store.character?.job_key === 'spearman';
@@ -141,6 +141,7 @@ export function soloAidHtml(dmg, guard, falls) {
   if (Number(falls)) parts.push(`쓰러짐 ${Number(falls) > 0 ? '+' : '−'}${Math.abs(Number(falls))}`);
   return parts.length ? `<p class="solo-aid" title="혼자 도전할 때만 붙는 직업 보정">혼자 도전 보정 · ${parts.join(' · ')}</p>` : '';
 }
+export const syncHtml = lv => lv ? `<p class="solo-aid" title="${esc(LV_SYNC.tip(lv))}">${esc(LV_SYNC.line(lv))}</p>` : '';
 export async function reloadCharacter() { try { await loadCharacter(); } catch {} }
 export async function settleFight(name, before) { await reloadCharacter(); before?.(); emit('changed', { name }); }
 
