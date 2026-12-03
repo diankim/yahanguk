@@ -95,9 +95,6 @@ const CSS = `
 .cs.cs-bg[data-quick] .cs-sky { transition-duration: .8s; }
 .cs.cs-bg[data-quick] .cs-sun { transition-duration: 1s, 1.6s; }
 .cs.cs-bg[data-quick] .waking .cs-flame, .cs.cs-bg[data-quick] .waking .cs-glow { animation-duration: 1.1s; }
-@media (prefers-reduced-motion: reduce) {
-  .cs .cs-lantern, .cs .cs-flame, .cs .cs-glow, .cs .cs-star, .cs .cs-flow-a, .cs .cs-flow-b { animation: none !important; }
-}
 `;
 
 let seed = 7;
@@ -263,7 +260,7 @@ export function loginBackdrop(host, { onReady, quick = false } = {}) {
   root.className = 'cs cs-bg'; root.setAttribute('aria-hidden', 'true');
   root.innerHTML = `<div class="cs-bg-in">${scene('morning').replace('preserveAspectRatio="xMidYMid meet"', 'preserveAspectRatio="xMidYMax slice"')}</div>`;
   host.prepend(root);
-  const fast = bgSeen || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fast = bgSeen;
   bgSeen = true;
   const lamp = root.querySelector('[data-lamp="9"] .cs-lantern');
   const timers = [];
