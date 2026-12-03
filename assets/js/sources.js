@@ -2,11 +2,25 @@ import { rpc, esc, icon, nameOf, toast, openLayer, closeLayers, closeModal, stor
 import { NEAR, SPOT_SRC } from './rules.js';
 
 export const SRC_KINDS = [['gather', '채집'], ['meisho', '명소'], ['sites', '조사'], ['monsters', '요괴'], ['fish', '낚시']];
-const oneCache = new Map(), allCache = new Map();
-const cached = (m, fn, id) => { const key = `${id}|${store.character?.location || ''}`; if (!m.has(key)) m.set(key, rpc(fn, { p_item: id }).catch(e => { m.delete(key); throw e; })); return m.get(key); };
-export const itemSources = id => cached(oneCache, 'world_item_sources', id);
-export const itemSourcesAll = id => cached(allCache, 'world_item_sources_all', id);
-export const dropSources = () => { oneCache.clear(); allCache.clear(); };
+const srcCache = new Map();
+let distKey = '', distP = null;
+const distNow = () => { const key = `${store.character?.location || ''}|${store.character?.level || 0}`; if (key !== distKey || !distP) { distKey = key; distP = rpc('world_region_dist_me').then(r => r?.d || {}).catch(() => { distP = null; return {}; }); } return distP; };
+const plainOf = id => { if (!srcCache.has(id)) srcCache.set(id, rpc('world_item_sources_plain', { p_item: id }).catch(e => { srcCache.delete(id); throw e; })); return srcCache.get(id); };
+const withNear = (s, d) => {
+  if (!s) return s;
+  const out = { ...s, near: {} };
+  for (const [k] of SRC_KINDS) {
+    const list = s[k] || []; let best = null;
+    for (const r of list) { const x = d[r]; if (x && (!best || x[1] < best.c)) best = { r, h: x[0], c: x[1] }; }
+    if (best) { out.near[k] = best; out[k] = [best.r, ...list.filter(r => r !== best.r)]; }
+  }
+  const w = r => d[r]?.[1] ?? Infinity;
+  out.spots = (s.spots || []).map((g, i) => [g, i]).sort((a, b) => w(a[0].r) - w(b[0].r) || a[1] - b[1]).map(([g]) => g).slice(0, 10);
+  return out;
+};
+export const itemSources = id => Promise.all([plainOf(id), distNow()]).then(([s, d]) => withNear(s, d));
+export const itemSourcesAll = itemSources;
+export const dropSources = () => { srcCache.clear(); };
 const nowCache = new Map();
 export function shopNow(id) {
   const c = nowCache.get(id); if (c && Date.now() < c.until) return c.p;
