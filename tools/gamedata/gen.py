@@ -85,6 +85,7 @@ def build(dsn):
     d['presence'] = q(dsn, "select world_presence_rules()")
     d['jobSkillCost'] = q(dsn, f"select json_object_agg(j, world_job_skill_cost(j)) from unnest({jarr(JOB_KEYS)}) j")
     d['gearSet'] = q(dsn, "select world_gear_set_rules()")
+    d['gearPocket'] = q(dsn, "select world_gear_pocket_rules()")
     d['weaponRules'] = q(dsn, "select world_weapon_rules()")
     d['weaponRank'] = q(dsn, "select world_weapon_rank_rules()")
     d['armor'] = q(dsn, "select world_armor_rules()")

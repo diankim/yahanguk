@@ -1,4 +1,4 @@
-import { rarTag, db, store, on, act, rpc, toast, ask, openModal, closeModal, friendlyError, nameOf, esc, icon, guard, $, $$, fmt, empty, segmented, bindSegmented, bar, bagLimit, bagUsed, effectText, brief, stackOf, JOB_ORDER, userScrolledSince } from '../core.js';
+import { rarTag, db, store, on, act, rpc, toast, ask, openModal, closeModal, friendlyError, nameOf, esc, icon, guard, $, $$, fmt, empty, segmented, bindSegmented, bar, bagLimit, bagUsed, bagPocket, effectText, brief, stackOf, JOB_ORDER, userScrolledSince } from '../core.js';
 import { load, invalidate, panel, chip, loading, errorBox, safeZones, catItem, foldOpen, rarRow, loadEnh, enhTag } from './common.js';
 import { equipRowLi, eqMini, bindRepair, DUR_NOTE } from './character.js';
 import { tokenRowHtml } from '../bond.js';
@@ -6,7 +6,7 @@ import { helpQ } from '../tips.js';
 import { weaponJobs, jobGear, canStash, openItemInfo, fillGwWhen, loadLocks, isLocked, lockFree, lockTag, gearBlock, gearReqHtml, USABLE, GEAR, SLOTS, slotOf, useItem, useQtyHtml, traitText, fxHtml, fxKindsOf, FX_KINDS, buffKindsOf, matKindOf, bossUse, cabinUse, useMaxOf, useLabel, openArmorBox } from './item.js';
 import { bindQty, qtyOf, actBox, holdRepeat } from './itempick.js';
 import { baseOf, hqOf } from '../hq.js';
-import { GWIRYEONG, BIJANG, WEAK_NAMES, MAT_KINDS, BUFF_KINDS } from '../rules.js';
+import { GWIRYEONG, BIJANG, WEAK_NAMES, MAT_KINDS, BUFF_KINDS, GEAR_KINDS, gearKindOf, GEAR_POCKET } from '../rules.js';
 import { hit } from '../changes.js';
 import { ownKind, ownSlot, fillOwned } from '../owned.js';
 import { GAMEDATA } from '../gamedata.js';
@@ -17,7 +17,7 @@ const CATS = [['all', '전체'], ['consumable', '소모품'], ['material', '재�
 const LOC_BONUS = 12;
 const LOC_ALIAS = { '야행국 본부 정청': ['본부 로비', '야행국 본부 · 정청'], '연무장·팔괘진': ['훈련실', '야행국 본부 · 연무장'], '장서각 지하서고': ['기록 보관실', '야행국 본부 · 장서각'] };
 const atPlace = (loc, here) => !!loc && (loc === here || (LOC_ALIAS[loc] || []).includes(here));
-let fxPick = new Set(), buffPick = new Set(), matPick = 'all';
+let fxPick = new Set(), buffPick = new Set(), matPick = 'all', gearPick = 'all';
 let el, sub = 'items', cat = 'all', craftFilter = 'can', off = [], q = '', cq = '';
 const FIELDS = ['smithing', 'carpentry', 'artifice', 'sealing', 'weaving', 'leatherwork', 'alchemy', 'cooking'];
 const craftFields = new Set();
@@ -176,15 +176,18 @@ async function items(body, inv, stg) {
     .filter(r => cat === 'all' || catOf(r.it) === cat)
     .filter(r => !(fxPick.size || buffPick.size) || !(cat === 'all' || cat === 'consumable') || [...fxKindsOf(r.id)].some(k => fxPick.has(k)) || [...buffKindsOf(r.id)].some(k => buffPick.has(k)))
     .filter(r => cat !== 'material' || matPick === 'all' || matKindOf(r.id) === matPick)
+    .filter(r => cat !== 'gear' || gearPick === 'all' || gearKindOf(r.it) === gearPick)
     .filter(r => !q.trim() || nameOf(r.id).toLowerCase().includes(q.trim().toLowerCase()))
     .sort(sorter(acq));
-  const c = store.character, used = bagUsed(c), cap = bagLimit(c);
-  renderKeep(body, `<div class="bag-cap ${used >= cap ? 'full' : ''}"><div class="cap-top"><span>${icon('bag', 16)} 가방 ${fmt.num(used)} / ${fmt.num(cap)}칸</span><button class="btn small" data-storage title="창고에 무엇이 있는지 봅니다. 맡기기·꺼내기는 안전지대에서만 됩니다.">${icon('chest', 14)}<span>창고 열기</span></button></div>${bar(used, cap, used >= cap ? 'enemy' : 'xp')}
+  const c = store.character, used = bagUsed(c), cap = bagLimit(c), pk = bagPocket(c);
+  const sets = rows.some(r => GEAR.has(r.it?.category)) ? await gearSetMap() : new Map();
+  renderKeep(body, `<div class="bag-cap ${used >= cap ? 'full' : ''}"><div class="cap-top"><span>${icon('bag', 16)} 가방 ${fmt.num(used)} / ${fmt.num(cap)}칸 <span class="muted pk-cap ${pk.used >= pk.cap ? 'full' : ''}" title="${esc(GEAR_POCKET.tip(GAMEDATA.gearPocket))}">· ${GEAR_POCKET.name} ${pk.used} / ${pk.cap}칸</span></span><button class="btn small" data-storage title="창고에 무엇이 있는지 봅니다. 맡기기·꺼내기는 안전지대에서만 됩니다.">${icon('chest', 14)}<span>창고 열기</span></button></div>${bar(used, cap, used >= cap ? 'enemy' : 'xp')}
       <small>같은 물품은 한 칸에 묶음으로 쌓입니다(장비·가구·옷 1개 · 그 밖 50개, 물품 정보에서 확인). 가득 차면 전리품을 두고 오고, 구매·제작이 막힙니다. 사건 해결·지역 완전 답사·수향연맹 소속으로 넓어집니다.</small></div>
     <label class="search"><span>${icon('search', 16)}</span><input id="bag-q" type="search" placeholder="가방 안 물품 찾기 (이름)" value="${esc(q)}"></label>
     ${segmented('bag-cat', CATS, cat)}
     ${cat === 'all' || cat === 'consumable' ? `<div class="chips fx-pick" role="group" aria-label="회복 종류로 거르기"><span class="muted small">효과</span>${FX_KINDS.map(([k, n]) => `<button type="button" class="chip fxk-${k} ${fxPick.has(k) ? 'on' : ''}" data-fxk="${k}" aria-pressed="${fxPick.has(k)}">${n}</button>`).join('')}</div>
       <div class="chips fx-pick" role="group" aria-label="기운 종류로 거르기"><span class="muted small">기운</span>${BUFF_KINDS.map(([k, n]) => `<button type="button" class="chip ${buffPick.has(k) ? 'on' : ''}" data-bfk="${k}" aria-pressed="${buffPick.has(k)}">${n}</button>`).join('')}</div>` : ''}
+    ${cat === 'gear' ? `<div class="chips fx-pick" role="group" aria-label="장비 갈래로 거르기"><span class="muted small">갈래</span>${GEAR_KINDS.map(([k, n]) => `<button type="button" class="chip ${gearPick === k ? 'on' : ''}" data-gk="${k}" aria-pressed="${gearPick === k}">${n}</button>`).join('')}</div>` : ''}
     ${cat === 'material' ? `<div class="chips fx-pick" role="group" aria-label="재료 갈래로 거르기"><span class="muted small">갈래</span>${MAT_KINDS.map(([k, n]) => `<button type="button" class="chip ${matPick === k ? 'on' : ''}" data-mtk="${k}" aria-pressed="${matPick === k}">${n}</button>`).join('')}</div>` : ''}
     <div class="bag-sort"><label><span>정렬</span><select id="bag-sort">${Object.entries(SORTS).map(([k, [n]]) => `<option value="${k}" ${k === sortKey ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <button class="btn small" id="bag-dir" aria-label="정렬 방향 바꾸기">${icon('back', 14)}<span>${SORTS[sortKey][sortRev ? 2 : 1]}</span></button>
@@ -198,12 +201,12 @@ async function items(body, inv, stg) {
     }).map(({ id, n, it, part }, ri) => {
       const st = stackOf(id), cells = Math.ceil(Math.max(0, n - (equipped.has(id) ? 1 : 0)) / st);
       const cellTag = part ? (part.eq ? '' : st > 1 ? `한 칸 ${part.q}/${st}` : '') : `${cells}칸${st > 1 ? ` · 묶음 ${st}` : ''}`;
-      const tags = [it?.tier ? `${it.tier}단계` : '', cellTag, (part ? part.eq : equipped.has(id)) ? '장착 중' : '', lockTag(id), GEAR.has(it?.category) && !equipped.has(id) && gearBlock(it, c) ? gearBlock(it, c) : ''].filter(Boolean);
+      const sn = sets.get(id), tags = [it?.tier ? `${it.tier}단계` : '', cellTag, sn ? GEAR_POCKET.setTag(sn) : '', (part ? part.eq : equipped.has(id)) ? '장착 중' : '', lockTag(id), GEAR.has(it?.category) && !equipped.has(id) && gearBlock(it, c) ? gearBlock(it, c) : ''].filter(Boolean);
       const showQty = part ? part.q : n, showUse = !!USABLE[id];
       const boss = bossUse(id), cab = cabinUse(id);
       return `<li class="inv-item r-${esc(it?.rarity || 'common')}${tags.includes('장착 중') ? ' is-eq' : ''}"><button class="inv-row" data-info="${esc(id)}">
         <span class="inv-cat c-${esc(catOf(it))}">${esc(CAT_SHORT[it?.category] || '기타')}</span>
-        <span class="inv-name"><span class="inv-title"><b>${esc(nameOf(id))}</b>${enhTag(id)}<span class="inv-qty">${fmt.num(showQty)}</span>${(!part || part.first) && stored[id] ? `<span class="inv-st" data-stopen title="창고에 ${fmt.num(stored[id])}개 · 눌러서 창고 보기">${icon('chest', 10)}${fmt.num(stored[id])}</span>` : ''}</span>${it?.description ? `<small class="brief one" title="${esc(it.description)}">${esc(brief(it.description))}</small>` : ''}${baseOf(id) === 'gwiryeong_cho' ? `<small class="gw-note" data-gw-when data-gw-keep title="${esc(`${GWIRYEONG.short}. ${GWIRYEONG.supply}`)}">${esc(GWIRYEONG.short)}</small>` : ''}${USABLE[id] ? `<small class="use-fx one" title="${esc(USABLE[id])}">${icon('heart', 11)} <span>${fxHtml(USABLE[id])}</span></small>` : ''}${tags.length || boss || cab ? `<small class="inv-tags">${boss ? `<i class="boss" title="${esc(boss.tip)}">${icon('sword', 10)}${esc(boss.label)}</i>` : ''}${cab ? `<i class="boss cabin" title="${esc(cab.tip)}">${icon('ship', 10)}${esc(cab.label)}</i>` : ''}${tags.map(t => `<i class="${t === '장착 중' ? 'eq' : t.startsWith('잠금') ? 'lk' : /필요|전용/.test(t) ? 'bad' : ''}">${esc(t)}</i>`).join('')}</small>` : ''}</span>
+        <span class="inv-name"><span class="inv-title"><b>${esc(nameOf(id))}</b>${enhTag(id)}<span class="inv-qty">${fmt.num(showQty)}</span>${(!part || part.first) && stored[id] ? `<span class="inv-st" data-stopen title="창고에 ${fmt.num(stored[id])}개 · 눌러서 창고 보기">${icon('chest', 10)}${fmt.num(stored[id])}</span>` : ''}</span>${it?.description ? `<small class="brief one" title="${esc(it.description)}">${esc(brief(it.description))}</small>` : ''}${baseOf(id) === 'gwiryeong_cho' ? `<small class="gw-note" data-gw-when data-gw-keep title="${esc(`${GWIRYEONG.short}. ${GWIRYEONG.supply}`)}">${esc(GWIRYEONG.short)}</small>` : ''}${USABLE[id] ? `<small class="use-fx one" title="${esc(USABLE[id])}">${icon('heart', 11)} <span>${fxHtml(USABLE[id])}</span></small>` : ''}${tags.length || boss || cab ? `<small class="inv-tags">${boss ? `<i class="boss" title="${esc(boss.tip)}">${icon('sword', 10)}${esc(boss.label)}</i>` : ''}${cab ? `<i class="boss cabin" title="${esc(cab.tip)}">${icon('ship', 10)}${esc(cab.label)}</i>` : ''}${tags.map(t => `<i class="${t === '장착 중' ? 'eq' : t.startsWith('세트 ') ? 'set' : t.startsWith('잠금') ? 'lk' : /필요|전용/.test(t) ? 'bad' : ''}">${esc(t)}</i>`).join('')}</small>` : ''}</span>
 </button>
         ${actsHtml(id, n, it, part, ri, showUse, equipped)}</li>`; }).join('')}</ul>`
       : empty(q.trim() ? `「${q.trim()}」에 맞는 물품이 없습니다.` : cat === 'all' ? '가방이 비어 있습니다. 탐사와 채집으로 물품을 모으세요.' : '이 분류의 물품이 없습니다.', 'bag')}
@@ -214,6 +217,7 @@ async function items(body, inv, stg) {
   body.querySelectorAll('[data-fxk]').forEach(b => b.onclick = () => { const k = b.dataset.fxk; fxPick.has(k) ? fxPick.delete(k) : fxPick.add(k); items(body, inv, stg); });
   body.querySelectorAll('[data-bfk]').forEach(b => b.onclick = () => { const k = b.dataset.bfk; buffPick.has(k) ? buffPick.delete(k) : buffPick.add(k); items(body, inv, stg); });
   body.querySelectorAll('[data-mtk]').forEach(b => b.onclick = () => { matPick = b.dataset.mtk; items(body, inv, stg); });
+  body.querySelectorAll('[data-gk]').forEach(b => b.onclick = () => { gearPick = b.dataset.gk; items(body, inv, stg); });
   $('#bag-sort', body).onchange = e => { sortKey = e.target.value; sortRev = false; saveSort(); items(body, inv, stg); };
   $('#bag-dir', body).onclick = () => { sortRev = !sortRev; saveSort(); items(body, inv, stg); };
   $('#bag-split', body).onchange = e => { splitView = e.target.checked; try { localStorage.setItem('yh-bag-split', splitView ? '1' : '0'); } catch {} items(body, inv, stg); };
@@ -267,6 +271,15 @@ async function equip(body, inv) {
 }
 let eqSel = 'weapon';
 const GEAR_SET_TIP = () => { const r = GAMEDATA.gearSet || {}; return `지금 낀 장비를 세트로 저장해 두었다가 한 번에 바꿔 낍니다. 처음 ${r.base || 4}칸이고, 어느 직업이든 전투 기술 계열 하나가 ${r.rank || 15}단계에 닿을 때마다 한 칸씩 늘어 ${r.max || 10}칸까지입니다(직업을 바꿔도 줄지 않음). 세트에 담긴 물품이 가방에 없거나 장착 조건이 맞지 않는 칸은 건너뜁니다(보통이 없으면 우수품, 우수품이 없으면 보통으로 대신 낍니다). 전투·원정 중에는 바꿔 낄 수 없습니다.`; };
+export async function gearSetMap() {
+  const out = new Map();
+  try {
+    const d = await load('world_gear_set_list', undefined, { maxAge: 600000 });
+    for (const x of d?.sets || []) for (const id of new Set(Object.values(x.items || {}))) out.set(id, [...(out.get(id) || []), x.n]);
+  } catch {}
+  for (const [k, v] of out) out.set(k, [...new Set(v)].sort((a, b) => a - b));
+  return out;
+}
 async function drawGearSets(box, eq, inv) {
   if (!box) return;
   let d;

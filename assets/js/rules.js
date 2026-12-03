@@ -677,6 +677,14 @@ export const MOUNT_REALM = {
 
 export const FINDS = { noSpot: '찾은 채집터가 없습니다', noFish: '아직 여기서 낚은 물고기가 없습니다', drops: p => `답사도 70%부터 보임 · 지금 ${p}%` };
 export const SPOT_SRC = { label: '찾은 채집터', count: n => `${n}곳`, more: n => `외 ${n}곳`, cut: (r, n) => `가까운 지역 ${r}곳까지 보입니다 · 더 먼 곳의 채집터 ${n}곳은 줄였습니다` };
+export const GEAR_KINDS = [['all', '전체'], ['weapon', '무기'], ['armor', '방어구'], ['acc', '장신구'], ['gather', '채집 도구'], ['craft', '제작 공구'], ['field', '탐사·낚시']];
+export const gearKindOf = it => { const c = it?.category; if (c === 'weapon' || c === 'armor') return c; if (c !== 'tool') return 'acc'; const ls = it?.equipment_traits?.life_slot; return ls === 'craft' ? 'craft' : ls === 'explore' || ls === 'fishing' ? 'field' : 'gather'; };
+export const GEAR_POCKET = {
+  name: '장비함',
+  tip: r => `무기·방어구·장신구·생활 도구는 장비함 칸을 먼저 쓰고, 넘치면 일반 칸을 씁니다. 끼고 있는 장비는 칸을 쓰지 않습니다. 장비함은 가방 ${r.bag.base}칸·창고 ${r.storage.base}칸이고, 직업 전투 기술 계열이 ${r.rank}단계에 닿을 때마다(두 번째 계열부터) 가방 +${r.bag.per}·창고 +${r.storage.per}칸씩, 가방 ${r.bag.base + r.bag.per * r.max_lines}·창고 ${r.storage.base + r.storage.per * r.max_lines}칸까지 늘어납니다. 장비 세트에 넣은 장비는 「세트 n」으로 보입니다.`,
+  setTag: ns => `세트 ${ns.join('·')}`,
+  setTip: ns => `장비 세트 ${ns.join('·')}번에 들어 있습니다`,
+};
 export const MAT_KINDS = [['all', '전체'], ['fish', '어류'], ['food', '식재료'], ['gather', '채집'], ['loot', '전리품'], ['etc', '기타']];
 export const BUFF_KINDS = [
   ['fight', '전투', ['combat_damage_pct', 'incoming_damage_pct', 'crit_pct', 'evade_pct', 'melee_damage_pct', 'ranged_damage_pct', 'magic_damage_pct', 'defense', 'flee_pct']],

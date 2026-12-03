@@ -692,9 +692,23 @@ export const rarTag = r => `<span class="rar-tag r-${esc(r || 'common')}">${esc(
 export function equippedIds() { return equipped || []; }
 export function forgetEquipped() { equipped = null; }
 export const hasWeapon = () => equipped == null || weaponOn;
+const POCKET = GAMEDATA.gearPocket || { bag: { base: 16, per: 2 }, storage: { base: 24, per: 3 }, rank: 15, max_lines: 9, cats: [] };
+const POCKET_CATS = new Set(POCKET.cats || []);
+export const isPocketGear = id => POCKET_CATS.has(catOf(id));
+export function gearPocketCap(c, kind = 'bag') {
+  const sp = c?.skill_progress || {}, n = COMBAT_LINES.filter(l => (sp[l]?.rank || 1) >= (POCKET.rank || 15)).length;
+  const r = POCKET[kind] || { base: 0, per: 0 };
+  return r.base + Math.min(POCKET.max_lines ?? 9, Math.max(0, n - 1)) * r.per;
+}
+function bagParts(c) {
+  const inv = c?.inventory || {}; let gen = 0, gear = 0;
+  for (const [id, n] of Object.entries(inv)) { const k = Math.ceil(Math.max(0, Number(n) || 0) / stackOf(id)); if (isPocketGear(id)) gear += k; else gen += k; }
+  return { gen, gear, eq: (equipped || []).filter(id => Number(inv[id]) > 0).length };
+}
+export function bagPocket(c) { const p = bagParts(c), cap = gearPocketCap(c); return { used: Math.min(Math.max(0, p.gear - p.eq), cap), cap, over: Math.max(0, p.gear - p.eq - cap) }; }
 export function bagUsed(c) {
-  const inv = c?.inventory || {}, eq = (equipped || []).filter(id => Number(inv[id]) > 0).length;
-  return Object.entries(inv).reduce((a, [id, n]) => a + Math.ceil(Math.max(0, Number(n) || 0) / stackOf(id)), 0) - eq;
+  const p = bagParts(c);
+  return p.gen + Math.max(0, p.gear - p.eq - gearPocketCap(c));
 }
 export const deathAt = c => { const d = store.hud?.death_at; if (d && c?.downed_at) return new Date(d).getTime(); return c?.downed_at ? new Date(c.downed_at).getTime() + GAMEDATA.rescue.death_h * 3600e3 : 0; };
 export const KST_MS = 9 * 3600e3;

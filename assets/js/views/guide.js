@@ -5,7 +5,7 @@ import { AFFIL_VS_FACTION, jobLoreHtml, affilLoreHtml, primerHtml } from '../lor
 import { MAJOR_FACTIONS } from './common.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
-import { HFEAST, NEOL } from '../rules.js';
+import { HFEAST, NEOL, GEAR_POCKET } from '../rules.js';
 import { WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, BOT, MERIT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
@@ -271,6 +271,7 @@ const S = [
     <h4>창고</h4>
     <ul>
       <li>어느 안전지대에서 열어도 <b>같은 개인 창고</b>입니다. 기본 ${GD.storage.base}칸이고, 칸은 가방처럼 묶음으로 셉니다.</li>
+      <li><b>${GEAR_POCKET.name}</b>: ${esc(GEAR_POCKET.tip(GD.gearPocket))}</li>
       <li>꺼낼 때는 가방에 들어가는 만큼만 꺼냅니다.</li>
       <li><b>맡길 수 없는 것</b>: 장착 중인 마지막 하나 · 임무 물품 (강화한 장비는 맡겨도 강화 단계가 남습니다)</li>
       <li>가방의 물품 정보에서 바로 맡길 수도 있습니다. 가방 목록에는 물품마다 창고에 든 수가 함께 적힙니다.</li>

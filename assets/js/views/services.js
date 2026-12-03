@@ -1,9 +1,9 @@
-import { rarTag, openModal, closeModal, ask, db, store, on, act, rpc, emit, loadCharacter, friendlyError, nameOf, esc, icon, guard, $, $$, fmt, empty, toast, bagLimit, bagUsed, equippedIds, bar, registerNames, brief, MARKET_ONLY, stackOf, kindChip, userScrolledSince } from '../core.js';
+import { rarTag, openModal, closeModal, ask, db, store, on, act, rpc, emit, loadCharacter, friendlyError, nameOf, esc, icon, guard, $, $$, fmt, empty, toast, bagLimit, bagUsed, bagPocket, isPocketGear, equippedIds, bar, registerNames, brief, MARKET_ONLY, stackOf, kindChip, userScrolledSince } from '../core.js';
 import { hit } from '../changes.js';
 import { load, loadPrices, chip, loading, errorBox, foldOpen, rarRow, loadEnh, enhTag } from './common.js';
 import { openItemInfo, loadLocks, isLocked, lockFree, lockTag } from './item.js';
 import { helpQ, helpLine } from '../tips.js';
-import { MARKET_SOLD, SHOP_CAP, WEAK_NAMES, MOUNT_REALM, TOKEN_CAP, MAT_KINDS } from '../rules.js';
+import { MARKET_SOLD, SHOP_CAP, WEAK_NAMES, MOUNT_REALM, TOKEN_CAP, MAT_KINDS, GEAR_KINDS, gearKindOf, GEAR_POCKET } from '../rules.js';
 import { ownSlot, ownKind, fillOwned } from '../owned.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { hqCount } from '../hq.js';
@@ -596,12 +596,15 @@ export function openDirectTrade(to) {
 let storeMode = 'put';
 const ST = GD.storage, STORE_PRICES = ST.prices;
 const storeSplit = () => { try { return localStorage.getItem('yh-bag-split') !== '0'; } catch { return true; } };
-const ST_CATS = [['all', '전체'], ['gear', '장비'], ['consumable', '소모품'], ...MAT_KINDS.slice(1).map(([k, n]) => [`m:${k}`, k === 'etc' ? '그 밖 재료' : n]), ['etc', '기타']];
+const ST_CATS = [['all', '전체'], ...GEAR_KINDS.slice(1).map(([k, n]) => [`g:${k}`, n]), ['consumable', '소모품'], ...MAT_KINDS.slice(1).map(([k, n]) => [`m:${k}`, k === 'etc' ? '그 밖 재료' : n]), ['etc', '기타']];
 export async function renderStorage(box) {
   box.innerHTML = loading();
   try {
     const [s, , , inv] = await Promise.all([load('world_storage_snapshot', undefined, { maxAge: 300000 }), loadLocks(), loadEnh(), load('world_inventory_snapshot', undefined, { maxAge: 30000 }).catch(() => null)]);
-    const catMap = new Map((inv?.catalog || []).map(i => [i.id, pickCat(i.category) === 'material' ? `m:${i.sg || 'etc'}` : pickCat(i.category)]));
+    const catMap = new Map((inv?.catalog || []).map(i => [i.id, pickCat(i.category) === 'material' ? `m:${i.sg || 'etc'}` : pickCat(i.category) === 'gear' ? `g:${gearKindOf(i)}` : pickCat(i.category)]));
+    const sets = await import('./bag.js').then(m => m.gearSetMap()).catch(() => new Map());
+    const PK = Number(s.pocket?.cap) || 0;
+    let gearIn = Number(s.pocket?.gear) || 0;
     const rarMap = new Map((inv?.catalog || []).map(i => [i.id, i.rarity || 'common']));
     const c = store.character, have = () => store.character?.inventory || {};
     const src = s.sources || {}, steps = Number(src.bought_steps || 0);
@@ -612,13 +615,14 @@ export async function renderStorage(box) {
     const labels = new Map((s.items || []).map(i => [i.item_id, i.name]));
     const srvRoom = new Map((s.items || []).map(i => [i.item_id, Number(i.room) || 0]));
     let used = Number(s.used) || 0, fresh = true;
+    let genUsed = used - Math.max(0, gearIn - PK);
     const cellsIn = (k, q) => Math.ceil(Math.max(0, q) / stackOf(k));
     const free = () => Math.max(0, s.capacity - used);
-    const roomOf = k => { const st = stackOf(k), q = stored.get(k) || 0; return free() * st + (q % st ? st - q % st : 0); };
+    const roomOf = k => { if (isPocketGear(k)) return Math.max(0, PK - gearIn) + free(); const st = stackOf(k), q = stored.get(k) || 0; return free() * st + (q % st ? st - q % st : 0); };
     const putMax = k => Math.min(canGive(k), roomOf(k));
     const bagSpace = () => bagLimit(store.character) - bagUsed(store.character);
-    const bagRoom = k => { if (fresh) return srvRoom.get(k) || 0; const st = stackOf(k), q = Number(have()[k]) || 0; return Math.max(0, bagSpace()) * st + (q % st ? st - q % st : 0); };
-    const cellsOf = (id, n, m) => { const st = stackOf(id), k = Math.ceil(Math.max(0, n - (m === 'put' && equippedSet.has(id) ? 1 : 0)) / st); return `${m === 'put' ? '가방' : '창고'} ${k}칸${st > 1 ? ` · 묶음 ${st}개` : ''}${m === 'put' && stored.get(id) ? ` · 창고 ${fmt.num(stored.get(id))}` : ''}`; };
+    const bagRoom = k => { if (fresh) return srvRoom.get(k) || 0; if (isPocketGear(k)) { const p = bagPocket(store.character); return Math.max(0, p.cap - p.used) + Math.max(0, bagSpace()); } const st = stackOf(k), q = Number(have()[k]) || 0; return Math.max(0, bagSpace()) * st + (q % st ? st - q % st : 0); };
+    const cellsOf = (id, n, m) => { const st = stackOf(id), k = Math.ceil(Math.max(0, n - (m === 'put' && equippedSet.has(id) ? 1 : 0)) / st), sn = sets.get(id); return `${m === 'put' ? '가방' : '창고'} ${k}칸${st > 1 ? ` · 묶음 ${st}개` : ''}${m === 'put' && stored.get(id) ? ` · 창고 ${fmt.num(stored.get(id))}` : ''}${sn ? ` · <b class="set-note" title="${esc(GEAR_POCKET.setTip(sn))}">${esc(GEAR_POCKET.setTag(sn))}</b>` : ''}`; };
     const row = (id, label, n, max, m, note, part) => `<li class="r-${esc(rarMap.get(id) || 'common')}" data-st-id="${esc(id)}" ${listRowAttrs(catMap.get(id), label || nameOf(id))}>
         <div class="item-main"><b>${infoName(id, label)}</b>${enhTag(id)}<span class="qty">×${fmt.num(n)}</span><small class="muted">${part ? `${part}번째 칸 · 묶음 ${stackOf(id)}개 · 창고에 모두 ${fmt.num(stored.get(id) || n)}` : cellsOf(id, n, m)}</small>${note ? `<small>${note}</small>` : ''}</div>
         ${ro && m === 'put' ? '' : actBox({ key: `${m}:${id}${part ? `:${part}` : ''}`, max: m === 'take' ? n : max, value: max || n, off: m === 'put' && !max, btns: m === 'take'
@@ -636,7 +640,7 @@ export async function renderStorage(box) {
     const putList = Object.entries(have()).filter(([k, n]) => n > 0 && canGive(k) > 0);
     const parts = [['기본', src.base], ['전으로 넓힘', src.bought], ['홍인사', src.story], ['요인록~명등기', src.arc], ['세력 평판', src.faction], ['지역 답사', src.survey], ['직업 숙련', src.jobs], ['연담', src.regular]]
       .filter(([, v]) => Number(v) > 0).map(([n, v]) => `${n} ${v}`).join(' · ');
-    const usedChip = () => `<span class="chip ${used >= s.capacity ? 'warn' : 'accent'}" data-st-used>${icon('chest', 14)} ${used} / ${s.capacity}칸</span>`;
+    const usedChip = () => `<span class="st-chips" data-st-used><span class="chip ${used >= s.capacity ? 'warn' : 'accent'}">${icon('chest', 14)} ${used} / ${s.capacity}칸</span><span class="chip ${gearIn >= PK ? 'warn' : ''}" title="${esc(GEAR_POCKET.tip(GD.gearPocket))}">${GEAR_POCKET.name} ${Math.min(gearIn, PK)} / ${PK}칸</span></span>`;
     const freeText = () => `창고 여유 ${free()}칸 · 칸은 가방과 같이 묶음으로 셉니다. 장착 중인 마지막 하나·임무 물품은 맡길 수 없습니다. 강화한 장비는 맡겨도 강화 단계가 그대로 남습니다.`;
     const bagText = () => `가방 여유 ${Math.max(0, bagSpace())}칸 · 가방에 들어가는 만큼만 꺼냅니다.`;
     box.innerHTML = `
@@ -666,6 +670,7 @@ export async function renderStorage(box) {
           <li><div><b>직업 숙련</b><small>직업 전투 기술 계열이 ${ST.jobs.rank}단계에 닿을 때마다, 두 번째 계열부터 +${ST.jobs.cells}칸 (최대 +${ST.jobs.cells * ST.jobs.max}) · 지금 ${src.job_lines || 0}계열</small></div>${chip(`+${src.jobs || 0}`, src.jobs ? 'ok' : '')}</li>
           <li><div><b>연담</b><small>인물 이야기 다섯 편을 모두 마칠 때마다 +${ST.regular.cells}칸 (최대 +${ST.regular.cells * ST.regular.n}) · 지금 ${src.regular_done || 0}명</small></div>${chip(`+${src.regular || 0}`, src.regular ? 'ok' : '')}</li>
         </ul>
+        <p class="muted small">${GEAR_POCKET.name} ${PK}칸 · ${esc(GEAR_POCKET.tip(GD.gearPocket))}</p>
         <p class="muted small">용량이 줄어 창고가 넘쳐도 물품은 그대로 남고, 새로 맡기기만 막힙니다.</p>
       </section>`;
     $$('.seg-mini button[data-mode]', box).forEach(b => b.onclick = () => {
@@ -709,7 +714,8 @@ export async function renderStorage(box) {
     };
     const patch = (id, delta) => {
       const before = stored.get(id) || 0, after = Math.max(0, before + delta);
-      used += cellsIn(id, after) - cellsIn(id, before);
+      if (isPocketGear(id)) gearIn += after - before; else genUsed += cellsIn(id, after) - cellsIn(id, before);
+      used = genUsed + Math.max(0, gearIn - PK);
       if (after) stored.set(id, after); else stored.delete(id);
       if (!labels.has(id)) labels.set(id, nameOf(id));
       fresh = false;
