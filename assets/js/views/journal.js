@@ -509,7 +509,7 @@ async function monsterCodex(box) {
   const kname = Object.fromEntries(kinds.map(k => [k.key, k.name]));
   box.innerHTML = `
     <div class="codex-head">${helpLine(`요괴는 열세 갈래로 나뉘고, 갈래마다 잘 듣는 무기(근접·원거리·술법)와 유리한 직업이 있습니다. 만난 요괴는 기본 정보가, 한 번 쓰러뜨린 요괴는 상성·수법 대처법·전리품이 적힙니다.`, '요괴 도감 안내')}
-      <div class="chips">${chip(`만남 ${seen}/${all.length}`, '')}${chip(`토벌 ${got}/${all.length}`, 'accent')}</div>${bar(got, all.length || 1, 'xp')}</div>
+      <div class="chips">${chip(`만남 ${seen}/${all.length}`, '')}${chip(`토벌 ${got}/${all.length}`, 'accent')}</div><div class="sv-bar">${bar(got, all.length || 1, 'xp')}<span>${got}/${all.length}</span></div></div>
     <div class="chips kind-chips"><button class="chip ${cxKind ? '' : 'on'}" data-kind="">전체</button>${kinds.map(k => `<button class="chip ${cxKind === k.key ? 'on' : ''}" data-kind="${esc(k.key)}">${esc(k.name)} <small>${k.defeated}/${k.total}</small></button>`).join('')}</div>
     ${cxKind ? `<p class="muted small">${esc(kinds.find(k => k.key === cxKind)?.desc || '')}</p><div class="witness" data-witness></div>` : ''}
     <ul class="mon-grid">${list.filter(m => m.known).map(m => `<li class="mon-card ${m.defeated > 0 ? 'done' : ''}">
@@ -547,7 +547,7 @@ async function gatherCodex(box) {
   const items = o.items || [], got = items.filter(x => x.known).length;
   box.innerHTML = `
     <div class="codex-head"><p class="desc">현장 채집터에서 거둔 재료가 적힙니다. 아직 거두지 못한 재료는 이름이 가려져 있고, 분류와 처음 나오는 레벨만 알려 줍니다.</p>
-      <div class="chips">${chip(`도감 ${got}/${items.length}`, 'accent')}</div>${bar(got, items.length || 1, 'xp')}</div>
+      <div class="chips">${chip(`도감 ${got}/${items.length}`, 'accent')}</div><div class="sv-bar">${bar(got, items.length || 1, 'xp')}<span>${got}/${items.length}</span></div></div>
     ${Object.entries(GCAT).map(([c, cn]) => { const list = items.filter(x => x.cat === c); if (!list.length) return '';
       return panel(`${cn} · ${list.filter(x => x.known).length}/${list.length}`, `<ul class="fish-grid">${list.map(x => x.known ? `<li class="fish-card">
         <b>${esc(x.name)}</b><small>Lv.${x.level}+ · ${fmt.num(x.count)}번 · ${fmt.num(x.qty)}개</small>${x.desc ? `<small>${esc(x.desc)}</small>` : ''}
@@ -573,7 +573,7 @@ async function fishCodex(body) {
   body.innerHTML = `
     <div class="codex-head">${helpLine(`강·늪·바다·호수·깊은 물에서 낚은 물고기가 여기에 기록됩니다. 아직 낚지 못한 어종은 이름이 가려져 있고, 사는 곳과 잘 무는 때만 알려 줍니다. 낚싯대를 가방에 넣고 물가 지역의 현장에서 낚으세요.`, '어종 도감 안내')}
       <div class="chips">${chip(`도감 ${got}/${sp.length}`, 'accent')}${chip(`낚은 물고기 ${fmt.num(o.total_caught)}마리`)}</div>
-      ${bar(got, sp.length || 1, 'xp')}</div>
+      <div class="sv-bar">${bar(got, sp.length || 1, 'xp')}<span>${got}/${sp.length}</span></div></div>
     ${Object.entries(REALM_NAMES).map(([rl, rn]) => {
       const rsp = sp.filter(x => (x.realm || 'main') === rl); if (!rsp.length) return '';
       return `<h3 class="sub-h">${esc(rn)} · ${rsp.filter(x => x.caught).length}/${rsp.length}</h3>` + Object.entries(HABITAT).map(([h, hn]) => {
