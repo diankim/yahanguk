@@ -15,6 +15,8 @@ ACCOUNT_TABLES = {
 }
 UNUSED_OK = {'pet_token', 'ug_tok_gwiheo', 'ug_tok_mukjeok', 'ug_tok_gapgwi', 'ug_tok_dohaesu', 'channel_timber', 'forge_tool_set', 'wood_bird_toy', 'wood_toy_pair', 'field_sickle'}
 HQ_SKIP = {'travel_ration'}
+GEAR_LV = [1, 5, 10, 15, 20, 32, 42, 47, 53]
+GEAR_LV_OK = {'raid_norigae', 'raid_amulet', 'raid_mask', 'n5_lighthouse'}
 NOSRC_OK = {'pet_token', 'seal_shard', 'neol_drop', 'ug_tok_gwiheo', 'ug_tok_mukjeok', 'ug_tok_gapgwi', 'ug_tok_dohaesu'}
 HQ_OK_JS = {'QS_DEFAULT'}
 HQ_OK_FN = {'world_case_combine_regional'}
@@ -55,6 +57,8 @@ where i.base_item_id is null and i.category = 'material'
   from public.world_tool_lines l join public.world_item_catalog c on c.item_id = l.item_id group by l.line) x where n < hi - lo + 1""",
     'my_fight': """select coalesce(to_json(pg_get_functiondef('public.world_my_fight(uuid)'::regprocedure)), '\"\"')""",
     'task_kinds': """select coalesce(json_agg(distinct k), '[]') from (select jsonb_array_elements(need->'tasks')->>'t' k from public.world_quest_steps union all select jsonb_array_elements(need->'tasks')->>'t' from public.world_faction_scenes) x where k is not null""",
+    'gear_lv': """select coalesce(json_agg(json_build_array(coalesce(base_item_id, item_id), item_name, tier, minimum_level) order by item_id), '[]') from public.world_item_catalog where category in ('weapon','armor','hat','shoes','norigae','amulet','mask') and item_id not like 'exg\\_%'""",
+    'recipe_lv': """select coalesce(json_agg(json_build_array(r.recipe_id, r.minimum_level, i.minimum_level) order by r.recipe_id), '[]') from public.world_crafting_recipes r join public.world_item_catalog i on i.item_id = r.output_item where i.category in ('weapon','armor','hat','shoes','norigae','amulet','mask') and r.minimum_level <> i.minimum_level""",
     'bait': """select coalesce(json_agg(t order by t), '[]') from (select t from public.world_fish_species s, unnest(s.bait_for) t group by t having count(*) < 3) x""",
     'hq_ids': """select coalesce(json_agg(distinct base_item_id), '[]') from public.world_item_catalog where base_item_id is not null""",
     'hq_read': """with hq as (select distinct base_item_id b from public.world_item_catalog where base_item_id is not null)
@@ -176,6 +180,11 @@ def db_checks(run):
     for k in json.loads(run(SQL['task_kinds'])):
         if k not in known:
             out.append(('퀘스트 판', k, '할 일 갈래가 changes.js TASK_ACTS에 없음 → 현장 행동마다 퀘스트 판을 버림'))
+    for i, n, t, lv in json.loads(run(SQL['gear_lv'])):
+        if i not in GEAR_LV_OK and 1 <= t <= len(GEAR_LV) and lv != GEAR_LV[t - 1]:
+            out.append(('장비 레벨', f'{i} {n}', f'{t}단계인데 장착 Lv{lv}(단계 표는 Lv{GEAR_LV[t - 1]}, 예외는 GEAR_LV_OK)'))
+    for r, rl, il in json.loads(run(SQL['recipe_lv'])):
+        out.append(('장비 레벨', r, f'제작법 Lv{rl}인데 완성품 장착 Lv{il}'))
     for t in json.loads(run(SQL['bait'])):
         out.append(('명어 미끼', t, '미끼가 되는 물고기가 셋보다 적음'))
     for f, ids in json.loads(run(SQL['hq_read'])):
