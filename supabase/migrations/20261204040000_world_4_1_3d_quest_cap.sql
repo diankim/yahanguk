@@ -85,7 +85,7 @@ select pg_temp.yh_fix('world_quest_journal', array[
 ]);
 
 update public.world_patch_notes set body = body || $pn$
-- [퀘스트] 보조 퀘스트는 한 번에 30개까지 진행할 수 있습니다. 본편(홍인사·요인록·묵적록·명등기·도해록)과 세력 퀘스트는 따로입니다. 퀘스트 칸과 일지에 「보조 n / 30」이 보입니다.
+- [퀘스트] 보조 퀘스트는 한 번에 30개까지 진행할 수 있습니다. 본편(홍인사·요인록·묵적록·명등기·도해록)과 세력 퀘스트는 따로입니다. 퀘스트 칸과 일지에 「보조 n / 30」이 보입니다. 이후 업데이트에서 최대 개수가 15~20개로 더 줄어들 수 있습니다.
 $pn$ where note_id = '4.0.0';
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261204040000', now())
