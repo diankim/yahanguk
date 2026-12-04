@@ -9,7 +9,7 @@ import { sourcesMore, nearTag, nearH } from '../sources.js';
 import { pickRows, pickerHtml, bindPicker } from './itempick.js';
 import { isHq } from '../hq.js';
 import { hit } from '../changes.js';
-import { UCOMM_PAST, UCOMM_NOTE, WEAK_NAMES, QUEST_REPLAY, ARC_NAME, storyChapterNo } from '../rules.js';
+import { UCOMM_PAST, UCOMM_NOTE, WEAK_NAMES, QUEST_REPLAY, ARC_NAME, storyChapterNo, REALM_NAMES } from '../rules.js';
 import { GAMEDATA } from '../gamedata.js';
 import { helpLine } from '../tips.js';
 import { loadTradeRecord, tradeRecordHtml } from './traderec.js';
@@ -571,16 +571,19 @@ async function fishCodex(body) {
     <div class="codex-head">${helpLine(`강·늪·바다·호수·깊은 물에서 낚은 물고기가 여기에 기록됩니다. 아직 낚지 못한 어종은 이름이 가려져 있고, 사는 곳과 잘 무는 때만 알려 줍니다. 낚싯대를 가방에 넣고 물가 지역의 현장에서 낚으세요.`, '어종 도감 안내')}
       <div class="chips">${chip(`도감 ${got}/${sp.length}`, 'accent')}${chip(`낚은 물고기 ${fmt.num(o.total_caught)}마리`)}</div>
       ${bar(got, sp.length || 1, 'xp')}</div>
-    ${Object.entries(HABITAT).map(([h, hn]) => {
-      const list = sp.filter(x => x.habitat === h); if (!list.length) return '';
-      const gs = grounds.filter(g => g.habitat === h);
-      return panel(`${hn} · ${list.filter(x => x.caught).length}/${list.length}`, `
+    ${Object.entries(REALM_NAMES).map(([rl, rn]) => {
+      const rsp = sp.filter(x => (x.realm || 'main') === rl); if (!rsp.length) return '';
+      return `<h3 class="sub-h">${esc(rn)} · ${rsp.filter(x => x.caught).length}/${rsp.length}</h3>` + Object.entries(HABITAT).map(([h, hn]) => {
+      const list = rsp.filter(x => x.habitat === h); if (!list.length) return '';
+      const gs = grounds.filter(g => g.habitat === h && (g.realm || 'main') === rl);
+      return panel(`${esc(rn)} ${hn} · ${list.filter(x => x.caught).length}/${list.length}`, `
         <p class="muted small">낚시터: ${gs.map(g => `${esc(g.region_name)}(${esc(g.ground_name)}${g.safe ? ' · 안전지대' : ''} · Lv.${g.min_level}+)`).join(', ') || '없음'}</p>
         <div class="btn-row">${gs.map(g => goButton(g.region_id, map)).join('')}</div>
         <ul class="fish-grid">${list.map(x => `<li class="fish-card r-${esc(x.rarity)} ${x.caught ? '' : 'unknown'}">
           <b>${esc(x.name)}</b><small>${esc(x.rarity ? nameOf(x.rarity) : '')}${when(x) ? ` · ${esc(when(x))}에 잘 뭄` : ''}${x.min_level > 1 ? ` · Lv.${x.min_level}+` : ''}</small>
           ${x.where?.length ? `<small class="muted">사는 곳: ${esc(x.where.slice(0, 3).join('·'))}${x.where.length > 3 ? ` 외 ${x.where.length - 3}곳` : ''}</small>` : ''}
           ${x.caught ? `<small>${esc(x.description || '')}</small><small class="best">${fmt.num(x.count)}마리 · 가장 큰 것 ${x.best_size}cm</small>` : '<small>아직 낚지 못했습니다</small>'}</li>`).join('')}</ul>`, { ico: 'leaf', cls: 'compact' });
+      }).join('');
     }).join('')}
     ${panel('낚시 칭호', `<ul class="spot-list">${(o.titles || []).map(t => `<li><div><b>${esc(t.name)}</b><small>${esc(t.condition)}</small></div>${t.earned ? chip('얻음', 'ok') : chip('아직', '')}</li>`).join('')}</ul>
       <p class="muted small">칭호는 캐릭터 › 칭호에서 장착하면 낚시 효과(입질·희귀 어종·크기)가 붙습니다.</p>`, { ico: 'spark' })}`;

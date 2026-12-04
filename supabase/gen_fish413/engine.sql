@@ -107,3 +107,10 @@ select pg_temp.yh_fix('world_fish_codex', array[
   $q$(select jsonb_agg(r2.region_name order by r2.min_level) from public.world_map_regions r2 where r2.region_id = any(s.grounds))$q$,
   $q$(wh -> s.fish_id)$q$
 ]);
+
+select pg_temp.yh_fix('world_fish_codex', array[
+  $q$'habitat', s.habitat, 'rarity', s.rarity,$q$,
+  $q$'habitat', s.habitat, 'realm', s.realm, 'rarity', s.rarity,$q$,
+  $q$'habitat', g.habitat, 'safe',$q$,
+  $q$'habitat', g.habitat, 'realm', coalesce(public.world_region_realm(g.region_id), 'main'), 'safe',$q$
+]);

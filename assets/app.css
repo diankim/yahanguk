@@ -336,6 +336,8 @@ textarea { resize: none; }
 .money > div { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 5px; min-width: 0; padding: 5px 7px; border-radius: var(--r-sm); background: var(--surface-2); font-size: calc(11.5px * var(--fz, 1)); }
 .money > div span { color: var(--muted); }
 .money .ico { color: var(--gold); }
+.money > .ship-berth { grid-column: 1 / -1; cursor: pointer; }
+.money > .ship-berth:hover { background: var(--surface-3, var(--surface-2)); }
 .money b { grid-column: 1 / -1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(12.5px * var(--fz, 1)); }
 .vitals .statuses { grid-column: 1 / -1; display: grid; gap: 6px; padding-top: 8px; border-top: var(--bw) solid var(--line); }
 .vitals .statuses:not(:has(.st-chips, .yohwa-pin)) { display: flex; align-items: baseline; }

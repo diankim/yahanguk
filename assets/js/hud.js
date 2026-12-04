@@ -241,6 +241,7 @@ function render() {
       <div title="${esc(TOKEN_TIP)}">${icon('token', 14)}<span>노정패</span><b class="${Number(c.mount_tokens) >= TOKEN_CAP ? 'tok-full' : ''}">${fmt.num(c.mount_tokens)}<small> / ${fmt.num(TOKEN_CAP)}</small></b></div>
       <div>${icon('bag', 14)}<span>가방</span><b>${bagUsed(c)} / ${bagLimit(c)}칸</b></div>
       <div title="${esc(c.location)}">${icon('pin', 14)}<span>위치</span><b>${esc(c.location)}</b></div>
+      ${state.hud?.ship ? `<div class="ship-berth" id="hud-ship" role="button" tabindex="0" title="${esc(state.hud.ship.status === 'docked' ? TRADE.berthTip : '')}">${icon('ship', 14)}<span>배</span><b>${esc(TRADE.berth(state.hud.ship))}</b></div>` : ''}
     </section>
     ${qsCard(c)}
     <section class="hud-card now"><h3>진행 중</h3>
@@ -252,6 +253,7 @@ function render() {
       </div>`).join('')}
     </section>`;
   const ts = $('#hud-title-swap', body); if (ts) ts.onclick = () => openTitleSwap();
+  const sb = $('#hud-ship', body); if (sb) sb.onclick = async () => { const s = state.hud?.ship; if (s?.status !== 'docked' || !s.region) return; closeStrip(); const { focusRegion } = await import('./views/map.js'); focusRegion(s.region); window.yahangGo('map', 'world'); };
   body.querySelectorAll('[data-hqs]').forEach(b => b.onclick = () => guard(b, () => useItemAct(b.dataset.hqs)));
   body.querySelectorAll('[data-act]').forEach(b => b.onclick = () => items[Number(b.dataset.act)].action[1](b));
   body.querySelectorAll('[data-act2]').forEach(b => b.onclick = () => { closeStrip(); items[Number(b.dataset.act2)].action2[1](b); });

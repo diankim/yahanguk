@@ -142,6 +142,13 @@ select pg_temp.yh_fix('world_fish_codex', array[
   $q$(wh -> s.fish_id)$q$
 ]);
 
+select pg_temp.yh_fix('world_fish_codex', array[
+  $q$'habitat', s.habitat, 'rarity', s.rarity,$q$,
+  $q$'habitat', s.habitat, 'realm', s.realm, 'rarity', s.rarity,$q$,
+  $q$'habitat', g.habitat, 'safe',$q$,
+  $q$'habitat', g.habitat, 'realm', coalesce(public.world_region_realm(g.region_id), 'main'), 'safe',$q$
+]);
+
 
 update public.world_fish_species set phase = 'dawn', weather = null, description = '쪽빛 몸에 검은 줄이 난 돔이다. 해돋이에 물가로 몰려온다.' where fish_id = 'hw_sea_bream';
 
