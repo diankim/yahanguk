@@ -169,7 +169,7 @@ export const GAMEDATA = {
   "questReplay": {"min":5,"pct":20,"max_active":3},
   "focus": {"n":30,"day":3,"mul":2,"name":"눈도장","grades":{"rare":{"gil":800,"rank":38},"common":{"gil":100,"rank":10},"uncommon":{"gil":300,"rank":24}},"solo_mul":1.3},
   "questCap": {"max":30},
-  "xpLead": {"lead":3,"steps":[],"trail":{"gap":5,"steps":[[5,120],[10,150],[15,175],[20,200]]},"active_min":60,"active_days":2},
+  "xpLead": {"lead":3,"steps":[],"trail":{"gap":5,"steps":[[5,110],[10,120],[15,130],[20,150]]},"active_min":60,"active_days":2},
   "domains": {
     "pado": {"fx":null,"gap":78,"pin":false,"sea":["pd_shore","pd_rift"],"name":"파도너울성","color":"#5d6a70","realm":"hanul","twins":{"pd_city":"mirror_pavilion","pd_rift":"tide_gate","pd_shore":"lotus_marsh","pd_offsea":"sunken_palace"},"mirror_x":977},
     "bulssi": {"fx":null,"gap":78,"pin":false,"sea":[],"name":"불씨들녘","color":"#76655b","realm":"hanul","twins":{"bs_geo":"ember_pass","bs_town":"ember_village","bs_crack":"black_tide_rift"},"mirror_x":977},
