@@ -69,7 +69,7 @@ create or replace function public.world_fish_rules()
  returns jsonb
  language sql
  immutable
-as $function$ select $r${"share": {"common": 55, "uncommon": 30, "rare": 11, "epic": 3.5, "legendary": 0.5}, "total": 300, "band": {"up": 5, "down": 15}, "boosted": ["rare", "epic", "legendary"], "match": 3, "miss": 0.3, "miss_skill": 0.6, "named": {"weight": 0.3, "boost": 0.5, "bait": 1, "floor": 0.1}}$r$::jsonb $function$;
+as $function$ select $r${"share": {"common": 55, "uncommon": 30, "rare": 11, "epic": 3.5, "legendary": 0.5}, "total": 300, "band": {"up": 0, "down": 10}, "boosted": ["rare", "epic", "legendary"], "match": 3, "miss": 0.3, "miss_skill": 0.6, "named": {"weight": 0.3, "boost": 0.5, "bait": 1, "floor": 0.1}}$r$::jsonb $function$;
 
 select pg_temp.yh_fix('world_fish', array[
   $q$pid text; nfl numeric;$q$,
@@ -197,15 +197,31 @@ insert into public.world_item_catalog(item_id, item_name, category, tier, descri
   ('hw_deep_inkangler', '서고 우물 먹빛 아귀', 'material', 4, '이마 등불이 먹빛으로 흐린 아귀다. 삼경에 서고 우물 바닥에서 떠오른다.', true, 'epic', 1, true, 260, 50),
   ('hw_deep_parrotfish', '가라앉은 배 산호 용치', 'material', 5, '부리 같은 이빨로 산호를 갉는 용치다. 농무가 끼면 가라앉은 배 갑판 위로 올라온다.', true, 'legendary', 1, true, 1000, 50),
   ('hw_abyss_lionfish', '불과 물 쏠배감펭', 'material', 4, '지느러미가 불꽃처럼 펼쳐진 쏠배감펭이다. 한낮에 볕이 골 바닥까지 들면 나온다.', true, 'epic', 1, true, 260, 50),
-  ('hw_abyss_fireeel', '재 골 불뱀장어', 'material', 5, '몸에 불씨 같은 무늬가 이어진 뱀장어다. 바람이 골을 휩쓸면 뜨거운 물에서 몸을 드러낸다.', true, 'legendary', 1, true, 1000, 50);
+  ('hw_abyss_fireeel', '재 골 불뱀장어', 'material', 5, '몸에 불씨 같은 무늬가 이어진 뱀장어다. 바람이 골을 휩쓸면 뜨거운 물에서 몸을 드러낸다.', true, 'legendary', 1, true, 1000, 50),
+  ('abyss_needlefish', '흑조 바늘치', 'material', 1, '바늘처럼 가늘고 곧은 물고기입니다. 검은 물결 아래에서 떼 지어 한 방향으로 흐릅니다.', true, 'common', 1, true, 9, 50),
+  ('abyss_netray', '귀허 그물무늬 가오리', 'material', 4, '등에 그물 같은 흰 무늬가 얽힌 가오리입니다. 삼경이면 귀허 바닥에서 소리 없이 떠오릅니다.', true, 'epic', 1, true, 240, 50),
+  ('deep_sandgoby', '옛 나루 모래무지', 'material', 1, '깊은 나루 바닥 모래에 몸을 묻고 사는 물고기입니다. 낚싯줄에 모래를 한 줌씩 묻혀 올라옵니다.', true, 'common', 1, true, 8, 50),
+  ('deep_lampsculpin', '서고 등불 둑중개', 'material', 4, '머리가 크고 눈가에 등불 같은 노란 점이 있는 둑중개입니다. 농무가 끼면 물 밑 돌 틈에서 나옵니다.', true, 'epic', 1, true, 240, 50),
+  ('deep_whitekoi', '아홉 칸 백룡 잉어', 'material', 5, '비늘이 눈처럼 흰 큰 잉어입니다. 해돋이에 아홉 칸 뜰 깊은 물에서 수염을 드리우고 올라옵니다.', true, 'legendary', 1, true, 800, 50),
+  ('lake_inksmelt', '먹비 각시빙어', 'material', 1, '먹비가 스민 호수에서 사는 작은 빙어입니다. 몸 한가운데로 먹줄 같은 검은 띠가 지나갑니다.', true, 'common', 1, true, 8, 50),
+  ('lake_humptrout', '먹비 숲 곱사송어', 'material', 3, '등이 곱사처럼 솟은 송어입니다. 장우가 내리면 숲속 호수 가장자리로 몰려듭니다.', true, 'rare', 1, true, 95, 50),
+  ('lake_silvertrout', '거울못 은빛 홍송어', 'material', 4, '옆구리가 은빛이고 지느러미 끝이 붉은 송어입니다. 땅거미에 물빛이 거울처럼 가라앉으면 나옵니다.', true, 'epic', 1, true, 240, 50),
+  ('lake_brocadesalmon', '먹비 호수 비단 연어', 'material', 5, '비늘에 비단 무늬가 번진 연어입니다. 세우가 내리는 날 먹비 숲 호수 한가운데서 뛰어오릅니다.', true, 'legendary', 1, true, 800, 50),
+  ('marsh_reedcatfish', '빈칸 갈대 메기', 'material', 3, '갈대 뿌리 사이에 숨어 사는 메기입니다. 삼경이면 긴 수염으로 늪 바닥을 훑으며 나옵니다.', true, 'rare', 1, true, 95, 50),
+  ('marsh_inksnakehead', '빈칸 먹물 가물치', 'material', 4, '먹물을 뒤집어쓴 듯 새까만 가물치입니다. 농무가 내린 늪에서 물풀을 헤치고 올라옵니다.', true, 'epic', 1, true, 240, 50),
+  ('marsh_jadeeel', '늪안개 비취 뱀장어', 'material', 5, '몸빛이 비취처럼 푸른 뱀장어입니다. 땅거미에 늪 안개가 피어오를 때 물 위로 미끄러져 나옵니다.', true, 'legendary', 1, true, 800, 50),
+  ('river_rapidsfish', '묵창 여울 꺽지', 'material', 3, '여울 돌 밑에 사는 꺽지입니다. 해돋이에 물살이 빛을 받으면 돌 틈에서 튀어나옵니다.', true, 'rare', 1, true, 95, 50),
+  ('sea_rockcod', '묵창 검은 바위 쏨치', 'material', 3, '바위 빛을 닮아 검붉은 쏨치입니다. 삭풍에 파도가 바위를 치면 그 틈에서 나옵니다.', true, 'rare', 1, true, 95, 50),
+  ('sea_inkmackerel', '나루 먹줄 삼치', 'material', 4, '등에 먹줄을 그은 듯한 무늬가 있는 삼치입니다. 한낮에 나루 앞바다를 빠르게 가로지릅니다.', true, 'epic', 1, true, 240, 50),
+  ('sea_moonsunfish', '묵창 밤바다 개복치', 'material', 5, '둥근 몸이 달처럼 희게 빛나는 개복치입니다. 삼경의 밤바다에 누운 채 떠올라 있습니다.', true, 'legendary', 1, true, 800, 50);
 
 insert into public.world_fish_species(fish_id, fish_name, habitat, rarity, min_level, phase, weather, size_min, size_max, description, sort, active, realm) values
   ('abyss_pipefish', '흑조 실고기', 'abyss', 'common', 20, null, null, 15, 35, '검은 조수 틈에서 실처럼 가늘게 떠다니는 물고기입니다. 줄에 감겨 올라오면 바늘보다 가볍습니다.', 8, true, 'main'),
   ('well_minnow', '우물 각시고기', 'deep', 'common', 1, null, null, 6, 14, '깊은 우물 벽에 붙어 사는 작은 물고기입니다. 지느러미가 각시 저고리 고름처럼 나풀거립니다.', 8, true, 'main'),
-  ('sluice_mandarin', '옛 수문 황쏘가리', 'canal', 'epic', 20, null, 'rain', 30, 60, '닫힌 수문 아래 웅덩이에 산다는 누런 쏘가리입니다. 장우에 물이 불어나면 수문 틈으로 나옵니다.', 150, true, 'main'),
-  ('nine_dragon_koi', '구룡 금비단잉어', 'canal', 'legendary', 28, 'dusk', null, 50, 110, '구룡 폐수로가 아직 도성 물길이던 때 풀어 둔 비단잉어의 후손이라 합니다. 땅거미가 지면 비늘이 금빛으로 일렁입니다.', 200, true, 'main'),
-  ('paper_redfin', '백지교 황어', 'river', 'epic', 12, 'dawn', null, 25, 50, '배에 붉은 줄이 서는 황어입니다. 해돋이에 백지교 여울을 거슬러 오릅니다.', 150, true, 'main'),
-  ('ferry_sturgeon', '구름나루 철갑상어', 'river', 'legendary', 24, null, 'cloudy', 90, 200, '등에 철갑 같은 비늘판이 줄지어 난 큰 물고기입니다. 하늘이 흐린 날 나루 바닥에서 천천히 올라옵니다.', 200, true, 'main'),
+  ('sluice_mandarin', '옛 수문 황쏘가리', 'canal', 'epic', 40, null, 'rain', 30, 60, '닫힌 수문 아래 웅덩이에 산다는 누런 쏘가리입니다. 장우에 물이 불어나면 수문 틈으로 나옵니다.', 150, true, 'main'),
+  ('nine_dragon_koi', '구룡 금비단잉어', 'canal', 'legendary', 44, 'dusk', null, 50, 110, '구룡 폐수로가 아직 도성 물길이던 때 풀어 둔 비단잉어의 후손이라 합니다. 땅거미가 지면 비늘이 금빛으로 일렁입니다.', 200, true, 'main'),
+  ('paper_redfin', '백지교 황어', 'river', 'epic', 38, 'dawn', null, 25, 50, '배에 붉은 줄이 서는 황어입니다. 해돋이에 백지교 여울을 거슬러 오릅니다.', 150, true, 'main'),
+  ('ferry_sturgeon', '구름나루 철갑상어', 'river', 'legendary', 40, null, 'cloudy', 90, 200, '등에 철갑 같은 비늘판이 줄지어 난 큰 물고기입니다. 하늘이 흐린 날 나루 바닥에서 천천히 올라옵니다.', 200, true, 'main'),
   ('lotus_brocade', '연화늪 오색 비단붕어', 'marsh', 'legendary', 20, null, 'drizzle', 15, 35, '비늘이 다섯 빛으로 갈라져 비치는 붕어입니다. 세우가 내리면 연잎 그늘에서 나와 물 위로 등을 보입니다.', 200, true, 'main'),
   ('sky_lenok', '천경 하늘 열목어', 'lake', 'legendary', 24, null, 'snow', 40, 90, '눈이 붉게 달아오른 열목어입니다. 설한에 얼음 밑이 하늘빛으로 밝아지면 올라옵니다.', 200, true, 'main'),
   ('hw_canal_silverfin', '계단 우물 은비늘치', 'canal', 'rare', 52, 'dusk', null, 10, 25, '계단 우물 물길에 사는 은빛 작은 물고기다. 땅거미에 계단 그늘로 몰려든다.', 100, true, 'hanul'),
@@ -222,7 +238,23 @@ insert into public.world_fish_species(fish_id, fish_name, habitat, rarity, min_l
   ('hw_deep_inkangler', '서고 우물 먹빛 아귀', 'deep', 'epic', 53, 'night', null, 40, 90, '이마 등불이 먹빛으로 흐린 아귀다. 삼경에 서고 우물 바닥에서 떠오른다.', 150, true, 'hanul'),
   ('hw_deep_parrotfish', '가라앉은 배 산호 용치', 'deep', 'legendary', 55, null, 'fog', 50, 110, '부리 같은 이빨로 산호를 갉는 용치다. 농무가 끼면 가라앉은 배 갑판 위로 올라온다.', 200, true, 'hanul'),
   ('hw_abyss_lionfish', '불과 물 쏠배감펭', 'abyss', 'epic', 53, 'noon', null, 20, 40, '지느러미가 불꽃처럼 펼쳐진 쏠배감펭이다. 한낮에 볕이 골 바닥까지 들면 나온다.', 150, true, 'hanul'),
-  ('hw_abyss_fireeel', '재 골 불뱀장어', 'abyss', 'legendary', 55, null, 'wind', 80, 180, '몸에 불씨 같은 무늬가 이어진 뱀장어다. 바람이 골을 휩쓸면 뜨거운 물에서 몸을 드러낸다.', 200, true, 'hanul');
+  ('hw_abyss_fireeel', '재 골 불뱀장어', 'abyss', 'legendary', 55, null, 'wind', 80, 180, '몸에 불씨 같은 무늬가 이어진 뱀장어다. 바람이 골을 휩쓸면 뜨거운 물에서 몸을 드러낸다.', 200, true, 'hanul'),
+  ('abyss_needlefish', '흑조 바늘치', 'abyss', 'common', 34, null, null, 10, 25, '바늘처럼 가늘고 곧은 물고기입니다. 검은 물결 아래에서 떼 지어 한 방향으로 흐릅니다.', 8, true, 'main'),
+  ('abyss_netray', '귀허 그물무늬 가오리', 'abyss', 'epic', 36, 'night', null, 60, 130, '등에 그물 같은 흰 무늬가 얽힌 가오리입니다. 삼경이면 귀허 바닥에서 소리 없이 떠오릅니다.', 150, true, 'main'),
+  ('deep_sandgoby', '옛 나루 모래무지', 'deep', 'common', 41, null, null, 10, 22, '깊은 나루 바닥 모래에 몸을 묻고 사는 물고기입니다. 낚싯줄에 모래를 한 줌씩 묻혀 올라옵니다.', 8, true, 'main'),
+  ('deep_lampsculpin', '서고 등불 둑중개', 'deep', 'epic', 44, null, 'fog', 20, 40, '머리가 크고 눈가에 등불 같은 노란 점이 있는 둑중개입니다. 농무가 끼면 물 밑 돌 틈에서 나옵니다.', 150, true, 'main'),
+  ('deep_whitekoi', '아홉 칸 백룡 잉어', 'deep', 'legendary', 45, 'dawn', null, 60, 130, '비늘이 눈처럼 흰 큰 잉어입니다. 해돋이에 아홉 칸 뜰 깊은 물에서 수염을 드리우고 올라옵니다.', 200, true, 'main'),
+  ('lake_inksmelt', '먹비 각시빙어', 'lake', 'common', 34, null, null, 8, 16, '먹비가 스민 호수에서 사는 작은 빙어입니다. 몸 한가운데로 먹줄 같은 검은 띠가 지나갑니다.', 8, true, 'main'),
+  ('lake_humptrout', '먹비 숲 곱사송어', 'lake', 'rare', 38, null, 'rain', 30, 60, '등이 곱사처럼 솟은 송어입니다. 장우가 내리면 숲속 호수 가장자리로 몰려듭니다.', 100, true, 'main'),
+  ('lake_silvertrout', '거울못 은빛 홍송어', 'lake', 'epic', 40, 'dusk', null, 40, 80, '옆구리가 은빛이고 지느러미 끝이 붉은 송어입니다. 땅거미에 물빛이 거울처럼 가라앉으면 나옵니다.', 150, true, 'main'),
+  ('lake_brocadesalmon', '먹비 호수 비단 연어', 'lake', 'legendary', 42, null, 'drizzle', 60, 110, '비늘에 비단 무늬가 번진 연어입니다. 세우가 내리는 날 먹비 숲 호수 한가운데서 뛰어오릅니다.', 200, true, 'main'),
+  ('marsh_reedcatfish', '빈칸 갈대 메기', 'marsh', 'rare', 36, 'night', null, 30, 70, '갈대 뿌리 사이에 숨어 사는 메기입니다. 삼경이면 긴 수염으로 늪 바닥을 훑으며 나옵니다.', 100, true, 'main'),
+  ('marsh_inksnakehead', '빈칸 먹물 가물치', 'marsh', 'epic', 38, null, 'fog', 50, 100, '먹물을 뒤집어쓴 듯 새까만 가물치입니다. 농무가 내린 늪에서 물풀을 헤치고 올라옵니다.', 150, true, 'main'),
+  ('marsh_jadeeel', '늪안개 비취 뱀장어', 'marsh', 'legendary', 40, 'dusk', null, 70, 140, '몸빛이 비취처럼 푸른 뱀장어입니다. 땅거미에 늪 안개가 피어오를 때 물 위로 미끄러져 나옵니다.', 200, true, 'main'),
+  ('river_rapidsfish', '묵창 여울 꺽지', 'river', 'rare', 36, 'dawn', null, 15, 30, '여울 돌 밑에 사는 꺽지입니다. 해돋이에 물살이 빛을 받으면 돌 틈에서 튀어나옵니다.', 100, true, 'main'),
+  ('sea_rockcod', '묵창 검은 바위 쏨치', 'sea', 'rare', 36, null, 'wind', 25, 50, '바위 빛을 닮아 검붉은 쏨치입니다. 삭풍에 파도가 바위를 치면 그 틈에서 나옵니다.', 100, true, 'main'),
+  ('sea_inkmackerel', '나루 먹줄 삼치', 'sea', 'epic', 38, 'noon', null, 50, 100, '등에 먹줄을 그은 듯한 무늬가 있는 삼치입니다. 한낮에 나루 앞바다를 빠르게 가로지릅니다.', 150, true, 'main'),
+  ('sea_moonsunfish', '묵창 밤바다 개복치', 'sea', 'legendary', 40, 'night', null, 100, 250, '둥근 몸이 달처럼 희게 빛나는 개복치입니다. 삼경의 밤바다에 누운 채 떠올라 있습니다.', 200, true, 'main');
 
 insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
 select 'oil_hagfish__abyss_pipefish', '등잔 기름 짜기(흑조 실고기)', r.output_item, r.output_qty, '{"abyss_pipefish": 2}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 20), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
@@ -233,19 +265,19 @@ select 'r_treat_filefish__well_minnow', '동무 별미 말리기(우물 각시�
   from public.world_crafting_recipes r where r.recipe_id = 'r_treat_filefish';
 
 insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
-select 'r_carp_glue__sluice_mandarin', '잉어 비늘 아교 만들기(옛 수문 황쏘가리)', r.output_item, r.output_qty, '{"charcoal": 1, "sluice_mandarin": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 20), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+select 'r_carp_glue__sluice_mandarin', '잉어 비늘 아교 만들기(옛 수문 황쏘가리)', r.output_item, r.output_qty, '{"charcoal": 1, "sluice_mandarin": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 40), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
   from public.world_crafting_recipes r where r.recipe_id = 'r_carp_glue';
 
 insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
-select 'r_bronze_scale_plate__nine_dragon_koi', '청동 비늘 판 만들기(구룡 금비단잉어)', r.output_item, r.output_qty, '{"iron_ingot": 2, "nine_dragon_koi": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 28), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+select 'r_bronze_scale_plate__nine_dragon_koi', '청동 비늘 판 만들기(구룡 금비단잉어)', r.output_item, r.output_qty, '{"iron_ingot": 2, "nine_dragon_koi": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 44), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
   from public.world_crafting_recipes r where r.recipe_id = 'r_bronze_scale_plate';
 
 insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
-select 'r_hf_aquarium__paper_redfin', '돌확 어항 만들기(백지교 황어)', r.output_item, r.output_qty, '{"ore": 2, "paper_redfin": 1, "spirit_glass": 1, "reinforced_lumber": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 12), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+select 'r_hf_aquarium__paper_redfin', '돌확 어항 만들기(백지교 황어)', r.output_item, r.output_qty, '{"ore": 2, "paper_redfin": 1, "spirit_glass": 1, "reinforced_lumber": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 38), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
   from public.world_crafting_recipes r where r.recipe_id = 'r_hf_aquarium';
 
 insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
-select 'r_lt_rod_5__ferry_sturgeon', '강 낚싯대(철갑 비늘)', r.output_item, r.output_qty, '{"sky_feather": 1, "ferry_sturgeon": 1, "reinforced_lumber": 2}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 24), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+select 'r_lt_rod_5__ferry_sturgeon', '강 낚싯대(철갑 비늘)', r.output_item, r.output_qty, '{"sky_feather": 1, "ferry_sturgeon": 1, "reinforced_lumber": 2}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 40), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
   from public.world_crafting_recipes r where r.recipe_id = 'r_lt_rod_5';
 
 insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
@@ -316,6 +348,142 @@ insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, o
 select 'r_hw_ray_ember__hw_abyss_fireeel', '불씨 구이 만들기(불뱀장어)', r.output_item, r.output_qty, '{"chili_seed_oil": 1, "hw_abyss_fireeel": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 55), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
   from public.world_crafting_recipes r where r.recipe_id = 'r_hw_ray_ember';
 
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_sp_river_alliance_2__abyss_needlefish', '연잎 생선찜 찌기(흑조 바늘치)', r.output_item, r.output_qty, '{"fd_ginger": 1, "fd_minari": 1, "abyss_needlefish": 2, "fd_lotus_root": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 34), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_sp_river_alliance_2';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_lt_rod_6__abyss_netray', '귀허 진주 낚싯대 깎기(귀허 그물무늬 가오리)', r.output_item, r.output_qty, '{"reed_silk": 3, "gwiheo_pearl": 1, "abyss_netray": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 36), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_lt_rod_6';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_smelt_clear_soup__deep_sandgoby', '빙어 맑은국 끓이기(옛 나루 모래무지)', r.output_item, r.output_qty, '{"fd_minari": 1, "deep_sandgoby": 2}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 41), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_smelt_clear_soup';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_minnow_fritter__deep_lampsculpin', '송사리 튀김 튀기기(서고 등불 둑중개)', r.output_item, r.output_qty, '{"deep_lampsculpin": 1, "fd_buckwheat": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 44), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_minnow_fritter';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_burrow_scale__deep_whitekoi', '물굴 비늘 다듬기(아홉 칸 백룡 잉어)', r.output_item, r.output_qty, '{"charcoal": 1, "deep_whitekoi": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 45), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_burrow_scale';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_sp_river_alliance_2__lake_inksmelt', '연잎 생선찜 찌기(먹비 각시빙어)', r.output_item, r.output_qty, '{"fd_ginger": 1, "fd_minari": 1, "lake_inksmelt": 2, "fd_lotus_root": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 34), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_sp_river_alliance_2';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_lt_lantern_7__lake_humptrout', '먹귀 등 만들기(먹비 숲 곱사송어)', r.output_item, r.output_qty, '{"lake_humptrout": 2, "meokgwi_lump": 3, "spirit_glass": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 38), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_lt_lantern_7';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_lt_rod_7__lake_silvertrout', '묵창 낚싯대 깎기(거울못 은빛 홍송어)', r.output_item, r.output_qty, '{"lake_silvertrout": 1, "meokbi_ebony": 3, "mukchang_ink": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 40), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_lt_rod_7';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_s7_swift__lake_brocadesalmon', '먹비 비단신 짓기(먹비 호수 비단 연어)', r.output_item, r.output_qty, '{"lake_brocadesalmon": 1, "meokbi_moss": 3, "meokgwi_lump": 3, "drifting_name_thread": 2}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 42), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_s7_swift';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_meokbi_umbrella__marsh_reedcatfish', '먹비 우산 만들기(빈칸 갈대 메기)', r.output_item, r.output_qty, '{"marsh_reedcatfish": 1, "blank_hanji": 2, "meokbi_ebony": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 36), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_meokbi_umbrella';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_lt_still_7__marsh_inksnakehead', '먹비 증류기 만들기(빈칸 먹물 가물치)', r.output_item, r.output_qty, '{"marsh_inksnakehead": 1, "meokbi_moss": 3, "spirit_glass": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 38), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_lt_still_7';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_lt_needle_7__marsh_jadeeel', '이름 실 바늘 만들기(늪안개 비취 뱀장어)', r.output_item, r.output_qty, '{"marsh_jadeeel": 1, "blank_hanji": 1, "drifting_name_thread": 2}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 40), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_lt_needle_7';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_meokgwi_incense__river_rapidsfish', '먹귀 쫓는 향 만들기(묵창 여울 꺽지)', r.output_item, r.output_qty, '{"river_rapidsfish": 2, "ghost_ash": 1, "meokbi_moss": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 36), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_meokgwi_incense';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_lt_rod_6_sea__sea_rockcod', '귀허 진주 낚싯대 깎기(묵창 검은 바위 쏨치)', r.output_item, r.output_qty, '{"reed_silk": 3, "sea_rockcod": 1, "gwiheo_pearl": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 36), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_lt_rod_6_sea';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_a7_light__sea_inkmackerel', '이름 실 경갑 짓기(나루 먹줄 삼치)', r.output_item, r.output_qty, '{"sea_inkmackerel": 2, "meokgwi_lump": 4, "reinforced_leather": 3, "drifting_name_thread": 5}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 38), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_a7_light';
+
+insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description, minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select 'r_lt_rod_7__sea_moonsunfish', '묵창 낚싯대 깎기(묵창 밤바다 개복치)', r.output_item, r.output_qty, '{"sea_moonsunfish": 1, "meokbi_ebony": 3, "mukchang_ink": 1}'::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, 40), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
+  from public.world_crafting_recipes r where r.recipe_id = 'r_lt_rod_7';
+
+update public.world_fish_species set min_level = 42 where fish_id = 'snow_minnow' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 42) where r.ingredients ? 'snow_minnow' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 43 where fish_id = 'lantern_smelt' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 43) where r.ingredients ? 'lantern_smelt' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 38 where fish_id = 'inkline_eel' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 38) where r.ingredients ? 'inkline_eel' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 14 where fish_id = 'silver_scale' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 14) where r.ingredients ? 'silver_scale' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 40 where fish_id = 'well_blindfish' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 40) where r.ingredients ? 'well_blindfish' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 38 where fish_id = 'bronze_catfish' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 38) where r.ingredients ? 'bronze_catfish' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 44 where fish_id = 'cheong_carp' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 44) where r.ingredients ? 'cheong_carp' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 45 where fish_id = 'burrow_hagfish' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 45) where r.ingredients ? 'burrow_hagfish' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 36 where fish_id = 'lenok' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 36) where r.ingredients ? 'lenok' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 30 where fish_id = 'reed_crucian' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 30) where r.ingredients ? 'reed_crucian' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 30 where fish_id = 'inkdot_bitterling' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 30) where r.ingredients ? 'inkdot_bitterling' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 32 where fish_id = 'dace' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 32) where r.ingredients ? 'dace' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 34 where fish_id = 'bullhead' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 34) where r.ingredients ? 'bullhead' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 32 where fish_id = 'jack_mackerel' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 32) where r.ingredients ? 'jack_mackerel' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 34 where fish_id = 'sea_eel' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 34) where r.ingredients ? 'sea_eel' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 32 where fish_id = 'ash_lanternfish' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 32) where r.ingredients ? 'ash_lanternfish' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 36 where fish_id = 'stone_goby' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 36) where r.ingredients ? 'stone_goby' and r.output_item <> 'fish_fillet';
+
+update public.world_fish_species set min_level = 38 where fish_id = 'sluice_carp' and not named;
+
+update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, 38) where r.ingredients ? 'sluice_carp' and r.output_item <> 'fish_fillet';
+
 do $$ declare x record; n int; begin
   for x in select s.realm, s.habitat, count(distinct s.rarity) filter (where not coalesce(s.named, false)) as k from public.world_fish_species s where s.active group by 1, 2 loop
     if x.k < 5 then raise exception '등급이 모자란 물: % %', x.realm, x.habitat; end if;
@@ -324,13 +492,20 @@ do $$ declare x record; n int; begin
   if n > 0 then raise exception '제작법에 안 쓰이는 어종 %', n; end if;
   select count(*) into n from public.world_fish_grounds g where not exists (select 1 from public.world_fish_pool(g.region_id, g.habitat));
   if n > 0 then raise exception '비는 낚시터 %', n; end if;
+  for x in select g.region_id, g.habitat, r.min_level lv from public.world_fish_grounds g join public.world_map_regions r on r.region_id = g.region_id
+            where r.min_level >= 36 and coalesce(public.world_region_realm(g.region_id), 'main') = 'main' loop
+    select count(distinct s.rarity) into n from public.world_fish_pool(x.region_id, x.habitat) p(fid) join public.world_fish_species s on s.fish_id = p.fid
+     where not s.named and s.min_level between x.lv - 10 and x.lv;
+    if n < 5 then raise exception '높은 낚시터 등급 모자람: % % (%)', x.region_id, x.habitat, n; end if;
+  end loop;
 end $$;
 
 update public.world_patch_notes set body = body || $pn$
 - [낚시] 본토 낚시터에서는 본토 물고기만, 건넛누리 낚시터에서는 건넛누리 물고기만 낚입니다.
-- [낚시] 낚시터마다 그 낚시터 레벨에 맞는 물고기가 나옵니다. 레벨이 높아도 낮은 낚시터에서 낮은 물고기를 노릴 수 있고, 어느 낚시터에서나 범품부터 신품까지 모든 등급이 나옵니다.
+- [낚시] 낚시터마다 그 낚시터 레벨에 맞는 물고기가 나옵니다(낚시터 레벨부터 10 아래까지). 레벨이 높아도 낮은 낚시터에서 낮은 물고기를 노릴 수 있고, 어느 낚시터에서나 범품부터 신품까지 모든 등급이 나옵니다.
+- [낚시] 본토 물고기 레벨을 낚시터에 맞게 다시 매겼습니다. Lv30~48 본토 낚시터(귀허도·묵적 봉쇄령·등도 옛터)에서도 그 레벨의 물고기가 낚입니다. 레벨이 오른 물고기로 만드는 제작법은 물고기 레벨에 맞춰 올렸습니다(같은 물건을 다른 재료로 만드는 제작법은 그대로).
 - [낚시] 등급마다 낚이는 몫을 정해 두어, 그 물에 사는 물고기가 많아도 범품·양품이 묻히지 않습니다. 시간대·날씨가 맞는 물고기는 지금처럼 더 잘 뭅니다.
-- [낚시] 새 물고기 23종이 들어왔습니다(본토 8 · 건넛누리 15). 이미 있는 요리·기름·약·비늘·어항·수조·낚싯대를 새 물고기로도 만드는 제작법이 함께 생겼습니다.
+- [낚시] 새 물고기 39종이 들어왔습니다(본토 24 · 건넛누리 15). 이미 있는 요리·기름·약·비늘·어항·수조·낚싯대를 새 물고기로도 만드는 제작법이 함께 생겼습니다.
 - [낚시] 건넛누리 진품 여섯은 이제 시간대나 날씨 가운데 하나만 맞으면 잘 뭅니다.
 - [낚시] 도감에서 물고기마다 사는 낚시터가 보입니다.
 - [권역 인연] 빨간 점이 뜨면 어느 권역의 어느 칸(이야기·의뢰판)인지, 어느 의뢰인지 함께 보입니다.

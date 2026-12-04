@@ -1,6 +1,6 @@
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from data import RULES, TIER, SORT, FISH, RARE_FIX, ALT, GAP_OK, COLORS
+from data import RULES, TIER, SORT, FISH, RARE_FIX, ALT, GAP_OK, COLORS, MOVE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -21,7 +21,7 @@ def psql(sql):
 
 
 ids = [f[0] for f in FISH]
-assert len(ids) == len(set(ids)) == 23, len(ids)
+assert len(ids) == len(set(ids)), len(ids)
 assert set(ids) == {a[0] for a in ALT}, set(ids) ^ {a[0] for a in ALT}
 assert set(ids) <= set(COLORS), set(ids) - set(COLORS)
 for a in ALT:
@@ -85,6 +85,10 @@ for fid, rid, name, ing in ALT:
 select {q(nid)}, {q(name)}, r.output_item, r.output_qty, {q(json.dumps(ing, ensure_ascii=False))}::jsonb, r.required_tool, r.required_tool_tier, r.required_location, r.description, greatest(r.minimum_level, {lv[fid]}), r.required_job, r.recipe_difficulty, r.quality_bonus, r.required_skill, r.required_skill_rank, r.craft_field
   from public.world_crafting_recipes r where r.recipe_id = {q(rid)};""")
 
+for k, v in MOVE.items():
+    out.append(f"update public.world_fish_species set min_level = {v} where fish_id = {q(k)} and not named;")
+    out.append(f"update public.world_crafting_recipes r set minimum_level = greatest(r.minimum_level, {v}) where r.ingredients ? {q(k)} and r.output_item <> 'fish_fillet';")
+
 out.append("""do $$ declare x record; n int; begin
   for x in select s.realm, s.habitat, count(distinct s.rarity) filter (where not coalesce(s.named, false)) as k from public.world_fish_species s where s.active group by 1, 2 loop
     if x.k < 5 then raise exception '등급이 모자란 물: % %', x.realm, x.habitat; end if;
@@ -93,6 +97,12 @@ out.append("""do $$ declare x record; n int; begin
   if n > 0 then raise exception '제작법에 안 쓰이는 어종 %', n; end if;
   select count(*) into n from public.world_fish_grounds g where not exists (select 1 from public.world_fish_pool(g.region_id, g.habitat));
   if n > 0 then raise exception '비는 낚시터 %', n; end if;
+  for x in select g.region_id, g.habitat, r.min_level lv from public.world_fish_grounds g join public.world_map_regions r on r.region_id = g.region_id
+            where r.min_level >= 36 and coalesce(public.world_region_realm(g.region_id), 'main') = 'main' loop
+    select count(distinct s.rarity) into n from public.world_fish_pool(x.region_id, x.habitat) p(fid) join public.world_fish_species s on s.fish_id = p.fid
+     where not s.named and s.min_level between x.lv - 10 and x.lv;
+    if n < 5 then raise exception '높은 낚시터 등급 모자람: % % (%)', x.region_id, x.habitat, n; end if;
+  end loop;
 end $$;""")
 
 out.append(open(os.path.join(HERE, 'patch_note.sql')).read())
