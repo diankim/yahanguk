@@ -6,7 +6,7 @@ import { MAJOR_FACTIONS } from './common.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { HFEAST, NEOL, GEAR_POCKET } from '../rules.js';
-import { WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, BOT, MERIT } from '../rules.js';
+import { FOCUS, QUEST_CAP, WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, BOT, MERIT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
 const mukStages = () => GD.domains?.mukjeok?.fx?.blur?.stages || [];
@@ -479,6 +479,9 @@ const S = [
           <li><b>낫</b>은 약초·영기 채집터에서, <b>등</b>은 유물 채집터나 어두운 지역에서 몇 % 확률로 그 지역 희귀품을 함께 거둡니다.</li>
           <li>높은 단계 도구는 능력치 대신 채집 숙련 단계가 있어야 낍니다.</li></ul></li>
       <li>맡은 퀘스트에서 모으라는 물품은 그 물품이 나오는 채집터에서 더 잘 나옵니다.</li>
+      <li><b>${FOCUS.name}</b>: 현장 「${FOCUS.panel}」 칸에서 고릅니다. ${esc(FOCUS.help(GD.focus || {}))}
+        <ul><li>찍을 수 있는 등급과 값: ${esc(FOCUS.grades(GD.focus || {}))}(그 재료 계열 기술 단계가 있어야 함). 남은 횟수는 채집터·낚시터 머리에 보입니다.</li>
+          <li>퀘스트 물품이 더 잘 나오는 것과 겹치면 둘 중 큰 쪽 하나만 붙습니다.</li></ul></li>
     </ul>`],
   ['meisho', '명소 채집과 명장 제작', (() => { const m = GD.meisho || {}, r = m.rank || {}, q = m.qty || {}, j = m.j_pct || {}, n = m.n_pct || {}, sl = m.soil || {};
     const KIND = Object.fromEntries(Object.entries(m.kinds || {}).map(([k, v]) => [k, v.name]));
@@ -603,6 +606,7 @@ const S = [
       <li>모든 어종은 손질·요리 같은 제작법 하나 이상에 쓰입니다.</li>
       <li><b>입질</b>은 낚싯대·낚시 생활 전문화·세우 같은 날씨·낚시 칭호로 좋아집니다. 높은 단계 낚싯대는 희귀 어종과 큰 물고기도 잘 걸립니다.</li>
       <li>던질 때마다 낚시 기술 경험이 쌓입니다. 낚든 놓치든 같습니다.</li>
+      <li>낚아 본 물고기에 <b>${FOCUS.name}</b>을 찍으면 그 물고기가 더 잘 낚입니다(채집 항목 참고).</li>
     </ul>
     <h4>도감과 칭호</h4>
     <ul>
@@ -1676,6 +1680,7 @@ const S = [
           <li>맡은 퀘스트의 처치 대상은 탐색에서 더 자주 마주치고, 모을 물품은 그 물품이 나는 채집터에서 더 잘 나옵니다.</li></ul></li>
       <li><b>맡은 일의 실마리</b>: 보조·세력 퀘스트에서 단서를 찾으라는 할 일을 맡고 있으면, 탐색에서 「맡은 일의 실마리」가 나옵니다. 주 이야기 단서가 먼저 나옵니다.</li>
       <li><b>보고</b>: 넘길 물품은 보고할 때 가방에서 나갑니다. 잠가 지키는 몫·장착 중인 마지막 하나는 넘기지 않습니다. 보상 물품이 가방에 들어갈 자리가 없거나 이동 중이면 보고할 수 없습니다.</li>
+      <li><b>동시 진행</b>: ${esc(QUEST_CAP.tip({ max: GD.questCap?.max ?? 30 }))} 퀘스트 칸과 일지에 「${esc(QUEST_CAP.line({ n: 'n', max: GD.questCap?.max ?? 30 }))}」이 보이고, 가득 차면 진행 중인 것을 마치거나 포기해야 새로 받습니다.</li>
       <li><b>포기하기</b>: 보조 퀘스트는 일지 › 보조 퀘스트의 진행 중 카드에서 「포기하기」로 처음부터 다시 받을 수 있습니다. 이미 보상을 받은 장면은 다시 보고해도 보상이 없습니다.</li>
       <li><b>다시하기</b>: 마친 퀘스트(본편 장·보조·직업·소속)는 일지의 마친 카드에서 「다시하기」로 처음부터 다시 겪을 수 있습니다. ${esc(QUEST_REPLAY.ask)} 중간에 「다시하기 그만두기」를 해도 처음 마친 기록·칭호는 그대로이고, 이야기 단서·가설은 다시하지 않습니다.</li>
       <li>경험치는 퀘스트가 중심입니다. 사냥은 경험치가 낮고, 레벨보다 쉬운 곳일수록 더 줄어듭니다.</li>
@@ -2122,6 +2127,7 @@ const S = [
           <li>끈 알림은 화면 위에 뜨지 않고, 알림 창의 「지난 알림」에만 남습니다.</li></ul></li>
       <li>친구가 쓰러지면 다른 곳에 있어도 「친구 구조 요청」이 옵니다. 같은 곳에 있으면 긴급 구조 요청이 대신 옵니다. 「지도에서 보기」로 그 지역을 바로 짚습니다.</li>
       <li>운영 공지·제보 답장·원정 귀환·요화 같은 알림은 끌 수 없습니다.</li>
+      <li>화면 위에 뜬 알림 팝업 가운데 초대·신청처럼 답해야 하는 것은 「나중에」로 미뤄 둘 수 있고(알림 창에 남음), 알리기만 하는 것은 「확인」을 누르면 읽은 것으로 정리됩니다. 한 번 닫은 팝업은 그 기기에서 다시 뜨지 않습니다.</li>
       <li>알림음은 설정 › 소리에서 따로 켜고 끕니다.</li>
     </ul>`],
   ['growth-note', '성장 알림', `
@@ -2235,6 +2241,7 @@ const S = [
       <li>${esc(TRADE.dayTip(TRADE.day_cap || 3000))}</li>
       <li>${esc(TRADE.foodTip)}</li>
     </ul>
+    <ul><li>내 배가 어디 있는지는 상태판 소지금 아래 「배」 줄에 「○○에 정박」·「○○(으)로 항해 중」으로 늘 보입니다. 정박 중이면 누르면 지도에서 그 항구를 짚어 줍니다.</li></ul>
     <h4>배 띄우기</h4>
     <ul>
       <li><b>${esc(TRADE.modeName.direct)}</b>: ${esc(TRADE.modeTip.direct)}</li>

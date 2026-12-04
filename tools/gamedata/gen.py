@@ -114,6 +114,8 @@ def build(dsn):
     d['level'] = q(dsn, "select world_level_rules()")
     d['mentor'] = q(dsn, "select world_mentor_rules()")
     d['questReplay'] = q(dsn, "select world_quest_replay_rules()")
+    d['focus'] = q(dsn, "select world_gather_focus_rules()")
+    d['questCap'] = q(dsn, "select world_quest_cap_rules()")
     d['xpLead'] = q(dsn, "select world_xp_lead_rules()")
     d['domains'] = q(dsn, "select jsonb_object_agg(k, jsonb_build_object('name', v ->> 'name', 'fx', v -> 'fx', 'pin', coalesce((v ->> 'pin')::boolean, false), 'realm', coalesce(v ->> 'realm', 'main'), 'gap', (v ->> 'gap')::int, 'color', v ->> 'color', 'mirror_x', (v ->> 'mirror_x')::int, 'twins', v -> 'twins', 'sea', v -> 'sea')) from jsonb_each(world_domain_rules()) e(k, v)")
     d['names'] = q(dsn, "select world_name_rules()")
