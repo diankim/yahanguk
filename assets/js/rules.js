@@ -263,6 +263,11 @@ export const HFEAST = {
 };
 
 const RT = GD.rate || { gather_s: 12, fish_s: 15, search_ms: 900, battle_ms: 1000, raid_ms: 1000 };
+export const CX_NONE = {
+  fish: '낚아 본 어종 가운데에는 없습니다. 아직 못 낚은 어종은 이름이 가려져 있어 이름으로는 찾을 수 없습니다.',
+  monster: '만나 본 요괴 가운데에는 없습니다. 아직 못 만난 요괴는 이름이 가려져 있어 이름으로는 찾을 수 없습니다.',
+  gather: '거둬 본 재료 가운데에는 없습니다. 아직 못 거둔 재료는 이름이 가려져 있어 이름으로는 찾을 수 없습니다.'
+};
 export const FOCUS = {
   name: '눈도장',
   panel: '지역 살펴보기',

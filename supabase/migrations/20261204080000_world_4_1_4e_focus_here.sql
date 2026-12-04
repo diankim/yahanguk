@@ -23,6 +23,7 @@ $function$;
 
 update public.world_patch_notes set body = body || $pn$
 - [눈도장] 안전지대 현장에도 「눈도장」 칸을 두어 그 자리에서 재료를 고를 수 있게 했습니다. 찍은 재료가 지금 있는 채집터·낚시터에서 나오지 않으면 눈도장 표시를 흐리게 하고 「여기서는 나오지 않음」으로 알립니다(그런 곳에서는 효과도 없고 남은 횟수도 줄지 않습니다).
+- [도감] 요괴·채집·어종 도감에서 찾기를 하면 찾은 것만 맨 위에 모아 보이고, 찾은 수와 못 찾은 까닭을 눈에 띄게 알립니다. 어종 도감의 「사는 곳」 지역 이름을 누르면 지도에서 그곳을 짚습니다.
 $pn$ where note_id = '4.0.0';
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261204080000', now())

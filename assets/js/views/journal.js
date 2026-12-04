@@ -5,11 +5,11 @@ import { load, loadPrices, panel, chip, loading, errorBox, currentRegion, foldOp
 import { focusRegion } from './map.js';
 import { showResult } from './expedition.js';
 import { taskLine, giveLine, atLine, report, storyCombine } from '../quests.js';
-import { sourcesMore, nearTag, nearH } from '../sources.js';
+import { sourcesMore, nearTag, nearH, regionBtn } from '../sources.js';
 import { pickRows, pickerHtml, bindPicker } from './itempick.js';
 import { isHq } from '../hq.js';
 import { hit } from '../changes.js';
-import { UCOMM_PAST, UCOMM_NOTE, WEAK_NAMES, QUEST_REPLAY, QUEST_CAP, ARC_NAME, storyChapterNo, REALM_NAMES } from '../rules.js';
+import { UCOMM_PAST, UCOMM_NOTE, WEAK_NAMES, QUEST_REPLAY, QUEST_CAP, ARC_NAME, storyChapterNo, REALM_NAMES, CX_NONE } from '../rules.js';
 import { GAMEDATA } from '../gamedata.js';
 import { helpLine } from '../tips.js';
 import { loadTradeRecord, tradeRecordHtml } from './traderec.js';
@@ -275,8 +275,10 @@ function cxFilter(box) {
   let shown = 0;
   cards.forEach(c => { const t = norm(c.textContent + ' ' + ($('.panel-head', c.closest('.panel') || c)?.textContent || '')); const ok = words.every(w => t.includes(w)); c.hidden = !ok; if (ok) shown++; });
   $$('.panel', box).forEach(p => { const cs = $$('.mon-card, .fish-card', p); if (cs.length) p.hidden = words.length > 0 && cs.every(c => c.hidden); });
-  const note = $('.cx-find', box) || $('.codex-head', box)?.appendChild(Object.assign(document.createElement('p'), { className: 'cx-find muted small' }));
-  if (note) { note.hidden = !words.length; note.textContent = `찾은 것 ${shown}/${cards.length}${shown ? '' : ' — 아직 못 거둔 것은 이름이 가려져 있어 찾을 수 없습니다'}`; }
+  box.classList.toggle('cx-on', words.length > 0);
+  const note = $('.cx-find', box) || box.insertBefore(Object.assign(document.createElement('div'), { className: 'cx-find' }), box.firstChild);
+  note.hidden = !words.length;
+  if (words.length) note.innerHTML = `${icon('search', 14)}<span><b>‘${esc(findQ.trim())}’</b> 찾은 것 <b>${shown}</b>${shown ? '' : `<small>${esc(CX_NONE[rec] || CX_NONE.fish)}</small>`}</span>`;
 }
 function nowLine(q) {
   if (!q.cur || !(q.status === 'active' || autoAct(q))) return '';
@@ -582,7 +584,7 @@ async function fishCodex(body) {
         <div class="btn-row">${gs.map(g => goButton(g.region_id, map)).join('')}</div>
         <ul class="fish-grid">${list.map(x => `<li class="fish-card r-${esc(x.rarity)} ${x.caught ? '' : 'unknown'}">
           <b>${esc(x.name)}</b><small>${esc(x.rarity ? nameOf(x.rarity) : '')}${when(x) ? ` · ${esc(when(x))}에 잘 뭄` : ''}${x.min_level > 1 ? ` · Lv.${x.min_level}+` : ''}</small>
-          ${x.where?.length ? `<small class="muted">사는 곳: ${esc(x.where.slice(0, 3).join('·'))}${x.where.length > 3 ? ` 외 ${x.where.length - 3}곳` : ''}</small>` : ''}
+          ${x.where?.length ? `<small class="muted fish-where">사는 곳: ${x.where.slice(0, 3).map(r => regionBtn(r)).join('')}${x.where.length > 3 ? ` 외 ${x.where.length - 3}곳` : ''}</small>` : ''}
           ${x.caught ? `<small>${esc(x.description || '')}</small><small class="best">${fmt.num(x.count)}마리 · 가장 큰 것 ${x.best_size}cm</small>` : '<small>아직 낚지 못했습니다</small>'}</li>`).join('')}</ul>`, { ico: 'leaf', cls: 'compact' });
       }).join('');
     }).join('')}

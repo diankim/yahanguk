@@ -1461,6 +1461,9 @@ html.tut-lock, html.tut-lock body, html.tut-lock #main { overflow: hidden !impor
 .fish-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
 .fish-card { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface-2); border-left: 3px solid var(--line); }
 .fish-card.r-uncommon { border-left-color: var(--ok); } .fish-card.r-rare { border-left-color: var(--mp); } .fish-card.r-epic { border-left-color: var(--sp); } .fish-card.r-legendary { border-left-color: #c8412f; }
+.cx-find { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 10px; padding: 9px 12px; border: 1px solid var(--gold); border-radius: var(--r-sm); background: var(--surface-2); font-size: calc(14px * var(--fz, 1)); }
+.cx-find svg { flex: none; margin-top: 3px; color: var(--gold); } .cx-find b { color: var(--gold); } .cx-find small { display: block; margin-top: 2px; color: var(--muted); font-size: calc(12px * var(--fz, 1)); }
+.cx-on .sub-h, .cx-on .mon-unseen, .cx-on .codex-head .bar, .cx-on .panel:not(:has(.mon-card, .fish-card)), .cx-on .panel-body > :not(.mon-grid, .fish-grid) { display: none; }
 .fish-card.unknown { opacity: .7; } .fish-card.unknown b { color: var(--muted); letter-spacing: .2em; }
 .fish-card small { font-size: calc(12px * var(--fz, 1)); color: var(--muted); } .fish-card .best { color: var(--gold); }
 .fish-panel .fish-act { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -4820,3 +4823,4 @@ b.care-txt { color: var(--gold); font-weight: 600; }
 .spot-list li > div > .enh-tag, .spot-list li > div > .rar-tag { justify-self: start; }
 .toast .toast-n { margin-left: 6px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .stg-chips { display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; } .set-note { color: var(--accent); font-weight: 700; }
+.fish-where .q-link { min-height: 0; padding: 0; margin-right: 8px; vertical-align: baseline; }
