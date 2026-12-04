@@ -13,12 +13,12 @@ end $f$;
 
 do $do$
 declare r jsonb := public.world_project_rules(); sw jsonb := '{
-  "c:gwiheo": {"1": {"ashwhisker_herbal_soup": "dark_eye_drops", "ashwhisker_catfish": "yellowtail"}},
+  "c:gwiheo": {"1": {"ashwhisker_herbal_soup": "dish_crab_porridge", "ashwhisker_catfish": "yellowtail"}},
   "c:mukjeok": {"2": {"rainproof_oil": "mist_crucian_steam"},
-                "3": {"register_eel_grill": "yellowtail_sashimi", "salmon_ink_grill": "grouper_steam", "bamboo_eel": "grouper", "meokbi_salmon": "yellowtail"},
-                "4": {"name_carving_soup": "dark_eye_drops", "doorplate_carp": "grouper"},
-                "5": {"tuna_ink_feast": "grouper_steam", "inkscale_tuna": "yellowtail"}},
-  "f:southern_remnant": {"5": {"ember_gall_pill": "dark_eye_drops"}}}'::jsonb;
+                "3": {"register_eel_grill": "dish_mushroom_hotpot", "salmon_ink_grill": "dish_fern_bibim", "bamboo_eel": "river_rapidsfish", "meokbi_salmon": "marsh_reedcatfish"},
+                "4": {"name_carving_soup": "dish_pheasant_soup", "doorplate_carp": "lake_humptrout"},
+                "5": {"tuna_ink_feast": "dish_chicken_baeksuk", "inkscale_tuna": "sea_rockcod"}},
+  "f:southern_remnant": {"5": {"ember_gall_pill": "dish_crab_rice"}}}'::jsonb;
   k text; n text; m jsonb; st jsonb; g text; i int; a jsonb; o text;
 begin
   for k, n, m in select p.key, s.key, s.value from jsonb_each(sw) p, jsonb_each(p.value) s loop
@@ -35,7 +35,10 @@ begin
       raise exception '사업 % %단계 품목이 겹칩니다', k, n; end if;
     r := jsonb_set(r, array['projects', k, 'stages', (n::int - 1)::text], st);
   end loop;
-  r := jsonb_set(r, '{v}', (r -> 'v') || '{"yellowtail": 90, "grouper": 220, "yellowtail_sashimi": 54, "grouper_steam": 213, "dark_eye_drops": 87, "mist_crucian_steam": 69}'::jsonb);
+  if exists (select 1 from jsonb_each(public.world_project_rules() -> 'projects') p, jsonb_array_elements(p.value -> 'stages') x,
+      lateral (select y from jsonb_array_elements_text(x -> 'craft') y union all select y from jsonb_array_elements_text(x -> 'gather') y) z(y)
+      where z.y in (select jsonb_path_query(sw, '$.*.*.*') #>> '{}')) then raise exception '새 납품 품목이 이미 다른 사업에 있습니다'; end if;
+  r := jsonb_set(r, '{v}', (r -> 'v') || '{"yellowtail": 90, "river_rapidsfish": 95, "marsh_reedcatfish": 95, "lake_humptrout": 95, "sea_rockcod": 95, "mist_crucian_steam": 69, "dish_crab_porridge": 73, "dish_mushroom_hotpot": 77, "dish_fern_bibim": 79, "dish_pheasant_soup": 94, "dish_chicken_baeksuk": 81, "dish_crab_rice": 80}'::jsonb);
   r := r || '{"prog_mul": {"faction": 9, "common": 4}}'::jsonb;
   r := jsonb_set(r, '{pay,faction,per_merit}', '900');
   r := jsonb_set(r, '{pay,common,gil_rate}', '0.075');
@@ -55,7 +58,7 @@ select pg_temp.yh_fix('world_project_view', array[
 
 update public.world_patch_notes set body = body || $pn$
 - [사업] 납품 몫이 커졌습니다. 같은 물품이 공동 사업에는 4배, 세력 사업에는 9배 몫으로 쌓여 더 적은 수로 단계와 하루 상한을 채웁니다. 물품 한 개를 넘기고 받는 전·공훈은 그대로라, 하루 상한까지 넘겼을 때 받는 전·공훈은 줄어듭니다.
-- [사업] 명어와 명어로 만든 물품을 납품 목록에서 빼고 다른 물고기·요리로 바꿨습니다.
+- [사업] 명어와 명어로 만든 물품을 납품 목록에서 빼고 다른 물고기와 요리로 바꿨습니다.
 $pn$ where note_id = '4.0.0';
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261204050000', now())
