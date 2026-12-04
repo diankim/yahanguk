@@ -28,8 +28,10 @@ const nextHtml = c => {
 function cardHtml(c, here) {
   if (!c.opened) return `<article class="rb-card off"><header><b>${esc(c.name)}</b></header><small class="muted">${esc(RB.unopened)}</small></article>`;
   const atHub = here?.realm === c.realm && here?.hub;
-  return `<article class="rb-card" data-rb-open="${esc(c.realm)}" tabindex="0" role="button" aria-label="${esc(c.name)} 권역 인연 열기">
+  const dot = RB.dot[c.dot] || '';
+  return `<article class="rb-card${dot ? ' has-dot' : ''}" data-rb-open="${esc(c.realm)}" tabindex="0" role="button" aria-label="${esc(c.name)} 권역 인연 열기"${dot ? ` data-dot-label="${esc(dot)}" title="${esc(dot)}"` : ''}>
     <header><b>${esc(c.name)}</b><span class="chip accent">${c.stage} ${esc(c.stage_name)}</span>${atHub ? chip('여기', 'ok') : ''}</header>
+    ${dot ? `<p class="small rb-dotline">${esc(dot)}</p>` : ''}
     ${ladder(c.stage)}${ptsBar(c)}
     <div class="chips">${dayChips(c)}</div>
     ${nextHtml(c)}
@@ -55,7 +57,7 @@ function reqsHtml(v) {
   const full = v.room <= 0, can = v.at_hub && !full;
   return `<p class="muted small">${esc(RB.reqNote())}</p>
     ${full ? `<p class="hint good">${icon('check', 14)} ${esc(RB.capFull)}</p>` : ''}
-    <ul class="fq-reqs rb-reqs">${(v.board || []).map(r => `<li class="${r.claimed ? 'owned' : ''}"><div><b>${esc(r.title)}</b><ul class="fq-tasks">${taskRows(r)}</ul><small class="muted">인연도·인연 표 +${num(r.reward)}${(r.give || []).length ? ' · 넘길 물품은 보고할 때 가방에서 빠집니다' : ''}</small></div>
+    <ul class="fq-reqs rb-reqs">${(v.board || []).map(r => `<li class="${r.claimed ? 'owned' : r.ready ? 'has-dot' : ''}"><div><b>${esc(r.title)}</b><ul class="fq-tasks">${taskRows(r)}</ul><small class="muted">인연도·인연 표 +${num(r.reward)}${(r.give || []).length ? ' · 넘길 물품은 보고할 때 가방에서 빠집니다' : ''}</small></div>
       ${r.claimed ? chip('받음', 'ok') : `<button class="btn small ${r.ready && can ? 'primary' : ''}" data-here="권역 의뢰 보고" data-rb-req="${esc(r.key)}" ${r.ready && can ? '' : 'disabled'}>${r.ready ? '보고' : '진행 중'}</button>`}</li>`).join('')}</ul>`;
 }
 
@@ -83,13 +85,17 @@ function vaultHtml(v) {
     <p class="muted small">${esc(RB.vaultNote)}</p>`;
 }
 
+const storyDot = v => !!(v.next && !v.next.quest_done && !v.next.quest_active && !v.next.quest_why);
+const tabDot = (v, k) => k === 'reqs' ? ((v.board || []).some(r => r.ready && !r.claimed) ? RB.dot.req : '') : k === 'story' ? (storyDot(v) ? RB.dot.story : '') : '';
+
 const perksHtml = v => `<table class="guide-table rb-perks"><thead><tr><th>단계</th><th>그 권역 안에서</th></tr></thead><tbody>
   ${(v.perks || []).map(p => `<tr class="${p.on ? 'on' : ''}"><td>${p.stage} ${esc(RB.stageName(p.stage))}</td><td>${esc(p.text)}${p.on ? ` <span class="chip ok">${icon('check', 11)}받는 중</span>` : ''}</td></tr>`).join('')}</tbody></table>
   <p class="muted small">혜택은 그 권역 안에서만 붙고, 휴식 회복은 그 권역 안전지대에서만 붙습니다.</p>`;
 
 const storyHtml = v => `<p class="muted small">${esc(RB.storyNote)}</p>
   <ol class="rb-story">${(v.story || []).map(s => { const open = s.done || s.active || !s.why;
-    return `<li class="${s.done ? 'done' : s.active ? 'now' : open ? 'open' : 'locked'}"><header><span class="chip">${s.stage}단계 「${esc(RB.stageName(s.stage))}」</span><b>${esc(s.title)}</b></header>
+    const hot = open && !s.done && !s.active && storyDot(v) && s.stage === v.next.stage;
+    return `<li class="${s.done ? 'done' : s.active ? 'now' : open ? 'open' : 'locked'}${hot ? ' has-dot' : ''}"><header><span class="chip">${s.stage}단계 「${esc(RB.stageName(s.stage))}」</span><b>${esc(s.title)}</b></header>
       <small class="rb-why ${s.done ? 'ok' : open ? 'accent' : 'muted'}">${icon(s.done ? 'check' : open ? 'scroll' : 'knot', 12)} ${esc(RB.storyState(s))}</small>
       ${open && s.summary ? `<p class="small muted">${esc(s.summary)}</p>` : ''}</li>`; }).join('')}</ol>`;
 
@@ -99,7 +105,7 @@ function bodyHtml(v) {
     <div class="rb-head"><div class="rb-title"><span class="chip accent">${v.stage} ${esc(v.stage_name)}</span>${v.at_hub ? chip('안전지대에 있음', 'ok') : ''}</div>
       ${ladder(v.stage)}${ptsBar(v)}<div class="chips">${dayChips(v)}</div>${nextHtml(v)}</div>
     ${v.at_hub ? '' : `<p class="hint">${icon('pin', 14)} ${esc(RB.away(v.hub_name || v.name))}</p>`}
-    <div class="segmented with-ico rb-tabs" role="tablist" style="--n:${TABS.length}">${TABS.map(([k, l, ic]) => `<button role="tab" type="button" data-rb-tab="${k}" class="${k === tab ? 'on' : ''}" aria-selected="${k === tab}" title="${esc(l)}">${icon(ic, 16)}<span>${esc(l)}</span></button>`).join('')}</div>
+    <div class="segmented with-ico rb-tabs" role="tablist" style="--n:${TABS.length}">${TABS.map(([k, l, ic]) => { const d = tabDot(v, k); return `<button role="tab" type="button" data-rb-tab="${k}" class="${k === tab ? 'on' : ''}${d ? ' has-dot' : ''}" aria-selected="${k === tab}" title="${esc(d || l)}"${d ? ` data-dot-label="${esc(d)}"` : ''}>${icon(ic, 16)}<span>${esc(l)}</span></button>`; }).join('')}</div>
     <div class="rb-sec">${sec(v)}</div></div>`;
 }
 
