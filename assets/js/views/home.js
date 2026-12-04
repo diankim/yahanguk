@@ -266,7 +266,7 @@ function town(s, roster) {
 
 function spotsPanel(s, blocked, town) {
   return `<section class="panel">
-        <header class="panel-head"><h2>${icon('leaf', 16)}채집터${helpQ('채집은 12초마다 한 번(같은 채집터는 5분 뒤에 다시) 할 수 있고, 한국 시각 하루 처음 10번은 탐색력이 들지 않습니다(그 뒤로는 탐색력 1).', '채집 안내')}${focusChip()}</h2><span class="muted small">${s.hidden_spots && !town ? `숨은 채집터 ${s.hidden_spots}` : ''}</span></header>
+        <header class="panel-head"><h2>${icon('leaf', 16)}채집터${helpQ('채집은 12초마다 한 번(같은 채집터는 5분 뒤에 다시) 할 수 있고, 한국 시각 하루 처음 10번은 탐색력이 들지 않습니다(그 뒤로는 탐색력 1).', '채집 안내')}${focusChip((s.spots || []).some(p => (p.items || []).includes(store.hud?.focus?.i)))}</h2><span class="muted small">${s.hidden_spots && !town ? `숨은 채집터 ${s.hidden_spots}` : ''}</span></header>
         <div class="panel-body">
           ${(s.spots || []).length ? `<ul class="spots">${s.spots.map(p => `<li data-need-spot="${esc((p.items || []).join(','))}">
               <div><b>${esc(p.name)}${pjTag(s, p.items)}</b><small>${esc(CAT[p.category] || '')} · ${(p.items || []).map(id => `<span data-need-item="${esc(id)}"${id === store.hud?.focus?.i ? ' class="fc-item"' : ''}>${esc(nameOf(id))}</span>`).join(', ')}</small></div>
@@ -405,7 +405,7 @@ function fishPanel(blocked) {
   const g = fishGround(f), gs = f.grounds || [], bait = fishBait(g);
   const recent = (f.recent || []).slice(0, 3);
   const named = (g.named || []).map(n => `<li>${icon('spark', 12)}<span>${n.caught ? `<b>${esc(n.name)}</b> · ` : '<b>명어 ???</b> · '}${esc(n.hint || '')}</span></li>`).join('');
-  return `<section class="panel fish-panel"><header class="panel-head"><h2>${icon('leaf', 16)}낚시터 · ${esc(g.ground_name)}${focusChip()}</h2><a class="btn small ghost" href="#/log/fish">도감 ${g.species_caught ?? f.species_caught}/${g.species_total ?? f.species_total}</a></header>
+  return `<section class="panel fish-panel"><header class="panel-head"><h2>${icon('leaf', 16)}낚시터 · ${esc(g.ground_name)}${focusChip(Array.isArray(g.mine) ? g.mine.includes(store.hud?.focus?.i) : undefined, true)}</h2><a class="btn small ghost" href="#/log/fish">도감 ${g.species_caught ?? f.species_caught}/${g.species_total ?? f.species_total}</a></header>
     <div class="panel-body">
       ${gs.length > 1 ? `<div class="chips fish-grounds">${gs.map(x => `<button class="chip${x.habitat === g.habitat ? ' accent' : ''}" data-fish-hab="${esc(x.habitat)}">${esc(x.ground_name)}</button>`).join('')}</div>` : ''}
       <p class="desc">${esc(g.description || '')}</p>
@@ -418,9 +418,10 @@ function fishPanel(blocked) {
       ${recent.length ? `<ol class="field-log">${recent.map(r => `<li>${icon('leaf', 14)}<span>${esc(r.text)}</span><time>${fmt.time(r.at)}</time></li>`).join('')}</ol>` : '<p class="muted small">시간대와 날씨에 따라 잘 무는 물고기가 다릅니다. 도감에서 힌트를 확인하세요.</p>'}
     </div></section>`;
 }
-function focusChip() {
+function focusChip(here, fish) {
   const f = store.hud?.focus; if (!(f?.l > 0)) return '';
-  return `<span class="fc-chip" data-tip="${esc(`${FOCUS.name} · ${FOCUS.left(f)}`)}">${icon('eye', 12)}<span class="fc-n">${esc(f.n)}</span><b>${f.l}</b></span>`;
+  const off = here === false;
+  return `<span class="fc-chip${off ? ' off' : ''}" data-tip="${esc(off ? FOCUS.away(f, fish) : `${FOCUS.name} · ${FOCUS.left(f)}`)}">${icon('eye', 12)}<span class="fc-n">${esc(f.n)}</span><b>${off ? '×' : f.l}</b></span>`;
 }
 function focusBox() {
   const f = store.hud?.focus, on = f?.l > 0, day = f?.dm ?? 3;
