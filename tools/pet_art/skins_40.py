@@ -1889,31 +1889,31 @@ skin(key='monsoon_cloud', pet='thunder_cloud', name='큰비 꼬마 구름',
     desc='파도너울성에 큰비 철을 몰고 오는 꼬마 구름입니다. 번개 대신 굵은 빗방울을 떨구고, 수상 가옥 지붕 위를 맴돌기를 좋아합니다.',
     baby=MONSOON_CLOUD_BABY, adult=MONSOON_CLOUD_ADULT)
 
-JADE_WHALE_BABY = dict(pal={"a": "#2a9a98", "b": "#1a6a6a", "c": "#f6e8cc", "w": "#cfe8f6", "e": "#2a1a14", "i": "#ffffff", "p": "#f3a0a0"}, idle='''
+JADE_WHALE_BABY = dict(pal={"a": "#4b5568", "b": "#2a303c", "c": "#f4f6f8", "o": "#ffffff", "s": "#9aa3b0", "w": "#cfe8f6", "e": "#000000", "i": "#ffffff", "p": "#f3a0a0"}, idle='''
 .........w.w..
 ..........w...
 b......aaaaa..
-bb...aaaaaaaa.
-.baaaaaaaaieaa
+bb...aassoaaa.
+.baaaaaaooieaa
 .aaaaaaaaaapaa
 ..aacccccccca.
 ....ccccccc...''', step_tail='''
 ..aacccccccca.
 ...cccccccc...''', sleep='''
 b......aaaaa..
-bb...aaaaaaaa.
-.baaaaaaaakkaa
+bb...aassoaaa.
+.baaaaaaookkaa
 .aaaaaaaaaapaa
 ..aacccccccca.
 ...cccccccc...''')
-JADE_WHALE_ADULT = dict(pal={"a": "#2a9a98", "b": "#1a6a6a", "c": "#f6e8cc", "w": "#cfe8f6", "e": "#2a1a14", "i": "#ffffff", "p": "#f3a0a0"}, idle='''
+JADE_WHALE_ADULT = dict(pal={"a": "#4b5568", "b": "#2a303c", "c": "#f4f6f8", "o": "#ffffff", "s": "#9aa3b0", "w": "#cfe8f6", "e": "#000000", "i": "#ffffff", "p": "#f3a0a0"}, idle='''
 .............w..w..
 ..............ww...
-...............w...
-b..........aaaaaa..
+.........a.....w...
+b.......aaaaaaaaa..
 bb.......aaaaaaaaa.
-.bb...aaaaaaaaaaaaa
-..baaaaaaaaaaaaieaa
+.bb...aaasssaaooaaa
+..baaaaaaaaaaooieaa
 ..aaaaaaaaaaaaapaaa
 ...aaaccccccccccaa.
 ....aaccccccccccc..
@@ -1923,14 +1923,14 @@ bb.......aaaaaaaaa.
 .....cccccccccc....''', sleep='''
 b..........aaaaaa..
 bb.......aaaaaaaaa.
-.bb...aaaaaaaaaaaaa
-..baaaaaaaaaaaakkaa
+.bb...aaasssaaooaaa
+..baaaaaaaaaaookkaa
 ..aaaaaaaaaaaaapaaa
 ...aaaccccccccccaa.
 ....aaccccccccccc..
 ......cccccccccc...''')
-skin(key='jade_whale', pet='baby_whale', name='옥빛 아기 고래',
-    desc='파도너울성 앞바다 얕은 산호밭에서 노는 아기 고래입니다. 몸이 옥빛이라 물 위로 뛰어오르면 물보라와 구분이 안 됩니다.',
+skin(key='jade_whale', pet='baby_whale', name='먹빛 아기 범고래',
+    desc='파도너울성 앞바다를 무리 지어 다니던 범고래의 막내입니다. 눈 뒤의 흰 무늬가 웃는 눈처럼 보여, 뱃사람들은 이 아이를 만나면 그날 물때가 좋다고 믿습니다.',
     baby=JADE_WHALE_BABY, adult=JADE_WHALE_ADULT)
 
 BARLEY_BEAR_BABY = dict(pal={"a": "#dcbc8c", "h": "#b08a58", "s": "#8a6a40", "n": "#2a2428", "e": "#2a1a14", "i": "#ffffff", "p": "#f3a0a0", "r": "#d8443a", "y": "#f2c94c"}, idle='''
