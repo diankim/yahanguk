@@ -246,6 +246,7 @@ function town(s, roster) {
     ['inn', 'moon', r.rest_spot_name || '숙소', restLine() || '쉬며 회복하고 탐색력 채우기'],
     ['idle', 'hourglass', '자율 휴식', '접속하지 않는 동안 쉬어 두기'],
     ['board', 'scroll', '의뢰 게시판', '사건과 상시 의뢰'],
+    ['focus', 'eye', FOCUS.name, store.hud?.focus?.l > 0 ? FOCUS.left(store.hud.focus) : '채집·낚시에서 노릴 재료 고르기'],
     ['tourney', 'sword', '비무 방', '야행 비무회 신청·대진표·관람'],
     LANTERN.isPort(r.region_id) ? ['lantern', 'lantern', '등불 편지', LANTERN.tile] : null,
     HFEAST.isPort(r.region_id) ? ['hfeast', 'bowl', '나눔 잔칫상', HFEAST.tile] : null,
@@ -265,7 +266,7 @@ function town(s, roster) {
 
 function spotsPanel(s, blocked, town) {
   return `<section class="panel">
-        <header class="panel-head"><h2>${icon('leaf', 16)}채집터${helpQ('채집은 12초마다 한 번(같은 채집터는 5분 뒤에 다시) 할 수 있고, 한국 시각 하루 처음 10번은 탐색력이 들지 않습니다(그 뒤로는 탐색력 1).', '채집 안내')}${town ? '' : focusChip()}</h2><span class="muted small">${s.hidden_spots && !town ? `숨은 채집터 ${s.hidden_spots}` : ''}</span></header>
+        <header class="panel-head"><h2>${icon('leaf', 16)}채집터${helpQ('채집은 12초마다 한 번(같은 채집터는 5분 뒤에 다시) 할 수 있고, 한국 시각 하루 처음 10번은 탐색력이 들지 않습니다(그 뒤로는 탐색력 1).', '채집 안내')}${focusChip()}</h2><span class="muted small">${s.hidden_spots && !town ? `숨은 채집터 ${s.hidden_spots}` : ''}</span></header>
         <div class="panel-body">
           ${(s.spots || []).length ? `<ul class="spots">${s.spots.map(p => `<li data-need-spot="${esc((p.items || []).join(','))}">
               <div><b>${esc(p.name)}${pjTag(s, p.items)}</b><small>${esc(CAT[p.category] || '')} · ${(p.items || []).map(id => `<span data-need-item="${esc(id)}"${id === store.hud?.focus?.i ? ' class="fc-item"' : ''}>${esc(nameOf(id))}</span>`).join(', ')}</small></div>
@@ -547,7 +548,7 @@ function bind(s) {
   $('#bj-dig', el)?.addEventListener('click', e => digBijang(e.currentTarget, s));
   el.querySelectorAll('[data-ug-shop]').forEach(b => b.addEventListener('click', () => import('../ultimate.js').then(m => m.openUltimateShop(b.dataset.ugShop))));
   $('#ov-open', el)?.addEventListener('click', async () => (await import('../overflow.js')).openOverflow());
-  $$('[data-fac]', el).forEach(b => b.onclick = () => openFacility(b.dataset.fac, s));
+  $$('[data-fac]', el).forEach(b => b.onclick = () => b.dataset.fac === 'focus' ? pickFocus(b) : openFacility(b.dataset.fac, s));
   $$('[data-pj-open]', el).forEach(b => b.onclick = () => openProject(b.dataset.pjOpen));
   bindFish();
 }
