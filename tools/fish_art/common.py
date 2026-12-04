@@ -27,16 +27,39 @@ COLORS = {
     'croaker': ('#b8aa90', '#6a5e48'), 'grouper': ('#8a4a3a', '#d8a080'), 'spanish_mackerel': ('#8aa8c0', '#2a4a6a'),
     'yellowtail': ('#9ab0c8', '#e8c040'), 'eclipse_skate': ('#3a3440', '#d8c070'), 'sea_eel': ('#7a6a50', '#c8b898'),
     'lamp_hairtail': ('#e8eef4', '#f0d070'), 'sea_dotdom': ('#5a5a50', '#2a2a24'), 'starlit_marlin': ('#2a4a8a', '#c8d8f0'),
+    'abyss_pipefish': ('#3a3a46', '#8a8aa0'),
+    'well_minnow': ('#d8ccc0', '#c87a8a'),
+    'sluice_mandarin': ('#c8a040', '#5a4018'),
+    'nine_dragon_koi': ('#f0f0e8', '#e8a020'),
+    'paper_redfin': ('#a8b0b8', '#d04a3a'),
+    'ferry_sturgeon': ('#6a6a60', '#c8c0a8'),
+    'lotus_brocade': ('#e86a8a', '#60b0d0'),
+    'sky_lenok': ('#9ab0c8', '#e05a4a'),
+    'hw_canal_silverfin': ('#d8dce4', '#8a90a8'),
+    'hw_canal_goldcarp': ('#9a8a5a', '#f0c040'),
+    'hw_canal_dragoncarp': ('#4a5a6a', '#d8b060'),
+    'hw_sea_marlin': ('#2a5a9a', '#e0e8f0'),
+    'hw_sea_whaleshark': ('#4a5a6a', '#e8eef2'),
+    'hw_river_nuchi': ('#b0a880', '#6a6040'),
+    'hw_river_sturgeon': ('#3a3a36', '#9a9a88'),
+    'hw_marsh_goldfish': ('#f09040', '#f8e0a0'),
+    'hw_marsh_bigsnakehead': ('#3a4a30', '#c8b060'),
+    'hw_lake_silversalmon': ('#c8d0d8', '#e07a6a'),
+    'hw_lake_icecatfish': ('#b8c8d8', '#f0f4f8'),
+    'hw_deep_inkangler': ('#2a2a34', '#8a8ab0'),
+    'hw_deep_parrotfish': ('#40b0a0', '#f080a0'),
+    'hw_abyss_lionfish': ('#c04a2a', '#f8e0c0'),
+    'hw_abyss_fireeel': ('#3a2420', '#f07a30'),
 }
 
-EEL = ('장어', '먹장어', '드렁허리', '미꾸', '띠고기', '갈치')
+EEL = ('장어', '실고기', '먹장어', '드렁허리', '미꾸', '띠고기', '갈치')
 RAY = ('가오리', '홍어')
 FLAT = ('광어',)
 ROUND = ('복어',)
 ANGLER = ('아귀',)
-DEEP = ('돔', '붕어', '각시붕어', '납자루', '쥐치', '다금바리', '능성어', '놀래기', '쏨뱅이', '볼락', '우럭')
+DEEP = ('돔', '쏠배감펭', '용치', '금붕어', '붕어', '각시붕어', '납자루', '쥐치', '다금바리', '능성어', '놀래기', '쏨뱅이', '볼락', '우럭')
 WHISK = ('메기', '동자개', '잉어')
-FORK = ('고등어', '전갱이', '삼치', '방어', '청새치', '전어', '다랑어', '은어', '빙어', '피라미', '버들치', '송사리', '조기', '대구', '민어')
+FORK = ('고등어', '누치', '연어', '황어', '은비늘치', '전갱이', '삼치', '방어', '청새치', '전어', '다랑어', '은어', '빙어', '피라미', '버들치', '송사리', '조기', '대구', '민어')
 
 
 def has(name, keys):
