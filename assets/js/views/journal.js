@@ -566,7 +566,7 @@ function meishoCodex(o) {
       : `<li class="fish-card unknown"><b>???</b><small>${esc(x.kind_name)} 명소 · ${esc(x.region)} · Lv.${x.level}+</small><small>아직 찾지 못했습니다</small></li>`).join('')}</ul>`, { ico: 'spark', cls: 'compact' });
 }
 async function fishCodex(body) {
-  const [o, map] = await Promise.all([load('world_fish_codex'), load('world_map_snapshot', undefined, { maxAge: 30000 })]);
+  const o = await load('world_fish_codex');
   const sp = o.species || [], got = sp.filter(x => x.caught).length;
   const grounds = o.grounds || [];
   const when = x => [x.phase ? nameOf(x.phase) : '', x.weather ? nameOf(x.weather) : ''].filter(Boolean).join('·');
@@ -580,8 +580,7 @@ async function fishCodex(body) {
       const list = rsp.filter(x => x.habitat === h); if (!list.length) return '';
       const gs = grounds.filter(g => g.habitat === h && (g.realm || 'main') === rl);
       return panel(`${esc(rn)} ${hn} · ${list.filter(x => x.caught).length}/${list.length}`, `
-        <p class="muted small">낚시터: ${gs.map(g => `${esc(g.region_name)}(${esc(g.ground_name)}${g.safe ? ' · 안전지대' : ''} · Lv.${g.min_level}+)`).join(', ') || '없음'}</p>
-        <div class="btn-row">${gs.map(g => goButton(g.region_id, map)).join('')}</div>
+        <p class="muted small fish-where">낚시터: ${gs.map(g => `${regionBtn(g.region_id)}<span>(${esc(g.ground_name)}${g.safe ? ' · 안전지대' : ''} · Lv.${g.min_level}+)</span>`).join(', ') || '없음'}</p>
         <ul class="fish-grid">${list.map(x => `<li class="fish-card r-${esc(x.rarity)} ${x.caught ? '' : 'unknown'}">
           <b>${esc(x.name)}</b><small>${esc(x.rarity ? nameOf(x.rarity) : '')}${when(x) ? ` · ${esc(when(x))}에 잘 뭄` : ''}${x.min_level > 1 ? ` · Lv.${x.min_level}+` : ''}</small>
           ${x.where?.length ? `<small class="muted fish-where">사는 곳: ${x.where.slice(0, 3).map(r => regionBtn(r)).join('')}${x.where.length > 3 ? ` 외 ${x.where.length - 3}곳` : ''}</small>` : ''}

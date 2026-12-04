@@ -4824,3 +4824,4 @@ b.care-txt { color: var(--gold); font-weight: 600; }
 .toast .toast-n { margin-left: 6px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .stg-chips { display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; } .set-note { color: var(--accent); font-weight: 700; }
 .fish-where .q-link { min-height: 0; padding: 0; margin-right: 8px; vertical-align: baseline; }
+p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
