@@ -419,7 +419,7 @@ function fishPanel(blocked) {
 }
 function focusChip() {
   const f = store.hud?.focus; if (!(f?.l > 0)) return '';
-  return `<span class="fc-chip" title="${esc(`${FOCUS.name} · ${FOCUS.left(f)}`)}">${icon('eye', 12)}${esc(f.n)} <b>${f.l}</b></span>`;
+  return `<span class="fc-chip" data-tip="${esc(`${FOCUS.name} · ${FOCUS.left(f)}`)}">${icon('eye', 12)}<span class="fc-n">${esc(f.n)}</span><b>${f.l}</b></span>`;
 }
 function focusBox() {
   const f = store.hud?.focus, on = f?.l > 0, day = f?.dm ?? 3;
