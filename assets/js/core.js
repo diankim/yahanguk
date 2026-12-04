@@ -592,9 +592,9 @@ export function openModal({ title, body, wide = false, onClose, sticky = false }
 }
 function escClose(e) { if (e.key === 'Escape') closeModal(); }
 
-export function openLayer({ title, body, wide = false, confirmClose } = {}) {
+export function openLayer({ title, titleHtml, body, wide = false, confirmClose } = {}) {
   const el = h(`<div class="modal-backdrop layer"><div class="modal ${wide ? 'modal-wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
-    <header class="modal-head"><h2>${esc(title)}</h2><button class="icon-btn" data-close aria-label="닫기">${icon('close')}</button></header>
+    <header class="modal-head"><h2>${titleHtml ?? esc(title)}</h2><button class="icon-btn" data-close aria-label="닫기">${icon('close')}</button></header>
     <div class="modal-body"></div></div></div>`);
   $('.modal-body', el).append(typeof body === 'string' ? h(`<div>${body}</div>`) : body);
   let asking = false;

@@ -37,7 +37,7 @@ create or replace function public.world_gather_focus_rules()
  language plpgsql
  immutable
  set search_path to ''
-as $function$ begin return '{"name": "눈도장", "n": 30, "day": 3, "mul": 2, "grades": {"common": {"rank": 10, "gil": 100}, "uncommon": {"rank": 24, "gil": 300}, "rare": {"rank": 38, "gil": 800}}}'::jsonb; end $function$;
+as $function$ begin return '{"name": "눈도장", "n": 30, "day": 3, "mul": 2, "solo_mul": 1.3, "grades": {"common": {"rank": 10, "gil": 100}, "uncommon": {"rank": 24, "gil": 300}, "rare": {"rank": 38, "gil": 800}}}'::jsonb; end $function$;
 select pg_temp.yh_share('public.world_gather_focus_rules()');
 grant execute on function public.world_gather_focus_rules() to authenticated;
 
@@ -81,9 +81,11 @@ as $function$
 declare f public.world_gather_focus%rowtype;
 begin
   select * into f from public.world_gather_focus where owner_id = p_uid;
-  if not found or f.left_n <= 0 then return null; end if;
-  return jsonb_build_object('i', f.item_id, 'n', coalesce((select item_name from public.world_item_catalog where item_id = f.item_id), f.item_id),
-    'l', f.left_n, 'line', f.line);
+  if not found then return jsonb_build_object('l', 0, 'd', (public.world_gather_focus_rules() ->> 'day')::int, 'dm', (public.world_gather_focus_rules() ->> 'day')::int); end if;
+  return jsonb_build_object('i', case when f.left_n > 0 then f.item_id end,
+    'n', case when f.left_n > 0 then coalesce((select item_name from public.world_item_catalog where item_id = f.item_id), f.item_id) end,
+    'l', greatest(f.left_n, 0), 'line', f.line, 'dm', (public.world_gather_focus_rules() ->> 'day')::int,
+    'd', greatest(0, (public.world_gather_focus_rules() ->> 'day')::int - case when f.day = (now() at time zone 'Asia/Seoul')::date then f.used else 0 end));
 end $function$;
 select pg_temp.yh_share('public.world_gather_focus_brief(uuid)');
 
@@ -99,7 +101,7 @@ begin
   if uid is null then raise exception '로그인이 필요합니다.'; end if;
   select * into f from public.world_gather_focus where owner_id = uid;
   if found and f.day = today then used := f.used; end if;
-  return jsonb_build_object('rules', r, 'cur', public.world_gather_focus_brief(uid), 'used', used,
+  return jsonb_build_object('rules', r, 'cur', case when found and f.left_n > 0 then public.world_gather_focus_brief(uid) end, 'used', used,
     'day_left', greatest(0, (r ->> 'day')::int - used), 'list', public.world_gather_focus_list(uid));
 end $function$;
 revoke all on function public.world_gather_focus_view() from public, anon;
@@ -143,6 +145,14 @@ end $function$;
 revoke all on function public.world_gather_focus_set(text) from public, anon;
 grant execute on function public.world_gather_focus_set(text) to authenticated;
 
+create or replace function public.world_gather_focus_item(p_uid uuid)
+ returns text
+ language plpgsql
+ stable security definer
+ set search_path to ''
+as $function$ begin return (select item_id from public.world_gather_focus where owner_id = p_uid and left_n > 0); end $function$;
+select pg_temp.yh_share('public.world_gather_focus_item(uuid)');
+
 create or replace function public.world_gather_focus_use(p_uid uuid, p_items text[])
  returns text
  language plpgsql
@@ -175,12 +185,25 @@ select pg_temp.yh_fix('world_field_gather(uuid)', array[
 
 select pg_temp.yh_fix('world_fish()', array[
   $q$bsp public.world_fish_species%rowtype;$q$,
-  $q$bsp public.world_fish_species%rowtype; fc text; fmul numeric := 1;$q$,
+  $q$bsp public.world_fish_species%rowtype; fc text; fmul numeric := 1; fcr text; fso boolean := false; smul numeric := 1;$q$,
   $q$  nfl := coalesce((public.world_fish_rules() -> 'named' ->> 'floor')::numeric, 0) / 100.0;$q$,
   $q$  nfl := coalesce((public.world_fish_rules() -> 'named' ->> 'floor')::numeric, 0) / 100.0;
-  fc := public.world_gather_focus_use(uid, array(select x.fish_id from (select s.fish_id, count(*) over (partition by s.rarity) as k from public.world_fish_species s
-     where s.habitat = g.habitat and s.active and not s.named and s.min_level <= c.level + 2 and s.fish_id in (select public.world_fish_pool(r.region_id, g.habitat))) x where x.k > 1));
-  if fc is not null then fmul := (public.world_gather_focus_rules() ->> 'mul')::numeric; end if;$q$,
+  select x.fish_id, x.rarity, x.k = 1 into fc, fcr, fso from (select s.fish_id, s.rarity, count(*) over (partition by s.rarity) as k from public.world_fish_species s
+     where s.habitat = g.habitat and s.active and not s.named and s.min_level <= c.level + 2 and s.fish_id in (select public.world_fish_pool(r.region_id, g.habitat))) x
+   where x.fish_id = public.world_gather_focus_item(uid);
+  if fc is not null then
+    fc := public.world_gather_focus_use(uid, array[fc]);
+    fmul := (public.world_gather_focus_rules() ->> 'mul')::numeric;
+    if fso then smul := (public.world_gather_focus_rules() ->> 'solo_mul')::numeric; end if;
+  end if;
+  fso := coalesce(fso, false) and fc is not null;$q$,
+  $q$  p as (select f.fish_id, f.named,$q$,
+  $q$  sx as (select sv.rarity, sv.cs, case when not fso then sv.v when sv.rarity = fcr then least(100, sv.v * smul)
+      else sv.v * (100 - least(100, z.fv * smul)) / nullif(100 - z.fv, 0) end as v
+     from sv cross join (select coalesce(max(y.v) filter (where y.rarity = fcr), 0) as fv from sv y) z),
+  p as (select f.fish_id, f.named,$q$,
+  $q$from f left join sv on sv.rarity = f.rarity$q$,
+  $q$from f left join sx sv on sv.rarity = f.rarity$q$,
   $q$else (fr ->> 'miss')::numeric end) as cf from s0),$q$,
   $q$else (fr ->> 'miss')::numeric end) as cf, case when s0.fish_id = fc then fmul else 1 end as fm from s0),$q$,
   $q$sum(f.cf) as cs from f where not f.named group by f.rarity),$q$,
@@ -203,7 +226,7 @@ select pg_temp.yh_fix('world_character_purge(uuid)', array[
 ]);
 
 update public.world_patch_notes set body = body || $pn$
-- [채집] 「눈도장」 — 직접 거둔 채집물·광물이나 낚아 본 물고기 하나를 골라 찍어 두면, 앞으로 30번 채집·낚시하는 동안 그 재료가 더 잘 나옵니다. 그 재료가 다른 재료와 함께 나오는 채집터·낚시터에서 할 때만 횟수가 줄고(물고기는 낚였을 때만), 물고기는 등급이 걸리는 빈도는 그대로 두고 같은 등급의 다른 어종보다 더 자주 낚입니다 — 그 낚시터에 같은 등급 어종이 하나뿐이면 효과도 없고 횟수도 줄지 않습니다. 범품 100전·양품 300전·진품 800전, 그 분야 기술 10·24·38단계부터, 하루 3번까지 찍을 수 있으며 다른 재료로 바꾸면 남은 횟수는 사라집니다. 명품·신품과 명어는 고를 수 없습니다. 현장 「눈도장 · 출몰 요괴」 칸에서 고릅니다.
+- [채집] 「눈도장」 — 직접 거둔 채집물·광물이나 낚아 본 물고기 하나를 골라 찍어 두면, 앞으로 30번 채집·낚시하는 동안 그 재료가 더 잘 나옵니다. 그 재료가 다른 재료와 함께 나오는 채집터, 그 물고기가 사는 낚시터에서 할 때만 횟수가 줄고(물고기는 낚였을 때만), 물고기는 같은 등급의 다른 어종보다 2배 잘 낚이고, 그 낚시터에 같은 등급 어종이 하나뿐이면 그 등급이 걸리는 빈도가 1.3배가 됩니다. 범품 100전·양품 300전·진품 800전, 그 분야 기술 10·24·38단계부터, 하루 3번까지 찍을 수 있으며 다른 재료로 바꾸면 남은 횟수는 사라집니다. 명품·신품과 명어는 고를 수 없습니다. 현장 「눈여겨볼 것」 칸에서 고릅니다.
 $pn$ where note_id = '4.0.0';
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261204060000', now())

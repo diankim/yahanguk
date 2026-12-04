@@ -74,11 +74,11 @@ export function pickRows(list, catalog) {
   }).sort(koSort);
 }
 
-export function openItemPick({ title = '물품 고르기', rows = [], cats: catList = PICK_CATS, many = false, picked = {}, kinds = Infinity, okText = '담기', empty = '고를 수 있는 물품이 없습니다.', note = '', sumText, onDone }) {
+export function openItemPick({ title = '물품 고르기', titleHtml, head = '', rows = [], cats: catList = PICK_CATS, many = false, picked = {}, kinds = Infinity, okText = '담기', empty = '고를 수 있는 물품이 없습니다.', note = '', sumText, onDone }) {
   const sel = new Map(Object.entries(picked || {}).filter(([, n]) => n > 0).map(([k, n]) => [k, Number(n)]));
   const cats = catList.filter(([k]) => k === 'all' || rows.some(r => r.cat === k));
   let cat = 'all', q = '';
-  const layer = openLayer({ title, wide: true, body: `<div class="ipk">
+  const layer = openLayer({ title, titleHtml, wide: true, body: `<div class="ipk">${head}
     ${rows.length ? `<div class="ipk-top"><div class="pick-cats">${cats.map(([k, t]) => `<button type="button" class="chip ${k === 'all' ? 'accent' : ''}" data-ipc="${k}">${t}</button>`).join('')}</div>
       <label class="search"><span>${icon('search', 16)}</span><input type="search" class="ipk-q" placeholder="이름으로 찾기" aria-label="물품 찾기"></label></div>
       <ul class="item-list ipk-list"></ul>${note}
