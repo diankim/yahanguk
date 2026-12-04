@@ -368,7 +368,7 @@ export const TRADE = {
   ...TD,
   port: k => TD.ports?.[k] || null,
   ship: t => TD.ships?.[Math.max(1, Math.min(5, t || 1)) - 1] || null,
-  berth: b => b.status === 'docked' ? `${b.kind || '배'}${b.name ? ` 「${b.name}」` : ''} · ${b.port || ''}에 대 있음` : `${b.kind || '배'}${b.name ? ` 「${b.name}」` : ''} · 바다 위`,
+  berth: b => `${b.kind || '배'}${b.name ? ` 「${b.name}」` : ''} · ${b.status === 'docked' ? `${b.port || ''}에 정박` : b.dest ? `${b.dest}(으)로 항해 중` : '항해 중'}`,
   berthTip: '누르면 지도에서 배가 대 있는 항구를 짚어 줍니다',
   isPort: k => !!TD.ports?.[k],
   tags: { origin: '산지', want: '찾는 곳', far: '먼 뭍 물건', seek: '찾는 물건', event: '수요', hot: '많이 팔림' },
