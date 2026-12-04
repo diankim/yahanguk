@@ -702,8 +702,11 @@ skin(key='little_stonecry', pet='baby_turtle', name='꼬마 돌울이',
     baby=LITTLE_STONECRY_BABY, adult=LITTLE_STONECRY_ADULT)
 
 
-MARIGOLD_PUPPY_BABY = dict(pal={"a": "#f8f6f0", "b": "#ded6c6", "n": "#2a1a14", "r": "#f08a20", "y": "#ffd040", "s": "#f08a20", "e": "#2a1a14", "i": "#ffffff", "p": "#f3a0a0"}, idle='''
-...aa....aa.
+MARIGOLD_PUPPY_BABY = dict(pal={"a": "#f8f6f0", "b": "#ded6c6", "n": "#2a1a14", "r": "#f08a20", "y": "#ffd040", "s": "#f08a20", "e": "#2a1a14", "i": "#ffffff", "p": "#f3a0a0", "h": "#c8323a", "t": "#ffd040"}, idle='''
+.......h....
+.......t....
+......sss...
+...aattttaa.
 ...apaaaaapa
 ...aaieaieaa
 a..aaeeaeeaa
@@ -713,14 +716,21 @@ aa..pabnbap.
 .aaaaaaaaaaa
 .aa.a...a.aa''', step_tail='''
 ..aa.a.aa.a.''', sleep='''
-...aa....aa.
+.......h....
+.......t....
+......sss...
+...aattttaa.
 ...apaaaaapa
 ...aakkakkaa
 aa..pabnbap.
 .aaaaaaaaaaa
 .aaaaaaaaaa.''')
-MARIGOLD_PUPPY_ADULT = dict(pal={"a": "#f8f6f0", "b": "#ded6c6", "n": "#2a1a14", "r": "#f08a20", "y": "#ffd040", "s": "#f08a20", "e": "#2a1a14", "i": "#ffffff", "p": "#f3a0a0"}, idle='''
-......aa.....aa
+MARIGOLD_PUPPY_ADULT = dict(pal={"a": "#f8f6f0", "b": "#ded6c6", "n": "#2a1a14", "r": "#f08a20", "y": "#ffd040", "s": "#f08a20", "e": "#2a1a14", "i": "#ffffff", "p": "#f3a0a0", "h": "#c8323a", "t": "#ffd040"}, idle='''
+..........h....
+..........t....
+.........sss...
+........ttttt..
+......aasssssaa
 ......apaaaaapa
 ......aaieaieaa
 ......aaeeaeeaa
@@ -733,15 +743,19 @@ a..a....abrba..
 .aa.aa....aa.aa''', step_tail='''
 .aa..aa..aa.aa.
 aa....aa.aa..aa''', sleep='''
-......aa.....aa
+..........h....
+..........t....
+.........sss...
+........ttttt..
+......aasssssaa
 ......apaaaaapa
 ......aakkakkaa
 .aa....pabnbap.
 a..aaaaasssysss
 aaaaaaaaaaabbaa
 .aaaaaaaaaaaaa.''')
-skin(key='marigold_puppy', pet='white_puppy', name='금잔화 목걸이 강아지',
-    desc='달맞이성 잔칫날 향신료 시장에서 누가 걸어 준 금잔화 목걸이를 늘 차고 다니는 흰 강아지입니다. 꽃잎이 하나라도 떨어지면 주워 와서 내밉니다.',
+skin(key='marigold_puppy', pet='white_puppy', name='금잔화 고깔 강아지',
+    desc='달맞이성 잔칫날 향신료 시장에서 누가 걸어 준 금잔화 목걸이를 늘 차고 다니는 흰 강아지입니다. 꽃잎이 하나라도 떨어지면 주워 와서 내밉니다. 잔칫날부터 쓰고 다니는 줄무늬 고깔도 벗지 않습니다.',
     baby=MARIGOLD_PUPPY_BABY, adult=MARIGOLD_PUPPY_ADULT)
 
 WAVE_DDONGGAE_BABY = dict(pal={"a": "#ead6ab", "b": "#4a3222", "g": "#8cc4d0", "m": "#5c3f2a", "c": "#fbf3e2", "n": "#1a0f0a", "q": "#4e2c12", "r": "#7e4a20", "d": "#2f6fb8", "e": "#2a1a14", "i": "#ffffff", "p": "#f3a0a0", "w": "#f4f4f0"}, idle='''
@@ -841,11 +855,11 @@ skin(key='turmeric_cat', pet='cheese_cat', name='강황 줄고양이',
     desc='잿빛그늘숲 약초 마을 강황 자루 위에서 낮잠을 자다 털이 샛노래진 고양이입니다. 비비고 간 자리마다 노란 털이 묻어나, 어디를 다녀왔는지 금방 들킵니다.',
     baby=TURMERIC_CAT_BABY, adult=TURMERIC_CAT_ADULT)
 
-MILK_LONGHAIR_BABY = dict(pal={"a": "#ecdcb8", "s": "#c0a070", "w": "#fbf4e2", "p": "#eaa6a6", "e": "#3a3440", "n": "#e58f98"}, idle='''
+MILK_LONGHAIR_BABY = dict(pal={"a": "#cfd2d8", "s": "#9ea2ad", "w": "#eef0f4", "p": "#eaa6a6", "e": "#3a3440", "n": "#e58f98", "r": "#e0506a", "m": "#b8304a", "o": "#fbf6ec", "y": "#f2c94c"}, idle='''
 ..........a..a..
-.........apaapa.
-.......aaaaaaaa.
-.....aaaaaaaaaaa
+.......r.apaapa.
+.......rrmrraaa.
+.....aaraaaraaaa
 ....aaasasasasaa
 ...aaaaseasaseaa
 ..aaaaaaaaanaaaa
@@ -856,30 +870,18 @@ sss.aaaaaaaaaa..
 .s..asaasaasa...''', step_tail='''
 .s..aasaasaasa..''', sleep='''
 ..........a..a..
-.........apaapa.
-......aaaaaaaaa.
-....aaasasasasaa
+.......r.apaapa.
+......arrmrraaa.
+....aaarasarasaa
 ss.aaaaskkaskkaa
 sssaaaaaaaanaaa.
 .ssaaaaaaaaaaa..
-....asaasaasa...''', blink='''
-..........a..a..
-.........apaapa.
-.......aaaaaaaa.
-.....aaaaaaaaaaa
-....aaasasasasaa
-...aaaassasassaa
-..aaaaaaaaanaaaa
-s.aaawaaaaaaaaa.
-ssaaaaaaaaaaaaa.
-sssaaaaaaaaaaa..
-sss.aaaaaaaaaa..
-.s..asaasaasa...''')
-MILK_LONGHAIR_ADULT = dict(pal={"a": "#ecdcb8", "s": "#c0a070", "w": "#fbf4e2", "p": "#eaa6a6", "e": "#3a3440", "n": "#e58f98"}, idle='''
+....asaasaasa...''')
+MILK_LONGHAIR_ADULT = dict(pal={"a": "#cfd2d8", "s": "#9ea2ad", "w": "#eef0f4", "p": "#eaa6a6", "e": "#3a3440", "n": "#e58f98", "r": "#e0506a", "m": "#b8304a", "o": "#fbf6ec", "y": "#f2c94c"}, idle='''
 ..............a...a...
-.............apa.apa..
-...........aaaaaaaaaa.
-.........aaaaaaaaaaaaa
+...........r.apa.apa..
+...........rrmrraaaaa.
+.........aaraaaraaaaaa
 ........aaasasasasasaa
 .......aaaasasasasasaa
 ......aaaaaaseasaseaaa
@@ -892,30 +894,16 @@ sssssaaaaaaaaaaaaaaa..
 .ss...asaaasaaasaa....''', step_tail='''
 .ss...aasaaasaaasa....''', sleep='''
 ..............a...a...
-.............apa.apa..
-........aaaaaaaaaaaaa.
-......aaaaasasasasasaa
+...........r.apa.apa..
+........aaarrmrraaaaa.
+......aaaaarasarasasaa
 ss..aaaaaaaskkaaskkaaa
 sss.aaaaaaaaaaaanaaaaa
 ssssaaaaaaaaaaaaaaaaa.
 .sssaaaaaaaaaaaaaaaa..
-..ss..asaaasaaasaa....''', blink='''
-..............a...a...
-.............apa.apa..
-...........aaaaaaaaaa.
-.........aaaaaaaaaaaaa
-........aaasasasasasaa
-.......aaaasasasasasaa
-......aaaaaassasassaaa
-.....aaaaaaaaaaanaaaaa
-....aaaaaawaaaaaaaaaa.
-s..aaawaaaaaaaaaaaaaa.
-sssaaaaaaaaaaaaaaaaaa.
-ssssaaaaaaaaaaaaaaaa..
-sssssaaaaaaaaaaaaaaa..
-.ss...asaaasaaasaa....''')
-skin(key='milk_longhair', pet='ash_longhair', name='젖빛 장모 고양이',
-    desc='눈마루 돌집에서 야크 젖 통 곁을 지키는 긴 털 고양이입니다. 털이 젖빛으로 포근해 아이들이 목도리 대신 안고 다닙니다.',
+..ss..asaaasaaasaa....''')
+skin(key='milk_longhair', pet='ash_longhair', name='꽃리본 장모 고양이',
+    desc='잿빛 털을 곱게 빗고 머리에 큼직한 붉은 리본을 단 장모 고양이입니다. 눈마루 원정에서 돌아온 조사원 품에 안겨 털을 다시 빗어 달라고 조릅니다.',
     baby=MILK_LONGHAIR_BABY, adult=MILK_LONGHAIR_ADULT)
 
 KINGFISHER_MAGPIE_BABY = dict(pal={"a": "#1f8aa8", "b": "#1e5aa8", "w": "#f08a3a", "n": "#4a4a58", "h": "#5ab8d0", "e": "#0c0806", "i": "#ffffff", "p": "#f3a0a0"}, line='h', idle='''
@@ -1244,46 +1232,46 @@ skin(key='boatman_otter', pet='baby_otter', name='삿갓 사공 수달',
     desc='파도너울성 물 위 장터를 쪽배로 오가는 사공 곁에서 자란 수달입니다. 제 머리만 한 삿갓을 쓰고 노를 젓는 시늉을 합니다.',
     baby=BOATMAN_OTTER_BABY, adult=BOATMAN_OTTER_ADULT)
 
-ICEPOND_SEAL_BABY = dict(pal={"a": "#e6eef6", "s": "#5a86b0", "w": "#f4f4f6", "n": "#3a3a44", "f": "#a8c0d6", "e": "#2a1a14", "i": "#ffffff", "p": "#f3a0a0"}, idle='''
+ICEPOND_SEAL_BABY = dict(pal={"a": "#a87c5e", "f": "#86604a", "m": "#e2c6a4", "d": "#5a3a28", "n": "#3a2a24", "w": "#fffbf0", "e": "#2a1a14", "i": "#ffffff", "p": "#f3a0a0"}, idle='''
 ...aaaaaa...
 ..aaaaaaaa..
 .aieaaaaiea.
 .aeeaaaaeea.
-.paaannaaap.
-faaaawwaaaaf
-.aasaaaasaa.
+.pammnnmmap.
+faamdmmdmaaf
+.aaawaawaaa.
 ..aaaaaaaa..''', step_tail='''
 .aaaaaaaaaa.''', sleep='''
 ...aaaaaa...
 ..aaaaaaaa..
 .akkaaaakka.
-.paaannaaap.
-faaaawwaaaaf
-.aasaaaasaa.
+.pammnnmmap.
+faamdmmdmaaf
+.aaawaawaaa.
 ..aaaaaaaa..''')
-ICEPOND_SEAL_ADULT = dict(pal={"a": "#e6eef6", "s": "#5a86b0", "w": "#f4f4f6", "n": "#3a3a44", "f": "#a8c0d6", "e": "#2a1a14", "i": "#ffffff", "p": "#f3a0a0"}, idle='''
+ICEPOND_SEAL_ADULT = dict(pal={"a": "#a87c5e", "f": "#86604a", "m": "#e2c6a4", "d": "#5a3a28", "n": "#3a2a24", "w": "#fffbf0", "e": "#2a1a14", "i": "#ffffff", "p": "#f3a0a0"}, idle='''
 ....aaaaaaa....
 ...aaaaaaaaa...
 ..aaaaaaaaaaa..
 ..aieaaaaaiea..
 ..aeeaaaaaeea..
-..paaaannaaaap.
-.faaaaawwaaaaf.
-ffaasaaaaasaaff
-..aaaaaaaaaaa..
+..paammnnmmaap.
+.faammdmmdmmaf.
+ffaaaawaaawaaff
+..aaaawaaawaa..
 ...aaaaaaaaa...''', step_tail='''
 ....aaaaaaa....''', sleep='''
 ....aaaaaaa....
 ...aaaaaaaaa...
 ..aaaaaaaaaaa..
 ..akkaaaaakka..
-..paaaannaaaap.
-.faaaaawwaaaaf.
-ffaasaaaaasaaff
-..aaaaaaaaaaa..
+..paammnnmmaap.
+.faammdmmdmmaf.
+ffaaaawaaawaaff
+..aaaawaaawaa..
 ...aaaaaaaaa...''')
-skin(key='icepond_seal', pet='spotted_seal', name='얼음못 점박이물범',
-    desc='눈마루 얼어붙은 못 얼음 구멍에서 고개를 내미는 아기 물범입니다. 흰 털 사이로 푸른 점이 듬성듬성 보이고, 구멍 가장자리에 턱을 괸 채 눈을 끔뻑입니다.',
+skin(key='icepond_seal', pet='spotted_seal', name='얼음못 아기 바다코끼리',
+    desc='눈마루 얼음못 가장자리에서 얼음 구멍을 지키는 아기 바다코끼리입니다. 아직 짧은 엄니로 얼음을 톡톡 두드려 물고기를 부르는데, 잘 안 되면 수염을 씰룩거리며 시무룩해합니다.',
     baby=ICEPOND_SEAL_BABY, adult=ICEPOND_SEAL_ADULT)
 
 LOTUS_LANTERN_BABY = dict(pal={"a": "#f08aa8", "b": "#c85a80", "c": "#3a7a3a", "y": "#fff0a0", "t": "#f2c040", "e": "#2a1a14", "i": "#ffffff", "p": "#ffc0d0"}, idle='''
@@ -1456,28 +1444,16 @@ skin(key='plantain_raccoon', pet='little_raccoon', name='파초잎 너구리',
     desc='잿빛그늘숲 먹비를 큰 파초잎 하나로 막고 다니는 너구리입니다. 털은 비에 젖은 잿빛이고, 잎을 머리에 얹으면 둔갑을 다 했다고 믿습니다.',
     baby=PLANTAIN_RACCOON_BABY, adult=PLANTAIN_RACCOON_ADULT)
 
-FEAST_MASK_BABY = dict(pal={"a": "#f6d48a", "h": "#2a3a8a", "e": "#5a3a22", "p": "#f29a8a", "o": "#d0503a", "w": "#f0a030", "r": "#3a78c8"}, idle='''
+FEAST_MASK_BABY = dict(pal={"a": "#f3e0b8", "h": "#3a2a24", "e": "#5a3a22", "p": "#f29a8a", "o": "#d0503a", "w": "#f4f0e6", "r": "#c8402e"}, idle='''
 .....hh.....
 ....hhhh....
 ..aaaaaaaa..
-.aaaaaaaaaa.
-.aaeaaaaeaa.
-.aeaeaaeaea.
+.eaaaaaaaae.
+.aeeaaaaeea.
+.aaeeaaeeaa.
 .apaaaaaapa.
-..aaaooaaa..
-...aaaaaa...
-..wwrrrrww..
-..wwwwwwww..
-...ww..ww...''', blink='''
-.....hh.....
-....hhhh....
-..aaaaaaaa..
-.aaaaaaaaaa.
-.aaeaaaaeaa.
-.aeaeaaeaea.
-.apaaaaaapa.
-..aaaooaaa..
-...aaaaaa...
+..aaooooaa..
+...oaaaao...
 ..wwrrrrww..
 ..wwwwwwww..
 ...ww..ww...''', step_tail='''
@@ -1485,37 +1461,23 @@ FEAST_MASK_BABY = dict(pal={"a": "#f6d48a", "h": "#2a3a8a", "e": "#5a3a22", "p":
 .....hh.....
 ....hhhh....
 ..aaaaaaaa..
-.aaaaaaaaaa.
-.akkaaaakka.
+.eeaaaaaaee.
+.aakkaakkaa.
 .apaaaaaapa.
-..aaaooaaa..
-...aaaaaa...
+..aaooooaa..
+...oaaaao...
 .wwwwrrwwww.''')
-FEAST_MASK_ADULT = dict(pal={"a": "#f6d48a", "h": "#2a3a8a", "e": "#5a3a22", "p": "#f29a8a", "o": "#d0503a", "w": "#f0a030", "r": "#3a78c8"}, idle='''
+FEAST_MASK_ADULT = dict(pal={"a": "#f3e0b8", "h": "#3a2a24", "e": "#5a3a22", "p": "#f29a8a", "o": "#d0503a", "w": "#f4f0e6", "r": "#c8402e"}, idle='''
 ......hh......
 .....hhhh.....
 ...aaaaaaaa...
 ..aaaaaaaaaa..
-.aaaaaaaaaaaa.
-.aaaeaaaaeaaa.
-.aaeaeaaeaeaa.
+.eeaaaaaaaaee.
+.aaeeaaaaeeaa.
+.aaaeeaaeeaaa.
 .apaaaaaaaapa.
-..aaaaooaaaa..
-...aaaaaaaa...
-..wwwrrrrwww..
-.wwwwwrrwwwww.
-..wwwwwwwwww..
-...ww....ww...''', blink='''
-......hh......
-.....hhhh.....
-...aaaaaaaa...
-..aaaaaaaaaa..
-.aaaaaaaaaaaa.
-.aaaeaaaaeaaa.
-.aaeaeaaeaeaa.
-.apaaaaaaaapa.
-..aaaaooaaaa..
-...aaaaaaaa...
+..aaaooooaaa..
+...aoaaaaoa...
 ..wwwrrrrwww..
 .wwwwwrrwwwww.
 ..wwwwwwwwww..
@@ -1525,15 +1487,15 @@ FEAST_MASK_ADULT = dict(pal={"a": "#f6d48a", "h": "#2a3a8a", "e": "#5a3a22", "p"
 .....hhhh.....
 ...aaaaaaaa...
 ..aaaaaaaaaa..
-.aaaaaaaaaaaa.
-.aakkaaaakkaa.
+.eeaaaaaaaaee.
+.aaakkaakkaaa.
 .apaaaaaaaapa.
-..aaaaooaaaa..
-...aaaaaaaa...
+..aaaooooaaa..
+...aoaaaaoa...
 .wwwwwrrwwwww.
 .wwwwwwwwwwww.''')
-skin(key='feast_mask', pet='mask_spirit', name='잔치 탈 정령',
-    desc='달맞이성 잔치 행렬에서 쓰는 금빛 탈 속에 들어앉은 정령입니다. 주황 옷에 쪽빛 띠를 매고, 북소리가 나면 어깨를 들썩입니다.',
+skin(key='feast_mask', pet='mask_spirit', name='성난 탈 정령',
+    desc='잔칫상이 늦게 차려지면 이 탈이 먼저 화를 냅니다. 눈썹을 잔뜩 치켜올리고 씩씩거리지만, 상이 차려지면 언제 그랬냐는 듯 가장 먼저 숟가락을 듭니다.',
     baby=FEAST_MASK_BABY, adult=FEAST_MASK_ADULT)
 
 GOLDEN_MOON_RABBIT_BABY = dict(pal={"a": "#f8e2a8", "c": "#e0b860", "p": "#f2a8bc", "y": "#e8443a", "n": "#b07a42", "r": "#fbf8ee", "g": "#7ab060", "e": "#2a2a4a", "i": "#8a8ab0"}, lid='a', idle='''
@@ -1889,46 +1851,53 @@ skin(key='monsoon_cloud', pet='thunder_cloud', name='큰비 꼬마 구름',
     desc='파도너울성에 큰비 철을 몰고 오는 꼬마 구름입니다. 번개 대신 굵은 빗방울을 떨구고, 수상 가옥 지붕 위를 맴돌기를 좋아합니다.',
     baby=MONSOON_CLOUD_BABY, adult=MONSOON_CLOUD_ADULT)
 
-JADE_WHALE_BABY = dict(pal={"a": "#4b5568", "b": "#2a303c", "c": "#f4f6f8", "o": "#ffffff", "s": "#9aa3b0", "w": "#cfe8f6", "e": "#000000", "i": "#ffffff", "p": "#f3a0a0"}, idle='''
+JADE_WHALE_BABY = dict(pal={"a": "#2f3440", "b": "#262a34", "c": "#f4f6f8", "o": "#ffffff", "s": "#8e97a6", "w": "#cfe8f6", "e": "#000000", "i": "#ffffff", "p": "#f3a0a0"}, idle='''
 .........w.w..
-..........w...
-b......aaaaa..
-bb...aassoaaa.
-.baaaaaaooieaa
-.aaaaaaaaaapaa
-..aacccccccca.
-....ccccccc...''', step_tail='''
-..aacccccccca.
-...cccccccc...''', sleep='''
-b......aaaaa..
-bb...aassoaaa.
-.baaaaaaookkaa
-.aaaaaaaaaapaa
-..aacccccccca.
-...cccccccc...''')
-JADE_WHALE_ADULT = dict(pal={"a": "#4b5568", "b": "#2a303c", "c": "#f4f6f8", "o": "#ffffff", "s": "#9aa3b0", "w": "#cfe8f6", "e": "#000000", "i": "#ffffff", "p": "#f3a0a0"}, idle='''
+.......a..w...
+......aa..w...
+b.....aaaaaa..
+bb...assaooaa.
+.baaaaaaaaieaa
+.acccaaaaaapaa
+..aaaaacccccc.
+......aa......''', step_tail='''
+..aaaaacccccc.
+.....aa.......''', sleep='''
+.......a......
+......aa......
+b.....aaaaaa..
+bb...assaooaa.
+.baaaaaaaakkaa
+.acccaaaaaapaa
+..aaaaacccccc.
+......aa......''')
+JADE_WHALE_ADULT = dict(pal={"a": "#2f3440", "b": "#262a34", "c": "#f4f6f8", "o": "#ffffff", "s": "#8e97a6", "w": "#cfe8f6", "e": "#000000", "i": "#ffffff", "p": "#f3a0a0"}, idle='''
 .............w..w..
-..............ww...
-.........a.....w...
-b.......aaaaaaaaa..
-bb.......aaaaaaaaa.
-.bb...aaasssaaooaaa
-..baaaaaaaaaaooieaa
-..aaaaaaaaaaaaapaaa
-...aaaccccccccccaa.
-....aaccccccccccc..
-......cccccccccc...''', step_tail='''
-...aaaccccccccccaa.
-...aaccccccccccc...
-.....cccccccccc....''', sleep='''
-b..........aaaaaa..
-bb.......aaaaaaaaa.
-.bb...aaasssaaooaaa
-..baaaaaaaaaaookkaa
-..aaaaaaaaaaaaapaaa
-...aaaccccccccccaa.
-....aaccccccccccc..
-......cccccccccc...''')
+.........a....ww...
+........aa.....w...
+........aa.....w...
+b......aaaaaaaaaa..
+bb....aaaaaaaaaaaa.
+.bb..assaaaaaooaaaa
+..baaaaaaaaaaaaieaa
+..acccaaaaaaaaapaaa
+...acccaaaaccccccaa
+....aaaaaaaccccca..
+...........aa......''', step_tail='''
+...acccaaaaccccccaa
+....aaaaaaaccccca..
+..........aa.......''', sleep='''
+.........a.........
+........aa.........
+........aa.........
+b......aaaaaaaaaa..
+bb....aaaaaaaaaaaa.
+.bb..assaaaaaooaaaa
+..baaaaaaaaaaaakkaa
+..acccaaaaaaaaapaaa
+...acccaaaaccccccaa
+....aaaaaaaccccca..
+...........aa......''')
 skin(key='jade_whale', pet='baby_whale', name='먹빛 아기 범고래',
     desc='파도너울성 앞바다를 무리 지어 다니던 범고래의 막내입니다. 눈 뒤의 흰 무늬가 웃는 눈처럼 보여, 뱃사람들은 이 아이를 만나면 그날 물때가 좋다고 믿습니다.',
     baby=JADE_WHALE_BABY, adult=JADE_WHALE_ADULT)

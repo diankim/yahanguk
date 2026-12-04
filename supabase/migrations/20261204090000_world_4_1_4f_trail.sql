@@ -7,11 +7,14 @@ as $function$
     'trail', jsonb_build_object('gap', 5, 'steps', '[[5,110],[10,120],[15,130],[20,150]]'::jsonb))
 $function$;
 
-do $$ declare d text;
+do $$ declare d text; x text[];
 begin
   d := pg_get_functiondef('public.world_pet_skin_rules()'::regprocedure);
-  if position('옥빛 아기 고래' in d) = 0 then raise exception 'skin name not found'; end if;
-  execute replace(d, '옥빛 아기 고래', '먹빛 아기 범고래');
+  foreach x slice 1 in array array[['옥빛 아기 고래','먹빛 아기 범고래'],['젖빛 장모 고양이','꽃리본 장모 고양이'],['잔치 탈 정령','성난 탈 정령'],['금잔화 목걸이 강아지','금잔화 고깔 강아지'],['얼음못 점박이물범','얼음못 아기 바다코끼리']] loop
+    d := replace(d, x[1], x[2]);
+    if position(x[2] in d) = 0 then raise exception 'skin name % missing', x[2]; end if;
+  end loop;
+  execute d;
 end $$;
 
 update public.world_patch_notes set body = body || $pn$
