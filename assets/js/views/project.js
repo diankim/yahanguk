@@ -30,7 +30,7 @@ function body(v) {
   const any = (v.items || []).some(it => haveOf(it) + haveHqOf(it) > 0);
   return `<div class="pj">
     <p class="eyebrow">${esc(v.place || '')} · ${esc((v.hubs || []).join('·'))}${helpQ(PROJECT.payTip(v.reward), '납품 안내')}</p>
-    ${v.reward === 'help' ? `<p class="hint pj-help">${icon('hammer', 14)} ${esc(v.place || '')} 사업을 돕습니다 · 몫 1마다 ${PROJECT.pay.help.gil_rate}전${v.rel ? ` · ${esc(`${v.rel.with}과(와)의`)} 관계 오늘 +${+v.rel.today}/${+v.rel.cap}` : ''}${helpQ(PROJECT.helpTip(), '돕기 안내')}</p>` : ''}
+    ${v.reward === 'help' ? `<p class="hint pj-help">${icon('hammer', 14)} ${esc(v.place || '')} 사업을 돕습니다 · ${PROJECT.gilPer(PROJECT.pay.help.gil_rate)}${v.rel ? ` · ${esc(`${v.rel.with}과(와)의`)} 관계 오늘 +${+v.rel.today}/${+v.rel.cap}` : ''}${helpQ(PROJECT.helpTip(), '돕기 안내')}</p>` : ''}
     ${ladder(v)}
     <div class="pj-prog">${after ? `<b>${icon('check', 14)} 다섯 단계를 모두 마쳤습니다${v.laps ? ` · ${fmt.num(v.laps)}바퀴 더` : ''}</b>
         <div class="pj-bar"><span>${fmt.num((v.laps || 0) + 1)}바퀴</span>${bar(v.points, v.goal || 1, 'gold')}<b>${fmt.num(v.points)} / ${fmt.num(v.goal)}몫 · ${pct}%</b></div>
