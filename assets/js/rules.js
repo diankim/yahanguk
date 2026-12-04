@@ -265,7 +265,7 @@ export const HFEAST = {
 const RT = GD.rate || { gather_s: 12, fish_s: 15, search_ms: 900, battle_ms: 1000, raid_ms: 1000 };
 export const FOCUS = {
   name: '눈도장',
-  panel: '눈여겨볼 것',
+  panel: '지역 살펴보기',
   cats: [['all', '전체'], ['foraging', '채집'], ['mining', '채광'], ['fishing', '낚시']],
   help: r => `직접 거둔 채집물·광물이나 낚아 본 물고기 하나에 눈도장을 찍으면, 앞으로 ${r.n}번 채집·낚시하는 동안 그 재료가 더 잘 나옵니다(같은 자리의 다른 재료보다 ${r.mul}배). 그 재료가 다른 재료와 함께 나오는 채집터, 그 물고기가 사는 낚시터에서 할 때만 횟수가 줄고, 물고기는 낚였을 때만 줍니다. 물고기는 같은 등급의 다른 어종보다 ${r.mul}배 잘 낚이고, 그 낚시터에 같은 등급 어종이 하나뿐이면 그 등급이 걸리는 빈도가 ${r.solo_mul}배가 됩니다. 한 번에 하나만, 하루 ${r.day}번까지 찍을 수 있고 다른 재료로 바꾸면 남은 횟수는 사라집니다. 명품·신품과 명어는 고를 수 없습니다.`,
   grades: r => Object.entries(r.grades || {}).map(([g, v]) => `${({ common: '범품', uncommon: '양품', rare: '진품' })[g] || g} ${v.rank}단계·${fmtN(v.gil)}전`).join(' · '),
