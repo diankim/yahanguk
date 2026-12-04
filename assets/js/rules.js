@@ -203,6 +203,12 @@ const QR = GD.questReplay || { pct: 20, min: 5, max_active: 3 };
 export const QUEST_REPLAY = {
   ask: `경험치·물품 보상 없이 처음부터 다시 합니다. 할 일·넘길 물품은 처음과 같고, 다 마치면 그 퀘스트 전 보상의 ${QR.pct}%(최소 ${QR.min}전)를 받습니다. 한 번에 ${QR.max_active}편까지 다시 할 수 있습니다.`,
 };
+export const QUEST_CAP = {
+  line: c => `보조 ${c.n} / ${c.max}`,
+  full: c => `보조 퀘스트를 ${c.max}개 진행 중입니다. 진행 중인 것을 마치거나 포기하면 받을 수 있습니다.`,
+  tip: c => `보조 퀘스트는 한 번에 ${c.max}개까지 진행할 수 있습니다. 본편과 세력 퀘스트는 따로 셉니다.`,
+  blocked: (q, c) => !!(q?.side && c?.full),
+};
 export const UCOMM_PAST ='받거나 거둔 의뢰입니다. 며칠 지나면 저절로 사라집니다.';
 const LT = GD.lantern || { body_max: 60, day: { send: 3, catch: 1 }, days: 7, ports: [], shapes: [], colors: [], start: { shape: 'round', color: 'red' }, reply: { counts_send: true }, hanger: { n: 5, name: '등불 걸개' }, titles: [] };
 const LT_SHAPE = Object.fromEntries((LT.shapes || []).map(x => [x.key, x.name]));

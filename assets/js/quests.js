@@ -5,7 +5,7 @@ import { itemSources, sourcePlaces, sourceTotal, regionBtn, sourcesMore, regions
 import { TASK_ACTS, CHANGES, hit } from './changes.js';
 import { baseOf } from './hq.js';
 import { askPartySize, partyHere } from './views/fightui.js';
-import { storyArcOf, isStoryMain } from './rules.js';
+import { storyArcOf, isStoryMain, QUEST_CAP } from './rules.js';
 
 const KIND = { main: '주 이야기', side: '보조', faction: '세력' };
 const foldKey = 'yh-fold-quests';
@@ -136,7 +136,7 @@ function availItem(q) {
   return `<li class="q-item avail${isStoryMain(q) ? ' story' : ''}">${head(q.kind, q)}
     <p class="q-goal">${esc(q.summary || '')}</p>
     <p class="q-at ${q.here ? 'ok' : ''}">${icon('pin', 12)} ${esc(q.region_name || '')} · Lv.${q.min_level}${q.locked ? ` · <b class="bad">Lv.${q.min_level}부터</b>` : ''}</p>
-    ${q.here && !q.locked ? `<div class="btn-row"><button class="btn small primary" data-here="퀘스트 받기·보고" data-q-report="${esc(q.quest_id)}">${icon('scroll', 14)}<span>이야기 듣기</span></button></div>` : ''}</li>`;
+    ${q.here && !q.locked ? (QUEST_CAP.blocked(q, qbSeen?.side_cap) ? `<p class="muted small q-cap">${esc(QUEST_CAP.full(qbSeen.side_cap))}</p>` : `<div class="btn-row"><button class="btn small primary" data-here="퀘스트 받기·보고" data-q-report="${esc(q.quest_id)}">${icon('scroll', 14)}<span>이야기 듣기</span></button></div>`) : ''}</li>`;
 }
 
 const isHere = (q, here) => !!here && new Set([...(q.at || []), ...(q.tasks || []).flatMap(t => t.regions || []), ...(q.clues?.regions || [])]).has(here);
@@ -291,7 +291,7 @@ export async function fillQuests(box) {
   noteReady({ ...b, active: act_ });
   box.innerHTML = `${hereNote({ ...b, active: act_ })}
     <details class="fold" ${isOpen() ? 'open' : ''} data-q-fold>
-      <summary class="panel-head"><h2>${icon('scroll', 16)}퀘스트 <small class="muted">진행 ${nAct} · 마침 ${b.done}/${b.total}</small></h2></summary>
+      <summary class="panel-head"><h2>${icon('scroll', 16)}퀘스트 <small class="muted">진행 ${nAct}${b.side_cap ? ` · <span class="${b.side_cap.full ? 'bad' : ''}" data-tip="${esc(QUEST_CAP.tip(b.side_cap))}">${esc(QUEST_CAP.line(b.side_cap))}</span>` : ''} · 마침 ${b.done}/${b.total}</small></h2></summary>
       <div class="panel-body q-board">
         ${RAID_ON && b.final_again && b.here_id === 'sealed_abyss' ? `<div class="btn-row q-again"><span class="muted small">구중 봉주와 다시 겨룰 수 있습니다</span><button class="btn small primary" data-here="결전" data-q-final>${icon('sword', 14)}<span>결전 다시 도전</span></button></div>` : ''}
         ${nAct > 1 ? `<div class="chips kind-chips q-group" role="group" aria-label="묶어 보기"><span class="muted small">묶어 보기</span>${GROUPS.map(([k, n]) => `<button class="chip ${grp() === k ? 'on' : ''}" data-q-group="${k}">${n}</button>`).join('')}</div>` : ''}

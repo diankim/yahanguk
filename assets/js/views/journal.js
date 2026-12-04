@@ -9,7 +9,7 @@ import { sourcesMore, nearTag, nearH } from '../sources.js';
 import { pickRows, pickerHtml, bindPicker } from './itempick.js';
 import { isHq } from '../hq.js';
 import { hit } from '../changes.js';
-import { UCOMM_PAST, UCOMM_NOTE, WEAK_NAMES, QUEST_REPLAY, ARC_NAME, storyChapterNo, REALM_NAMES } from '../rules.js';
+import { UCOMM_PAST, UCOMM_NOTE, WEAK_NAMES, QUEST_REPLAY, QUEST_CAP, ARC_NAME, storyChapterNo, REALM_NAMES } from '../rules.js';
 import { GAMEDATA } from '../gamedata.js';
 import { helpLine } from '../tips.js';
 import { loadTradeRecord, tradeRecordHtml } from './traderec.js';
@@ -62,7 +62,8 @@ function bindGo(body) {
   $$('[data-route]', body).forEach(b => b.onclick = () => { focusRegion(b.dataset.route); window.yahangGo('map', 'world'); });
 }
 
-const journal = () => load('world_quest_journal', undefined, { maxAge: 15000 }).catch(() => null);
+let capNow = null;
+const journal = () => load('world_quest_journal', undefined, { maxAge: 15000 }).then(j => { capNow = j?.side_cap || null; return j; }).catch(() => null);
 function sceneList(q, map) {
   const cur = q.cur, next = q.status === 'done' ? null : (q.scenes || []).find(x => !x.done);
   return `<ol class="scene-line">${(q.scenes || []).map(x => {
@@ -71,7 +72,7 @@ function sceneList(q, map) {
     if (x === next) return `<li class="now">${icon('chevron', 12)}<div><b>장면 ${x.step} · ${esc(x.title)}</b><small>${esc(x.goal || '')}</small>
       ${cur && ((cur.tasks || []).length || (cur.give || []).length) ? `<ul class="q-tasks">${(cur.tasks || []).map(taskLine).join('')}${(cur.give || []).map(giveLine).join('')}</ul>` : ''}
       ${cur ? atLine(cur) : ''}
-      ${q.status === 'locked' ? '' : `<div class="btn-row">${cur?.ready ? `<button class="btn small primary" data-here="퀘스트 받기·보고" data-q-report="${esc(q.quest_id)}">${icon('scroll', 14)}<span>${q.status === 'available' ? '이야기 듣기' : '보고하기'}</span></button>`
+      ${q.status === 'locked' ? '' : q.status === 'available' && QUEST_CAP.blocked(q, capNow) ? `<p class="muted small q-cap">${esc(QUEST_CAP.full(capNow))}</p>` : `<div class="btn-row">${cur?.ready ? `<button class="btn small primary" data-here="퀘스트 받기·보고" data-q-report="${esc(q.quest_id)}">${icon('scroll', 14)}<span>${q.status === 'available' ? '이야기 듣기' : '보고하기'}</span></button>`
         : (cur?.at || [])[0] && !cur.here_ok ? goButton(cur.at[0], map) : ''}</div>`}</div></li>`;
     return `<li class="later">${icon('help', 12)}<div><b>장면 ${x.step}</b><small>앞 장면을 마치면 열립니다</small></div></li>`;
   }).join('')}${q.has_epilogue ? `<li class="done">${icon('moon', 12)}<div><b>결말</b><small>단서를 맞춰 세운 결론</small></div>
@@ -240,7 +241,7 @@ async function side(body, keep) {
   const shown = all.filter(pass).length;
   body.innerHTML = `
     ${helpLine(`보조 퀘스트는 지역의 인물에게서 받습니다. 받은 퀘스트의 할 일을 마치고 보고 장소에서 보고하면 보상과 다음 장면이 나옵니다. 마친 퀘스트도 장면을 다시 읽을 수 있습니다.`, '보조 퀘스트 안내')}
-    <div class="chips">${chip(`마침 ${cnt(all, 'done')}/${all.length + (j.hidden || 0)}`, 'accent')}${chip(`진행 ${cnt(all, 'active')}`)}${chip(`받을 수 있음 ${cnt(all, 'available')}`, 'ok')}</div>
+    <div class="chips">${chip(`마침 ${cnt(all, 'done')}/${all.length + (j.hidden || 0)}`, 'accent')}${chip(`진행 ${cnt(all, 'active')}`)}${chip(`받을 수 있음 ${cnt(all, 'available')}`, 'ok')}${j.side_cap ? `<span class="chip ${j.side_cap.full ? 'bad' : ''}" data-tip="${esc(QUEST_CAP.tip(j.side_cap))}">${esc(QUEST_CAP.line(j.side_cap))}</span>` : ''}</div>
     <div class="q-filter">
       <div class="chips kind-chips" role="group" aria-label="분야"><button class="chip ${sField ? '' : 'on'}" data-f="">전체</button>${fields.map(([f]) => `<button class="chip ${sField === f ? 'on' : ''}" data-f="${esc(f)}">${esc(f)} <small>${cnt(all.filter(q => fieldOf(q) === f), 'done')}/${all.filter(q => fieldOf(q) === f).length}</small></button>`).join('')}</div>
       <div class="chips kind-chips" role="group" aria-label="상태">${STATUS.map(([k, n]) => `<button class="chip ${sStatus === k ? 'on' : ''}" data-st="${k}">${n}</button>`).join('')}</div>
