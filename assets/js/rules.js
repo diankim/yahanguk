@@ -268,6 +268,11 @@ export const CX_NONE = {
   monster: '만나 본 요괴 가운데에는 없습니다. 아직 못 만난 요괴는 이름이 가려져 있어 이름으로는 찾을 수 없습니다.',
   gather: '거둬 본 재료 가운데에는 없습니다. 아직 못 거둔 재료는 이름이 가려져 있어 이름으로는 찾을 수 없습니다.'
 };
+export const FISH_LOOK = {
+  head: '이곳 물고기',
+  none: '아직 낚아 본 물고기가 없습니다',
+  left: n => `못 낚은 어종 ${n}`
+};
 export const FOCUS = {
   name: '눈도장',
   panel: '지역 살펴보기',

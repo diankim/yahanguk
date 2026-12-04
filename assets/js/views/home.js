@@ -7,7 +7,7 @@ import { helpQ, helpLine } from '../tips.js';
 import { haveOf, baseOf } from '../hq.js';
 import { load, invalidate, chip, danger, loading, errorBox, safeZones, zonesNow, travelCdLeft, foldOpen, rarRow } from './common.js';
 import { factionColor } from '../geo.js';
-import { PARTY_EXP, AGILE, quietPctOf, SEARCH_GAP, GATHER_GAP, inflMine, MENTOR, FIGHT_KINDS, WHITE_NIGHT, TRADE, FOCUS } from '../rules.js';
+import { PARTY_EXP, AGILE, quietPctOf, SEARCH_GAP, GATHER_GAP, inflMine, MENTOR, FIGHT_KINDS, WHITE_NIGHT, TRADE, FOCUS, FISH_LOOK } from '../rules.js';
 import { openItemPick } from './itempick.js';
 import { openProject, projectBand, urgentSet } from './project.js';
 import { openRegular, regularTiles } from './regular.js';
@@ -90,7 +90,7 @@ export async function render(root) {
 }
 export function destroy() { off.forEach(f => f()); off = []; window.removeEventListener('yahang:arrived', draw); clearInterval(timer); clearInterval(peopleTimer); stopBattle(); }
 
-let again = false, fishSpot = null, restSt = null, idleSt = null;
+let again = false, fishTown = false, fishSpot = null, restSt = null, idleSt = null;
 const restAt = k => { const t = restSt?.[k + '_ready_at']; return t ? new Date(t).getTime() : 0; };
 function restParts(now = Date.now()) {
   const a = restAt('short') - now, b = restAt('full') - now;
@@ -260,7 +260,7 @@ function town(s, roster) {
     ${projectBand(r.project)}
     <div class="facilities">${tiles.map(([k, ic, n, d]) => `<button class="facility" data-fac="${k}">${icon(ic, 26)}<b>${esc(n)}</b><small ${k === 'inn' ? 'data-rest-line' : k === 'depart' ? 'data-tcd-home' : ''}>${esc(k === 'depart' && travelCdLeft() > 0 ? `다시 출발까지 ${fmt.remain(travelCdLeft())}` : d)}</small></button>`).join('')}${ugBoards(s).map(([k, b]) => `<a class="facility" href="#/gw/${esc(b.boss)}">${icon('flag', 26)}<b>${esc(b.name)}</b><small>${esc(ugReq())}</small></a><button class="facility" type="button" data-ug-shop="${esc(k)}">${icon('chest', 26)}<b>${esc(b.name)} 교환</b><small>${esc(ugShopTip(b))}</small></button>`).join('')}</div>
     ${(s.spots || []).length ? spotsPanel(s, !!idleSt || !!store.expedition, true) : ''}
-    ${fishPanel(!!idleSt || !!store.expedition)}
+    ${fishPanel(!!idleSt || !!store.expedition, true)}
     ${people(roster, s.corpses)}`;
 }
 
@@ -373,7 +373,7 @@ function field(s, roster, blocked) {
       ${spotsPanel(s, blocked)}
 
       </div>
-      ${fishPanel(blocked)}
+      ${fishPanel(blocked, false)}
     </div>
     <details class="panel fold fw-map" data-fold="field-map" ${foldOpen('field-map', false) ? 'open' : ''}><summary class="panel-head"><h2>${icon('map', 16)}${esc(s.region.region_name)} 답사 지도 · ${s.survey?.pct ?? 0}%</h2></summary>
       <div class="panel-body">${tree(s)}</div></details>
@@ -381,7 +381,7 @@ function field(s, roster, blocked) {
       <div class="panel-body">${focusBox()}<h3 class="sub-h fc-foes">${icon('sword', 14)}<span>출몰 요괴</span></h3><ul class="foe-list">${(s.monsters || []).map(m => m.revealed === false
         ? `<li class="locked"><b>???</b>${m.role === 'guardian' ? chip('우두머리', 'bad') : ''}<small>${esc(m.kind_name || '')} · 답사도 ${m.need}%에 드러납니다</small></li>`
         : `<li><b>${esc(m.name)}</b>${m.role === 'guardian' ? chip('우두머리', 'bad') : ''}<small>${esc(m.type || '')}${m.kind_name ? ` · ${esc(m.kind_name)}` : ''} · Lv.${m.min_level}–${m.max_level}</small></li>`).join('')}</ul>
-        ${loreHtml(s.lore)}</div></details>
+        ${fishLook()}${loreHtml(s.lore)}</div></details>
     ${people(roster, s.corpses)}
     </div>`;
 }
@@ -399,9 +399,9 @@ function fishBait(g) {
   const want = lsGet(FISH_BAIT);
   return (g.baits || []).find(b => b.fish_id === want) ? want : '';
 }
-function fishPanel(blocked) {
+function fishPanel(blocked, town) {
   const f = fishSpot; if (!f) return '';
-  fishBlocked = blocked;
+  fishBlocked = blocked; fishTown = town;
   const g = fishGround(f), gs = f.grounds || [], bait = fishBait(g);
   const recent = (f.recent || []).slice(0, 3);
   const named = (g.named || []).map(n => `<li>${icon('spark', 12)}<span>${n.caught ? `<b>${esc(n.name)}</b> · ` : '<b>명어 ???</b> · '}${esc(n.hint || '')}</span></li>`).join('');
@@ -410,6 +410,7 @@ function fishPanel(blocked) {
       ${gs.length > 1 ? `<div class="chips fish-grounds">${gs.map(x => `<button class="chip${x.habitat === g.habitat ? ' accent' : ''}" data-fish-hab="${esc(x.habitat)}">${esc(x.ground_name)}</button>`).join('')}</div>` : ''}
       <p class="desc">${esc(g.description || '')}</p>
       ${named ? `<ul class="fish-named">${named}</ul>` : ''}
+      ${town ? `<details class="fish-look-fold" data-fold="town-fish" ${foldOpen('town-fish', false) ? 'open' : ''}><summary>${icon('leaf', 12)}${esc(FISH_LOOK.head)}</summary>${fishLook(true)}</details>` : ''}
       ${(g.baits || []).length ? `<label class="fish-bait">미끼 <select id="fish-bait"><option value="">쓰지 않음</option>${g.baits.map(b => `<option value="${esc(b.fish_id)}"${b.fish_id === bait ? ' selected' : ''}>${esc(b.name)} (${b.n})</option>`).join('')}</select><small class="muted">걸면 던질 때마다 한 마리씩 씁니다. 명어는 미끼·시간대·날씨가 모두 맞을 때만 뭅니다.</small></label>` : ''}
       <div class="fish-act">
         <button class="btn primary" id="fish-go" data-ready="${fishReady(f) || ''}" ${blocked || !f.rod ? 'disabled' : ''}>${icon('leaf', 16)}<span>낚시하기</span></button>
@@ -417,6 +418,12 @@ function fishPanel(blocked) {
       </div>
       ${recent.length ? `<ol class="field-log">${recent.map(r => `<li>${icon('leaf', 14)}<span>${esc(r.text)}</span><time>${fmt.time(r.at)}</time></li>`).join('')}</ol>` : '<p class="muted small">시간대와 날씨에 따라 잘 무는 물고기가 다릅니다. 도감에서 힌트를 확인하세요.</p>'}
     </div></section>`;
+}
+function fishLook(town) {
+  const gs = fishSpot?.grounds || []; if (!gs.length) return '';
+  const rows = gs.map(g => { const mine = g.mine || [], left = Math.max(0, (g.species_total || 0) - mine.length);
+    return `<li><b>${esc(g.ground_name)}</b><small>${mine.length ? mine.map(id => `<span${id === store.hud?.focus?.i ? ' class="fc-item"' : ''}>${esc(nameOf(id))}</span>`).join(' · ') : esc(FISH_LOOK.none)}${left ? ` · ${esc(FISH_LOOK.left(left))}` : ''}</small></li>`; }).join('');
+  return `${town ? '' : `<h3 class="sub-h fc-foes">${icon('leaf', 14)}<span>${esc(FISH_LOOK.head)}</span></h3>`}<ul class="foe-list fish-look">${rows}</ul>`;
 }
 function focusChip(here, fish) {
   const f = store.hud?.focus; if (!(f?.l > 0)) return '';
@@ -454,7 +461,7 @@ function bindFish() {
 }
 function redrawFish() {
   const box = $('.fish-panel', el); if (!box || !fishSpot) return;
-  const t = document.createElement('div'); t.innerHTML = fishPanel(fishBlocked);
+  const t = document.createElement('div'); t.innerHTML = fishPanel(fishBlocked, fishTown);
   box.replaceWith(t.firstElementChild); bindFish();
 }
 
