@@ -418,7 +418,7 @@ async function skills(body) {
     const need = lineXp(rank + 1) - lineXp(rank), into = top ? need : Math.max(0, xp - lineXp(rank));
     const tiers = [...new Set(sk.map(x => x.unlock_rank))].sort((a, b) => a - b);
     const next = tiers.find(t => t > rank);
-    const pending = t => (sk.some(x => x.unlock_rank === t && x.slot === 'a' && x.reached) && !sk.some(x => x.unlock_rank === t && x.picked)) || sk.some(x => x.unlock_rank === t && x.free_repick);
+    const pending = t => (sk.some(x => x.unlock_rank === t && x.slot === 'a' && x.reached) && !sk.some(x => x.unlock_rank === t && x.picked));
     const jobOf = Object.keys(JOB_LINE).find(j => JOB_LINE[j] === cat);
     return `<div class="sk-line ${other ? 'other' : ''}" data-cat="${cat}" ${other ? 'data-other="1"' : ''}>
       <div class="sk-head"><b>${esc(SKILL_NAME[cat] || nameOf(cat))}${other && jobOf ? ` <small class="muted">${esc(JOBS[jobOf]?.name || '')}일 때만 효과</small>` : ''}</b><span class="sk-rank">${fmt.num(rank)}<small>/${SKILL_CAP}</small></span></div>
