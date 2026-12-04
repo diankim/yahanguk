@@ -263,6 +263,17 @@ export const HFEAST = {
 };
 
 const RT = GD.rate || { gather_s: 12, fish_s: 15, search_ms: 900, battle_ms: 1000, raid_ms: 1000 };
+export const FOCUS = {
+  name: '눈도장',
+  panel: '눈도장 · 출몰 요괴',
+  cats: [['all', '전체'], ['foraging', '채집'], ['mining', '채광'], ['fishing', '낚시']],
+  help: r => `직접 거둔 채집물·광물이나 낚아 본 물고기 하나에 눈도장을 찍으면, 앞으로 ${r.n}번 채집·낚시하는 동안 그 재료가 더 잘 나옵니다(같은 자리의 다른 재료보다 ${r.mul}배). 그 재료가 다른 재료와 함께 나오는 채집터·낚시터에서 할 때만 횟수가 줄고, 물고기는 낚였을 때만 줍니다. 물고기는 등급이 걸리는 빈도는 그대로이고 같은 등급의 다른 어종보다 잘 낚입니다. 한 번에 하나만, 하루 ${r.day}번까지 찍을 수 있고 다른 재료로 바꾸면 남은 횟수는 사라집니다. 명품·신품과 명어는 고를 수 없습니다.`,
+  grades: r => Object.entries(r.grades || {}).map(([g, v]) => `${({ common: '범품', uncommon: '양품', rare: '진품' })[g] || g} ${v.rank}단계·${fmtN(v.gil)}전`).join(' · '),
+  left: f => `${f.n} · ${f.l}번 남음`,
+  swap: (cur, next) => `지금 ${cur.n}에 찍힌 눈도장이 ${cur.l}번 남았습니다. ${next}(으)로 바꾸면 남은 ${cur.l}번은 사라집니다.`,
+  again: cur => `${cur.n}에 다시 찍으면 남은 ${cur.l}번 대신 처음부터 다시 셉니다.`,
+  none: '아직 찍은 재료가 없습니다.'
+};
 export const GATHER_GAP = RT.gather_s * 1000;
 export const SEARCH_GAP = Math.ceil(RT.search_ms / 1000) * 1000;
 const GW = GD.gwiryeong || { hold: 1, cooldown_h: 72, window_days: 3, wither_h: 72, warn_h: 24 };

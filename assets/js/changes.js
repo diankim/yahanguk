@@ -1,6 +1,6 @@
 export const CHANGES = {
   dots: /^world_(skill_choose|realm_bond_(claim|donate|buy))$/,
-  invQuiet: /party_(create|invite|invite_cancel|accept|respond|kick|promote|disband|leave)|field_move|gear_set_(save|rename|clear)|quest_replay_|title|cosmetic|quickslot|chat|profile|notify_pref|skill_choose|skill_toggle|allocate|tutorial|circle|friend|whisper|mark_read|craft_fav|name_style|set_hue|block|status_dismiss|avatar_set|set_avatar|outfit_design_(delete|restore|give|hide|report|remove|edit)|portrait_take|kin_(talk|wear|room_set)|trade_(view|status|buy|sell|repair|ship_(name|get|upgrade)|sail|board_(respond|cancel)|depart)$/,
+  invQuiet: /party_(create|invite|invite_cancel|accept|respond|kick|promote|disband|leave)|field_move|gear_set_(save|rename|clear)|quest_replay_|title|cosmetic|quickslot|chat|profile|notify_pref|skill_choose|skill_toggle|allocate|tutorial|circle|friend|whisper|mark_read|craft_fav|name_style|set_hue|block|status_dismiss|avatar_set|set_avatar|outfit_design_(delete|restore|give|hide|report|remove|edit)|portrait_take|gather_focus_set|kin_(talk|wear|room_set)|trade_(view|status|buy|sell|repair|ship_(name|get|upgrade)|sail|board_(respond|cancel)|depart)$/,
   equipped: /equip_item|gear_set_apply|equipment_repair|expedition_complete|reset_identity|dismantle/,
   invAlways: /equip|gear_set_apply|reset|expedition|dismantle|enhance|repair|skill|title|storage|notice/,
   map: /travel|mount|join_major_faction|field_|battle_|expedition|bijang|faction_rite$/,
@@ -42,7 +42,7 @@ export const CHANGES = {
   env: /travel|rescue|character_delete/,
   expedition: /expedition/,
   fieldQuiet: /battle_action/,
-  fieldLean: /^world_(use_item(_batch)?|battle_action|field_gather|fish(_at)?|field_rest|survival_action|equip_item|unequip_item|item_discard|item_lock)$/,
+  fieldLean: /^world_(use_item(_batch)?|battle_action|field_gather|fish(_at)?|gather_focus_set|field_rest|survival_action|equip_item|unequip_item|item_discard|item_lock)$/,
   noteExpDone: /expedition_complete/,
   noteTrade: /trade_direct_respond/,
   noteFriend: /friend_(respond|request)$/,

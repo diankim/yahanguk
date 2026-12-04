@@ -74,9 +74,9 @@ export function pickRows(list, catalog) {
   }).sort(koSort);
 }
 
-export function openItemPick({ title = '물품 고르기', rows = [], many = false, picked = {}, kinds = Infinity, okText = '담기', empty = '고를 수 있는 물품이 없습니다.', note = '', sumText, onDone }) {
+export function openItemPick({ title = '물품 고르기', rows = [], cats: catList = PICK_CATS, many = false, picked = {}, kinds = Infinity, okText = '담기', empty = '고를 수 있는 물품이 없습니다.', note = '', sumText, onDone }) {
   const sel = new Map(Object.entries(picked || {}).filter(([, n]) => n > 0).map(([k, n]) => [k, Number(n)]));
-  const cats = PICK_CATS.filter(([k]) => k === 'all' || rows.some(r => r.cat === k));
+  const cats = catList.filter(([k]) => k === 'all' || rows.some(r => r.cat === k));
   let cat = 'all', q = '';
   const layer = openLayer({ title, wide: true, body: `<div class="ipk">
     ${rows.length ? `<div class="ipk-top"><div class="pick-cats">${cats.map(([k, t]) => `<button type="button" class="chip ${k === 'all' ? 'accent' : ''}" data-ipc="${k}">${t}</button>`).join('')}</div>
@@ -86,8 +86,8 @@ export function openItemPick({ title = '물품 고르기', rows = [], many = fal
       : `<p class="muted">${esc(empty)}</p>${note}`}</div>` });
   const box = $('.ipk', layer), list = $('.ipk-list', box); if (!list) return layer;
   const qty = r => sel.get(r.id) || 0;
-  const rowHtml = r => `<li class="inv-item r-${esc(r.rarity)} ${qty(r) ? 'on' : ''}" data-ipk="${esc(r.id)}">
-      <button type="button" class="ipk-row" data-ipk-pick="${esc(r.id)}"><span class="ipk-name"><b>${esc(r.name)}</b>${rarTag(r.rarity)}${r.have != null ? `<span class="qty">×${fmt.num(r.have)}</span>` : ''}</span>
+  const rowHtml = r => `<li class="inv-item r-${esc(r.rarity)} ${qty(r) ? 'on' : ''} ${r.off ? 'off' : ''}" data-ipk="${esc(r.id)}">
+      <button type="button" class="ipk-row" data-ipk-pick="${esc(r.id)}" ${r.off ? 'disabled' : ''}><span class="ipk-name"><b>${esc(r.name)}</b>${rarTag(r.rarity)}${r.have != null ? `<span class="qty">×${fmt.num(r.have)}</span>` : ''}</span>
         <small class="muted">${r.tier ? `${r.tier}단계` : ''}${r.tier && r.sub ? ' · ' : ''}${r.sub ? esc(r.sub) : ''}</small>${r.desc ? `<small class="brief">${esc(brief(r.desc))}</small>` : ''}</button>
       ${many ? qtyHtml({ key: r.id, max: r.max ?? 999, value: qty(r), all: true, small: true, label: `${r.name} 수량` }) : ''}</li>`;
   const sum = () => {

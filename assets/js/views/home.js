@@ -7,7 +7,8 @@ import { helpQ, helpLine } from '../tips.js';
 import { haveOf, baseOf } from '../hq.js';
 import { load, invalidate, chip, danger, loading, errorBox, safeZones, zonesNow, travelCdLeft, foldOpen, rarRow } from './common.js';
 import { factionColor } from '../geo.js';
-import { PARTY_EXP, AGILE, quietPctOf, SEARCH_GAP, GATHER_GAP, inflMine, MENTOR, FIGHT_KINDS, WHITE_NIGHT, TRADE } from '../rules.js';
+import { PARTY_EXP, AGILE, quietPctOf, SEARCH_GAP, GATHER_GAP, inflMine, MENTOR, FIGHT_KINDS, WHITE_NIGHT, TRADE, FOCUS } from '../rules.js';
+import { openItemPick } from './itempick.js';
 import { openProject, projectBand, urgentSet } from './project.js';
 import { openRegular, regularTiles } from './regular.js';
 import { realmTile } from './realmbond.js';
@@ -266,8 +267,9 @@ function spotsPanel(s, blocked, town) {
   return `<section class="panel">
         <header class="panel-head"><h2>${icon('leaf', 16)}채집터${helpQ('채집은 12초마다 한 번(같은 채집터는 5분 뒤에 다시) 할 수 있고, 한국 시각 하루 처음 10번은 탐색력이 들지 않습니다(그 뒤로는 탐색력 1).', '채집 안내')}</h2><span class="muted small">${s.hidden_spots && !town ? `숨은 채집터 ${s.hidden_spots}` : ''}</span></header>
         <div class="panel-body">
+          ${town ? '' : focusLine()}
           ${(s.spots || []).length ? `<ul class="spots">${s.spots.map(p => `<li data-need-spot="${esc((p.items || []).join(','))}">
-              <div><b>${esc(p.name)}${pjTag(s, p.items)}</b><small>${esc(CAT[p.category] || '')} · ${(p.items || []).map(id => `<span data-need-item="${esc(id)}">${esc(nameOf(id))}</span>`).join(', ')}</small></div>
+              <div><b>${esc(p.name)}${pjTag(s, p.items)}</b><small>${esc(CAT[p.category] || '')} · ${(p.items || []).map(id => `<span data-need-item="${esc(id)}"${id === store.hud?.focus?.i ? ' class="fc-item"' : ''}>${esc(nameOf(id))}</span>`).join(', ')}</small></div>
               <button class="btn small primary" data-gather="${esc(p.spot_id)}" data-ready="${p.ready_at ? new Date(p.ready_at).getTime() : ''}" ${blocked ? 'disabled data-blocked="1"' : ''}>채집</button></li>`).join('')}</ul>`
             : empty(s.hidden_spots ? '이곳의 채집터를 아직 찾지 못했습니다. 탐색해 보세요.' : '이곳에는 채집터가 없습니다.', 'leaf')}
           ${meishoHtml(s.meisho, blocked)}
@@ -375,8 +377,8 @@ function field(s, roster, blocked) {
     </div>
     <details class="panel fold fw-map" data-fold="field-map" ${foldOpen('field-map', false) ? 'open' : ''}><summary class="panel-head"><h2>${icon('map', 16)}${esc(s.region.region_name)} 답사 지도 · ${s.survey?.pct ?? 0}%</h2></summary>
       <div class="panel-body">${tree(s)}</div></details>
-    <details class="panel fold fw-foes" data-fold="field-foes" ${foldOpen('field-foes', false) ? 'open' : ''}><summary class="panel-head"><h2>${icon('sword', 16)}출몰 요괴</h2></summary>
-      <div class="panel-body"><ul class="foe-list">${(s.monsters || []).map(m => m.revealed === false
+    <details class="panel fold fw-foes" data-fold="field-foes" ${foldOpen('field-foes', false) ? 'open' : ''}><summary class="panel-head"><h2>${icon('eye', 16)}${esc(FOCUS.panel)}</h2>${store.hud?.focus ? `<span class="muted small fc-sum">${esc(FOCUS.left(store.hud.focus))}</span>` : ''}</summary>
+      <div class="panel-body">${focusBox()}<h3 class="sub-h fc-foes">${icon('sword', 14)}<span>출몰 요괴</span></h3><ul class="foe-list">${(s.monsters || []).map(m => m.revealed === false
         ? `<li class="locked"><b>???</b>${m.role === 'guardian' ? chip('우두머리', 'bad') : ''}<small>${esc(m.kind_name || '')} · 답사도 ${m.need}%에 드러납니다</small></li>`
         : `<li><b>${esc(m.name)}</b>${m.role === 'guardian' ? chip('우두머리', 'bad') : ''}<small>${esc(m.type || '')}${m.kind_name ? ` · ${esc(m.kind_name)}` : ''} · Lv.${m.min_level}–${m.max_level}</small></li>`).join('')}</ul>
         ${loreHtml(s.lore)}</div></details>
@@ -407,6 +409,7 @@ function fishPanel(blocked) {
     <div class="panel-body">
       ${gs.length > 1 ? `<div class="chips fish-grounds">${gs.map(x => `<button class="chip${x.habitat === g.habitat ? ' accent' : ''}" data-fish-hab="${esc(x.habitat)}">${esc(x.ground_name)}</button>`).join('')}</div>` : ''}
       <p class="desc">${esc(g.description || '')}</p>
+      ${focusLine()}
       ${named ? `<ul class="fish-named">${named}</ul>` : ''}
       ${(g.baits || []).length ? `<label class="fish-bait">미끼 <select id="fish-bait"><option value="">쓰지 않음</option>${g.baits.map(b => `<option value="${esc(b.fish_id)}"${b.fish_id === bait ? ' selected' : ''}>${esc(b.name)} (${b.n})</option>`).join('')}</select><small class="muted">걸면 던질 때마다 한 마리씩 씁니다. 명어는 미끼·시간대·날씨가 모두 맞을 때만 뭅니다.</small></label>` : ''}
       <div class="fish-act">
@@ -415,6 +418,33 @@ function fishPanel(blocked) {
       </div>
       ${recent.length ? `<ol class="field-log">${recent.map(r => `<li>${icon('leaf', 14)}<span>${esc(r.text)}</span><time>${fmt.time(r.at)}</time></li>`).join('')}</ol>` : '<p class="muted small">시간대와 날씨에 따라 잘 무는 물고기가 다릅니다. 도감에서 힌트를 확인하세요.</p>'}
     </div></section>`;
+}
+function focusLine() {
+  const f = store.hud?.focus; if (!f) return '';
+  return `<p class="mz-line fc-line">${icon('eye', 14)}<span><b>${esc(FOCUS.name)}</b>${esc(f.n)} · <b class="fc-n">${f.l}</b>번 남음</span></p>`;
+}
+function focusBox() {
+  const f = store.hud?.focus;
+  return `<div class="fc-box"><p class="fc-now">${icon('eye', 14)}<span>${f ? `<b>${esc(f.n)}</b>에 찍혀 있습니다 · <b>${f.l}</b>번 남음` : esc(FOCUS.none)}</span></p>
+    <button class="btn small primary" data-focus-pick>${icon('eye', 14)}<span>${f ? '다른 재료 고르기' : '재료 고르기'}</span></button></div>`;
+}
+async function pickFocus(b) {
+  let v;
+  try { v = await guard(b, () => rpc('world_gather_focus_view'), { success: '' }); } catch { return; }
+  if (!v) return;
+  const r = v.rules || {}, cur = v.cur;
+  const rows = (v.list || []).map(x => ({ id: x.id, name: x.name, cat: x.line, rarity: x.grade, off: !x.ok,
+    sub: `${FOCUS.cats.find(c => c[0] === x.line)?.[1] || ''} ${x.need}단계 · ${fmt.jeon(x.gil)}${x.ok ? '' : ` · 지금 ${x.rank}단계`}${cur?.i === x.id ? ' · 지금 찍혀 있음' : ''}` }))
+    .sort((a, b) => (a.off - b.off) || a.name.localeCompare(b.name, 'ko'));
+  openItemPick({ title: `${FOCUS.name} 찍을 재료`, rows, cats: FOCUS.cats,
+    empty: '직접 거둔 채집물이나 낚아 본 물고기가 아직 없습니다.',
+    note: `<p class="muted small fc-note">${esc(FOCUS.help(r))}<br>${esc(FOCUS.grades(r))} · 오늘 남은 횟수 <b>${v.day_left}</b>/${r.day}</p>`,
+    onDone: async id => {
+      const x = rows.find(y => y.id === id), e = (v.list || []).find(y => y.id === id); if (!x || !e) return;
+      const warn = cur ? (cur.i === id ? FOCUS.again(cur) : FOCUS.swap(cur, x.name)) : '';
+      if (!(await ask(`${warn ? `${warn} ` : ''}${x.name}에 ${FOCUS.name}을(를) 찍습니다. ${fmt.jeon(e.gil)}이 들고, 오늘 ${v.day_left}번 중 하나를 씁니다.`, { title: FOCUS.name, ok: '찍기', danger: !!warn }))) return;
+      await guard(b, () => act('world_gather_focus_set', { p_item: id }));
+    } });
 }
 function bindFish() {
   const box = $('.fish-panel', el); if (!box) return;
@@ -494,6 +524,7 @@ function paintMeisho(now) {
 
 function bind(s) {
   $('#pt-exp', el)?.addEventListener('click', () => openExpeditionWindow());
+  $('[data-focus-pick]', el)?.addEventListener('click', e => { e.preventDefault(); pickFocus(e.currentTarget); });
   $('#search', el)?.addEventListener('click', e => doSearch(e.currentTarget));
   $('#quiet-mode', el)?.addEventListener('change', e => { try { localStorage.setItem(QUIET_KEY, e.target.checked ? '1' : '0'); } catch {} });
   $$('[data-move]', el).forEach(b => b.onclick = () => guard(b, () => act('world_field_move', { p_node_id: b.dataset.move }), { success: '' }));
