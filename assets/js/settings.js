@@ -285,7 +285,11 @@ async function runAct(btn) {
     } catch {} window.yahangGo(v, sub || ''); return true; }
   return false;
 }
+const popKey = () => `yh-pop-closed:${store.user?.id || ''}`;
+const popClosed = () => { try { return new Set(JSON.parse(localStorage.getItem(popKey()) || '[]')); } catch { return new Set(); } };
+const closePop = id => { if (id == null) return; try { const a = [...popClosed()].filter(x => x !== String(id)); a.push(String(id)); localStorage.setItem(popKey(), JSON.stringify(a.slice(-200))); } catch {} };
 function notePop(n) {
+  if (n.id != null && popClosed().has(String(n.id))) return;
   if (document.querySelector(`.note-pop[data-id="${n.id}"]`)) return;
   let stack = document.querySelector('.note-pops');
   if (!stack) { stack = document.createElement('div'); stack.className = 'note-pops'; stack.setAttribute('aria-live', 'polite'); document.body.append(stack); }
@@ -294,8 +298,8 @@ function notePop(n) {
     <div class="note-actions">${noteActs(n)}<button class="btn ghost small" data-pop-close aria-label="나중에">나중에</button></div></div>`);
   card.addEventListener('click', async e => {
     const b = e.target.closest(ACT_SEL);
-    if (b) { if (await runAct(b)) card.remove(); return; }
-    if (e.target.closest('[data-pop-close]')) card.remove();
+    if (b) { if (await runAct(b)) { closePop(n.id); card.remove(); } return; }
+    if (e.target.closest('[data-pop-close]')) { closePop(n.id); card.remove(); }
   });
   if (n.kind === 'ride_request') {
     document.querySelectorAll('.note-pop[data-kind="ride_request"]').forEach(x => x.remove());
