@@ -8,7 +8,7 @@ const FRAME_IMG = 'assets/img/portrait/frame.webp';
 
 const HELP = '초상 화첩 — 이야기에서 만난 인물의 초상을 모읍니다. ' +
   '얻는 곳: 그 인물이 처음 크게 나오는 이야기를 마치면 화첩에 열립니다. 열리기 전 칸에는 어느 이야기를 마치면 되는지 적혀 있습니다. ' +
-  '액자로 거는 법: 열린 인물을 눌러 「꺼내기」를 누르면 초상 액자가 별채 곳간에 들어옵니다. 별채 「꾸미기」에서 벽에 걸고, 걸린 액자를 누르면 큰 그림을 봅니다. 같은 인물 액자는 하나만 가질 수 있고, 버려도 화첩에서 다시 꺼낼 수 있습니다. ' +
+  '액자로 거는 법: 열린 인물을 눌러 「꺼내기」를 누르면 초상 액자가 별채 곳간에 들어옵니다. 별채 「꾸미기」에서 벽에 걸고, 걸린 액자를 누르면 큰 그림을 봅니다. 같은 인물 액자는 열린 방마다 하나씩(안채·옆방·2층, 한 지붕이면 두 배) 가질 수 있고, 버려도 화첩에서 다시 꺼낼 수 있습니다. ' +
   '초상 그림은 생성형 AI로 만든 이미지입니다.';
 
 const dotCache = {};
@@ -52,6 +52,7 @@ export async function openPortraitBook(onChange) {
   const box = $('.pb-book', layer);
   const all = data.list || [], tabs = tabsOf(all);
   let tab = firstTab(all, tabs);
+  const capLabel = x => x.n ? `액자 ${x.n} / ${data.cap || 1}` : '꺼낼 수 있음';
   const paint = () => {
     const open = all.filter(x => x.open).length;
     const list = all.filter(x => storyTabOf(x.story) === tab).sort((a, b) => (b.open - a.open) || ((a.lv ?? 99) - (b.lv ?? 99)));
@@ -61,7 +62,7 @@ export async function openPortraitBook(onChange) {
       ${data.house ? '' : '<p class="muted small">별채가 없어도 화첩은 볼 수 있습니다. 초상 액자는 별채를 얻은 뒤에 꺼낼 수 있습니다.</p>'}
       ${tabBar}
       <div class="pb-grid">${list.map(x => x.open
-        ? `<button class="pb-card" data-k="${esc(x.k)}"><img class="pb-dot" src="${dotURL(x.k)}" alt=""><b>${esc(shortName(x.k))}</b><small class="muted">${x.have ? '액자 있음' : '꺼낼 수 있음'}</small></button>`
+        ? `<button class="pb-card" data-k="${esc(x.k)}"><img class="pb-dot" src="${dotURL(x.k)}" alt=""><b>${esc(shortName(x.k))}</b><small class="muted">${capLabel(x)}</small></button>`
         : `<div class="pb-card locked"><span class="pb-dot pb-q">?</span><b>???</b><small class="muted">${esc(x.story || '')} 「${esc(x.quest || '')}」 (Lv.${x.lv ?? '?'})</small></div>`).join('')}</div>`;
   };
   paint();
@@ -72,12 +73,12 @@ export async function openPortraitBook(onChange) {
     const k = t.dataset.k, x = (data.list || []).find(v => v.k === k), b = PORTRAIT_BOOK[k];
     const d = openLayer({ title: b.n, wide: true, body: `<div class="pb-view">${framed(k, b.n)}
       <div class="pb-text"><p class="eyebrow">${esc(b.t)}</p><h3>${esc(b.n)}</h3><p>${esc(b.b)}</p>
-      <div class="btn-row"><button class="btn primary small" data-take ${x.have || !data.house ? 'disabled' : ''}>${icon('chest', 14)} ${x.have ? '액자 있음' : '꺼내기'}</button></div></div></div>` });
+      <div class="btn-row"><button class="btn primary small" data-take ${x.have || !data.house ? 'disabled' : ''}>${icon('chest', 14)} ${x.have ? '액자 있음' : '꺼내기'}</button>${x.n ? ` <span class="muted small">${capLabel(x)}</span>` : ''}</div></div></div>` });
     $('[data-take]', d)?.addEventListener('click', ev => guard(ev.currentTarget, async () => {
       const r = await act('world_portrait_take', { p_key: k });
       toast(`${r?.name || b.n} 액자를 곳간에 넣었습니다.`);
-      x.have = true; d.close();
-      const lab = box.querySelector(`[data-k="${CSS.escape(k)}"] small`); if (lab) lab.textContent = '액자 있음'; else paint();
+      x.n = r?.n ?? (x.n || 0) + 1; if (r?.cap) data.cap = r.cap; x.have = x.n >= (data.cap || 1); d.close();
+      const lab = box.querySelector(`[data-k="${CSS.escape(k)}"] small`); if (lab) lab.textContent = capLabel(x); else paint();
       onChange?.(r);
       return r;
     }));
