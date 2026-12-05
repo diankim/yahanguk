@@ -1,3 +1,4 @@
+lock table public.world_trade_voyages in share row exclusive mode;
 alter table public.world_trade_voyages add column if not exists keep boolean not null default false;
 
 do $$
