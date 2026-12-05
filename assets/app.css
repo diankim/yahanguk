@@ -3742,6 +3742,8 @@ b.shadow { color: var(--sp); }
   :root[data-head="sheet"] body:has(.raid-wrap) .chat-fab { width: 26px; height: 40px; border-right: 0; }
   .view-host:has(> .gw-wrap:not(.ended)) > .view-head { padding-right: 30px; }
   .gw-wrap:not(.ended) .raid-boss :is(.raid-hp, .gw-ladder, .gw-ug) { margin-right: 14px; }
+  .view-host:has(> .raid-wrap:not(.gw-wrap)) > .view-head { padding-right: 30px; }
+  .raid-wrap:not(.gw-wrap) .raid-boss :is(.raid-hp, .raid-says) { margin-right: 14px; }
 }
 /* 요괴화 표식: 채팅 이름 옆·조사원 카드 이름 옆 — 요화 마지막 1시간은 모두에게 보인다 */
 .yohwa-mark { display: inline-flex; align-items: center; margin-left: 5px; padding: 0 6px; height: 17px; border-radius: 3px; font-style: normal; font-weight: 700;
