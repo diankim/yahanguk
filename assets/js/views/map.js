@@ -109,8 +109,11 @@ async function drawWorld(body, soft) {
   list();
 }
 
-function bounds() {
-  const vr = viewRegions(), xs = vr.map(r => r.world_x), ys = vr.map(r => r.world_y);
+const ZOOM_KEY = 'yh-map-zoom';
+const zoomPref = () => { try { const v = Number(localStorage.getItem(ZOOM_KEY)); return v > 0 ? v : null; } catch { return null; } };
+const saveZoom = z => { try { localStorage.setItem(ZOOM_KEY, String(Math.round(z * 1000) / 1000)); } catch {} };
+function bounds(regs) {
+  const vr = (regs || viewRegions()).filter(r => r.world_x != null), xs = vr.map(r => r.world_x), ys = vr.map(r => r.world_y);
   const pad = 40;
   return { x: Math.min(...xs) - pad, y: Math.min(...ys) - pad, w: Math.max(...xs) - Math.min(...xs) + pad * 2, h: Math.max(...ys) - Math.min(...ys) + pad * 2 };
 }
@@ -118,14 +121,21 @@ function setupMap(here) {
   const frame = $('#map-frame', el), svg = $('#map-svg', el);
   const b = bounds();
   const fitK = () => { Object.assign(b, bounds()); return Math.min(frame.clientWidth / b.w, frame.clientHeight / b.h); };
-  realmFit = () => { const k = fitK() * (frame.clientWidth < 520 ? 1.3 : 1); view = { cx: b.x + b.w / 2, cy: b.y + b.h / 2, k }; paint(); };
+  const refK = () => { const m = bounds(mapData.regions.filter(r => realmOf(r) === 'main')); return Math.min(frame.clientWidth / m.w, frame.clientHeight / m.h); };
+  const mobile = () => frame.clientWidth < 520;
+  const userK = () => refK() * (zoomPref() ?? (mobile() ? 2.4 : 1.8));
+  realmFit = tgt => {
+    fitK(); const at = tgt?.world_x != null ? tgt : null;
+    view = { cx: at?.world_x ?? b.x + b.w / 2, cy: at?.world_y ?? b.y + b.h / 2, k: userK() }; clamp(); paint();
+  };
   if (!view) {
     const tgt = focusPending ? mapData.regions.find(r => r.region_id === selected && r.world_x != null) : null; focusPending = false;
-    const k = fitK() * (frame.clientWidth < 520 ? (tgt ? 3.4 : 2.4) : (tgt ? 2.8 : 1.8));
+    fitK(); let k = userK();
+    if (tgt) k = Math.max(k, refK() * (mobile() ? 3.4 : 2.8));
     const at = tgt || here;
     view = { cx: at?.world_x ?? b.x + b.w / 2, cy: at?.world_y ?? b.y + b.h / 2, k };
   }
-  const minK = () => fitK() * 0.9, maxK = () => fitK() * 6;
+  const minK = () => Math.min(fitK(), refK()) * 0.9, maxK = () => Math.max(fitK(), refK()) * 6;
   const clamp = () => {
     Object.assign(b, bounds());
     view.k = Math.max(minK(), Math.min(maxK(), view.k));
@@ -137,13 +147,13 @@ function setupMap(here) {
     const wx = view.cx + (sx - W / 2) / view.k, wy = view.cy + (sy - H / 2) / view.k;
     view.k *= factor; clamp();
     view.cx = wx - (sx - W / 2) / view.k; view.cy = wy - (sy - H / 2) / view.k; clamp();
-    paint();
+    saveZoom(view.k / refK()); paint();
   };
   frame.querySelectorAll('[data-zoom]').forEach(btn => btn.onclick = () => {
     const z = btn.dataset.zoom, W = frame.clientWidth, H = frame.clientHeight;
     if (z === 'in') zoomAt(1.4, W / 2, H / 2);
     else if (z === 'out') zoomAt(1 / 1.4, W / 2, H / 2);
-    else if (z === 'fit') { view = { cx: b.x + b.w / 2, cy: b.y + b.h / 2, k: fitK() }; paint(); }
+    else if (z === 'fit') { view = { cx: b.x + b.w / 2, cy: b.y + b.h / 2, k: fitK() }; saveZoom(view.k / refK()); paint(); }
     else { const r = currentRegion(mapData); if (r) { view.cx = r.world_x; view.cy = r.world_y; view.k = Math.max(view.k, fitK() * 2); clamp(); paint(); } }
   });
   frame.addEventListener('wheel', e => { e.preventDefault(); const r = frame.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
