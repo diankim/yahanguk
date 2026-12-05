@@ -8,7 +8,7 @@ import { loadTradeRecord, tradeRecordHtml } from './traderec.js';
 import { keepScroll } from './services.js';
 import { cardName } from './card.js';
 
-let el = null, rec = null, v = null, want = null, pick = null, cmp = null, mode = 'direct', party = false, bonus = 'time', timer = null, offs = [], busy = false, reTry = 0, stg = null, ART = null, artP = null;
+let el = null, rec = null, v = null, want = null, pick = null, cmp = null, mode = 'direct', party = false, keep = (() => { try { return localStorage.getItem('yh-trade-keep') === '1'; } catch { return false; } })(), bonus = 'time', timer = null, offs = [], busy = false, reTry = 0, stg = null, ART = null, artP = null;
 const frames = new Map();
 const loadArt = () => artP ||= import('../ship_art.js').then(m => { ART = m; return m; }).catch(() => { artP = null; return null; });
 const mobile = () => { try { return matchMedia('(max-width: 899px)').matches; } catch { return false; } };
@@ -93,7 +93,7 @@ function band() {
     <button class="btn small primary" data-tr="board" data-id="${esc(x.id)}" data-acc="1">함께 타기</button><button class="btn small" data-tr="board" data-id="${esc(x.id)}" data-acc="0">사양</button></div>`);
   if (b.boarding) { const x = b.boarding; out.push(`<div class="notice tr-band">${icon('ship', 18)}<div><b>${esc(TRADE.boardingTitle(x))}</b><span><em data-tr-boarding="${new Date(x.board_ends).getTime()}">${esc(TRADE.boardingText(new Date(x.board_ends) - Date.now()))}</em>${x.bonus ? ` · 덤: ${esc(TRADE.bonus?.[x.bonus]?.name || '')}` : ''}</span></div>
     <button class="btn small" data-tr="bleave" data-id="${esc(x.id)}">내리기</button></div>`); }
-  for (const x of b.sends || []) out.push(`<div class="notice tr-band">${icon('ship', 18)}<div><b>보낸 배 · ${esc(x.from_name)} → ${esc(x.to_name)}</b><span><em data-tr-left="${new Date(x.arrives_at).getTime()}">${esc(TRADE.leftText(new Date(x.arrives_at) - Date.now()))}</em> · 닿으면 짐이 그 항구에서 팔립니다</span></div></div>`);
+  for (const x of b.sends || []) out.push(`<div class="notice tr-band">${icon('ship', 18)}<div><b>보낸 배 · ${esc(x.from_name)} → ${esc(x.to_name)}</b><span><em data-tr-left="${new Date(x.arrives_at).getTime()}">${esc(TRADE.leftText(new Date(x.arrives_at) - Date.now()))}</em> · ${esc(x.keep ? TRADE.keepBand : '닿으면 짐이 그 항구에서 팔립니다')}</span></div></div>`);
   return out.join('');
 }
 
@@ -206,6 +206,7 @@ function sailPanel() {
     <div class="seg-mini" role="tablist">${['direct', 'send'].map(k => `<button type="button" class="${mode === k ? 'on' : ''}" data-tr="mode" data-mode="${k}">${esc(TRADE.modeName[k])}</button>`).join('')}</div>
     <p class="muted small">${esc(TRADE.modeTip[mode])}</p>
     ${raid != null ? `<p class="tr-raid small">${esc(TRADE.raidLine(raid))}${helpQ(TRADE.raidTip(), '뱃길 습격')}</p>` : ''}
+    ${mode === 'send' ? `<label class="tr-check"><input type="checkbox" data-tr-keep ${keep ? 'checked' : ''}><span>${esc(TRADE.keepLabel)} ${helpQ(TRADE.keepTip, TRADE.keepLabel)}</span></label>` : ''}
     ${mode === 'direct' ? `<label class="tr-check"><input type="checkbox" data-tr-party ${party ? 'checked' : ''}><span>같은 항구의 파티원 태우기 ${helpQ(TRADE.boardTip, '함께 타기')}</span></label>
       ${party ? `<p class="muted small">${esc(TRADE.partyLine(v.mates || 0, to?.party_min ?? '?'))}</p><div class="tr-bonus">${['time', 'guard', 'haggle'].map(k => `<label class="${bonus === k ? 'on' : ''}"><input type="radio" name="tr-bonus" value="${k}" ${bonus === k ? 'checked' : ''}><b>${esc(TRADE.bonus?.[k]?.name || k)}</b><small>${esc(TRADE.bonusTip(k))}</small></label>`).join('')}</div>` : ''}` : ''}
     <div class="btn-row"><span class="muted small">노정패 ${tk}개 · 가진 ${fmt.num(v.tokens)}개</span><button class="btn primary" data-tr="sail" data-here="배 띄우기" ${off(block)}>${icon('ship', 15)} 배 띄우기</button></div>
@@ -274,6 +275,7 @@ function draw() {
   bindQty(el, () => sellSum());
   sellSum();
   const pc = $('[data-tr-party]', el); if (pc) pc.onchange = () => { party = pc.checked; draw(); };
+  const kc = $('[data-tr-keep]', el); if (kc) kc.onchange = () => { keep = kc.checked; try { localStorage.setItem('yh-trade-keep', keep ? '1' : '0'); } catch {} draw(); };
   $$('input[name="tr-bonus"]', el).forEach(r => r.onchange = () => { bonus = r.value; draw(); });
   paintShips(true);
   clearInterval(timer); timer = setInterval(tick, 250);
@@ -358,9 +360,9 @@ async function sell(btn) {
 async function sail(btn) {
   const to = v.ports.find(p => p.id === pick); if (!to) return;
   const mins = mode === 'direct' ? to.direct_min : to.send_min;
-  const msg = `${to.name}(으)로 ${mode === 'direct' ? '배를 타고 갑니다' : '배를 보냅니다'}. 약 ${mins}분 · 노정패 ${TRADE.sail?.tokens ?? 2}개.${mode === 'direct' && party ? `\n파티원에게 함께 타자고 하고 ${TRADE.sail?.board_s ?? 60}초 뒤에 떠납니다. 덤: ${TRADE.bonus?.[bonus]?.name || ''}.` : ''}\n${TRADE.modeTip[mode]}`;
+  const msg = `${to.name}(으)로 ${mode === 'direct' ? '배를 타고 갑니다' : '배를 보냅니다'}. 약 ${mins}분 · 노정패 ${TRADE.sail?.tokens ?? 2}개.${mode === 'direct' && party ? `\n파티원에게 함께 타자고 하고 ${TRADE.sail?.board_s ?? 60}초 뒤에 떠납니다. 덤: ${TRADE.bonus?.[bonus]?.name || ''}.` : ''}\n${TRADE.modeTip[mode]}${mode === 'send' && keep ? `\n${TRADE.keepTip}` : ''}`;
   if (!(await ask(msg, { title: TRADE.modeName[mode], ok: '띄우기' }))) return;
-  await run('world_trade_sail', { p_to: to.id, p_mode: mode, p_bonus: mode === 'direct' && party ? bonus : null, p_party: mode === 'direct' && party }, btn, () => { pick = null; });
+  await run('world_trade_sail', { p_to: to.id, p_mode: mode, p_bonus: mode === 'direct' && party ? bonus : null, p_party: mode === 'direct' && party, p_keep: mode === 'send' && keep }, btn, () => { pick = null; });
 }
 async function putPart(cat, btn) {
   const c = v.parts?.cats?.[cat]; if (!c) return;
