@@ -89,7 +89,7 @@ def item(iid, nm, cat, tier, desc, stack, price, tradeable, lv, traits=None, req
 
 
 def recipe(rid, nm, output, qty, mats, field, lv, desc, diff=4, loc=None, skill=None, rank=1):
-    return dict(recipe_id=rid, recipe_name=nm, output_item=output, output_qty=qty, ingredients=mats, required_tool_tier=1, required_location=loc,
+    return dict(recipe_id=rid, recipe_name=nm, output_item=output, output_qty=qty, ingredients=mats, required_tool_tier=1, required_location=next((x['name'] for x in D.REGIONS if x['id'] == loc), loc),
                 description=desc, minimum_level=lv, recipe_difficulty=diff, quality_bonus=0, required_skill=skill, required_skill_rank=rank, craft_field=field)
 
 
