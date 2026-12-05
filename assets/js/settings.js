@@ -141,7 +141,7 @@ let pastNotes = [];
 const byId = id => notes.find(n => String(n.id) === String(id)) || pastNotes.find(n => String(n.id) === String(id));
 async function markRead(n) {
   if (!n) return;
-  try { await rpc('world_mark_notification_read', { p_id: n.id }); } catch {}
+  if (/^\d+$/.test(String(n.id))) try { await rpc('world_mark_notification_read', { p_id: n.id }); } catch {}
   notes = notes.filter(x => x.id !== n.id); drawDot();
 }
 function noteActs(n) {
