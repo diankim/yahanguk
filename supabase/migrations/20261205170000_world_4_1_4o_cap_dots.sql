@@ -10,8 +10,16 @@ begin
   execute d;
 end $m$;
 
+update public.world_crafting_recipes set ingredients = '{"meokbi_ebony": 4, "meokbi_moss": 1, "resin": 4}'::jsonb
+ where recipe_id = 'r_rainproof_oil' and ingredients = '{"meokbi_salmon": 1}'::jsonb;
+do $c$ begin
+  if not exists (select 1 from public.world_crafting_recipes where recipe_id = 'r_rainproof_oil' and ingredients ? 'meokbi_ebony') then raise exception 'r_rainproof_oil not updated'; end if;
+end $c$;
+update public.world_item_catalog set description = '먹비 흑단 진에 이끼를 개어 끓인 방수 기름. 7단계 방어구 재료.' where item_id = 'rainproof_oil';
+
 update public.world_patch_notes set body = body || $pn$
 - [알림 점] 권역 인연·연담·사업에서 오늘 받을 수 있는 몫을 다 채운 날에는 빨간 점·「보고 가능」 표시·채집터 「사업」 칩이 뜨지 않습니다.
+- [제작] 「먹비 막이 기름」을 명어 대신 먹비 흑단 4·먹비 이끼 1·부적목 수지 4로 만듭니다(2개). 이 기름이 드는 7단계 방어구 네 벌을 명어 없이 만들 수 있습니다.
 $pn$ where note_id = '4.0.0';
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261205170000', now())
