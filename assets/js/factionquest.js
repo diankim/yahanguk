@@ -7,7 +7,7 @@ import { ownSlot, fillOwned } from './owned.js';
 import { factionColor } from './geo.js';
 import { replayLog } from './replay.js';
 import { logRow } from './spar.js';
-import { pickRows, openItemPick, bundleChips, listRowAttrs, listFilterHtml, bindListFilter, qtyHtml, bindQty, qtyOf, actBox } from './views/itempick.js';
+import { pickRows, openItemPick, bundleChips, listRowAttrs, listFilterHtml, bindListFilter, bindSearch, qtyHtml, bindQty, qtyOf, actBox } from './views/itempick.js';
 
 const RANK_PERK = {
   night_office: r => `단서 발견 +${(r - 1) * 2}%`, red_moon_cult: r => `주는 피해 +${r - 1}%`, black_lotus: r => `희귀품 +${r - 1}% · 그림자 장부(상점 하루 판매 한도 +${(r - 1) * 300}전)`,
@@ -179,8 +179,7 @@ async function openRite() {
       .map(([k, n]) => `<button type="button" class="chip ${k ? '' : 'accent'}" data-rite-fac="${esc(k)}">${esc(n)}</button>`).join('')}</div>
     <input class="rite-q" type="search" placeholder="지역 찾기" aria-label="지역 찾기"><ul class="fq-vault rite-list"></ul>`;
   const qi = $('.rite-q', m);
-  qi.oninput = e => { if (!e.isComposing) draw(qi.value.trim()); };
-  qi.addEventListener('compositionend', () => draw(qi.value.trim()));
+  bindSearch(qi, v => draw(v.trim()));
   $$('[data-rite-fac]', m).forEach(b => b.onclick = () => { fac = b.dataset.riteFac; $$('[data-rite-fac]', m).forEach(x => x.classList.toggle('accent', x === b)); draw(qi.value.trim()); });
   draw('');
 }

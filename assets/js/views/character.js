@@ -1,4 +1,4 @@
-import { pickRows, pickerHtml, bindPicker, openItemPick } from './itempick.js';
+import { pickRows, pickerHtml, bindPicker, openItemPick, bindSearch } from './itempick.js';
 import { deathAt as deathTime, xpGot, rarTag, midBattle, gmBadge, ask, store, on, act, rpc, nameOf, JOBS, FACTIONS, esc, icon, bar, guard, $, $$, fmt, empty, segmented, bindSegmented, effectText, openModal, closeModal, toast, LEVEL_CAP, spOf, RAID_ON, scrollAfterModal, useItemAct, GRADES, JOB_LINE, COMBAT_LINES, userScrolledSince } from '../core.js';
 import { load, invalidate, panel, chip, loading, errorBox, MAJOR_FACTIONS, itemsText, safeZones, currentRegion, foldOpen } from './common.js';
 import { openStatus, yohwaOf, yohwaLine, yohwaDowned } from '../hud.js';
@@ -590,7 +590,7 @@ async function titles(body) {
     }));
   };
   bindPresets(body, snap);
-  $('#t-q', body).oninput = e => { tq = e.target.value; paint(); };
+  bindSearch($('#t-q', body), v => { tq = v; paint(); });
   $('#t-owned', body).onchange = e => { tOwned = e.target.checked; paint(); };
   $('#t-eq', body).onchange = e => { tEquipped = e.target.checked; paint(); };
   $('#t-sort', body).onchange = e => { tsort = e.target.value; try { localStorage.setItem('yh-title-sort', tsort); } catch {} paint(); };

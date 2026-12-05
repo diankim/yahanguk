@@ -6,7 +6,7 @@ import { focusRegion } from './map.js';
 import { showResult } from './expedition.js';
 import { taskLine, giveLine, atLine, report, storyCombine } from '../quests.js';
 import { sourcesMore, nearTag, nearH, regionBtn } from '../sources.js';
-import { pickRows, pickerHtml, bindPicker } from './itempick.js';
+import { pickRows, pickerHtml, bindPicker, bindSearch } from './itempick.js';
 import { isHq } from '../hq.js';
 import { hit } from '../changes.js';
 import { UCOMM_PAST, UCOMM_NOTE, WEAK_NAMES, QUEST_REPLAY, QUEST_CAP, ARC_NAME, storyChapterNo, REALM_NAMES, CX_NONE } from '../rules.js';
@@ -34,9 +34,7 @@ export async function render(root, s) {
   bindSegmented(el, 'log-sub', k => { sub = k; paintFind(); window.history.replaceState(null, '', `#/log/${k}`); draw(); });
   const qi = $('#log-q', el);
   const apply = () => { if (qi.value === findQ) return; findQ = qi.value; if (QSUBS.includes(sub)) draw(true); else { const b = $('#rec-body', el); if (b) cxFilter(b); } };
-  qi.addEventListener('input', e => { if (!e.isComposing) apply(); });
-  qi.addEventListener('compositionend', apply);
-  qi.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); apply(); qi.blur(); } });
+  bindSearch(qi, apply);
   off.forEach(f => f()); off = [on('changed', ({ name } = {}) => { if (hit('journalView', name)) draw(true); })];
   await draw();
 }
@@ -101,7 +99,7 @@ function bindQuests(body) {
     if (!li || li.offsetParent === null) {
       const qi = $('#log-q', el);
       if (!qi) return toast('그 퀘스트는 다른 칸에 있습니다.');
-      qi.value = x.textContent.replace(/[「」]/g, '').trim(); qi.dispatchEvent(new Event('input', { bubbles: true })); qi.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      qi.value = x.textContent.replace(/[「」]/g, '').trim(); qi.dispatchEvent(new Event('yh-search')); qi.scrollIntoView({ block: 'start', behavior: 'smooth' });
       return;
     }
     li.closest('details:not([open])')?.setAttribute('open', '');

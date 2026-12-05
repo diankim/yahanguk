@@ -4,7 +4,7 @@ import { equipRowLi, eqMini, bindRepair, DUR_NOTE } from './character.js';
 import { tokenRowHtml } from '../bond.js';
 import { helpQ } from '../tips.js';
 import { weaponJobs, jobGear, canStash, openItemInfo, fillGwWhen, loadLocks, isLocked, lockFree, lockTag, gearBlock, gearReqHtml, USABLE, GEAR, SLOTS, slotOf, useItem, useQtyHtml, traitText, fxHtml, fxKindsOf, FX_KINDS, buffKindsOf, matKindOf, bossUse, cabinUse, useMaxOf, useLabel, openArmorBox } from './item.js';
-import { bindQty, qtyOf, actBox, holdRepeat } from './itempick.js';
+import { bindQty, qtyOf, actBox, holdRepeat, bindSearch } from './itempick.js';
 import { baseOf, hqOf } from '../hq.js';
 import { GWIRYEONG, BIJANG, WEAK_NAMES, MAT_KINDS, BUFF_KINDS, GEAR_KINDS, gearKindOf, GEAR_POCKET } from '../rules.js';
 import { hit } from '../changes.js';
@@ -223,8 +223,7 @@ async function items(body, inv, stg) {
   $('#bag-split', body).onchange = e => { splitView = e.target.checked; try { localStorage.setItem('yh-bag-split', splitView ? '1' : '0'); } catch {} items(body, inv, stg); };
   const qi = $('#bag-q', body);
   const redo = () => { q = qi.value; items(body, inv, stg); };
-  qi.oninput = e => { if (!e.isComposing) redo(); };
-  if (!qi.dataset.bound) { qi.dataset.bound = '1'; qi.addEventListener('compositionend', () => qi.oninput({})); }
+  bindSearch(qi, redo);
   $$('[data-info]', body).forEach(b => b.onclick = e => e.target.closest('[data-stopen]') ? import('./services.js').then(m => m.openStorage()) : openItemInfo(b.dataset.info, { mode: 'bag' }));
   bindActions(body);
 }
@@ -420,8 +419,7 @@ async function craft(body, inv, stg) {
   $('#craft-sort', body).onchange = e => { craftSort = e.target.value; redraw('#craft-sort'); };
   const ci = $('#craft-q', body);
   const redo = () => { cq = ci.value; craft(body, inv, stg); };
-  ci.oninput = e => { if (!e.isComposing) redo(); };
-  if (!ci.dataset.bound) { ci.dataset.bound = '1'; ci.addEventListener('compositionend', () => ci.oninput({})); }
+  bindSearch(ci, redo);
   $('#craft-unfocus', body)?.addEventListener('click', () => { matFocus = recipeFocus = null; craft(body, inv, stg); });
   $$('.recipe [data-info]', body).forEach(b => b.onclick = () => openItemInfo(b.dataset.info, { mode: 'bag' }));
   $$('.craft-qty', body).forEach(box => {

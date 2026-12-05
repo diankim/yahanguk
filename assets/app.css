@@ -93,8 +93,8 @@ textarea { resize: none; }
 .form-msg { display: none; font-size: calc(12.5px * var(--fz, 1)); color: var(--bad); }
 .form-msg.show { display: block; }
 .form-msg.ok { color: var(--ok); }
-.search { position: relative; margin-bottom: 10px; }
-.search > span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.search { display: block; position: relative; margin-bottom: 10px; }
+.search > span:not(.sq-row) { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
 .search input { padding-left: 38px !important; }
 
 /* ── 세그먼트(줄바꿈 없는 균등 분할 탭, 가로 스크롤 없음) ── */
@@ -3220,7 +3220,9 @@ b.sealed { color: var(--bad); }
 .hs-gb li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
 .hs-gb li > div { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .hs-gb li p { margin: 2px 0 0; overflow-wrap: anywhere; }
-.pet-codex { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pet-codex { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pet-card .pet-how { line-height: 1.35; }
+.sq-row { display: flex; gap: 6px; align-items: stretch; width: 100%; min-width: 0; } .sq-row > input { flex: 1 1 0; min-width: 0; width: 0 !important; } .sq-row > .sq-go { flex: none; align-self: stretch; }
 .pet-find { margin: 0 0 8px; }
 .pet-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; margin-top: 2px; }
 .pet-btns .btn.small { min-width: 0; min-height: 26px; padding: 0 2px; font-size: calc(11.5px * var(--fz, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

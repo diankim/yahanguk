@@ -10,6 +10,22 @@ export const listFilterHtml = (st, { cats = PICK_CATS, have = null, label = '물
   return `<div class="mk-filter ${cls}" data-lf ${hidden ? 'hidden' : ''}><div class="pick-cats">${list.map(([k, t]) => `<button type="button" class="chip ${k === st.cat ? 'accent' : ''}" data-lfc="${k}">${t}</button>`).join('')}</div>
     <input type="search" class="mk-q" placeholder="이름으로 찾기" aria-label="${esc(label)}" value="${esc(st.q || '')}"></div>`;
 };
+export function bindSearch(qi, apply) {
+  if (!qi) return;
+  qi._sq = apply;
+  if (qi.dataset.sq) return;
+  qi.dataset.sq = '1';
+  qi.setAttribute('enterkeyhint', 'search');
+  const go = () => qi._sq?.(qi.value);
+  const row = document.createElement('span'); row.className = 'sq-row';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn small sq-go'; btn.textContent = '검색';
+  qi.replaceWith(row); row.append(qi, btn);
+  btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); go(); });
+  qi.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); qi.blur(); } });
+  qi.addEventListener('input', e => { if (!e.isComposing && qi.value === '') go(); });
+  qi.addEventListener('search', () => { if (qi.value === '') go(); });
+  qi.addEventListener('yh-search', go);
+}
 export function bindListFilter(root, st, rows, onShown) {
   const bar = $('[data-lf]', root); if (!bar) return () => {};
   const qi = $('.mk-q', bar);
@@ -18,9 +34,7 @@ export function bindListFilter(root, st, rows, onShown) {
     rows().forEach(li => { const ok = (st.cat === 'all' || li.dataset.mkCat === st.cat) && (!q || (li.dataset.mkName || '').includes(q)); li.hidden = !ok; if (ok) shown++; });
     onShown?.(shown);
   };
-  qi.addEventListener('input', e => { if (!e.isComposing) apply(); });
-  qi.addEventListener('compositionend', apply);
-  qi.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); apply(); qi.blur(); } });
+  bindSearch(qi, apply);
   $$('[data-lfc]', bar).forEach(b => b.onclick = () => { st.cat = b.dataset.lfc; $$('[data-lfc]', bar).forEach(x => x.classList.toggle('accent', x === b)); apply(); });
   apply();
   return apply;
@@ -117,9 +131,7 @@ export function openItemPick({ title = '물품 고르기', titleHtml, head = '',
   draw();
   $$('[data-ipc]', box).forEach(b => b.onclick = () => { cat = b.dataset.ipc; $$('[data-ipc]', box).forEach(x => x.classList.toggle('accent', x === b)); draw(); });
   const qi = $('.ipk-q', box);
-  qi.addEventListener('input', e => { if (e.isComposing) return; q = qi.value; draw(); });
-  qi.addEventListener('compositionend', () => { q = qi.value; draw(); });
-  qi.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); qi.blur(); } });
+  bindSearch(qi, v => { q = v; draw(); });
   list.addEventListener('click', e => {
     const li = e.target.closest('[data-ipk]'); if (!li) return;
     const id = li.dataset.ipk, r = rows.find(x => x.id === id);

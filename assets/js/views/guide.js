@@ -3,6 +3,7 @@ import { startTutorial, reopenChecklist } from '../tutorial.js';
 import { toast, RAID_ON, JOBS, FACTIONS, JOB_ORDER } from '../core.js';
 import { AFFIL_VS_FACTION, jobLoreHtml, affilLoreHtml, primerHtml } from '../lore.js';
 import { MAJOR_FACTIONS } from './common.js';
+import { bindSearch } from './itempick.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { HFEAST, NEOL, GEAR_POCKET } from '../rules.js';
@@ -2650,7 +2651,7 @@ export function render(el, { standalone = false } = {}) {
     }
     if (!standalone && $('[data-gw-can]', list)) import('./item.js').then(m => m.fillGwWhen(list)).catch(() => {});
   };
-  $('#g-q', el).oninput = e => { gq = e.target.value; paint(); };
+  bindSearch($('#g-q', el), v => { gq = v; paint(); });
   el.addEventListener('click', e => { if (e.target.closest('[data-credits]')) import('../credits.js').then(m => m.openCredits()); });
   $$('[data-gk]', el).forEach(b => b.onclick = () => { gsel = b.dataset.gk; gq = ''; $('#g-q', el).value = ''; paint(); $('#g-list', el)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   if (standalone) { paint(); return; }
