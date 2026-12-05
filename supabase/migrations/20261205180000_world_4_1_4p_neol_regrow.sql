@@ -25,7 +25,7 @@ revoke all on function public.world_raid_regrow_take(uuid, numeric) from public,
 do $m$
 declare d text;
   a1 text := $a$n := ceil(rd.max_hp * pct / 100.0)::int;$a$;
-  a2 text := $a$'(체력 +' || pct::text || '%'$a$;
+  a2 text := $a$(체력 +' || pct::text || '%'$a$;
   r1 text := $a$elsif tick and rd.phase = 3 and bt % 11 = 0 then$a$;
   r2 text := $a$elsif tick and bt % 7 = 0 then$a$;
   r3 text := $a$elsif tick and rd.phase >= 2 and bt % 5 = 0 then$a$;
@@ -35,7 +35,7 @@ begin
   d := pg_get_functiondef('public.world_raid_regrow_say(uuid, boolean)'::regprocedure);
   if position(a1 in d) = 0 or position(a2 in d) = 0 then raise exception 'world_raid_regrow_say shape changed'; end if;
   d := replace(d, a1, $a$n := public.world_raid_regrow_take(p_raid, pct);$a$);
-  d := replace(d, a2, $a$'(체력 +' || round(n * 100.0 / rd.max_hp, 1)::text || '%'$a$);
+  d := replace(d, a2, $a$(체력 +' || round(n * 100.0 / rd.max_hp, 1)::text || '%'$a$);
   execute d;
 
   d := pg_get_functiondef('public.world_raid_action(uuid, text, text, uuid, text)'::regprocedure);
@@ -205,7 +205,7 @@ do $c$ begin
      or (public.world_raid_boss_key_rules('shadow') -> 'mk2' -> 'miss' ->> 'regrow') is distinct from '1' then
     raise exception 'neol rules not applied';
   end if;
-end $m$;
+end $c$;
 
 update public.world_patch_notes set body = body || $pn$
 - [엉긴 너울] 수법이 한 번에 하나씩만 옵니다. 엇박 해일·고임 무게·고임 심·기운 모으기는 앞 수법이 끝나고 2초 뒤에야 다음 것이 시작되고, 크게 휘두르기도 수법이 걸려 있는 동안은 미뤘다가 칩니다.
