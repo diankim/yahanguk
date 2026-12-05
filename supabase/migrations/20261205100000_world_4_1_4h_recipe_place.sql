@@ -12,7 +12,9 @@ begin
   return coalesce((select (1 + (select count(*) from jsonb_object_keys(coalesce(h.rooms, '{}'::jsonb))))::int from public.world_housing h where h.owner_id = hm), 1)
     * public.world_housing_kind_mul(hm);
 end $f$;
+grant create on schema public to fn_owner_field;
 alter function public.world_portrait_cap(uuid) owner to fn_owner_field;
+revoke create on schema public from fn_owner_field;
 revoke all on function public.world_portrait_cap(uuid) from public, anon, authenticated;
 
 do $$
