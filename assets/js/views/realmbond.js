@@ -57,7 +57,7 @@ function reqsHtml(v) {
   const full = v.room <= 0, can = v.at_hub && !full;
   return `<p class="muted small">${esc(RB.reqNote())}</p>
     ${full ? `<p class="hint good">${icon('check', 14)} ${esc(RB.capFull)}</p>` : ''}
-    <ul class="fq-reqs rb-reqs">${(v.board || []).map(r => `<li class="${r.claimed ? 'owned' : r.ready ? 'has-dot' : ''}"><div><b>${esc(r.title)}</b><ul class="fq-tasks">${taskRows(r)}</ul><small class="muted">인연도·인연 표 +${num(r.reward)}${(r.give || []).length ? ' · 넘길 물품은 보고할 때 가방에서 빠집니다' : ''}</small></div>
+    <ul class="fq-reqs rb-reqs">${(v.board || []).map(r => `<li class="${r.claimed ? 'owned' : r.ready && !full ? 'has-dot' : ''}"><div><b>${esc(r.title)}</b><ul class="fq-tasks">${taskRows(r)}</ul><small class="muted">인연도·인연 표 +${num(r.reward)}${(r.give || []).length ? ' · 넘길 물품은 보고할 때 가방에서 빠집니다' : ''}</small></div>
       ${r.claimed ? chip('받음', 'ok') : `<button class="btn small ${r.ready && can ? 'primary' : ''}" data-here="권역 의뢰 보고" data-rb-req="${esc(r.key)}" ${r.ready && can ? '' : 'disabled'}>${r.ready ? '보고' : '진행 중'}</button>`}</li>`).join('')}</ul>`;
 }
 
@@ -86,7 +86,7 @@ function vaultHtml(v) {
 }
 
 const storyDot = v => !!(v.next && !v.next.quest_done && !v.next.quest_active && !v.next.quest_why);
-const tabDot = (v, k) => k === 'reqs' ? ((v.board || []).some(r => r.ready && !r.claimed) ? RB.dot.req : '') : k === 'story' ? (storyDot(v) ? RB.dot.story : '') : '';
+const tabDot = (v, k) => k === 'reqs' ? (v.room > 0 && (v.board || []).some(r => r.ready && !r.claimed) ? RB.dot.req : '') : k === 'story' ? (storyDot(v) ? RB.dot.story : '') : '';
 
 const perksHtml = v => `<table class="guide-table rb-perks"><thead><tr><th>단계</th><th>그 권역 안에서</th></tr></thead><tbody>
   ${(v.perks || []).map(p => `<tr class="${p.on ? 'on' : ''}"><td>${p.stage} ${esc(RB.stageName(p.stage))}</td><td>${esc(p.text)}${p.on ? ` <span class="chip ok">${icon('check', 11)}받는 중</span>` : ''}</td></tr>`).join('')}</tbody></table>
