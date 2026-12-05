@@ -60,6 +60,9 @@ where i.base_item_id is null and i.category = 'material'
     'gear_lv': """select coalesce(json_agg(json_build_array(coalesce(base_item_id, item_id), item_name, tier, minimum_level) order by item_id), '[]') from public.world_item_catalog where category in ('weapon','armor','hat','shoes','norigae','amulet','mask') and item_id not like 'exg\\_%'""",
     'recipe_lv': """select coalesce(json_agg(json_build_array(r.recipe_id, r.minimum_level, i.minimum_level) order by r.recipe_id), '[]') from public.world_crafting_recipes r join public.world_item_catalog i on i.item_id = r.output_item where i.category in ('weapon','armor','hat','shoes','norigae','amulet','mask') and r.minimum_level <> i.minimum_level""",
     'bait': """select coalesce(json_agg(t order by t), '[]') from (select t from public.world_fish_species s, unnest(s.bait_for) t group by t having count(*) < 3) x""",
+    'story_storage': """select coalesce(json_agg(pre order by pre), '[]') from (select distinct substring(q.quest_id from '^([a-z]+q)_[0-9]+$') pre from public.world_quests q
+ where q.quest_id ~ '^[a-z]+q_[0-9]+$' and q.cat like '외전·%') s
+ where not exists (select 1 from jsonb_object_keys(public.world_storage_rules() -> 'arcs') k where k like s.pre || '\\_%')""",
     'hq_ids': """select coalesce(json_agg(distinct base_item_id), '[]') from public.world_item_catalog where base_item_id is not null""",
     'hq_read': """with hq as (select distinct base_item_id b from public.world_item_catalog where base_item_id is not null)
 select coalesce(json_agg(json_build_array(proname, ids) order by proname), '[]') from (select p.proname, string_agg(distinct hq.b, ',') ids from pg_proc p join pg_namespace n on n.oid = p.pronamespace and nspname = 'public'
@@ -185,6 +188,8 @@ def db_checks(run):
             out.append(('장비 레벨', f'{i} {n}', f'{t}단계인데 장착 Lv{lv}(단계 표는 Lv{GEAR_LV[t - 1]}, 예외는 GEAR_LV_OK)'))
     for r, rl, il in json.loads(run(SQL['recipe_lv'])):
         out.append(('장비 레벨', r, f'제작법 Lv{rl}인데 완성품 장착 Lv{il}'))
+    for t in json.loads(run(SQL['story_storage'])):
+        out.append(('창고 넓히기', t, '본편 이야기 장인데 world_storage_rules().arcs에 창고 넓히기가 없음(확장팩마다 넣기로 함)'))
     for t in json.loads(run(SQL['bait'])):
         out.append(('명어 미끼', t, '미끼가 되는 물고기가 셋보다 적음'))
     for f, ids in json.loads(run(SQL['hq_read'])):
