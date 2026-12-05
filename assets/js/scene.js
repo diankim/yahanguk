@@ -411,7 +411,7 @@ export function mountScene(box, key) {
       group.forEach((l, i) => {
         const t0 = duel.start + xs * duel.gap + i * step;
         if (t0 + 1200 > now) play(l, Math.max(t0, now - 60));
-        if (l.k === 'down') duel.log.filter(e => e.k === 'end' && (e.x || 0) === xs + 1 && e.w && !duel.done.has(e)).forEach(e => { duel.done.add(e); if (t0 + 1200 > now) play(e, Math.max(t0, now - 60)); });
+        if (l.k === 'down') duel.log.filter(e => e.k === 'end' && (e.x || 0) > xs && e.w && !duel.done.has(e)).forEach(e => { duel.done.add(e); if (t0 + 1200 > now) play(e, Math.max(t0, now - 60)); });
       });
       duel.next++;
     }
@@ -450,6 +450,9 @@ export function mountScene(box, key) {
     }
     prev = new Map(list.map(f => [f.id, { ...(f.n || {}) }]));
     spots = place(background(key, scenePhase()).lay, list);
+    const byId = new Map(spots.map(s => [s.f.id, s])), re = a => a && byId.get(a.f.id);
+    anims = anims.filter(a => !a.who || re(a.who)).map(a => ({ ...a, who: a.who && re(a.who), to: a.to && re(a.to) }));
+    floats = floats.filter(f => re(f.who)).map(f => ({ ...f, who: re(f.who) }));
     paint();
   };
   const setDuel = m => {

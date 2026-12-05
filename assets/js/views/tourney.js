@@ -155,6 +155,7 @@ function paintLog() {
   box.innerHTML = lines.map(l => `<li class="k-${esc(l.k || '')} ${l.w ? `side-${l.w}` : ''}"><time>${l.x || ''}</time><span>${esc(l.t)}</span></li>`).join('');
   box.scrollTop = box.scrollHeight;
 }
+const cronAt = at => Math.ceil(at / 60000) * 60000 + 2500;
 function liveTick() {
   if (!el || !sub) return;
   paintLog();
@@ -164,8 +165,9 @@ function liveTick() {
   const waiting = !due && ['locked', 'running'].includes(view?.status) && (view.status === 'locked' ? new Date(view.starts_at) <= t
     : !ms.some(m => m.a && m.b && (!m.winner || (m.starts_at && new Date(m.ends_at) > t))));
   if (!due && !waiting) return;
+  if (!due && now() < cronAt(new Date(view.status === 'locked' ? view.starts_at : view.round_at || 0).getTime())) return;
   const k = due ? due.id + (due.log ? 'e' : 's') : `w:${view.status}:${ms.length}:${ms.filter(m => m.winner).length}`, at = asked.get(k) || 0, n = askedN.get(k) || 0;
-  if (Date.now() - at < Math.min(30000, 2000 * 2 ** n)) return;
+  if (Date.now() - at < (due ? Math.min(30000, 2000 * 2 ** n) : Math.min(15000, 3000 * 2 ** Math.max(0, n - 2)))) return;
   asked.set(k, Date.now()); askedN.set(k, n + 1); refresh();
 }
 document.addEventListener('visibilitychange', () => { if (el && !document.hidden) refresh(); });
