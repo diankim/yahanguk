@@ -2410,7 +2410,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .fx-i { display: inline-flex; color: var(--ok); font-style: normal; } .fx-i.bad { color: var(--bad); } .fx-i .ico { width: 12px; height: 12px; }
 .mem-top b { display: inline-flex; align-items: center; min-width: 0; white-space: nowrap; overflow: hidden; }
 .fx-chip { gap: 3px; } .fx-chip .ico { flex: none; }
-.raid-mine .rm-fx .chip { line-height: 16px; padding: 1px 7px; font-size: calc(11px * var(--fz, 1)); }
+.raid-mine .rm-fx .chip { line-height: 16px; min-height: 0; height: 20px; padding: 0 6px; gap: 3px; font-size: calc(11px * var(--fz, 1)); }
 .coop-btn:disabled { opacity: .55; cursor: default; } .coop-btn.locked { border-style: dashed; border-color: var(--line); }
 .raid-mem { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .raid-mem li { position: relative; padding: 6px 8px; border-radius: var(--r-sm); border: var(--bw, 1px) solid var(--line); display: grid; gap: 3px; }
@@ -3632,8 +3632,7 @@ b.shadow { color: var(--sp); }
   .raid-wrap.playing .raid-act .raid-me { margin-bottom: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 10px; }
   .raid-wrap.playing .raid-act .raid-me > :not(.raid-vit) { grid-column: 1 / -1; }
   .raid-wrap.playing .raid-act .raid-vit b { font-size: calc(15px * var(--fz, 1)); min-width: 1.8em; }
-  .raid-wrap.playing .raid-act .raid-mine { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) fit-content(62%); align-items: center; gap: 8px; }
-  .raid-wrap.playing .raid-act .raid-mine .rm-fx { justify-content: flex-end; }
+  .raid-wrap.playing .raid-act .raid-mine { gap: 3px; }
   .raid-wrap.playing .dm-host { margin-top: 6px; }
   .gw-wrap.playing .gw-btns .btn { padding-inline: 6px; gap: 4px; }
   .gw-wrap.playing .gw-pick-hint, .gw-wrap.playing .gw-band .gw-mine { display: none; }
