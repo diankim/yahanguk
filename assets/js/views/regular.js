@@ -9,9 +9,12 @@ const hearts = n => `<span class="rg-hearts" aria-label="친밀도 ${n}단계">$
 const haveOf = o => (o.have || 0) + (o.have_st || 0);
 const haveHqOf = o => (o.hq_have || 0) + (o.hq_st || 0);
 
+const dayFull = v => (v.today?.cap || 0) > 0 && (v.today?.n || 0) >= v.today.cap;
+const leftText = (left, today, cap) => cap > 0 && today >= cap ? '오늘 납품 다 함' : `오늘 주문 ${left}개 남음`;
+
 function taskCard(o, v) {
   const n = Math.min(o.prog || 0, o.qty), ready = n >= o.qty, off = o.done || !v.can?.give || !ready;
-  return `<li class="rg-order task ${o.done ? 'done' : ready ? 'ready' : ''}">
+  return `<li class="rg-order task ${o.done ? 'done' : ready && !dayFull(v) ? 'ready' : ''}">
     <header><b>${esc(REGULAR.taskName(o))}</b>${o.type === 'act' && REGULAR.actHelp?.[o.act] ? helpQ(REGULAR.actHelp[o.act](), o.name) : ''}<span class="chip">${o.qty}${REGULAR.taskUnit(o)}</span>${o.done ? `<span class="chip ok">${icon('check', 12)}보고함</span>` : ''}</header>
     <small class="muted">${esc(REGULAR.taskWhere)}${helpQ(REGULAR.taskTip(o), '탐사 주문')}</small>
     <div class="rg-bar">${bar(n, o.qty, 'gold')}<small class="muted">${fmt.num(n)} / ${fmt.num(o.qty)}${ready || o.done ? '' : ` · ${fmt.num(o.qty - n)}${REGULAR.taskUnit(o)} 남음`}</small></div>
@@ -22,7 +25,7 @@ function taskCard(o, v) {
 function orderCard(o, v) {
   if (o.type === 'act' || o.type === 'kill') return taskCard(o, v);
   const h = haveOf(o), hq = haveHqOf(o), off = o.done || !v.can?.give;
-  return `<li class="rg-order ${rarRow(o.id)} ${o.done ? 'done' : h + hq >= o.qty ? 'ready' : ''}">
+  return `<li class="rg-order ${rarRow(o.id)} ${o.done ? 'done' : h + hq >= o.qty && !dayFull(v) ? 'ready' : ''}">
     <header><button type="button" class="linkish" data-rg-info="${esc(o.id)}"><b>${esc(o.name)}</b></button><span class="chip">${o.qty}개</span>${o.done ? `<span class="chip ok">${icon('check', 12)}넘김</span>` : ''}</header>
     ${REGULAR.isMeat(o.id) ? `<small class="rg-hunt">${icon('sword', 12)}${esc(REGULAR.huntLine(o.name))}</small>` : ''}
     <small class="muted">${o.tier}단계 · 가방 ${fmt.num(o.have || 0)}${o.have_st ? ` · 창고 ${fmt.num(o.have_st)}` : ''}${o.hq_ok ? ` · 우수 ${fmt.num(hq)}` : ''}</small>
@@ -105,7 +108,7 @@ export function regularListHtml(d) {
   return `<p class="muted small">오늘 납품 ${fmt.num(d.today || 0)} / ${fmt.num(d.cap || 0)} · 모든 연담 합쳐${helpQ(REGULAR.tip(), '연담 안내')}</p>
     <ul class="rg-list">${list.map(x => `<li><button type="button" class="rg-row" data-rg-open="${esc(x.npc)}" data-rg-region="${esc(x.region)}">
       ${hearts(x.stage)}<b>${esc(x.name)}</b><small class="muted">${esc(x.line_name)} · ${esc(x.place)}</small>
-      <small class="${x.left > 0 ? '' : 'muted'}">오늘 주문 ${x.left}개 남음</small></button></li>`).join('')}</ul>`;
+      <small class="${x.left > 0 && !(d.cap > 0 && d.today >= d.cap) ? '' : 'muted'}">${leftText(x.left, d.today || 0, d.cap || 0)}</small></button></li>`).join('')}</ul>`;
 }
 
-export const regularTiles = b => (b ? b.all || [b] : []).map(x => [`regular:${x.npc}`, 'heart', `연담 · ${x.short}`, `${x.line_name} · 친밀도 ${x.stage}단계 · 오늘 주문 ${x.left}개`]);
+export const regularTiles = b => (b ? b.all || [b] : []).map(x => [`regular:${x.npc}`, 'heart', `연담 · ${x.short}`, `${x.line_name} · 친밀도 ${x.stage}단계 · ${leftText(x.left, x.today || 0, x.cap || 0)}`]);
