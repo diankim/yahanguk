@@ -2468,9 +2468,10 @@ b.contest { color: var(--warn); font-weight: 600; }
 .raid-vit.hp .bar > i { background: var(--hp); } .raid-vit.sp .bar > i { background: var(--sp, var(--accent)); } .raid-vit.ki .bar > i { background: var(--ki); }
 .raid-vit.hp.low b { color: var(--bad); } .raid-vit.hp.low .bar > i { background: var(--bad); }
 /* 북돋기 칩이 붙고 빠져도 아래 행동 단추가 움직이지 않게 — 글 한 줄·칩 한 줄을 높이 고정으로 */
-.raid-mine { grid-column: 1 / -1; display: grid; grid-template-rows: auto 22px; gap: 2px; font-size: calc(12px * var(--fz, 1)); color: var(--muted); min-width: 0; }
+.raid-mine { grid-column: 1 / -1; display: grid; grid-template-rows: auto; gap: 2px; font-size: calc(12px * var(--fz, 1)); color: var(--muted); min-width: 0; }
 .raid-mine .rm-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.5em; }
-.raid-mine .rm-fx { display: flex; flex-wrap: nowrap; gap: 4px; align-items: center; overflow: hidden; height: 22px; }
+.raid-mine .rm-fx { display: flex; flex-wrap: wrap; gap: 3px 4px; align-items: center; min-height: 22px; min-width: 0; }
+.raid-mine .rm-fx:empty { display: none; }
 .raid-mine .rm-fx > * { flex: none; }
 .raid-mine b { color: var(--gold); font-variant-numeric: tabular-nums; }
 .raid-out.rest { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); background: color-mix(in srgb, var(--ok) 8%, var(--surface)); }
@@ -2932,7 +2933,8 @@ b.contest { color: var(--warn); font-weight: 600; }
   .gw-wrap.mk .mk-hint { display: none; }
   .gw-wrap.mk:not(.playing) .mk-board { width: min(100%, 240px); }
   .gw-wrap.map.playing .raid-act .panel-body { padding-block: 6px; gap: 4px; }
-  .gw-wrap.map.playing .raid-me .raid-mine { display: none; }
+  .gw-wrap.map.playing .raid-me .raid-mine .rm-txt { display: none; }
+  .gw-wrap.map.playing .raid-me .raid-mine:has(.rm-fx:empty) { display: none; }
   .gw-wrap.map.playing .gw-gim { margin-top: 2px; padding: 2px 6px; }
   .gw-wrap.map.playing .gw-gim .btn { min-height: 32px; }
   .gw-wrap.map.playing .raid-act .raid-me { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px; margin-bottom: 4px; }
@@ -3630,7 +3632,8 @@ b.shadow { color: var(--sp); }
   .raid-wrap.playing .raid-act .raid-me { margin-bottom: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 10px; }
   .raid-wrap.playing .raid-act .raid-me > :not(.raid-vit) { grid-column: 1 / -1; }
   .raid-wrap.playing .raid-act .raid-vit b { font-size: calc(15px * var(--fz, 1)); min-width: 1.8em; }
-  .raid-wrap.playing .raid-act .raid-mine { grid-template-rows: none; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; }
+  .raid-wrap.playing .raid-act .raid-mine { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) fit-content(62%); align-items: center; gap: 8px; }
+  .raid-wrap.playing .raid-act .raid-mine .rm-fx { justify-content: flex-end; }
   .raid-wrap.playing .dm-host { margin-top: 6px; }
   .gw-wrap.playing .gw-btns .btn { padding-inline: 6px; gap: 4px; }
   .gw-wrap.playing .gw-pick-hint, .gw-wrap.playing .gw-band .gw-mine { display: none; }
@@ -4165,7 +4168,9 @@ b.shadow { color: var(--sp); }
   .gw-wrap.map.playing .mk-duo :is(.gg-wrap, .gg-map) { width: 280px; }
   .gw-wrap.map.playing .raid-act .raid-me { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
   .gw-wrap.map.playing .raid-act .raid-me > .raid-ammo { grid-column: auto; }
-  .gw-wrap.map.playing .raid-act .raid-me > .raid-mine { display: none; }
+  .gw-wrap.map.playing .raid-act .raid-me > .raid-mine { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
+  .gw-wrap.map.playing .raid-act .raid-me > .raid-mine .rm-txt { display: none; }
+  .gw-wrap.map.playing .raid-act .raid-me > .raid-mine:has(.rm-fx:empty) { display: none; }
   .view-host > .gw-wrap.playing ~ details.fold { display: none; }
   .gw-wrap.map.playing .mk-duo :is(.by-wrap, .hx-wrap, .hx-info, .sea-wrap) { width: 210px; }
   .gw-wrap.map.playing .mk-duo :is(.by-map, .hx-map, .sea-map) { width: 210px; }
