@@ -3220,7 +3220,11 @@ b.sealed { color: var(--bad); }
 .hs-gb li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
 .hs-gb li > div { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .hs-gb li p { margin: 2px 0 0; overflow-wrap: anywhere; }
-.pet-codex { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.pet-codex { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pet-find { margin: 0 0 8px; }
+.pet-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; margin-top: 2px; }
+.pet-btns .btn.small { min-width: 0; min-height: 26px; padding: 0 2px; font-size: calc(11.5px * var(--fz, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pet-btns em.on { display: flex; align-items: center; justify-content: center; min-height: 26px; border: var(--bw, 1px) solid color-mix(in srgb, var(--ok) 50%, transparent); border-radius: var(--r-sm); font-size: calc(11px * var(--fz, 1)); white-space: nowrap; overflow: hidden; }
 .pet-card { display: grid; justify-items: center; gap: 3px; padding: 8px 6px; border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); text-align: center; }
 .pet-card img { image-rendering: pixelated; width: auto; height: auto; zoom: 1.5; }
 .pet-card b { font-size: calc(12.5px * var(--fz, 1)); }

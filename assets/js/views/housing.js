@@ -1,5 +1,6 @@
 import { rpc, act, store, on, esc, icon, $, $$, toast, guard, ask, openModal, openLayer, closeModal, nameOf, GRADES, userScrolledSince } from '../core.js';
 import { loading, errorBox, panel, catItem } from './common.js';
+import { listFilterHtml, bindListFilter } from './itempick.js';
 import { makeRoom, TW, TH, WALLH, ZU, fishIcon } from '../housing/render.js';
 import { FUR, WALL, PAPER, GROUND } from '../housing/furniture.js';
 import { PETS, PET_SKINS, drawPet, drawEffect, petImage } from '../housing/petsprite.js';
@@ -639,6 +640,7 @@ async function openStore() {
 
 const tokenRow = inv => { const n = Number(inv.pet_token || 0); return n ? `<div class="hs-token"><span>${icon('heart', 14)} 동무 정표 ×${n} <small class="muted">다섯 개 = 빛나는 알 하나</small></span><button class="btn small ${n >= 5 ? 'primary' : ''}" data-token data-here="동무 정표 바꾸기" ${n >= 5 ? '' : 'disabled'}>빛나는 알로 바꾸기</button></div>` : ''; };
 function petsFocus() { let k = null; try { k = sessionStorage.getItem('yh-pets-open'); sessionStorage.removeItem('yh-pets-open'); } catch {} if (k) openPets(); }
+const PET_CATS = [['all', '전체'], ['mine', '가진 동무'], ['locked', '아직 못 만남']];
 async function openPets(keepY = 0) {
   let ps;
   try { ps = await rpc('world_pet_snapshot'); } catch (e) { return toast(e.message, 'error'); }
@@ -656,13 +658,13 @@ async function openPets(keepY = 0) {
   const nm = id => mine.get(id)?.nick || PETS[id]?.name || '';
   const pic = id => id ? `<img src="${petImage(id, mine.get(id)?.adult, { scale: 2, skin: mine.get(id)?.skin })}" alt="">` : '<span class="ps-empty"></span>';
   const tamer = store.character?.job_key === 'tamer';
-  const helpHtml = () => helpLine(`${tamer ? '조련사는 데리고 다니는 동무와 함께 싸웁니다(동무의 힘은 친밀도로 정해집니다). 별채에 둔 동무는 싸우지 않습니다.' : '꼬마 동무는 능력치 효과가 없습니다.'} 데리고 다니는 동무는 한 마리로 조사원 카드에 함께 보이고(별채가 없어도 됩니다), 별채에는 동무 자리만큼 두어 방 안을 돌아다니게 합니다. 한 지붕에 사는 정인은 서로 자기 동무를 둡니다. 같은 동무를 두 곳에 함께 둘 수는 없어서, 다른 곳으로 고르면 앞 자리에서 빠집니다.${ps.house && sl.cap === 1 ? ' 자리가 하나뿐이면 「별채에 두기」가 별채 동무를 바꿉니다.' : ''}`, '동무 안내');
+  const helpHtml = () => helpLine(`${tamer ? '조련사는 데리고 다니는 동무와 함께 싸웁니다(동무의 힘은 친밀도로 정해집니다). 별채에 둔 동무는 싸우지 않습니다.' : '꼬마 동무는 능력치 효과가 없습니다.'} 데리고 다니는 동무는 한 마리로 조사원 카드에 함께 보이고(별채가 없어도 됩니다), 별채에는 동무 자리만큼 두어 방 안을 돌아다니게 합니다. 한 지붕에 사는 정인은 서로 자기 동무를 둡니다. 같은 동무를 두 곳에 함께 둘 수는 없어서, 다른 곳으로 고르면 앞 자리에서 빠집니다.${ps.house && sl.cap === 1 ? ' 자리가 하나뿐이면 「별채」가 별채 동무를 바꿉니다.' : ''}`, '동무 안내');
   const slotsHtml = () => {
     const buy = ps.house && nx ? `<span class="btn-row"><button class="btn small" data-slotbuy data-here="동무 자리 늘리기">${icon('plus', 13)} 동무 자리 늘리기</button><small class="muted">${esc(cost)}</small></span>` : '';
     const housed = !ps.house ? '<span class="muted small">별채를 얻으면 동무를 둘 수 있습니다.</span>'
-      : `${placed.length ? `<span class="ps-many">${placed.map(id => `<span class="ps-one">${pic(id)}<b>${esc(nm(id))}</b><button class="btn small" data-unplace="${esc(id)}">내보내기</button></span>`).join('')}</span>` : '<span class="muted small">도감에서 「별채에 두기」</span>'}${buy}`;
+      : `${placed.length ? `<span class="ps-many">${placed.map(id => `<span class="ps-one">${pic(id)}<b>${esc(nm(id))}</b><button class="btn small" data-unplace="${esc(id)}">내보내기</button></span>`).join('')}</span>` : '<span class="muted small">도감에서 「별채」</span>'}${buy}`;
     return `<div class="pet-slots">
-      <div class="pet-slot"><small class="eyebrow">데리고 다니는 동무 · 조사원 카드에 보임</small>${pic(prof)}<span class="ps-body">${prof ? `<b>${esc(nm(prof))}</b><span class="muted small">친밀도 ${mine.get(prof)?.affinity || 0}</span><span class="btn-row"><button class="btn small primary" data-carry>돌보기</button><button class="btn small" data-prof="">쉬게 하기</button></span>` : '<span class="muted small">도감에서 「데리고 다니기」</span>'}</span></div>
+      <div class="pet-slot"><small class="eyebrow">데리고 다니는 동무 · 조사원 카드에 보임</small>${pic(prof)}<span class="ps-body">${prof ? `<b>${esc(nm(prof))}</b><span class="muted small">친밀도 ${mine.get(prof)?.affinity || 0}</span><span class="btn-row"><button class="btn small primary" data-carry>돌보기</button><button class="btn small" data-prof="">쉬게 하기</button></span>` : '<span class="muted small">도감에서 「동행」</span>'}</span></div>
       <div class="pet-slot many"><small class="eyebrow">별채 동무 ${ps.house ? `${placed.length}/${sl.cap} ` : ''}· 방 안을 돌아다님</small><span class="ps-body">${housed}</span></div>
     </div>`;
   };
@@ -672,19 +674,25 @@ async function openPets(keepY = 0) {
     return `${tokenRow(inv)}${items.length ? `<h4>열 수 있는 바구니·알</h4><ul class="hs-list">${items.map(([k, n]) => `<li><span>${esc(nameOf(k))} ×${n}</span><button class="btn small primary" data-adopt="${esc(k)}">열기</button></li>`).join('')}</ul>` : ''}`;
   };
   const headHtml = () => `동무 도감 ${mine.size}/${(ps.species || []).length}${book.length ? ` <button class="linkish small" data-skinbook>${esc(PET_SKIN.book)} ${book.filter(b => b.got).length}/${book.length}</button>` : ''}`;
-  const acts = s => {
-    const out = [prof === s.id ? '<em class="on">데리고 다님</em>' : `<button class="btn small" data-prof="${s.id}">데리고 다니기</button>`];
-    if (room_) out.push(placed.includes(s.id) ? '<em class="on">별채에 있음</em>' : `<button class="btn small" data-place="${s.id}">별채에 두기</button>`);
+  const acts = (s, m) => {
+    const out = [prof === s.id ? '<em class="on" title="데리고 다니는 중">동행 중</em>' : `<button class="btn small" data-prof="${s.id}" title="데리고 다니기">동행</button>`];
+    if (room_) out.push(placed.includes(s.id) ? '<em class="on" title="별채에 두었습니다">별채에 둠</em>' : `<button class="btn small" data-place="${s.id}" title="별채에 두기">별채</button>`);
+    out.push(`<button class="btn small" data-nick="${s.id}" title="별명 짓기">별명</button>`);
+    if (m.grown) out.push(`<button class="btn small" data-look="${s.id}" data-baby="${m.baby ? '' : '1'}" title="${m.baby ? '자란 모습으로' : '아기 모습으로'} · 조사원 카드·별채에 보이는 모습">${m.baby ? '자란 꼴' : '아기 꼴'}</button>`);
+    if (skinsOf(s.id).length) out.push(`<button class="btn small" data-skins="${s.id}" title="조사원 카드·별채에 보이는 무늬${m.skin ? ` · 지금 ${esc(PET_SKINS[m.skin]?.name || '')}` : ''}">무늬</button>`);
     return out.join('');
   };
-  const cardHtml = s => { const m = mine.get(s.id), kind = KINDS[PETS[s.id]?.kind] || ''; return `<div class="pet-card g${s.grade} ${m ? '' : 'locked'}" data-psc="${esc(s.id)}">
+  const findOf = s => { const m = mine.get(s.id); return [s.name, m?.nick, KINDS[PETS[s.id]?.kind], GRADE[s.grade]].filter(Boolean).join(' ').toLowerCase(); };
+  const cardHtml = s => { const m = mine.get(s.id), kind = KINDS[PETS[s.id]?.kind] || ''; return `<div class="pet-card g${s.grade} ${m ? '' : 'locked'}" data-psc="${esc(s.id)}" data-mk-cat="${m ? 'mine' : 'locked'}" data-mk-name="${esc(findOf(s))}">
       <span class="pet-face" data-tip="${esc(`${s.name}${kind ? ` · ${kind}` : ''} — ${PETS[s.id]?.desc || ''}`)}"><img src="${petImage(s.id, m?.adult, { dark: !m, scale: 3, skin: m?.skin })}" alt=""><b>${esc(m?.nick || s.name)}</b></span><small>${kind ? `<i class="pet-kind">${esc(kind)}</i>` : ''}${GRADE[s.grade]}${m ? ` · 친밀도 ${m.affinity}` : ''}</small>
-      ${m ? `<span class="pet-act">${acts(s)}<button class="linkish small" data-nick="${s.id}">별명</button>${m.grown ? `<button class="linkish small" data-look="${s.id}" data-baby="${m.baby ? '' : '1'}" title="조사원 카드·별채에 보이는 모습">${m.baby ? '자란 모습으로' : '아기 모습으로'}</button>` : ''}${skinsOf(s.id).length ? `<button class="linkish small" data-skins="${s.id}" title="조사원 카드·별채에 보이는 무늬">무늬${m.skin ? ` · ${esc(PET_SKINS[m.skin]?.name || '')}` : ''}</button>` : ''}</span>` : `<small class="muted">${esc(s.how || '')}</small>`}</div>`; };
+      ${m ? `<span class="pet-btns">${acts(s, m)}</span>` : `<small class="muted">${esc(s.how || '')}</small>`}</div>`; };
   const parts = () => ({ help: helpHtml(), slots: slotsHtml(), bag: bagHtml(), head: headHtml() });
+  const pf = { cat: 'all', q: '' };
   const last = parts(), lastCard = new Map((ps.species || []).map(s => [s.id, cardHtml(s)]));
   const body = `<div data-ps="help">${last.help}</div><div data-ps="slots">${last.slots}</div><div data-ps="bag">${last.bag}</div>
     <h4 data-ps="head">${last.head}</h4>
-    <div class="pet-codex">${[...lastCard.values()].join('')}</div>`;
+    ${listFilterHtml(pf, { cats: PET_CATS, label: '동무 찾기', cls: 'pet-find' })}
+    <div class="pet-codex">${[...lastCard.values()].join('')}</div><p class="muted small pet-none" hidden>찾는 동무가 없습니다.</p>`;
   const root = openModal({ title: '꼬마 동무', body, wide: true, onClose: () => {
     if (!houseSync) return; houseSync = false;
     if (!el || cabin || !snap?.open) return;
@@ -703,9 +711,11 @@ async function openPets(keepY = 0) {
     const p = parts();
     for (const [k, h] of Object.entries(p)) { if (last[k] === h) continue; last[k] = h; const x = root.querySelector(`[data-ps="${k}"]`); if (x) x.innerHTML = h; }
     for (const s of ps.species || []) { const h = cardHtml(s); if (lastCard.get(s.id) === h) continue; lastCard.set(s.id, h); const x = root.querySelector(`[data-psc="${CSS.escape(s.id)}"]`); if (x) x.outerHTML = h; }
+    refind();
     syncHouse();
   };
   const setSkin = (id, r) => { const m = mine.get(id); if (m) m.skin = r?.skin ?? null; sync(); };
+  const refind = bindListFilter(root, pf, () => $$('.pet-codex .pet-card', root), n => { const e = $('.pet-none', root); if (e) e.hidden = n > 0; });
   const mb = $('.modal-body', root), back = () => { if (mb && typeof keepY === 'number' && keepY > 0) mb.scrollTop = keepY; };
   const t0 = Date.now();
   back(); setTimeout(() => { if (!userScrolledSince(t0)) back(); }, 40);
