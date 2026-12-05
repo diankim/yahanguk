@@ -29,7 +29,44 @@ TABLE = '''
 1:50 2:05 2:20 3:25 2:25 1:20 1:30 0:45 -
 '''
 HANUL_ROUTES = [('pd_city', 'bs_town', 80), ('pd_city', 'jb_village', 100), ('jb_village', 'ho_city', 100), ('bs_town', 'ho_city', 145), ('pd_city', 'ho_city', 180), ('bs_town', 'jb_village', 160)]
-CROSS = [('river_ferry', 'pd_city', 120)]
+CROSS = [
+    ('river_ferry', 'pd_city', 120),
+    ('river_ferry', 'jb_village', 200),
+    ('river_ferry', 'bs_town', 120),
+    ('river_ferry', 'ho_city', 235),
+    ('sleeping_port', 'pd_city', 90),
+    ('sleeping_port', 'jb_village', 165),
+    ('sleeping_port', 'bs_town', 105),
+    ('sleeping_port', 'ho_city', 225),
+    ('star_observatory', 'pd_city', 105),
+    ('star_observatory', 'jb_village', 175),
+    ('star_observatory', 'bs_town', 125),
+    ('star_observatory', 'ho_city', 245),
+    ('iron_monastery', 'pd_city', 170),
+    ('iron_monastery', 'jb_village', 230),
+    ('iron_monastery', 'bs_town', 190),
+    ('iron_monastery', 'ho_city', 305),
+    ('ember_village', 'pd_city', 140),
+    ('ember_village', 'jb_village', 220),
+    ('ember_village', 'bs_town', 130),
+    ('ember_village', 'ho_city', 225),
+    ('banyo_village', 'pd_city', 165),
+    ('banyo_village', 'jb_village', 245),
+    ('banyo_village', 'bs_town', 150),
+    ('banyo_village', 'ho_city', 245),
+    ('lamp_rest', 'pd_city', 205),
+    ('lamp_rest', 'jb_village', 285),
+    ('lamp_rest', 'bs_town', 190),
+    ('lamp_rest', 'ho_city', 285),
+    ('hidden_bazaar', 'pd_city', 215),
+    ('hidden_bazaar', 'jb_village', 290),
+    ('hidden_bazaar', 'bs_town', 200),
+    ('hidden_bazaar', 'ho_city', 295),
+    ('red_moon_fort', 'pd_city', 270),
+    ('red_moon_fort', 'jb_village', 340),
+    ('red_moon_fort', 'bs_town', 255),
+    ('red_moon_fort', 'ho_city', 350),
+]
 
 
 def mins(s):
@@ -108,7 +145,7 @@ def parts():
 
 TITLE_CAT = '교역'
 TITLES = [
-    ('tr_cross', '물을 건넌 장사꾼', 'cross', 1, 2, {'travel_time_pct': -2}, False, '배를 직접 타고 처음 바다를 건넌다(구름나루 ↔ 파도너울성)', '제 배를 몰거나 얻어 타고 처음으로 큰 바다를 건넜습니다.'),
+    ('tr_cross', '물을 건넌 장사꾼', 'cross', 1, 2, {'travel_time_pct': -2}, False, '배를 직접 타고 처음 바다를 건넌다(본토 ↔ 건넛누리)', '제 배를 몰거나 얻어 타고 처음으로 큰 바다를 건넜습니다.'),
     ('tr_sold_1', '뱃짐 장수', 'sold', 30000, 2, {'rare_loot_pct': 1, 'gather_qty_pct': 1}, False, '교역품을 정가 합 30,000전어치 판다', '항구마다 뱃짐을 풀어 이름이 조금씩 알려졌습니다.'),
     ('tr_sold_2', '물길의 객주', 'sold', 150000, 3, {'rare_loot_pct': 2, 'gather_qty_pct': 2}, False, '교역품을 정가 합 150,000전어치 판다', '물길을 따라 오가는 짐 가운데 제 몫이 적지 않습니다.'),
     ('tr_sold_3', '열세 나루 큰손', 'sold', 300000, 4, {'rare_loot_pct': 3, 'gather_qty_pct': 2, 'travel_time_pct': -2}, False, '교역품을 정가 합 300,000전어치 판다', '열세 나루 객주들이 배가 닿기 전부터 자리를 비워 둡니다.'),
