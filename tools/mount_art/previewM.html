@@ -12,6 +12,7 @@ import { MULE_KIN, muleKinFn } from './mulekin.js';
 import { OX_KIN, oxKinFn } from './oxkin.js';
 import { BEAST_KIN, beastKinFn } from './beastkin.js';
 import { BIRD_KIN, birdKinFn } from './birdkin.js';
+import { BIG_KIN, bigKinFn } from './bigkin.js';
 import { avatarPixels, defaultLook, AW } from '../../assets/js/housing/avatarsprite.js';
 import { scrollScene } from './scroll.js';
 const LOOKS = [
@@ -22,6 +23,7 @@ const LOOKS = [
 ];
 const MOUNTS = { mule: [mule, '짐노새 · 1인'], horse: [horse2, '야행마 · 2인'], buffalo: [buffalo, '억새 물소 · 3인'], yak: [yak, '방울 털소 · 4인'] };
 for (const [id, [n, c]] of Object.entries(HORSE_KIN)) MOUNTS[id] = [kinFn(id), `${n} · ${c}인`];
+for (const [id, [n, c]] of Object.entries(BIG_KIN)) MOUNTS[id] = [bigKinFn(id), `${n} · ${c}인`];
 for (const [id, [n, c]] of Object.entries(BIRD_KIN)) MOUNTS[id] = [birdKinFn(id), `${n} · ${c}인`];
 for (const [id, [n, c]] of Object.entries(BEAST_KIN)) MOUNTS[id] = [beastKinFn(id), `${n} · ${c}인`];
 for (const [id, [n, c]] of Object.entries(OX_KIN)) MOUNTS[id] = [oxKinFn(id), `${n} · ${c}인`];
