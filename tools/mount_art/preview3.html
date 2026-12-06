@@ -15,14 +15,9 @@ function compose(frame, n) {
   g.c.forEach((c, i) => P(i % W, Math.floor(i / W) + Y0, c));
   const rs = seats.slice(0, n).map(([sx, sy], j) => ({ sx, sy, j, r: riderPixels(LOOKS[j], (frame + j * 3) % 9 === 0 ? 'blink' : 'stand') }));
   for (const { sx, sy, j, r } of rs) {
-    const cut = Math.round(r.H * 0.86), bx = sx - Math.floor(r.W / 2), by = sy + Y0 - cut + 1;
-    for (let y = 0; y < cut; y++) for (let x = 0; x < r.W; x++) { const c = r.px[y * r.W + x]; if (c) P(bx + x, by + y, c); }
-    const hip = [sx + 1, sy + Y0 + 1];
-    const leg = [[hip[0] - 1, hip[1]], [hip[0] + 3, hip[1] + 4], [hip[0] + 2, hip[1] + 9]];
-    for (let i = 0; i < leg.length - 1; i++) { const [x0, y0] = leg[i], [x1, y1] = leg[i + 1], m = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let t = 0; t <= m; t++) { const x = Math.round(x0 + (x1 - x0) * t / m), y = Math.round(y0 + (y1 - y0) * t / m); P(x - 1, y, '#1a120e'); P(x, y, r.legC); P(x + 1, y, r.legC); P(x + 2, y, '#1a120e'); } }
-    P(hip[0], hip[1] + 11, '#2a1c14'); P(hip[0] + 1, hip[1] + 11, '#2a1c14'); P(hip[0] + 2, hip[1] + 11, '#2a1c14'); P(hip[0] + 3, hip[1] + 11, '#1a120e');
-    const sh = [bx + r.W - 5, by + cut - 5];
-    P(sh[0] + 1, sh[1] + 1, r.shirt); P(sh[0] + 2, sh[1] + 2, r.shirt); P(sh[0] + 3, sh[1] + 2, r.skin); P(sh[0] + 4, sh[1] + 2, r.skin);
+    const hipRow = Math.round(r.H * 0.78), bx = sx - Math.floor(r.W / 2), by = sy + Y0 - hipRow + 1;
+    for (let y = 0; y < r.H; y++) for (let x = 0; x < r.W; x++) { const c = r.px[y * r.W + x]; if (c) P(bx + x, by + y, c); }
+    g.c.forEach((c, i) => { const x = i % W, y = Math.floor(i / W); if (c && g.z[i] >= 1.4 && Math.abs(x - sx) <= Math.floor(r.W / 2) && y >= sy - 1 && y <= sy + 1) P(x, y + Y0, c); });
   }
   return { W, H, px };
 }
