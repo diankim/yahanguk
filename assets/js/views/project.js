@@ -37,7 +37,8 @@ function body(v) {
         <small class="muted">${PROJECT.lapLine}${helpQ(PROJECT.lapTip(kind), '바퀴 안내')} · 모두 ${fmt.num(v.total)}몫</small>`
       : `<div class="pj-bar"><span>${v.stage + 1}단계</span>${bar(v.points, v.goal || 1, 'gold')}<b>${fmt.num(v.points)} / ${fmt.num(v.goal)}몫 · ${pct}%</b></div>
         <small class="muted">단계 목표${helpQ(PROJECT.goalTip(kind), '목표 안내')} · 이번 단계에 힘을 보탠 조사원 ${fmt.num(v.givers || 0)}명</small>`}</div>
-    <dl class="kv pj-mine"><div><dt>오늘 내 몫</dt><dd>${fmt.num(Math.min(v.today?.pts || 0, v.today?.cap || 0))} / ${fmt.num(v.today?.cap || 0)} <small class="muted">· 모든 사업 합쳐</small>${v.today?.own_cap ? ` <small class="${(v.today.here || 0) >= v.today.own_cap ? 'warn' : 'muted'}">· 내 세력 사업 ${fmt.num(v.today.here || 0)} / ${fmt.num(v.today.own_cap)}${helpQ(PROJECT.ownTip(), '내 세력 상한')}</small>` : v.today?.here && v.today.here !== v.today.pts ? ` <small class="muted">· 여기 ${fmt.num(v.today.here)}</small>` : ''}</dd></div>
+    <dl class="kv pj-mine"><div><dt>오늘 내 몫</dt><dd>${fmt.num(Math.min(v.today?.pts || 0, v.today?.cap || 0))} / ${fmt.num(v.today?.cap || 0)} <small class="muted">· 모든 사업 합쳐</small>${v.reward !== 'merit' && v.today?.here && v.today.here !== v.today.pts ? ` <small class="muted">· 여기 ${fmt.num(v.today.here)}</small>` : ''}</dd></div>
+      ${v.today?.own_cap ? `<div><dt>내 세력 사업</dt><dd><span class="${ownOf(v) >= v.today.own_cap ? 'warn' : ''}">${fmt.num(Math.min(ownOf(v), v.today.own_cap))} / ${fmt.num(v.today.own_cap)}</span> <small class="muted">· 오늘${ownOf(v) >= v.today.own_cap ? ' 다 참, 남은 몫은 돕기·공동 사업에' : ''}</small>${helpQ(PROJECT.ownTip(), '내 세력 상한')}</dd></div>` : ''}
       ${`<div><dt>${after ? '이번 바퀴 내 몫' : '이번 단계 내 몫'}</dt><dd>${fmt.num(v.mine?.cur || 0)}${v.mine?.need ? ` <small class="${(v.mine.cur || 0) >= v.mine.need ? 'ok' : 'muted'}">(기념품 ${fmt.num(v.mine.need)}몫${helpQ(PROJECT.mementoTip(), '기념품 안내')})</small>` : ''}</dd></div>`}
       <div><dt>내 누계</dt><dd>${fmt.num(v.mine?.total || 0)}몫</dd></div></dl>
     ${v.benefit && !v.benefit.ok ? `<p class="hint warn">${icon('pin', 14)} ${esc(v.benefit.why)}</p>` : ''}
@@ -49,9 +50,10 @@ function body(v) {
   </div>`;
 }
 
+const ownOf = v => v.today?.own ?? (v.reward === 'merit' ? v.today?.here || 0 : 0);
 function dayLeft(v) {
   const t = v.today || {}, all = Math.max(0, (t.cap || 0) - (t.pts || 0));
-  return t.own_cap ? Math.min(all, Math.max(0, t.own_cap - (t.here || 0))) : all;
+  return v.reward === 'merit' && t.own_cap ? Math.min(all, Math.max(0, t.own_cap - ownOf(v))) : all;
 }
 function meritBox(v) {
   const g = v.merit_give; if (!g) return '';
