@@ -14,6 +14,7 @@ import { BEAST_KIN, beastKinFn } from './beastkin.js';
 import { BIRD_KIN, birdKinFn } from './birdkin.js';
 import { BIG_KIN, bigKinFn } from './bigkin.js';
 import { CART_KIN, cartKinFn } from './cartkin.js';
+import { BOAT_KIN, boatKinFn } from './boatkin.js';
 import { avatarPixels, defaultLook, AW } from '../../assets/js/housing/avatarsprite.js';
 import { scrollScene } from './scroll.js';
 const LOOKS = [
@@ -24,6 +25,7 @@ const LOOKS = [
 ];
 const MOUNTS = { mule: [mule, '짐노새 · 1인'], horse: [horse2, '야행마 · 2인'], buffalo: [buffalo, '억새 물소 · 3인'], yak: [yak, '방울 털소 · 4인'] };
 for (const [id, [n, c]] of Object.entries(HORSE_KIN)) MOUNTS[id] = [kinFn(id), `${n} · ${c}인`];
+for (const [id, [n, c]] of Object.entries(BOAT_KIN)) MOUNTS[id] = [boatKinFn(id), `${n} · ${c}인`];
 for (const [id, [n, c]] of Object.entries(CART_KIN)) MOUNTS[id] = [cartKinFn(id), `${n} · ${c}인`];
 for (const [id, [n, c]] of Object.entries(BIG_KIN)) MOUNTS[id] = [bigKinFn(id), `${n} · ${c}인`];
 for (const [id, [n, c]] of Object.entries(BIRD_KIN)) MOUNTS[id] = [birdKinFn(id), `${n} · ${c}인`];
@@ -51,7 +53,7 @@ function paint(cv, fn, frame, scaleCss, phase) {
 }
 const keys = (new URLSearchParams(location.search).get('m') || 'mule,horse,buffalo,yak').split(',');
 const sheet = document.getElementById('sheet'), bigs = [];
-for (const k of keys) { const cv = document.createElement('canvas'); cv.className = 'big'; sheet.append(cv); bigs.push([cv, k]); }
+for (const k of keys) { const fig = document.createElement('figure'); fig.style.cssText = 'margin:0;display:inline-flex;flex-direction:column;align-items:center;font:12px sans-serif;color:#ddd'; const cv = document.createElement('canvas'); cv.className = 'big'; fig.append(cv); const cap = document.createElement('figcaption'); cap.textContent = MOUNTS[k]?.[1] || k; fig.append(cap); sheet.append(fig); bigs.push([cv, k]); }
 const NAME = { dawn: '해돋이', day: '한낮', dusk: '땅거미', night: '삼경' };
 const SCN = { mule: ['city', 'day'], horse: ['shrine', 'dusk'], buffalo: ['wild', 'dawn'], yak: ['wild', 'night'] };
 const out = document.getElementById('out'), boxes = [];
