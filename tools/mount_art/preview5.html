@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../../assets/app.css">
-<style>body{padding:16px;background:var(--bg)} .wrap{max-width:480px;margin:0 auto 14px} .scene > canvas.ride{position:absolute;right:10px;bottom:6px;z-index:2;image-rendering:pixelated} .scene > .tint{position:absolute;inset:0;z-index:1;pointer-events:none} .big{image-rendering:pixelated;background:#cfc6b8;margin:4px}</style>
+<style>body{padding:16px;background:var(--bg)} .wrap{max-width:480px;margin:0 auto 14px} .scene > canvas.ride{position:absolute;right:10px;bottom:6px;z-index:2;image-rendering:pixelated} .scene > .tint{position:absolute;inset:0;z-index:1;pointer-events:none} .scene-fx[data-p=dawn]{background:color-mix(in srgb,#a8c8ff 10%,transparent)} .big{image-rendering:pixelated;background:#cfc6b8;margin:4px}</style>
 </head><body><div class="wrap" id="sheet"></div><div id="out"></div>
 <script type="module">
 import { horse2 as horse, FRAMES } from './horse2.js';
@@ -9,7 +9,7 @@ import { riderPixels } from './rider.js';
 import { scrollScene } from './scroll.js';
 const LOOKS = [{ ...defaultLook('scout'), hair: 'pony', hair_color: 'black', eyes: 'sparkle', skin: 'fair' }, { ...defaultLook('medic'), hair: 'bob', hair_color: 'chestnut', eyes: 'droopy', skin: 'warm' }];
 const KH = 5, KR = 3, LIFT = 3;
-const TONE = { dawn: [1.04, .93, .86, 0], day: [1, 1, 1, 0], dusk: [1.02, .8, .84, 0], night: [.58, .64, .9, 6] };
+const TONE = { dawn: [.9, .98, 1.12, 10], day: [1, 1, 1, 0], dusk: [1.02, .8, .84, 0], night: [.58, .64, .9, 6] };
 const tone = (hex, t) => { if (!t || t === TONE.day) return hex; const v = parseInt(hex.slice(1, 7), 16), c = [v >> 16, (v >> 8) & 255, v & 255].map((x, i) => Math.min(255, Math.round(x * t[i] + t[3]))); return '#' + c.map(x => x.toString(16).padStart(2, '0')).join(''); };
 function paint(cv, frame, n, scaleCss, phase) {
   const T = TONE[phase];
