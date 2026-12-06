@@ -1,5 +1,6 @@
 import { put, rect, line } from './paint.js';
-import { horse2, PAL2, fillShaded } from './horse2.js';
+import { horse2, PAL2 } from './horse2.js';
+import { deer } from './deer.js';
 
 const pal = (o) => ({ ...PAL2, ...o });
 const coat = (hi, base, sh, dk, fhi, fbase, fsh, fdk) => ({ hi, base, sh, dk, fhi, fbase, fsh, fdk });
@@ -24,16 +25,15 @@ const mist = (g, P, f) => {
     put(g, xx + L + 1, y + 1, P.mist3, 2.2); put(g, xx - 1, y + 1, P.mist3, 2.2);
   }
 };
-const spots = (g, P) => { for (const [x, y] of [[30, 26], [36, 24], [42, 27], [24, 28], [47, 25]]) put(g, x, y, P.spot, 0.25); };
 
 export const HORSE_KIN = {
   tn_white_horse: ['비무 장원 백마', 2, pal({ ...WHITE, mane: ['#ffffff', '#e6e2da', '#c9c2b4', '#a59d8c'], muzzle: '#d8c8bc', cloth: '#c8343c', clothd: '#8a2028', clothh: '#e8606a' }), { decor: tassel }],
   first_night_horse: ['첫 밤 흑마', 2, pal({ ...BLACK, mane: ['#4c5c9c', '#33406e', '#232c4e', '#151a30'], muzzle: '#3a3646', cloth: '#2c3a6c', clothd: '#1c2650', clothh: '#4a5c9c', gold: '#d8e0f0', goldd: '#8a94b0' }), { mane: 'stars' }],
   fm_night_office: ['등롱 백마', 4, pal({ ...WHITE, mane: ['#ffffff', '#e6e2da', '#c9c2b4', '#a59d8c'], muzzle: '#d8c8bc', cloth: '#2c4a8c', clothd: '#1c3266', clothh: '#4e6eb0', seat: '#6a4a36', seath: '#8a6a4a' }), { seat4: true, decor: lantern }],
   fm_southern_remnant: ['불갈기 말', 4, pal({ ...coat('#d8784c', '#a84a2c', '#7c3420', '#52200f', '#94452a', '#76351f', '#5c2816', '#3e1a0e'), flame: ['#fff2a0', '#ffb040', '#e8602a', '#a02818'], muzzle: '#c08060', cloth: '#3a2a26', clothd: '#241a18', clothh: '#5a4038', gold: '#ff9a40', goldd: '#b05a20' }), { seat4: true, mane: 'flame', decor: sparks }],
-  mist_deer: ['안개 사슴', 2, pal({ ...coat('#e2e8ee', '#b8c4d0', '#909eae', '#6a788a', '#a8b4c2', '#8e9aa8', '#76828f', '#5a6572'), antler: ['#f2f0e8', '#cfccc0'], tailw: '#ffffff', muzzle: '#d8dee6', mist: '#f4f8fc', mist2: '#dfe7ef', mist3: '#c8d2dc', spot: '#eef2f6', cloth: '#7e98b0', clothd: '#5c7690', clothh: '#a8bcd0', gold: '#e8eef4', goldd: '#a8b8c8' }), { ears: 'antler', tail: 'short', mane: 'none', decor: (g, P, f) => { spots(g, P); mist(g, P, f); } }],
-  moon_elk: ['월광록', 4, pal({ ...coat('#f4f6fb', '#ccd4e4', '#a2aec6', '#7a88a4', '#b8c2d6', '#9ca8c0', '#8490aa', '#66728c'), antler: ['#f8f4dc', '#d8d0a8'], antlerGlow: '#fff8c0', tailw: '#ffffff', muzzle: '#e0e6f0', cloth: '#3c4a7c', clothd: '#28325a', clothh: '#5c6ca0', gold: '#f0e0a0', goldd: '#a8985a' }), { ears: 'antler', tail: 'short', mane: 'none', seat4: true }],
-  rb_mount_jaebit: ['흑단 뿔 사슴', 4, pal({ ...BLACK, antler: ['#3a3640', '#26232c'], antlerGlow: '#d8dce6', tailw: '#5a5666', muzzle: '#3e3a48', cloth: '#4a5a4a', clothd: '#2e3a30', clothh: '#6a7c68', gold: '#c8ccd4', goldd: '#7c8088' }), { ears: 'antler', tail: 'short', mane: 'none', seat4: true }],
+  mist_deer: ['안개 사슴', 2, pal({ ...coat('#e2e8ee', '#b8c4d0', '#909eae', '#6a788a', '#a8b4c2', '#8e9aa8', '#76828f', '#5a6572'), antler: ['#f2f0e8', '#cfccc0'], tailw: '#ffffff', muzzle: '#d8dee6', mist: '#f4f8fc', mist2: '#dfe7ef', mist3: '#c8d2dc', spot: '#eef2f6', cloth: '#7e98b0', clothd: '#5c7690', clothh: '#a8bcd0', gold: '#e8eef4', goldd: '#a8b8c8' }), { deer: true, ears: 'antler', spots: true, decor: (g, P, f) => mist(g, P, f) }],
+  moon_elk: ['월광록', 4, pal({ ...coat('#f4f6fb', '#ccd4e4', '#a2aec6', '#7a88a4', '#b8c2d6', '#9ca8c0', '#8490aa', '#66728c'), antler: ['#f8f4dc', '#d8d0a8'], antlerGlow: '#fff8c0', tailw: '#ffffff', muzzle: '#e0e6f0', cloth: '#3c4a7c', clothd: '#28325a', clothh: '#5c6ca0', gold: '#f0e0a0', goldd: '#a8985a' }), { deer: true, ears: 'antler', seat4: true }],
+  rb_mount_jaebit: ['흑단 뿔 사슴', 4, pal({ ...BLACK, nose: '#0c0b10', antler: ['#3a3640', '#26232c'], antlerGlow: '#d8dce6', tailw: '#5a5666', muzzle: '#3e3a48', cloth: '#4a5a4a', clothd: '#2e3a30', clothh: '#6a7c68', gold: '#c8ccd4', goldd: '#7c8088' }), { deer: true, ears: 'antler', seat4: true }],
 };
 
-export const kinFn = id => { const [, , P, o] = HORSE_KIN[id]; return f => horse2(f, P, o); };
+export const kinFn = id => { const [, , P, o] = HORSE_KIN[id]; return f => (o.deer ? deer : horse2)(f, P, o); };

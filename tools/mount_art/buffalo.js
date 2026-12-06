@@ -19,8 +19,8 @@ function leg(g, x, y, [sx, lift], z, T, P, back) {
   rect(g, Math.round(h[0]) - 2, Math.round(h[1] + 1), 6, 1, P.hoof[2], z + 0.06);
 }
 
-export function buffalo(frame = 0, P = PAL_BUF) {
-  const g = canvas(114, 62), W = walk(frame), sw = Math.sin(W.p * Math.PI * 2);
+export function buffalo(frame = 0, P = PAL_BUF, o = {}) {
+  const g = canvas(114, 72, 10), W = walk(frame), sw = Math.sin(W.p * Math.PI * 2);
   const FT = [P.fhi, P.fbase, P.fsh, P.fdk], NT = [P.hi, P.base, P.sh, P.dk];
   const stride = ([a, b]) => [a * 0.8, b * 0.8];
   leg(g, 80, 40, stride(W.ff), -2, FT, P, false);
@@ -49,13 +49,17 @@ export function buffalo(frame = 0, P = PAL_BUF) {
   line(g, [[36, 39], [70, 40]], P.dk, 0.2);
   leg(g, 76, 41, stride(W.fn), 2, NT, P, false);
   leg(g, 23, 41, stride(W.hn), 2, NT, P, true);
+  let seats;
+  if (o.tack === 'bench') seats = benchLong(g, P);
+  else if (o.tack === 'cloth2') seats = cloth2(g, P);
+  else {
   const mat = [[26, 17], [77, 14], [80, 30], [24, 33]];
   fillShaded(g, mat, 1.3, P.reed);
   for (let x = 27; x < 79; x += 2) line(g, [[x, 16 - (x - 26) * 0.06], [x + (x % 4 ? 0.5 : -0.5), 31 - (x - 26) * 0.04]], (x % 4) ? P.reed[2] : P.reedh, 1.31);
   for (let y = 20; y < 31; y += 4) line(g, [[26, y + 1], [79, y - 2]], P.reed[3], 1.32);
   for (let x = 25; x < 80; x += 3) line(g, [[x, 32 - (x - 24) * 0.05], [x + (x % 2), 35 - (x - 24) * 0.05]], P.tuft[x % 3], 1.33);
   line(g, [[24, 33], [80, 30]], P.red, 1.34);
-  const seats = [{ x: 37, y: 16, row: 0 }, { x: 51, y: 15.5, row: 0 }, { x: 65, y: 14.5, row: 0 }];
+  seats = [{ x: 37, y: 16, row: 0 }, { x: 51, y: 15.5, row: 0 }, { x: 65, y: 14.5, row: 0 }];
   for (const s of seats) {
     const cush = [[s.x - 5, s.y + 1], [s.x + 5, s.y + 0.5], [s.x + 5, s.y - 1.5], [s.x - 5, s.y - 1]];
     fillShaded(g, cush, 1.5, [P.reedh, P.reed[0], P.reed[1], P.reed[2]]);
@@ -63,10 +67,42 @@ export function buffalo(frame = 0, P = PAL_BUF) {
   }
   line(g, [[44, 15], [45, 38]], P.rope, 1.6); line(g, [[45, 15], [46, 38]], P.roped, 1.6);
   line(g, [[58, 14], [59, 38]], P.rope, 1.6); line(g, [[59, 14], [60, 38]], P.roped, 1.6);
+  }
   line(g, [[96, 18], [96, 36], [90, 38]], P.rope, 1.2); put(g, 96, 30, P.gold, 1.25); put(g, 95, 31, P.gold, 1.25);
   line(g, [[104, 30], [96, 34], [82, 32], [77, 26]], P.roped, 1.15);
   for (let i = 0; i < 3; i++) put(g, 88 + i, 38 + (i % 2), P.red, 1.21);
+  o.decor?.(g, P, frame, sw);
   outline(g);
+  o.after?.(g, P, frame, sw);
+  seats = seats.map(q => ({ ...q, y: q.y + g.oy }));
   lip(g, seats, 1.5);
   return { g, seats, bob: Math.round(0.5 - 0.5 * Math.cos(W.p * Math.PI * 4)) };
+}
+
+function cloth2(g, P) {
+  const C = P.cloth;
+  fillShaded(g, [[32, 16.5], [72, 14], [75, 31], [30, 33]], 1.3, C);
+  line(g, [[30, 31], [75, 29]], P.gold, 1.31); line(g, [[30, 32], [75, 30]], P.goldd || C[3], 1.31);
+  for (let x = 34; x < 73; x += 5) { put(g, x, 23, P.gold, 1.32); put(g, x + 1, 24, P.gold, 1.32); put(g, x - 1, 24, P.gold, 1.32); put(g, x, 25, P.gold, 1.32); }
+  for (const x of [36, 48, 60, 70]) { line(g, [[x, 33], [x, 35]], P.gold, 1.32); }
+  const seats = [{ x: 44, y: 15.5, row: 0 }, { x: 58, y: 14.5, row: 0 }];
+  for (const s of seats) fillShaded(g, [[s.x - 6, s.y + 1], [s.x + 6, s.y + 0.5], [s.x + 6, s.y - 1.5], [s.x - 6, s.y - 1]], 1.5, P.seatT || [C[0], C[1], C[2], C[3]]);
+  line(g, [[51, 15], [52, 38]], P.rope, 1.6); line(g, [[52, 15], [53, 38]], P.roped, 1.6);
+  return seats;
+}
+function benchLong(g, P) {
+  const C = P.cloth, WD = P.wood;
+  fillShaded(g, [[28, 17], [78, 14], [81, 33], [26, 35]], 1.3, C);
+  line(g, [[26, 33], [81, 31]], P.gold, 1.31); line(g, [[26, 34], [81, 32]], P.goldd, 1.31);
+  for (let x = 30; x < 80; x += 6) { line(g, [[x, 35 - (x - 26) * 0.03], [x, 37 - (x - 26) * 0.03]], P.gold, 1.32); }
+  fillShaded(g, [[32, 15], [78, 12], [78, 15], [32, 18]], 1.4, WD);
+  fillShaded(g, [[38, 8], [80, 5], [80, 13], [38, 16]], 1.5, [WD[1], WD[2], WD[2], WD[3]]);
+  for (let x = 44; x < 80; x += 8) line(g, [[x, 9 - (x - 38) * 0.07], [x, 15 - (x - 38) * 0.07]], WD[3], 1.51);
+  fillShaded(g, [[38, 7], [80, 4], [80, 5.5], [38, 8.5]], 1.53, [C[0], C[1], C[1], C[2]]);
+  for (const x of [37, 81]) { line(g, [[x, -1 - (x - 37) * 0.07], [x, 16 - (x - 37) * 0.07]], WD[2], 1.45); put(g, x, -2 - (x - 37) * 0.07, P.gold, 1.46); }
+  line(g, [[37, 0], [81, -3]], WD[1], 1.46);
+  fillShaded(g, [[32, 14], [79, 10.5], [79, 12], [32, 15.5]], 1.7, [C[0], C[1], C[1], C[2]]);
+  for (const x of [31, 80]) { line(g, [[x, 9 - (x - 31) * 0.07], [x, 18 - (x - 31) * 0.07]], WD[1], 1.75); put(g, x, 8 - (x - 31) * 0.07, P.gold, 1.76); }
+  line(g, [[50, 16], [51, 38]], P.rope, 1.6); line(g, [[64, 15], [65, 38]], P.rope, 1.6);
+  return [{ x: 48, y: 7, row: 1 }, { x: 66, y: 5.5, row: 1 }, { x: 42, y: 14, row: 0 }, { x: 60, y: 12.5, row: 0 }];
 }

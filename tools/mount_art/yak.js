@@ -24,7 +24,7 @@ function fringe(g, x0, x1, ybot, len, z, ramp, sw, seed) {
   }
 }
 
-export function yak(frame = 0, P = PAL_YAK) {
+export function yak(frame = 0, P = PAL_YAK, o = {}) {
   const g = canvas(122, 82), W = walk(frame), sw = Math.sin(W.p * Math.PI * 2);
   const FT = [P.fhi, P.fbase, P.fsh, P.fdk], NT = [P.hi, P.base, P.sh, P.dk];
   const st = ([a, b]) => [a * 0.7, b * 0.8];
@@ -72,6 +72,7 @@ export function yak(frame = 0, P = PAL_YAK) {
   fillShaded(g, [[36, near.y - 1], [86, near.y - 4.5], [86, near.y - 2.5], [36, near.y + 1]], 1.7, [P.cloth[0], P.cloth[1], P.cloth[1], P.cloth[2]]);
   for (const x of [35, 87]) { line(g, [[x, near.y - 8 - (x - 36) * 0.07], [x, near.y + 3 - (x - 36) * 0.07]], WD[1], 1.75); put(g, x, near.y - 9 - (x - 36) * 0.07, P.gold, 1.76); }
   line(g, [[60, 24], [61, 44]], WD[3], 1.6);
+  o.decor?.(g, P, frame, sw);
   outline(g);
   const seats = [{ x: 50, y: far.y - 0.5, row: 1 }, { x: 70, y: far.y - 2, row: 1 }, { x: 45, y: near.y - 0.5, row: 0 }, { x: 65, y: near.y - 2, row: 0 }];
   lip(g, seats, 1.5);
