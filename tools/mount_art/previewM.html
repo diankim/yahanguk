@@ -45,8 +45,8 @@ function paint(cv, fn, frame, scaleCss, phase) {
   const ride = row => seats.forEach((s, j) => {
     if (s.row !== row) return;
     const a = avatarPixels(LOOKS[j % LOOKS.length], s.stand ? ['walk', 'stand', 'walk2', 'stand'][Math.floor(frame / 2) % 4] : (frame + j * 5) % 23 === 0 ? 'blink' : 'stand');
-    const ox = s.x * KH - Math.round(AW * KR / 2), oy = s.stand ? (s.y + TOP) * KH - AH * KR : (s.y + Y0 - LIFT) * KH - 28 * KR - lag;
-    a.forEach((col, i) => { if (col) { c.fillStyle = tone(col, T); c.fillRect(ox + (i % AW) * KR, oy + Math.floor(i / AW) * KR, KR, KR); } });
+    const K = s.k || KR, ox = s.x * KH - Math.round(AW * K / 2), oy = s.stand ? (s.y + TOP) * KH - AH * K : (s.y + Y0 - LIFT) * KH - 28 * KR - lag;
+    a.forEach((col, i) => { if (col) { c.fillStyle = tone(col, T); c.fillRect(ox + (i % AW) * K, oy + Math.floor(i / AW) * K, K, K); } });
   });
   layer(-1e10, 5); ride(1); layer(5, 6); ride(0); layer(6, 1e10);
   if (scaleCss) cv.style.width = (cv.width * scaleCss) + 'px';

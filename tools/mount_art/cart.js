@@ -21,7 +21,7 @@ function bed(g, P, x0, x1, y) {
 }
 
 export function cartBody(frame, P, o) {
-  const W = o.kind === 'hand' ? 74 : (o.w || 64), g = canvas(W, 84, 0), kind = o.kind || 'wagon';
+  const W = o.kind === 'hand' ? 80 : (o.w || 64), g = canvas(W, 84, 0), kind = o.kind || 'wagon';
   const y = o.bedY || 58, x0 = 4, x1 = W - 6;
   let seats = [];
   if (kind === 'hand') {
@@ -37,7 +37,7 @@ export function cartBody(frame, P, o) {
     line(g, [[16, 75], [15, 82]], P.plank[3], 0.9);
     wheel(g, 27, 77, 6, frame, P, 2);
     outline(g);
-    return { g, seats: [{ x: 62, y: 83, row: 0, stand: true }], ground: 83 };
+    return { g, seats: [{ x: 63, y: 83, row: 0, stand: true, k: 4 }], ground: 83 };
   }
   if (kind !== 'sled') wheel(g, 16, 72, 10, frame, P, -2, P.rimFar || P.rim);
   if (kind !== 'sled') wheel(g, x1 - 12, 72, 10, frame + 2, P, -2, P.rimFar || P.rim);
