@@ -13,6 +13,7 @@ import { OX_KIN, oxKinFn } from './oxkin.js';
 import { BEAST_KIN, beastKinFn } from './beastkin.js';
 import { BIRD_KIN, birdKinFn } from './birdkin.js';
 import { BIG_KIN, bigKinFn } from './bigkin.js';
+import { CART_KIN, cartKinFn } from './cartkin.js';
 import { avatarPixels, defaultLook, AW } from '../../assets/js/housing/avatarsprite.js';
 import { scrollScene } from './scroll.js';
 const LOOKS = [
@@ -23,6 +24,7 @@ const LOOKS = [
 ];
 const MOUNTS = { mule: [mule, '짐노새 · 1인'], horse: [horse2, '야행마 · 2인'], buffalo: [buffalo, '억새 물소 · 3인'], yak: [yak, '방울 털소 · 4인'] };
 for (const [id, [n, c]] of Object.entries(HORSE_KIN)) MOUNTS[id] = [kinFn(id), `${n} · ${c}인`];
+for (const [id, [n, c]] of Object.entries(CART_KIN)) MOUNTS[id] = [cartKinFn(id), `${n} · ${c}인`];
 for (const [id, [n, c]] of Object.entries(BIG_KIN)) MOUNTS[id] = [bigKinFn(id), `${n} · ${c}인`];
 for (const [id, [n, c]] of Object.entries(BIRD_KIN)) MOUNTS[id] = [birdKinFn(id), `${n} · ${c}인`];
 for (const [id, [n, c]] of Object.entries(BEAST_KIN)) MOUNTS[id] = [beastKinFn(id), `${n} · ${c}인`];
@@ -33,7 +35,7 @@ const TONE = { dawn: [.9, .98, 1.12, 10], day: [1, 1, 1, 0], dusk: [1.02, .8, .8
 const tone = (hex, t) => { if (!t || t === TONE.day) return hex; const v = parseInt(hex.slice(1, 7), 16), c = [v >> 16, (v >> 8) & 255, v & 255].map((x, i) => Math.min(255, Math.round(x * t[i] + t[3]))); return '#' + c.map(x => x.toString(16).padStart(2, '0')).join(''); };
 function paint(cv, fn, frame, scaleCss, phase) {
   const T = TONE[phase || 'day'];
-  const { g, seats, bob } = fn(frame), prev = fn(frame - 1 + FRAMES).bob, lag = Math.round((bob - prev) * KH * 0.4), W = g.w, H = g.h + TOP;
+  const R = fn(frame), { g, seats } = R, bob = R.bob || 0, prev = fn(frame - 1 + FRAMES).bob || 0, lag = Math.round((bob - prev) * KH * 0.4), W = g.w, H = g.h + TOP;
   cv.width = W * KH; cv.height = H * KH;
   const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
   const Y0 = TOP - bob;

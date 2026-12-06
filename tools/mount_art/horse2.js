@@ -112,7 +112,8 @@ export function horse2(frame = 0, P = PAL2, o = {}) {
   put(g, 74, 15, P.gold, 1.2); put(g, 81, 18, P.gold, 1.2); put(g, 72, 22, P.gold, 1.2);
   line(g, [[81, 19], [70, 24], [58, 25], [48, 24]], P.leatherd, 1.15);
   let seats;
-  if (o.seat4) seats = bench4(g, P);
+  if (o.bare) seats = [];
+  else if (o.seat4) seats = bench4(g, P);
   else {
   const blanket = [[28, 22.5], [52, 20.5], [54, 32], [27, 33]];
   fillShaded(g, blanket, 1.3, [P.clothh, P.cloth, P.cloth, P.clothd]);

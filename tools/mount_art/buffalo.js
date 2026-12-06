@@ -50,7 +50,8 @@ export function buffalo(frame = 0, P = PAL_BUF, o = {}) {
   leg(g, 76, 41, stride(W.fn), 2, NT, P, false);
   leg(g, 23, 41, stride(W.hn), 2, NT, P, true);
   let seats;
-  if (o.tack === 'bench') seats = benchLong(g, P);
+  if (o.bare) seats = [];
+  else if (o.tack === 'bench') seats = benchLong(g, P);
   else if (o.tack === 'cloth2') seats = cloth2(g, P);
   else {
   const mat = [[26, 17], [77, 14], [80, 30], [24, 33]];

@@ -55,7 +55,8 @@ export function mule(frame = 0, P = PAL_MULE, o = {}) {
   foreleg(g, 49, 41, W.fn, 2, NT, P);
   hindleg(g, 19, 41, W.hn, 2, NT, P);
   let seats;
-  if (o.two) seats = two(g, P);
+  if (o.bare) seats = [];
+  else if (o.two) seats = two(g, P);
   else {
   line(g, D([[65, 9], [72, 15], [75, 18]]), P.woodd, 1.1); line(g, D([[72, 15], [71, 24], [74, 25]]), P.woodd, 1.1); put(g, ...D([[72, 15]])[0], P.gold, 1.2);
   line(g, D([[74, 21], [66, 26], [56, 26]]), P.rope, 1.15);
