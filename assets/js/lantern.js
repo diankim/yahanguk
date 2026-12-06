@@ -82,7 +82,7 @@ export async function openLantern() {
     const x = r.lantern;
     const l = openLayer({ title: '건진 등불', body: `<div class="lt-caught">
       <div class="lt-pond big">${art(x, 120)}</div>
-      ${r.opened ? `<p class="lt-new">${icon('spark', 14)} 등불첩에 새 등이 열렸습니다 · ${esc(LANTERN.lookName(x.shape, x.color))}</p>` : ''}
+      ${r.opened ? `<p class="lt-new">${icon('spark', 14)} 등불첩에 새 등이 열렸습니다 · ${esc(r.new_look ? LANTERN.lookName(...r.new_look.split(':')) : LANTERN.lookName(x.shape, x.color))}</p>` : ''}
       <p class="lt-text">${esc(x.body || '')}</p>
       <p class="muted small">${esc(x.from)}에서 띄운 등불 · ${esc(fmt.ago(x.at))}</p>
       <div class="btn-row"><button class="btn small" data-lt-go="caught">건진 등불 보기</button><button class="btn primary" data-close>닫기</button></div></div>` });
