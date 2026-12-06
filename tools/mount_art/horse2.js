@@ -147,6 +147,7 @@ export function antlers(g, P, frame) {
     if (glow) for (const [x, y, k] of [[bx - 9 + sh, -6, 0], [bx + 2 + sh, -7, 1], [bx - 5 + sh, -8, 2], [bx - 11 + sh, -6, 3]]) put(g, x, y, (frame + k) % 4 < 2 ? glow : A[0], dz + 0.01);
   }
 }
+export function benchAt(g, P, dx, dy) { const ox = g.ox || 0, oy = g.oy || 0; g.ox = ox + dx; g.oy = oy + dy; const s = bench4(g, P); g.ox = ox; g.oy = oy; return s.map(q => ({ ...q, x: q.x + dx, y: q.y + dy })); }
 export function bench4(g, P) {
   const C = P.bench || [P.clothh, P.cloth, P.cloth, P.clothd], WD = P.wood || [P.seath, P.seat, P.leather, P.leatherd];
   fillShaded(g, [[26, 22.5], [55, 20.5], [57, 33], [25, 34]], 1.3, C);

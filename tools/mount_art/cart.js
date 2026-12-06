@@ -21,7 +21,7 @@ function bed(g, P, x0, x1, y) {
 }
 
 export function cartBody(frame, P, o) {
-  const W = o.kind === 'hand' ? 72 : (o.w || 64), g = canvas(W, 84, 0), kind = o.kind || 'wagon';
+  const W = o.kind === 'hand' ? 74 : (o.w || 64), g = canvas(W, 84, 0), kind = o.kind || 'wagon';
   const y = o.bedY || 58, x0 = 4, x1 = W - 6;
   let seats = [];
   if (kind === 'hand') {
@@ -30,8 +30,10 @@ export function cartBody(frame, P, o) {
     line(g, [[13, 71], [38, 71]], P.plank[3], 1.01); line(g, [[25, 68], [25, 74]], P.plank[3], 1.01);
     for (const [x, yy, w, h, c] of [[14, 62, 7, 5], [22, 60, 7, 7], [30, 63, 7, 4], [18, 57, 6, 5]]) { fillShaded(g, [[x, yy], [x + w, yy], [x + w, yy + h], [x, yy + h]], 0.5, P.sackT); line(g, [[x + 1, yy + 1], [x + w - 1, yy + 1]], P.rope || P.plank[3], 0.51); }
     line(g, [[12, 67], [10, 64]], P.plank[2], 1.1); line(g, [[38, 67], [40, 64]], P.plank[2], 1.1);
-    line(g, [[38, 70], [57, 76]], P.plank[1], 6.6); line(g, [[38, 71], [57, 77]], P.plank[3], 6.6);
-    rect(g, 56, 75, 2, 3, P.plank[0], 6.61);
+    line(g, [[38, 66], [69, 77]], P.plank[2], 4.5); line(g, [[38, 67], [69, 78]], P.plank[3], 4.5);
+    rect(g, 68, 76, 2, 3, P.plank[3], 4.51);
+    line(g, [[38, 70], [69, 80]], P.plank[1], 6.6); line(g, [[38, 71], [69, 81]], P.plank[3], 6.6);
+    rect(g, 68, 79, 2, 3, P.plank[0], 6.61);
     line(g, [[16, 75], [15, 82]], P.plank[3], 0.9);
     wheel(g, 27, 77, 6, frame, P, 2);
     outline(g);
@@ -87,10 +89,10 @@ export function cartBody(frame, P, o) {
   if (o.fur) for (let x = x0 + 2; x < x1; x += 2) put(g, x, y - 3 + (x % 3 === 0 ? 0 : 1), P.fur[(x >> 1) % 3], 6.7);
   if (kind !== 'sled') { wheel(g, 18, 74, 10, frame, P, 8); wheel(g, x1 - 10, 74, 10, frame + 2, P, 8); }
   outline(g);
-  return { g, seats, ground: kind === 'sled' ? 80 : 84 };
+  return { g, seats, ground: kind === 'sled' ? 80 : 84, front: [x1 + 2, y + 3], hitch: P.hitch };
 }
 
-export function compose(cart, pullers, gap = 0, shaft, hy) {
+export function compose(cart, pullers, gap = 0) {
   const groundOf = q => { for (let y = q.g.h - 1; y >= 0; y--) for (let x = 0; x < q.g.w; x++) if (q.g.c[y * q.g.w + x]) return y; return q.g.h - 1; };
   const cg = groundOf(cart);
   const pw = Math.max(0, ...pullers.map(p => p.dx + p.q.g.w));
@@ -98,10 +100,30 @@ export function compose(cart, pullers, gap = 0, shaft, hy) {
   const g = canvas(W, H, 0);
   const blit = (q, dx, dy, dz) => { for (let i = 0; i < q.g.c.length; i++) { const c = q.g.c[i]; if (!c) continue; const x = (i % q.g.w) + dx, y = Math.floor(i / q.g.w) + dy; if (x < 0 || y < 0 || x >= W || y >= H) continue; const j = y * W + x; const z = q.g.z[i] + dz; if (!g.c[j] || z >= g.z[j]) { g.c[j] = c; g.z[j] = z; } } };
   const base = 4 + cg;
-  for (const p of [...pullers].sort((a, b) => a.dz - b.dz)) blit(p.q, cart.g.w + gap + p.dx, base - groundOf(p.q) + (p.dy || 0), p.dz);
-  if (shaft) for (const [a, b, c] of shaft) line(g, [[a[0], a[1] + 4], [b[0] + cart.g.w + gap, b[1] + 4]], c, 4);
-  if (hy) { const y = base - hy, x0 = cart.g.w - 8, x1 = cart.g.w + gap + 6; line(g, [[x0, y], [x1, y - 1]], '#5a3a20', 3.5); line(g, [[x0, y + 1], [x1, y]], '#3a2414', 3.5); }
+  const at = pullers.map(p => ({ p, x: cart.g.w + gap + p.dx, y: base - groundOf(p.q) + (p.dy || 0) }));
+  for (const a of [...at].sort((a, b) => a.p.dz - b.p.dz)) blit(a.p.q, a.x, a.y, a.p.dz);
   blit(cart, 0, 4, 0);
+  const H_ = cart.hitch || {}, F = cart.front ? [cart.front[0], cart.front[1] + 4] : null;
+  const strap = (x, y, far) => { const c = far ? (H_.strapFar || '#3a2414') : (H_.strap || '#5a3a20'); const z = far ? 4.5 : 9.5; line(g, [[x, y - 5], [x + 1, y + 5]], c, z); line(g, [[x + 1, y - 5], [x + 2, y + 5]], c, z); put(g, x + 1, y, H_.buckle || '#e8bf62', z + 0.01); };
+  if (F) {
+    const cols = at.filter(a => a.p.collar).map(a => ({ ...a, cx: a.x + a.p.collar[0], cy: a.y + a.p.collar[1] }));
+    const chain = cols.filter(a => a.p.chain);
+    if (chain.length) {
+      const near = chain.filter(a => !a.p.far).sort((a, b) => a.cx - b.cx), far = chain.filter(a => a.p.far).sort((a, b) => a.cx - b.cx);
+      const run = (list, z, c) => { let prev = F; for (const a of list) { line(g, [prev, [a.cx, a.cy]], c, z); line(g, [[prev[0], prev[1] + 1], [a.cx, a.cy + 1]], c, z); prev = [a.cx, a.cy]; } };
+      run(far, 4.5, H_.ropeFar || '#7a2030'); run(near, 9.4, H_.rope || '#c03040');
+      for (const a of chain) strap(a.cx, a.cy, a.p.far);
+    } else {
+      for (const a of cols) {
+        if (a.p.far) { line(g, [F, [a.cx, a.cy]], H_.strapFar || '#3a2414', 4.4); strap(a.cx, a.cy, true); continue; }
+        const shaftC = H_.shaft || ['#a0703e', '#56381e'];
+        line(g, [[F[0], F[1] - 1], [a.cx + 2, a.cy - 1]], shaftC[0], 9.4); line(g, [[F[0], F[1]], [a.cx + 2, a.cy]], shaftC[1], 9.4);
+        line(g, [[F[0], F[1] + 3], [a.cx + 2, a.cy + 4]], shaftC[0], 9.3); line(g, [[F[0], F[1] + 4], [a.cx + 2, a.cy + 5]], shaftC[1], 9.3);
+        strap(a.cx, a.cy, false);
+        line(g, [[a.cx + 2, a.cy - 4], [a.cx + 8, a.cy - 6]], H_.strap || '#5a3a20', 9.5);
+      }
+    }
+  }
   return { g, seats: cart.seats.map(s => ({ ...s, y: s.y + 4 })) };
 }
 

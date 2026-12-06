@@ -2,18 +2,31 @@ import { canvas, put, rect, line, outline } from './paint.js';
 import { fillShaded, gait, FRAMES, lip, bench4 } from './horse2.js';
 
 function leg(g, x, y, [sx, lift], z, P, long) {
-  const L = long ? 20 : 17, k = [x + 2 + sx * 0.3, y + L * 0.5 - lift * 0.4], f = [x + sx * 0.8, y + L - lift];
-  line(g, [[x, y], k, f], P.leg[z > 0 ? 0 : 1], z); line(g, [[x + 1, y], [k[0] + 1, k[1]], [f[0] + 1, f[1]]], P.leg[z > 0 ? 1 : 2], z);
-  const fx = Math.round(f[0]), fy = Math.round(f[1]) + 1;
-  line(g, [[fx - 2, fy], [fx + 4, fy]], P.leg[2], z + 0.01); put(g, fx + 4, fy - 1, P.leg[1], z + 0.01); put(g, fx - 2, fy - 1, P.leg[1], z + 0.01);
+  const c0 = P.leg[z > 0 ? 0 : 1], c1 = P.leg[z > 0 ? 1 : 2];
+  if (!long) {
+    const L = 17, a = [x + sx * 0.6 - 1, y + L * 0.5 - lift * 0.6], f = [x + sx * 0.9, y + L - lift * 1.4];
+    line(g, [[x, y], a, f], c0, z); line(g, [[x + 1, y], [a[0] + 1, a[1]], [f[0] + 1, f[1]]], c1, z);
+    const fx = Math.round(f[0]), fy = Math.round(f[1]) + 1;
+    fillShaded(g, [[fx - 2, fy - 1], [fx + 5, fy - 1], [fx + 6, fy + 1], [fx - 2, fy + 1]], z + 0.01, [P.leg[0], P.leg[0], P.leg[1], P.leg[2]]);
+    return;
+  }
+  const L = 22, u = Math.min(1, lift / 3);
+  const F = [x + sx * 0.9 + u * 1.5, y + L - u * 7];
+  const J = [(x + F[0]) / 2 - 1.5 - u * 4, y + L * 0.5 - u * 5];
+  fillShaded(g, [[x - 2, y - 2], [x + 3, y - 2], [J[0] + 1, J[1] - 3], [J[0] - 1, J[1] - 3]], z, P.thigh);
+  line(g, [[x, y], J], c0, z); line(g, [J, F], c0, z);
+  put(g, J[0], J[1], c1, z + 0.01); put(g, J[0] - 1, J[1], c1, z + 0.01);
+  const fx = Math.round(F[0]), fy = Math.round(F[1]);
+  if (u > 0.3) { line(g, [[fx, fy], [fx + 2, fy + 3]], c1, z + 0.01); line(g, [[fx, fy], [fx, fy + 3]], c1, z + 0.01); line(g, [[fx, fy], [fx - 1, fy + 2]], c1, z + 0.01); }
+  else { line(g, [[fx, fy + 1], [fx + 5, fy + 1]], c1, z + 0.01); line(g, [[fx, fy + 1], [fx + 3, fy]], c0, z + 0.01); line(g, [[fx, fy + 1], [fx - 3, fy + 1]], c1, z + 0.01); }
 }
 
 export function bird(frame = 0, P, o = {}) {
   const goose = o.kind === 'goose';
   const g = canvas(100, 80, 12), p = (frame % FRAMES) / FRAMES, sw = Math.sin(p * Math.PI * 2);
   const NT = [P.hi, P.base, P.sh, P.dk];
-  const hip = goose ? [40, 41] : [42, 38];
-  leg(g, hip[0] - 2, hip[1], gait(p, 0.5), -2, P, !goose);
+  const hip = goose ? [40, 41] : [42, 37];
+  leg(g, hip[0] - 4, hip[1], gait(p, 0.5), -2, P, !goose);
   if (goose) { fillShaded(g, [[18, 24], [10 + sw * 0.4, 20], [8 + sw * 0.6, 24], [16, 30]], -1, NT); }
   else for (let i = 0; i < 5; i++) line(g, [[20, 25 + i], [13 + sw * 0.5, 30 + i * 1.6], [10 + sw * 0.8 - (i % 2), 36 + i * 1.4]], P.tail[i % 3], -1);
   const body = goose
