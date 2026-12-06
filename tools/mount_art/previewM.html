@@ -66,7 +66,7 @@ for (const k of keys) {
 }
 window.setFrame = f => {
   bigs.forEach(([cv, k]) => { paint(cv, MOUNTS[k][0], f); cv.style.width = (cv.width * (+new URLSearchParams(location.search).get('s') || 0.5)) + 'px'; });
-  boxes.forEach(b => { paint(b.cv, MOUNTS[b.k][0], f, 1.5 / KH, b.phase); b.sc.move(b.fx, f * 1.4); });
+  boxes.forEach(b => { paint(b.cv, MOUNTS[b.k][0], f, (location.search.includes('mob') ? 1 : 1.5) / KH, b.phase); b.sc.move(b.fx, f * 1.4); });
 };
 let f = 0; window.setFrame(0);
 if (!location.search.includes('still')) setInterval(() => window.setFrame(++f), 140);
