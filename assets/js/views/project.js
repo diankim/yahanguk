@@ -37,7 +37,7 @@ function body(v) {
         <small class="muted">${PROJECT.lapLine}${helpQ(PROJECT.lapTip(kind), '바퀴 안내')} · 모두 ${fmt.num(v.total)}몫</small>`
       : `<div class="pj-bar"><span>${v.stage + 1}단계</span>${bar(v.points, v.goal || 1, 'gold')}<b>${fmt.num(v.points)} / ${fmt.num(v.goal)}몫 · ${pct}%</b></div>
         <small class="muted">단계 목표${helpQ(PROJECT.goalTip(kind), '목표 안내')} · 이번 단계에 힘을 보탠 조사원 ${fmt.num(v.givers || 0)}명</small>`}</div>
-    <dl class="kv pj-mine"><div><dt>오늘 내 몫</dt><dd>${fmt.num(Math.min(v.today?.pts || 0, v.today?.cap || 0))} / ${fmt.num(v.today?.cap || 0)} <small class="muted">· 모든 사업 합쳐</small>${v.today?.here && v.today.here !== v.today.pts ? ` <small class="muted">· 여기 ${fmt.num(v.today.here)}</small>` : ''}</dd></div>
+    <dl class="kv pj-mine"><div><dt>오늘 내 몫</dt><dd>${fmt.num(Math.min(v.today?.pts || 0, v.today?.cap || 0))} / ${fmt.num(v.today?.cap || 0)} <small class="muted">· 모든 사업 합쳐</small>${v.today?.own_cap ? ` <small class="${(v.today.here || 0) >= v.today.own_cap ? 'warn' : 'muted'}">· 내 세력 사업 ${fmt.num(v.today.here || 0)} / ${fmt.num(v.today.own_cap)}${helpQ(PROJECT.ownTip(), '내 세력 상한')}</small>` : v.today?.here && v.today.here !== v.today.pts ? ` <small class="muted">· 여기 ${fmt.num(v.today.here)}</small>` : ''}</dd></div>
       ${`<div><dt>${after ? '이번 바퀴 내 몫' : '이번 단계 내 몫'}</dt><dd>${fmt.num(v.mine?.cur || 0)}${v.mine?.need ? ` <small class="${(v.mine.cur || 0) >= v.mine.need ? 'ok' : 'muted'}">(기념품 ${fmt.num(v.mine.need)}몫${helpQ(PROJECT.mementoTip(), '기념품 안내')})</small>` : ''}</dd></div>`}
       <div><dt>내 누계</dt><dd>${fmt.num(v.mine?.total || 0)}몫</dd></div></dl>
     ${v.benefit && !v.benefit.ok ? `<p class="hint warn">${icon('pin', 14)} ${esc(v.benefit.why)}</p>` : ''}
@@ -49,9 +49,13 @@ function body(v) {
   </div>`;
 }
 
+function dayLeft(v) {
+  const t = v.today || {}, all = Math.max(0, (t.cap || 0) - (t.pts || 0));
+  return t.own_cap ? Math.min(all, Math.max(0, t.own_cap - (t.here || 0))) : all;
+}
 function meritBox(v) {
   const g = v.merit_give; if (!g) return '';
-  const left = Math.max(0, Math.min(g.day - g.used, g.merit, Math.ceil(Math.max(0, (v.today?.cap || 0) - (v.today?.pts || 0)) / g.per)));
+  const left = Math.max(0, Math.min(g.day - g.used, g.merit, Math.ceil(dayLeft(v) / g.per)));
   return `<div class="pj-merit"><span class="small">공훈으로 보태기 · 공훈 1 = ${fmt.num(g.per)}몫 · 오늘 ${fmt.num(g.used)}/${fmt.num(g.day)}${helpQ(MERIT.project, '공훈 보태기')}<small class="muted"> · 가진 공훈 ${fmt.num(g.merit)}</small></span>
     ${left > 0 ? `${qtyHtml({ key: 'pj-merit', max: left, min: 1, value: Math.min(left, 10), all: true, small: true })}
     <button type="button" class="btn small" data-here="사업 납품" id="pj-merit">보태기</button>` : `<small class="muted">${g.used >= g.day ? '오늘은 다 보탰습니다' : g.merit < 1 ? '공훈이 없습니다' : '오늘 사업 몫이 찼습니다'}</small>`}</div>`;
@@ -78,7 +82,7 @@ function estimate(v, sel) {
 
 async function give(m, v, sel) {
   const n = Object.values(sel).reduce((a, b) => a + Number(b || 0), 0); if (!n) return;
-  const pts = estimate(v, sel), left = Math.max(0, (v.today?.cap || 0) - (v.today?.pts || 0)), over = pts > left;
+  const pts = estimate(v, sel), left = dayLeft(v), over = pts > left;
   const ok = await ask(`${n}개를 넘깁니다 · 약 ${fmt.num(pts)}몫 · ${PROJECT.rewardOf(v.reward, Math.min(pts, left + 1), v.after)} 안팎${over ? `\n\n오늘 남은 몫은 ${fmt.num(left)}입니다. 상한을 넘는 물품은 넘기지 않고 돌려받습니다.` : ''}`, { title: '사업에 넘기기', ok: '넘기기' });
   if (!ok) return;
   const r = await guard($('#pj-give', m), () => act('world_project_give', { p_key: v.key, p_items: sel }));
@@ -99,7 +103,7 @@ function draw(m, v) {
     if (r?.view) draw(m, r.view);
   };
   const g = $('#pj-give', box);
-  const rows = rowsOf(v), unit = Object.fromEntries(rows.map(r => [r.id, r.unit || 0])), left = Math.max(0, (v.today?.cap || 0) - (v.today?.pts || 0));
+  const rows = rowsOf(v), unit = Object.fromEntries(rows.map(r => [r.id, r.unit || 0])), left = dayLeft(v);
   const sumText = sel => {
     const pts = [...sel].reduce((a, [id, n]) => a + (unit[id] || 0) * n, 0); if (!pts) return '';
     const got = Math.min(pts, left), goal = Number(v.goal) || 0;
