@@ -36,12 +36,14 @@ export function line(g, pts, col, z = 0) {
   }
 }
 export function outline(g, col = OUT) {
-  const c = g.c.slice();
+  const c = g.c.slice(), z = g.z.slice();
   for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
     if (g.c[y * g.w + x]) continue;
-    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const X = x + dx, Y = y + dy; return X >= 0 && Y >= 0 && X < g.w && Y < g.h && g.c[Y * g.w + X] && g.c[Y * g.w + X] !== col; })) c[y * g.w + x] = col;
+    let m = -1e9;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < g.w && Y < g.h && g.c[Y * g.w + X] && g.c[Y * g.w + X] !== col) m = Math.max(m, g.z[Y * g.w + X]); }
+    if (m > -1e9) { c[y * g.w + x] = col; z[y * g.w + x] = m; }
   }
-  g.c = c;
+  g.c = c; g.z = z;
 }
 export function inner(g, col, ramps) {
   const dark = new Set(ramps.map(r => r[r.length - 1]));

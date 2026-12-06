@@ -10,7 +10,7 @@ export const PAL2 = {
   cloth: '#a8323a', clothd: '#7a2129', clothh: '#d05058', seat: '#3c2a22', seath: '#6a4a36',
 };
 
-function inside(pts, x, y) {
+export function inside(pts, x, y) {
   let c = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
     const [xi, yi] = pts[i], [xj, yj] = pts[j];
@@ -18,7 +18,7 @@ function inside(pts, x, y) {
   }
   return c;
 }
-function fillShaded(g, pts, z, T, bias = 0) {
+export function fillShaded(g, pts, z, T, bias = 0) {
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
   const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
   for (let x = x0; x <= x1; x++) {
@@ -32,7 +32,7 @@ function fillShaded(g, pts, z, T, bias = 0) {
     }
   }
 }
-function limb(g, segs, z, T) {
+export function limb(g, segs, z, T) {
   for (let i = 0; i < segs.length - 1; i++) {
     const [ax, ay, aw] = segs[i], [bx, by, bw] = segs[i + 1];
     const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
@@ -45,34 +45,40 @@ function limb(g, segs, z, T) {
     }
   }
 }
-function hoof(g, x, y, z, P) {
+export function hoof(g, x, y, z, P) {
   rect(g, x - 2, y - 2, 5, 3, P.hoof[1], z); put(g, x - 2, y - 2, P.hoof[0], z + 0.01); put(g, x - 1, y - 2, P.hoof[0], z + 0.01);
   rect(g, x - 2, y + 1, 6, 1, P.hoof[2], z); put(g, x - 1, y - 3, P.ln, z);
 }
 
 export const FRAMES = 8;
-function gait(p, off) {
+export function gait(p, off) {
   const t = ((p + off) % 1 + 1) % 1;
   if (t < 0.62) return [3 - 6 * (t / 0.62), 0];
   const u = (t - 0.62) / 0.38;
   return [-3 + 6 * u, 3 * Math.sin(Math.PI * u)];
 }
-function walk(frame) {
+export function walk(frame) {
   const p = (frame % FRAMES) / FRAMES;
   return { hn: gait(p, 0), fn: gait(p, 0.25), hf: gait(p, 0.5), ff: gait(p, 0.75), p };
 }
 
-function foreleg(g, x, y, [sx, lift], z, T, P) {
+export function foreleg(g, x, y, [sx, lift], z, T, P) {
   const knee = [x + sx * 0.3, y + 9 - lift * 0.5], fet = [x + sx, y + 15 - lift], hf = [x + sx + 0.5, y + 17 - lift];
   limb(g, [[x, y, 6], [knee[0], knee[1], 4.6], [fet[0], fet[1], 3.2], [hf[0], hf[1], 3.6]], z, T);
   hoof(g, Math.round(hf[0]), Math.round(hf[1] + 1), z + 0.05, P);
 }
-function hindleg(g, x, y, [sx, lift], z, T, P) {
+export function hindleg(g, x, y, [sx, lift], z, T, P) {
   const hock = [x - 3 + sx * 0.4, y + 8 - lift * 0.5], fet = [x - 1 + sx, y + 15 - lift], hf = [x - 0.5 + sx, y + 17 - lift];
   limb(g, [[x, y, 8], [hock[0], hock[1], 4.4], [fet[0], fet[1], 3.2], [hf[0], hf[1], 3.6]], z, T);
   hoof(g, Math.round(hf[0]), Math.round(hf[1] + 1), z + 0.05, P);
 }
 
+export const LIFT = 3;
+export function lip(g, seats, zmin = 1.4) {
+  for (const s of seats) for (let y = Math.round(s.y) - LIFT; y <= Math.round(s.y) - LIFT + 1; y++) for (let x = Math.round(s.x) - 4; x <= Math.round(s.x) + 4; x++) {
+    const i = y * g.w + x; if (g.c[i] && g.z[i] >= zmin) g.z[i] = s.row ? 5.5 : 6.5;
+  }
+}
 export function horse2(frame = 0, P = PAL2) {
   const g = canvas(92, 64), W = walk(frame), sw = Math.sin(W.p * Math.PI * 2);
   const FT = [P.fhi, P.fbase, P.fsh, P.fdk], NT = [P.hi, P.base, P.sh, P.dk];
@@ -111,5 +117,7 @@ export function horse2(frame = 0, P = PAL2) {
   line(g, [[47, 21], [47, 33]], P.leatherd, 1.42); rect(g, 45, 33, 4, 2, P.gold, 1.43); put(g, 46, 34, P.goldd, 1.44);
   line(g, [[26, 21], [20, 28]], P.leatherd, 1.2); line(g, [[54, 21], [58, 31], [57, 37]], P.leatherd, 1.2);
   outline(g);
-  return { g, seats: [[35, 20], [47, 19]], bob: Math.round(0.5 - 0.5 * Math.cos(W.p * Math.PI * 4)) };
+  const seats = [{ x: 35, y: 20, row: 0 }, { x: 47, y: 19, row: 0 }];
+  lip(g, seats);
+  return { g, seats, bob: Math.round(0.5 - 0.5 * Math.cos(W.p * Math.PI * 4)) };
 }
