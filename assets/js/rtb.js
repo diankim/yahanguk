@@ -15,7 +15,9 @@ function open(topic, event, fn, onUp, onDeny) {
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
           const deny = status === 'CHANNEL_ERROR' && /unauthori|permission/i.test(String(err?.message || err || ''));
           const wait = deny ? 60000 : slot.up && status === 'CLOSED' ? 3000 : Math.min(60000, 5000 * 2 ** slot.fails++);
-          if (deny) try { onDeny?.(topic); } catch {}
+          let quit = false;
+          if (deny) try { quit = onDeny?.(topic) === true; } catch {}
+          if (quit || slot.dead) { slot.ch = null; slot.up = false; try { db.removeChannel(ch); } catch {} return; }
           slot.ch = null; slot.up = false;
           onUp(false);
           try { db.removeChannel(ch); } catch {}
@@ -45,7 +47,11 @@ export function bgroup(key, topics, event, fn, onLive, onDeny, onDown) {
     if (!g.subs.has(t)) return;
     if (up) g.up.add(t); else g.up.delete(t);
     report();
-  }, t2 => { if (g.subs.has(t2)) g.onDeny?.(t2); }));
+  }, t2 => {
+    if (!g.subs.has(t2) || g.onDeny?.(t2) !== true) return false;
+    const close = g.subs.get(t2); g.subs.delete(t2); g.up.delete(t2); close(); report();
+    return true;
+  }));
   report();
 }
 
