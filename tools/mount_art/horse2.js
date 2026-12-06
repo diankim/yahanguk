@@ -50,12 +50,17 @@ function hoof(g, x, y, z, P) {
   rect(g, x - 2, y + 1, 6, 1, P.hoof[2], z); put(g, x - 1, y - 3, P.ln, z);
 }
 
-const WALK = [
-  { ff: [0, 0], fn: [0, 0], hf: [0, 0], hn: [0, 0] },
-  { ff: [3, -2], fn: [-3, 0], hf: [-3, 0], hn: [3, -2] },
-  { ff: [0, 0], fn: [0, 0], hf: [0, 0], hn: [0, 0] },
-  { ff: [-3, 0], fn: [3, -2], hf: [3, -2], hn: [-3, 0] },
-];
+export const FRAMES = 8;
+function gait(p, off) {
+  const t = ((p + off) % 1 + 1) % 1;
+  if (t < 0.62) return [3 - 6 * (t / 0.62), 0];
+  const u = (t - 0.62) / 0.38;
+  return [-3 + 6 * u, 3 * Math.sin(Math.PI * u)];
+}
+function walk(frame) {
+  const p = (frame % FRAMES) / FRAMES;
+  return { hn: gait(p, 0), fn: gait(p, 0.25), hf: gait(p, 0.5), ff: gait(p, 0.75), p };
+}
 
 function foreleg(g, x, y, [sx, lift], z, T, P) {
   const knee = [x + sx * 0.3, y + 9 - lift * 0.5], fet = [x + sx, y + 15 - lift], hf = [x + sx + 0.5, y + 17 - lift];
@@ -69,11 +74,11 @@ function hindleg(g, x, y, [sx, lift], z, T, P) {
 }
 
 export function horse2(frame = 0, P = PAL2) {
-  const g = canvas(92, 64), W = WALK[frame % 4];
+  const g = canvas(92, 64), W = walk(frame), sw = Math.sin(W.p * Math.PI * 2);
   const FT = [P.fhi, P.fbase, P.fsh, P.fdk], NT = [P.hi, P.base, P.sh, P.dk];
   foreleg(g, 57, 40, W.ff, -2, FT, P);
   hindleg(g, 22, 39, W.hf, -2, FT, P);
-  for (let i = 0; i < 7; i++) line(g, [[13, 23 + i], [9 - i * 0.4, 32 + i * 2], [7 - (i % 3), 44 + i * 2], [8 - (i % 2) * 2, 54 + (i % 3)]], P.mane[[1, 2, 1, 3, 2, 1, 3][i]], -1);
+  for (let i = 0; i < 7; i++) line(g, [[13, 23 + i], [9 - i * 0.4 + sw * 0.6, 32 + i * 2], [7 - (i % 3) + sw * 1.6, 44 + i * 2], [8 - (i % 2) * 2 + sw * 2.6, 54 + (i % 3)]], P.mane[[1, 2, 1, 3, 2, 1, 3][i]], -1);
   const body = [[50, 20], [42, 22.5], [32, 22], [24, 20], [17, 21], [13, 24], [11, 30], [12, 36], [15, 40], [22, 43], [32, 43.5], [44, 43.5], [52, 42.5], [57, 40], [60.5, 36], [61.5, 30], [63, 25.5], [65.5, 21.5], [68.5, 19.5], [72, 22], [76, 24.5], [80, 24.5], [82.5, 21.5], [82.5, 18], [80, 13], [75, 7.5], [70, 5], [66, 6], [60, 9.5], [55, 14], [52, 18]];
   fillShaded(g, body, 0, NT);
   const head = [[66, 6], [70, 5], [75, 7.5], [80, 13], [82.5, 18], [82.5, 21.5], [80, 24.5], [76, 24.5], [72, 22], [68.5, 19.5], [65.5, 21.5]];
@@ -89,7 +94,7 @@ export function horse2(frame = 0, P = PAL2) {
   line(g, [[30, 42], [46, 42]], P.dk, 0.2);
   foreleg(g, 55, 41, W.fn, 2, NT, P);
   hindleg(g, 20, 40, W.hn, 2, NT, P);
-  for (let i = 0; i < 9; i++) { const t = i / 8, x = 66 - t * 15, y = 6 + t * 14; line(g, [[x + 1, y - 1], [x - 3, y + 3 + (i % 2)], [x - 4 - (i % 3), y + 7 + (i % 2)]], P.mane[[0, 1, 2, 1, 0, 2, 1, 3, 2][i]], 1); }
+  for (let i = 0; i < 9; i++) { const t = i / 8, x = 66 - t * 15, y = 6 + t * 14; line(g, [[x + 1, y - 1], [x - 3, y + 3 + (i % 2)], [x - 4 - (i % 3) + Math.round(sw * 0.8 * ((i + 1) % 2)), y + 7 + (i % 2)]], P.mane[[0, 1, 2, 1, 0, 2, 1, 3, 2][i]], 1); }
   line(g, [[68, 5], [71, 8], [72, 11]], P.mane[1], 1.01); line(g, [[69, 5], [72, 9]], P.mane[0], 1.02); line(g, [[67, 6], [69, 10]], P.mane[2], 1.01);
   line(g, [[67, 8], [74, 15], [82, 17]], P.leather, 1.1); line(g, [[74, 15], [72, 22], [76, 23]], P.leather, 1.1); line(g, [[74, 7], [70, 18]], P.leather, 1.1);
   put(g, 74, 15, P.gold, 1.2); put(g, 81, 18, P.gold, 1.2); put(g, 72, 22, P.gold, 1.2);
@@ -106,5 +111,5 @@ export function horse2(frame = 0, P = PAL2) {
   line(g, [[47, 21], [47, 33]], P.leatherd, 1.42); rect(g, 45, 33, 4, 2, P.gold, 1.43); put(g, 46, 34, P.goldd, 1.44);
   line(g, [[26, 21], [20, 28]], P.leatherd, 1.2); line(g, [[54, 21], [58, 31], [57, 37]], P.leatherd, 1.2);
   outline(g);
-  return { g, seats: [[35, 20], [47, 19]], bob: frame % 2 };
+  return { g, seats: [[35, 20], [47, 19]], bob: Math.round(0.5 - 0.5 * Math.cos(W.p * Math.PI * 4)) };
 }
