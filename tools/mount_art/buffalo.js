@@ -90,7 +90,7 @@ function cloth2(g, P) {
   line(g, [[51, 15], [52, 38]], P.rope, 1.6); line(g, [[52, 15], [53, 38]], P.roped, 1.6);
   return seats;
 }
-function benchLong(g, P) {
+export function benchLong(g, P) {
   const C = P.cloth, WD = P.wood;
   fillShaded(g, [[28, 17], [78, 14], [81, 33], [26, 35]], 1.3, C);
   line(g, [[26, 33], [81, 31]], P.gold, 1.31); line(g, [[26, 34], [81, 32]], P.goldd, 1.31);
