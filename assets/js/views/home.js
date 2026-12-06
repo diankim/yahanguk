@@ -141,26 +141,24 @@ async function draw() {
 }
 
 const rideCards = new Map();
-async function rideLook(id) {
-  const c = rideCards.get(id);
-  if (c && Date.now() - c.t < 600000) return c.v;
-  const v = rpc('world_character_card', { p_owner: id }).then(r => { registerDesigns(r?.look_designs); return { look: r?.look, job: r?.job_key }; }).catch(() => null);
-  rideCards.set(id, { t: Date.now(), v });
-  return v;
+function rideLook(id, trip) {
+  const k = `${id}|${trip}`;
+  if (!rideCards.has(k)) rideCards.set(k, rpc('world_character_card', { p_owner: id }).then(r => { registerDesigns(r?.look_designs); return { look: r?.look, job: r?.job_key }; }).catch(() => null));
+  return rideCards.get(k);
 }
 async function attachRide(s, pty, traveling) {
   const sc = $('.scene', el);
   if (!sc || store.expedition) return;
   const c = store.character, key = `${c.mount_id || ''}|${traveling ? c.travel_destination : ''}`;
   try {
-    const [R, me] = await Promise.all([import('../mount/ride.js'), load('world_avatar_get', undefined, { maxAge: 600000 })]);
+    const [R, me] = await Promise.all([import('../mount/ride.js'), load('world_avatar_get', undefined, { maxAge: Infinity })]);
     if (!sc.isConnected || $('canvas.ride-mount', sc)) return;
     registerDesigns(me?.designs);
     const looks = [{ look: me?.look, job: me?.job || c.job_key }];
     if (traveling && c.mount_id && pty?.party) {
       const dest = nameOf(c.travel_destination), room = R.seatsOf(c.mount_id) - 1;
       const mates = (pty.members || []).filter(m => m.owner_id !== c.owner_id && m.traveling && m.traveling === dest).slice(0, Math.max(0, room));
-      for (const m of await Promise.all(mates.map(m => rideLook(m.owner_id)))) if (m) looks.push(m);
+      for (const m of await Promise.all(mates.map(m => rideLook(m.owner_id, `${c.travel_destination}|${c.travel_arrives_at}`)))) if (m) looks.push(m);
     }
     if (!sc.isConnected || $('canvas.ride-mount', sc)) return;
     sc.dataset.ride = key;

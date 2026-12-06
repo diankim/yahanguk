@@ -223,7 +223,7 @@
 - 이동 중(travel_destination 남음) world_mount_equip 거절(map.js도 막음).
 - 탈것 즐겨찾기(4.0, 사용자 결정): world_mount_favorites(RLS·직접 읽기 없음, 캐릭터 정리 대상), world_mount_fav_toggle(p_mount)(가진 탈것만)·world_mount_favs() → world_mount_snapshot.favs, 화면 services.js mountFavFirst·mountFavBtn·bindMountFav(이동 화면 「가진 탈것」·마구간 「가진 탈것 단련」에서 별 단 것이 맨 위). 노정패는 상태판·이동 화면·마구간에 「n / 상한」(rules.js TOKEN_CAP ← gamedata tokens ← world_token_rules).
 - 이동을 시작하면 남은 시간이 화면 위에 계속 보이고 도착을 알린다.
-- 이동 모습(5.0, 사용자 결정 12/6): 현장 머리 오른쪽 아래에 탈것 도트 + 탄 사람(내 모습 원본 화소를 작게, 동승한 파티원은 같은 목적지로 이동 중인 파티원을 정원만큼) — assets/js/mount/(몸틀 horse2·deer·mule·buffalo·yak·bird·big·beast·cart·boat.js + *kin.js 색표, ride.js mountRide·seatsOf, scroll.js 뒤 풍경 흐름), home.js attachRide(필요할 때만 import, 내 모습 world_avatar_get 10분·동승자 world_character_card). 이동 중엔 걷기 8장·뒤 풍경 흐름, 서 있으면 눈 깜빡임만, 시간대 색 덧칠(ride.js TONE). 휴대폰 1배·PC 1.5배, 글 뒤에 깔림. 원정 중엔 안 그림. 탈것 없으면 걸어가는 내 모습. 미리보기 tools/mount_art/previewM.html(?mob 휴대폰). 새 탈것은 이 몸틀에서 넓혀 만든다(supabase/gen_part2/plan_50.md §4).
+- 이동 모습(5.0, 사용자 결정 12/6): 현장 머리 오른쪽 아래에 탈것 도트 + 탄 사람(내 모습 원본 화소를 작게, 동승한 파티원은 같은 목적지로 이동 중인 파티원을 정원만큼) — assets/js/mount/(몸틀 horse2·deer·mule·buffalo·yak·bird·big·beast·cart·boat.js + *kin.js 색표, ride.js mountRide·seatsOf, scroll.js 뒤 풍경 흐름), home.js attachRide(필요할 때만 import, 내 모습 world_avatar_get은 접속 동안 한 번(모습을 바꾸면 changes.js avatar로 버림)·동승자 world_character_card는 이동 한 번에 한 번). 이동 중엔 걷기 8장·뒤 풍경 흐름, 서 있으면 눈 깜빡임만, 시간대 색 덧칠(ride.js TONE). 휴대폰 1배·PC 1.5배, 글 뒤에 깔림. 원정 중엔 안 그림. 탈것 없으면 걸어가는 내 모습. 미리보기 tools/mount_art/previewM.html(?mob 휴대폰). 새 탈것은 이 몸틀에서 넓혀 만든다(supabase/gen_part2/plan_50.md §4).
 
 ### 파티 동승 규칙
 
