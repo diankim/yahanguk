@@ -126,7 +126,7 @@ on('changed', ({ name = '', data, field } = {}) => {
   if (hit('faction', name)) { invalidate('world_faction_snapshot'); invalidate('world_faction_mission_snapshot'); invalidate('world_faction_base_snapshot'); }
 });
 on('changed', ({ name, data }) => { if (hit('combat', name)) invalidate('world_combat_profile'); if (hit('skill', name)) invalidate('world_skill_snapshot'); if (hit('codex', name)) { invalidate('world_monster_codex_snapshot'); invalidate('world_gather_codex_snapshot'); } if (hit('roster', name)) { invalidate('world_region_roster'); invalidate('world_party_overview'); } if (hit('map', name)) invalidate('world_map_snapshot'); if (hit('survey', name) && (name !== 'world_field_search' || ['path', 'spot'].includes(data?.outcome))) dropSources(); if (hit('journal', name)) invalidate('world_quest_journal'); });
-window.addEventListener('yahang:arrived', () => invalidate());
+window.addEventListener('yahang:arrived', () => { for (const k of [...cacheAt.keys()]) if (!k.startsWith('world_avatar_get')) cacheAt.delete(k); });
 window.addEventListener('yh-note', e => { const k = e.detail?.kind || ''; if (k === 'title') invalidate('world_title_snapshot'); if (k === 'cosmetic') { invalidate('world_title_snapshot'); invalidate('world_cosmetic_snapshot'); } });
 
 const tcdKey = () => `yh-travel-cd:${store.character?.owner_id || ''}`;
