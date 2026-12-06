@@ -3508,6 +3508,13 @@ body.chat-out .chat-col { display: none !important; }
 @keyframes sh-spin { from { transform: rotate(45deg); } to { transform: rotate(405deg); } }
 .lg.shadow { border: 1.5px dashed var(--sp); background: transparent; transform: rotate(45deg) scale(.8); border-radius: 1px; }
 b.shadow { color: var(--sp); }
+.flow-ring { fill: none; stroke-width: 2.2; stroke-dasharray: 3 2; }
+.flow-ring.flow { stroke: var(--nl, #3aa7a0); }
+.flow-ring.dry { stroke: #c98a2b; }
+.lg.flowed { border: 1.5px dashed var(--nl, #3aa7a0); background: transparent; border-radius: 50%; }
+.lg.dried { border: 1.5px dashed #c98a2b; background: transparent; border-radius: 50%; }
+b.flowed { color: var(--nl, #3aa7a0); }
+b.dried { color: #c98a2b; }
 
 /* 색 고르기 창(colorpick.js): 사각형 판(가로 채도·세로 밝기) + 색조 막대 + Hex + 추천색 — 색을 고르는 판만 그라데이션을 쓴다 */
 .cpk { display: grid; gap: 12px; }

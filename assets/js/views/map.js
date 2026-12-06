@@ -2,11 +2,11 @@ import { ask, store, on, act, rideGoLater, rpc, nameOf, esc, icon, guard, $, $$,
 import { load, panel, chip, danger, loading, errorBox, currentRegion, invalidate, safeZones, MAJOR_FACTIONS, travelCdLeft, travelCdFromError } from './common.js';
 import { buildCells, centroid, factionColor } from '../geo.js';
 import { waterUnder, waterOver, SEA_FISH } from '../water.js';
-import { raidLocks, raidShadow } from './raid.js';
+import { raidLocks, raidShadow, raidFlows } from './raid.js';
 import { hit as touched } from '../changes.js';
 import { GAMEDATA } from '../gamedata.js';
 import { helpQ, helpLine } from '../tips.js';
-import { weakSafe, TRAVEL_FAMILIAR, MOUNT_REALM, TOKEN_CAP, TOKEN_TIP, CARE, REALM_NAMES, ownerless, FINDS } from '../rules.js';
+import { weakSafe, TRAVEL_FAMILIAR, MOUNT_REALM, TOKEN_CAP, TOKEN_TIP, CARE, REALM_NAMES, ownerless, FINDS, NEOL } from '../rules.js';
 import { mountRealmBar, bindMountRealm, mountRow, mountFold, mountRealmSum, mountFavFirst, mountFavBtn, bindMountFav } from './services.js';
 
 function careHatch(r, i, d, tf) {
@@ -29,7 +29,7 @@ const viewRegions = () => mapData.regions.filter(r => realmOf(r) === realm);
 const realmGap = (a, b) => realmOf(a) !== realmOf(b) ? GAMEDATA.domains?.[b.territory_id]?.gap ?? GAMEDATA.domains?.[a.territory_id]?.gap ?? null : null;
 const hopDist = (a, b) => { const g = realmGap(a, b); return g != null ? Number(g) : Math.hypot(b.world_x - a.world_x, b.world_y - a.world_y); };
 let viewRealm = null, entry = false;
-let el, sub = 'world', off = [], selected = null, focusPending = false, view = null, mapData = null, mountData = null, partyData = null, zones = new Map(), sealed = new Set(), shadow = null, surveyed = new Set();
+let el, sub = 'world', off = [], selected = null, focusPending = false, view = null, mapData = null, mountData = null, partyData = null, zones = new Map(), sealed = new Set(), flows = new Map(), shadow = null, surveyed = new Set();
 
 export async function render(root, s) {
   if (!store.character) return;
@@ -41,6 +41,7 @@ export async function render(root, s) {
   off = [on('changed', ({ name } = {}) => { if (touched('survey', name)) loadSurveyed(true); draw(true); }), on('env', () => draw(true))];
   window.addEventListener('yahang:arrived', onArrive);
   raidLocks().then(l => { sealed = new Set(l.map(x => x.region_id)); if (mapData && $('#map-body', el)) { try { paint(); } catch {} } });
+  raidFlows().then(l => { flows = new Map(l.map(x => [x.region_id, x.kind])); if (mapData && $('#map-body', el)) { try { paint(); } catch {} } });
   raidShadow().then(w => { shadow = w; if (mapData && $('#map-body', el)) { try { paint(); } catch {} } });
   loadSurveyed();
   await draw();
@@ -92,7 +93,7 @@ async function drawWorld(body, soft) {
         </div>
         <div class="map-realm" id="map-realm"></div><div class="map-edges" id="map-edges"></div>
         <div class="map-peek" id="map-peek" hidden></div>
-        <div class="map-legend"><span><i class="lg here"></i>현재 위치</span><span><i class="lg safe"></i>안전지대</span><span><i class="lg lock"></i>레벨 부족</span><span><i class="lg route"></i>경로</span><span><i class="lg care"></i>돌봄</span><span><i class="lg survey"></i>답사 완료</span><span><i class="lg seafish"></i>바다낚시</span>${bjMaps().length ? '<span><i class="lg bj"></i>펼친 비장도</span>' : ''}${RAID_ON ? '<span><i class="lg sealed"></i>봉연에 잠김</span><span><i class="lg shadow"></i>사슬 벗은 그림자</span>' : ''}${RAID_ON && realm === 'hanul' ? '<span><i class="lg neol"></i>엉긴 너울</span>' : ''}</div>
+        <div class="map-legend">${legendHtml()}</div>
       </div>
       <div class="map-side" id="map-detail"></div>
     </div>
@@ -228,8 +229,12 @@ export function routeTo(target) {
   return path.map(id => byId.get(id));
 }
 
+function legendHtml() {
+  return `<span><i class="lg here"></i>현재 위치</span><span><i class="lg safe"></i>안전지대</span><span><i class="lg lock"></i>레벨 부족</span><span><i class="lg route"></i>경로</span><span><i class="lg care"></i>돌봄</span><span><i class="lg survey"></i>답사 완료</span><span><i class="lg seafish"></i>바다낚시</span>${bjMaps().length ? '<span><i class="lg bj"></i>펼친 비장도</span>' : ''}${RAID_ON ? '<span><i class="lg sealed"></i>봉연에 잠김</span><span><i class="lg shadow"></i>사슬 벗은 그림자</span>' : ''}${RAID_ON && realm === 'hanul' ? '<span><i class="lg neol"></i>엉긴 너울</span>' : ''}${RAID_ON && realm === 'hanul' && [...flows.values()].includes('flow') ? `<span><i class="lg flowed"></i>${esc(NEOL.winName)}</span>` : ''}${RAID_ON && realm === 'hanul' && [...flows.values()].some(k => k !== 'flow') ? `<span><i class="lg dried"></i>${esc(NEOL.failName)}</span>` : ''}`;
+}
 function paint() {
   const frame = $('#map-frame', el), svg = $('#map-svg', el); if (!frame || !svg) return;
+  const lgd = $('.map-legend', frame), lgh = legendHtml(); if (lgd && lgd.dataset.h !== lgh) { lgd.innerHTML = lgh; lgd.dataset.h = lgh; }
   const W = frame.clientWidth, H = frame.clientHeight;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
   const X = x => (x - view.cx) * view.k + W / 2, Y = y => (y - view.cy) * view.k + H / 2;
@@ -346,6 +351,7 @@ function paint() {
       ${r.region_id === here?.region_id ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" class="here-ring"/>` : ''}
       ${zones.get(r.region_id)?.contested ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" class="contest-ring"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" class="contest-ring late"/>` : ''}
       ${sealed.has(r.region_id) ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9.5" class="seal-ring"/>` : ''}
+      ${flows.has(r.region_id) ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" class="flow-ring ${flows.get(r.region_id) === 'flow' ? 'flow' : 'dry'}"/>` : ''}
       ${shadow && shadow.region === r.region_name && shadow.boss_key === 'neol' ? `<g class="neol-mark ${shadow.status}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-11" y="-11" width="22" height="22" class="nl-sq"/><path d="M-9 -19c3-3 6-3 9 0s6 3 9 0M-9 -14c3-3 6-3 9 0s6 3 9 0" class="nl-wave"/></g>` : ''}
       ${shadow && shadow.region === r.region_name && shadow.boss_key !== 'neol' ? `<g class="shadow-mark ${shadow.status}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-11" y="-11" width="22" height="22" class="sh-sq"/><path d="M0 -24 L2.6 -19.4 L7 -17 L2.6 -14.6 L0 -10 L-2.6 -14.6 L-7 -17 L-2.6 -19.4 Z" class="sh-star"/></g>` : ''}
       ${bjAt(r.region_id).length ? `<g class="bj-mark" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M-5 -19 L5 -9 M5 -19 L-5 -9" class="bj-x"/></g>` : ''}
@@ -538,7 +544,7 @@ function drawDetail() {
     <article class="panel region-detail" style="--fc:${cellColor(r.region_id)}">
       <header class="panel-head"><h2>${esc(r.region_name)}</h2>${isHere ? chip('현재 위치', 'accent') : ''}</header>
       <div class="panel-body">
-        <p class="terr-line"><i></i>${esc(r.territory_name || '')} · ${esc(realmOf(r) === 'main' ? r.faction_control || ownerless(r.territory_id) : ownerless(r.territory_id))}${r.care ? ` · <b class="care-txt">돌봄 ${r.care.c}%</b>` : ''}${sealed.has(r.region_id) ? ' · <b class="sealed">봉연에 잠김</b>' : ''}${shadow && shadow.region === r.region_name ? ` · <b class="shadow">${esc(shadowText(shadow))}</b>` : ''}</p>
+        <p class="terr-line"><i></i>${esc(r.territory_name || '')} · ${esc(realmOf(r) === 'main' ? r.faction_control || ownerless(r.territory_id) : ownerless(r.territory_id))}${r.care ? ` · <b class="care-txt">돌봄 ${r.care.c}%</b>` : ''}${sealed.has(r.region_id) ? ' · <b class="sealed">봉연에 잠김</b>' : ''}${flows.has(r.region_id) ? ` · <b class="${flows.get(r.region_id) === 'flow' ? 'flowed' : 'dried'}">${esc(flows.get(r.region_id) === 'flow' ? NEOL.winName : NEOL.failName)}</b>` : ''}${shadow && shadow.region === r.region_name ? ` · <b class="shadow">${esc(shadowText(shadow))}</b>` : ''}</p>
         ${bjAt(r.region_id).map(m => `<p class="hint accent">${icon('chest', 14)} 펼친 ${esc(m.name)}이(가) 이곳을 가리킵니다 · 와서 「비장도 따라 파기」</p>`).join('')}
         <div class="chips">${zone?.is_safe_zone ? chip('안전지대', 'ok') : danger(r.danger_level)}${chip(nameOf(r.region_type))}${chip(`Lv.${r.min_level}+`)}</div>
         ${zone?.is_safe_zone ? `<p class="hint ok">${icon('shield', 14)} ${esc(zone.shop_name || '상점')}${weakSafe(r.region_id) ? ' · 빈약한 안전지대' : ` · 거래소${zone.has_stable ? ' · 마구간' : ''}`} · 전투 없음</p>` : ''}

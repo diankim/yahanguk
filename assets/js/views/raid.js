@@ -467,3 +467,4 @@ function backPrompt(w) {
 }
 export const raidShadow = async () => { if (!RAID_ON) return null; try { const w = (await load('world_raid_brief', undefined, { maxAge: briefAge() }))?.world; return w?.region ? w : null; } catch { return null; } };
 export const raidLocks = async () => { if (!RAID_ON) return []; try { return (await load('world_raid_brief', undefined, { maxAge: briefAge() }))?.locks || []; } catch { return []; } };
+export const raidFlows = async () => { if (!RAID_ON) return []; try { return (await load('world_raid_brief', undefined, { maxAge: briefAge() }))?.flows || []; } catch { return []; } };
