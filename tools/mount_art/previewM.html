@@ -37,15 +37,15 @@ const TONE = { dawn: [.9, .98, 1.12, 10], day: [1, 1, 1, 0], dusk: [1.02, .8, .8
 const tone = (hex, t) => { if (!t || t === TONE.day) return hex; const v = parseInt(hex.slice(1, 7), 16), c = [v >> 16, (v >> 8) & 255, v & 255].map((x, i) => Math.min(255, Math.round(x * t[i] + t[3]))); return '#' + c.map(x => x.toString(16).padStart(2, '0')).join(''); };
 function paint(cv, fn, frame, scaleCss, phase) {
   const T = TONE[phase || 'day'];
-  const R = fn(frame), { g, seats } = R, bob = R.bob || 0, prev = fn(frame - 1 + FRAMES).bob || 0, lag = Math.round((bob - prev) * KH * 0.4), W = g.w, H = g.h + TOP;
-  cv.width = W * KH; cv.height = H * KH;
+  const R = fn(frame), { g, seats } = R, kh = R.kh || KH, kr = R.kr || KR, bob = R.bob || 0, prev = fn(frame - 1 + FRAMES).bob || 0, lag = Math.round((bob - prev) * kh * 0.4), W = g.w, H = g.h + TOP;
+  cv.width = W * kh; cv.height = H * kh;
   const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
   const Y0 = TOP - bob;
-  const layer = (lo, hi) => g.c.forEach((col, i) => { if (col && g.z[i] >= lo && g.z[i] < hi) { c.fillStyle = tone(col, T); c.fillRect((i % W) * KH, (Math.floor(i / W) + Y0) * KH, KH, KH); } });
+  const layer = (lo, hi) => g.c.forEach((col, i) => { if (col && g.z[i] >= lo && g.z[i] < hi) { c.fillStyle = tone(col, T); c.fillRect((i % W) * kh, (Math.floor(i / W) + Y0) * kh, kh, kh); } });
   const ride = row => seats.forEach((s, j) => {
     if (s.row !== row) return;
     const a = avatarPixels(LOOKS[j % LOOKS.length], s.stand ? ['walk', 'stand', 'walk2', 'stand'][Math.floor(frame / 2) % 4] : (frame + j * 5) % 23 === 0 ? 'blink' : 'stand');
-    const K = s.k || KR, ox = s.x * KH - Math.round(AW * K / 2), oy = s.stand ? (s.y + TOP) * KH - AH * K : (s.y + Y0 - LIFT) * KH - 28 * KR - lag;
+    const K = s.k || kr, ox = s.x * kh - Math.round(AW * K / 2), oy = s.stand ? (s.y + TOP) * kh - AH * K : (s.y + Y0 - LIFT) * kh - 28 * kr - lag;
     a.forEach((col, i) => { if (col) { c.fillStyle = tone(col, T); c.fillRect(ox + (i % AW) * K, oy + Math.floor(i / AW) * K, K, K); } });
   });
   layer(-1e10, 5); ride(1); layer(5, 6); ride(0); layer(6, 1e10);

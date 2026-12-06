@@ -124,7 +124,7 @@ export function compose(cart, pullers, gap = 0) {
       }
     }
   }
-  return { g, seats: cart.seats.map(s => ({ ...s, y: s.y + 4 })) };
+  return { g, seats: cart.seats.map(s => ({ ...s, y: s.y + 4 })), ...(pullers.length ? { kh: 3, kr: 2 } : {}) };
 }
 
 export function mini(kind, frame, P, k = 1) {
