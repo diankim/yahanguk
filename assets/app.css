@@ -4849,3 +4849,4 @@ b.care-txt { color: var(--gold); font-weight: 600; }
 .fish-where .q-link { min-height: 0; padding: 0; margin-right: 8px; vertical-align: baseline; }
 p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .fish-look-fold { margin: 6px 0; } .fish-look-fold > summary { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-size: calc(13px * var(--fz, 1)); color: var(--muted); }
+.tr-holdact { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }

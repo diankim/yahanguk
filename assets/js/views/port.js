@@ -183,7 +183,7 @@ function holdPanel() {
   const rows = hold().map(h => { const p = priceOf(h.good), unit = p ? Math.round(p.price * (1 + sp / 100)) : null, cap = Math.min(h.qty, Math.floor(leftBase / Math.max(1, h.base)));
     return `<li><div><span class="tr-nm"><b>${esc(h.name)}</b>${h.food ? '<span class="tr-tag">특선 음식</span>' : ''}</span><small>${h.qty}개 · 산 값 ${fmt.jeon(h.cost)}${h.qty ? ` (하나 ${Math.round(h.cost / h.qty)}전)` : ''}</small>
       <small>${unit != null ? `여기서 하나 ${unit}전 · 다 팔면 약 ${fmt.jeon(unit * h.qty)}` : h.food ? '파는 값은 팔 때 이 항구 시세로 정해집니다' : v.live ? '' : '이 항구에서 팔 때 값이 정해집니다'}</small></div>
-      ${qtyHtml({ key: h.good, max: w ? 0 : cap, value: 0, all: true, small: true, label: `${h.name} 팔 수량`, off: !!w })}</li>`; }).join('');
+      <div class="tr-holdact">${qtyHtml({ key: h.good, max: w ? 0 : cap, value: 0, all: true, small: true, label: `${h.name} 팔 수량`, off: !!w })}<button class="btn small ghost act-dc" data-tr="drop" data-good="${esc(h.good)}" data-here="짐 버리기" ${off(w)}>버리기</button></div></li>`; }).join('');
   const foods = invFoods();
   const body = `<div class="tr-day"><span>오늘 판 몫 <b>${fmt.num(d.used)}</b> / ${fmt.num(d.cap)}전 <small class="muted">(정가 기준)</small></span>${helpQ(TRADE.dayTip(d.cap), '하루 판매 몫')}</div>${bar(d.used, d.cap, 'xp')}
     ${sp ? `<p class="hint good small">함께 흥정 덤 · 이 항구에서 팔 때 +${sp}%</p>` : ''}
@@ -321,6 +321,7 @@ async function onClick(e) {
   if (k === 'buy') return buy(b.dataset.good);
   if (k === 'load') return loadFood(b.dataset.item);
   if (k === 'sell') return sell(b);
+  if (k === 'drop') return dropGood(b.dataset.good);
   if (k === 'sail') return sail(b);
   if (k === 'part') return putPart(b.dataset.cat, b);
   if (k === 'upgrade') { const p = v.parts; if (!(await ask(`${p.name}을(를) 짓습니다. ${fmt.jeon(p.gil)}이 들고, 넣은 재료는 모두 배에 쓰입니다. 짐칸의 짐은 그대로 옮겨 싣습니다.`, { title: '배 짓기', ok: '짓기' }))) return; return run('world_trade_ship_upgrade', {}, b); }
@@ -349,6 +350,10 @@ function loadFood(item) {
   const max = Math.min(f0.n, roomFor(baseOf(item)));
   if (max <= 0) return toast('짐칸에 자리가 없습니다.', 'error');
   qtyLayer({ title: `${f0.name} 싣기`, line: TRADE.foodTip, max, okText: '짐칸에 싣기', onOk: n => run('world_trade_load', { p_item: item, p_qty: n }, null) });
+}
+function dropGood(good) {
+  const h = holdOf(good); if (!h) return;
+  qtyLayer({ title: `${h.name} 버리기`, line: `짐칸에서 버립니다. 버린 짐은 돌려받을 수 없습니다. (짐칸 ${h.qty}개)`, max: h.qty, okText: '버리기', onOk: n => run('world_trade_hold_drop', { p_good: good, p_qty: n }, null, r => toast(`${r.name || h.name} ${r.discarded}개를 버렸습니다.`, 'info'), r => { v.hold = r.hold; v.ship = r.ship; }) });
 }
 async function sell(btn) {
   const items = {};
