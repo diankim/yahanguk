@@ -79,19 +79,22 @@ export function lip(g, seats, zmin = 1.4) {
     const i = y * g.w + x; if (g.c[i] && g.z[i] >= zmin) g.z[i] = s.row ? 5.5 : 6.5;
   }
 }
-export function horse2(frame = 0, P = PAL2) {
-  const g = canvas(92, 64), W = walk(frame), sw = Math.sin(W.p * Math.PI * 2);
+export function horse2(frame = 0, P = PAL2, o = {}) {
+  const g = canvas(92, 76, 12), W = walk(frame), sw = Math.sin(W.p * Math.PI * 2);
   const FT = [P.fhi, P.fbase, P.fsh, P.fdk], NT = [P.hi, P.base, P.sh, P.dk];
   foreleg(g, 57, 40, W.ff, -2, FT, P);
   hindleg(g, 22, 39, W.hf, -2, FT, P);
-  for (let i = 0; i < 7; i++) line(g, [[13, 23 + i], [9 - i * 0.4 + sw * 0.6, 32 + i * 2], [7 - (i % 3) + sw * 1.6, 44 + i * 2], [8 - (i % 2) * 2 + sw * 2.6, 54 + (i % 3)]], P.mane[[1, 2, 1, 3, 2, 1, 3][i]], -1);
+  const MC = o.mane === 'flame' ? flameRamp(P, frame) : P.mane;
+  if (o.tail === 'short') { for (let i = 0; i < 4; i++) line(g, [[13, 23 + i], [10 + sw * 0.4, 26 + i * 1.5]], i < 2 ? P.tailw || P.hi : P.sh, -1); }
+  else for (let i = 0; i < 7; i++) line(g, [[13, 23 + i], [9 - i * 0.4 + sw * 0.6, 32 + i * 2], [7 - (i % 3) + sw * 1.6, 44 + i * 2], [8 - (i % 2) * 2 + sw * 2.6, 54 + (i % 3)]], MC[[1, 2, 1, 3, 2, 1, 3][i]], -1);
   const body = [[50, 20], [42, 22.5], [32, 22], [24, 20], [17, 21], [13, 24], [11, 30], [12, 36], [15, 40], [22, 43], [32, 43.5], [44, 43.5], [52, 42.5], [57, 40], [60.5, 36], [61.5, 30], [63, 25.5], [65.5, 21.5], [68.5, 19.5], [72, 22], [76, 24.5], [80, 24.5], [82.5, 21.5], [82.5, 18], [80, 13], [75, 7.5], [70, 5], [66, 6], [60, 9.5], [55, 14], [52, 18]];
   fillShaded(g, body, 0, NT);
   const head = [[66, 6], [70, 5], [75, 7.5], [80, 13], [82.5, 18], [82.5, 21.5], [80, 24.5], [76, 24.5], [72, 22], [68.5, 19.5], [65.5, 21.5]];
   fillShaded(g, head, 0.3, NT, -0.08);
   for (const [x, y] of [[78, 19], [79, 20], [80, 21], [79, 22], [80, 22], [81, 20], [81, 19]]) put(g, x, y, P.muzzle, 0.35);
-  line(g, [[66, 4], [65, 0], [67, 1], [68, 5]], P.dk, 0.4); line(g, [[67, 3], [66, 1]], P.hi, 0.41);
-  line(g, [[70, 4], [70, 0], [72, 2], [72, 5]], P.base, 0.42); put(g, 71, 2, P.hi, 0.43);
+  if (o.ears === 'antler') antlers(g, P, frame);
+  else { line(g, [[66, 4], [65, 0], [67, 1], [68, 5]], P.dk, 0.4); line(g, [[67, 3], [66, 1]], P.hi, 0.41);
+  line(g, [[70, 4], [70, 0], [72, 2], [72, 5]], P.base, 0.42); put(g, 71, 2, P.hi, 0.43); }
   line(g, [[69, 15], [71, 19], [74, 22]], P.dk, 0.4);
   line(g, [[74, 12], [76, 12]], P.ln, 0.5); put(g, 75, 13, P.dk, 0.5); line(g, [[73, 11], [74, 11]], P.dk, 0.5); line(g, [[76, 11], [77, 11]], P.dk, 0.5);
   put(g, 81, 18, P.ln, 0.5); put(g, 81, 17, P.dk, 0.5); line(g, [[77, 23], [80, 23]], P.dk, 0.5);
@@ -100,11 +103,17 @@ export function horse2(frame = 0, P = PAL2) {
   line(g, [[30, 42], [46, 42]], P.dk, 0.2);
   foreleg(g, 55, 41, W.fn, 2, NT, P);
   hindleg(g, 20, 40, W.hn, 2, NT, P);
-  for (let i = 0; i < 9; i++) { const t = i / 8, x = 66 - t * 15, y = 6 + t * 14; line(g, [[x + 1, y - 1], [x - 3, y + 3 + (i % 2)], [x - 4 - (i % 3) + Math.round(sw * 0.8 * ((i + 1) % 2)), y + 7 + (i % 2)]], P.mane[[0, 1, 2, 1, 0, 2, 1, 3, 2][i]], 1); }
-  line(g, [[68, 5], [71, 8], [72, 11]], P.mane[1], 1.01); line(g, [[69, 5], [72, 9]], P.mane[0], 1.02); line(g, [[67, 6], [69, 10]], P.mane[2], 1.01);
+  if (o.mane === 'none') { for (let i = 0; i < 8; i++) { const t = i / 7; put(g, 65 - t * 13, 7 + t * 13, P.sh, 1); } }
+  else if (o.mane === 'flame') { for (let i = 0; i < 9; i++) { const t = i / 8, x = 66 - t * 15, y = 6 + t * 14, k = (i + frame) % 3; line(g, [[x + 1, y], [x - 1 - k, y - 3 - (i % 2)], [x - 3 - k + Math.round(sw), y - 5 - k]], MC[k], 1); put(g, x - 3 - k + Math.round(sw), y - 6 - k, MC[0], 1.01); } }
+  else { for (let i = 0; i < 9; i++) { const t = i / 8, x = 66 - t * 15, y = 6 + t * 14; line(g, [[x + 1, y - 1], [x - 3, y + 3 + (i % 2)], [x - 4 - (i % 3) + Math.round(sw * 0.8 * ((i + 1) % 2)), y + 7 + (i % 2)]], MC[[0, 1, 2, 1, 0, 2, 1, 3, 2][i]], 1); }
+  line(g, [[68, 5], [71, 8], [72, 11]], MC[1], 1.01); line(g, [[69, 5], [72, 9]], MC[0], 1.02); line(g, [[67, 6], [69, 10]], MC[2], 1.01); }
+  if (o.mane === 'stars') for (const [x, y, k] of [[62, 10, 0], [57, 15, 3], [53, 19, 6], [8, 40, 1], [7, 50, 4]]) if ((frame + k) % 8 < 6) put(g, x, y, (frame + k) % 4 ? P.gold : '#ffffff', 1.05);
   line(g, [[67, 8], [74, 15], [82, 17]], P.leather, 1.1); line(g, [[74, 15], [72, 22], [76, 23]], P.leather, 1.1); line(g, [[74, 7], [70, 18]], P.leather, 1.1);
   put(g, 74, 15, P.gold, 1.2); put(g, 81, 18, P.gold, 1.2); put(g, 72, 22, P.gold, 1.2);
   line(g, [[81, 19], [70, 24], [58, 25], [48, 24]], P.leatherd, 1.15);
+  let seats;
+  if (o.seat4) seats = bench4(g, P);
+  else {
   const blanket = [[28, 22.5], [52, 20.5], [54, 32], [27, 33]];
   fillShaded(g, blanket, 1.3, [P.clothh, P.cloth, P.cloth, P.clothd]);
   line(g, [[28, 31], [54, 30]], P.gold, 1.31); line(g, [[28, 32], [54, 31]], P.goldd, 1.31);
@@ -116,8 +125,40 @@ export function horse2(frame = 0, P = PAL2) {
   line(g, [[35, 22], [35, 34]], P.leatherd, 1.42); rect(g, 33, 34, 4, 2, P.gold, 1.43); put(g, 34, 35, P.goldd, 1.44);
   line(g, [[47, 21], [47, 33]], P.leatherd, 1.42); rect(g, 45, 33, 4, 2, P.gold, 1.43); put(g, 46, 34, P.goldd, 1.44);
   line(g, [[26, 21], [20, 28]], P.leatherd, 1.2); line(g, [[54, 21], [58, 31], [57, 37]], P.leatherd, 1.2);
+    seats = [{ x: 35, y: 20, row: 0 }, { x: 47, y: 19, row: 0 }];
+  }
+  o.decor?.(g, P, frame, sw);
   outline(g);
-  const seats = [{ x: 35, y: 20, row: 0 }, { x: 47, y: 19, row: 0 }];
+  seats = seats.map(q => ({ ...q, y: q.y + g.oy }));
   lip(g, seats);
   return { g, seats, bob: Math.round(0.5 - 0.5 * Math.cos(W.p * Math.PI * 4)) };
+}
+
+export function flameRamp(P, frame) { const R = P.flame; return [0, 1, 2, 3].map(i => R[(i + frame) % 2 ? Math.min(3, i + 1) : i]); }
+export function antlers(g, P, frame) {
+  const A = P.antler, glow = P.antlerGlow;
+  for (const [bx, dz, sh] of [[66, 0.38, 0], [70, 0.44, 2]]) {
+    const c = dz > 0.4 ? A[0] : A[1];
+    line(g, [[bx, 6], [bx - 2 + sh * 0.3, 1], [bx - 5 + sh, -3], [bx - 9 + sh, -6]], c, dz);
+    line(g, [[bx - 2 + sh * 0.3, 1], [bx + 1 + sh, -3], [bx + 2 + sh, -7]], c, dz);
+    line(g, [[bx - 5 + sh, -3], [bx - 5 + sh, -8]], c, dz);
+    line(g, [[bx - 7 + sh, -5], [bx - 11 + sh, -6]], c, dz);
+    if (glow) for (const [x, y, k] of [[bx - 9 + sh, -6, 0], [bx + 2 + sh, -7, 1], [bx - 5 + sh, -8, 2], [bx - 11 + sh, -6, 3]]) put(g, x, y, (frame + k) % 4 < 2 ? glow : A[0], dz + 0.01);
+  }
+}
+export function bench4(g, P) {
+  const C = P.bench || [P.clothh, P.cloth, P.cloth, P.clothd], WD = P.wood || [P.seath, P.seat, P.leather, P.leatherd];
+  fillShaded(g, [[26, 22.5], [55, 20.5], [57, 33], [25, 34]], 1.3, C);
+  line(g, [[25, 32], [57, 31]], P.gold, 1.31); line(g, [[25, 33], [57, 32]], P.goldd, 1.31);
+  for (const x of [29, 37, 45, 53]) { line(g, [[x, 34], [x, 36]], P.gold, 1.32); put(g, x, 37, P.goldd, 1.32); }
+  fillShaded(g, [[28, 20], [56, 18], [56, 21], [28, 23]], 1.4, WD);
+  fillShaded(g, [[33, 13], [59, 11], [59, 19], [33, 21]], 1.5, [WD[1], WD[2], WD[2], WD[3]]);
+  for (const x of [39, 46, 53]) line(g, [[x, 13 - (x - 33) * 0.08 + 1], [x, 20 - (x - 33) * 0.08]], WD[3], 1.51);
+  fillShaded(g, [[33, 12], [59, 10], [59, 11.5], [33, 13.5]], 1.53, [C[0], C[1], C[1], C[2]]);
+  for (const x of [32, 60]) { line(g, [[x, 5 - (x - 32) * 0.08], [x, 21 - (x - 32) * 0.08]], WD[2], 1.45); put(g, x, 4 - (x - 32) * 0.08, P.gold, 1.46); }
+  line(g, [[32, 6], [60, 3.8]], WD[1], 1.46);
+  fillShaded(g, [[28, 19], [57, 16.5], [57, 18], [28, 20.5]], 1.7, [C[0], C[1], C[1], C[2]]);
+  for (const x of [27, 58]) { line(g, [[x, 15 - (x - 27) * 0.08], [x, 23 - (x - 27) * 0.08]], WD[1], 1.75); put(g, x, 14 - (x - 27) * 0.08, P.gold, 1.76); }
+  line(g, [[35, 22], [35, 33]], P.leatherd, 1.42); line(g, [[50, 21], [50, 32]], P.leatherd, 1.42);
+  return [{ x: 39, y: 12, row: 1 }, { x: 52, y: 11, row: 1 }, { x: 34, y: 19, row: 0 }, { x: 47, y: 18, row: 0 }];
 }

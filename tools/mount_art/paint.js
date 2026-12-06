@@ -2,9 +2,9 @@ export const OUT = '#1a120e';
 const L = [-0.55, -0.75, 0.37];
 const LN = Math.hypot(...L);
 
-export function canvas(w, h) { return { w, h, c: new Array(w * h).fill(null), z: new Array(w * h).fill(-1e9) }; }
+export function canvas(w, h, oy = 0) { return { w, h, oy, c: new Array(w * h).fill(null), z: new Array(w * h).fill(-1e9) }; }
 export function put(g, x, y, col, z = 0) {
-  x = Math.round(x); y = Math.round(y);
+  x = Math.round(x); y = Math.round(y + (g.oy || 0));
   if (x < 0 || y < 0 || x >= g.w || y >= g.h || !col) return;
   const i = y * g.w + x;
   if (z >= g.z[i]) { g.c[i] = col; g.z[i] = z; }

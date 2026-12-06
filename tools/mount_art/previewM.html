@@ -7,6 +7,7 @@ import { horse2, FRAMES, LIFT } from './horse2.js';
 import { mule } from './mule.js';
 import { buffalo } from './buffalo.js';
 import { yak } from './yak.js';
+import { HORSE_KIN, kinFn } from './horsekin.js';
 import { avatarPixels, defaultLook, AW } from '../../assets/js/housing/avatarsprite.js';
 import { scrollScene } from './scroll.js';
 const LOOKS = [
@@ -16,6 +17,7 @@ const LOOKS = [
   { ...defaultLook('exorcist'), hair: 'sweep', hair_color: 'silver', skin: 'fair' },
 ];
 const MOUNTS = { mule: [mule, '짐노새 · 1인'], horse: [horse2, '야행마 · 2인'], buffalo: [buffalo, '억새 물소 · 3인'], yak: [yak, '방울 털소 · 4인'] };
+for (const [id, [n, c]] of Object.entries(HORSE_KIN)) MOUNTS[id] = [kinFn(id), `${n} · ${c}인`];
 const KH = 5, KR = 3, TOP = 24;
 const TONE = { dawn: [.9, .98, 1.12, 10], day: [1, 1, 1, 0], dusk: [1.02, .8, .84, 0], night: [.58, .64, .9, 6] };
 const tone = (hex, t) => { if (!t || t === TONE.day) return hex; const v = parseInt(hex.slice(1, 7), 16), c = [v >> 16, (v >> 8) & 255, v & 255].map((x, i) => Math.min(255, Math.round(x * t[i] + t[3]))); return '#' + c.map(x => x.toString(16).padStart(2, '0')).join(''); };
@@ -42,7 +44,7 @@ const NAME = { dawn: '해돋이', day: '한낮', dusk: '땅거미', night: '삼�
 const SCN = { mule: ['city', 'day'], horse: ['shrine', 'dusk'], buffalo: ['wild', 'dawn'], yak: ['wild', 'night'] };
 const out = document.getElementById('out'), boxes = [];
 for (const k of keys) {
-  const [theme, phase] = SCN[k];
+  const [theme, phase] = SCN[k] || ['wild', 'day'];
   const d = document.createElement('div'); d.className = 'wrap';
   const sc = scrollScene(theme, phase, 'clear', 'gyeonggi');
   d.innerHTML = `<div class="scene theme-${theme}" style="min-height:190px"><div class="scene-fx" data-p="${phase}" data-w="clear">${sc.svg}<i class="fx-veil"></i><i class="fx-a"></i><i class="fx-b"></i><i class="fx-c"></i></div><p class="eyebrow">${MOUNTS[k][1]} · ${NAME[phase]}</p><h1>예시 지역</h1><canvas class="ride"></canvas></div>`;
