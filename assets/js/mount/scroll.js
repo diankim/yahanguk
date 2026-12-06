@@ -1,4 +1,4 @@
-import { sceneParts } from '../../assets/js/scenery.js';
+import { sceneParts } from '../scenery.js';
 
 let seq = 0;
 export const SPEED = { sky: 0.12, far: 0.3, far2: 0.55, mid: 0.9, near: 1.4 };
