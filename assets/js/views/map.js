@@ -1,5 +1,5 @@
 import { ask, store, on, act, rideGoLater, rpc, nameOf, esc, icon, guard, $, $$, fmt, empty, segmented, bindSegmented, RAID_ON } from '../core.js';
-import { load, panel, chip, danger, loading, errorBox, currentRegion, invalidate, safeZones, MAJOR_FACTIONS, travelCdLeft, travelCdFromError } from './common.js';
+import { load, panel, chip, danger, loading, errorBox, currentRegion, invalidate, safeZones, MAJOR_FACTIONS, travelCdLeft, travelCdFromError, foldOpen } from './common.js';
 import { buildCells, centroid, factionColor } from '../geo.js';
 import { waterUnder, waterOver, SEA_FISH } from '../water.js';
 import { raidLocks, raidShadow, raidFlows } from './raid.js';
@@ -93,7 +93,7 @@ async function drawWorld(body, soft) {
         </div>
         <div class="map-realm" id="map-realm"></div><div class="map-edges" id="map-edges"></div>
         <div class="map-peek" id="map-peek" hidden></div>
-        <div class="map-legend">${legendHtml()}</div>
+        <div class="map-legend${legendOpen() ? '' : ' shut'}">${legendHtml()}</div>
       </div>
       <div class="map-side" id="map-detail"></div>
     </div>
@@ -150,6 +150,7 @@ function setupMap(here) {
     view.cx = wx - (sx - W / 2) / view.k; view.cy = wy - (sy - H / 2) / view.k; clamp();
     saveZoom(view.k / refK()); paint();
   };
+  frame.addEventListener('click', e => { const b = e.target.closest('[data-legend]'); if (!b) return; const lg = b.closest('.map-legend'); const open = lg.classList.toggle('shut') === false; try { localStorage.setItem('yh-fold-map-legend', open ? '1' : '0'); } catch {} });
   frame.querySelectorAll('[data-zoom]').forEach(btn => btn.onclick = () => {
     const z = btn.dataset.zoom, W = frame.clientWidth, H = frame.clientHeight;
     if (z === 'in') zoomAt(1.4, W / 2, H / 2);
@@ -229,8 +230,9 @@ export function routeTo(target) {
   return path.map(id => byId.get(id));
 }
 
+const legendOpen = () => foldOpen('map-legend', !matchMedia('(max-width: 640px)').matches);
 function legendHtml() {
-  return `<span><i class="lg here"></i>현재 위치</span><span><i class="lg safe"></i>안전지대</span><span><i class="lg lock"></i>레벨 부족</span><span><i class="lg route"></i>경로</span><span><i class="lg care"></i>돌봄</span><span><i class="lg survey"></i>답사 완료</span><span><i class="lg seafish"></i>바다낚시</span>${bjMaps().length ? '<span><i class="lg bj"></i>펼친 비장도</span>' : ''}${RAID_ON ? '<span><i class="lg sealed"></i>봉연에 잠김</span><span><i class="lg shadow"></i>사슬 벗은 그림자</span>' : ''}${RAID_ON && realm === 'hanul' ? '<span><i class="lg neol"></i>엉긴 너울</span>' : ''}${RAID_ON && realm === 'hanul' && [...flows.values()].includes('flow') ? `<span><i class="lg flowed"></i>${esc(NEOL.winName)}</span>` : ''}${RAID_ON && realm === 'hanul' && [...flows.values()].some(k => k !== 'flow') ? `<span><i class="lg dried"></i>${esc(NEOL.failName)}</span>` : ''}`;
+  return `<button type="button" class="lg-toggle" data-legend aria-label="범례 접고 펴기">${icon('chevron', 12)}범례</button><span><i class="lg here"></i>현재 위치</span><span><i class="lg safe"></i>안전지대</span><span><i class="lg lock"></i>레벨 부족</span><span><i class="lg route"></i>경로</span><span><i class="lg care"></i>돌봄</span><span><i class="lg survey"></i>답사 완료</span><span><i class="lg seafish"></i>바다낚시</span>${bjMaps().length ? '<span><i class="lg bj"></i>펼친 비장도</span>' : ''}${RAID_ON ? '<span><i class="lg sealed"></i>봉연에 잠김</span><span><i class="lg shadow"></i>사슬 벗은 그림자</span>' : ''}${RAID_ON && realm === 'hanul' ? '<span><i class="lg neol"></i>엉긴 너울</span>' : ''}${RAID_ON && realm === 'hanul' && [...flows.values()].includes('flow') ? `<span><i class="lg flowed"></i>${esc(NEOL.winName)}</span>` : ''}${RAID_ON && realm === 'hanul' && [...flows.values()].some(k => k !== 'flow') ? `<span><i class="lg dried"></i>${esc(NEOL.failName)}</span>` : ''}`;
 }
 function paint() {
   const frame = $('#map-frame', el), svg = $('#map-svg', el); if (!frame || !svg) return;
