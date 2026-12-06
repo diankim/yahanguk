@@ -21,19 +21,21 @@ function bed(g, P, x0, x1, y) {
 }
 
 export function cartBody(frame, P, o) {
-  const W = o.w || 64, g = canvas(W, 84, 0), kind = o.kind || 'wagon';
+  const W = o.kind === 'hand' ? 72 : (o.w || 64), g = canvas(W, 84, 0), kind = o.kind || 'wagon';
   const y = o.bedY || 58, x0 = 4, x1 = W - 6;
   let seats = [];
   if (kind === 'hand') {
-    fillShaded(g, [[14, 56], [40, 56], [42, 68], [16, 68]], 1, P.plank);
-    line(g, [[16, 60], [41, 60]], P.plank[3], 1.01); line(g, [[16, 64], [41, 64]], P.plank[3], 1.01);
-    line(g, [[40, 58], [58, 54]], P.plank[2], 1.2); line(g, [[40, 59], [58, 55]], P.plank[3], 1.2); rect(g, 57, 53, 3, 2, P.plank[1], 1.21);
-    line(g, [[16, 68], [14, 76]], P.plank[3], 0.9);
-    wheel(g, 32, 72, 8, frame, P, 2);
-    for (const [x, yy] of [[18, 55], [36, 55]]) rect(g, x, yy, 4, 2, P.sack, 1.3);
-    seats = [{ x: 27, y: 56, row: 0 }];
-    rect(g, 14, 53, 2, 4, P.plank[2], 6.5); rect(g, 40, 53, 2, 4, P.plank[2], 6.5); line(g, [[14, 53], [41, 53]], P.plank[1], 6.5);
-    outline(g); return { g, seats, ground: 81 };
+    wheel(g, 25, 77, 6, frame, P, -1, P.rimFar || P.rim);
+    fillShaded(g, [[12, 67], [38, 67], [39, 75], [13, 75]], 1, P.plank);
+    line(g, [[13, 71], [38, 71]], P.plank[3], 1.01); line(g, [[25, 68], [25, 74]], P.plank[3], 1.01);
+    for (const [x, yy, w, h, c] of [[14, 62, 7, 5], [22, 60, 7, 7], [30, 63, 7, 4], [18, 57, 6, 5]]) { fillShaded(g, [[x, yy], [x + w, yy], [x + w, yy + h], [x, yy + h]], 0.5, P.sackT); line(g, [[x + 1, yy + 1], [x + w - 1, yy + 1]], P.rope || P.plank[3], 0.51); }
+    line(g, [[12, 67], [10, 64]], P.plank[2], 1.1); line(g, [[38, 67], [40, 64]], P.plank[2], 1.1);
+    line(g, [[38, 70], [57, 76]], P.plank[1], 6.6); line(g, [[38, 71], [57, 77]], P.plank[3], 6.6);
+    rect(g, 56, 75, 2, 3, P.plank[0], 6.61);
+    line(g, [[16, 75], [15, 82]], P.plank[3], 0.9);
+    wheel(g, 27, 77, 6, frame, P, 2);
+    outline(g);
+    return { g, seats: [{ x: 62, y: 83, row: 0, stand: true }], ground: 83 };
   }
   if (kind !== 'sled') wheel(g, 16, 72, 10, frame, P, -2, P.rimFar || P.rim);
   if (kind !== 'sled') wheel(g, x1 - 12, 72, 10, frame + 2, P, -2, P.rimFar || P.rim);
