@@ -6,7 +6,7 @@ import { MAJOR_FACTIONS } from './common.js';
 import { bindSearch } from './itempick.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
-import { HFEAST, NEOL, GEAR_POCKET } from '../rules.js';
+import { HFEAST, NEOL, GEAR_POCKET, DICE } from '../rules.js';
 import { FOCUS, QUEST_CAP, WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, BOT, MERIT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
@@ -156,7 +156,8 @@ const S = [
       <li><b>퀵슬롯</b> 캐릭터 › 상태 맨 위의 8칸에 자주 쓰는 물품을 올려 두면 상태판에서도 바로 씁니다.</li>
       <li><b>채팅</b> PC 넓은 화면은 오른쪽 열에 있고, 그 밖에는 오른쪽 아래 단추로 엽니다. PC에서는 채팅·귓속말을 새 창으로 띄울 수도 있습니다.
         <ul><li>채팅·여기 있는 이들·동료에서 이름을 누르면 그 조사원의 카드가 열립니다. 레벨·직업·소속·칭호·숙련·지금 상황이 보입니다.</li>
-          <li>카드에서 친구 신청·귓속말·파티 초대·거래 제안·비무·차단을 할 수 있습니다.</li></ul></li>
+          <li>카드에서 친구 신청·귓속말·파티 초대·거래 제안·비무·차단을 할 수 있습니다.</li>
+          <li><b>주사위</b> 입력칸에 「/주사위」를 쓰면 서버가 주사위를 굴려 그 채널의 모두에게 같은 결과를 보입니다. 「/주사위 20」처럼 면 수를 ${DICE.min}~${DICE.max}에서 정하고, 비우면 ${DICE.def}면입니다. 전체·지역·세력·파티·모임 채팅에서 쓰고, ${DICE.gap_s}초에 한 번 굴릴 수 있습니다.</li></ul></li>
       <li><b>프로필 꾸미기</b> 테두리·바탕 무늬·낙관을 여러 활동으로 얻습니다.
         <ul><li>얻는 길: 칭호·이야기·탐사·전투·제작·채집·낚시·친구·구조·직접 거래·원정·세력 보급 등</li>
           <li>게임 설정 › 프로필 › 꾸미기에서 고르면 조사원 카드와 목록에 보입니다. 채팅에는 테두리만 얼굴 바깥 테 한 줄로 보입니다.</li>

@@ -4850,3 +4850,8 @@ b.care-txt { color: var(--gold); font-weight: 600; }
 p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .fish-look-fold { margin: 6px 0; } .fish-look-fold > summary { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-size: calc(13px * var(--fz, 1)); color: var(--muted); }
 .tr-holdact { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.chat-cmd { display: flex; align-items: center; gap: 6px; margin: 0; padding: 4px 10px; font-size: calc(11.5px * var(--fz, 1)); color: var(--muted); border: var(--bw) solid var(--line); border-radius: var(--r, 8px); background: var(--surface); }
+.chat-cmd[hidden] { display: none; }
+.chat-list .dice-roll { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: var(--bw) solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
+.chat-list .dice-roll .ico { color: var(--gold); flex: none; }
+.chat-list .dice-roll b { color: var(--gold); font-size: calc(15px * var(--fz, 1)); }

@@ -330,6 +330,8 @@ export const UG_RESULT = {
 };
 const BROKEN = '▒▣▤▥▦▧▨▩◈■';
 export const brokenName = name => [...String(name || '')].map((ch, i) => ch === ' ' ? ' ' : BROKEN[(ch.codePointAt(0) + i) % BROKEN.length]).join('');
+const DC = GD.dice || { min: 2, max: 100, def: 100, gap_s: 5 };
+export const DICE = { ...DC, hint: () => `/주사위 [면 수] — ${DC.min}~${DC.max}면, 숫자를 비우면 ${DC.def}면 · ${DC.gap_s}초에 한 번`, bad: () => `주사위 면 수는 ${DC.min}~${DC.max}로 적어 주세요. 예: /주사위 20` };
 export const NAMELESS = { mine: '이름을 잃었습니다 — 묵적 봉쇄령의 침식을 낮추면 돌아옵니다', other: '이름이 지워져 읽을 수 없습니다' };
 export const domainFxOf = territory => GD.domains?.[territory]?.fx || null;
 export const gwWhen = (until, warnH = GW.warn_h) => {
