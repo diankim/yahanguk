@@ -66,5 +66,25 @@ update public.world_patch_notes set body = body || $pn$
 - [채팅] 채팅에 「/주사위」를 입력하면 주사위를 굴립니다. 「/주사위 20」처럼 면 수를 2~100에서 정할 수 있고, 숫자를 쓰지 않으면 1~100입니다. 서버가 굴려 그 채널의 모두에게 같은 결과가 보입니다. 전체·지역·세력·파티·모임 채팅에서 쓸 수 있고, 한 사람 5초에 한 번 굴릴 수 있습니다.
 $pn$ where note_id = '4.0.0';
 
+with p as (
+  select split_part(body, E'\n\n## 4.1 · 함께 서는 이들\n', 1) as head,
+         split_part(body, E'\n\n## 4.1 · 함께 서는 이들\n', 2) as tail
+  from public.world_patch_notes where note_id = '4.0.0'
+),
+t1 as (select head, regexp_replace(replace(tail, E'## 4.1.1\n', ''), E'\n{2,}', E'\n', 'g') as tail from p),
+t2 as (
+  select head,
+    replace(replace(replace(replace(replace(tail,
+      E'\n- [이동] 본토와 건넛누리를 한 번에', E'\n\n## 12월 3일 업데이트\n- [이동] 본토와 건넛누리를 한 번에'),
+      E'\n- [낚시] 본토 낚시터에서는 본토 물고기만', E'\n\n## 12월 4일 업데이트\n- [낚시] 본토 낚시터에서는 본토 물고기만'),
+      E'\n- [제작] 권역 특선 음식과 명장 창', E'\n\n## 12월 5일 업데이트\n- [제작] 권역 특선 음식과 명장 창'),
+      E'\n- [환골탈태 서첩] 값을 레벨과', E'\n\n## 12월 6일 업데이트\n- [환골탈태 서첩] 값을 레벨과'),
+      E'\n- [명장 장비] 명소 효과를 명장 장신구로', E'\n\n## 12월 7일 업데이트\n- [명장 장비] 명소 효과를 명장 장신구로') as tail
+  from t1
+)
+update public.world_patch_notes n set body = t2.head || E'\n\n## 12월 2일 업데이트\n' || t2.tail
+from t2
+where n.note_id = '4.0.0' and position(E'\n\n## 4.1 · 함께 서는 이들\n' in n.body) > 0;
+
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261207200000', now())
   on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;
