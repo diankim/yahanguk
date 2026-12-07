@@ -4668,6 +4668,7 @@ body.wn.wn-soft::after { opacity: .4; animation: none; }
   .tr-ladder small { display: none; }
 }
 .notice.tr-band { flex-wrap: wrap; } .notice.tr-band > div { min-width: 200px; }
+.notice.tr-band .tr-cargo { display: block; color: var(--warn, var(--gold)); font-size: calc(12px * var(--fz, 1)); }
 .tr-fold > summary h2 { flex-wrap: wrap; row-gap: 2px; }
 .tr-fold .tr-sum { font-size: calc(12px * var(--fz, 1)); font-weight: 400; margin-left: 2px; }
 .tr-gname { all: unset; cursor: pointer; font-weight: 700; border-bottom: 1px dotted color-mix(in srgb, var(--muted) 60%, transparent); }

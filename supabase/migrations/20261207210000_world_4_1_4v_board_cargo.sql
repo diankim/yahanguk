@@ -1,0 +1,46 @@
+create or replace function pg_temp.yh_fix(p_name text, p_pairs text[]) returns void language plpgsql as $f$
+declare d text; i int; n int;
+begin
+  if position('(' in p_name) > 0 then d := pg_get_functiondef(('public.' || p_name)::regprocedure);
+  else select pg_get_functiondef(p.oid) into strict d from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = p_name; end if;
+  for i in 1 .. array_length(p_pairs, 1) / 2 loop
+    n := (length(d) - length(replace(d, p_pairs[2 * i - 1], ''))) / length(p_pairs[2 * i - 1]);
+    if n <> 1 then raise exception '함수 % 모양이 예상과 다릅니다(조각 %: % 곳)', p_name, i, n; end if;
+    d := replace(d, p_pairs[2 * i - 1], p_pairs[2 * i]);
+  end loop;
+  execute d;
+end $f$;
+
+create or replace function public.world_trade_mate_cargo(p_uid uuid, p_port text)
+ returns text language plpgsql stable security definer set search_path to 'pg_catalog', 'public' as $f$
+declare s public.world_ships%rowtype;
+begin
+  select * into s from public.world_ships where owner_id = p_uid;
+  if not found then return '내 배가 없어 짐 없이 사람만 탑니다.'; end if;
+  if s.status <> 'docked' then return '내 배가 물길에 나가 있어 짐은 따라가지 않습니다.'; end if;
+  if s.port_id is distinct from p_port then
+    return '내 배는 ' || coalesce(public.world_trade_port(s.port_id) ->> 'name', '다른 항구') || '에 대 있어 짐은 따라가지 않습니다.'; end if;
+  if s.durability <= 0 then return '내 배가 부서져 짐은 따라가지 않습니다.'; end if;
+  return null;
+end $f$;
+revoke all on function public.world_trade_mate_cargo(uuid, text) from public, anon, authenticated;
+
+select pg_temp.yh_fix('world_trade_sail(text, text, text, boolean)', array[
+  $a$|| coalesce(' 덤: ' || (r -> 'bonus' -> p_bonus ->> 'name') || '.', ''),
+            jsonb_build_object('voyage_id', vid, 'to', p_to, 'bonus', p_bonus, 'ends', ends));$a$,
+  $a$|| coalesce(' 덤: ' || (r -> 'bonus' -> p_bonus ->> 'name') || '.', '')
+              || coalesce(' ' || public.world_trade_mate_cargo(u, here), ''),
+            jsonb_build_object('voyage_id', vid, 'to', p_to, 'bonus', p_bonus, 'ends', ends, 'cargo', public.world_trade_mate_cargo(u, here)));$a$]);
+
+select pg_temp.yh_fix('world_trade_brief(uuid)', array[
+  $a$select coalesce(jsonb_agg(public.world_trade_voyage_view(b.voyage_id)), '[]'::jsonb) into inv$a$,
+  $a$select coalesce(jsonb_agg(public.world_trade_voyage_view(b.voyage_id) || jsonb_build_object('cargo', public.world_trade_mate_cargo(p_uid, v.from_port))), '[]'::jsonb) into inv$a$]);
+
+with h as (select '## ' || to_char(now() at time zone 'Asia/Seoul', 'FMMM"월" FMDD"일" 업데이트') as t)
+update public.world_patch_notes set body = rtrim(body, E'\n')
+  || case when position(E'\n' || h.t || E'\n' in body) > 0 then '' else E'\n\n' || h.t end
+  || E'\n- [교역선] 파티원이 함께 타자는 요청을 받을 때, 내 배가 그 항구에 대 있지 않거나 부서져 있으면 「내 배는 ○○에 대 있어 짐은 따라가지 않습니다」처럼 알려 줍니다. 함께 탄 동료의 짐은 그 동료의 배가 같은 항구에 대 있을 때만 끌배로 따라갑니다.\n'
+from h where note_id = '4.0.0';
+
+insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261207210000', now())
+  on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;
