@@ -48,6 +48,22 @@ execute replace(pg_get_functiondef('public.world_tourney_rules()'::regprocedure)
 execute replace(replace(pg_get_functiondef('public.world_job_skill_rules()'::regprocedure), '"duel": {"mul": 1.4, "kind": "pierce"}', '"duel": {"mul": 2.0, "kind": "pierce"}'), '"duel": {"n": 1, "mul": 1.4, "kind": "pierce"}', '"duel": {"n": 1, "mul": 2.0, "kind": "pierce"}');
 end $$;
 
+do $$ declare r jsonb := public.world_tourney_rules(); d text := pg_get_functiondef('public.world_duel_run'::regproc);
+begin
+  r := r || jsonb_build_object('init', jsonb_build_object('k', 0.0012, 'cap', 0.1), 'job', jsonb_build_object(
+    'medic', jsonb_build_object('dealt', 1.10, 'taken', 1.0), 'scout', jsonb_build_object('dealt', 1.13, 'taken', 1.0),
+    'tamer', jsonb_build_object('dealt', 0.91, 'taken', 1.0), 'analyst', jsonb_build_object('dealt', 1.03, 'taken', 1.0),
+    'exorcist', jsonb_build_object('dealt', 1.08, 'taken', 1.0), 'spearman', jsonb_build_object('dealt', 1.06, 'taken', 1.0),
+    'artificer', jsonb_build_object('dealt', 1.10, 'taken', 1.03), 'formation', jsonb_build_object('dealt', 1.18, 'taken', 1.0),
+    'sealmaster', jsonb_build_object('dealt', 1.10, 'taken', 1.03), 'bloodknight', jsonb_build_object('dealt', 1.05, 'taken', 0.92)));
+  execute format('create or replace function public.world_tourney_rules() returns jsonb language plpgsql immutable set search_path to ''pg_catalog, public'' as $f$ begin return (%L)::jsonb; end $f$', r::text);
+  if position('{init,cap}' in d) = 0 then
+    if (select count(*) from regexp_matches(d, '  <<duel>>\n  for x in 1\.\.maxx loop\n    lastx := x;\n', 'g')) <> 1 then raise exception 'world_duel_run pattern'; end if;
+    execute replace(d, E'  <<duel>>\n  for x in 1..maxx loop\n    lastx := x;\n',
+      E'  <<duel>>\n  for x in 1..maxx loop\n    lastx := x;\n    select array_agg(o order by random() + least(coalesce((tr #>> ''{init,cap}'')::numeric, 0.1), agi[o] * coalesce((tr #>> ''{init,k}'')::numeric, 0.0012)) desc) into ord from generate_series(1, n) o;\n');
+  end if;
+end $$;
+
 with h as (select '## ' || to_char(now() at time zone 'Asia/Seoul', 'FMMM"월" FMDD"일" 업데이트') as t)
 update public.world_patch_notes set body = rtrim(body, E'\n')
   || case when position(E'\n' || h.t || E'\n' in body) > 0 then '' else E'\n\n' || h.t end
@@ -55,6 +71,8 @@ update public.world_patch_notes set body = rtrim(body, E'\n')
   || E'\n- [명장 장신구] 명소 효과 정비로 효과가 바뀐 명초 관모·명초 미투리·등불 서린 명초 관·밤 명소 노리개·명목 가죽 부적낭은 제보·소감으로 신청하면, 같은 명소 효과의 장신구(명초 탈·등불 서린 명초 탈·명초 향낭 노리개)로 물품마다 한 번 맞바꿔 드립니다. 우수품은 우수품으로 바꿉니다.'
   || E'\n- [봉인된 보따리] 명소 효과 정비로 거둬들인 명장 무기·방어구가 봉인된 보따리에서 나오던 것을 고쳤습니다. 이미 받은 것은 같은 단계·같은 재료의 명장 장신구로 바꿔 드렸습니다.'
   || E'\n- [비무] 관통 찌르기·파갑참은 비무에서 상대 방어를 무시하지 않고, 대신 피해가 ×2.0입니다(퇴마관 몰아치기와 같은 세기).'
+  || E'\n- [비무] 합마다 누가 먼저 칠지 새로 정합니다. 민첩이 높으면 먼저 칠 가능성이 조금 높지만, 늘 먼저 치지는 않습니다.'
+  || E'\n- [비무] 직업 보정을 직업끼리 고르게 다시 맞췄습니다. 같은 수치라면 어느 직업끼리 붙어도 승률이 반반에 가깝고, 장비·능력치 차이로 조금씩 갈립니다.'
   || E'\n- [기여도] 조련사의 기여도 직업 보정을 0.76에서 0.95로 올렸습니다.\n'
 from h where note_id = '4.0.0';
 
