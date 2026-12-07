@@ -39,7 +39,8 @@ select pg_temp.yh_fix('world_trade_brief(uuid)', array[
 with h as (select '## ' || to_char(now() at time zone 'Asia/Seoul', 'FMMM"월" FMDD"일" 업데이트') as t)
 update public.world_patch_notes set body = rtrim(body, E'\n')
   || case when position(E'\n' || h.t || E'\n' in body) > 0 then '' else E'\n\n' || h.t end
-  || E'\n- [교역선] 파티원이 함께 타자는 요청을 받을 때, 내 배가 그 항구에 대 있지 않거나 부서져 있으면 「내 배는 ○○에 대 있어 짐은 따라가지 않습니다」처럼 알려 줍니다. 함께 탄 동료의 짐은 그 동료의 배가 같은 항구에 대 있을 때만 끌배로 따라갑니다.\n'
+  || E'\n- [교역선] 파티원이 함께 타자는 요청을 받을 때, 내 배가 그 항구에 대 있지 않거나 부서져 있으면 「내 배는 ○○에 대 있어 짐은 따라가지 않습니다」처럼 알려 줍니다. 함께 탄 동료의 짐은 그 동료의 배가 같은 항구에 대 있을 때만 끌배로 따라갑니다.'
+  || E'\n- [명장 장신구] 명소 효과 정비로 효과가 바뀐 명초 관모·명초 미투리·등불 서린 명초 관·밤 명소 노리개·명목 가죽 부적낭은 제보·소감으로 신청하면, 같은 명소 효과의 장신구(명초 탈·등불 서린 명초 탈·명초 향낭 노리개)로 물품마다 한 번 맞바꿔 드립니다. 우수품은 우수품으로 바꿉니다.\n'
 from h where note_id = '4.0.0';
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261207210000', now())
