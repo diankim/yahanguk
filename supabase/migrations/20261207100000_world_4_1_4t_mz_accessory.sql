@@ -12,7 +12,7 @@ end $f$;
 
 lock table public.world_characters, public.world_character_equipment, public.world_storage, public.world_item_durability,
   public.world_gear_enhance, public.world_item_locks, public.world_gear_sets, public.world_overflow_items, public.world_letters,
-  public.world_trade_offers, public.world_direct_trades, public.world_item_acquired in share row exclusive mode;
+  public.world_trade_offers, public.world_direct_trades, public.world_item_acquired in access exclusive mode;
 
 insert into public.world_item_catalog(item_id, item_name, category, tier, description, stackable, stack_size, tradeable, minimum_level,
   required_stats, equipment_traits, reference_price, quality_grade)
