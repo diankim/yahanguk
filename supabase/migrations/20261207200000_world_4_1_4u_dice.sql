@@ -82,7 +82,7 @@ t2 as (
       E'\n- [명장 장비] 명소 효과를 명장 장신구로', E'\n\n## 12월 7일 업데이트\n- [명장 장비] 명소 효과를 명장 장신구로') as tail
   from t1
 )
-update public.world_patch_notes n set body = t2.head || E'\n\n## 12월 2일 업데이트\n' || t2.tail
+update public.world_patch_notes n set body = E'## 12월 2일 업데이트 · 4.0 도해록\n' || replace(t2.head, E'\n## ', E'\n### ') || E'\n\n## 12월 2일 업데이트 · 4.1 함께 서는 이들\n' || t2.tail
 from t2
 where n.note_id = '4.0.0' and position(E'\n\n## 4.1 · 함께 서는 이들\n' in n.body) > 0;
 
