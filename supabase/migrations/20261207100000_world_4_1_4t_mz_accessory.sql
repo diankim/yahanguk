@@ -177,9 +177,17 @@ select distinct owner_id from (
   union all select l.recipient_id from public.world_letters l, jsonb_object_keys(coalesce(l.items, '{}'::jsonb)) k where l.claimed_at is null and k in (select id from yh_mz)
   union all select t.seller_id from public.world_trade_offers t where t.status = 'open' and t.item_id in (select id from yh_mz)) s;
 
-update public.world_gear_enhance g set item_id = q.repl
-  from yh_eq q where g.owner_id = q.owner_id and g.item_id = q.old and q.give_repl and q.slot = 'weapon'
-   and not exists (select 1 from public.world_gear_enhance g2 where g2.owner_id = q.owner_id and g2.item_id = q.repl);
+create temp table yh_enh as
+select g.owner_id, m.repl, g.level,
+       exists (select 1 from yh_eq q where q.owner_id = g.owner_id and q.old = g.item_id and q.give_repl) as worn
+  from public.world_gear_enhance g join yh_mz m on m.id = g.item_id
+ where m.slot = 'weapon' and g.level > 0;
+select public.world_letter_spill(s.owner_id, s.items)
+  from (select owner_id, jsonb_object_agg(repl, n) items from (select owner_id, repl, count(*) n from yh_enh where not worn group by 1, 2) t group by 1) s;
+insert into public.world_gear_enhance(owner_id, item_id, level)
+select owner_id, repl, max(level) from yh_enh group by 1, 2
+on conflict (owner_id, item_id) do update set level = greatest(public.world_gear_enhance.level, excluded.level), updated_at = now();
+delete from public.world_gear_enhance g using yh_mz m where m.id = g.item_id;
 
 delete from public.world_item_durability d using yh_mz m where d.item_id = m.id;
 
@@ -249,13 +257,20 @@ insert into public.world_notifications(user_id, kind, title, content, payload)
 select w.owner_id, 'guide', '명장 무기·방어구가 명장 장신구로 바뀌었습니다',
   '명소 효과는 이제 직업과 상관없이 낄 수 있는 명장 장신구에만 붙습니다. 가지고 있던 명장 방어구는 같은 단계·같은 재료(명석·명목·명초)의 명장 탈(비장고가 열릴 확률)로, 명장 무기는 같은 단계·같은 재료의 명장 노리개(그 재료의 「…의 정」 확률)로 바뀌었습니다(우수품은 우수품으로). 옛 제작법도 같은 재료로 그 장신구를 만드는 제작법이 되었습니다.'
   || case when exists (select 1 from yh_eq q where q.owner_id = w.owner_id and q.give_repl)
-       then ' 끼고 있던 명장 무기·방어구 대신 쓸 것이 가방에 없어, 수치가 같은 단계 일반 장비를 끼워 드렸습니다(무기에 강화가 있었다면 그 무기로 옮겼습니다).' else '' end,
+       then ' 끼고 있던 명장 무기·방어구 대신 쓸 것이 가방에 없어, 수치가 같은 단계 일반 장비를 끼워 드렸습니다(무기에 강화가 있었다면 그 무기로 옮겼습니다).' else '' end
+  || case when exists (select 1 from yh_enh e where e.owner_id = w.owner_id and not e.worn)
+       then ' 강화해 둔 명장 무기 대신, 수치가 같은 단계 일반 무기를 강화 그대로 창고에 넣어 드렸습니다.' else '' end,
   jsonb_build_object('tip', 'mz_move')
   from yh_who w;
 
 update public.world_patch_notes set body = body || $pn$
-- [명장 장비] 명소 효과를 직업과 상관없이 낄 수 있는 명장 장신구로 모았습니다. 탈 = 비장고가 열릴 확률, 노리개 = 「…의 정」 확률, 호신부 = 「이름 서린」 확률, 신 = 명소 재료가 하나 더 나올 확률(7단계 10%·8단계 15%, 옛 「하나 더」를 확률로 바꿈), 관모는 명소 효과가 없습니다.
-- [명장 장비] 명장 방어구는 같은 단계·같은 재료(명석·명목·명초)의 명장 탈로, 명장 무기는 같은 단계·같은 재료의 명장 노리개(그 재료의 「…의 정」)로 옮겼습니다. 옛 제작법은 같은 재료로 그 장신구를 만드는 제작법이 되었고, 가지고 있던 것도 바뀌었습니다(우수품은 우수품으로). 끼고 있었는데 가방에 대신 쓸 무기·방어구가 없으면 수치가 같은 단계 일반 장비를 끼워 드렸습니다(무기 강화도 옮김).
+- [명장 장비] 명소 효과를 명장 장신구로 옮겼습니다. 무기·방어구는 직업마다 갈래가 나뉘어 있어, 직업을 바꾸면 명장 장비를 낄 수 없게 되고 그동안 모은 명소 효과도 함께 잃었습니다. 효과를 무기·방어구에 그대로 두려면 열 직업 갈래마다, 단계마다 명장 장비를 따로 만들어야 해서 갈래가 끝없이 늘어납니다. 장신구는 어느 직업이든 낄 수 있으므로, 앞으로 명소 효과는 명장 장신구에만 붙습니다.
+  - 명장 방어구는 같은 단계·같은 재료(명석·명목·명초)의 명장 탈(비장고가 열릴 확률)로 바뀌었습니다.
+  - 명장 무기는 같은 단계·같은 재료의 명장 노리개(그 재료의 「…의 정」 확률)로 바뀌었습니다. 우수품은 우수품으로 바뀝니다.
+  - 옛 제작법은 재료를 그대로 둔 채 그 장신구를 만드는 제작법이 되었습니다.
+  - 끼고 있던 명장 무기·방어구를 대신할 장비가 가방에 없으면, 수치가 같은 단계 일반 장비를 끼워 드렸습니다. 무기 강화도 그 무기로 옮겼습니다.
+  - 강화해 둔 명장 무기를 끼지 않았거나 대신할 무기가 있었다면, 수치가 같은 단계 일반 무기를 강화 그대로 창고에 넣어 드렸습니다.
+  - 장신구는 칸마다 명소 효과 하나만 맡습니다. 탈은 비장고, 노리개는 「…의 정」, 호신부는 「이름 서린」, 신은 명소 재료가 하나 더 나올 확률(7단계 10%·8단계 15%, 옛 「하나 더」를 바꿈)이고, 관모에는 명소 효과가 없습니다.
 $pn$ where note_id = '4.0.0';
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261207100000', now())
