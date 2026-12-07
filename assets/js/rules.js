@@ -331,7 +331,7 @@ export const UG_RESULT = {
 const BROKEN = '▒▣▤▥▦▧▨▩◈■';
 export const brokenName = name => [...String(name || '')].map((ch, i) => ch === ' ' ? ' ' : BROKEN[(ch.codePointAt(0) + i) % BROKEN.length]).join('');
 const DC = GD.dice || { min: 2, max: 100, def: 100, gap_s: 5 };
-export const DICE = { ...DC, hint: () => `「/주사위」 → 1~${DC.def} 중 하나 · 「/주사위 20」 → 1~20 중 하나 (숫자는 ${DC.min}~${DC.max}) · ${DC.gap_s}초에 한 번`, bad: () => `주사위 면 수는 ${DC.min}~${DC.max} 사이로 적어 주세요. 예: /주사위 20` };
+export const DICE = { ...DC, hint: () => `「/주사위」 → 1~${DC.def} 중 하나. 「/주사위 20」처럼 숫자를 붙이면 1~20 중 하나(숫자는 ${DC.min}~${DC.max}). 전체·지역·세력·파티·모임 채팅에서, 한 사람 ${DC.gap_s}초에 한 번 굴릴 수 있습니다.`, bad: () => `주사위 면 수는 ${DC.min}~${DC.max} 사이로 적어 주세요. 예: /주사위 20` };
 export const NAMELESS = { mine: '이름을 잃었습니다 — 묵적 봉쇄령의 침식을 낮추면 돌아옵니다', other: '이름이 지워져 읽을 수 없습니다' };
 export const domainFxOf = territory => GD.domains?.[territory]?.fx || null;
 export const gwWhen = (until, warnH = GW.warn_h) => {

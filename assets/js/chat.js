@@ -6,6 +6,7 @@ import { loadCircles, circles } from './circles.js';
 import { growInput, keepKeyboard } from './grow.js';
 import { playAlarm } from './sound.js';
 import { face } from './people.js';
+import { helpQ } from './tips.js';
 import { bgroup, bclear } from './rtb.js';
 import { load as loadSnap } from './views/common.js';
 import { hit } from './changes.js';
@@ -74,6 +75,7 @@ export function mountChat(colEl, fabEl) {
   form._fit?.();
   form.text.addEventListener('input', () => { try { sessionStorage.setItem('yh-chat-draft', form.text.value); } catch {} });
   form.text.addEventListener('input', () => cmdHint(form));
+  $('#chat-cmd', panel)?.addEventListener('pointerdown', e => e.preventDefault());
   switchTab(tab);
   subscribe();
   loadBlocks();
@@ -435,7 +437,7 @@ export function richText(t) {
 }
 const hasMark = (r, k) => String(r.mark || '').split(' ').includes(k);
 const diceOf = text => { const m = /^\/주사위(?:\s+(\S+))?\s*$/.exec(text); if (!m) return null; if (m[1] == null) return { n: null }; const n = Number(m[1].replace(/면$/, '').replace(/^[\[(<「]|[\])>」]$/g, '')); return Number.isInteger(n) && n >= DICE.min && n <= DICE.max ? { n } : { bad: true }; };
-function cmdHint(form) { const el = $('#chat-cmd', panel); if (!el) return; const v = form.text.value; const show = v.startsWith('/') && !v.includes('\n') && '/주사위'.startsWith(v.split(/\s/)[0]); el.hidden = !show; if (show) el.innerHTML = `${icon('dice', 12)}<span>${esc(DICE.hint())}</span>`; }
+function cmdHint(form) { const el = $('#chat-cmd', panel); if (!el) return; const v = form.text.value; const show = v.startsWith('/') && !v.includes('\n') && '/주사위'.startsWith(v.split(/\s/)[0]); el.hidden = !show; if (show) el.innerHTML = `${icon('dice', 12)}<span>/주사위</span>${helpQ(DICE.hint(), '주사위 쓰는 법')}`; }
 const msgText = r => hasMark(r, 'dice') ? `<p class="dice-roll">${icon('dice', 14)}<span>${esc(String(r.text || '').replace(/\s*\d+$/, ''))}</span><b>${esc((/(\d+)$/.exec(r.text || '') || [])[1] || '')}</b></p>` : `<p>${richText(r.text)}</p>`;
 const YOHWA_MARK = '<em class="yohwa-mark" title="요괴화 — 요괴의 힘이 몸을 차지한 채 한 시간을 버티는 중입니다">요괴화</em>';
 function msgRow(r, prev) {
