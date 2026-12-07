@@ -39,7 +39,7 @@ begin
     raise exception '주사위는 전체·지역·세력·파티·모임 채팅에서만 굴릴 수 있습니다.' using hint = 'dice_channel';
   end if;
   if n < (ru ->> 'min')::int or n > (ru ->> 'max')::int then
-    raise exception '주사위 면 수는 %~%로 정해 주세요.', ru ->> 'min', ru ->> 'max' using hint = 'dice_sides';
+    raise exception '주사위 면 수는 %~% 사이로 정해 주세요.', ru ->> 'min', ru ->> 'max' using hint = 'dice_sides';
   end if;
   if exists (select 1 from public.world_chat_messages where sender_id = uid and created_at > now() - gap and sender_mark like '%dice%')
      or exists (select 1 from public.world_party_messages where sender_id = uid and created_at > now() - gap and sender_mark like '%dice%')
