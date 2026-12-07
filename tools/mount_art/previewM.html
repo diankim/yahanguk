@@ -3,20 +3,20 @@
 <style>body{padding:16px;background:var(--bg)} .wrap{max-width:480px;margin:0 auto 14px} .scene > canvas.ride{position:absolute;right:10px;bottom:6px;z-index:2;image-rendering:pixelated} .scene-fx[data-p=dawn]{background:color-mix(in srgb,#a8c8ff 10%,transparent)} .big{image-rendering:pixelated;background:#cfc6b8;margin:4px;vertical-align:bottom} #sheet{max-width:none;display:flex;flex-wrap:wrap;align-items:flex-end}</style>
 </head><body><div class="wrap" id="sheet"></div><div id="out"></div>
 <script type="module">
-import { horse2, FRAMES, LIFT } from '../../assets/js/mount/horse2.js';
-import { mule } from '../../assets/js/mount/mule.js';
-import { buffalo } from '../../assets/js/mount/buffalo.js';
-import { yak } from '../../assets/js/mount/yak.js';
-import { HORSE_KIN, kinFn } from '../../assets/js/mount/horsekin.js';
-import { MULE_KIN, muleKinFn } from '../../assets/js/mount/mulekin.js';
-import { OX_KIN, oxKinFn } from '../../assets/js/mount/oxkin.js';
-import { BEAST_KIN, beastKinFn } from '../../assets/js/mount/beastkin.js';
-import { BIRD_KIN, birdKinFn } from '../../assets/js/mount/birdkin.js';
-import { BIG_KIN, bigKinFn } from '../../assets/js/mount/bigkin.js';
-import { CART_KIN, cartKinFn } from '../../assets/js/mount/cartkin.js';
-import { BOAT_KIN, boatKinFn } from '../../assets/js/mount/boatkin.js';
+import { horse2, FRAMES, LIFT } from './horse2.js';
+import { mule } from './mule.js';
+import { buffalo } from './buffalo.js';
+import { yak } from './yak.js';
+import { HORSE_KIN, kinFn } from './horsekin.js';
+import { MULE_KIN, muleKinFn } from './mulekin.js';
+import { OX_KIN, oxKinFn } from './oxkin.js';
+import { BEAST_KIN, beastKinFn } from './beastkin.js';
+import { BIRD_KIN, birdKinFn } from './birdkin.js';
+import { BIG_KIN, bigKinFn } from './bigkin.js';
+import { CART_KIN, cartKinFn } from './cartkin.js';
+import { BOAT_KIN, boatKinFn } from './boatkin.js';
 import { avatarPixels, defaultLook, AW, AH } from '../../assets/js/housing/avatarsprite.js';
-import { scrollScene } from '../../assets/js/mount/scroll.js';
+import { scrollScene } from './scroll.js';
 const LOOKS = [
   { ...defaultLook('scout'), hair: 'pony', hair_color: 'black', eyes: 'sparkle', skin: 'fair' },
   { ...defaultLook('medic'), hair: 'bob', hair_color: 'chestnut', eyes: 'droopy', skin: 'warm' },
