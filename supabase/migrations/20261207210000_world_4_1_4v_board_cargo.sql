@@ -36,11 +36,18 @@ select pg_temp.yh_fix('world_trade_brief(uuid)', array[
   $a$select coalesce(jsonb_agg(public.world_trade_voyage_view(b.voyage_id)), '[]'::jsonb) into inv$a$,
   $a$select coalesce(jsonb_agg(public.world_trade_voyage_view(b.voyage_id) || jsonb_build_object('cargo', public.world_trade_mate_cargo(p_uid, v.from_port))), '[]'::jsonb) into inv$a$]);
 
+update public.world_item_catalog i set tradeable = false
+ where i.tradeable and (i.item_id in (select x.item_id from public.world_item_catalog x where x.category in ('weapon', 'armor') and x.base_item_id is null and x.minimum_level >= 42
+          and not exists (select 1 from public.world_crafting_recipes c where c.output_item = x.item_id) and not exists (select 1 from public.world_gear_drops d where d.item_id = x.item_id))
+    or i.base_item_id in (select x.item_id from public.world_item_catalog x where x.category in ('weapon', 'armor') and x.base_item_id is null and x.minimum_level >= 42
+          and not exists (select 1 from public.world_crafting_recipes c where c.output_item = x.item_id) and not exists (select 1 from public.world_gear_drops d where d.item_id = x.item_id)));
+
 with h as (select '## ' || to_char(now() at time zone 'Asia/Seoul', 'FMMM"월" FMDD"일" 업데이트') as t)
 update public.world_patch_notes set body = rtrim(body, E'\n')
   || case when position(E'\n' || h.t || E'\n' in body) > 0 then '' else E'\n\n' || h.t end
   || E'\n- [교역선] 파티원이 함께 타자는 요청을 받을 때, 내 배가 그 항구에 대 있지 않거나 부서져 있으면 「내 배는 ○○에 대 있어 짐은 따라가지 않습니다」처럼 알려 줍니다. 함께 탄 동료의 짐은 그 동료의 배가 같은 항구에 대 있을 때만 끌배로 따라갑니다.'
-  || E'\n- [명장 장신구] 명소 효과 정비로 효과가 바뀐 명초 관모·명초 미투리·등불 서린 명초 관·밤 명소 노리개·명목 가죽 부적낭은 제보·소감으로 신청하면, 같은 명소 효과의 장신구(명초 탈·등불 서린 명초 탈·명초 향낭 노리개)로 물품마다 한 번 맞바꿔 드립니다. 우수품은 우수품으로 바꿉니다.\n'
+  || E'\n- [명장 장신구] 명소 효과 정비로 효과가 바뀐 명초 관모·명초 미투리·등불 서린 명초 관·밤 명소 노리개·명목 가죽 부적낭은 제보·소감으로 신청하면, 같은 명소 효과의 장신구(명초 탈·등불 서린 명초 탈·명초 향낭 노리개)로 물품마다 한 번 맞바꿔 드립니다. 우수품은 우수품으로 바꿉니다.'
+  || E'\n- [봉인된 보따리] 명소 효과 정비로 거둬들인 명장 무기·방어구가 봉인된 보따리에서 나오던 것을 고쳤습니다. 이미 받은 것은 같은 단계·같은 재료의 명장 장신구로 바꿔 드렸습니다.\n'
 from h where note_id = '4.0.0';
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261207210000', now())
