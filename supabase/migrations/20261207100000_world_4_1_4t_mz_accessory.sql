@@ -14,38 +14,56 @@ lock table public.world_characters, public.world_character_equipment, public.wor
   public.world_gear_enhance, public.world_item_locks, public.world_gear_sets, public.world_overflow_items, public.world_letters,
   public.world_trade_offers, public.world_direct_trades, public.world_item_acquired in access exclusive mode;
 
+create temp table yh_new(id text primary key, name text, slot text, tier int, mat text, fx jsonb, descr text);
+insert into yh_new values
+  ('k_mz_stone', '명석 탈', 'mask', 7, 'stone', '{"trait": "탈", "presence": -70, "encounter_pct": -22, "mz_soil_pct": 10}',
+   '명석을 갈아 붙인 탈. 쓰고 비장도를 펼치면 비장고를 가리키는 자리가 더 잘 보인다.'),
+  ('k_mz_herb', '명초 탈', 'mask', 7, 'herb', '{"trait": "탈", "presence": -70, "encounter_pct": -22, "mz_soil_pct": 10}',
+   '명초 섬유를 겹쳐 굳힌 탈. 쓰고 비장도를 펼치면 비장고를 가리키는 자리가 더 잘 보인다.'),
+  ('k_mzl_stone', '등불 서린 명석 탈', 'mask', 8, 'stone', '{"trait": "탈", "presence": -75, "encounter_pct": -24, "mz_soil_pct": 20}',
+   '등불 서린 명석을 갈아 붙인 탈이다. 쓰고 비장도를 펼치면 비장고를 가리키는 자리가 더 잘 보인다.'),
+  ('k_mzl_herb', '등불 서린 명초 탈', 'mask', 8, 'herb', '{"trait": "탈", "presence": -75, "encounter_pct": -24, "mz_soil_pct": 20}',
+   '등불 서린 명초 섬유를 겹쳐 굳힌 탈이다. 쓰고 비장도를 펼치면 비장고를 가리키는 자리가 더 잘 보인다.'),
+  ('k_mzf_stone', '흐름 서린 명석 탈', 'mask', 9, 'stone', '{"trait": "탈", "presence": -80, "encounter_pct": -26, "mz_soil_pct": 30}',
+   '흐름 서린 명석을 갈아 붙인 탈이다. 쓰고 비장도를 펼치면 비장고를 가리키는 자리가 더 잘 보인다.'),
+  ('k_mzf_wood', '흐름 서린 명목 탈', 'mask', 9, 'wood', '{"trait": "탈", "presence": -80, "encounter_pct": -26, "mz_soil_pct": 30}',
+   '흐름 서린 명목으로 깎은 탈이다. 쓰고 비장도를 펼치면 비장고를 가리키는 자리가 더 잘 보인다.'),
+  ('k_mzf_herb', '흐름 서린 명초 탈', 'mask', 9, 'herb', '{"trait": "탈", "presence": -80, "encounter_pct": -26, "mz_soil_pct": 30}',
+   '흐름 서린 명초 섬유를 겹쳐 굳힌 탈이다. 쓰고 비장도를 펼치면 비장고를 가리키는 자리가 더 잘 보인다.'),
+  ('n_mzw_stone', '명석 구슬 노리개', 'norigae', 7, 'stone', '{"trait": "노리개", "rare_loot_pct": 22, "mz_j_stone": 10}',
+   '명석을 깎은 구슬을 꿴 노리개. 명석 명소에서 「명석의 정」을 더 잘 가려낸다.'),
+  ('n_mzw_wood', '명목 패 노리개', 'norigae', 7, 'wood', '{"trait": "노리개", "rare_loot_pct": 22, "mz_j_wood": 10}',
+   '명목을 얇게 깎은 패를 단 노리개. 명목 명소에서 「명목의 정」을 더 잘 가려낸다.'),
+  ('n_mzw_herb', '명초 술 노리개', 'norigae', 7, 'herb', '{"trait": "노리개", "rare_loot_pct": 22, "mz_j_herb": 10}',
+   '명초 실로 술을 드리운 노리개. 명초 명소에서 「명초의 정」을 더 잘 가려낸다.'),
+  ('n_mzlw_stone', '등불 서린 명석 구슬 노리개', 'norigae', 8, 'stone', '{"trait": "노리개", "rare_loot_pct": 24, "mz_j_stone": 10}',
+   '등불 서린 명석 구슬을 꿴 노리개다. 명석 명소에서 「명석의 정」을 더 잘 가려낸다.'),
+  ('n_mzlw_wood', '등불 서린 명목 패 노리개', 'norigae', 8, 'wood', '{"trait": "노리개", "rare_loot_pct": 24, "mz_j_wood": 10}',
+   '등불 서린 명목 패를 단 노리개다. 명목 명소에서 「명목의 정」을 더 잘 가려낸다.'),
+  ('n_mzlw_herb', '등불 서린 명초 술 노리개', 'norigae', 8, 'herb', '{"trait": "노리개", "rare_loot_pct": 24, "mz_j_herb": 10}',
+   '등불 서린 명초 실로 술을 드리운 노리개다. 명초 명소에서 「명초의 정」을 더 잘 가려낸다.'),
+  ('n_mzfw_stone', '흐름 서린 명석 구슬 노리개', 'norigae', 9, 'stone', '{"trait": "노리개", "rare_loot_pct": 26, "mz_j_stone": 10}',
+   '흐름 서린 명석 구슬을 꿴 노리개다. 명석 명소에서 「명석의 정」을 더 잘 가려낸다.'),
+  ('n_mzfw_wood', '흐름 서린 명목 패 노리개', 'norigae', 9, 'wood', '{"trait": "노리개", "rare_loot_pct": 26, "mz_j_wood": 10}',
+   '흐름 서린 명목 패를 단 노리개다. 명목 명소에서 「명목의 정」을 더 잘 가려낸다.'),
+  ('n_mzfw_herb', '흐름 서린 명초 술 노리개', 'norigae', 9, 'herb', '{"trait": "노리개", "rare_loot_pct": 26, "mz_j_herb": 10}',
+   '흐름 서린 명초 실로 술을 드리운 노리개다. 명초 명소에서 「명초의 정」을 더 잘 가려낸다.');
+
+do $c$ begin
+  if exists (select 1 from public.world_item_catalog i join yh_new n on i.item_id = n.id or i.item_name = n.name) then
+    raise exception 'mz new item clash: %', (select string_agg(n.id, ',') from public.world_item_catalog i join yh_new n on i.item_id = n.id or i.item_name = n.name);
+  end if;
+end $c$;
+
 insert into public.world_item_catalog(item_id, item_name, category, tier, description, stackable, stack_size, tradeable, minimum_level,
   required_stats, equipment_traits, reference_price, quality_grade)
-values
-  ('k_mzf_wood', '흐름 서린 명목 탈', 'mask', 9, '흐름 서린 명목으로 깎은 탈이다. 쓰고 비장도를 펼치면 비장고를 가리키는 자리가 더 잘 보인다.',
-   false, 1, true, 53, '{}'::jsonb, '{"trait": "탈", "presence": -80, "encounter_pct": -26, "mz_soil_pct": 30}'::jsonb, 0, 0),
-  ('n_mzf', '흐름 서린 명소 노리개', 'norigae', 9, '흐름 서린 명소 재료를 꿴 노리개다. 어느 명소에서든 「…의 정」을 더 잘 가려낸다.',
-   false, 1, true, 53, '{}'::jsonb, '{"trait": "노리개", "rare_loot_pct": 13, "mz_j_all": 10}'::jsonb, 0, 0)
-on conflict (item_id) do nothing;
+select n.id, n.name, n.slot, n.tier, n.descr, false, 1, true, (array[42, 47, 53])[n.tier - 6], '{}'::jsonb, n.fx, 0, 0 from yh_new n;
 
 insert into public.world_item_catalog(item_id, item_name, category, tier, description, stackable, stack_size, tradeable, minimum_level,
   required_stats, equipment_traits, reference_price, quality_grade, base_item_id)
 select b.item_id || '_hq', b.item_name || ' (우수)', b.category, b.tier, b.description || ' ' || public.world_item_hq_note(b.item_id, b.category),
   false, 1, true, b.minimum_level, '{}'::jsonb, public.world_item_hq_traits(b.equipment_traits), 0, 1, b.item_id
-  from public.world_item_catalog b where b.item_id in ('k_mzf_wood', 'n_mzf')
-on conflict (item_id) do nothing;
-
-insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, craft_field, required_skill, required_skill_rank,
-  minimum_level, recipe_difficulty, required_location, required_tool_tier, quality_bonus, description)
-values
-  ('r_k_mzf_wood', '흐름 서린 명목 탈 만들기', 'k_mzf_wood', 1, '{"mz_wood_f": 1, "mz_wood_j": 1, "flow_essence": 3}'::jsonb, 'sealing', 'wardcraft', 50,
-   53, 9, '달맞이성', 1, 0, '흐름 서린 명목 탈을(를) 만든다.'),
-  ('r_n_mzf', '흐름 서린 명소 노리개 만들기', 'n_mzf', 1, '{"mz_herb_f": 1, "mz_herb_n": 1, "flow_essence": 3}'::jsonb, 'weaving', 'weaving', 50,
-   53, 9, '달맞이성', 1, 0, '흐름 서린 명초로 흐름 서린 명소 노리개를 만든다.'),
-  ('r_n_mzf_stone', '흐름 서린 명소 노리개 만들기(명석)', 'n_mzf', 1, '{"mz_stone_f": 1, "mz_stone_n": 1, "flow_essence": 3}'::jsonb, 'smithing', 'smithing', 50,
-   53, 9, '달맞이성', 1, 0, '흐름 서린 명석으로 흐름 서린 명소 노리개를 만든다.')
-on conflict (recipe_id) do nothing;
-
-update public.world_item_catalog i set reference_price = greatest(
-    ceil(1.2 * (select min(t.v) from (select sum(m.reference_price * (x.value)::int) v from public.world_crafting_recipes cr, jsonb_each_text(cr.ingredients) x
-      join public.world_item_catalog m on m.item_id = x.key where cr.output_item = i.item_id group by cr.recipe_id) t)),
-    ceil(1.15 * (select max(f.reference_price) from public.world_item_catalog f where f.tier = 8 and f.category = i.category and f.base_item_id is null)))
- where i.item_id in ('k_mzf_wood', 'n_mzf');
+  from public.world_item_catalog b where b.item_id in (select id from yh_new);
 
 create temp table yh_acc(id text primary key, fx jsonb, descr text);
 insert into yh_acc values
@@ -61,22 +79,30 @@ insert into yh_acc values
   ('k_mzl_wood', '{"mz_soil_pct": 20}', '등불 서린 명목으로 깎은 탈이다. 쓰고 비장도를 펼치면 비장고를 가리키는 자리가 더 잘 보인다.'),
   ('n_mzl_night', '{"mz_j_all": 10}', '등불 서린 명초와 별 기록 동판을 꿴 노리개다. 어느 명소에서든 「…의 정」을 더 잘 가려낸다.'),
   ('m_mzl_stone', '{"mz_n_pct": 2}', null),
-  ('s_mzl_wood', '{"mz_extra_pct": 15}', '등불 서린 명목 껍질을 꼬아 삼은 짚신이다. 명소에서 캘 때 명소 재료가 가끔 하나 더 나온다.'),
-  ('k_mzf_wood', '{"mz_soil_pct": 30}', null),
-  ('n_mzf', '{"mz_j_all": 10}', null);
+  ('s_mzl_wood', '{"mz_extra_pct": 15}', '등불 서린 명목 껍질을 꼬아 삼은 짚신이다. 명소에서 캘 때 명소 재료가 가끔 하나 더 나온다.');
 
 update public.world_item_catalog i set
   equipment_traits = (select coalesce(jsonb_object_agg(k, v), '{}'::jsonb) from jsonb_each(i.equipment_traits) e(k, v) where k not like 'mz\_%') || a.fx,
   description = coalesce(a.descr, i.description)
   from yh_acc a where i.item_id = a.id;
 
+create or replace function pg_temp.yh_mat(p_ing jsonb) returns text language sql as $f$
+  select m from (select substring(x.key from '^mz_(stone|wood|herb)') m, sum(x.value::int) q
+    from jsonb_each_text(p_ing) x where x.key ~ '^mz_(stone|wood|herb)' group by 1) s order by q desc, m limit 1
+$f$;
+
+create temp table yh_tgt as select id, name, slot, tier, mat from yh_new;
+insert into yh_tgt values ('k_mz_wood', '명목 탈', 'mask', 7, 'wood'), ('k_mzl_wood', '등불 서린 명목 탈', 'mask', 8, 'wood');
+
 create temp table yh_mzmap(old text primary key, new text, slot text, tier int, repl text);
 insert into yh_mzmap(old, new, slot, tier)
-select i.item_id,
-       case when i.category = 'armor' then (array['k_mz_wood', 'k_mzl_wood', 'k_mzf_wood'])[i.tier - 6]
-            else (array['n_mz_herb', 'n_mzl_night', 'n_mzf'])[i.tier - 6] end,
-       i.category, i.tier
+select i.item_id, n.id, i.category, i.tier
   from public.world_item_catalog i
+  left join public.world_crafting_recipes r on r.output_item = i.item_id
+  join yh_tgt n on n.tier = i.tier
+       and n.slot = case i.category when 'armor' then 'mask' else 'norigae' end
+       and n.mat = coalesce(case when i.item_name like '%명석%' then 'stone' when i.item_name like '%명목%' then 'wood' when i.item_name like '%명초%' then 'herb' end,
+                            pg_temp.yh_mat(r.ingredients))
  where i.base_item_id is null and i.category in ('armor', 'weapon')
    and exists (select 1 from jsonb_object_keys(i.equipment_traits) k where k like 'mz\_%');
 
@@ -93,6 +119,38 @@ update yh_mzmap m set repl = (select a.item_id from public.world_item_catalog a,
 do $c$ begin
   if (select count(*) from yh_mzmap) <> 45 or exists (select 1 from yh_mzmap where repl is null or new is null) then
     raise exception 'mz map: % rows, missing %', (select count(*) from yh_mzmap), (select string_agg(old, ',') from yh_mzmap where repl is null or new is null);
+  end if;
+end $c$;
+
+create temp table yh_rc as
+select r.recipe_id, n.id as out, n.name,
+       row_number() over (partition by n.id, r.ingredients order by r.recipe_id) as dup,
+       dense_rank() over (partition by n.id order by r.ingredients::text) as k
+  from public.world_crafting_recipes r
+  join public.world_item_catalog i on i.item_id = r.output_item
+  join yh_tgt n on n.tier = i.tier and n.slot = case i.category when 'armor' then 'mask' else 'norigae' end and n.mat = pg_temp.yh_mat(r.ingredients)
+ where r.output_item in (select old from yh_mzmap);
+do $c$ begin
+  if (select count(*) from yh_rc) <> 45 or exists (select 1 from yh_new n where n.slot = 'norigae' and not exists (select 1 from yh_rc c where c.out = n.id)) then
+    raise exception 'mz recipes: % rows', (select count(*) from yh_rc);
+  end if;
+end $c$;
+delete from public.world_crafting_recipes r using yh_rc c where c.recipe_id = r.recipe_id and c.dup > 1;
+update public.world_crafting_recipes r set output_item = c.out,
+  recipe_name = c.name || ' 만들기' || case when c.k > 1 or exists (select 1 from public.world_crafting_recipes o where o.output_item = c.out and o.recipe_id not in (select recipe_id from yh_rc))
+      then '(' || (select ic.item_name from jsonb_each_text(r.ingredients) x join public.world_item_catalog ic on ic.item_id = x.key
+                    where x.key !~ '^(mz_|flow_essence|lamp_wick_core|drifting_name_thread)' order by x.value::int desc, x.key limit 1) || ')' else '' end,
+  description = c.name || '을(를) 만든다.'
+  from yh_rc c where c.recipe_id = r.recipe_id and c.dup = 1;
+
+update public.world_item_catalog i set reference_price = greatest(
+    ceil(1.2 * (select min(t.v) from (select sum(m.reference_price * (x.value)::int) v from public.world_crafting_recipes cr, jsonb_each_text(cr.ingredients) x
+      join public.world_item_catalog m on m.item_id = x.key where cr.output_item = i.item_id group by cr.recipe_id) t)),
+    ceil(1.15 * (select max(f.reference_price) from public.world_item_catalog f where f.tier = i.tier - 1 and f.category = i.category and f.base_item_id is null)))
+ where i.item_id in (select id from yh_new);
+do $c$ begin
+  if exists (select 1 from public.world_item_catalog i join yh_new n on n.id = i.item_id where coalesce(i.reference_price, 0) <= 0) then
+    raise exception 'mz price missing';
   end if;
 end $c$;
 
@@ -174,7 +232,6 @@ update public.world_gear_sets g set items = (select coalesce(jsonb_object_agg(x.
 delete from public.world_item_acquired a using yh_mz m where a.item_id = m.id;
 
 delete from public.world_gear_drops d using yh_mz m where d.item_id = m.id;
-delete from public.world_crafting_recipes r using yh_mzmap m where r.output_item = m.old;
 
 select pg_temp.yh_sub('public.world_armor_rules()', array[
   $a$"mz_fx": {"7": {"mz_soil_pct": 10}, "8": {"mz_soil_pct": 20}, "9": {"mz_soil_pct": 30}}, $a$, ''
@@ -190,7 +247,7 @@ select pg_temp.yh_sub('public.world_meisho_dig(text)', array[
 
 insert into public.world_notifications(user_id, kind, title, content, payload)
 select w.owner_id, 'guide', '명장 무기·방어구가 명장 장신구로 바뀌었습니다',
-  '명소 효과는 이제 직업과 상관없이 낄 수 있는 명장 장신구에만 붙습니다. 가지고 있던 명장 방어구는 같은 단계 명장 탈(비장고가 열릴 확률)로, 명장 무기는 같은 단계 명장 노리개(「…의 정」 확률)로 바뀌었습니다(우수품은 우수품으로).'
+  '명소 효과는 이제 직업과 상관없이 낄 수 있는 명장 장신구에만 붙습니다. 가지고 있던 명장 방어구는 같은 단계·같은 재료(명석·명목·명초)의 명장 탈(비장고가 열릴 확률)로, 명장 무기는 같은 단계·같은 재료의 명장 노리개(그 재료의 「…의 정」 확률)로 바뀌었습니다(우수품은 우수품으로). 옛 제작법도 같은 재료로 그 장신구를 만드는 제작법이 되었습니다.'
   || case when exists (select 1 from yh_eq q where q.owner_id = w.owner_id and q.give_repl)
        then ' 끼고 있던 명장 무기·방어구 대신 쓸 것이 가방에 없어, 수치가 같은 단계 일반 장비를 끼워 드렸습니다(무기에 강화가 있었다면 그 무기로 옮겼습니다).' else '' end,
   jsonb_build_object('tip', 'mz_move')
@@ -198,8 +255,7 @@ select w.owner_id, 'guide', '명장 무기·방어구가 명장 장신구로 바
 
 update public.world_patch_notes set body = body || $pn$
 - [명장 장비] 명소 효과를 직업과 상관없이 낄 수 있는 명장 장신구로 모았습니다. 탈 = 비장고가 열릴 확률, 노리개 = 「…의 정」 확률, 호신부 = 「이름 서린」 확률, 신 = 명소 재료가 하나 더 나올 확률(7단계 10%·8단계 15%, 옛 「하나 더」를 확률로 바꿈), 관모는 명소 효과가 없습니다.
-- [명장 장비] 명장 무기·방어구는 없앴습니다. 가지고 있던 것은 같은 단계 명장 탈(방어구)·명장 노리개(무기)로 바뀌었고, 끼고 있었는데 가방에 대신 쓸 무기·방어구가 없으면 수치가 같은 단계 일반 장비를 끼워 드렸습니다(무기 강화도 옮김).
-- [명장 장비] 9단계 명장 탈 「흐름 서린 명목 탈」·명장 노리개 「흐름 서린 명소 노리개」(명초 또는 명석으로)를 달맞이성에서 만들 수 있습니다.
+- [명장 장비] 명장 방어구는 같은 단계·같은 재료(명석·명목·명초)의 명장 탈로, 명장 무기는 같은 단계·같은 재료의 명장 노리개(그 재료의 「…의 정」)로 옮겼습니다. 옛 제작법은 같은 재료로 그 장신구를 만드는 제작법이 되었고, 가지고 있던 것도 바뀌었습니다(우수품은 우수품으로). 끼고 있었는데 가방에 대신 쓸 무기·방어구가 없으면 수치가 같은 단계 일반 장비를 끼워 드렸습니다(무기 강화도 옮김).
 $pn$ where note_id = '4.0.0';
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261207100000', now())
