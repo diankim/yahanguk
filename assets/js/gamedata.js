@@ -154,6 +154,7 @@ export const GAMEDATA = {
     "cleanse": {"er":18,"mn":6,"hq_er":21,"hq_mn":7}
   },
   "rate": {"fish_s":15,"raid_ms":1000,"gather_s":12,"battle_ms":1000,"search_ms":900,"lantern_ms":1500},
+  "dice": {"def":100,"max":100,"min":2,"gap_s":5,"channels":["global","region","faction","party","circle"]},
   "weakSafe": ["banyo_village","deungdo_landing","lamp_rest","mukchang_ferry"],
   "weakSafeNames": ["반요촌","남문 수로 선착","등지기 쉼막","묵창 나루"],
   "petSlot": {"buy":[{"gil":3000,"items":{"pet_token":1}},{"gil":10000,"items":{"pet_token":3}}],"base":1},
