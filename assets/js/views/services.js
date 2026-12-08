@@ -638,7 +638,7 @@ export async function renderStorage(box) {
     const putSig = k => `${have()[k] || 0}|${putMax(k)}|${stored.get(k) || 0}`;
     const takeSig = id => `${stored.get(id) || 0}|${Math.min(stored.get(id) || 0, bagRoom(id))}|${bagRoom(id) > 0}|${have()[id] || 0}`;
     const putList = Object.entries(have()).filter(([k, n]) => n > 0 && canGive(k) > 0);
-    const parts = [['기본', src.base], ['전으로 넓힘', src.bought], ['홍인사', src.story], ['요인록~명등기', src.arc], ['세력 평판', src.faction], ['지역 답사', src.survey], ['직업 숙련', src.jobs], ['연담', src.regular]]
+    const parts = [['기본', src.base], ['전으로 넓힘', src.bought], ['홍인사', src.story], ['요인록~도해록', src.arc], ['세력 평판', src.faction], ['지역 답사', src.survey], ['직업 숙련', src.jobs], ['연담', src.regular]]
       .filter(([, v]) => Number(v) > 0).map(([n, v]) => `${n} ${v}`).join(' · ');
     const usedChip = () => `<span class="stg-chips" data-st-used><span class="chip ${used >= s.capacity ? 'warn' : 'accent'}">${icon('chest', 14)} ${used} / ${s.capacity}칸</span><span class="chip ${gearIn >= PK ? 'warn' : ''}" title="${esc(GEAR_POCKET.tip(GD.gearPocket))}">${GEAR_POCKET.name} ${Math.min(gearIn, PK)} / ${PK}칸</span></span>`;
     const freeText = () => `창고 여유 ${free()}칸 · 칸은 가방과 같이 묶음으로 셉니다. 장착 중인 마지막 하나·임무 물품은 맡길 수 없습니다. 강화한 장비는 맡겨도 강화 단계가 그대로 남습니다.`;
@@ -664,7 +664,7 @@ export async function renderStorage(box) {
           <li><div><b>전으로 넓히기</b><small>${STORE_PRICES.length}번까지 +${ST.step}칸씩 · ${STORE_PRICES.map((p, i) => `<span class="${i < steps ? 'ok' : ''}">${fmt.num(p)}전</span>`).join(' → ')} · 넓힌 횟수 ${steps}/${STORE_PRICES.length}</small></div>
             ${steps >= STORE_PRICES.length ? chip('다 넓힘', 'ok') : `<button class="btn small primary" id="st-grow" ${ro || (c?.gil ?? s.gil) < src.next_price ? 'disabled' : ''}>+${ST.step}칸 · ${fmt.jeon(src.next_price)}</button>`}</li>
           <li><div><b>「홍인사」 6~10장</b><small>장을 해결할 때마다 +2칸 (최대 +10)</small></div>${chip(`+${src.story || 0}`, src.story ? 'ok' : '')}</li>
-          <li><div><b>「요인록」~「명등기」</b><small>요인록·묵적록 장마다 +2칸, 명등기 3·6·9·12·15장 +3칸 (최대 +${GD.storage.arc_n})</small></div>${chip(`+${src.arc || 0}`, src.arc ? 'ok' : '')}</li>
+          <li><div><b>「요인록」~「도해록」</b><small>요인록·묵적록 장마다 +2칸, 명등기·도해록 3·6·9·12·15장 +3칸 (최대 +${GD.storage.arc_n})</small></div>${chip(`+${src.arc || 0}`, src.arc ? 'ok' : '')}</li>
           <li><div><b>대세력 평판</b><small>평판 ${ST.faction.steps.map(v => fmt.num(v)).join('·')}에서 +${ST.faction.cells}칸씩 (최대 +${ST.faction.cells * ST.faction.steps.length}) · 한 번 닿은 칸은 세력을 떠나거나 옮겨도 남습니다</small></div>${chip(`+${src.faction || 0}`, src.faction ? 'ok' : '')}</li>
           <li><div><b>지역 완전 답사</b><small>${ST.survey.per}곳마다 +${ST.survey.cells}칸 (${ST.survey.per * ST.survey.max}곳까지, 최대 +${ST.survey.cells * ST.survey.max}) · 지금 ${src.surveyed || 0}곳</small></div>${chip(`+${src.survey || 0}`, src.survey ? 'ok' : '')}</li>
           <li><div><b>직업 숙련</b><small>직업 전투 기술 계열이 ${ST.jobs.rank}단계에 닿을 때마다, 두 번째 계열부터 +${ST.jobs.cells}칸 (최대 +${ST.jobs.cells * ST.jobs.max}) · 지금 ${src.job_lines || 0}계열</small></div>${chip(`+${src.jobs || 0}`, src.jobs ? 'ok' : '')}</li>

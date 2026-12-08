@@ -148,6 +148,7 @@ def build(dsn):
     arc_n = sum(int(v) for v in sr['arcs'].values())
     st_max = (sr['base'] + sr['step'] * len(sr['prices']) + sr['story'] * late + arc_n + sr['faction']['cells'] * len(sr['faction']['steps'])
               + sr['survey']['cells'] * sr['survey']['max'] + sr['jobs']['cells'] * sr['jobs']['max'] + sr['regular']['cells'] * reg_n)
+    st_max = min(st_max, sr.get('max', st_max))
     d['storage'] = {'base': sr['base'], 'max': st_max, 'step': sr['step'], 'prices': sr['prices'], 'arc': len(sr['arcs']), 'arc_n': arc_n,
                     'story': sr['story'], 'faction': sr['faction'], 'survey': sr['survey'], 'jobs': sr['jobs'], 'regular': dict(sr['regular'], n=reg_n)}
     # 칭호 수
