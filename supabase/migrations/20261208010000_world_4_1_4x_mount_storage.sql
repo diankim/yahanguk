@@ -13,3 +13,6 @@ begin
     execute replace(d, a, b);
   end if;
 end $$;
+
+insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261208010000', now())
+  on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;
