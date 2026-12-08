@@ -2,8 +2,8 @@ do $m$
 declare d text;
 begin
   d := pg_get_functiondef('public.world_storage_rules()'::regprocedure);
-  if position('"base": 90' in d) = 0 then raise exception 'world_storage_rules shape changed'; end if;
-  d := replace(d, '"base": 90', '"base": 90, "max": 250');
+  if position($a$'base', 90, 'step', 4,$a$ in d) = 0 then raise exception 'world_storage_rules shape changed'; end if;
+  d := replace(d, $a$'base', 90, 'step', 4,$a$, $a$'base', 90, 'max', 250, 'step', 4,$a$);
   execute d;
   d := pg_get_functiondef('public.world_storage_capacity(uuid)'::regprocedure);
   if position($a$'total', (r.j ->> 'base')::int + b.v + st.v + ar.v + fa.v + sv.v + jb.v + rg.v,$a$ in d) = 0 then raise exception 'world_storage_capacity shape changed'; end if;
