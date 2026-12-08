@@ -35,12 +35,14 @@ ACC = {
         "...dddddddddddddddd...",
         "bbbbbbbbbbbbbbbbbbbbbb",
     ]),
-    'well_goggles': ('놋테 고글', {'a': '#8a6a3a', 'b': '#3a5a6a', 'c': '#c9d6e0'}, 4, 14, [
-        ".aaaaaa......aaaaaa.",
-        "abbbbbba....abbbbbba",
-        "abcbbbbaaaaaabcbbbba",
-        "abbbbbba....abbbbbba",
-        ".aaaaaa......aaaaaa.",
+    'well_goggles': ('탐사 고글', {'a': '#5e6450', 'b': '#3e4436', 'c': '#9aaab0', 'd': '#e0eaee', 's': '#4a5040'}, 3, 14, [
+        "..aaaaaaaaaaaaaaaaaa..",
+        "sbaddccccccccccccccabs",
+        "sbadcccccccccccccccabs",
+        "sbaccccccccccccccccabs",
+        "sbaccccccccccccccccabs",
+        "..accccccaaaacccccca..",
+        "...aaaaaa....aaaaaa...",
     ]),
     'well_fez': ('술 달린 붉은 모자', {'a': '#b02a2a', 'b': '#801c1c', 'c': '#1a1a1a'}, 9, 0, [
         "..aaaaaa.",
@@ -58,5 +60,5 @@ ACC = {
         ".bbb.",
     ]),
 }
-SETS = [('근현대 · 우물 탐사대', 'well_jacket', 'well_jodhpur', ['well_helmet', 'well_goggles'], ['야전 상의(가죽 멜빵)', '승마 바지와 긴 장화', '헤드램프 탐사모', '놋테 고글']),
+SETS = [('근현대 · 우물 탐사대', 'well_jacket', 'well_jodhpur', ['well_helmet', 'well_goggles'], ['야전 상의(가죽 멜빵)', '승마 바지와 긴 장화', '헤드램프 탐사모', '탐사 고글']),
         ('서아시아 · 물장수', 'well_waterseller', 'well_shalwar', ['well_fez', 'well_dallah'], ['수놓은 조끼(붉은 허리띠)', '샬와르 바지와 붉은 신', '술 달린 붉은 모자', '놋 물주전자'])]
