@@ -14,5 +14,5 @@ do $c$ begin
   end if;
 end $c$;
 
-update public.world_patch_notes set body = body || $n$- [엉긴 너울] 체력을 조금 올렸습니다.
-$n$ where note_id = '4.0.0' and position('[엉긴 너울] 체력을 조금 올렸습니다.' in body) = 0;
+update public.world_patch_notes set body = replace(body, '- [엉긴 너울] 체력을 낮췄습니다(참가자 공격력 합 × 450 → × 250).', '- [엉긴 너울] 체력을 낮췄습니다(참가자 공격력 합 × 450 → × 350).')
+ where note_id = '4.0.0' and position('- [엉긴 너울] 체력을 낮췄습니다(참가자 공격력 합 × 450 → × 250).' in body) > 0;

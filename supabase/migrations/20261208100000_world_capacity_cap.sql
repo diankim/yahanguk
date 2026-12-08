@@ -14,7 +14,7 @@ end $m$;
 
 create or replace function public.world_bag_rules()
  returns jsonb language sql immutable set search_path to 'pg_catalog', 'public'
-as $$ select '{"max": 200}'::jsonb $$;
+as $$ select '{"max": 150}'::jsonb $$;
 
 create or replace function public.world_bag_cap()
  returns trigger language plpgsql set search_path to 'pg_catalog', 'public'
