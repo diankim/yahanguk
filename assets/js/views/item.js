@@ -247,7 +247,7 @@ export function fillGwWhen(root) {
     for (const el of els) {
       if (!p.length) { if (el.dataset.gwKeep == null) el.hidden = true; continue; }
       const w = p.map(x => gwWhen(x.until, r.warn_h)), many = p.length > 1;
-      const bag = el.dataset.gwKeep != null;
+      const bag = el.dataset.gwKeep != null || el.dataset.gwShort != null;
       el.textContent = w.map((x, i) => `${many ? `${i + 1}. ` : bag ? '' : '내 귀령초 · '}${bag ? x.short : x.text}`).join(' / ');
       el.classList.toggle('soon', w.some(x => x.soon)); el.hidden = false;
     }

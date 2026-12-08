@@ -149,6 +149,8 @@ textarea { resize: none; }
 .notice > .ico { color: var(--gold); }
 .notice.item-note { align-items: flex-start; margin: 8px 0 12px; border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); background: color-mix(in srgb, var(--gold) 7%, var(--surface)); } .notice.item-note span + span { margin-top: 4px; } .notice.item-note b { color: var(--gold); }
 .inv-name .gw-note { color: var(--gold); }
+.inv-item.gw-item { outline: 2px solid var(--gold); outline-offset: -2px; background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.inv-name .gw-time { display: block; font-weight: 700; color: var(--text); } .inv-name .gw-time.soon { color: var(--bad); }
 .notice.item-note .gw-when { display: block; color: var(--text); } .notice.item-note .gw-when.soon, .inv-name .gw-note.soon { color: var(--bad); }
 .notice.travel { border-color: color-mix(in srgb, var(--mp) 45%, var(--line)); }
 .notice.travel > .ico { color: var(--mp); }
