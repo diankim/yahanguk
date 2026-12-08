@@ -1,5 +1,5 @@
 import { rpc, esc, icon, nameOf, toast, openLayer, closeLayers, closeModal, store } from './core.js';
-import { NEAR, SPOT_SRC } from './rules.js';
+import { NEAR, SPOT_SRC, SRC_SHUT } from './rules.js';
 
 export const SRC_KINDS = [['gather', '채집'], ['meisho', '명소'], ['sites', '조사'], ['monsters', '요괴'], ['fish', '낚시']];
 const srcCache = new Map();
@@ -34,6 +34,7 @@ export function shopNowHtml(r, label) {
   return `${label(r.always ? '늘 파는 상점' : '지금 파는 상점')}${body}`;
 }
 
+export const shutHtml = s => Number(s?.shut_n) > 0 ? `<small class="muted src-shut" data-tip="${esc(SRC_SHUT.tip)}">${esc(SRC_SHUT.line(Number(s.shut_n)))}</small>` : '';
 export const nearTag = h => h == null ? '' : `<small class="src-near" data-tip="${esc(NEAR.tip)}">${esc(NEAR.tag(h))}</small>`;
 export const regionBtn = (r, withIcon = false, near = null) => `<button type="button" class="q-link src-go${near == null ? '' : ' near'}" data-src-go="${esc(r)}" title="지도에서 보기">${withIcon ? icon('map', 12) : ''}<span>${esc(nameOf(r))}</span>${nearTag(near)}</button>`;
 export const nearOf = (s, k) => s?.near?.[k] || null;
@@ -68,7 +69,7 @@ function spotsHtml(s) {
 export async function openAllSources(id) {
   let s;
   try { s = await itemSourcesAll(id) || {}; } catch (e) { toast(e.message, 'error'); return; }
-  openRegionList(`${nameOf(id)} · 얻는 곳`, [{ html: spotsHtml(s) }, ...SRC_KINDS.map(([k, label]) => ({ label, names: s[k] || [], near: nearOf(s, k) }))]);
+  openRegionList(`${nameOf(id)} · 얻는 곳`, [{ html: spotsHtml(s) }, ...SRC_KINDS.map(([k, label]) => ({ label, names: s[k] || [], near: nearOf(s, k) })), { html: shutHtml(s) }]);
 }
 
 document.addEventListener('click', e => {

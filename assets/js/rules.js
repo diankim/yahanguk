@@ -717,6 +717,7 @@ export const MOUNT_REALM = {
 };
 
 export const FINDS = { noSpot: '찾은 채집터가 없습니다', noFish: '아직 여기서 낚은 물고기가 없습니다', drops: p => `답사도 70%부터 보임 · 지금 ${p}%` };
+export const SRC_SHUT = { line: n => `아직 열리지 않은 곳 ${n}곳`, tip: '이야기를 진행해 그 지역이 열리면 이름이 보입니다.' };
 export const SPOT_SRC = { label: '찾은 채집터', count: n => `${n}곳`, more: n => `외 ${n}곳`, cut: (r, n) => `가까운 지역 ${r}곳까지 보입니다 · 더 먼 곳의 채집터 ${n}곳은 줄였습니다` };
 export const GEAR_KINDS = [['all', '전체'], ['weapon', '무기'], ['armor', '방어구'], ['acc', '장신구'], ['gather', '채집 도구'], ['craft', '제작 공구'], ['field', '탐사·낚시']];
 export const gearKindOf = it => { const c = it?.category; if (c === 'weapon' || c === 'armor') return c; if (c !== 'tool') return 'acc'; const ls = it?.equipment_traits?.life_slot; return ls === 'craft' ? 'craft' : ls === 'explore' || ls === 'fishing' ? 'field' : 'gather'; };
