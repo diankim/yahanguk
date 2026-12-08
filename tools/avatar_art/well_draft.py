@@ -1,60 +1,62 @@
 TOPS = {
-    'well_vest': ('마른 우물 탐사꾼 가죽 조끼', {'a': '#7a5236', 'b': '#5e3e28', 'c': '#e8dfc8', 'd': '#c8a46a', 'e': '#8a6a3a'}, [
+    'well_jacket': ('우물 탐사대 야전 상의', {'a': '#8a7a50', 'b': '#6e6040', 'c': '#d8cfa8', 'd': '#3a2a1a', 'e': '#c9a24a'}, [
         "................",
         "....xacccab.....",
-        "..cxaaaccaaabc..",
-        "..cxbaaccaabbc..",
-        "..cxaaaccaaabc..",
-        "...dedddddedd...",
-        "...xabaccabab...",
-        "...xaaaccaaab...",
-        "...ybbbccbbby...",
+        "..bxaddaaaaaby..",
+        "..bxeadaeaaaby..",
+        "..bxaaadaaaaby..",
+        "...ddddddddedd..",
+        "...xaaaadaaab...",
+        "...xaaaaadaab...",
+        "...ybbbbbbbby...",
     ]),
-    'well_karez': ('카레즈 수로꾼 흙빛 겉옷', {'a': '#a8865a', 'b': '#8a6a42', 'c': '#e8dcc0', 'd': '#3a6a8a', 'e': '#6a4a2a'}, [
+    'well_waterseller': ('물장수 수놓은 조끼', {'a': '#2a4a7a', 'b': '#1e3860', 'c': '#f2ece0', 'd': '#c03a3a', 'e': '#e0b43a'}, [
         "................",
         "....xacccab.....",
-        "..bxaaaccaaaby..",
-        "..bxaaaaaaaaby..",
-        "..bxaaaaaaaaby..",
-        "...dddddeddddd..",
-        "...xaaaaaaaaab..",
-        "..xaaaaaaaaaab..",
-        "..xaaaaaaaaaab..",
-        "..yeeeeeeeeeey..",
+        "..cxeaaccaaebc..",
+        "..cxaeaccaeabc..",
+        "..cxeaaccaaebc..",
+        "...dddddddddd...",
+        "...xeaaccaaeb...",
+        "...xaeaccaeab...",
+        "...ybbbccbbby...",
     ]),
 }
 BOTTOMS = {
-    'well_wrap': ('무릎 감개 바지', 'wrap', '#5a5248', '#463f37', '#3a2a1e', '#c8a46a'),
-    'well_karez': ('발목 묶은 너른 바지', 'gather', '#d8ccb0', '#b8aa8e', '#6a4a32', '#3a6a8a'),
+    'well_jodhpur': ('승마 바지와 긴 장화', 'boots', '#7a6a48', '#5e5038', '#2a2420', '#c9a24a'),
+    'well_shalwar': ('샬와르 바지와 붉은 신', 'baggy', '#e8dcc8', '#c8baa0', '#a83a2a', '#e0b43a'),
 }
-HOOD = [
-    ".......abbbbaa........",
-    ".....aaabbaaaaaa......",
-    "...aaaaaaaaaaaaaaaa...",
-    "..aaaaaaaacdcaaaaaaa..",
-    ".aaaaaaaaaacaaaaaaaaa.",
-    "aaaaaaaaaaaaaaaaaaaaaa",
-    "bbbbbbbbbbbbbbbbbbbbbb",
-    "....................aa",
-    ".....................a",
-]
 ACC = {
-    'well_hood': ('등불 두건', {'a': '#6a5a48', 'b': '#4e4234', 'c': '#f2c45a', 'd': '#e07a2a'}, 3, 1, HOOD),
-    'well_lamp': ('허리 손등잔', {'a': '#5a4630', 'b': '#3a2c20', 'c': '#f2c45a', 'd': '#fff2b0'}, 21, 24, [
-        ".a.",
-        "aba",
-        "ccc",
-        "cdc",
-        "aaa",
+    'well_helmet': ('헤드램프 탐사모', {'a': '#d8c89a', 'b': '#a89870', 'c': '#f6e27a', 'd': '#5a4a30'}, 3, 1, [
+        ".......aaaaaaaa.......",
+        ".....aaaaaaaaaaaa.....",
+        "....aaaaaaccaaaaaa....",
+        "...aaaaaaaccaaaaaaa...",
+        "...dddddddddddddddd...",
+        "bbbbbbbbbbbbbbbbbbbbbb",
     ]),
-    'well_scarf': ('흙빛 머릿수건', {'a': '#c8b48a', 'b': '#a8946a', 'c': '#3a6a8a', 'd': '#e8dcc0'}, 3, 1, HOOD),
-    'well_jar': ('물 항아리 노리개', {'a': '#b8643a', 'b': '#7a4a2a', 'c': '#3a8aaa'}, 21, 24, [
-        ".bb.",
-        "aaaa",
-        "acca",
-        "aaaa",
-        ".aa.",
+    'well_goggles': ('놋테 고글', {'a': '#8a6a3a', 'b': '#3a5a6a', 'c': '#c9d6e0'}, 4, 14, [
+        ".aaaaaa......aaaaaa.",
+        "abbbbbba....abbbbbba",
+        "abcbbbbaaaaaabcbbbba",
+        "abbbbbba....abbbbbba",
+        ".aaaaaa......aaaaaa.",
+    ]),
+    'well_fez': ('술 달린 붉은 모자', {'a': '#b02a2a', 'b': '#801c1c', 'c': '#1a1a1a'}, 9, 0, [
+        "..aaaaaa.",
+        ".aaaaaaac",
+        ".aaaaaaac",
+        ".aaaaaaa.",
+        "bbbbbbbbb",
+    ]),
+    'well_dallah': ('놋 물주전자', {'a': '#d8a83a', 'b': '#a87a20', 'c': '#f6e0a0'}, 20, 23, [
+        "..a..",
+        ".aaa.",
+        "acaab",
+        ".aaaa",
+        "aaaaa",
+        ".bbb.",
     ]),
 }
-SETS = [('마른 우물 탐사꾼', 'well_vest', 'well_wrap', ['well_hood', 'well_lamp']),
-        ('카레즈 수로꾼', 'well_karez', 'well_karez', ['well_scarf', 'well_jar'])]
+SETS = [('근현대 · 우물 탐사대', 'well_jacket', 'well_jodhpur', ['well_helmet', 'well_goggles'], ['야전 상의(가죽 멜빵)', '승마 바지와 긴 장화', '헤드램프 탐사모', '놋테 고글']),
+        ('서아시아 · 물장수', 'well_waterseller', 'well_shalwar', ['well_fez', 'well_dallah'], ['수놓은 조끼(붉은 허리띠)', '샬와르 바지와 붉은 신', '술 달린 붉은 모자', '놋 물주전자'])]
