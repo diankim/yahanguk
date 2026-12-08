@@ -59,8 +59,11 @@ function sorter(acq) {
   }[sortKey];
   return sortRev ? (a, b) => base(b, a) : base;
 }
-let matFocus = null, recipeFocus = null;
-window.addEventListener('yh-craft-focus', e => { matFocus = e.detail?.material ? baseOf(e.detail.material) : null; recipeFocus = e.detail?.recipe || null; if (matFocus || recipeFocus) { craftFilter = 'all'; cq = ''; }
+let matFocus = null, recipeFocus = null, focusBack = [];
+window.addEventListener('yh-craft-focus', e => { const m = e.detail?.material ? baseOf(e.detail.material) : null, r = e.detail?.recipe || null;
+  if ((m || r) && (matFocus || recipeFocus) && (m !== matFocus || r !== recipeFocus)) focusBack = [...focusBack, { m: matFocus, r: recipeFocus }].slice(-20);
+  else if (!m && !r) focusBack = [];
+  matFocus = m; recipeFocus = r; if (matFocus || recipeFocus) { craftFilter = 'all'; cq = ''; }
   if (e.detail?.search) cq = e.detail.search; });
 
 export async function render(root, s) {
@@ -387,7 +390,7 @@ async function craft(body, inv, stg) {
     ${segmented('craft-filter', [['fav', `즐겨찾기 ${favs.size}`], ['can', '지금 가능'], ['here', '이곳 덤'], ['all', '전체']], craftFilter)}
     ${craftFilterBox(inv, kindCount, jobCount)}
     ${cq.trim() ? `<p class="muted small">「${esc(cq.trim())}」 검색 결과 ${rows.length}개 · 검색 중에는 모든 제작법에서 찾습니다.</p>` : ''}
-    ${matFocus || recipeFocus ? `<div class="focus-bar">${icon('search', 14)}<span>${matFocus ? `${esc(`「${nameOf(matFocus)}」이(가)`)} 들어가는 제작법` : `「${esc(nameOf(recipeFocus))}」 제작법`}</span><button class="btn small ghost" id="craft-unfocus">모두 보기</button></div>` : ''}
+    ${matFocus || recipeFocus ? `<div class="focus-bar">${icon('search', 14)}<span>${matFocus ? `${esc(`「${nameOf(matFocus)}」이(가)`)} 들어가는 제작법` : `「${esc(nameOf(recipeFocus))}」 제작법`}</span>${focusBack.length ? `<button class="btn small ghost" id="craft-back" title="앞서 보던 제작법으로 돌아갑니다">${icon('back', 14)}<span>이전</span></button>` : ''}<button class="btn small ghost" id="craft-unfocus">모두 보기</button></div>` : ''}
     ${rows.length ? `<div class="recipe-grid">${rows.map(({ r, lacks, toolOk, toolBy, reqs, can, maxN, atLoc, kind, tier }) => `
       <article class="recipe ${can ? 'can' : ''}">
         <header><button class="fav-star ${favs.has(r.id) ? 'on' : ''}" data-fav="${esc(r.id)}" aria-pressed="${favs.has(r.id)}" aria-label="${favs.has(r.id) ? '즐겨찾기에서 빼기' : '즐겨찾기에 넣기'}" title="${favs.has(r.id) ? '즐겨찾기에서 빼기' : `즐겨찾기에 넣기 (${favs.size}/${FAV_MAX})`}">${STAR}</button><button class="linkish recipe-name" data-info="${esc(r.output)}" title="만드는 물품 정보 보기"><b>${esc(r.name)}</b></button>${(SLOTS[kind] || kind === 'craft') ? `<span class="chip slot">${icon(SLOTS[kind]?.[1] || 'hammer', 12)}${esc(SLOTS[kind]?.[0] || KIND_LABEL.craft)}${tier ? ` ${tier}단계` : ''}</span>` : ''}${r.field ? chip(nameOf(r.field), r.field === inv.crafting_profession ? 'ok' : '') : ''}${atLoc ? chip(`품질 +${LOC_BONUS}`, 'accent') : ''}</header>
@@ -420,7 +423,8 @@ async function craft(body, inv, stg) {
   const ci = $('#craft-q', body);
   const redo = () => { cq = ci.value; craft(body, inv, stg); };
   bindSearch(ci, redo);
-  $('#craft-unfocus', body)?.addEventListener('click', () => { matFocus = recipeFocus = null; craft(body, inv, stg); });
+  $('#craft-unfocus', body)?.addEventListener('click', () => { matFocus = recipeFocus = null; focusBack = []; craft(body, inv, stg); });
+  $('#craft-back', body)?.addEventListener('click', () => { const b = focusBack.at(-1); focusBack = focusBack.slice(0, -1); matFocus = b?.m || null; recipeFocus = b?.r || null; craft(body, inv, stg); });
   $$('.recipe [data-info]', body).forEach(b => b.onclick = () => openItemInfo(b.dataset.info, { mode: 'bag' }));
   $$('.craft-qty', body).forEach(box => {
     const id = box.dataset.cq, max = Number(box.dataset.max) || 1, inp = $('.cq-n', box);
