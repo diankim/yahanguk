@@ -61,8 +61,9 @@ function sorter(acq) {
 }
 let matFocus = null, recipeFocus = null, focusBack = [];
 window.addEventListener('yh-craft-focus', e => { const m = e.detail?.material ? baseOf(e.detail.material) : null, r = e.detail?.recipe || null;
-  if ((m || r) && (matFocus || recipeFocus) && (m !== matFocus || r !== recipeFocus)) focusBack = [...focusBack, { m: matFocus, r: recipeFocus }].slice(-20);
-  else if (!m && !r) focusBack = [];
+  const onCraft = location.hash.startsWith('#/bag/craft');
+  if ((m || r) && onCraft && (m !== matFocus || r !== recipeFocus)) focusBack = [...focusBack, { m: matFocus, r: recipeFocus, q: cq, f: craftFilter }].slice(-20);
+  else if (!onCraft || (!m && !r)) focusBack = [];
   matFocus = m; recipeFocus = r; if (matFocus || recipeFocus) { craftFilter = 'all'; cq = ''; }
   if (e.detail?.search) cq = e.detail.search; });
 
@@ -424,7 +425,7 @@ async function craft(body, inv, stg) {
   const redo = () => { cq = ci.value; craft(body, inv, stg); };
   bindSearch(ci, redo);
   $('#craft-unfocus', body)?.addEventListener('click', () => { matFocus = recipeFocus = null; focusBack = []; craft(body, inv, stg); });
-  $('#craft-back', body)?.addEventListener('click', () => { const b = focusBack.at(-1); focusBack = focusBack.slice(0, -1); matFocus = b?.m || null; recipeFocus = b?.r || null; craft(body, inv, stg); });
+  $('#craft-back', body)?.addEventListener('click', () => { const b = focusBack.at(-1); focusBack = focusBack.slice(0, -1); matFocus = b?.m || null; recipeFocus = b?.r || null; if (b) { cq = b.q || ''; craftFilter = b.f || craftFilter; } craft(body, inv, stg); const qi = $('#craft-q', body); if (qi) qi.value = cq; });
   $$('.recipe [data-info]', body).forEach(b => b.onclick = () => openItemInfo(b.dataset.info, { mode: 'bag' }));
   $$('.craft-qty', body).forEach(box => {
     const id = box.dataset.cq, max = Number(box.dataset.max) || 1, inp = $('.cq-n', box);
