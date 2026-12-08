@@ -24,11 +24,30 @@ GOG = [
 RAIN = [r.replace('c', l) if i else r for i, (r, l) in enumerate(zip(GOG, 'cpqrtuu'))]
 
 UP = _w([
-    "......aaaaaa....aaaaaa....",
-    "ssssbadcccabaabadcccabssss",
-    "ssssbaccccabaabaccccabssss",
-    "......aaaaaa....aaaaaa....",
+    "....aaaaaaaaaaaaaaaaaa....",
+    "ssssbaddcccccccccccccabsss",
+    "ssssbadccccccccccccccabsss",
+    "ssssbaccccccccccccccccabss"[:26],
+    "....accccccaaaacccccca....",
+    ".....aaaaaa....aaaaaa.....",
 ], 26)
+
+
+def _mir(rows):
+    return [r[::-1] for r in rows]
+
+
+def _mono():
+    ring = [(x, 13) for x in range(16, 22)] + [(x, 20) for x in range(16, 22)] + [(14, y) for y in range(15, 19)] + [(23, y) for y in range(15, 19)] + [(15, 14), (22, 14), (15, 19), (22, 19)]
+    chain = [(23, 20), (24, 21), (24, 22), (25, 23), (25, 24), (24, 25)]
+    return _canvas(28, 26, [('d', ring), ('c', chain), ('e', [(16, 14), (17, 14)])])[13:]
+
+
+def _patch2():
+    pad = [(x, y) for x in range(5, 13) for y in range(13, 20) if (x, y) not in {(5, 13), (12, 13), (5, 19), (12, 19), (6, 19), (11, 19)}]
+    up = [(13, 13), (14, 12), (15, 12), (16, 11), (17, 11), (18, 10), (19, 10), (20, 9), (21, 9), (22, 8), (23, 8), (24, 7), (25, 7)]
+    left = [(2, 12), (3, 12), (4, 13)]
+    return _canvas(28, 20, [('s', up + left), ('a', pad), ('c', [(6, 14), (7, 14), (6, 15)])])[7:]
 
 
 def _patch():
@@ -90,24 +109,16 @@ ACC = {k: (n, p, 3, 14, _w(GOG, 22)) for k, (n, p) in GPAL.items()}
 ACC.update({
     'well_goggles_rainbow': ('물무지개 고글', {'a': '#26242c', 'b': '#141218', 'd': '#ffffff', 's': '#3a3840',
                                          'c': '#c07ae0', 'p': '#9a7ae8', 'q': '#6a9ae8', 'r': '#4ac8c8', 't': '#6ad890', 'u': '#e8d070'}, 3, 14, _w(RAIN, 22)),
-    'well_upgog_teal': ('이마 고글 · 청록', {'a': '#a87a20', 'b': '#7a5414', 'c': '#4ac8c8', 'd': '#e8ffff', 's': '#5a3a24'}, 1, 8, UP),
-    'well_upgog_ember': ('이마 고글 · 주홍', {'a': '#2a2830', 'b': '#141218', 'c': '#e8683a', 'd': '#ffe0c8', 's': '#3a3840'}, 1, 8, UP),
-    'well_monocle': ('외알 안경', {'d': '#e0b43a', 'e': '#ffffff'}, 15, 14, _w([
-        ".ddddd..",
-        "de....d.",
-        "d.....d.",
-        "d.....d.",
-        "d.....d.",
-        ".ddddd..",
-        "......d.",
-        ".......d",
-        ".......d",
-        "......d.",
-    ], 8)),
-    'well_eyepatch': ('외눈 안대', {'a': '#1c1a20', 'c': '#4a4650', 's': '#2a2630'}, 0, 7, _patch()),
+    'well_goggles_black': ('검은 렌즈 고글', {'a': '#2a2830', 'b': '#141218', 'c': '#1a1a22', 'd': '#8a92a6', 's': '#3a3840'}, 3, 14, _w(GOG, 22)),
+    'well_upgog_teal': ('이마 고글 · 청록', {'a': '#a87a20', 'b': '#7a5414', 'c': '#4ac8c8', 'd': '#e8ffff', 's': '#5a3a24'}, 1, 6, UP),
+    'well_upgog_ember': ('이마 고글 · 주홍', {'a': '#2a2830', 'b': '#141218', 'c': '#e8683a', 'd': '#ffe0c8', 's': '#3a3840'}, 1, 6, UP),
+    'well_upgog_black': ('이마 고글 · 검은 렌즈', {'a': '#2a2830', 'b': '#141218', 'c': '#1a1a22', 'd': '#8a92a6', 's': '#3a3840'}, 1, 6, UP),
+    'well_monocle': ('외알 안경 · 오른눈', {'d': '#e0b43a', 'e': '#ffffff', 'c': '#c9a24a'}, 0, 13, _mono()),
+    'well_monocle_l': ('외알 안경 · 왼눈', {'d': '#e0b43a', 'e': '#ffffff', 'c': '#c9a24a'}, 0, 13, _mir(_mono())),
+    'well_eyepatch': ('외눈 안대 · 왼눈', {'a': '#1c1a20', 'c': '#4a4650', 's': '#2a2630'}, 0, 7, _patch2()),
+    'well_eyepatch_r': ('외눈 안대 · 오른눈', {'a': '#1c1a20', 'c': '#4a4650', 's': '#2a2630'}, 0, 7, _mir(_patch2())),
     'well_masque': ('깃털 반가면', {'a': '#5a2a6a', 'd': '#e0b43a', 'g': '#3ac0a8', 'e': '#f2a0b8', 'f': '#f6e0b0'}, 0, 6, _masq()),
     'well_side_hahoe': ('옆으로 쓴 하회탈', {'a': '#f2e6c8', 'b': '#c8b48a', 'k': '#3a2a1a', 'p': '#e0806a'}, 19, 3, SIDE),
-    'well_side_fox': ('옆으로 쓴 여우탈', {'a': '#f6f2ea', 'b': '#c03a3a', 'k': '#1c1a18', 'p': '#c03a3a'}, 19, 3, FOX),
     'well_sprout': ('정수리 새싹', {'g': '#6ac04a', 'h': '#3e8a2e', 's': '#5a8a2e'}, 10, 0, _w([
         "gg...gg",
         "ghg.ghg",
@@ -117,5 +128,5 @@ ACC.update({
     ], 7)),
 })
 
-SETS = [{'name': '장신구 더 · 고글', 'full': [], 'items': [['acc', k] for k in ('well_goggles', 'well_goggles_brass', 'well_goggles_sky', 'well_goggles_peach', 'well_goggles_rainbow', 'well_upgog_teal', 'well_upgog_ember')]},
-        {'name': '장신구 더 · 얼굴·머리', 'full': [], 'items': [['acc', k] for k in ('well_monocle', 'well_eyepatch', 'well_masque', 'well_side_hahoe', 'well_side_fox', 'well_sprout')]}]
+SETS = [{'name': '장신구 더 · 고글', 'full': [], 'items': [['acc', k] for k in ('well_goggles', 'well_goggles_brass', 'well_goggles_sky', 'well_goggles_peach', 'well_goggles_rainbow', 'well_goggles_black', 'well_upgog_teal', 'well_upgog_ember', 'well_upgog_black')]},
+        {'name': '장신구 더 · 얼굴·머리', 'full': [], 'items': [['acc', k] for k in ('well_monocle', 'well_monocle_l', 'well_eyepatch', 'well_eyepatch_r', 'well_masque', 'well_side_hahoe', 'well_sprout')]}]
