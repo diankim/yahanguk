@@ -100,7 +100,7 @@ FOX = _w([
 ], 8)
 
 GPAL = {
-    'well_goggles_brass': ('놋 고글', {'a': '#a87a20', 'b': '#7a5414', 'c': '#f2c45a', 'd': '#fff4c8', 's': '#5a3a10'}),
+    'well_goggles_ember': ('주홍 고글', {'a': '#2a2830', 'b': '#141218', 'c': '#e8683a', 'd': '#ffe0c8', 's': '#3a3840'}),
     'well_goggles_sky': ('하늘 고글', {'a': '#eceae4', 'b': '#bab6ae', 'c': '#7ac8e8', 'd': '#f0fbff', 's': '#8a8680'}),
     'well_goggles_peach': ('복숭아 고글', {'a': '#e88aa8', 'b': '#c0607e', 'c': '#f6bccc', 'd': '#fff2f6', 's': '#a04a66'}),
 }
@@ -128,5 +128,5 @@ ACC.update({
     ], 7)),
 })
 
-SETS = [{'name': '장신구 더 · 고글', 'full': [], 'items': [['acc', k] for k in ('well_goggles', 'well_goggles_brass', 'well_goggles_sky', 'well_goggles_peach', 'well_goggles_rainbow', 'well_goggles_black', 'well_upgog_teal', 'well_upgog_ember', 'well_upgog_black')]},
+SETS = [{'name': '장신구 더 · 고글', 'full': [], 'items': [['acc', k] for k in ('well_goggles', 'well_goggles_ember', 'well_goggles_sky', 'well_goggles_peach', 'well_goggles_rainbow', 'well_goggles_black', 'well_upgog_teal', 'well_upgog_ember', 'well_upgog_black')]},
         {'name': '장신구 더 · 얼굴·머리', 'full': [], 'items': [['acc', k] for k in ('well_monocle', 'well_monocle_l', 'well_eyepatch', 'well_eyepatch_r', 'well_masque', 'well_side_hahoe', 'well_sprout')]}]
