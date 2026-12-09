@@ -1,0 +1,22 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>마당 가구 시안</title>
+<style>body{margin:0;background:#141318;color:#e9e3d6;font:13px/1.5 system-ui,sans-serif;padding:14px}canvas{image-rendering:pixelated;display:block}
+.g{display:grid;grid-template-columns:repeat(6,150px);gap:8px;margin-top:10px}.c{background:#cfe0b8;border:1px solid #333;text-align:center;color:#2a2a2a;padding-bottom:4px}.c img{image-rendering:pixelated;height:110px;margin:6px auto 0;display:block}h2{font-size:15px;margin:10px 0 4px}</style></head><body>
+<h2>마당에 놓아 본 모습 (한낮 · 맑음)</h2><canvas id="cv"></canvas><h2>하나씩</h2><div class="g" id="g"></div>
+<script type="module">
+import { makeRoom } from '../../assets/js/housing/render.js';
+import { drawScene } from './scenery.mjs';
+import { YARD } from './furn_draft.js';
+const FUR = {}; for (const [k, v] of Object.entries(YARD)) FUR[k] = { grade: 3, layer: 'floor', cat: '마당', ...v };
+const PAPER = { p: { name: 'p', c: '#888', l: '#999' } }, GROUND = { g: { name: 'g', a: '#7cb258', b: '#70a650' } };
+const N = 8, room = makeRoom(N, { FUR, WALL: {}, PAPER, GROUND });
+const items = [['y_plum', 0, 0], ['y_well', 3, 0], ['y_jars', 6, 0], ['y_stonelamp', 0, 3], ['y_swing', 2, 3], ['y_pole_lantern', 5, 3], ['y_sotdae', 7, 3], ['y_pyeongsang', 1, 5], ['y_shishi', 4, 5], ['y_windbell', 7, 5], ['y_sunflower', 3, 7], ['y_doghouse', 6, 6]].map(([k, x, y]) => ({ k, x, y, r: 0 }));
+const W = 560, H = 380, sc = drawScene('day', 'clear', { w: W, h: H, N });
+const A = room.render({ paper: 'p', ground: 'g', items, wall: [] }), B = room.render({ paper: 'p', ground: 'g', items: [], wall: [] });
+const cv = document.getElementById('cv'); cv.width = W; cv.height = H; cv.style.width = W * 2 + 'px'; cv.style.height = H * 2 + 'px';
+const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H); img.data.set(sc.d);
+const ox = W / 2 - room.O.x, oy = (H - N * 16 - 4) - room.O.y;
+for (let y = 0; y < room.H; y++) for (let x = 0; x < room.W; x++) { const i = (y * room.W + x) * 4; let same = true; for (let k = 0; k < 3; k++) if (A.data[i + k] !== B.data[i + k]) same = false; if (same) continue; const X = x + ox, Y = y + oy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = (Y * W + X) * 4; img.data[j] = A.data[i]; img.data[j + 1] = A.data[i + 1]; img.data[j + 2] = A.data[i + 2]; img.data[j + 3] = 255; }
+const cx0 = 140, cy0 = 150, cw = 280, ch = 230; cv.width = cw; cv.height = ch; cv.style.width = cw * 3 + 'px'; cv.style.height = ch * 3 + 'px'; ctx.putImageData(img, -cx0, -cy0);
+document.getElementById('g').innerHTML = Object.keys(YARD).map(k => `<div class="c"><img src="${room.thumb(k)}"><div>${YARD[k].name}</div></div>`).join('');
+window.done = 1;
+</script></body></html>
