@@ -50,7 +50,28 @@ begin
   d := pg_get_functiondef('public.world_raid_shares(uuid)'::regprocedure);
   o := $a$jsonb_build_object('id', owner_id, 'cr', credits, 'atk', (stats ->> 'attack')::numeric)$a$;
   if position(o in d) = 0 then raise exception 'world_raid_shares shape changed'; end if;
-  d := replace(d, o, $a$jsonb_build_object('id', owner_id, 'cr', credits, 'atk', (stats ->> 'attack')::numeric, 'job', job_key, 'jm', public.world_raid_job_mul(jacts))$a$);
+  d := replace(d, o, $a$jsonb_build_object('id', owner_id, 'cr', credits, 'atk', (stats ->> 'attack')::numeric, 'job', job_key, 'jm', public.world_raid_job_mul(jacts), 'acts', acts)$a$);
+  execute d;
+
+  d := pg_get_functiondef('public.world_contrib_rules()'::regprocedure);
+  o := $a$"boost_need": 0.1}$a$;
+  if position(o in d) = 0 then raise exception 'world_contrib_rules shape changed'; end if;
+  d := replace(d, o, $a$"boost_need": 0.1, "act": 0.2}$a$);
+  execute d;
+
+  d := pg_get_functiondef('public.world_contrib_shares(jsonb)'::regprocedure);
+  o := $a$  return res;
+end$a$;
+  if position(o in d) = 0 then raise exception 'world_contrib_shares tail changed'; end if;
+  d := replace(d, o, $a$  if coalesce((r ->> 'act')::numeric, 0) > 0 and exists (select 1 from jsonb_array_elements(coalesce(p_rows, '[]'::jsonb)) x where x ? 'acts') then
+    with q as (select x ->> 'id' id, greatest(0, coalesce((x ->> 'acts')::numeric, 0)) n from jsonb_array_elements(p_rows) x),
+      qt as (select sum(n) tn from q)
+    select coalesce(jsonb_object_agg(q.id, round(coalesce((res ->> q.id)::numeric, 0) * (1 - (r ->> 'act')::numeric)
+        + case when qt.tn > 0 then q.n / qt.tn * 100 else 0 end * (r ->> 'act')::numeric, 1)), '{}'::jsonb) into res
+      from q, qt;
+  end if;
+  return res;
+end$a$);
   execute d;
 
   d := pg_get_functiondef('public.world_raid_join(uuid)'::regprocedure);
@@ -80,6 +101,7 @@ update public.world_patch_notes set body = body
        then E'\n## ' || to_char(now() at time zone 'Asia/Seoul', 'FMMM"월" FMDD"일"') || E' 업데이트\n' else '' end
   || $n$- [합동 토벌] 싸움(합동 토벌·우두머리·파티 토벌·비장고)에 참가하고 있는 동안에는 환골탈태 서첩으로 직업을 바꿀 수 없습니다. 합동 토벌은 「나가기」로 나온 뒤 바꾸고 다시 참가하면 새 직업으로 싸웁니다.
 - [기여도] 합동 토벌 중 직업을 바꿨다면 기여도 직업 보정을 직업마다 한 행동 수로 나눠 셉니다. 다시 참가할 때 직업·능력치도 새로 잡힙니다(전에는 처음 신청할 때 직업이 끝까지 남았습니다).
+- [기여도] 합동 토벌 기여도에 「성실 몫」을 더했습니다. 싸움 동안 한 행동 수의 몫을 20% 무게로 함께 셉니다.
 $n$ where note_id = '4.0.0' and position('[기여도] 합동 토벌 중 직업을 바꿨다면' in body) = 0;
 
 
