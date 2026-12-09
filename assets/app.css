@@ -4215,7 +4215,7 @@ b.dried { color: #c98a2b; }
   .gw-wrap.map.playing .mk-duo:has(.gg-wrap):has(.gw-tell:is(.xl, .xxl)) { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .gw-wrap.map.playing .mk-duo:has(.gg-wrap):has(.gw-tell:is(.xl, .xxl)) > .gw-band { order: 1; justify-self: stretch; }
   .gw-wrap.map.playing .mk-duo .gw-band .raid-bfx .fx-nm { display: none; }
-  .gw-wrap.map.playing .mk-duo:has(.gw-tell:is(.xl, .xxl)) :is(.gg-wrap, .gg-map) { width: clamp(130px, min(100cqi - 170px, (100vh - 520px) / 0.6), 250px); }
+  .gw-wrap.map.playing .mk-duo:has(.gw-tell:is(.xl, .xxl)) :is(.gg-wrap, .gg-map) { width: clamp(130px, min(100cqi - 170px, (100vh - 535px) / 0.6), 250px); }
   .gw-wrap.map.playing .mk-duo:has(.gw-tell:is(.l, .xl, .xxl)) :is(.mk-board, .mk-hint, .by-wrap, .by-map, .hx-wrap, .hx-info, .hx-map, .sea-wrap, .sea-map) { max-width: calc(100cqi - 220px); }
   .gw-wrap.map.playing:has(.gw-tell:is(.xl, .xxl)) .raid-coopbox .coop-btn small { display: none; }
 }
@@ -4913,4 +4913,10 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 }
 @media (min-width: 1280px) and (max-height: 999px) {
   body.fight-wide:not(.chat-out) .layout { grid-template-columns: 36px minmax(0, 1fr) 340px; }
+}
+@media (min-width: 900px) and (max-height: 999px) {
+  .gw-wrap.map.playing .mk-duo > .gw-band { align-self: stretch; }
+  .gw-wrap.map.playing .mk-duo .gw-tell { font-size: calc(15px * var(--fz, 1)); line-height: 1.5; }
+  .gw-wrap.map.playing .mk-duo .gw-tell.l { font-size: calc(14px * var(--fz, 1)); }
+  .gw-wrap.map.playing .mk-duo .gw-tell:is(.xl, .xxl) { font-size: calc(13px * var(--fz, 1)); line-height: 1.45; }
 }
