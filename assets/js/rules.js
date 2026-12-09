@@ -728,7 +728,7 @@ export const GEAR_POCKET = {
   setTag: ns => `세트 ${ns.join('·')}`,
   setTip: ns => `장비 세트 ${ns.join('·')}번에 들어 있습니다`,
 };
-export const MAT_KINDS = [['all', '전체'], ['fish', '어류'], ['food', '식재료'], ['gather', '채집'], ['loot', '전리품'], ['etc', '기타']];
+export const MAT_KINDS = [['all', '전체'], ['fish', '어류'], ['food', '식재료'], ['gather', '채집'], ['loot', '전리품'], ['quest', '퀘스트'], ['etc', '기타']];
 export const BUFF_KINDS = [
   ['fight', '전투', ['combat_damage_pct', 'incoming_damage_pct', 'crit_pct', 'evade_pct', 'melee_damage_pct', 'ranged_damage_pct', 'magic_damage_pct', 'defense', 'flee_pct']],
   ['find', '발견', ['gather_qty_pct', 'rare_loot_pct', 'clue_bonus_pct', 'fish_bite_pct', 'fish_rare_pct', 'fish_size_pct', 'encounter_pct', 'mz_next']],
