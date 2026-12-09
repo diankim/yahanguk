@@ -20,10 +20,14 @@ as $function$
 $function$;
 
 update public.world_patch_notes set body = body
-  || case when position('## ' || to_char(now() at time zone 'Asia/Seoul', 'FMMM"월" FMDD"일"') || ' 업데이트' in body) = 0
-       then E'\n## ' || to_char(now() at time zone 'Asia/Seoul', 'FMMM"월" FMDD"일"') || E' 업데이트\n' else '' end
+  || case when position('## ' || '12월 9일' || ' 업데이트' in body) = 0
+       then E'\n## ' || '12월 9일' || E' 업데이트\n' else '' end
   || $n$- [제작] 퀘스트에 넘기려고만 만드는 물품은 「지금 가능」 목록에 나오지 않습니다. 제작 「거르기·정렬」의 「퀘스트 물품」, 가방·창고 재료의 「퀘스트」 칩에서 볼 수 있습니다.
 $n$ where note_id = '4.0.0' and position('[제작] 퀘스트에 넘기려고만' in body) = 0;
+
+update public.world_patch_notes set body = body
+  || $n$- [싸움 화면] PC에서 맵 우두머리(먹그림자·값귀·백야·도해수·땅울이·무용담) 판이 화면 여유만큼 커집니다. 세로가 넉넉한 화면은 라운드 띠가 맵 아래로 넓게 깔리고, 세로가 낮은 화면은 싸우는 동안 왼쪽 상태판이 얇게 접힙니다(» 를 눌러 펼침). 맵 위 조사원 표시를 직업 색으로 칠했고, 낌새 글이 길 때 행동 단추가 화면 밖으로 밀리던 것을 고쳤습니다.
+$n$ where note_id = '4.0.0' and position('[싸움 화면] PC에서 맵 우두머리' in body) = 0;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261209080000', now())
   on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;

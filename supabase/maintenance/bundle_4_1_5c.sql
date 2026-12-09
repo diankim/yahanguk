@@ -4,7 +4,6 @@ create temp table yh_inh on commit drop as
 select distinct r.rolname::text as r from pg_proc p join pg_roles r on r.oid = p.proowner
  where p.pronamespace = 'public'::regnamespace and r.rolname like 'fn\_owner%' and not pg_has_role('postgres', r.oid, 'USAGE');
 do $i$ declare x text; begin for x in select r from yh_inh loop execute format('grant %I to postgres with inherit true', x); end loop; end $i$;
-
 alter table public.world_raid_members add column if not exists jacts jsonb not null default '{}'::jsonb;
 
 create or replace function public.world_raid_members_jacts()
@@ -100,21 +99,21 @@ end $m$;
 grant execute on function public.world_my_fight(uuid) to fn_owner_field;
 
 update public.world_patch_notes set body = body
-  || case when position('## ' || to_char(now() at time zone 'Asia/Seoul', 'FMMM"월" FMDD"일"') || ' 업데이트' in body) = 0
-       then E'\n## ' || to_char(now() at time zone 'Asia/Seoul', 'FMMM"월" FMDD"일"') || E' 업데이트\n' else '' end
+  || case when position('## ' || '12월 9일' || ' 업데이트' in body) = 0
+       then E'\n## ' || '12월 9일' || E' 업데이트\n' else '' end
   || $n$- [합동 토벌] 싸움(합동 토벌·우두머리·파티 토벌·비장고)에 참가하고 있는 동안에는 환골탈태 서첩으로 직업을 바꿀 수 없습니다. 합동 토벌은 「나가기」로 나온 뒤 바꾸고 다시 참가하면 새 직업으로 싸웁니다.
 - [기여도] 합동 토벌 중 직업을 바꿨다면 기여도 직업 보정을 직업마다 한 행동 수로 나눠 셉니다. 다시 참가할 때 직업·능력치도 새로 잡힙니다(전에는 처음 신청할 때 직업이 끝까지 남았습니다).
 - [기여도] 합동 토벌 기여도에 「성실 몫」을 더했습니다. 싸움 동안 한 행동 수의 몫을 20% 무게로 함께 셉니다.
 - [기여도] 봉인술사는 북돋기로 이미 북돋움 몫을 받으므로 기여도 직업 보정을 1.2에서 1.0으로 내렸습니다.
 $n$ where note_id = '4.0.0' and position('[기여도] 합동 토벌 중 직업을 바꿨다면' in body) = 0;
 
-update public.world_map_regions r set travel_from = array_append(r.travel_from, l.b)
-  from (values ('bs_geo', 'dm_field'), ('dm_field', 'bs_geo'), ('dm_field', 'pd_shore'), ('pd_shore', 'dm_field'), ('dm_bamboo', 'dm_gate'), ('dm_gate', 'dm_bamboo'), ('dm_archive', 'dm_field'), ('dm_field', 'dm_archive'), ('nm_snow', 'nm_gorge'), ('nm_gorge', 'nm_snow'), ('dm_bamboo', 'nm_snow'), ('nm_snow', 'dm_bamboo'), ('dm_field', 'gr_pavilion'), ('gr_pavilion', 'dm_field'), ('dm_archive', 'dm_bamboo'), ('dm_bamboo', 'dm_archive')) l(a, b)
- where r.region_id = l.a and not (l.b = any (r.travel_from));
+update public.world_map_regions r set travel_from = array(select distinct x from unnest(r.travel_from || l.bs) x order by x)
+  from (select v.a, array_agg(v.b) bs from (values ('bs_geo', 'dm_field'), ('dm_field', 'bs_geo'), ('dm_field', 'pd_shore'), ('pd_shore', 'dm_field'), ('dm_bamboo', 'dm_gate'), ('dm_gate', 'dm_bamboo'), ('dm_archive', 'dm_field'), ('dm_field', 'dm_archive'), ('nm_snow', 'nm_gorge'), ('nm_gorge', 'nm_snow'), ('dm_bamboo', 'nm_snow'), ('nm_snow', 'dm_bamboo'), ('dm_field', 'gr_pavilion'), ('gr_pavilion', 'dm_field'), ('dm_archive', 'dm_bamboo'), ('dm_bamboo', 'dm_archive')) v(a, b) group by v.a) l
+ where r.region_id = l.a and not (l.bs <@ r.travel_from);
 
 update public.world_patch_notes set body = body
-  || case when position('## ' || to_char(now() at time zone 'Asia/Seoul', 'FMMM"월" FMDD"일"') || ' 업데이트' in body) = 0
-       then E'\n## ' || to_char(now() at time zone 'Asia/Seoul', 'FMMM"월" FMDD"일"') || E' 업데이트\n' else '' end
+  || case when position('## ' || '12월 9일' || ' 업데이트' in body) = 0
+       then E'\n## ' || '12월 9일' || E' 업데이트\n' else '' end
   || $n$- [건넛누리] 본토와 이어짐이 같도록 끊겨 있던 길 여덟을 이었습니다: 김 오르는 비탈 ↔ 달맞이 들녘, 달맞이 들녘 ↔ 밀물 둑길·왕실 장부 서고·바람 재는 누각, 달그늘 대숲 ↔ 재 덮인 옛 관문·깃발 설원·왕실 장부 서고, 깃발 설원 ↔ 서리꽃 골짜기. 화덕골에서 달맞이성까지 크게 돌아가던 길 등이 짧아집니다.
 $n$ where note_id = '4.0.0' and position('[건넛누리] 본토와 이어짐이 같도록' in body) = 0;
 
@@ -140,10 +139,14 @@ as $function$
 $function$;
 
 update public.world_patch_notes set body = body
-  || case when position('## ' || to_char(now() at time zone 'Asia/Seoul', 'FMMM"월" FMDD"일"') || ' 업데이트' in body) = 0
-       then E'\n## ' || to_char(now() at time zone 'Asia/Seoul', 'FMMM"월" FMDD"일"') || E' 업데이트\n' else '' end
+  || case when position('## ' || '12월 9일' || ' 업데이트' in body) = 0
+       then E'\n## ' || '12월 9일' || E' 업데이트\n' else '' end
   || $n$- [제작] 퀘스트에 넘기려고만 만드는 물품은 「지금 가능」 목록에 나오지 않습니다. 제작 「거르기·정렬」의 「퀘스트 물품」, 가방·창고 재료의 「퀘스트」 칩에서 볼 수 있습니다.
 $n$ where note_id = '4.0.0' and position('[제작] 퀘스트에 넘기려고만' in body) = 0;
+
+update public.world_patch_notes set body = body
+  || $n$- [싸움 화면] PC에서 맵 우두머리(먹그림자·값귀·백야·도해수·땅울이·무용담) 판이 화면 여유만큼 커집니다. 세로가 넉넉한 화면은 라운드 띠가 맵 아래로 넓게 깔리고, 세로가 낮은 화면은 싸우는 동안 왼쪽 상태판이 얇게 접힙니다(» 를 눌러 펼침). 맵 위 조사원 표시를 직업 색으로 칠했고, 낌새 글이 길 때 행동 단추가 화면 밖으로 밀리던 것을 고쳤습니다.
+$n$ where note_id = '4.0.0' and position('[싸움 화면] PC에서 맵 우두머리' in body) = 0;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261209080000', now())
   on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;
