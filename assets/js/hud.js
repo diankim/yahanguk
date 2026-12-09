@@ -14,7 +14,8 @@ let root, tick, poll, refreshTimer, state = { idle: null, hud: null, exp: null }
 export function mountHud(el) {
   root = el;
   root.classList.remove('open'); document.body.classList.remove('hud-open');
-  root.innerHTML = `<button class="hud-strip" id="hud-strip" aria-expanded="false"></button><div class="hud-body" id="hud-body"></div><div class="hud-dim" aria-hidden="true"></div>`;
+  root.innerHTML = `<button class="hud-strip" id="hud-strip" aria-expanded="false"></button><button class="hud-fold" id="hud-fold" type="button" aria-expanded="false" title="상태판 펼치기"><span>상태판</span></button><div class="hud-body" id="hud-body"></div><div class="hud-dim" aria-hidden="true"></div>`;
+  $('#hud-fold', root).onclick = () => { const open = document.body.classList.toggle('hud-peek'); $('#hud-fold', root).setAttribute('aria-expanded', open); };
   $('.hud-dim', root).onclick = closeStrip;
   $('#hud-strip', root).onclick = () => {
     const open = root.classList.toggle('open');
