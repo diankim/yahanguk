@@ -1,0 +1,111 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>등 위 쉼터</title>
+<style>body{margin:0;background:#141318;color:#e9e3d6;font:13px/1.5 system-ui,sans-serif;padding:14px}
+canvas{image-rendering:pixelated;display:block;border:1px solid #333;margin:6px 0 4px}
+.lg{display:grid;grid-template-columns:repeat(3,auto);gap:2px 18px;font-size:13px;max-width:900px}
+h2{font-size:15px;margin:14px 0 2px}b{color:#d8ab4c}</style></head><body>
+<h2>① 바깥에서 본 큰 짐승 (붉은바람벌, 해 질 녘)</h2><canvas id="a" width="480" height="200"></canvas>
+<h2>② 등 위 쉼터 (16×16 판, 해 질 녘)</h2><canvas id="b" width="560" height="360"></canvas>
+<div class="lg">
+<div><b>1</b> 모닥불 (앉기·회복)</div><div><b>2</b> 온천 (앉기·회복)</div><div><b>3</b> 짐승 머리맡 (먹이·돌보기)</div>
+<div><b>4</b> 난간 (풍경 보기·멀리 보는 통)</div><div><b>5</b> 벼룩시장 가판 자리 (여섯)</div><div><b>6</b> 별 보는 평상 (눕기)</div>
+<div><b>7</b> 찻물 화로 (차 끓여 나누기)</div><div><b>8</b> 북·악기 자리 (함께 노래·춤)</div><div><b>9</b> 털 빗질 자리 (짐승 털 고르기)</div>
+<div><b>10</b> 천막 둘 (그늘·쉼)</div><div><b>11</b> 사다리 (오르내리기)</div><div></div></div>
+<script>
+const hx=h=>h;
+function px(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+function poly(c,pts,col){c.fillStyle=col;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))c.lineTo(p[0],p[1]);c.closePath();c.fill();}
+function rnd(s){return()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;}}
+/* ① 바깥 */
+(()=>{const c=document.getElementById('a').getContext('2d');const W=480,H=200,r=rnd(7);
+ const sky=['#2a2a5c','#5c3a78','#ac4e7c','#ee7458','#ffb260'];
+ for(let y=0;y<130;y++){const t=y/130*4,i=Math.min(3,t|0);px(c,0,y,W,1,(t-i)>.5?sky[i+1]:sky[i]);}
+ px(c,0,0,0,0,'#000');c.fillStyle='#ffd884';c.beginPath();c.arc(120,112,16,0,7);c.fill();
+ poly(c,[[0,130],[60,112],[140,124],[220,108],[320,122],[400,104],[480,118],[480,200],[0,200]],'#a65c80');
+ poly(c,[[0,150],[90,132],[200,146],[300,130],[400,146],[480,134],[480,200],[0,200]],'#c97a5a');
+ poly(c,[[0,170],[120,158],[260,168],[380,156],[480,166],[480,200],[0,200]],'#e0975e');
+ for(let i=0;i<70;i++)px(c,r()*W,160+r()*40,2,1,'#f0b27a');
+ // 짐승 몸
+ const bx=150,by=150;
+ c.fillStyle='#5a3a2c';c.beginPath();c.ellipse(bx+90,by-40,110,46,0,Math.PI,0);c.fill();
+ px(c,bx-20,by-42,220,30,'#5a3a2c');
+ c.fillStyle='#6e4632';c.beginPath();c.ellipse(bx+90,by-46,104,38,0,Math.PI,0);c.fill();
+ for(let i=0;i<120;i++){const x=bx-10+r()*200,y=by-80+r()*44;px(c,x,y,1,3,'#7e5238');}
+ // 다리
+ for(const lx of [bx-6,bx+40,bx+140,bx+182]){px(c,lx,by-14,22,30,'#4a2e24');px(c,lx-2,by+12,26,6,'#2e1c16');}
+ // 머리
+ c.fillStyle='#4a2e24';c.beginPath();c.ellipse(bx-36,by-34,30,22,-.2,0,7);c.fill();
+ px(c,bx-66,by-30,14,16,'#4a2e24');px(c,bx-68,by-18,10,4,'#2e1c16');
+ px(c,bx-46,by-42,4,4,'#ffd884');
+ c.strokeStyle='#e9d8b0';c.lineWidth=4;c.beginPath();c.moveTo(bx-30,by-52);c.quadraticCurveTo(bx-10,by-80,bx-36,by-86);c.stroke();
+ c.beginPath();c.moveTo(bx-44,by-52);c.quadraticCurveTo(bx-60,by-78,bx-46,by-90);c.stroke();
+ // 등 위 쉼터
+ px(c,bx+10,by-86,170,6,'#8a5a34');px(c,bx+10,by-80,170,3,'#5e3a22');
+ for(let x=bx+12;x<bx+180;x+=10)px(c,x,by-98,2,12,'#8a5a34');px(c,bx+10,by-98,170,2,'#a87444');
+ poly(c,[[bx+40,by-86],[bx+62,by-120],[bx+84,by-86]],'#d8c8a0');poly(c,[[bx+62,by-120],[bx+84,by-86],[bx+70,by-86]],'#b8a478');
+ poly(c,[[bx+120,by-86],[bx+138,by-114],[bx+156,by-86]],'#c0563a');poly(c,[[bx+138,by-114],[bx+156,by-86],[bx+146,by-86]],'#94402c');
+ px(c,bx+100,by-96,3,10,'#ffb24a');px(c,bx+99,by-100,5,4,'#ffe27a');
+ c.fillStyle='rgba(255,180,80,.25)';c.beginPath();c.arc(bx+101,by-94,12,0,7);c.fill();
+ // 등불 줄
+ for(let i=0;i<9;i++){const x=bx+16+i*20,y=by-108+Math.sin(i/8*Math.PI)*8;px(c,x,y,3,4,i%2?'#ffd884':'#ff9c5c');}
+ // 김
+ c.fillStyle='rgba(240,240,255,.35)';for(let i=0;i<5;i++)px(c,bx+164+i*2,by-100-i*5,4,3,'rgba(240,240,255,.35)');
+ // 대상 낙타 작은 무리
+ for(const [x,y] of [[400,176],[424,178],[446,176]]){px(c,x,y-10,14,7,'#3e2a22');px(c,x+4,y-14,5,4,'#3e2a22');px(c,x+12,y-14,4,8,'#3e2a22');px(c,x+1,y-3,2,6,'#3e2a22');px(c,x+10,y-3,2,6,'#3e2a22');}
+})();
+/* ② 등 위 판 */
+(()=>{const cv=document.getElementById('b'),c=cv.getContext('2d');const ox=280,oy=60,TW=16,TH=8;
+ const S=(gx,gy,z=0)=>[ox+(gx-gy)*TW,oy+(gx+gy)*TH-z];
+ const g=c.createLinearGradient(0,0,0,360);g.addColorStop(0,'#2a2a5c');g.addColorStop(.5,'#ac4e7c');g.addColorStop(1,'#ee7458');c.fillStyle=g;c.fillRect(0,0,560,360);
+ // 털 몸(판 아래)
+ const fur=[S(-1,-1),S(17,-1),S(17,17),S(-1,17)];
+ poly(c,[[fur[0][0],fur[0][1]+14],[fur[1][0]+6,fur[1][1]+20],[fur[2][0],fur[2][1]+40],[fur[3][0]-6,fur[3][1]+20]],'#4a2e24');
+ const r=rnd(3);for(let i=0;i<400;i++){const gx=-1+r()*18,gy=-1+r()*18;const[x,y]=S(gx,gy,-14-r()*16);if(gx>16||gy>16)px(c,x,y,1,3,'#6e4632');}
+ // 바닥 널
+ for(let gx=0;gx<16;gx++)for(let gy=0;gy<16;gy++){const[x,y]=S(gx,gy);const col=((gx+gy*3)%5==0)?'#9a6a40':(gx%2?'#a87444':'#b07c4a');poly(c,[[x,y],[x+TW,y+TH],[x,y+2*TH],[x-TW,y+TH]],col);}
+ // 털 깔개(가운데) 
+ for(let gx=6;gx<10;gx++)for(let gy=6;gy<10;gy++){const[x,y]=S(gx,gy);poly(c,[[x,y+1],[x+TW-1,y+TH],[x,y+2*TH-1],[x-TW+1,y+TH]],(gx+gy)%2?'#c9a070':'#b88c5c');}
+ const items=[];const add=(gx,gy,f)=>items.push({k:gx+gy,f});
+ const box=(gx,gy,w,d,h,top,lf,rt,z=0)=>{const a=S(gx,gy,z+h),b=S(gx+w,gy,z+h),cc=S(gx+w,gy+d,z+h),dd=S(gx,gy+d,z+h);
+   poly(c,[dd,cc,[cc[0],cc[1]+h],[dd[0],dd[1]+h]],lf);poly(c,[b,cc,[cc[0],cc[1]+h],[b[0],b[1]+h]],rt);poly(c,[a,b,cc,dd],top);};
+ const num=(gx,gy,n,z=26)=>{const[x,y]=S(gx,gy,z);c.fillStyle='#141318';c.fillRect(x-6,y-6,12,11);c.fillStyle='#d8ab4c';c.font='bold 9px sans-serif';c.textAlign='center';c.fillText(n,x,y+3);};
+ const person=(gx,gy,col,seat)=>{const[x,y]=S(gx+.5,gy+.5);const h=seat?8:12;px(c,x-2,y-h-5,5,5,'#f1c8a0');px(c,x-3,y-h-6,7,2,'#3a2a22');px(c,x-3,y-h,7,h-1,col);if(!seat){px(c,x-2,y-1,2,2,'#2a2a2a');px(c,x+1,y-1,2,2,'#2a2a2a');}};
+ // 울타리(가장자리)
+ for(let i=0;i<16;i++){add(i,-.2,()=>box(i,-.2,1,.2,10,'#8a5a34','#6e4428','#5e3a22'));add(-.2,i,()=>box(-.2,i,.2,1,10,'#8a5a34','#6e4428','#5e3a22'));}
+ // 1 모닥불
+ add(5,10,()=>{box(4,9,2,2,3,'#7a7a80','#5a5a62','#4a4a52');const[x,y]=S(5,10,3);px(c,x-3,y-9,6,9,'#ff9c3c');px(c,x-2,y-13,4,5,'#ffe27a');c.fillStyle='rgba(255,170,70,.22)';c.beginPath();c.arc(x,y-4,26,0,7);c.fill();});
+ add(3.2,10,()=>box(3.2,9.4,.6,1.2,4,'#7e5238','#5e3a22','#4a2e1c'));add(6.4,9.6,()=>box(6.2,9.4,.6,1.2,4,'#7e5238','#5e3a22','#4a2e1c'));
+ add(4,11.6,()=>person(4,11,'#4f8a4a',1));add(5.6,8.4,()=>person(5.4,7.9,'#3f78a6',1));
+ // 2 온천
+ add(12,12,()=>{box(10,10,4,4,4,'#8a8a90','#6a6a72','#5a5a62');const p=[S(10.5,10.5,4),S(13.5,10.5,4),S(13.5,13.5,4),S(10.5,13.5,4)];poly(c,p,'#5aa9c9');poly(c,[S(11,11,4),S(12.5,11,4),S(12.5,12,4),S(11,12,4)],'#8ccce0');
+  c.fillStyle='rgba(240,240,255,.4)';for(let i=0;i<6;i++){const[x,y]=S(11+i*.4,11.5+i*.3,10+i*3);c.fillRect(x,y,4,3);}});
+ add(12.6,12.6,()=>{const[x,y]=S(12.2,12.2,4);px(c,x-2,y-7,5,5,'#f1c8a0');px(c,x-3,y-8,7,2,'#7a3a22');px(c,x-3,y-2,7,2,'#f1c8a0');});
+ // 3 머리맡 (앞쪽 왼, 머리 쪽)
+ add(1,1,()=>{box(.4,.6,2,1,3,'#b8a478','#8a7a54','#7a6a44');const[x,y]=S(1.4,1.1,3);px(c,x-6,y-3,12,3,'#7cb258');});
+ add(-1,-1,()=>{const[x,y]=S(-1,-1);c.fillStyle='#4a2e24';c.beginPath();c.ellipse(x-4,y-6,22,14,0,0,7);c.fill();px(c,x-12,y-12,4,4,'#ffd884');c.strokeStyle='#e9d8b0';c.lineWidth=3;c.beginPath();c.moveTo(x+2,y-16);c.quadraticCurveTo(x+14,y-40,x-4,y-44);c.stroke();});
+ // 4 난간·통
+ add(15,3,()=>{for(let i=1;i<6;i++)box(15.6,i,.3,1,14,'#c08a50','#8a5a34','#7a4a2a');const[x,y]=S(15.3,3,14);px(c,x-1,y-12,3,12,'#5e3a22');px(c,x-4,y-14,9,3,'#d8ab4c');});
+ // 5 벼룩시장 가판 여섯
+ const st=['#c0563a','#3f78a6','#4f8a4a','#d8ab4c','#8a5aa6','#d07a9a'];
+ st.forEach((col,i)=>{const gx=2+(i%3)*2.4,gy=2.6+((i/3)|0)*2.4;add(gx+1,gy+1,()=>{box(gx,gy,1.6,1,1,col,'#5e3a22','#4a2e1c');const[x,y]=S(gx+.4,gy+.3,1);for(let k=0;k<4;k++)px(c,x-4+k*4,y-3,3,3,['#e9e3d6','#ffd884','#8ccce0','#c0563a'][k]);
+   const a=S(gx,gy,12),b=S(gx+1.6,gy,12);c.strokeStyle='#8a5a34';c.lineWidth=1;c.beginPath();c.moveTo(a[0],a[1]+12);c.lineTo(a[0],a[1]);c.stroke();poly(c,[a,b,S(gx+1.6,gy+.6,10),S(gx,gy+.6,10)],col);});});
+ add(4.6,4.2,()=>person(4,3.8,'#8a5aa6',0));add(7,6.6,()=>person(6.6,6.2,'#c0563a',0));
+ // 6 평상
+ add(12,5,()=>box(11,4,3,2,4,'#c9a070','#9a7450','#8a6440'));add(12.2,5.2,()=>{const[x,y]=S(12,4.8,4);px(c,x-6,y-4,12,4,'#3f78a6');px(c,x-9,y-5,5,5,'#f1c8a0');});
+ // 7 찻물 화로
+ add(9,13.5,()=>{box(8.6,13,1,1,5,'#6a6a72','#4a4a52','#3a3a42');const[x,y]=S(9.1,13.5,5);px(c,x-3,y-6,6,5,'#5e3a22');px(c,x+3,y-5,2,2,'#5e3a22');c.fillStyle='rgba(240,240,255,.4)';c.fillRect(x-1,y-12,3,4);});
+ // 8 북
+ add(2,14,()=>{box(1.4,13.4,1.2,1.2,7,'#c0563a','#94402c','#7a3424');const[x,y]=S(2,14,7);px(c,x-5,y-2,10,2,'#e9d8b0');});
+ add(3.4,13.4,()=>person(3.2,13,'#d8ab4c',0));
+ // 9 빗질 자리(털 결 + 빗)
+ add(14,8.5,()=>{for(let i=0;i<5;i++){const[x,y]=S(13.6+i*.3,8,0);px(c,x,y-3,1,4,'#6e4632');}const[x,y]=S(14.2,8.6);px(c,x-4,y-4,8,2,'#d8ab4c');for(let k=0;k<4;k++)px(c,x-4+k*2,y-2,1,2,'#d8ab4c');});
+ // 10 천막 둘
+ const tent=(gx,gy,col,dk)=>add(gx+1,gy+1,()=>{const a=S(gx,gy),b=S(gx+2,gy),cc=S(gx+2,gy+2),d=S(gx,gy+2),t=S(gx+1,gy+1,26);poly(c,[d,cc,t],col);poly(c,[b,cc,t],dk);});
+ tent(8,1,'#d8c8a0','#b8a478');tent(11,1,'#c0563a','#94402c');
+ // 11 사다리
+ add(8,16,()=>{const[x,y]=S(8,16);for(let i=0;i<5;i++)px(c,x-5,y+2+i*5,10,1,'#8a5a34');px(c,x-6,y,1,28,'#8a5a34');px(c,x+5,y,1,28,'#8a5a34');});
+ // 등불 줄
+ add(16,16,()=>{for(let i=0;i<14;i++){const[x,y]=S(i*1.1+.5,.1,30-Math.sin(i/13*Math.PI)*8);px(c,x,y,3,4,i%2?'#ffd884':'#ff9c5c');}});
+ items.sort((a,b)=>a.k-b.k).forEach(i=>i.f());
+ [[5,10,1],[12,12,2,30],[1,1,3],[15.4,3,4,40],[5.2,4,5,30],[12.5,5,6],[9,13.5,7],[2,14,8,30],[14,8.5,9,14],[9.5,2,10,42],[8,16,11,-8]].forEach(([a,b,n,z])=>num(a,b,n,z===undefined?26:z));
+})();
+</script></body></html>
