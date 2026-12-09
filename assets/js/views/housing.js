@@ -284,7 +284,8 @@ function palette() {
     <div class="hs-pal-grid">${rows || `<p class="muted small">${cabin ? esc(CABIN.editTip || '') : '놓을 수 있는 것이 없습니다. 가구는 상점·제작·토벌·원정·칭호 보상으로 얻습니다.'}</p>`}</div></div>`;
 }
 function rowsHtml() {
-  const ps = housePets().map(petBar).join(''), ks = houseKin().map(kinBar).join('');
+  const dirty = keeper() ? housePets().filter(p => p.mess?.n).length : 0;
+  const ps = (dirty > 1 ? `<div class="btn-row"><button class="btn small primary" data-clean-all>어질러진 자리 모두 치우기 (${dirty}마리)</button></div>` : '') + housePets().map(petBar).join(''), ks = houseKin().map(kinBar).join('');
   if (!ks || !ps) return ps + ks;
   return `<div class="hs-rows"><div class="hs-col">${ps}</div><div class="hs-col">${ks}</div></div>`;
 }
@@ -318,6 +319,12 @@ function bindRows(scope) {
     return kinRoom(cur, r => { k.room = r.room; setupFolks(); rowsOrDraw(); paint(); });
   })));
   $$('[data-care]', scope).forEach(b => b.addEventListener('click', () => petCare(b, b.dataset.care, b.dataset.pk)));
+  $$('[data-clean-all]', scope).forEach(b => b.addEventListener('click', () => guard(b, async () => {
+    const r = await rpc('world_pet_clean_all');
+    for (const q of r.pets || []) { const p = findPet(petKey(q)); if (p) { p.mess = q.mess; fx.push({ key: 'heart', pk: petKey(p), until: Date.now() + 1600 }); } }
+    setupPoops(); if (!editing) { refreshRows(); paint(); }
+    return { content: r.content };
+  })));
   $$('[data-petroom]', scope).forEach(b => b.addEventListener('click', () => guard(b, async () => {
     const p = findPet(b.dataset.petroom); if (!p) return;
     const r = await rpc('world_pet_room_set', { p_pet: p.id, p_room: cur, p_keeper: p.keeper || null });
