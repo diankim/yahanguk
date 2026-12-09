@@ -9,6 +9,28 @@ const jar = (x, y, h, r) => { const u = r / 34, o = x + y;
     { t: 'ell', x, y, z: .15 + h * .94, rx: r * .55, ry: r * .27, c: '#4a2e1e', flat: 1, o: o + .004 },
     { t: 'ell', x, y, z: .2 + h, rx: r * .62, ry: r * .31, c: '#8a6448', o: o + .005 },
     { t: 'ell', x: x - .04, y: y - .02, z: .15 + h * .62, rx: r * .16, ry: r * .26, c: '#946a50', flat: 1, o: o + .006 }]; };
+function treeSpr() {
+  const W = 64, H = 96, g = Array.from({ length: H }, () => Array(W).fill(0)), rnd = (() => { let a = 777; return () => { a = (a * 1103515245 + 12345) & 0x7fffffff; return a / 0x7fffffff; }; })();
+  const hh = (x, y) => { let h = (x * 374761393 + y * 668265263) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const set = (x, y, c, only0) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H && (!only0 || !g[y][x])) g[y][x] = c; };
+  const thick = (x0, y0, x1, y1, w0, w1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2); for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, w = w0 + (w1 - w0) * t; if (w < 1.3) { set(x, y, 1); continue; } for (let dx = -w / 2; dx <= w / 2; dx += .5) { const sd = dx / (w / 2 + .01); set(x + dx, y, sd < -.35 ? 4 : sd > .4 ? 2 : 3); } } };
+  for (let dx = -9; dx <= 9; dx++) for (let dy = -2; dy <= 2; dy++) if (dx * dx / 81 + dy * dy / 5 <= 1) set(32 + dx, 90 + dy, 9);
+  thick(32, 90, 30, 78, 9, 6); thick(30, 78, 33, 64, 6, 5); thick(26, 91, 30, 86, 3, 2); thick(38, 91, 35, 86, 3, 2);
+  const CX = 32, CY = 34, RX = 29, RY = 22, inDome = (x, y) => ((x - CX) / RX) ** 2 + ((y - CY) / RY) ** 2 <= 1;
+  const limbs = [[8, 34], [16, 18], [27, 12], [40, 13], [50, 20], [57, 33], [22, 40], [45, 40]];
+  for (const [tx, ty] of limbs) { const mx = (33 + tx) / 2 + (tx < 33 ? -3 : 3), my = (64 + ty) / 2 + 4; thick(33, 64, mx, my, 4, 2.6); thick(mx, my, tx, ty, 2.6, 1.2); for (const d of [-1, 1]) { const ex = tx + d * (2 + rnd() * 3) + (tx - 33) * .12, ey = ty - 2 - rnd() * 3; thick(tx, ty, ex, ey, 1, 1); } }
+  const cl = []; let guard = 0;
+  while (cl.length < 46 && guard++ < 4000) { const x = CX + (rnd() * 2 - 1) * RX, y = CY + (rnd() * 2 - 1) * RY; if (!inDome(x, y)) continue; if (y > 46 && Math.abs(x - 33) < 9) continue; cl.push([x, y, 3.4 + rnd() * 2.4]); }
+  const can = Array.from({ length: H }, () => Array(W).fill(0));
+  for (const [cx, cy, r] of cl.sort((a, b) => a[1] - b[1])) for (let y = Math.floor(cy - r - 1); y <= cy + r + 1; y++) for (let x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
+    if (x < 0 || y < 0 || x >= W || y >= H) continue; const nx = (x - cx) / r, ny = (y - cy) / (r * .9), d = Math.hypot(nx, ny) - hh(x, y) * .3; if (d > 1) continue;
+    const gl = -((x - CX) / RX) * .4 - ((y - CY) / RY) * .9, loc = -nx * .3 - ny * .6, lit = gl + loc;
+    can[y][x] = (d > .78 && ny > .25) ? 5 : lit > .75 ? 7 : lit < -.5 ? 5 : 6; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (can[y][x]) { if (hh(x >> 1, (y >> 1) + 99) < .07) continue; let c = can[y][x]; if (c === 6 && hh(x * 7, y * 3) < .16) c = 7; if (c !== 5 && hh(x * 5, y * 11) < .06) c = 8; g[y][x] = c; }
+  for (let i = 0; i < 22; i++) { const a = rnd() * 6.28, r = 2 + rnd() * 10; set(32 + Math.cos(a) * r * 1.5, 90 + Math.sin(a) * r * .45, rnd() < .5 ? 7 : 8); }
+  const rows = g.map(r => r.map(c => c ? c.toString(16) : '.').join('')).join('');
+  return { w: W, h: H, pal: ['#000', '#3a2420', '#4a2e24', '#6a4434', '#8a5e48', '#d97a98', '#f0a2b8', '#fbcbd6', '#fff4f6', '#5a8a42'], front: rows };
+}
 export const YARD = {
   y_swing: { name: '끈 그네', W: 2, D: 1, parts: [
     { x: .08, y: .4, w: .12, d: .14, h: 1.7, c: S.wdD }, { x: 1.8, y: .4, w: .12, d: .14, h: 1.7, c: S.wdD },
@@ -52,14 +74,7 @@ export const YARD = {
     { x: 1.1, y: .44, w: .5, d: .1, h: .08, z: .88, c: S.bam }, { x: 1.55, y: .46, w: .08, d: .06, h: .3, z: .6, c: S.bamD },
     { x: 1.06, y: .46, w: .04, d: .06, h: .02, z: .86, c: S.waterL },
     { t: 'ell', x: .2, y: .82, z: .02, rx: 3, ry: 1.6, c: '#b8b0a0' }, { t: 'ell', x: .72, y: .2, z: .02, rx: 2.6, ry: 1.4, c: '#c8c0b0' }, { t: 'ell', x: .86, y: .82, z: .02, rx: 4, ry: 2, c: S.leafD, flat: 1 }] },
-  y_plum: { name: '매화나무', W: 2, D: 2, parts: [
-    { t: 'ell', x: 1, y: 1.1, z: 0, rx: 14, ry: 7, c: '#5a7a40', flat: 1 },
-    { x: .9, y: 1.0, w: .22, d: .22, h: 1.0, c: S.bark }, { x: .78, y: .92, w: .18, d: .16, h: .5, z: .9, c: S.bark }, { x: .66, y: .82, w: .14, d: .14, h: .5, z: 1.3, c: S.barkL },
-    { x: 1.02, y: 1.02, w: .14, d: .14, h: .4, z: .7, c: S.bark }, { x: 1.14, y: .96, w: .12, d: .12, h: .36, z: 1.06, c: S.barkL },
-    { x: .36, y: .86, w: .4, d: .06, h: .06, z: 1.6, c: S.bark }, { x: 1.24, y: .9, w: .46, d: .06, h: .06, z: 1.7, c: S.bark },
-    ...[[.3, .8, 1.8, 11, 6], [.7, .6, 1.95, 13, 7], [1.2, .7, 2.0, 14, 7], [1.65, .9, 1.8, 11, 6], [.95, .9, 2.35, 13, 7], [.45, 1.15, 1.55, 10, 5], [1.45, 1.2, 1.6, 11, 5.5], [1.05, 1.3, 1.9, 10, 5]].flatMap(([x, y, z, rx, ry]) => [{ t: 'ell', x, y, z, rx, ry, c: S.pink }, { t: 'ell', x: x - .06, y: y - .04, z: z + .06, rx: rx * .6, ry: ry * .55, c: S.pinkL }]),
-    ...[[.4, .7, 1.96], [.8, .5, 2.12], [1.34, .64, 2.16], [1.7, .86, 1.94], [1.0, .9, 2.52], [.52, 1.1, 1.7], [1.3, 1.16, 1.78], [.2, .9, 1.86], [1.1, 1.36, 2.04], [.8, 1.0, 2.3]].map(([x, y, z]) => ({ t: 'ell', x, y, z, rx: 1.4, ry: 1.2, c: S.white, flat: 1 })),
-    ...[[.4, 1.5], [1.5, 1.6], [.9, 1.7], [1.3, .5]].map(([x, y]) => ({ t: 'ell', x, y, z: .01, rx: 1.6, ry: 1, c: S.pinkL, flat: 1 }))] },
+  y_plum: { name: '매화나무', W: 2, D: 2, spr: treeSpr() },
   y_sunflower: { name: '해바라기 두둑', W: 2, D: 1, parts: [
     { x: .06, y: .2, w: 1.88, d: .6, h: .1, c: '#7a5a3a' }, { x: .06, y: .2, w: 1.88, d: .6, h: .02, z: .1, c: '#94704a' },
     ...[[.3, .45, 1.4], [.72, .55, 1.7], [1.14, .42, 1.5], [1.6, .55, 1.8]].flatMap(([x, y, h]) => [
