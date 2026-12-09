@@ -69,5 +69,7 @@ alter function public.world_weapon_enhance(text) owner to fn_owner_field;
 alter function public.world_enhance_quote(text) owner to fn_owner_field;
 revoke create on schema public from fn_owner_field;
 
-update public.world_patch_notes set body = body || $n$- [강화] 대장간 무기 강화에서 장착하지 않은 무기도 골라 강화할 수 있습니다(가방에 든 무기).
+update public.world_patch_notes set body = body || $n$
+## 12월 9일 업데이트
+- [강화] 대장간 무기 강화에서 장착하지 않은 무기도 골라 강화할 수 있습니다(가방에 든 무기).
 $n$ where note_id = '4.0.0' and position('[강화] 대장간 무기 강화에서 장착하지 않은' in body) = 0;
