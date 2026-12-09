@@ -883,7 +883,7 @@ MIRROR = {
     'dm_bridge': 'paper_bridge', 'dm_archive': 'hq_archive', 'dm_caravan': 'patrol_office', 'dm_gate': 'old_prison', 'dm_aqueduct': 'seal_vault',
     'ho_city': 'dark_yamen', 'ho_outer': 'deungdo_landing', 'ho_coast': 'old_ferry_market',
 }
-CROSS = {'pd_city': ['mirror_pavilion']}
+CROSS = {'pd_city': ['mirror_pavilion'], 'bs_geo': ['dm_field'], 'dm_field': ['bs_geo', 'pd_shore'], 'pd_shore': ['dm_field'], 'dm_city': ['dm_gate'], 'dm_gate': ['dm_city']}
 TRANSIT_OPEN_WITH = {
     'bs_crack': 'bs_town', 'gr_pavilion': 'jb_village', 'nm_peak': 'jb_village', 'nm_lake': 'jb_village', 'nm_gorge': 'jb_village',
     'dm_bridge': 'dm_city', 'dm_archive': 'dm_pool', 'dm_caravan': 'ho_outer', 'dm_gate': 'ho_outer', 'dm_aqueduct': 'ho_outer',
