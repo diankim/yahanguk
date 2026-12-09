@@ -195,15 +195,21 @@ async function openMove() {
   };
 }
 
+let enhPick = null;
 async function enhancePane(body) {
-  const q = await load('world_enhance_quote', undefined, { maxAge: 60000 });
-  if (!q?.weapon) { body.innerHTML = empty('장착 중인 무기가 없습니다. 가방 › 장비에서 무기를 끼우고 오세요.', 'sword') + MOVE_BOX; bindMove(body, () => enhancePane(body)); return; }
+  const q = await load('world_enhance_quote', enhPick ? { p_item: enhPick } : undefined, { maxAge: 60000 });
+  if (!q?.weapon) { body.innerHTML = empty('강화할 무기가 없습니다. 무기를 장착하거나 가방에 넣고 오세요.', 'sword') + MOVE_BOX; bindMove(body, () => enhancePane(body)); return; }
+  enhPick = q.weapon;
+  const list = q.list || [];
+  registerNames(list.map(w => [w.id, w.name]));
+  const pickHtml = list.length > 1 ? `<label class="field"><span>강화할 무기</span><select id="enh-pick">${list.map(w => `<option value="${esc(w.id)}" ${w.id === q.weapon ? 'selected' : ''}>${esc(w.name)} +${w.level} · ${w.tier}단계${w.eq ? ' · 장착 중' : ''}</option>`).join('')}</select></label>` : '';
   registerNames(Object.entries(q.names || {}));
   const have = q.have || {}, stored = q.stored || {}, items = Object.entries(q.items || {});
   const short = items.filter(([k, n]) => (have[k] || 0) < n);
   const maxed = q.level >= q.max;
   body.innerHTML = `
     <div class="enh-card">
+      ${pickHtml}
       <div class="enh-head"><b>${infoName(q.weapon, q.name)}</b><span class="enh-lv">+${q.level}</span></div>
       <dl class="kv tight">
         <div><dt>위력</dt><dd>${q.power}${maxed ? '' : ` → <b>${q.next_power}</b>`}</dd></div>
@@ -213,14 +219,16 @@ async function enhancePane(body) {
       <div class="btn-row"><button class="btn primary" id="enh-go" data-here="강화" ${short.length || q.have_gil < q.gil ? 'disabled' : ''}>${icon('sword', 16)}<span>+${q.level + 1} 강화하기</span></button></div>
       ${short.length ? `<p class="muted small">모자란 재료는 「재료 사기」에서 살 수 있습니다(강철 주괴·응축 영핵은 회차에 따라 나옵니다).</p>` : ''}`}
     </div>
-    ${helpLine(`장착 중인 무기를 +${q.max}까지 강화합니다. 단계가 오를수록 위력이 오르고 성공 확률은 낮아집니다. 실패하면 재료와 전만 들고 단계는 내려가지 않습니다. 가방에 모자란 재료는 개인 창고에서 꺼내 씁니다(${WEAK_NAMES} 제외). 강화는 그 무기에 붙고, 그 무기를 모두 팔거나 내주면 사라집니다.`, '강화 안내')}${MOVE_BOX}`;
+    ${helpLine(`장착한 무기나 가방에 든 무기를 골라 +${q.max}까지 강화합니다. 단계가 오를수록 위력이 오르고 성공 확률은 낮아집니다. 실패하면 재료와 전만 들고 단계는 내려가지 않습니다. 가방에 모자란 재료는 개인 창고에서 꺼내 씁니다(${WEAK_NAMES} 제외). 강화는 그 무기에 붙고, 그 무기를 모두 팔거나 내주면 사라집니다.`, '강화 안내')}${MOVE_BOX}`;
   bindInfo(body);
   bindMove(body, () => enhancePane(body));
+  const pk = $('#enh-pick', body);
+  if (pk) pk.onchange = () => { enhPick = pk.value; enhancePane(body); };
   const go = $('#enh-go', body);
   if (go) go.onclick = async () => {
     if (!await ask(`${q.name} +${q.level + 1} 강화\n성공 확률 ${q.chance}% · ${fmt.jeon(q.gil)}\n${items.map(([k, n]) => `${nameOf(k)} ×${n}`).join(', ')}`, { title: '강화할까요?', ok: '강화하기' })) return;
     await guard(go, async () => {
-      const r = await rpc('world_weapon_enhance');
+      const r = await rpc('world_weapon_enhance', { p_item: q.weapon });
       window.dispatchEvent(new CustomEvent('yh-sfx', { detail: r.success ? 'craft' : 'error' }));
       toast(r.content, r.success ? 'ok' : 'warn');
       await loadCharacter().catch(() => {});
