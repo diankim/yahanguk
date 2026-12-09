@@ -2464,6 +2464,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .raid-charge .ch-sec { font-variant-numeric: tabular-nums; display: inline-block; min-width: 2.6em; text-align: right; }
 .raid-says .raid-charge.urgent { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); } .raid-charge.urgent .ch-time { background: color-mix(in srgb, var(--bad) 25%, transparent); }
 .raid-bfx { display: flex; gap: 4px; overflow: hidden; flex-wrap: nowrap; }
+@media (min-width: 900px) { .gw-band .raid-bfx { flex-wrap: wrap; } }
 .raid-act .panel-body { display: grid; gap: 8px; }
 .raid-wrap .raid-me { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 10px; align-items: center; }
 /* 내 체력·영력 막대(토벌 중에 왼쪽 상태판까지 눈이 가지 않게) */
@@ -2600,8 +2601,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .gg-tok circle { fill: #4a4450; stroke: #8a8290; }
 .gg-tok text { fill: #eee; font-size: 12px; font-weight: 700; text-anchor: middle; }
 .gg-tok text.v { fill: var(--gold); font-size: 10px; }
-.gg-tok.me circle { fill: var(--gold); stroke: #fff; stroke-width: 2; }
-.gg-tok.me text { fill: #1a1410; }
+.gg-tok.me circle { stroke: var(--gold); stroke-width: 4; }
 .gg-tok.me text.v { fill: var(--gold); }
 .gg-scale { fill: #120f14; stroke: var(--hp); stroke-width: 2; }
 .gg-scale-t { fill: var(--hp); font-size: 13px; font-weight: 800; text-anchor: middle; }
@@ -2660,8 +2660,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .by-tag.red { fill: var(--hp); }
 .by-tok circle { fill: #4a4450; stroke: #8a8290; }
 .by-tok text { fill: #eee; font-size: 12px; font-weight: 700; text-anchor: middle; }
-.by-tok.me circle { fill: var(--gold); stroke: #fff; stroke-width: 2; }
-.by-tok.me text { fill: #1a1410; }
+.by-tok.me circle { stroke: var(--gold); stroke-width: 4; }
 .by-tok.fade1 circle { opacity: .85; } .by-tok.fade2 circle { opacity: .65; } .by-tok.fade3 circle { fill: var(--wn-ink); }
 .by-destmark { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 3 3; }
 .by-gim .btn[disabled] { opacity: .45; }
@@ -2698,11 +2697,18 @@ b.contest { color: var(--warn); font-weight: 600; }
 .hx-arrow.due line { stroke: var(--hp); } .hx-arrow.due circle { fill: var(--hp); }
 .hx-tok circle { fill: #4a4450; stroke: #8a8290; }
 .hx-tok text { fill: #eee; font-size: 11px; font-weight: 700; text-anchor: middle; pointer-events: none; }
-.hx-tok.me circle { fill: var(--gold); stroke: #fff; stroke-width: 2; }
-.hx-tok.me text { fill: #1a1410; }
+.hx-tok.me circle { stroke: var(--gold); stroke-width: 4; }
 .gg-tok .tok-ico, .by-tok .tok-ico, .hx-tok .tok-ico { stroke: #f4f1ea; pointer-events: none; }
-.gg-tok:not(.me) circle, .by-tok:not(.me) circle, .hx-tok:not(.me) circle { stroke: var(--jb, #8a8290); stroke-width: 2; }
-.gg-tok.me .tok-ico, .by-tok.me .tok-ico, .hx-tok.me .tok-ico { stroke: #1a1410; }
+.jb-artificer { --jt: #b8322e; } .jb-bloodknight { --jt: #7b1d48; } .jb-spearman { --jt: #d2691e; } .jb-analyst { --jt: #3b3f8f; } .jb-exorcist { --jt: #2a8bc7; }
+.jb-sealmaster { --jt: #8a3fb0; } .jb-medic { --jt: #d4a91f; } .jb-formation { --jt: #1f8a80; } .jb-scout { --jt: #3f9a3a; } .jb-tamer { --jt: #8a6a2e; }
+.gg-tok circle, .by-tok circle, .hx-tok circle { fill: var(--jt, #4a4450); }
+.gg-tok.jb-medic .tok-ico, .by-tok.jb-medic .tok-ico, .hx-tok.jb-medic .tok-ico { stroke: #1a1410; }
+.mk-who[class*="jb-"] { background: var(--jt); border-color: var(--jt); color: #fff; }
+.mk-who.jb-medic { color: #1a1410; }
+[data-theme=heukbaek] :is(.gg-tok, .by-tok, .hx-tok, .mk-who) { filter: grayscale(1); }
+
+.gg-tok:not(.me) circle, .by-tok:not(.me) circle, .hx-tok:not(.me) circle { stroke: #f4f1ea; stroke-width: 1.5; }
+.gg-tok.me.jb-medic .tok-ico, .by-tok.me.jb-medic .tok-ico, .hx-tok.me.jb-medic .tok-ico { stroke: #1a1410; }
 .hx-tok.rest circle { opacity: .55; }
 .hx-name circle { fill: none; stroke: var(--hp); stroke-width: 2.5; stroke-dasharray: 4 3; }
 .hx-name.due circle { stroke-width: 4; stroke-dasharray: none; }
@@ -2874,7 +2880,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .mk-ppl { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
 .mk-who { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: calc(10px * var(--fz, 1)); font-weight: 700; color: var(--text);
   background: var(--surface-2); border: var(--bw, 1px) solid var(--line); }
-.mk-who.me { border: 2px solid var(--accent); }
+.mk-who.me { border: 2px solid var(--gold); outline: 1px solid var(--text); }
 .mk-who.out { opacity: .45; border-style: dashed; }
 .mk-arrow { position: absolute; top: 2px; right: 4px; color: var(--mp); font-size: calc(12px * var(--fz, 1)); }
 .mk-hint { margin: 0; text-align: center; }
@@ -4190,12 +4196,48 @@ b.dried { color: #c98a2b; }
   .gw-wrap.map.playing .mk-duo :is(.gg-wrap, .by-wrap, .hx-info, .sea-wrap) .mk-hint { font-size: calc(10.5px * var(--fz, 1)); line-height: 1.35; }
   .gw-wrap.map.playing .mk-duo :is(.gg-wrap, .by-wrap, .hx-info, .sea-wrap) > .mk-hint + .mk-hint { display: none; }
 }
+@media (min-width: 900px) and (min-height: 701px) and (max-height: 899px) {
+  .gw-wrap.map.playing .mk-duo { container-type: inline-size; }
+  .gw-wrap.mk.playing .mk-board { width: clamp(186px, min(100cqi - 170px, 100vh - 560px), 320px); }
+  .gw-wrap.mk.playing .mk-hint { max-width: clamp(186px, min(100cqi - 170px, 100vh - 560px), 320px); }
+  .gw-wrap.map.playing .mk-duo :is(.gg-wrap, .gg-map) { width: clamp(280px, min(100cqi - 170px, (100vh - 560px) / 0.6), 460px); }
+  .gw-wrap.map.playing .mk-duo :is(.by-wrap, .by-map) { width: clamp(240px, max(min(290px, 100vh - 480px), min(100cqi - 170px, 100vh - 560px)), 460px); }
+  .gw-wrap.map.playing .mk-duo :is(.hx-wrap, .hx-info, .hx-map, .sea-wrap, .sea-map) { width: clamp(210px, min(100cqi - 170px, 100vh - 560px), 440px); }
+  .gw-wrap.map.playing .mk-duo:has(.gg-wrap) { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .gw-wrap.map.playing .mk-duo:has(.gg-wrap) > .gw-band { order: 1; justify-self: stretch; }
+  .gw-wrap.map.playing:has(.gw-tell:is(.xl, .xxl)) .gw-ladder { display: none; }
+  .gw-wrap.map.playing .mk-duo .gw-band .raid-bfx .fx-nm { display: none; }
+  .gw-wrap.map.playing .mk-duo:has(.gw-tell:is(.xl, .xxl)) :is(.gg-wrap, .gg-map) { width: clamp(200px, min(100cqi, (100vh - 640px) / 0.6), 460px); }
+  .gw-wrap.map.playing .mk-duo:has(.gw-tell:is(.l, .xl, .xxl)) :is(.mk-board, .mk-hint, .by-wrap, .by-map, .hx-wrap, .hx-info, .hx-map, .sea-wrap, .sea-map) { max-width: calc(100cqi - 150px); }
+}
+@media (min-width: 900px) and (max-height: 700px) {
+  .gw-wrap.map.playing .mk-duo { container-type: inline-size; }
+  .gw-wrap.map.playing .mk-duo:has(.gg-wrap):has(.gw-tell:is(.xl, .xxl)) { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .gw-wrap.map.playing .mk-duo:has(.gg-wrap):has(.gw-tell:is(.xl, .xxl)) > .gw-band { order: 1; justify-self: stretch; }
+  .gw-wrap.map.playing .mk-duo .gw-band .raid-bfx .fx-nm { display: none; }
+  .gw-wrap.map.playing .mk-duo:has(.gw-tell:is(.xl, .xxl)) :is(.gg-wrap, .gg-map) { width: min(200px, (100vh - 530px) / 0.6); }
+  .gw-wrap.map.playing .mk-duo:has(.gw-tell:is(.l, .xl, .xxl)) :is(.mk-board, .mk-hint, .by-wrap, .by-map, .hx-wrap, .hx-info, .hx-map, .sea-wrap, .sea-map) { max-width: min(calc(100cqi - 150px), 190px, 100vh - 460px); }
+  .gw-wrap.map.playing:has(.gw-tell:is(.xl, .xxl)) .raid-coopbox .coop-btn small { display: none; }
+}
+@media (min-width: 900px) and (min-height: 900px) {
+  .gw-wrap.map.playing .mk-duo { container-type: inline-size; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; }
+  .gw-wrap.map.playing .mk-duo:has(.gw-tell:is(.xl, .xxl)) { --kh: 640px; }
+  .gw-wrap.map.playing .mk-duo > .gw-band { order: 1; justify-self: stretch; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .gw-wrap.map.playing .mk-duo .gw-band-top { flex: none; }
+  .gw-wrap.map.playing .mk-duo .gw-band .gw-round-bar { flex: 1 1 120px; margin: 0; }
+  .gw-wrap.map.playing .mk-duo .gw-band > :is(.gw-tell, .gw-calm, p, .chips) { flex: 1 1 100%; margin: 0; }
+  .gw-wrap.mk.playing .mk-board { width: clamp(186px, min(100cqi, 100vh - var(--kh, 590px)), 360px); }
+  .gw-wrap.mk.playing .mk-hint { max-width: clamp(186px, min(100cqi, 100vh - var(--kh, 590px)), 360px); }
+  .gw-wrap.map.playing .mk-duo :is(.gg-wrap, .gg-map) { width: clamp(280px, min(100cqi, (100vh - var(--kh, 590px)) / 0.6), 520px); }
+  .gw-wrap.map.playing .mk-duo :is(.by-wrap, .by-map) { width: clamp(290px, min(100cqi, 100vh - var(--kh, 590px)), 480px); }
+  .gw-wrap.map.playing .mk-duo :is(.hx-wrap, .hx-info, .hx-map, .sea-wrap, .sea-map) { width: clamp(210px, min(100cqi, 100vh - var(--kh, 590px)), 480px); }
+}
 @media (min-width: 900px) and (max-height: 700px) {
   .gw-wrap.mk.playing .mk-board { width: 160px; }
   .gw-wrap.mk.playing .mk-hint { display: none; }
   .gw-wrap.map.playing .gw-ladder { display: none; }
   .gw-wrap.map.playing .mk-duo :is(.gg-wrap, .gg-map) { width: 250px; }
-  .gw-wrap.map.playing .mk-duo :is(.by-wrap, .by-map) { width: 236px; }
+  .gw-wrap.map.playing .mk-duo :is(.by-wrap, .by-map) { width: min(236px, 100vh - 390px); }
   .gw-wrap.map.playing .mk-duo :is(.hx-wrap, .hx-info, .hx-map, .sea-wrap, .sea-map) { width: 164px; }
   .gw-wrap.map.playing .coop-btn small { display: none; }
   .gw-wrap.map.playing .gw-gim { margin-top: 4px; padding: 3px 6px; }
