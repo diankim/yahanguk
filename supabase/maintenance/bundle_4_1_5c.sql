@@ -57,6 +57,9 @@ begin
   o := $a$"boost_need": 0.1}$a$;
   if position(o in d) = 0 then raise exception 'world_contrib_rules shape changed'; end if;
   d := replace(d, o, $a$"boost_need": 0.1, "act": 0.2}$a$);
+  o := $a$"sealmaster": 1.2$a$;
+  if position(o in d) = 0 then raise exception 'world_contrib_rules sealmaster changed'; end if;
+  d := replace(d, o, $a$"sealmaster": 1.0$a$);
   execute d;
 
   d := pg_get_functiondef('public.world_contrib_shares(jsonb)'::regprocedure);
@@ -102,6 +105,7 @@ update public.world_patch_notes set body = body
   || $n$- [합동 토벌] 싸움(합동 토벌·우두머리·파티 토벌·비장고)에 참가하고 있는 동안에는 환골탈태 서첩으로 직업을 바꿀 수 없습니다. 합동 토벌은 「나가기」로 나온 뒤 바꾸고 다시 참가하면 새 직업으로 싸웁니다.
 - [기여도] 합동 토벌 중 직업을 바꿨다면 기여도 직업 보정을 직업마다 한 행동 수로 나눠 셉니다. 다시 참가할 때 직업·능력치도 새로 잡힙니다(전에는 처음 신청할 때 직업이 끝까지 남았습니다).
 - [기여도] 합동 토벌 기여도에 「성실 몫」을 더했습니다. 싸움 동안 한 행동 수의 몫을 20% 무게로 함께 셉니다.
+- [기여도] 봉인술사는 북돋기로 이미 북돋움 몫을 받으므로 기여도 직업 보정을 1.2에서 1.0으로 내렸습니다.
 $n$ where note_id = '4.0.0' and position('[기여도] 합동 토벌 중 직업을 바꿨다면' in body) = 0;
 
 
