@@ -271,12 +271,13 @@ function fenceFace(L, kind, u, v, H, side) {
   return [128, 128, 128];
 }
 function drawFence(cv, L, iso, N, kind) {
-  const F = FENCES[kind], H = F.h;
+  const F = FENCES[kind], H = F.h, gate = [iso(N / 2 - 1.1, 0)[0] - 1, iso(N / 2 + 1.1, 0)[0] + 1];
   const light = c => { let r = mixc(c, L.amb, L.ambK * .6); if (L.phase === 'night') r = mixc(r, [24, 40, 72], .55); if (L.phase === 'dusk') r = mixc(r, [90, 50, 70], .2); if (L.W.grey) { const g = r[0] * .3 + r[1] * .55 + r[2] * .15; r = mixc(r, [g, g, g], L.W.grey * .4); } if (L.W.dark) r = mixc(r, [26, 30, 42], L.W.dark); return r; };
   const edge = (ax, ay, bx, by, side) => {
     const steps = Math.round(Math.abs(bx - ax));
     for (let s = 0; s <= steps; s++) {
       const t = s / steps, x = Math.round(ax + (bx - ax) * t), yb = Math.round(ay + (by - ay) * t);
+      if (side === 1 && gate && x >= gate[0] && x <= gate[1]) continue;
       for (let v = 0; v < H; v++) {
         let c = fenceFace(L, kind, s, H - 1 - v, H, side); if (!c) continue;
         if (side === 1) c = mixc(c, [18, 20, 30], .2);
@@ -302,7 +303,7 @@ function drawFence(cv, L, iso, N, kind) {
 }
 function drawGate(cv, L, iso, N) {
   const light = c => { let r = mixc(c, L.amb, L.ambK * .6); if (L.phase === 'night') r = mixc(r, [24, 40, 72], .55); if (L.phase === 'dusk') r = mixc(r, [90, 50, 70], .2); if (L.W.grey) { const g = r[0] * .3 + r[1] * .55 + r[2] * .15; r = mixc(r, [g, g, g], L.W.grey * .4); } if (L.W.dark) r = mixc(r, [26, 30, 42], L.W.dark); return r; };
-  const m = N / 2, [ax, ay] = iso(N, m - 1.1), [bx, by] = iso(N, m + 1.1), H = 30;
+  const m = N / 2, [ax, ay] = iso(m - 1.1, 0), [bx, by] = iso(m + 1.1, 0), H = 30;
   const along = (t) => [ax + (bx - ax) * t, ay + (by - ay) * t];
   const steps = Math.round(Math.abs(bx - ax));
   for (const t of [0, 1]) { const [x, y] = along(t); for (let v = 0; v < H; v++) for (let d = -1; d <= 1; d++) put(cv, Math.round(x) + d, Math.round(y) - v, light(d === -1 ? [70, 40, 28] : d === 1 ? [128, 74, 48] : [104, 58, 38])); }
