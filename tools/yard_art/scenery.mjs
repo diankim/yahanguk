@@ -391,6 +391,16 @@ export function sceneTint(phase, weather, glow = false) {
   return c => { if (glow && c[0] > 235 && c[1] > 140 && c[2] < 100 && c[1] > c[2]) return c; let r = mixc(c, L.amb, L.ambK * .6); if (L.phase === 'night') r = mixc(r, [24, 40, 72], .55); if (L.phase === 'dusk') r = mixc(r, [110, 60, 70], .22); if (L.W.grey) { const g = r[0] * .3 + r[1] * .55 + r[2] * .15; r = mixc(r, [g, g, g], L.W.grey * .35); } if (L.W.dark) r = mixc(r, [26, 30, 42], L.W.dark); return r; };
 }
 
+export function sceneLights(d, W, H, pts, phase, weather) {
+  const k = phase === 'night' ? 1 : phase === 'dusk' ? .55 : phase === 'dawn' ? .3 : 0, L = lookFor(phase, weather), wk = k * (L.W.dark ? .8 : 1);
+  if (!wk || !pts.length) return;
+  const cells = new Map(); for (const [x, y] of pts) { const key = (x >> 3) + ',' + (y >> 3); const c = cells.get(key); if (c) { c[0] += x; c[1] += y; c[2]++; } else cells.set(key, [x, y, 1]); }
+  const src = []; for (const [sx, sy, n] of cells.values()) { if (n < 4) continue; const x = sx / n, y = sy / n; if (!src.some(s => Math.hypot(s[0] - x, s[1] - y) < 14)) src.push([x, y]); }
+  const R = 95, R2 = R * R, I = new Float32Array(W * H);
+  for (const [x0, y0] of src) for (let y = Math.max(0, Math.round(y0 - R * .6)); y < Math.min(H, y0 + R * .6); y++) for (let x = Math.max(0, Math.round(x0 - R)); x < Math.min(W, x0 + R); x++) { const dx = x - x0, dy = (y - y0) * 1.8, q = (dx * dx + dy * dy) / R2; if (q >= 1) continue; const v = (1 - q) * (1 - q); const i = y * W + x; I[i] = Math.min(1, I[i] + v); }
+  for (let i = 0; i < W * H; i++) { const v = I[i] * wk; if (v < .02) continue; const t = Math.min(1, v + (bay(i % W, (i / W) | 0) - .5) * .12), j = i * 4; for (let c = 0; c < 3; c++) d[j + c] = Math.min(255, d[j + c] * (1 + [.75, .45, .12][c] * t) + [46, 20, 0][c] * t); }
+}
+
 export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false, img = null, oy: oyIn = null } = {}) {
   const cv = makeCanvas(w, h), L = lookFor(phase, weather), hz = 150;
   drawSky(cv, L, hz);
