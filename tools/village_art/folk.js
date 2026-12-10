@@ -8,10 +8,10 @@ const mirror = pts => pts.map(([x, y, c]) => [W - 1 - x, y, c]);
 export const KINDS = {
   bigeum: { name: '비금', look: { top: 'jeoksam', bottom: 'haengjeon' },
     head: () => half([
-      '', '.............F', '............Ff', '...........FFfF', '.........FFFFFF', '.......FFFfFFFF', '......FFFFFFfFF',
-      '.F...FFfFFFFFFF', '.FF.FFFFFFFFFFF', '.FfFFFFFWWWWFFF', '..FFFFFWWWWWWWF', '...FFWWWWWWWWWW', '...FWWWWWWWWWWW',
-      '...FWWWEEEEWWWW', '...FWWEEEEEEWWW', '...FWWEGGEEEWWW', '...FWWEGEEEEWWW', '...FWWwEEEEwWWB', '...FFWWwwwwWWWb',
-      '...FFWPPWWWWWWW', '....FFWWWWWWWWW', '.....FFWWWWWWWW', '.......FFFFFFFF'],
+      '', '.............F', '............Ff', '......F....FFfF', '......FF.FFFFFF', '......FfFFFfFFF', '.....FFFFFFFFFF',
+      '.....FFFfFFFFfF', '.....FFFFWWWFFF', '.....FFWWWWWWWF', '.....FWWWWWWWWW', '.....FWWEEEWWWW', '.....FWEEEEEWWW',
+      '.....FWEGEEEWWW', '.....FWEEEEEWWW', '.....FWWEEEWWWB', '.....FFWWWWWWWb', '.....FFWPWWWWWW', '......FFWWWWWWW',
+      '......FFFWWWWWW', '.......FFFWWWWW', '........FFFFFFF', '..........fFFFF', '...........FFFF'],
       { F: '#a8784a', f: '#c89a64', W: '#f6f0e6', w: '#e2d8c6', E: '#1e1820', G: '#ffffff', B: '#f0a030', b: '#b86a18', P: '#f2b8a8' }),
     body: () => { const pal = { F: '#a8784a', f: '#c89a64', D: '#6e4a2c', B: '#f0a030', b: '#b86a18' };
       const wing = art(3, 24, ['..fF', '.fFD', 'fFDF', 'FDF.', 'DF..', 'D...'], pal);
@@ -19,30 +19,30 @@ export const KINDS = {
       return [...wing, ...mirror(wing), ...foot, ...mirror(foot)]; }, noFeet: true },
   sugwi: { name: '수귀', look: { top: 'galot', bottom: 'ug_kelp_skirt' },
     head: () => half([
-      '', '..............F', '.............fF', '............fFF', '..........SSfFF', '........SSSSSfF', '......sSSsSSSSS',
-      '.....SSSSSSsSSS', '....SSsSSSSSSSS', '....SSSSSSSSSSS', '...SSSSSSSSSSSS', '...SSSSSSSSSSSS', '...SSSSSSSSSSSS',
-      'fFFSSSYYYYSSSSS', 'ffFSSYYEEYYSSSS', 'FffSSYEGEEYSSSS', 'FfFSSYEEEEYSSSS', '.FFSSSYYYYSSSSS', '..FSCSSSSSSSSSS',
-      '...SSCSSSSSSSSS', '...TSCSSSSSSSMM', '....TTSSSSSSSSS', '......TTTTTTTTT'],
+      '..............F', '.............fF', '............fFF', '...........fFFF', '..........SSfFF', '........SSSSSfF', '.......sSSsSSSS',
+      '......SSSSSSsSS', '......SSsSSSSSS', '.....SSSSSSSSSS', '.....SSSSSSSSSS', '...ffSSSSSSSSSS', '..fFFSSYYYYSSSS',
+      '..ffFSYYEEYSSSS', '...fFSYEGEYSSSS', '....FSYEEEYSSSS', '.....SSYYYSSSSS', '.....SCSSSSSSSS', '.....SSCSSSSSSS',
+      '.....TSCSSSMMMM', '......TSSSSSSSS', '.......TTSSSSSS', '.........TTTTTT', '...........TTTT'],
       { S: '#8fd0c8', s: '#c0ece4', T: '#5aa8a4', F: '#4a9ac0', f: '#a8dcf0', Y: '#f0d060', E: '#1a2030', G: '#ffffff', C: '#4a9894', M: '#24485a' }),
     body: () => { const pal = { F: '#4a9ac0', f: '#a8dcf0' };
       const fin = art(5, 26, ['.f', 'fF', 'F.'], pal);
       return [...fin, ...mirror(fin)]; } },
   gapgak: { name: '갑각', look: { top: 'guard', bottom: 'guard' },
     head: () => half([
-      '....EG', '....EE', '.....A', '.....A....RRRRR', '.....A..RRRRrRR', '......ARRrrRRRR', '....RRRRrRRRRRR',
+      '....WWW', '....WEE', '.....A', '.....A....RRRRR', '.....A..RRRRrRR', '......ARRrrRRRR', '....RRRRrRRRRRR',
       '...RRrRRRRRRRRR', '..RRRRRRRRRrRRR', '..RRRRRRRRRRRRR', '.RRRrRRRRRRRRRR', '.RRRRRRRRRRRRRR', '.RKRKRKRKRKRKRK',
       '..KKKKKKKKKKKKK', '...LLLLLLLLLLLL', '...LLLLLLLLLLLL', '...LLLLLLLLLLLL', '...LLPPLLLLLLLL', '...LLLLLLLLLMLM',
       '...lLLLLLLLLLLM', '....lLLLLLLLLLL', '.....llLLLLLLLL', '.......llllllll'],
-      { R: '#d0503a', r: '#f08a5a', K: '#9a3222', L: '#f4b08a', l: '#e0906a', E: '#1a1418', G: '#ffffff', A: '#b84030', P: '#f07a6a', M: '#7a2a1a' }),
+      { R: '#d0503a', r: '#f08a5a', K: '#9a3222', L: '#f4b08a', l: '#e0906a', E: '#1a1418', G: '#ffffff', A: '#b84030', W: '#ffffff', P: '#f07a6a', M: '#7a2a1a' }),
     body: () => { const pal = { R: '#d0503a', r: '#f08a5a', K: '#9a3222' };
       const claw = art(2, 24, ['RR.R', 'RrRR', 'RrrR', 'KRR.', '.KK.'], pal);
       return [...claw, ...mirror(claw)]; } },
   mokryeong: { name: '목령', look: { top: 'knitvest', bottom: 'emberwrap' },
     head: () => [...half([
       '...T', '...TT..T', '....TT.T..HG', '......TTGGGgGG', '......GGGgGGGHG', '....GGgGGGHGGgG', '...GGGGGGgGGGGG',
-      '..GGgGGHGGGGgGG', '.GGGGGGGGGGGGGG', '.GgGGGgGGGHGGGG', '.GGHGGGGGGGGgGG', '.GGGGGGHGGGGGGG', '..GGBBBBBBBBBBG',
-      '...GBBBbBBBBBBB', '...BBBBBBDBBBBB', '...BBEEEEBBBBBB', '...BBEYYEBBBBBB', '...BBEEEEBBDBBB', '...BDBBBBBBBBBB',
-      '...BBBBBBBBBBEE', '....DBBBbBBBBBB', '.....DDBBBBBBBB', '.......DDDDDDDD'],
+      '..GGgGGHGGGGgGG', '.GGGGGGGGGGGGGG', '.GgGGGgGGGHGGGG', '.GGHGGGGGGGGgGG', '.GGGGGGHGGGGGGG', '......GGBBBBBBG',
+      '.......BBbBBBBB', '.......BBBBBDBB', '.......BEEEBBBB', '.......BEYEBBBB', '.......BEEEBBDB', '.......BBBBBBBB',
+      '.......DBBBBBEE', '.......BBbBBBEE', '.......DBBBBBBB', '.......DDBBBBBB', '..........DDDDD'],
       { G: '#5aa040', g: '#8ac860', H: '#3a7030', B: '#a07850', b: '#c09a6a', D: '#6a4a2a', E: '#241810', Y: '#c8f070', T: '#6a4a2a' }),
       [19, 5, '#f0a0b8'], [20, 4, '#f0a0b8'], [21, 5, '#f0a0b8'], [20, 5, '#f8e070'], [8, 8, '#f0a0b8']],
     body: () => { const pal = { T: '#6a4a2a', G: '#5aa040' };
