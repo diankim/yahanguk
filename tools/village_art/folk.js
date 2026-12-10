@@ -145,12 +145,44 @@ export const KINDS = {
 
 };
 
-export function folkPixels(kind) {
-  const k = KINDS[kind], px = avatarPixels(k.look).slice(), mine = new Set();
+const hsl = h => { let [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; if (mx === mn) return [0, 0, l]; const d = mx - mn, s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); let hh = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [hh * 60, s, l]; };
+const hex = (h, s, l) => { const f = n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+const tint = (c, v) => { const [h, s, l] = hsl(c); if (s < .18 || l < .12 || l > .93) return c; return hex((h + (v.h || 0) + 360) % 360, Math.max(0, Math.min(1, s * (v.s ?? 1))), Math.max(0, Math.min(1, l + (v.l || 0)))); };
+export const VARIANTS = {
+  bigeum: [{}, { h: -18, s: 1.2 }, { s: .25, l: .08 }, { h: 175, s: .9 }],
+  sugwi: [{}, { h: 40 }, { h: -60 }, { h: 160, s: .8 }],
+  gapgak: [{}, { h: 25, l: .04 }, { h: 200, s: .8 }, { h: -40 }],
+  mokryeong: [{}, { h: -70 }, { h: -95, l: .05 }, { s: .4 }],
+  yeonggwi: [{}, { h: 60 }, { h: 180 }, { h: -60 }],
+  dokchung: [{}, { h: 90 }, { h: -80 }, { h: 160 }],
+  eunhyeong: [{}, { h: 120 }, { h: -150 }, { h: 30 }],
+  gunchung: [{}, { h: -25 }, { h: 160, s: .7 }, { s: .3 }],
+  geumju: [{}, { h: 130 }, { h: -150 }, { h: 60 }],
+  gyeongyo: [{}, { h: -30, s: .6 }, { h: 160 }, { h: 230 }],
+  pabong: [{}, { h: 220 }, { h: 100 }, { h: 30, l: .05 }],
+  cheonsang: [{}, { h: 50 }, { h: 200 }, { h: -60 }],
+  geogoe: [{}, { h: 180, s: .8 }, { h: -20, s: 1.4 }, { l: -.1 }],
+};
+const PP = { W: '#8a6a40', w: '#b08a58', B: '#c8a070', b: '#8a6a30', g: '#5aa040', G: '#8ac860', H: '#6a4a2a', M: '#5c6470', m: '#9aa4b0', L: '#a8aeb8', l: '#d8dce2', K: '#1a1418', P: '#f4ecd8', p: '#d8ccb0', Y: '#e86a9a', y: '#f4a8c4', N: '#2a3a6a', n: '#4a5a9a', S: '#f0d060', R: '#c84040' };
+export const PROPS = {
+  oar: { name: '뱃사공 · 노', art: [21, 12, ['..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '.www', 'wBBw', 'wBBw', 'wBBw', 'wBBw', '.ww.']] },
+  basket: { name: '약초꾼 · 바구니', art: [19, 23, ['.gGgG..', 'gGgGgG.', 'H.GgG.H', '.H...H.', 'BbBbBbB', 'bBbBbBb', 'BbBbBbB', '.bBbBb.']] },
+  hammer: { name: '대장장이 · 망치', art: [19, 19, ['MMMMMMm', 'MmmmmMm', 'MMMMMMm', '...H...', '...H...', '...H...', '...H...', '...H...', '...H...', '...H...', '...b...']] },
+  haegeum: { name: '악사 · 해금', art: [20, 14, ['..H...', '..H...', '.RHR..', '..H...', '..H...', '..H...', '..H...', '..H..w', '..H..w', '..H.w.', '..H.w.', '.bBbw.', 'bBBBb.', 'bBBBb.', '.bBb..']] },
+  ladle: { name: '요리사 · 국자', art: [21, 18, ['..H.', '..H.', '..H.', '..H.', '..H.', '..H.', '..H.', '.LLL', 'LlLLL', 'LLLLL', '.LLL.']] },
+  brush: { name: '글쟁이 · 붓과 종이', art: [21, 19, ['..H.', '..H.', '..H.', '..H.', '..H.', '.www', '.KKK', '.KKK', '..K.']], art2: [3, 26, ['bPPPPb', 'bPpPPb', 'bPPpPb', 'bPPPPb', 'bPpPPb']] },
+  yarn: { name: '뜨개꾼 · 실타래', art: [19, 25, ['..m...m', '...m.m.', '.YYYmY.', 'YyYYyYY', 'YYyYYyY', 'YyYYyYY', '.YYyYY.']] },
+  starboard: { name: '별지기 · 별자리 판', art: [19, 23, ['..NNNN..', '.NnSNNN.', 'NNNnNSNN', 'NSNNnNNN', 'NNnSNNnN', 'NNNNNSNN', '.NnNNNN.', '..NNNN..']] },
+};
+export function folkPixels(kind, opt = {}) {
+  const k = KINDS[kind], px = avatarPixels(k.look).slice(), mine = new Set(), v = (VARIANTS[kind] || [])[opt.v || 0] || {};
   for (let i = 0; i < HEAD * W; i++) px[i] = null;
   if (k.noFeet) for (let i = 32 * W; i < H * W; i++) px[i] = null;
   if (k.paint) for (let y = HEAD; y < H; y++) for (let x = 0; x < W; x++) { const c = px[y * W + x]; if (c && c !== OUT) { const n = k.paint(x, y, c); if (n) px[y * W + x] = n; } }
   for (const [x, y, c] of [...k.head(), ...(k.body ? k.body() : [])]) { if (x < 0 || y < 0 || x >= W || y >= H) continue; px[y * W + x] = c; mine.add(y * W + x); }
+  for (let i = 0; i < px.length; i++) if (px[i] && px[i] !== OUT) px[i] = tint(px[i], v);
+  const pr = PROPS[opt.prop];
+  if (pr) for (const a of [pr.art, pr.art2].filter(Boolean)) for (const [x, y, c] of art(a[0], a[1], a[2], PP)) { if (x < 0 || y < 0 || x >= W || y >= H) continue; px[y * W + x] = c; mine.add(y * W + x); }
   const out = px.slice();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (px[y * W + x]) continue;
