@@ -207,11 +207,11 @@ export const VARIANTS = {
 };
 const PP = { W: '#8a6a40', w: '#b08a58', B: '#c8a070', b: '#8a6a30', g: '#5aa040', G: '#8ac860', H: '#6a4a2a', M: '#5c6470', m: '#9aa4b0', L: '#a8aeb8', l: '#d8dce2', K: '#1a1418', P: '#f4ecd8', p: '#d8ccb0', Y: '#e86a9a', y: '#f4a8c4', N: '#2a3a6a', n: '#4a5a9a', S: '#f0d060', R: '#c84040' };
 export const PROPS = {
-  oar: { name: '뱃사공 · 노', art: [21, 12, ['..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '..W.', '.www', 'wBBw', 'wBBw', 'wBBw', 'wBBw', '.ww.']] },
+  oar: { name: '뱃사공 · 노', art: [20, 8, ['.ww.', 'wBBw', 'wBBw', 'wBBw', 'wBBw', 'wBBw', '.ww.', '.W..', '.W..', '.W..', '.W..', '.W..', '.W..', '.W..', '.W..', '.W..', '.W..', '.W..', '.W..', '.W..', '.W..', '.W..', '.W..', '.W..', '.ww.']] },
   basket: { name: '약초꾼 · 바구니', art: [19, 23, ['.gGgG..', 'gGgGgG.', 'H.GgG.H', '.H...H.', 'BbBbBbB', 'bBbBbBb', 'BbBbBbB', '.bBbBb.']] },
   hammer: { name: '대장장이 · 망치', art: [19, 19, ['MMMMMMm', 'MmmmmMm', 'MMMMMMm', '...H...', '...H...', '...H...', '...H...', '...H...', '...H...', '...H...', '...b...']] },
-  haegeum: { name: '악사 · 해금', art: [20, 14, ['..H...', '..H...', '.RHR..', '..H...', '..H...', '..H...', '..H...', '..H..w', '..H..w', '..H.w.', '..H.w.', '.bBbw.', 'bBBBb.', 'bBBBb.', '.bBb..']] },
-  ladle: { name: '요리사 · 국자', art: [21, 18, ['..H.', '..H.', '..H.', '..H.', '..H.', '..H.', '..H.', '.LLL', 'LlLLL', 'LLLLL', '.LLL.']] },
+  haegeum: { name: '악사 · 해금', art: [12, 22, ['R.........', 'RH........', '..H.......', '...H......', '....H.....', 'wwwwwHwwwwwwww', '......H...', '......bBb.', '.....bBBBb', '.....bBBBb', '......bBb.']] },
+  ladle: { name: '요리사 · 국자', art: [20, 17, ['.LLL.', 'LlLLL', 'LLLLL', '.LLL.', '..H..', '..H..', '..H..', '..H..', '..H..', '..H..', '..H..', '..H..', '..H..', '..H..', '..H..', '..b..']] },
   brush: { name: '글쟁이 · 붓과 종이', art: [21, 19, ['..H.', '..H.', '..H.', '..H.', '..H.', '.www', '.KKK', '.KKK', '..K.']], art2: [3, 26, ['bPPPPb', 'bPpPPb', 'bPPpPb', 'bPPPPb', 'bPpPPb']] },
   yarn: { name: '뜨개꾼 · 실타래', art: [19, 25, ['..m...m', '...m.m.', '.YYYmY.', 'YyYYyYY', 'YYyYYyY', 'YyYYyYY', '.YYyYY.']] },
   starboard: { name: '별지기 · 별자리 판', art: [19, 23, ['..NNNN..', '.NnSNNN.', 'NNNnNSNN', 'NSNNnNNN', 'NNnSNNnN', 'NNNNNSNN', '.NnNNNN.', '..NNNN..']] },
