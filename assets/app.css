@@ -2141,6 +2141,27 @@ body.chat-open .chat-grip { display: grid; place-items: center; height: 20px; cu
 .patch-body ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
 .patch-body ol { margin: 0; padding-left: 26px; display: grid; gap: 3px; } .patch-body ol li::marker { color: var(--gold); font-weight: 700; }
 .patch-body h4 { margin: 10px 0 4px; font-size: calc(13px * var(--fz, 1)); color: var(--text); border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+.pb-list { display: grid; gap: 8px; padding: 12px 14px; }
+.pb-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.pb-rows { list-style: none; margin: 0; padding: 0; display: grid; }
+.pb-row { width: 100%; display: flex; align-items: baseline; gap: 8px; padding: 9px 6px; border: 0; border-bottom: var(--bw, 1px) solid var(--line); background: none; color: var(--text); text-align: left; cursor: pointer; font: inherit; min-width: 0; }
+.pb-row b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.pb-meta { flex: none; display: inline-flex; align-items: baseline; gap: 8px; }
+.pb-row:hover b, .pb-row.on b { color: var(--gold); }
+.pb-row.on { background: color-mix(in srgb, var(--gold) 8%, transparent); }
+.pb-kind { flex: none; display: inline-block; padding: 0 6px; border-radius: var(--r-sm); border: var(--bw, 1px) solid var(--line); color: var(--muted); font-size: calc(11.5px * var(--fz, 1)); line-height: 1.6; }
+.pb-kind.k-pin { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.pb-kind.k-big { border-color: var(--gold); color: var(--gold); }
+.pb-kind.k-day { border-color: var(--mp); color: var(--mp); }
+.pb-new { flex: none; color: var(--hp); font-size: calc(11.5px * var(--fz, 1)); font-weight: 700; }
+.pb-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pb-post { padding: 14px 4px 12px; scroll-margin-top: calc(var(--top-h, 60px) + 8px); }
+.pb-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 0 14px 8px; border-bottom: var(--bw, 1px) solid var(--line); margin-bottom: 8px; }
+.pb-head h2 { margin: 0; font-size: calc(18px * var(--fz, 1)); text-wrap: balance; }
+.pb-nav { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 10px 14px 0; border-top: var(--bw, 1px) solid var(--line); margin-top: 10px; }
+.pb-nav .btn span { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) { .pb-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 2px; } .pb-meta { grid-column: 2; } }
+#patch-body { display: grid; gap: 12px; }
 /* 환골탈태 서첩 선택 */
 .choice { display: flex; gap: 8px; align-items: flex-start; padding: 10px; border-radius: var(--r-sm); border: var(--bw) solid var(--line); background: var(--surface-2); cursor: pointer; }
 .choice span { display: grid; gap: 2px; } .choice small { color: var(--muted); font-size: calc(11.5px * var(--fz, 1)); }
