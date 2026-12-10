@@ -1,0 +1,12 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>마을 주민 몸틀 시안</title>
+<style>body{margin:0;background:#141318;color:#e9e3d6;font:13px/1.5 system-ui,sans-serif;padding:14px}.g{display:flex;gap:14px;flex-wrap:wrap}.c{background:#cfe0b8;border:1px solid #333;text-align:center;color:#2a2a2a;padding:8px 8px 4px}canvas{image-rendering:pixelated;display:block;margin:0 auto}</style></head><body>
+<div class="g" id="g"></div>
+<script type="module">
+import { avatarPixels, defaultLook } from '../../assets/js/housing/avatarsprite.js';
+import { KINDS, folkPixels, FW, FH } from './folk.js';
+const S = Number(new URLSearchParams(location.search).get('s') || 6);
+const card = (name, px) => { const c = document.createElement('canvas'); c.width = FW; c.height = FH; const g = c.getContext('2d'); px.forEach((col, i) => { if (col) { g.fillStyle = col; g.fillRect(i % FW, Math.floor(i / FW), 1, 1); } }); c.style.width = FW * S + 'px'; c.style.height = FH * S + 'px'; const d = document.createElement('div'); d.className = 'c'; d.append(c, Object.assign(document.createElement('div'), { textContent: name })); document.getElementById('g').append(d); };
+card('내 모습(비교)', avatarPixels(defaultLook('artificer')));
+for (const k of Object.keys(KINDS)) card(KINDS[k].name, folkPixels(k));
+window.done = 1;
+</script></body></html>

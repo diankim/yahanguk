@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><pre id=o></pre><script type=module>
+import { avatarPixels, defaultLook } from '../../assets/js/housing/avatarsprite.js';
+const px = avatarPixels(defaultLook('artificer')), W = 30, H = 36, m = {}; let k = 0;
+const ch = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+let s = ''; for (let y = 0; y < H; y++) { let r = (''+y).padStart(2)+' '; for (let x = 0; x < W; x++) { const c = px[y*W+x]; if (!c) { r += '.'; continue; } if (!(c in m)) m[c] = ch[k++]; r += m[c]; } s += r + '\n'; }
+document.getElementById('o').textContent = s + JSON.stringify(m); window.done = 1;
+</script>
