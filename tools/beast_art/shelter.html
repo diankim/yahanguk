@@ -22,7 +22,7 @@ const L = [
   [2, '등 위 온천', 'b_onsen', 7, 11], [12, '동무 유치원', 'b_kinder', 1, 10], [0, '', 'y_play_tub', 2, 12], [0, '', 'y_straw_nest', 1, 11], [0, '', 'y_yak_bed', 3, 11],
   [11, '사다리', 'b_ladder', 4, 15]];
 const items = L.map(([, , k, x, y]) => ({ k, x, y, r: 0 }));
-const look = defaultLook('artificer'), folks = [[5.2, 8.9], [8.6, 8.4], [12.8, 9.2], [10, 2.4], [4.2, 3.4], [8.4, 14.6]].map(([x, y]) => ({ x, y, draw: ctx => { const [sx, sy] = ctx.iso(x, y); drawAvatar(ctx.put, look, 'stand', Math.round(sx) - 15, Math.round(sy) - AH + 3, false, 'artificer'); } }));
+const look = defaultLook('artificer'), folks = [[5.2, 8.9], [8.6, 8.4], [12.8, 9.2], [9.5, 3.1], [4.2, 3.4], [8.4, 14.6]].map(([x, y]) => ({ x, y, draw: ctx => { const [sx, sy] = ctx.iso(x, y); drawAvatar(ctx.put, look, 'stand', Math.round(sx) - 15, Math.round(sy) - AH + 3, false, 'artificer'); } }));
 const pets = [['nureong_puppy', 2.2, 3.0], ['spotted_cat', 3.4, 2.6], ['white_rabbit', 1.8, 2.0], ['squirrel', 3.2, 3.6]].map(([id, x, y], i) => ({ x: x + 0, y: y + 9.6, draw: ctx => { const [sx, sy] = ctx.iso(x, y + 9.6); drawPet(ctx.put, id, i % 2 === 0, 'idle', sx, sy + 2, i % 2 === 1); } }));
 const bimg = await new Promise(r => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); r({ w: im.width, h: im.height, d: x.getImageData(0, 0, im.width, im.height).data, cx: 489, cy: 243 }); }; im.src = 'beast.png'; });
 const W = 1240, H = 860, OY = 230, sc = drawScene(phase, wx, { w: W, h: H, N, ground: 'fur', fence: 'rail', gate: false, beast: true, img: bimg, oy: OY });
