@@ -572,12 +572,14 @@ window.addEventListener('keydown', e => { if (SCROLL_KEYS.has(e.key) && !e.targe
 let userTapAt = 0;
 window.addEventListener('pointerdown', () => { userTapAt = Date.now(); }, { passive: true, capture: true });
 export const userScrolledSince = t => userScrollAt >= t;
+let restoreGen = 0;
+export function cancelScrollRestore() { restoreGen++; modalY = null; }
 function unlockPage() {
   document.body.classList.remove('has-modal');
   fitModalKeyboard();
-  const y = modalY, t0 = Date.now(); modalY = null;
+  const y = modalY, t0 = Date.now(), g = restoreGen; modalY = null;
   if (y == null || location.hash !== modalHash) return;
-  const fix = () => { if (userScrollAt < t0 && userTapAt < t0 && location.hash === modalHash && Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); };
+  const fix = () => { if (g === restoreGen && userScrollAt < t0 && userTapAt < t0 && location.hash === modalHash && Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); };
   requestAnimationFrame(fix); setTimeout(fix, 250); setTimeout(fix, 700);
 }
 export function scrollAfterModal(y, force = false) { if (modalY != null) modalY = y; if (window.scrollY < y - 2 || (force && Math.abs(window.scrollY - y) > 2)) window.scrollTo(0, y); }
