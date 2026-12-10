@@ -24,12 +24,12 @@ const L = [
 const items = L.map(([, , k, x, y]) => ({ k, x, y, r: 0 }));
 const look = defaultLook('artificer'), folks = [[5.2, 8.9], [8.6, 8.4], [12.8, 9.2], [10, 2.4], [4.2, 3.4], [8.4, 14.6]].map(([x, y]) => ({ x, y, draw: ctx => { const [sx, sy] = ctx.iso(x, y); drawAvatar(ctx.put, look, 'stand', Math.round(sx) - 15, Math.round(sy) - AH + 3, false, 'artificer'); } }));
 const pets = [['nureong_puppy', 2.2, 3.0], ['spotted_cat', 3.4, 2.6], ['white_rabbit', 1.8, 2.0], ['squirrel', 3.2, 3.6]].map(([id, x, y], i) => ({ x: x + 0, y: y + 9.6, draw: ctx => { const [sx, sy] = ctx.iso(x, y + 9.6); drawPet(ctx.put, id, i % 2 === 0, 'idle', sx, sy + 2, i % 2 === 1); } }));
-const W = 900, H = 480, sc = drawScene(phase, wx, { w: W, h: H, N, ground: 'fur', fence: 'rail', gate: false, beast: true });
+const W = 1100, H = 640, OY = 170, sc = drawScene(phase, wx, { w: W, h: H, N, ground: 'fur', fence: 'rail', gate: false, beast: true, oy: OY });
 const A = room.render({ paper: 'p', ground: 'g', items, wall: [] }, { pets: [...folks, ...pets] }), B = room.render({ paper: 'p', ground: 'g', items: [], wall: [] });
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d'); cv.width = W; cv.height = H; const img = ctx.createImageData(W, H); img.data.set(sc.d);
-const ox = W / 2 - room.O.x, oy = (H - N * 16 - 4) - room.O.y;
+const ox = W / 2 - room.O.x, oy = OY - room.O.y;
 for (let y = 0; y < room.H; y++) for (let x = 0; x < room.W; x++) { const i = (y * room.W + x) * 4; let same = true; for (let k = 0; k < 3; k++) if (A.data[i + k] !== B.data[i + k]) same = false; if (same) continue; const X = x + ox, Y = y + oy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = (Y * W + X) * 4; img.data[j] = A.data[i]; img.data[j + 1] = A.data[i + 1]; img.data[j + 2] = A.data[i + 2]; img.data[j + 3] = 255; }
-const cx0 = 150, cy0 = 20, cw = 600, ch = 460; cv.width = cw; cv.height = ch; ctx.putImageData(img, -cx0, -cy0); cv.style.width = cw * 2 + 'px'; cv.style.height = ch * 2 + 'px';
+const cx0 = 60, cy0 = 0, cw = 1040, ch = 640; cv.width = cw; cv.height = ch; ctx.putImageData(img, -cx0, -cy0); cv.style.width = cw * 1.2 + 'px'; cv.style.height = ch * 1.2 + 'px';
 document.getElementById('lg').innerHTML = L.filter(r => r[1]).map(r => `<div><b>${r[0]}</b> ${r[1]}</div>`).join('');
 window.done = 1;
 </script></body></html>

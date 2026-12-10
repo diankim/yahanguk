@@ -324,19 +324,44 @@ function drawGate(cv, L, iso, N) {
   const [mx, my] = along(.5); for (let d = -2; d <= 2; d++) for (let v = 0; v < 3; v++) put(cv, Math.round(mx) + d, Math.round(my) - H - 9 - v, light(v === 2 ? [112, 120, 136] : [60, 66, 80]));
 }
 
+function sand(cv, L, y0) {
+  const S = [[232, 176, 120], [214, 154, 100], [190, 132, 86], [164, 112, 74]].map(c => { let r = mixc(c, L.amb, L.ambK * .6); if (L.phase === 'night') r = mixc(r, [30, 40, 70], .6); if (L.phase === 'dusk') r = mixc(r, [180, 90, 90], .25); return r; });
+  for (let y = y0; y < cv.h; y++) for (let x = 0; x < cv.w; x++) { const dune = Math.sin(x / 60 + y / 18) * .5 + Math.sin(x / 23 - y / 9) * .3 + noise2(x / 50, y / 20, 61), d = (y - y0) / (cv.h - y0); let i = dune > .9 ? 0 : dune > .3 ? 1 : dune > -.2 ? 2 : 3; if (bay(x, y) > .5 + d * .4 && i > 0 && hash(x, y, 62) > .7) i--; let c = S[i]; if (d < .15) c = mixc(c, L.horizon, (.15 - d) * 4); put(cv, x, y, c); }
+}
 function drawBeast(cv, L, iso, N) {
-  const lt = c => { let r = mixc(c, L.amb, L.ambK * .6); if (L.phase === 'night') r = mixc(r, [24, 40, 72], .55); if (L.phase === 'dusk') r = mixc(r, [90, 50, 70], .25); return r; };
+  const lt = c => { let r = mixc(c, L.amb, L.ambK * .6); if (L.phase === 'night') r = mixc(r, [24, 40, 72], .55); if (L.phase === 'dusk') r = mixc(r, [110, 60, 70], .22); return r; };
   const [tx, ty] = iso(0, 0), [lx, ly] = iso(0, N), [rx, ry] = iso(N, 0), [bx, by] = iso(N, N);
-  const side = (ax, ay, bx, by2, dk) => { const st = Math.round(Math.abs(bx - ax)); for (let k = 0; k <= st; k++) { const t = k / st, x = Math.round(ax + (bx - ax) * t), y0 = Math.round(ay + (by2 - ay) * t), dep = 34 + Math.round(Math.sin(t * Math.PI) * 10);
-    for (let v = 0; v < dep; v++) { const n = hash(x >> 1, (y0 + v) >> 1, 33), sh = v / dep; let c = n > .8 ? [120, 84, 54] : n < .15 ? [70, 46, 30] : [96, 64, 40]; c = mixc(c, [40, 26, 20], sh * .6 + dk); if (v > dep - 3) c = [36, 24, 18]; put(cv, x, y0 + v, lt(c)); } } };
-  side(lx, ly, bx, by, 0); side(bx, by, rx, ry, .18);
-  const hx = tx, hy = ty - 12;
-  for (let y = -34; y <= 16; y++) for (let x = -40; x <= 40; x++) { const d = (x / 40) ** 2 + (y / (y < 0 ? 34 : 16)) ** 2; if (d > 1) continue; const n = hash(x + 99, y, 32); put(cv, hx + x, hy + y, lt(d > .82 ? [52, 34, 24] : n > .8 ? [74, 50, 32] : [92, 62, 40])); }
-  for (const sd of [-1, 1]) for (let t = 0; t < 26; t++) { const a = t / 26, x = hx + sd * (26 + a * 18 - a * a * 12), y = hy - 24 - a * 30 + a * a * 8; for (let k = -2; k <= 2; k++) if (Math.abs(k) <= 2 - a * 1.5) put(cv, Math.round(x + k), Math.round(y), lt(k < 0 ? [214, 200, 170] : [240, 230, 204])); }
-  for (const sd of [-1, 1]) { for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) put(cv, hx + sd * 16 + a - 1, hy - 8 + b, b ? [40, 26, 18] : [252, 220, 120]); }
+  const cx = (lx + rx) / 2, cy = (ty + by) / 2, ecy = cy + 70, erx = 300, ery = 150, W = cv.w, H = cv.h;
+  const K = new Float32Array(W * H).fill(-1), ID = new Int16Array(W * H).fill(-1);
+  const mark = (x, y, k, id) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; K[y * W + x] = Math.max(0, Math.min(1, k)); ID[y * W + x] = id; };
+  const tube = (pts, r0, r1, base, id) => { const seg = pts.length - 1; for (let k = 0; k < seg; k++) for (let t = 0; t <= 1; t += .02) { const f = (k + t) / seg, x0 = pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t, y0 = pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t, r = r0 + (r1 - r0) * f; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { if (x * x + y * y > r * r) continue; mark(x0 + x, y0 + y, base + .32 * (y / r) + .14 * (x / r), id); } } };
+  const leg = (x0, back, id) => { const top = ecy + 40; tube([[x0, top], [x0 + 6, top + 70], [x0 - 4, H + 6]], 34, 26, .4 + back * .22, id); for (let k = -2; k <= 2; k++) for (let y = 0; y < 8; y++) for (let x = -4; x <= 4; x++) if (x * x / 16 + y * y / 64 < 1) mark(x0 - 4 + k * 10 + x, H - 6 + y, .1, id); };
+  leg(cx - 230, 1, 1); leg(cx + 130, 1, 1);
+  tube([[cx - 280, ecy + 10], [cx - 360, ecy + 50], [cx - 420, ecy + 120], [cx - 440, ecy + 190], [cx - 430, ecy + 230]], 40, 6, .45, 2);
+  for (let y = Math.round(ecy - ery); y <= ecy + ery; y++) for (let x = Math.round(cx - erx); x <= cx + erx; x++) { const dx = (x - cx) / erx, dy = (y - ecy) / ery, d = dx * dx + dy * dy; if (d > 1) continue; const nz = Math.sqrt(1 - d); mark(x, y, .62 - nz * .32 + dy * .34 + dx * .1, 3); }
+  tube([[cx + 250, ecy - 20], [cx + 320, ecy - 80], [cx + 360, ecy - 150], [cx + 380, ecy - 200]], 52, 30, .3, 4);
+  const hx = cx + 410, hy = ecy - 222;
+  for (let y = -30; y <= 26; y++) for (let x = -40; x <= 62; x++) { const d = (x / (x < 0 ? 40 : 62)) ** 2 + (y / (y < 0 ? 30 : 26)) ** 2; if (d > 1) continue; mark(hx + x, hy + y, .2 + y / 70 + (1 - Math.sqrt(1 - d)) * .3, 5); }
+  leg(cx - 140, 0, 6); leg(cx + 230, 0, 6);
+  const FUR = [[164, 116, 74], [136, 94, 58], [110, 74, 46], [84, 56, 36], [60, 40, 26]];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, k = K[i]; if (k < 0) continue; const id = ID[i];
+    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= W || Y >= H) return true; const j = Y * W + X; return K[j] < 0 || ID[j] < id; });
+    if (nb) { put(cv, x, y, lt([42, 28, 20])); continue; }
+    const f = k * 4 + (bay(x, y) - .5) * .9, st = (x * 2 + y + Math.floor(hash(x >> 2, y >> 3, 41) * 5)) % 9;
+    let lv = Math.max(0, Math.min(4, Math.round(f) + (st === 0 ? 1 : 0))); put(cv, x, y, lt(FUR[lv])); }
+  for (let y = 4; y <= 16; y++) for (let x = 14; x <= 58; x++) if (y === 12 + Math.round((x - 14) / 14)) put(cv, hx + x, hy + y, lt([42, 28, 20]));
+  for (const [ox, oy, sd] of [[-2, -24, -1], [24, -26, 1]]) for (let t = 0; t < 34; t++) { const a = t / 34, x = hx + ox + sd * a * 14 - a * 14, y = hy + oy - a * 40 + a * a * 12; for (let k = -3; k <= 3; k++) if (Math.abs(k) <= 3 - a * 2.6) put(cv, Math.round(x + k), Math.round(y), lt(Math.abs(k) >= 3 - a * 2.6 - .5 ? [120, 104, 80] : k < 0 ? [214, 200, 170] : [244, 234, 210])); }
+  for (let a = 0; a < 5; a++) for (let b = 0; b < 3; b++) put(cv, hx + 22 + a, hy - 8 + b, b === 2 ? [40, 26, 18] : a === 0 ? [40, 26, 18] : [252, 220, 120]);
+  const plate = (x, y, w, h) => { for (let yy = -h; yy <= h; yy++) for (let xx = -w; xx <= w; xx++) { const q = (xx / w) ** 2 + (yy / h) ** 2; if (q > 1) continue; put(cv, Math.round(x + xx), Math.round(y + yy), lt(q > .75 ? [90, 76, 58] : yy < -h * .25 ? [226, 212, 178] : [192, 172, 136])); } };
+  for (let k = 0; k < 9; k++) { const t = (k + .5) / 9, x = neck0(t)[0], y = neck0(t)[1]; plate(x - 6, y - 42 + k * 2.5, 6 - k * .3, 8 - k * .4); }
+  function neck0(t) { const p = [[cx + 250, ecy - 20], [cx + 320, ecy - 80], [cx + 360, ecy - 150], [cx + 380, ecy - 200]], f = t * 3, k = Math.min(2, Math.floor(f)), u = f - k; return [p[k][0] + (p[k + 1][0] - p[k][0]) * u, p[k][1] + (p[k + 1][1] - p[k][1]) * u]; }
+  for (let k = 0; k < 12; k++) { const a = Math.PI * (1.02 + k * .08); plate(cx + Math.cos(a) * erx * .96, ecy + Math.sin(a) * ery * .96 + 6, 7, 9); }
+  const side = (ax, ay, bx2, by2, dk) => { const st = Math.round(Math.abs(bx2 - ax)); for (let k = 0; k <= st; k++) { const t = k / st, x = Math.round(ax + (bx2 - ax) * t), y0 = Math.round(ay + (by2 - ay) * t), dep = 30 + Math.round(hash(x >> 3, 1, 52) * 10);
+    for (let v = 0; v < dep; v++) { const n = hash(x >> 1, (y0 + v) >> 1, 53); let c = v < 3 ? (n > .4 ? [112, 150, 72] : [86, 124, 58]) : v < 6 && n > .55 ? [96, 132, 62] : n > .8 ? [150, 128, 96] : n < .2 ? [96, 78, 58] : [124, 104, 78]; c = mixc(c, [40, 30, 24], v / dep * .5 + dk); if (v === dep - 1) c = [42, 30, 22]; put(cv, x, y0 + v, lt(c)); } } };
+  side(lx, ly, bx, by, 0); side(bx, by, rx, ry, .2);
 }
 
-export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false } = {}) {
+export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false, oy: oyIn = null } = {}) {
   const cv = makeCanvas(w, h), L = lookFor(phase, weather), hz = 150;
   drawSky(cv, L, hz);
   if (phase === 'night' && !L.W.cover && !L.W.fog) drawStars(cv, L, hz, rng(seed + 1));
@@ -350,10 +375,9 @@ export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'g
   peaksLayer(cv, L, 158, [[-20, 22, 90], [70, 14, 60], [360, 18, 70], [450, 26, 90]], L.hill, { jag: 2, to: h, skew: .6, fog: fog * .3 });
   treeline(cv, L, 160, -6, 120, seed + 20, .85, fog * .35);
   treeline(cv, L, 160, 300, w + 8, seed + 21, .85, fog * .35);
-  meadow(cv, L, 162);
-  treeline(cv, L, 196, -10, 40, seed + 30, 1.5, 0);
-  treeline(cv, L, 192, w - 46, w + 10, seed + 31, 1.4, 0);
-  const ox = w / 2, oy = h - N * TH - 4, iso = (gx, gy) => [ox + (gx - gy) * TW / 2, oy + (gx + gy) * TH / 2];
+  if (beast) sand(cv, L, 162); else meadow(cv, L, 162);
+  if (!beast) { treeline(cv, L, 196, -10, 40, seed + 30, 1.5, 0); treeline(cv, L, 192, w - 46, w + 10, seed + 31, 1.4, 0); }
+  const ox = w / 2, oy = oyIn ?? h - N * TH - 4, iso = (gx, gy) => [ox + (gx - gy) * TW / 2, oy + (gx + gy) * TH / 2];
   if (beast) drawBeast(cv, L, iso, N);
   yardGround(cv, L, iso, N, ground);
   drawFence(cv, L, iso, N, fence, gate);
