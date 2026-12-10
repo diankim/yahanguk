@@ -132,7 +132,7 @@ function viewCloud(u, v, X, Y, tw, th, e) {
 const VIEWS = { window: viewPix, sea: viewSea, cloud: viewCloud };
 
 export function makeRoom(N, defs) {
-  const O = { x: N * TW / 2 + PAD, y: WALLH + PAD + 4 };
+  const O = { x: N * TW / 2 + PAD, y: WALLH + PAD + 4 + (defs.topPad || 0) };
   const W = N * TW + PAD * 2, H = O.y + N * TH + 12;
   const iso = (gx, gy, z = 0) => [O.x + (gx - gy) * TW / 2, O.y + (gx + gy) * TH / 2 - z];
   const main = new Uint32Array(W * H), ids = new Int16Array(W * H), layer = new Uint32Array(W * H);
@@ -198,7 +198,7 @@ export function makeRoom(N, defs) {
   }
   function drawSpr(it, f) {
     const r = it.r || 0, v = (r & 2) && f.spr.back ? f.spr.back : f.spr.front, flip = r & 1, [w, d] = dims(it);
-    const cw = f.spr.w, ch = f.spr.h, x0 = Math.round(iso(it.x, it.y + d)[0]), y0 = Math.round(iso(it.x + w, it.y + d)[1]) - ch, pal = f.spr.pal.map(P);
+    const cw = f.spr.w, ch = f.spr.h, x0 = Math.round(iso(it.x, it.y + d)[0] + (iso(it.x + w, it.y)[0] - iso(it.x, it.y + d)[0] - cw) / 2), y0 = Math.round(iso(it.x + w, it.y + d)[1]) - ch, pal = f.spr.pal.map(P);
     for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const c = v[y * cw + (flip ? cw - 1 - x : x)]; if (c && c !== '.') put(layer, x0 + x, y0 + y, pal[parseInt(c, 16)]); }
   }
   const FISH_C = ['#f0903a', '#e8e8e0', '#5a8ad0', '#e8c040', '#d85a4a', '#8ac05a', '#b88ad0', '#f0b8c8', '#7a9aa8', '#c8a060'];

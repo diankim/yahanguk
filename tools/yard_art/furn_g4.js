@@ -36,24 +36,24 @@ function pineTree() {
   return c.out(['#000', '#2e2018', '#3e2a1e', '#5a3c2a', '#7a5638', '#1e4a2e', '#2e6a3e', '#4a8a4a', '#7ab060', '#4a7a3a']);
 }
 function crownTree(o) {
-  const W = 64, H = o.H, c = canvas(W, H), rnd = rng(o.seed), B = H - 6;
-  c.ground(32, B, 10, 2);
-  for (const [x0, y0, x1, y1, w0, w1] of o.trunk(B)) c.thick(x0, y0, x1, y1, w0, w1);
-  const limbs = o.limbs(B);
-  for (const [x0, y0, x1, y1, w0, w1] of limbs) c.thick(x0, y0, x1, y1, w0, w1);
+  const K = o.k || 1, W = Math.round(64 * K), H = Math.round(o.H * K), c = canvas(W, H), rnd = rng(o.seed), B0 = o.H - 6, B = Math.round(B0 * K), S2 = v => v * K;
+  const th = (x0, y0, x1, y1, w0, w1) => c.thick(S2(x0), S2(y0), S2(x1), S2(y1), S2(w0), S2(w1));
+  c.ground(S2(32), B, Math.round(S2(10)), Math.round(S2(2)));
+  for (const t of o.trunk(B0)) th(...t);
+  const limbs = o.limbs(B0);
+  for (const t of limbs) th(...t);
   const cl = []; let guard = 0;
-  while (cl.length < o.n && guard++ < 20000) { const x = rnd() * W, y = rnd() * H; if (!o.inside(x, y)) continue; cl.push([x, y, o.r[0] + rnd() * (o.r[1] - o.r[0])]); }
-  const [CX, CY, RX, RY] = o.box;
+  while (cl.length < o.n * K * K && guard++ < 40000) { const x = rnd() * W, y = rnd() * H; if (!o.inside(x / K, y / K)) continue; cl.push([x, y, S2(o.r[0] + rnd() * (o.r[1] - o.r[0]))]); }
+  const [CX, CY, RX, RY] = o.box.map(S2);
   for (const [cx, cy, r] of cl.sort((a, b) => a[1] - b[1])) c.blob(cx, cy, r, r * .9, CX, CY, RX, RY, o.seed);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = c.g[y][x]; if (v < 5 || v > 7) continue; if (v === 6 && hh(x * 7, y * 3, o.seed) < .18) c.g[y][x] = 7; if (v !== 5 && hh(x * 5, y * 11, o.seed) < (o.spark ?? .06)) c.g[y][x] = 8; }
-  if (o.showLimbs) { const tmp = canvas(W, H); for (const [x0, y0, x1, y1, w0, w1] of limbs) tmp.thick(x0, y0, x1, y1, Math.max(1, w0 * .7), Math.max(1, w1 * .7)); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tmp.g[y][x] && c.g[y][x] >= 5 && o.showLimbs(x, y)) c.g[y][x] = tmp.g[y][x] === 4 ? 3 : 2; }
-  if (o.fruit) for (let i = 0; i < o.fruit; i++) { let t = 0; while (t++ < 80) { const x = Math.round(rnd() * W), y = Math.round(rnd() * H); if (c.g[y]?.[x] >= 5 && c.g[y][x] <= 8 && c.g[y][x + 1] >= 5 && c.g[y + 1]?.[x] >= 5) { c.set(x, y, 10); c.set(x + 1, y, 10); c.set(x, y + 1, 11); c.set(x + 1, y + 1, 11); c.set(x, y - 1, 12); break; } } }
-  if (o.fall) for (let i = 0; i < o.fall; i++) { const a = rnd() * 6.28, r = 3 + rnd() * 11; c.set(32 + Math.cos(a) * r * 1.5, B + Math.sin(a) * r * .35, 9 + (i % 2) * 4); }
+  if (o.showLimbs) { const tmp = canvas(W, H); for (const [x0, y0, x1, y1, w0, w1] of limbs) tmp.thick(S2(x0), S2(y0), S2(x1), S2(y1), Math.max(1, S2(w0) * .7), Math.max(1, S2(w1) * .7)); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tmp.g[y][x] && c.g[y][x] >= 5 && o.showLimbs(x / K, y / K)) c.g[y][x] = tmp.g[y][x] === 4 ? 3 : 2; }
+  if (o.fruit) for (let i = 0; i < Math.round(o.fruit * K * K); i++) { let t = 0; while (t++ < 80) { const x = Math.round(rnd() * W), y = Math.round(rnd() * H); if (c.g[y]?.[x] >= 5 && c.g[y][x] <= 8 && c.g[y][x + 1] >= 5 && c.g[y + 1]?.[x] >= 5) { c.set(x, y, 10); c.set(x + 1, y, 10); c.set(x, y + 1, 11); c.set(x + 1, y + 1, 11); c.set(x, y - 1, 12); break; } } }
   return c.out(o.pal);
 }
 function cherryTree() {
   const H = 100;
-  return crownTree({ H, seed: 3131, n: 200, r: [3, 5.4], box: [32, 50, 31, 34],
+  return crownTree({ H, k: 1.6, seed: 3131, n: 200, r: [3, 5.4], box: [32, 50, 31, 34],
     inside: (x, y) => { const dx = (x - 32) / 31, dy = (y - 50) / (y < 50 ? 36 : 32); return dx * dx + dy * dy <= 1 && y < 84; },
     trunk: B => [[32, B, 31, 74, 8, 6], [26, B + 1, 30, B - 4, 3, 2], [38, B + 1, 34, B - 4, 3, 2]],
     limbs: () => [[31, 76, 18, 52, 4, 2], [18, 52, 6, 46, 2, 1], [31, 74, 44, 50, 4, 2], [44, 50, 58, 42, 2, 1], [32, 72, 30, 40, 3.4, 2], [30, 40, 24, 22, 2, 1], [30, 44, 40, 24, 2, 1], [20, 54, 14, 64, 1.6, 1], [44, 52, 52, 64, 1.6, 1], [26, 46, 12, 34, 1.6, 1], [40, 48, 54, 32, 1.6, 1]],
@@ -62,7 +62,7 @@ function cherryTree() {
 }
 function persimmonTree() {
   const H = 132;
-  return crownTree({ H, seed: 515, n: 300, r: [3.2, 5.4], box: [32, 56, 31, 52],
+  return crownTree({ H, k: 1.6, seed: 515, n: 300, r: [3.2, 5.4], box: [32, 56, 31, 52],
     inside: (x, y) => { if (y < 4 || y > 104) return false; const t = (y - 4) / 100, half = t < .62 ? 32 * (t / .62) ** .75 : 32 * (1 - (t - .62) / .38 * .45); return Math.abs(x - 32) <= half; },
     trunk: B => [[31, B, 32, 98, 8, 6], [32, 98, 30, 60, 6, 4], [25, B + 1, 29, B - 5, 3, 2], [39, B + 1, 35, B - 5, 3, 2]],
     limbs: () => [[31, 96, 18, 78, 3, 2], [32, 94, 46, 74, 3, 2], [31, 80, 22, 56, 2.4, 1.4], [31, 76, 42, 50, 2.4, 1.4], [30, 62, 32, 24, 2.4, 1.2], [30, 100, 14, 90, 2.4, 1.4], [33, 100, 50, 90, 2.4, 1.4]],
@@ -76,7 +76,7 @@ function palmTree() {
   for (let i = 0; i <= 24; i++) { const t = i / 24, t2 = (i + 1) / 24, x0 = 30 + 3 * t * t, y0 = B - (B - top[1]) * t, x1 = 30 + 3 * t2 * t2, y1 = B - (B - top[1]) * t2; c.thick(x0, y0, x1, y1, 5.2 - t * 1.6, 5.2 - t2 * 1.6); }
   for (let y = top[1] + 4; y < B; y += 3) for (let dx = -2; dx <= 2; dx++) { const x = Math.round(30 + 3 * ((B - y) / (B - top[1])) ** 2 + dx); if (c.g[y]?.[x]) c.g[y][x] = 1; }
   const [tx, ty] = top, fr = [];
-  for (const h of [-1, -.78, -.5, -.22, 0, .22, .5, .78, 1]) fr.push([h * 1.1, -.25 - .8 * (1 - Math.abs(h)), 30 + rnd() * 5]);
+  for (const h of [-1, -.78, -.5, -.26, .26, .5, .78, 1]) { const a = Math.abs(h); fr.push([h * 1.1 + Math.sign(h) * .25 * (1 - a), -.2 - .75 * Math.sin(Math.PI * Math.min(1, a * 1.4 + .15)) + (a < .15 ? .35 : 0), (a < .15 ? 22 : 30) + rnd() * 5]); }
   for (const h of [-.9, -.45, .45, .9]) fr.push([h, .15, 18 + rnd() * 4]);
   fr.sort((p, q) => q[1] - p[1]);
   for (const [fx, fy, len] of fr) {
@@ -95,6 +95,7 @@ const bush = (x0, y0, w, d, z, seed, flowers) => { const out = [], r = rng(seed)
   return out; };
 const flat = (x, y, z, rx, ry, c) => ({ t: 'ell', x, y, z, rx, ry, c, flat: 1 });
 const bed = (x, y, w, d, h) => [{ x, y, w, d, h, c: S.wdD }, { x, y: y + d - .02, w, d: .02, h, c: S.wd }, { x: x + .04, y: y + .04, w: w - .08, d: d - .08, h: .01, z: h, c: S.soil }];
+const hidBed = (x, y, w, d) => [{ x, y, w, d, h: .04, c: S.soilD }];
 const pot = (x, y, z, s, cTop) => [{ x: x - s / 2, y: y - s / 2, w: s, d: s, h: s * 1.1, z, c: S.potD }, { x: x - s / 2, y: y + s / 2 - .01, w: s, d: .01, h: s * 1.1, z, c: S.pot }, { x: x - s / 2 - .02, y: y - s / 2 - .02, w: s + .04, d: s + .04, h: .04, z: z + s * 1.1, c: S.potL }, { x: x - s / 2 + .02, y: y - s / 2 + .02, w: s - .04, d: s - .04, h: .005, z: z + s * 1.1 + .04, c: cTop || S.soilD }];
 const mum = (x, y, z, c, cL) => [{ t: 'ell', x, y, z, rx: 4.4, ry: 3.4, c: S.leafD }, { t: 'ell', x: x - .02, y: y - .02, z: z + .12, rx: 3.6, ry: 3, c }, { t: 'ell', x: x - .04, y: y - .04, z: z + .16, rx: 1.8, ry: 1.4, c: cL }];
 export const YARD = {
@@ -105,8 +106,8 @@ export const YARD = {
     ...pot(.4, .48, .62, .18), ...mum(.4, .48, .83, S.red, S.redL), ...pot(1.0, .48, .62, .16), { t: 'ell', x: 1.0, y: .48, z: .86, rx: 3.6, ry: 4, c: S.leaf }, { t: 'ell', x: .98, y: .46, z: .98, rx: 2, ry: 2.4, c: S.leafL }, ...pot(1.58, .48, .62, .18), ...mum(1.58, .48, .83, S.purple, S.purpleL),
     { x: .5, y: .3, w: .3, d: .3, h: .16, z: .31, c: S.st2 }, { x: .5, y: .3, w: .3, d: .3, h: .02, z: .47, c: S.st }, { x: 1.2, y: .32, w: .4, d: .3, h: .1, z: .31, c: S.potD }, { x: 1.2, y: .32, w: .4, d: .3, h: .02, z: .41, c: S.soil }] },
   y_flowerbed: { name: '꽃밭 두둑', W: 2, D: 1, parts: [
-    ...bed(.06, .18, 1.88, .64, .12),
-    ...bush(.06, .14, 1.88, .7, .12, 77, [[S.red, S.redL], [S.gold, '#f8e070'], [S.lotus, S.lotusL], [S.white, '#ffffff'], [S.purple, S.purpleL], [S.lotus, S.lotusL]])] },
+    ...hidBed(.16, .26, 1.68, .48),
+    ...bush(.04, .1, 1.92, .8, .02, 77, [[S.red, S.redL], [S.gold, '#f8e070'], [S.lotus, S.lotusL], [S.white, '#ffffff'], [S.purple, S.purpleL], [S.lotus, S.lotusL]])] },
   y_bamboo: { name: '대숲 한 무더기', W: 2, D: 1, parts: [
     { ...flat(1, .5, 0, 24, 8, S.soilD), o: -9 }, { ...flat(1, .5, .01, 20, 6, '#6a7a3a'), o: -8 },
     ...[[.18, .3, 2.1], [.42, .62, 2.5], [.66, .36, 2.3], [.92, .68, 2.7], [1.14, .3, 2.4], [1.38, .64, 2.6], [1.62, .34, 2.2], [1.8, .66, 2.0]].flatMap(([x, y, h], i) => [
@@ -136,8 +137,8 @@ export const YARD = {
     { x: .2, y: .16, w: .04, d: .04, h: 1.4, c: '#5a4028' }, { x: 2.76, y: 1.76, w: .04, d: .04, h: 1.4, c: '#5a4028' }] },
   y_cherry: { name: '왕벚나무', W: 2, D: 2, spr: cherryTree() },
   y_spice_bed: { name: '붉은 향신 꽃밭', W: 2, D: 1, parts: [
-    ...bed(.06, .18, 1.88, .64, .12),
-    ...bush(.06, .14, 1.88, .7, .12, 91, [[S.red, S.redL], [S.red, S.saffron], ['#a82a1e', S.redL], [S.saffron, '#f8c860']]),
+    ...hidBed(.16, .26, 1.68, .48),
+    ...bush(.04, .1, 1.92, .8, .02, 91, [[S.red, S.redL], [S.red, S.saffron], ['#a82a1e', S.redL], [S.saffron, '#f8c860']]),
     ...[[.4, .4], [1.0, .58], [1.6, .4]].flatMap(([x, y]) => [{ t: 'ell', x: x + .05, y, z: .46, rx: 2, ry: 4.4, c: S.leaf }, { t: 'ell', x: x - .05, y, z: .5, rx: 2, ry: 4.6, c: S.leafL }])] },
   y_palm: { name: '야자 그늘 나무', W: 2, D: 2, spr: palmTree() },
 };
