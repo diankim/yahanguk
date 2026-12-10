@@ -89,7 +89,7 @@ export const KINDS = {
       '....ZZYYYYYYYYY', '.....ZZYYYYYYYY', '.......ZZZZZZZZ', '..........ZZZZZ', '...........ZZZZ'],
       { Y: '#f0c030', y: '#f8e070', Z: '#c08a18', K: '#2a2018', E: '#2a2030', e: '#7a7aa8', P: '#f0a080', M: '#6a3a1a', A: '#2a2018' }),
     body: () => { const pal = { W: '#cfe6f6', w: '#f4fbff' };
-      const wing = art(3, 21, ['..wW', '.wWW', 'wWWw', 'WWw.', '.W..'], pal);
+      const wing = art(4, 24, ['wWW.', 'WwWW', 'wWWW', '.wWW', '..wW'], pal);
       return [...wing, ...mirror(wing)]; } },
   geumju: { name: '금주', look: { top: 'magoja', bottom: 'haengjeon' },
     head: () => half([
