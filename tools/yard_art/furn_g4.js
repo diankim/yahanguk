@@ -108,7 +108,7 @@ export const YARD = {
   y_flowerbed: { name: '꽃밭 두둑', W: 2, D: 1, parts: [
     ...hidBed(.16, .26, 1.68, .48),
     ...bush(.04, .1, 1.92, .8, .02, 77, [[S.red, S.redL], [S.gold, '#f8e070'], [S.lotus, S.lotusL], [S.white, '#ffffff'], [S.purple, S.purpleL], [S.lotus, S.lotusL]])] },
-  y_bamboo: { name: '대숲 한 무더기', W: 2, D: 1, parts: [
+  y_bamboo: { name: '대숲 한 무더기', W: 2, D: 1, sway: { from: 1.2 }, parts: [
     { ...flat(1, .5, 0, 24, 8, S.soilD), o: -9 }, { ...flat(1, .5, .01, 20, 6, '#6a7a3a'), o: -8 },
     ...[[.18, .3, 2.1], [.42, .62, 2.5], [.66, .36, 2.3], [.92, .68, 2.7], [1.14, .3, 2.4], [1.38, .64, 2.6], [1.62, .34, 2.2], [1.8, .66, 2.0]].flatMap(([x, y, h], i) => [
       { x, y, w: .07, d: .07, h, c: i % 2 ? S.bam : S.bamD }, { x, y: y + .06, w: .07, d: .01, h, c: S.bamL },
@@ -128,7 +128,7 @@ export const YARD = {
     { x: .04, y: .3, w: 1.92, d: .4, h: .08, c: S.st2 }, { x: .04, y: .68, w: 1.92, d: .02, h: .08, c: '#6e6a62' }, { x: .04, y: .3, w: 1.92, d: .4, h: .01, z: .08, c: S.st },
     ...[[.26, S.gold, '#f8e070'], [.74, S.white, '#ffffff'], [1.22, S.purple, S.purpleL], [1.7, S.saffron, '#f8c860']].flatMap(([x, c, cL]) => [...pot(x, .5, .09, .2), ...mum(x, .5, .32, c, cL), { t: 'ell', x: x + .06, y: .52, z: .46, rx: 1.6, ry: 1.4, c, o: x + 1.2 }])] },
   y_persimmon: { name: '감나무', W: 2, D: 2, spr: persimmonTree() },
-  y_wisteria: { name: '등나무 시렁', W: 3, D: 2, top: 1.5, pet: 'perch', parts: [
+  y_wisteria: { name: '등나무 시렁', W: 3, D: 2, sway: { from: .9, to: 1.45 }, top: 1.5, pet: 'perch', parts: [
     ...[[.4, .3], [2.6, 1.7]].map(([x, y]) => ({ ...flat(x, y, 0, 6, 3, '#6a5a3a'), o: -9 })),
     ...[[.14, .14], [2.74, .14], [.14, 1.74], [2.74, 1.74]].map(([x, y]) => ({ x, y, w: .12, d: .12, h: 1.4, c: S.wdD })),
     ...[.2, 1.8].map(y => ({ x: .08, y, w: 2.84, d: .06, h: .08, z: 1.4, c: S.wd })), ...[.2, .8, 1.4, 2.0, 2.6].map(x => ({ x, y: .1, w: .06, d: 1.8, h: .06, z: 1.48, c: S.wdL })),
@@ -140,5 +140,5 @@ export const YARD = {
     ...hidBed(.16, .26, 1.68, .48),
     ...bush(.04, .1, 1.92, .8, .02, 91, [[S.red, S.redL], [S.red, S.saffron], ['#a82a1e', S.redL], [S.saffron, '#f8c860']]),
     ...[[.4, .4], [1.0, .58], [1.6, .4]].flatMap(([x, y]) => [{ t: 'ell', x: x + .05, y, z: .46, rx: 2, ry: 4.4, c: S.leaf }, { t: 'ell', x: x - .05, y, z: .5, rx: 2, ry: 4.6, c: S.leafL }])] },
-  y_palm: { name: '야자 그늘 나무', W: 2, D: 2, spr: palmTree() },
+  y_palm: { name: '야자 그늘 나무', W: 2, D: 2, sway: { row: 46 }, spr: palmTree() },
 };

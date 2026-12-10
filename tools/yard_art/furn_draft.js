@@ -32,7 +32,7 @@ function treeSpr() {
   return { w: W, h: H, pal: ['#000', '#3a2420', '#4a2e24', '#6a4434', '#8a5e48', '#d97a98', '#f0a2b8', '#fbcbd6', '#fff4f6', '#5a8a42'], front: rows };
 }
 export const YARD = {
-  y_swing: { name: '끈 그네', W: 2, D: 1, parts: [
+  y_swing: { name: '끈 그네', W: 2, D: 1, sway: { from: .2, to: 1.3 }, parts: [
     { x: .08, y: .4, w: .12, d: .14, h: 1.7, c: S.wdD }, { x: 1.8, y: .4, w: .12, d: .14, h: 1.7, c: S.wdD },
     { x: .02, y: .38, w: 1.96, d: .18, h: .12, z: 1.7, c: S.wd }, { x: .02, y: .38, w: 1.96, d: .18, h: .03, z: 1.82, c: S.wdL },
     { x: .62, y: .45, w: .03, d: .03, h: 1.32, z: .4, c: S.rope }, { x: 1.35, y: .45, w: .03, d: .03, h: 1.32, z: .4, c: S.rope },
@@ -52,7 +52,7 @@ export const YARD = {
     { x: .4, y: .69, w: .2, d: .02, h: .24, z: 1.24, c: '#f8d878' }, { x: .69, y: .4, w: .02, d: .2, h: .24, z: 1.24, c: '#e8b85a' },
     { x: .1, y: .1, w: .8, d: .8, h: .08, z: 1.56, c: S.st2 }, { x: .2, y: .2, w: .6, d: .6, h: .1, z: 1.64, c: S.st }, { x: .32, y: .32, w: .36, d: .36, h: .08, z: 1.74, c: S.st3 }, { x: .44, y: .44, w: .12, d: .12, h: .14, z: 1.82, c: S.st2 },
     { t: 'ell', x: .2, y: .8, z: .02, rx: 4, ry: 2, c: S.leafD, flat: 1 }, { t: 'ell', x: .82, y: .3, z: .02, rx: 3, ry: 1.5, c: S.leaf, flat: 1 }] },
-  y_pole_lantern: { name: '장대 초롱', W: 1, D: 1, glow: true, parts: [
+  y_pole_lantern: { name: '장대 초롱', W: 1, D: 1, sway: { from: 1.1 }, glow: true, parts: [
     { t: 'ell', x: .5, y: .5, z: 0, rx: 7, ry: 3.5, c: S.st2 }, { x: .44, y: .44, w: .12, d: .12, h: 2.3, z: .04, c: S.wdD },
     { x: .44, y: .1, w: .1, d: .5, h: .07, z: 2.1, c: S.wd }, { x: .47, y: .14, w: .02, d: .02, h: .26, z: 1.84, c: S.ink || '#2a2a2e' },
     { t: 'ell', x: .5, y: .16, z: 1.62, rx: 5, ry: 7, c: S.red }, { t: 'ell', x: .5, y: .16, z: 1.62, rx: 3, ry: 5.5, c: '#f07a52' },
@@ -84,14 +84,14 @@ export const YARD = {
   y_jars: { name: '큰 장독대', W: 2, D: 2, parts: [
     { x: .02, y: .02, w: 1.96, d: 1.96, h: .12, c: S.st2 }, { x: .02, y: .02, w: 1.96, d: 1.96, h: .03, z: .12, c: S.st },
     ...[[.48, .48, .6, 12], [1.45, .5, .46, 10], [.5, 1.45, .44, 9], [1.42, 1.42, .66, 12], [.98, .98, .5, 9]].sort((a, b) => (a[0] + a[1]) - (b[0] + b[1])).flatMap(([x, y, h, r]) => jar(x, y, h, r))] },
-  y_sotdae: { name: '솟대', W: 1, D: 1, parts: [
+  y_sotdae: { name: '솟대', W: 1, D: 1, sway: { from: 2.4 }, parts: [
     { t: 'ell', x: .5, y: .5, z: 0, rx: 9, ry: 4.5, c: S.st2 }, { t: 'ell', x: .5, y: .5, z: .06, rx: 7, ry: 3.5, c: S.st },
     { x: .46, y: .46, w: .08, d: .08, h: 2.4, z: .08, c: S.wdD }, { x: .47, y: .47, w: .02, d: .02, h: 2.4, z: .08, c: S.wdL },
     { t: 'ell', x: .52, y: .5, z: 2.6, rx: 6, ry: 3.4, c: S.wd }, { t: 'ell', x: .5, y: .48, z: 2.66, rx: 4, ry: 2, c: S.wdL },
     { x: .26, y: .47, w: .1, d: .06, h: .3, z: 2.6, c: S.wd }, { t: 'ell', x: .27, y: .5, z: 2.96, rx: 3, ry: 2.6, c: S.wd }, { x: .14, y: .48, w: .1, d: .04, h: .04, z: 2.94, c: S.gold },
     { t: 'ell', x: .25, y: .52, z: 2.98, rx: .8, ry: .8, c: '#2a2a2e', flat: 1 }, { x: .74, y: .46, w: .16, d: .08, h: .06, z: 2.66, c: S.wdD },
     { x: .44, y: .3, w: .12, d: .4, h: .02, z: 2.2, c: S.red }, { x: .44, y: .3, w: .02, d: .02, h: .24, z: 1.98, c: S.blue }, { x: .54, y: .68, w: .02, d: .02, h: .2, z: 2.02, c: S.gold }] },
-  y_windbell: { name: '바람 방울 기둥', W: 1, D: 1, parts: [
+  y_windbell: { name: '바람 방울 기둥', W: 1, D: 1, sway: { from: 1.5, to: 1.95 }, parts: [
     { x: .2, y: .2, w: .6, d: .6, h: .1, c: S.st2 }, { x: .44, y: .44, w: .12, d: .12, h: 1.9, z: .1, c: S.red },
     { x: .14, y: .3, w: .72, d: .4, h: .06, z: 1.96, c: S.redD }, ...roof(.08, .2, .84, .6, 2.02, 4, '#3e5a6a', '#5f8090'),
     ...[[.2, .4], [.8, .4], [.5, .25]].flatMap(([x, y]) => [{ x: x - .01, y: y - .01, w: .02, d: .02, h: .26, z: 1.7, c: '#6a6a6a' }, { t: 'ell', x, y, z: 1.64, rx: 2.4, ry: 3, c: S.gold }, { x: x - .02, y: y - .02, w: .04, d: .02, h: .14, z: 1.42, c: ['#d84a5a', '#4a8ad8', '#e8c040'][Math.round(x * 3) % 3] }])] },

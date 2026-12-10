@@ -17,7 +17,7 @@ export const YARD = {
     { x: .36, y: .36, w: .28, d: .28, h: .14, z: 1.72, c: S.iron }, { x: .36, y: .63, w: .28, d: .01, h: .14, z: 1.72, c: S.ironD }, { x: .34, y: .34, w: .32, d: .32, h: .03, z: 1.86, c: S.ironL },
     { x: .4, y: .4, w: .2, d: .2, h: .06, z: 1.86, c: S.bark },
     ...fire(.5, .5, 1.9, 1)] },
-  y_lotus_string: { name: '마당 연등 줄', W: 2, D: 1, glow: true, parts: [
+  y_lotus_string: { name: '마당 연등 줄', W: 2, D: 1, sway: { from: .9, to: 1.65 }, glow: true, parts: [
     { t: 'ell', x: .12, y: .5, z: 0, rx: 4, ry: 2, c: S.st2 }, { t: 'ell', x: 1.88, y: .5, z: 0, rx: 4, ry: 2, c: S.st2 },
     post(.06, .44, 1.7, S.wdD, .1), post(1.84, .44, 1.7, S.wdD, .1), { x: .06, y: .53, w: .1, d: .01, h: 1.7, c: S.wd }, { x: 1.84, y: .53, w: .1, d: .01, h: 1.7, c: S.wd },
     { x: .04, y: .42, w: .14, d: .14, h: .04, z: 1.7, c: S.redD }, { x: 1.82, y: .42, w: .14, d: .14, h: .04, z: 1.7, c: S.redD },

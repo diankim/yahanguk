@@ -5,7 +5,7 @@ const ring = (cx, cy, cz, r, plane, n, c, s = .05, o = 0) => Array.from({ length
   const [x, y, z] = plane === 'xz' ? [cx + ca, cy, cz + sa] : plane === 'yz' ? [cx, cy + ca, cz + sa] : [cx + ca, cy + sa, cz];
   return { x: x - s / 2, y: y - s / 2, w: s, d: s, h: s, z: z - s / 2, c, o: o + (x + y) * .01 + (z > cz ? .001 : 0) }; });
 export const YARD = {
-  y_kite_pole: { name: '바람자루 장대', W: 1, D: 1, parts: [
+  y_kite_pole: { name: '바람자루 장대', W: 1, D: 1, sway: { from: 2.2 }, parts: [
     { ...flat(.5, .5, 0, 7, 3.5, S.st2), o: -9 }, { x: .2, y: .4, w: .2, d: .2, h: .1, c: S.st, o: -8 },
     { x: .26, y: .46, w: .07, d: .07, h: 2.5, z: .1, c: '#8a8a90', o: 0 }, { x: .26, y: .52, w: .07, d: .01, h: 2.5, z: .1, c: '#b8b8c0', o: .01 },
     { x: .25, y: .45, w: .09, d: .09, h: .06, z: 2.6, c: S.iron, o: .02 },

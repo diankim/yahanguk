@@ -26,7 +26,7 @@ export const YARD = {
     { t: 'ell', x: .78, y: .78, z: .64, rx: 1.4, ry: .8, c: S.white, flat: 1 }, { t: 'ell', x: .9, y: .9, z: .64, rx: 1.4, ry: .8, c: '#2a2a2e', flat: 1 }, { t: 'ell', x: 1.01, y: .78, z: .64, rx: 1.4, ry: .8, c: S.white, flat: 1 },
     { x: 1.22, y: 1.18, w: .14, d: .14, h: .12, z: .62, c: S.cream }, { x: 1.23, y: 1.19, w: .12, d: .12, h: .02, z: .72, c: '#b89860' },
     ...drum(1.7, 1.0, 6, .3, 0, S.st2, S.st3, S.st4), ...drum(1.0, 1.7, 6, .3, 0, S.st2, S.st3, S.st4)] },
-  y_hammock: { name: '나무 사이 그물 침상', W: 2, D: 1, pet: 'bed', parts: [
+  y_hammock: { name: '나무 사이 그물 침상', W: 2, D: 1, sway: { from: .5, to: 1.1 }, pet: 'bed', parts: [
     { t: 'ell', x: .14, y: .5, z: 0, rx: 5, ry: 2.5, c: S.bark }, { t: 'ell', x: 1.86, y: .5, z: 0, rx: 5, ry: 2.5, c: S.bark },
     post(.08, .44, 1.5, S.bark, .14), post(1.78, .44, 1.5, S.bark, .14), { x: .08, y: .57, w: .14, d: .01, h: 1.5, c: S.barkL }, { x: 1.78, y: .57, w: .14, d: .01, h: 1.5, c: S.barkL },
     { t: 'ell', x: .15, y: .5, z: 1.62, rx: 10, ry: 6, c: S.leafD }, { t: 'ell', x: .12, y: .46, z: 1.74, rx: 8, ry: 5, c: S.leaf }, { t: 'ell', x: .2, y: .42, z: 1.84, rx: 5, ry: 3, c: S.leafL },
@@ -69,7 +69,7 @@ export const YARD = {
     { x: .02, y: .02, w: 2.96, d: .05, h: .05, z: 2.12, c: '#8a6a38' }, { x: .02, y: 2.93, w: 2.96, d: .05, h: .05, z: 2.12, c: '#8a6a38' },
     { x: .5, y: 1.0, w: .6, d: .5, h: .05, z: 1.185, c: S.straw }, { t: 'ell', x: 1.9, y: 1.5, z: 1.24, rx: 6, ry: 4, c: '#3a8a3a' }, { t: 'ell', x: 1.9, y: 1.5, z: 1.24, rx: 4, ry: 2.6, c: '#58aa48', flat: 1 },
     { t: 'ell', x: 2.7, y: 2.9, z: .02, rx: 4, ry: 2, c: '#3a8a3a' }, { t: 'ell', x: 2.4, y: 2.95, z: .02, rx: 3, ry: 1.6, c: '#c8a83a' }] },
-  y_bal_shade: { name: '대발 드리운 그늘막', W: 2, D: 2, top: .3, parts: [
+  y_bal_shade: { name: '대발 드리운 그늘막', W: 2, D: 2, sway: { from: .3, to: 1.5 }, top: .3, parts: [
     post(.08, .08, 1.5, S.bamD, .08), post(1.84, .08, 1.5, S.bamD, .08), post(.08, 1.84, 1.5, S.bamD, .08), post(1.84, 1.84, 1.5, S.bamD, .08),
     ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => ({ x: .04 + i * .192, y: .04, w: .18, d: 1.92, h: .04, z: 1.5, c: i % 2 ? S.bam : S.bamL })),
     { x: .04, y: .04, w: 1.92, d: .04, h: .06, z: 1.48, c: S.bamD }, { x: .04, y: 1.92, w: 1.92, d: .04, h: .06, z: 1.48, c: S.bamD },
