@@ -32,7 +32,15 @@ const glow = [], tint = sceneTint(phase, wx, true), ox = W / 2 - room.O.x, oy = 
 for (let y = 0; y < room.H; y++) for (let x = 0; x < room.W; x++) { const i = (y * room.W + x) * 4; let same = true; for (let k = 0; k < 3; k++) if (A.data[i + k] !== B.data[i + k]) same = false; if (same) continue; const X = x + ox, Y = y + oy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = (Y * W + X) * 4, oc = [A.data[i], A.data[i + 1], A.data[i + 2]], tc = tint(oc); if (tc === oc) glow.push([X, Y]); img.data[j] = tc[0]; img.data[j + 1] = tc[1]; img.data[j + 2] = tc[2]; img.data[j + 3] = 255; }
 const LIT = { b_stall4: [1, 1, 22], b_table: [1, 1, 14], b_tent1: [1.6, 2.2, 6], b_tent2: [1.6, 2.2, 6] };
 for (const [, , k, x, y] of L) { const l = LIT[k]; if (!l) continue; const gx = x + l[0] / 2, gy = y + l[1] / 2, X = W / 2 + (gx - gy) * 16, Y = OY + (gx + gy) * 8 - l[2]; for (let n = 0; n < 4; n++) glow.push([X, Y]); }
-sceneLights(img.data, W, H, glow, phase, wx);
+const night = phase !== 'day', EX = [], at = (gx, gy) => [W / 2 + (gx - gy) * 16, OY + (gx + gy) * 8];
+const px = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const j = (y * W + x) * 4; img.data[j] = c[0]; img.data[j + 1] = c[1]; img.data[j + 2] = c[2]; };
+const LCOL = [[[214, 64, 48], [255, 150, 90]], [[232, 150, 52], [255, 222, 140]], [[204, 82, 120], [255, 176, 196]]];
+const lantern = (x, y, k, big) => { const [b, l] = LCOL[k % 3], on = night ? l : b, w = big ? 3 : 2, h = big ? 5 : 3; for (let yy = 0; yy < h; yy++) for (let xx = -w; xx <= w; xx++) { const e = Math.abs(xx) === w || yy === 0 || yy === h - 1; px(x + xx, y + yy, e ? tint(b) : (night && Math.abs(xx) < w - (big ? 1 : 0) ? [255, 238, 190] : tint(on))); } px(x, y - 1, tint([60, 40, 30])); px(x, y + h, tint([60, 40, 30])); if (night) EX.push([x, y + 2, big ? 46 : 26, big ? .7 : .32]); };
+const string = (a0, a1, n, sag, hgt) => { const [x0, y0] = at(...a0), [x1, y1] = at(...a1); const pts = []; for (let i = 0; i <= 200; i++) { const t = i / 200, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t - hgt + Math.sin(Math.PI * t) * sag; px(x, y, tint([70, 50, 40])); pts.push([x, y]); } for (let k = 1; k < n; k++) { const [x, y] = pts[Math.round(k / n * 200)]; lantern(x, y + 1, k, false); } };
+const post = (gx, gy, k) => { const [x, y] = at(gx, gy); for (let v = 0; v < 30; v++) { px(x, y - v, tint([74, 50, 36])); px(x + 1, y - v, tint([104, 74, 52])); } for (let d = -4; d <= 5; d++) px(x + d, y - 30, tint([74, 50, 36])); lantern(x + 4, y - 29, k, true); };
+string([0, N], [0, 0], 9, 10, 22); string([0, 0], [N, 0], 9, 10, 22); string([0, N * .55], [N * .55, 0], 7, 14, 30);
+post(N + .4, N * .35, 1); post(N * .35, N + .4, 1); post(N + .4, N + .4, 0); post(N * .7, N + .5, 2); post(N + .5, N * .7, 2);
+sceneLights(img.data, W, H, glow, phase, wx, EX);
 const cx0 = 80, cy0 = 40, cw = 1100, ch = 760; cv.width = cw; cv.height = ch; ctx.putImageData(img, -cx0, -cy0); cv.style.width = cw * 1.0 + 'px'; cv.style.height = ch * 1.0 + 'px';
 document.getElementById('lg').innerHTML = L.filter(r => r[1]).map(r => `<div><b>${r[0]}</b> ${r[1]}</div>`).join('');
 window.done = 1;
