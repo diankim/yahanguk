@@ -148,20 +148,62 @@ export const KINDS = {
 const hsl = h => { let [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; if (mx === mn) return [0, 0, l]; const d = mx - mn, s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); let hh = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [hh * 60, s, l]; };
 const hex = (h, s, l) => { const f = n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
 const tint = (c, v) => { const [h, s, l] = hsl(c); if (s < .18 || l < .12 || l > .93) return c; return hex((h + (v.h || 0) + 360) % 360, Math.max(0, Math.min(1, s * (v.s ?? 1))), Math.max(0, Math.min(1, l + (v.l || 0)))); };
+const A = (x, y, rows, pal) => ({ x, y, rows, pal });
+const M2 = (x, y, rows, pal) => [A(x, y, rows, pal), A(W - x - Math.max(...rows.map(r => r.length)), y, rows.map(r => [...r].reverse().join('')), pal)];
+const rect = (x0, y0, x1, y1) => { const o = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) o.push([x, y]); return o; };
 export const VARIANTS = {
-  bigeum: [{}, { h: -18, s: 1.2 }, { s: .25, l: .08 }, { h: 175, s: .9 }],
-  sugwi: [{}, { h: 40 }, { h: -60 }, { h: 160, s: .8 }],
-  gapgak: [{}, { h: 25, l: .04 }, { h: 200, s: .8 }, { h: -40 }],
-  mokryeong: [{}, { h: -70 }, { h: -95, l: .05 }, { s: .4 }],
-  yeonggwi: [{}, { h: 60 }, { h: 180 }, { h: -60 }],
-  dokchung: [{}, { h: 90 }, { h: -80 }, { h: 160 }],
-  eunhyeong: [{}, { h: 120 }, { h: -150 }, { h: 30 }],
-  gunchung: [{}, { h: -25 }, { h: 160, s: .7 }, { s: .3 }],
-  geumju: [{}, { h: 130 }, { h: -150 }, { h: 60 }],
-  gyeongyo: [{}, { h: -30, s: .6 }, { h: 160 }, { h: 230 }],
-  pabong: [{}, { h: 220 }, { h: 100 }, { h: 30, l: .05 }],
-  cheonsang: [{}, { h: 50 }, { h: 200 }, { h: -60 }],
-  geogoe: [{}, { h: 180, s: .8 }, { h: -20, s: 1.4 }, { l: -.1 }],
+  bigeum: [{ n: '갈색 부엉이' },
+    { n: '붉은 깃', swap: { '#a8784a': '#c8503a', '#c89a64': '#e8805a', '#6e4a2c': '#8a2a20' }, mark: [...M2(9, 0, ['.R', 'RR', '.R'], { R: '#e8805a' })] },
+    { n: '흰 점박이', swap: { '#a8784a': '#e8e4dc', '#c89a64': '#f8f6f0', '#6e4a2c': '#a8a094' }, mark: [A(7, 5, ['K...K....K', '..K...K...', 'K....K..K.', '..K......K'], { K: '#4a4038' }), A(18, 5, ['K...K', '..K..', 'K...K'], { K: '#4a4038' })] },
+    { n: '파랑 눈테', swap: { '#a8784a': '#3a6ab0', '#c89a64': '#6a9ad8', '#6e4a2c': '#22406a', '#f6f0e6': '#f0f4f8' }, mark: [A(4, 12, ['KKKKKKKKKKKKKKKKKKKKKK'], { K: '#1a1c2a' })] }],
+  sugwi: [{ n: '청록 물귀' },
+    { n: '줄무늬', mark: [A(7, 6, ['.TTTTTTTTTTTTTT.'], { T: '#3a8a86' }), A(5, 9, ['TTTTTTTTTTTTTTTTTTTT'], { T: '#3a8a86' })] },
+    { n: '비단잉어', swap: { '#8fd0c8': '#f8f4ee', '#c0ece4': '#ffffff', '#5aa8a4': '#d8d0c8', '#4a9ac0': '#e86a30', '#a8dcf0': '#f8a870', '#4a9894': '#d8c0b0' }, mark: [A(8, 5, ['.OOO..', 'OOOOO.', '.OOOO.', '..OO..'], { O: '#e86a30' }), A(17, 8, ['OO.', 'OOO', '.OO'], { O: '#e86a30' })] },
+    { n: '초롱 아귀', swap: { '#8fd0c8': '#2a3a5a', '#c0ece4': '#3a5078', '#5aa8a4': '#1a2438', '#4a9ac0': '#1a2438', '#a8dcf0': '#3a5078', '#f0d060': '#c8f0ff', '#4a9894': '#1a2438', '#24485a': '#c8f0ff' }, mark: [A(17, 0, ['..oO', '.L..', 'L...'], { o: '#fff8c0', O: '#f0d040', L: '#2a3a5a' })] }],
+  gapgak: [{ n: '붉은 게' },
+    { n: '흰 점 게', mark: [A(6, 5, ['..w......w..w...', 'w....w.......w..', '...w....w.w....w', '.w....w.....w...'], { w: '#f8e8d8' })] },
+    { n: '푸른 가재', swap: { '#d0503a': '#3a6ab8', '#f08a5a': '#6a9ae0', '#9a3222': '#1e3a78', '#b84030': '#2a4a8a' }, mark: [...M2(0, 3, ['L..', '.L.', '..L'], { L: '#1e3a78' })] },
+    { n: '소라 집게', swap: { '#d0503a': '#e8d0b0', '#f08a5a': '#f8ecd8', '#9a3222': '#b8906a' }, mark: [A(10, 4, ['..DDDDDDDD..', '.D........D.', 'D..DDDDDD..D', 'D.D......D.D', 'D.D..DD..D.D', 'D..D....D..D', '.D..DDDD..D.'], { D: '#9a6a40' })] }],
+  mokryeong: [{ n: '푸른 잎' },
+    { n: '가을 단풍', swap: { '#5aa040': '#d86a2a', '#8ac860': '#f0a040', '#3a7030': '#a83a1a' } },
+    { n: '벚꽃', swap: { '#5aa040': '#f0b0c8', '#8ac860': '#fbe0ea', '#3a7030': '#d880a0' }, mark: [A(5, 5, ['w....w...w....w...w', '...w....w...w....w.', '.w...w.....w...w...'], { w: '#ffffff' })] },
+    { n: '눈 쌓인 솔', swap: { '#5aa040': '#2e5a3a', '#8ac860': '#4a7a50', '#3a7030': '#1e3a28', '#a07850': '#7a5a40' }, mark: [A(6, 3, ['..wwwwwwwwwwwwwwww..', 'wwwwwwww....wwwwwwww', 'ww......ww......w..w'], { w: '#f4f8fc' })] }],
+  yeonggwi: [{ n: '연보라 넋' },
+    { n: '등불 넋', swap: { '#5ac8d8': '#f08a30', '#c8f6f8': '#fbd080', '#d8d4f0': '#f6e0c8', '#f0eefc': '#fff4e4', '#a8a0d0': '#d8b090' }, mark: [A(13, 0, ['.oo.', 'oOOo'], { o: '#fbd080', O: '#f08a30' })] },
+    { n: '별빛 넋', swap: { '#d8d4f0': '#3a3a7a', '#f0eefc': '#5a5aa0', '#a8a0d0': '#24245a', '#2a2440': '#f8f0a0', '#ecb4d4': '#7a7ad0' }, mark: [A(7, 6, ['w.......w..', '....w......', '.......w...', '..w.......w'], { w: '#ffffff' }), A(11, 28, ['w...w', '..w..'], { w: '#ffffff' })] },
+    { n: '붉은 인장', swap: { '#d8d4f0': '#f4f0ea', '#f0eefc': '#ffffff', '#a8a0d0': '#c8c0b4' }, mark: [A(13, 8, ['RRRR', 'R.RR', 'RR.R', 'RRRR'], { R: '#c83030' })] }],
+  dokchung: [{ n: '보라 독충' },
+    { n: '지네', swap: { '#8a5ab8': '#a83a28', '#b08ad8': '#d86a48', '#5e3a88': '#6a1a14', '#e0d040': '#f0a020' }, mark: [...M2(6, 25, ['QQ', '..', 'QQ', '..', 'QQ'], { Q: '#6a1a14' })] },
+    { n: '눈알 애벌레', swap: { '#8a5ab8': '#6ab040', '#b08ad8': '#9ad870', '#5e3a88': '#3a7a2a', '#e0d040': '#f8e060' }, mark: [...M2(6, 6, ['.KK.', 'KYYK', 'KYKK', '.KK.'], { K: '#1a1a14', Y: '#f8e060' })] },
+    { n: '붉은 모래시계', swap: { '#8a5ab8': '#2a2430', '#b08ad8': '#4a4058', '#5e3a88': '#141018', '#e0d040': '#2a2430', '#1a1020': '#e83030' }, mark: [A(13, 25, ['RRRR', '.RR.', '.RR.', 'RRRR'], { R: '#d82a2a' })] }],
+  eunhyeong: [{ n: '검은 그림자' },
+    { n: '붉은 여우', swap: { '#2e2a3a': '#c8602a', '#4a445c': '#e08a4a', '#1c1826': '#2a1a14' }, mark: [A(10, 15, ['..WWWWWWWW..', '.WWWWWWWWWW.', '..WWWNNWWW..', '...WWWWWW...', '....WWWW....', '.....WW.....'].map(r => r.slice(0)), { W: '#f8f0e4', N: '#2a1a14' }), ...M2(4, 2, ['P', 'PP'], { P: '#e8a0a0' })] },
+    { n: '두 꼬리', swap: { '#f0d040': '#e84040', '#7a5a10': '#7a1010' }, mark: [A(3, 23, ['ww....', 'wKKk...', 'KKkKK..', '.KKKKK.', '..KKKKK', '...KKKK', '....KKK'], { K: '#2e2a3a', k: '#4a445c', w: '#d8d4e8' }), A(14, 6, ['ww'], { w: '#e8e4f0' })] },
+    { n: '반달 회색', swap: { '#2e2a3a': '#6e6e7a', '#4a445c': '#9a9aa6', '#1c1826': '#2a2a34', '#f0d040': '#a8e0f0', '#7a5a10': '#2a5a7a' }, mark: [A(13, 5, ['.SS.', 'S...', 'S...', '.SS.'], { S: '#f8f0c8' }), ...M2(5, 13, ['D.', '.D', 'D.'], { D: '#3a3a44' })] }],
+  gunchung: [{ n: '꿀벌' },
+    { n: '말벌', swap: { '#f0c030': '#f08a20', '#f8e070': '#f8b850', '#c08a18': '#b85a10' }, mark: [...M2(6, 9, ['KK...', '..KKK'], { K: '#2a2018' })] },
+    { n: '털 나방', swap: { '#f0c030': '#f0ece0', '#f8e070': '#ffffff', '#c08a18': '#c8bca8', '#2a2018': '#a89a80', '#cfe6f6': '#e8dcc0', '#f4fbff': '#f8f0e0' }, mark: [...M2(5, 0, ['F.F', '.FF', 'F.F'], { F: '#a89a80' })], clear: [] },
+    { n: '청벌', swap: { '#f0c030': '#4a8ad8', '#f8e070': '#8ab8f0', '#c08a18': '#2a5aa0' }, mark: [A(8, 5, ['w.......w', '...w..w..'], { w: '#e0f0ff' })] }],
+  geumju: [{ n: '돌 해태' },
+    { n: '쌍뿔 금해치', swap: { '#9aa0a8': '#d8b060', '#c0c6cc': '#f0d890', '#6a7078': '#9a7830', '#4a7a6a': '#3a5a9a', '#8ab8a8': '#7a9ad8' }, clear: rect(12, 1, 17, 2), mark: [A(12, 2, ['SSSSSS'], { S: '#d8b060' }), ...M2(7, 0, ['.h', 'hH', 'HH'], { h: '#f0e0a0', H: '#d8c070' })] },
+    { n: '이끼 석등', swap: { '#1a1418': '#e83030', '#ffffff': '#ffd0a0' }, mark: [A(4, 5, ['GG.......g.....', '.G..........GG.', '.........g...G.', 'g..............'], { G: '#5a8a3a', g: '#8ab860' }), A(19, 15, ['D.', '.D', '.D', 'D.'], { D: '#4a5058' })] },
+    { n: '청동 사자', swap: { '#9aa0a8': '#5a9a88', '#c0c6cc': '#8ac8b4', '#6a7078': '#2e6a5a', '#4a7a6a': '#c8402a', '#8ab8a8': '#f07850', '#8a2a2a': '#3a1a1a' }, mark: [A(13, 26, ['.GG.', 'GgGG', 'GGGG', '.GG.'], { G: '#e0b030', g: '#fff0a0' })] }],
+  gyeongyo: [{ n: '청동 거울' },
+    { n: '옥 거울', swap: { '#c8a040': '#4aa880', '#f0d070': '#8ad8b0', '#8a6a20': '#2a6a50', '#d8e4ec': '#e0f4ec' }, mark: [A(8, 5, ['D.....', '.D....', '..D...', '..D...', '...D..'], { D: '#9ab8a8' }), A(18, 15, ['..D', '.D.', 'D..'], { D: '#9ab8a8' })] },
+    { n: '옻칠 거울', swap: { '#c8a040': '#3a1a1a', '#f0d070': '#6a3a30', '#8a6a20': '#140a0a', '#d8e4ec': '#e8dcd0' }, mark: [A(7, 4, ['R...........R...', '................', 'R..............R'], { R: '#d83a3a' }), A(6, 12, ['R', '.', '.', 'R'], { R: '#d83a3a' }), A(23, 12, ['R', '.', '.', 'R'], { R: '#d83a3a' })] },
+    { n: '달 새김', swap: { '#c8a040': '#b8c0cc', '#f0d070': '#eef2f8', '#8a6a20': '#7a8290', '#d8e4ec': '#c8d4e8' }, mark: [A(17, 5, ['.ww', 'w..', 'w..', '.ww'], { w: '#ffffff' })] }],
+  pabong: [{ n: '붉은 도깨비' },
+    { n: '외뿔 푸른', swap: { '#d85a48': '#4a6ad8', '#a03a30': '#2a3a98', '#f08a70': '#7a9af0' }, clear: [[1, 0], [1, 1], [2, 1], [2, 2], [3, 2], [2, 3], [3, 3], [4, 3], [3, 4], [4, 4], [4, 5]].flatMap(([x, y]) => [[x, y], [W - 1 - x, y]]), mark: [A(13, 0, ['.hh.', 'hHHh', 'HHHH'], { h: '#f0e4c8', H: '#c8b898' })] },
+    { n: '범 무늬', swap: { '#d85a48': '#e8a040', '#a03a30': '#b87020', '#f08a70': '#f8c070' }, mark: [...M2(4, 10, ['KK..', '.KK.', '....', 'KK..', '.K..'], { K: '#2a1e1a' }), A(13, 9, ['.KK.', 'K..K'], { K: '#2a1e1a' })] },
+    { n: '세 눈', swap: { '#d85a48': '#9a5ac8', '#a03a30': '#6a3a98', '#f08a70': '#c08af0' }, mark: [A(13, 9, ['.EE.', 'EPPE', '.EE.'], { E: '#ffe060', P: '#1a1010' })] }],
+  cheonsang: [{ n: '흰 두루미' },
+    { n: '구름 갓', clear: rect(0, 0, 29, 2), mark: [A(9, 0, ['..ccc..cc.', '.cCCCccCCc', 'ccCCCCCCCC'], { c: '#ffffff', C: '#dce8f4' }), A(19, 1, ['c', 'C'], { c: '#ffffff', C: '#dce8f4' }), ...M2(8, 15, ['R.', 'RR'], { R: '#e86a6a' })] },
+    { n: '금빛 봉황', swap: { '#f8f8f4': '#f8d870', '#e2e4ec': '#e8b840', '#c4c8d4': '#c08a28', '#2a2a30': '#c83a2a', '#e04040': '#e85a20', '#eef0f4': '#f0c860', '#ffffff': '#fff0b0' }, clear: rect(0, 0, 29, 2), mark: [A(12, 0, ['..rr..', '.rRRr.', 'rRRRRr'], { r: '#f8a040', R: '#e85a20' })] },
+    { n: '먹 두루미', swap: { '#f8f8f4': '#3a3a44', '#e2e4ec': '#54546a', '#c4c8d4': '#24242e', '#2a2a30': '#f8f8f4', '#f0d060': '#c8d0e0', '#eef0f4': '#3a3a44' }, mark: [A(9, 11, ['.WWWWWWWWWW.', 'WWWWWWWWWWWW', 'WWWWWWWWWWWW', '.WWWWWWWWWW.'], { W: '#f8f8f4' }), A(11, 12, ['EE', 'EG'], { E: '#1a1a2a', G: '#ffffff' }), A(17, 12, ['EE', 'GE'], { E: '#1a1a2a', G: '#ffffff' })] }],
+  geogoe: [{ n: '바위 거인' },
+    { n: '수정 거인', swap: { '#f0c040': '#80e0ff' }, mark: [A(8, 0, ['..c...', '.cC.c.', '.cCcC.'], { c: '#c8f0ff', C: '#5aa8d8' }), A(17, 0, ['.c....', 'cC.c..', 'cCcCc.'], { c: '#c8f0ff', C: '#5aa8d8' }), A(4, 22, ['.c', 'cC'], { c: '#c8f0ff', C: '#5aa8d8' })] },
+    { n: '용암 거인', swap: { '#8a7a6a': '#3a3030', '#a8988a': '#4a4040', '#5e5248': '#241c1c', '#f0c040': '#ff6020', '#3a2a22': '#f07a20' }, mark: [A(6, 4, ['O.......', '.O......', '.O..O...', '..O.O...'], { O: '#f07a20' }), A(19, 13, ['O.', 'O.', '.O', '.O', 'O.'], { O: '#f07a20' }), A(11, 27, ['O..', '.OO', '...', 'O..'], { O: '#f07a20' })] },
+    { n: '눈 덮인 거인', swap: { '#8a7a6a': '#8a92a0', '#a8988a': '#a8b0bc', '#5e5248': '#5a6270' }, mark: [A(4, 1, ['.....wwwwwwwwwwwwwwww.....', '...wwwwwwwwwwwwwwwwwwww...', '.wwwww..wwwwwwwwww..wwww..', 'ww........ww...........ww.'], { w: '#f4f8fc' }), A(5, 9, ['w.w...w.....w.w...w'], { w: '#d8ecf8' })] }],
 };
 const PP = { W: '#8a6a40', w: '#b08a58', B: '#c8a070', b: '#8a6a30', g: '#5aa040', G: '#8ac860', H: '#6a4a2a', M: '#5c6470', m: '#9aa4b0', L: '#a8aeb8', l: '#d8dce2', K: '#1a1418', P: '#f4ecd8', p: '#d8ccb0', Y: '#e86a9a', y: '#f4a8c4', N: '#2a3a6a', n: '#4a5a9a', S: '#f0d060', R: '#c84040' };
 export const PROPS = {
@@ -180,7 +222,10 @@ export function folkPixels(kind, opt = {}) {
   if (k.noFeet) for (let i = 32 * W; i < H * W; i++) px[i] = null;
   if (k.paint) for (let y = HEAD; y < H; y++) for (let x = 0; x < W; x++) { const c = px[y * W + x]; if (c && c !== OUT) { const n = k.paint(x, y, c); if (n) px[y * W + x] = n; } }
   for (const [x, y, c] of [...k.head(), ...(k.body ? k.body() : [])]) { if (x < 0 || y < 0 || x >= W || y >= H) continue; px[y * W + x] = c; mine.add(y * W + x); }
-  for (let i = 0; i < px.length; i++) if (px[i] && px[i] !== OUT) px[i] = tint(px[i], v);
+  const sw = v.swap || {};
+  for (let i = 0; i < px.length; i++) if (px[i] && px[i] !== OUT) px[i] = sw[px[i]] || tint(px[i], v);
+  for (const [x, y] of v.clear || []) { px[y * W + x] = null; mine.delete(y * W + x); }
+  for (const m of v.mark || []) for (const [x, y, c] of art(m.x, m.y, m.rows, m.pal)) { if (x < 0 || y < 0 || x >= W || y >= H) continue; px[y * W + x] = c; mine.add(y * W + x); }
   const pr = PROPS[opt.prop];
   if (pr) for (const a of [pr.art, pr.art2].filter(Boolean)) for (const [x, y, c] of art(a[0], a[1], a[2], PP)) { if (x < 0 || y < 0 || x >= W || y >= H) continue; px[y * W + x] = c; mine.add(y * W + x); }
   const out = px.slice();

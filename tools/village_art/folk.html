@@ -3,11 +3,11 @@
 <div class="g" id="g"></div>
 <script type="module">
 import { avatarPixels, defaultLook } from '../../assets/js/housing/avatarsprite.js';
-import { KINDS, folkPixels, FW, FH, PROPS } from './folk.js';
+import { KINDS, folkPixels, FW, FH, PROPS, VARIANTS } from './folk.js';
 const Q = new URLSearchParams(location.search);
 const S = Number(new URLSearchParams(location.search).get('s') || 6);
 const card = (name, px) => { const c = document.createElement('canvas'); c.width = FW; c.height = FH; const g = c.getContext('2d'); px.forEach((col, i) => { if (col) { g.fillStyle = col; g.fillRect(i % FW, Math.floor(i / FW), 1, 1); } }); c.style.width = FW * S + 'px'; c.style.height = FH * S + 'px'; const d = document.createElement('div'); d.className = 'c'; d.append(c, Object.assign(document.createElement('div'), { textContent: name })); document.getElementById('g').append(d); };
-if (Q.get('m') === 'var') { for (const k of Object.keys(KINDS)) for (let v = 0; v < 4; v++) card(KINDS[k].name + ' ' + (v + 1), folkPixels(k, { v })); }
+if (Q.get('m') === 'var') { for (const k of Object.keys(KINDS)) for (let v = 0; v < 4; v++) card(KINDS[k].name + ' · ' + (VARIANTS[k][v].n || v + 1), folkPixels(k, { v })); }
 else if (Q.get('m') === 'prop') { const ks = Object.keys(KINDS); Object.keys(PROPS).forEach((p, i) => card(PROPS[p].name, folkPixels(ks[(i * 3 + 1) % ks.length], { prop: p, v: i % 4 }))); }
 else { card('내 모습(비교)', avatarPixels(defaultLook('artificer'))); for (const k of Object.keys(KINDS)) card(KINDS[k].name, folkPixels(k)); }
 window.done = 1;
