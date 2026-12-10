@@ -89,6 +89,28 @@ $n$ where note_id = '4.0.0' and position('[화면] 제작 목록·가방·퀘스
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261210010000', now())
   on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;
+do $m$
+declare d text := pg_get_functiondef('public.world_housing_room_rules()'::regprocedure);
+begin
+  if position('"store": {"base": 100, "per_size": 20, "per_room": 40}' in d) > 0 then return; end if;
+  if position('"store": {"base": 50, "per_size": 10, "per_room": 20}' in d) = 0 then raise exception 'store rule not found'; end if;
+  execute replace(d, '"store": {"base": 50, "per_size": 10, "per_room": 20}', '"store": {"base": 100, "per_size": 20, "per_room": 40}');
+end $m$;
+
+do $m$
+declare d text := pg_get_functiondef('public.world_realm_bond_rules()'::regprocedure);
+begin
+  if position('한울땅 한식구' in d) > 0 then execute replace(d, '한울땅 한식구', '건넛누리 한식구'); end if;
+end $m$;
+
+update public.world_patch_notes set body = body
+  || case when position('## ' || '12월 10일' || ' 업데이트' in body) = 0
+       then E'\n## ' || '12월 10일' || E' 업데이트\n' else '' end
+  || $n$- [별채] 곳간 칸을 두 배로 늘렸습니다(이미 넓힌 별채에도 바로 적용).
+$n$ where note_id = '4.0.0' and position('[별채] 곳간 칸을 두 배로' in body) = 0;
+
+insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261210020000', now())
+  on conflict (key) do update set value = excluded.value, changed_at = excluded.changed_at;
 
 -- 배포 끝: 앞에서 켠 inherit을 원래대로
 do $i$ declare x text; begin for x in select r from yh_inh loop execute format('grant %I to postgres with inherit false', x); end loop; end $i$;
