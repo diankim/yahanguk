@@ -32,7 +32,7 @@ function jangSpr() {
     const midx = y => cx + Math.sin((y + seed * 7) / 11) * 1.6 + Math.sin((y + seed) / 4.3) * .5, hw = y => half + Math.sin((y + seed * 5) / 9) * .9;
     for (let y = top; y <= bot; y++) { const m = midx(y), w = hw(y); for (let x = Math.floor(m - w); x <= Math.ceil(m + w); x++) { const t = (x - (m - w)) / (2 * w); let c = t < .2 ? 4 : t > .78 ? 2 : 3; if (hh(x, y >> 1) < .12) c = c === 4 ? 3 : 2; if (Math.abs(x - m) > w + .4) continue; set(x, y, c); } }
     const fy = top + 14, m = midx(fy);
-    if (hat === 'lattice') { for (let y = top - 9; y < top + 1; y++) for (let x = Math.round(m - half - 1); x <= Math.round(m + half + 1); x++) set(x, y, ((x + y) % 3 === 0 || (x - y) % 3 === 0) ? 6 : 2); for (const sd of [-1, 1]) for (let k = 1; k <= 8; k++) { const x = Math.round(m + sd * (half + k)), y = top - 6 - (k > 6 ? 1 : 0); set(x, y, k > 6 ? 4 : 2); set(x, y + 1, 2); if (k > 5) set(x, y - 1, 3); } }
+    if (hat === 'lattice') { for (let y = top - 9; y < top + 1; y++) for (let x = Math.round(m - half - 1); x <= Math.round(m + half + 1); x++) set(x, y, ((x + y) % 3 === 0 || (x - y) % 3 === 0) ? 6 : 2); for (let x = Math.round(m + half + 1); x < Math.round(m + half + 9); x++) { set(x, top - 6, 2); set(x, top - 5, 2); } }
     else for (let k = -5; k <= 5; k++) { const len = 6 + ((k * 7 + 11) % 5) + (k === 0 ? 4 : 0); for (let i = 0; i < len; i++) set(m + k * .9 + (k * i) / 12, top - i, i > len - 2 ? 4 : (k % 2 ? 2 : 3)); }
     for (let x = Math.round(m - half + 1); x <= Math.round(m + half - 1); x++) set(x, fy - 4, 6);
     for (const sx of [-1, 1]) { const ex = m + sx * (half * .45); for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 1; dy++) if (dx * dx / 5 + dy * dy / 3 <= 1) set(ex + dx, fy + dy, 5); set(ex, fy, 6); set(ex + sx * .6, fy, 6); set(ex, fy - 1, 6); }
@@ -40,7 +40,7 @@ function jangSpr() {
     for (let x = Math.round(m - half + 2); x <= Math.round(m + half - 2); x++) { set(x, fy + 10, 6); set(x, fy + 11, x % 2 ? 5 : 6); set(x, fy + 12, 5); set(x, fy + 13, 6); }
     for (let k = 0; k < 6; k++) { const y = fy + 18 + k * 6, mx = midx(y); set(mx - 1, y, 6); set(mx, y, 6); set(mx + 1, y, 6); set(mx, y + 1, 6); set(mx, y + 2, 6); set(mx - 1, y + 3, 6); set(mx + 1, y + 3, 6); }
   };
-  pole(16, 14, 97, 6.2, 0, 'lattice'); pole(35, 26, 100, 5.6, 3, 'hair');
+  pole(14, 14, 97, 6.2, 0, 'lattice'); pole(33, 26, 100, 5.6, 3, 'hair');
   const ol = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!g[y][x] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const v = g[y + b]?.[x + a]; return v && v !== 9; })) ol.push([x, y]); for (const [x, y] of ol) g[y][x] = 1;
   const rows = g.map(r => r.map(c => c ? c.toString(16) : '.').join('')).join('');
   return { w: W, h: H, pal: ['#000', '#1e1814', '#5a4a3c', '#7a6a58', '#9a8a74', '#f0e8d8', '#1e1a1a', '#000', '#000', '#9a8a6a'], front: rows };
