@@ -8,13 +8,20 @@ const stall = (name, canopy, canopyD, goods) => ({ name, W: 1, D: 1, parts: [
 const tent = (c, cD) => ({ name: '천막', W: 2, D: 2, parts: [
   ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => box(.08 + i * .115, .1, 1.84 - i * .23, 1.8, .16, i * .16, i % 2 ? cD : c)),
   box(.7, 1.85, .6, .05, .5, 0, '#3a2a20'), box(.98, .05, .04, .04, 1.5, 0, S.wdD)] });
-const onsen = (W, D) => ({ name: '등 위 온천', W, D, parts: [
-  box(.1, .1, W - .2, D - .2, .04, 0, S.st2), box(.3, .3, W - .6, D - .6, .05, .04, S.water),
-  ...[[W * .32, D * .34, 13, 6], [W * .68, D * .62, 11, 5], [W * .5, D * .8, 8, 4]].map(([x, y, rx, ry]) => ({ t: 'ell', x, y, z: .1, rx, ry, c: S.waterL, flat: 1 })),
-  ...[[.1, .1, W - .2, .2], [.1, D - .3, W - .2, .2], [.1, .3, .2, D - .6], [W - .3, .3, .2, D - .6]].map(([x, y, w, d], i) => box(x, y, w, d, .22, 0, i % 2 ? S.st : S.st3)),
-  { t: 'ell', x: W - .4, y: .4, z: .22, rx: 7, ry: 4.5, c: S.st2 }, { t: 'ell', x: .5, y: D - .5, z: .22, rx: 6, ry: 4, c: S.st }, { t: 'ell', x: W * .55, y: .25, z: .22, rx: 5, ry: 3, c: S.st3 },
-  box(W - .75, D - .7, .3, .3, .22, .22, S.wdD), box(W - .72, D - .67, .24, .24, .02, .44, S.wdL),
-  ...[[W * .3, D * .4, .5, 7], [W * .55, D * .5, .85, 6], [W * .35, D * .6, 1.1, 5], [W * .75, D * .35, .7, 5]].map(([x, y, z, r]) => ({ t: 'ell', x, y, z, rx: r, ry: r * .7, c: S.steam }))] });
+const onsen = (W, D) => {
+  const cx = W / 2, cy = D / 2, at = (dx, dy) => [cx + (dx / 16 + dy / 8) / 2, cy + (dy / 8 - dx / 16) / 2];
+  const RX = (W + D) * 7.2, RY = (W + D) * 3.6, ROCK = ['#6e6068', '#7c6e74', '#62565e', '#8a7c80'];
+  const water = [[0, 0, RX + 3, RY + 2.5, '#3e7c98'], [0, 0, RX, RY, S.water], [-RX * .18, -RY * .12, RX * .62, RY * .55, '#74c0dc']].map(([dx, dy, rx, ry, c], i) => { const [x, y] = at(dx, dy); return { t: 'ell', x, y, z: .02, rx, ry, c, flat: 1, o: -20 + i }; });
+  const ripples = [[-RX * .35, -RY * .2, 9, 2], [RX * .25, RY * .1, 12, 2.5], [-RX * .05, RY * .45, 7, 1.5], [RX * .45, -RY * .4, 6, 1.4]].map(([dx, dy, rx, ry], i) => { const [x, y] = at(dx, dy); return { t: 'ell', x, y, z: .03, rx, ry, c: S.waterL, flat: 1, o: -16 + i * .01 }; });
+  const rocks = [];
+  for (let k = 0, n = 30; k < n; k++) {
+    const a = k / n * Math.PI * 2 + (k % 3) * .05, jit = ((k * 7) % 5) / 5, r = 4.6 + ((k * 5) % 4) * .9, [x, y] = at(Math.cos(a) * (RX + 2 + jit * 1.5), Math.sin(a) * (RY + 1.5 + jit * .8));
+    rocks.push({ t: 'ell', x, y, z: .05, rx: r, ry: r * .6, c: ROCK[k % 4] }, { t: 'ell', x: x - .03, y: y - .03, z: .05 + r * .028, rx: r * .78, ry: r * .38, c: k % 2 ? '#e6e0e4' : '#d4ccd2', flat: 1 });
+  }
+  const steam = [[-RX * .3, -RY * .1, .5, 8], [RX * .15, RY * .05, .85, 7], [-RX * .1, RY * .2, 1.15, 6], [RX * .35, -RY * .25, .7, 6]].map(([dx, dy, z, r]) => { const [x, y] = at(dx, dy); return { t: 'ell', x, y, z, rx: r, ry: r * .7, c: S.steam, o: 99 }; });
+  const [bx, by] = at(RX * .7, RY * .55);
+  return { name: '등 위 온천', W, D, parts: [...water, ...ripples, ...rocks, box(bx, by, .26, .26, .2, .05, S.wdD), box(bx + .03, by + .03, .2, .2, .02, .25, S.wdL), ...steam] };
+};
 const kinder = n => ({ name: '동무 유치원', W: n, D: n, parts: [
   box(.1, 0, n - .2, .1, .28, 0, S.wdL), box(0, .1, .1, n - .2, .28, 0, S.wdL), box(.1, n - .1, n / 2 - .8, .1, .28, 0, S.wdL), box(n / 2 + .7, n - .1, n / 2 - .8, .1, .28, 0, S.wdL), box(n - .1, .1, .1, n - .2, .28, 0, S.wdL),
   ...[[0, 0], [n - .1, 0], [0, n - .1], [n - .1, n - .1], [n / 2 - .75, n - .1], [n / 2 + .65, n - .1], [n / 2 - .05, 0], [0, n / 2 - .05], [n - .1, n / 2 - .05]].map(([x, y]) => box(x, y, .12, .12, .42, 0, S.red)),
