@@ -330,35 +330,68 @@ function sand(cv, L, y0) {
 }
 function drawBeast(cv, L, iso, N) {
   const lt = c => { let r = mixc(c, L.amb, L.ambK * .6); if (L.phase === 'night') r = mixc(r, [24, 40, 72], .55); if (L.phase === 'dusk') r = mixc(r, [110, 60, 70], .22); return r; };
-  const [tx, ty] = iso(0, 0), [lx, ly] = iso(0, N), [rx, ry] = iso(N, 0), [bx, by] = iso(N, N);
-  const cx = (lx + rx) / 2, cy = (ty + by) / 2, ecy = cy + 70, erx = 300, ery = 150, W = cv.w, H = cv.h;
-  const K = new Float32Array(W * H).fill(-1), ID = new Int16Array(W * H).fill(-1);
-  const mark = (x, y, k, id) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; K[y * W + x] = Math.max(0, Math.min(1, k)); ID[y * W + x] = id; };
-  const tube = (pts, r0, r1, base, id) => { const seg = pts.length - 1; for (let k = 0; k < seg; k++) for (let t = 0; t <= 1; t += .02) { const f = (k + t) / seg, x0 = pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t, y0 = pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t, r = r0 + (r1 - r0) * f; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { if (x * x + y * y > r * r) continue; mark(x0 + x, y0 + y, base + .32 * (y / r) + .14 * (x / r), id); } } };
-  const leg = (x0, back, id) => { const top = ecy + 40; tube([[x0, top], [x0 + 6, top + 70], [x0 - 4, H + 6]], 34, 26, .4 + back * .22, id); for (let k = -2; k <= 2; k++) for (let y = 0; y < 8; y++) for (let x = -4; x <= 4; x++) if (x * x / 16 + y * y / 64 < 1) mark(x0 - 4 + k * 10 + x, H - 6 + y, .1, id); };
-  leg(cx - 230, 1, 1); leg(cx + 130, 1, 1);
-  tube([[cx - 280, ecy + 10], [cx - 360, ecy + 50], [cx - 420, ecy + 120], [cx - 440, ecy + 190], [cx - 430, ecy + 230]], 40, 6, .45, 2);
-  for (let y = Math.round(ecy - ery); y <= ecy + ery; y++) for (let x = Math.round(cx - erx); x <= cx + erx; x++) { const dx = (x - cx) / erx, dy = (y - ecy) / ery, d = dx * dx + dy * dy; if (d > 1) continue; const nz = Math.sqrt(1 - d); mark(x, y, .62 - nz * .32 + dy * .34 + dx * .1, 3); }
-  tube([[cx + 250, ecy - 20], [cx + 320, ecy - 80], [cx + 360, ecy - 150], [cx + 380, ecy - 200]], 52, 30, .3, 4);
-  const hx = cx + 410, hy = ecy - 222;
-  for (let y = -30; y <= 26; y++) for (let x = -40; x <= 62; x++) { const d = (x / (x < 0 ? 40 : 62)) ** 2 + (y / (y < 0 ? 30 : 26)) ** 2; if (d > 1) continue; mark(hx + x, hy + y, .2 + y / 70 + (1 - Math.sqrt(1 - d)) * .3, 5); }
-  leg(cx - 140, 0, 6); leg(cx + 230, 0, 6);
-  const FUR = [[164, 116, 74], [136, 94, 58], [110, 74, 46], [84, 56, 36], [60, 40, 26]];
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, k = K[i]; if (k < 0) continue; const id = ID[i];
-    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= W || Y >= H) return true; const j = Y * W + X; return K[j] < 0 || ID[j] < id; });
-    if (nb) { put(cv, x, y, lt([42, 28, 20])); continue; }
-    const f = k * 4 + (bay(x, y) - .5) * .9, st = (x * 2 + y + Math.floor(hash(x >> 2, y >> 3, 41) * 5)) % 9;
-    let lv = Math.max(0, Math.min(4, Math.round(f) + (st === 0 ? 1 : 0))); put(cv, x, y, lt(FUR[lv])); }
-  for (let y = 4; y <= 16; y++) for (let x = 14; x <= 58; x++) if (y === 12 + Math.round((x - 14) / 14)) put(cv, hx + x, hy + y, lt([42, 28, 20]));
-  for (const [ox, oy, sd] of [[-2, -24, -1], [24, -26, 1]]) for (let t = 0; t < 34; t++) { const a = t / 34, x = hx + ox + sd * a * 14 - a * 14, y = hy + oy - a * 40 + a * a * 12; for (let k = -3; k <= 3; k++) if (Math.abs(k) <= 3 - a * 2.6) put(cv, Math.round(x + k), Math.round(y), lt(Math.abs(k) >= 3 - a * 2.6 - .5 ? [120, 104, 80] : k < 0 ? [214, 200, 170] : [244, 234, 210])); }
-  for (let a = 0; a < 5; a++) for (let b = 0; b < 3; b++) put(cv, hx + 22 + a, hy - 8 + b, b === 2 ? [40, 26, 18] : a === 0 ? [40, 26, 18] : [252, 220, 120]);
-  const plate = (x, y, w, h) => { for (let yy = -h; yy <= h; yy++) for (let xx = -w; xx <= w; xx++) { const q = (xx / w) ** 2 + (yy / h) ** 2; if (q > 1) continue; put(cv, Math.round(x + xx), Math.round(y + yy), lt(q > .75 ? [90, 76, 58] : yy < -h * .25 ? [226, 212, 178] : [192, 172, 136])); } };
-  for (let k = 0; k < 9; k++) { const t = (k + .5) / 9, x = neck0(t)[0], y = neck0(t)[1]; plate(x - 6, y - 42 + k * 2.5, 6 - k * .3, 8 - k * .4); }
-  function neck0(t) { const p = [[cx + 250, ecy - 20], [cx + 320, ecy - 80], [cx + 360, ecy - 150], [cx + 380, ecy - 200]], f = t * 3, k = Math.min(2, Math.floor(f)), u = f - k; return [p[k][0] + (p[k + 1][0] - p[k][0]) * u, p[k][1] + (p[k + 1][1] - p[k][1]) * u]; }
-  for (let k = 0; k < 12; k++) { const a = Math.PI * (1.02 + k * .08); plate(cx + Math.cos(a) * erx * .96, ecy + Math.sin(a) * ery * .96 + 6, 7, 9); }
-  const side = (ax, ay, bx2, by2, dk) => { const st = Math.round(Math.abs(bx2 - ax)); for (let k = 0; k <= st; k++) { const t = k / st, x = Math.round(ax + (bx2 - ax) * t), y0 = Math.round(ay + (by2 - ay) * t), dep = 30 + Math.round(hash(x >> 3, 1, 52) * 10);
-    for (let v = 0; v < dep; v++) { const n = hash(x >> 1, (y0 + v) >> 1, 53); let c = v < 3 ? (n > .4 ? [112, 150, 72] : [86, 124, 58]) : v < 6 && n > .55 ? [96, 132, 62] : n > .8 ? [150, 128, 96] : n < .2 ? [96, 78, 58] : [124, 104, 78]; c = mixc(c, [40, 30, 24], v / dep * .5 + dk); if (v === dep - 1) c = [42, 30, 22]; put(cv, x, y0 + v, lt(c)); } } };
-  side(lx, ly, bx, by, 0); side(bx, by, rx, ry, .2);
+  const [tx, ty] = iso(0, 0), [bx, by] = iso(N, N), W = cv.w, H = cv.h;
+  const cx = tx, cy = (ty + by) / 2, ex = cx - 10, ey = cy + 4, erx = N * TW * .74, ery = N * TH * .78;
+  const Rf = a => 1 + .07 * Math.sin(3 * a + .6) + .05 * Math.sin(5 * a + 2.1) + (smooth(a * 3 + 10, 91) - .5) * .1 + .1 * Math.max(0, Math.cos(a + .35)) ** 3;
+  const rel = (x, y) => { const dx = (x - ex) / erx, dy = (y - ey) / ery, a = Math.atan2(dy, dx); return Math.hypot(dx, dy) / Rf(a); };
+  const gy = Math.min(H - 26, ey + ery + 250);
+  const LAY = new Int8Array(W * H).fill(-1), K = new Float32Array(W * H);
+  const T_LEGF = 0, T_TAIL = 1, T_NECK = 2, T_FLANK = 3, T_TOP = 4, T_LEGN = 5, T_HEAD = 6;
+  const merge = (a, b) => (a === T_LEGN && b === T_FLANK) || (a === T_FLANK && b === T_NECK) || (a === T_HEAD && b === T_NECK) || (a === T_FLANK && b === T_TAIL);
+  const mark = (x, y, t, k) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; LAY[y * W + x] = t; K[y * W + x] = k; };
+  const TE = new Float32Array(W).fill(NaN); for (let x = 0; x < W; x++) for (let y = H - 1; y >= 0; y--) if (rel(x, y) <= 1) { TE[x] = y; break; }
+  const topEdge = x => { x = Math.round(x); return x < 0 || x >= W || isNaN(TE[x]) ? null : TE[x]; };
+  let X0 = W, X1 = 0; for (let x = 0; x < W; x++) if (!isNaN(TE[x])) { X0 = Math.min(X0, x); X1 = Math.max(X1, x); } const XM = (X0 + X1) / 2, XH = (X1 - X0) / 2;
+  const belly = x => { const t0 = topEdge(x); if (t0 == null) return null; const d = Math.min(1, Math.abs((x - XM) / XH)), s = Math.sqrt(1 - d * d); return t0 + 4 + 112 * Math.pow(s, .75); };
+  const tube = (pts, r0, r1, t, kb) => {
+    const seg = pts.length - 1, at = f => { const k = Math.min(seg - 1, Math.floor(f * seg)), u = f * seg - k; return [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * u, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * u]; };
+    for (let f = 0; f <= 1.0001; f += .004) { const [x0, y0] = at(Math.min(1, f)), r = r0 + (r1 - r0) * Math.pow(f, .9);
+      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const q = (x * x + y * y) / (r * r); if (q > 1) continue; mark(x0 + x, y0 + y, t, kb + .3 * (x / r) + .22 * (y / r) - .1 * Math.sqrt(1 - q)); } }
+  };
+  const shadow = (x0, y0, rx, ry, a) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) { const q = (x / rx) ** 2 + (y / ry) ** 2; if (q > 1) continue; if (bay(x0 + x, y0 + y) < a * (1 - q * .55)) put(cv, x0 + x, y0 + y, lt(mixc(get(cv, x0 + x, y0 + y), [90, 48, 40], .45))); } };
+  shadow(ex + 10, gy + 4, erx * 1.08, 40, .8);
+  const leg = (x0, r, t, foot) => {
+    const top = belly(x0) - (t === T_LEGN ? 34 : 60);
+    for (let y = Math.round(top); y <= foot; y++) { const f = (y - top) / (foot - top), rr = r * (f < .2 ? 1.28 - f * 1.4 : f > .9 ? 1 + (f - .9) * 1.2 : 1) , sway = Math.sin(f * 3) * 3;
+      for (let x = -rr; x <= rr; x++) { const u = x / rr; mark(x0 + x + sway, y, t, .38 + .36 * u + .2 * Math.max(0, 1 - (y - top) / 70) + (u < -.55 && u > -.8 ? -.12 : 0)); } }
+    for (let k = -1; k <= 1; k++) for (let y = 0; y < 5; y++) for (let x = -5; x <= 5; x++) if ((x * x) / 25 + (y * y) / 25 < 1) mark(x0 + k * r * .62 + x, foot - 3 + y, 9, 0);
+    shadow(x0, foot + 3, r * 1.5, 7, .95);
+  };
+  leg(ex - erx * .3, 30, T_LEGF, gy - 12); leg(ex + erx * .52, 30, T_LEGF, gy - 14);
+  tube([[ex - erx * .8, ey + 70], [ex - erx * 1.0, ey + 130], [ex - erx * 1.16, ey + 210], [ex - erx * 1.2, ey + 280], [ex - erx * 1.12, ey + 330]], 62, 8, T_TAIL, .42);
+  tube([[ex + erx * .62, ey + 80], [ex + erx * .98, ey - 10], [ex + erx * 1.14, ey - 100], [ex + erx * 1.22, ey - 165]], 84, 44, T_NECK, .34);
+  const hx = ex + erx * 1.22 + 36, hy = ey - 188;
+  for (let y = -40; y <= 34; y++) for (let x = -50; x <= 74; x++) { const q = (x / (x < 0 ? 50 : 74)) ** 2 + (y / (y < 0 ? 40 : 34)) ** 2 - (x > 30 ? (y / 34) * .25 : 0); if (q > 1) continue; mark(hx + x, hy + y, T_HEAD, .22 + .3 * (y / 40) + .18 * (x / 74) + .3 * (1 - Math.sqrt(Math.max(0, 1 - q)))); }
+  const bcy = ey + 40, brx = XH * 1.04, bry = ery * .95 + 96;
+  for (let y = Math.round(bcy - bry); y <= bcy + bry; y++) for (let x = Math.round(XM - brx); x <= XM + brx; x++) { const dx = (x - XM) / brx, dy = (y - bcy) / (y < bcy ? bcy - (ey - ery * .55) : bry), q = dx * dx + dy * dy; if (q > 1) continue; mark(x, y, T_FLANK, .34 + .5 * Math.max(0, dy) + .16 * dx + .25 * q * Math.max(0, dy)); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = rel(x, y); if (q <= 1) mark(x, y, T_TOP, q); }
+  leg(ex - erx * .55, 38, T_LEGN, gy); leg(ex + erx * .32, 38, T_LEGN, gy - 2);
+  const SKIN = [[208, 148, 104], [190, 130, 90], [168, 112, 76], [146, 94, 64], [122, 76, 52], [98, 60, 42], [76, 46, 34]];
+  const DIRT = [[204, 150, 104], [188, 134, 92], [168, 118, 80], [146, 100, 68]], GRASS = [[164, 170, 84], [134, 146, 66], [104, 120, 54]], ROCK = [[216, 170, 118], [196, 146, 98], [170, 122, 82], [134, 92, 62], [96, 64, 44]];
+  const OL = [52, 32, 24];
+  const skin = (x, y, k) => { const f = Math.max(0, Math.min(1, k)) * 6 + (bay(x, y) - .5) * .9 + (noise2(x / 9, y / 9, 71) - .5) * .8; let c = SKIN[Math.max(0, Math.min(6, Math.round(f)))]; if (hash(x, y, 72) > .985) c = mixc(c, [236, 196, 150], .5); return c; };
+  const slab = (x, y, s) => { const row = Math.floor(y / 11), off = hash(row, 3, s) * 30, col = Math.floor((x + off) / (22 + hash(row, 4, s) * 10)), cid = col * 31 + row, ly = y - row * 11, lx = x + off - col * (22 + hash(row, 4, s) * 10);
+    return { cid, ly, lx, on: hash(cid, 5, s) > .25 }; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, t = LAY[i]; if (t < 0) continue; const k = K[i];
+    let edge = false; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= W || Y >= H) { edge = true; break; } const u = LAY[Y * W + X]; if (u < 0 || (u < t && !merge(t, u))) { edge = true; break; } }
+    if (t === 9) { put(cv, x, y, lt(edge ? OL : [232, 214, 176])); continue; }
+    if (t === T_TOP) {
+      if (edge) { put(cv, x, y, lt(LAY[(y + 1) * W + x] === T_FLANK ? [96, 62, 42] : OL)); continue; }
+      const lvl = (X, Y) => { const q = rel(X, Y) + (noise2(X / 60, Y / 30, 87) - .5) * .16; return q < .72 ? 0 : 1 + Math.floor((q - .72) / .1); };
+      const l0 = lvl(x, y); let rise = 0; for (let d = 1; d <= 13; d++) { if (lvl(x, y - d) < l0) { rise = d; break; } }
+      let c;
+      if (rise && rise <= 12 && y > ey - ery * .3) { const sw = 16 + Math.floor(hash(Math.floor(x / 18), l0, 92) * 10), cr = (x + l0 * 7) % sw === 0 || (rise === 6 && hash(Math.floor(x / 9), l0, 93) > .6); c = rise <= 2 ? ROCK[0] : rise <= 5 ? ROCK[1] : rise <= 9 ? ROCK[2] : ROCK[3]; if (cr) c = ROCK[4]; if (rise === 12) c = ROCK[4]; }
+      else if (rise === 1) c = ROCK[2];
+      else { const n = noise2(x / 22, y / 11, 83), g = noise2(x / 18, y / 9, 84 + l0); c = DIRT[n > .62 ? 0 : n < .3 ? 2 : 1]; if (hash(x >> 1, y, 85) > .95) c = DIRT[3]; if (l0 > 0 ? g > .7 : g > .9) c = GRASS[g > .84 ? 0 : 1]; if (l0 > 0 && lvl(x, y + 1) > l0) c = noise2(x / 7, l0, 94) > .45 ? GRASS[0] : ROCK[0]; }
+      put(cv, x, y, lt(c)); continue; }
+    if (edge) { put(cv, x, y, lt(OL)); continue; }
+    if (t === T_FLANK) { const t0 = topEdge(x), v = y - t0;
+      if (v >= 0 && v < 26) { const s = slab(x, v + 3, 12); if (s.on && v < 8 + noise2(x / 18, 1, 13) * 22 - hash(s.cid, 7, 12) * 8) { let c = s.ly < 3 ? ROCK[1] : s.lx < 2 || s.ly > 8 ? ROCK[4] : ROCK[2]; if (s.ly < 2 && hash(s.cid, 9, 12) > .5) c = GRASS[1]; c = mixc(c, [70, 40, 30], v / 80 + Math.max(0, (x - ex) / erx) * .2); put(cv, x, y, lt(c)); continue; } } }
+    put(cv, x, y, lt(skin(x, y, k))); }
+  const ex2 = hx + 34, ey2 = hy - 10;
+  for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) put(cv, ex2 + a, ey2 + b, lt(b === 0 || a === 0 || a === 5 ? OL : b === 1 && a === 1 ? [255, 240, 200] : [40, 26, 20]));
+  for (let x = 48; x <= 70; x++) put(cv, hx + x, hy + 14 + Math.round((x - 48) * .18), lt([96, 56, 40]));
+  put(cv, hx + 66, hy + 2, lt(OL)); put(cv, hx + 67, hy + 2, lt(OL));
 }
 
 export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false, oy: oyIn = null } = {}) {
@@ -379,7 +412,7 @@ export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'g
   if (!beast) { treeline(cv, L, 196, -10, 40, seed + 30, 1.5, 0); treeline(cv, L, 192, w - 46, w + 10, seed + 31, 1.4, 0); }
   const ox = w / 2, oy = oyIn ?? h - N * TH - 4, iso = (gx, gy) => [ox + (gx - gy) * TW / 2, oy + (gx + gy) * TH / 2];
   if (beast) drawBeast(cv, L, iso, N);
-  yardGround(cv, L, iso, N, ground);
+  if (!beast) yardGround(cv, L, iso, N, ground);
   drawFence(cv, L, iso, N, fence, gate);
   if (gate) drawGate(cv, L, iso, N);
   if (phase === 'night' && !L.W.rain && !L.W.snow) { const fr = rng(seed + 9); for (let k = 0; k < 18; k++) { const x = fr() * w, y = 150 + fr() * 140; put(cv, x, y, [252, 244, 150]); put(cv, x + 1, y, [190, 180, 90], .6); put(cv, x - 1, y, [190, 180, 90], .6); put(cv, x, y - 1, [190, 180, 90], .6); } }
