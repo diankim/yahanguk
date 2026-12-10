@@ -4,7 +4,7 @@ import { defaultLook } from '../../assets/js/housing/avatarsprite.js';
 const q = new URLSearchParams(location.search);
 await loadBeast('../../assets/img/beast.png');
 const jobs = ['artificer','scout','exorcist','medic','sealmaster','analyst','tamer','bloodknight','spearman','formation'];
-const seats = ['fire','onsen','onsen','onsen','onsen','onsen','table','table','bench','rail','head','brush','walk','walk','walk'];
+const seats = ['bench','onsen','onsen','onsen','onsen','onsen','table','table','bench','rail','rail','head','brush','walk','walk','walk'];
 const list = seats.map((s,i)=>({ id:'u'+i, name:'조사원'+i, job:jobs[i%10], look:defaultLook(jobs[i%10]), me:i===0, seat:s }));
 const spots = placeFolks(list, f=>f.seat);
 const t0 = performance.now();
