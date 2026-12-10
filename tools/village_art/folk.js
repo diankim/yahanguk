@@ -211,7 +211,7 @@ export const PROPS = {
   basket: { name: '약초꾼 · 바구니', art: [19, 23, ['.gGgG..', 'gGgGgG.', 'H.GgG.H', '.H...H.', 'BbBbBbB', 'bBbBbBb', 'BbBbBbB', '.bBbBb.']] },
   hammer: { name: '대장장이 · 망치', art: [19, 19, ['MMMMMMm', 'MmmmmMm', 'MMMMMMm', '...H...', '...H...', '...H...', '...H...', '...H...', '...H...', '...H...', '...b...']] },
   pipa: { name: '악사 · 비파', art: [18, 12, ['...OOO...', '.OOOOOOO.', '...OOO...', '.OOOOOOO.', '...OOO...', '...UoU...', '...UUU...', '..uUoUu..', '..UUUUU..', '..uUoUu..', '.uUUUUUu.', '.UUUoUUU.', '.UQUUUQU.', 'uUUUUUUUu', 'UUUUUUUUU', 'UUUUUUUUU', 'uUUUUUUUu', 'uUOOOOOUu', '.uUUUUUu.', '..uuuuu..']] },
-  ladle: { name: '요리사 · 국자', art: [20, 17, ['.LLL.', 'LlLLL', 'LLLLL', '.LLL.', '..H..', '..H..', '..H..', '..H..', '..H..', '..H..', '..H..', '..H..', '..H..', '..H..', '..H..', '..b..']] },
+  ladle: { name: '요리사 · 국자', art: [20, 19, ['...lLLLL', '...LLLLL', '....LLL.', '...H....', '...H....', '..H.....', '..H.....', '.H......', '.H......', 'H.......', 'b.......']] },
   brush: { name: '글쟁이 · 붓과 종이', art: [21, 19, ['..H.', '..H.', '..H.', '..H.', '..H.', '.www', '.KKK', '.KKK', '..K.']], art2: [3, 26, ['bPPPPb', 'bPpPPb', 'bPPpPb', 'bPPPPb', 'bPpPPb']] },
   yarn: { name: '뜨개꾼 · 실타래', art: [19, 25, ['..m...m', '...m.m.', '.YYYmY.', 'YyYYyYY', 'YYyYYyY', 'YyYYyYY', '.YYyYY.']] },
   starboard: { name: '별지기 · 별자리 판', art: [19, 23, ['..NNNN..', '.NnSNNN.', 'NNNnNSNN', 'NSNNnNNN', 'NNnSNNnN', 'NNNNNSNN', '.NnNNNN.', '..NNNN..']] },
