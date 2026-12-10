@@ -9,7 +9,7 @@ const FUR = {}; for (const [k, v] of Object.entries(SHELTER)) FUR[k] = { grade: 
 const room = makeRoom(N, { FUR, WALL: {}, PAPER: { p: { name: 'p', c: '#888', l: '#999' } }, GROUND: { g: { name: 'g', a: '#7cb258', b: '#70a650' } }, topPad: 120 });
 const L = [['b_trough', 1, 1], ['b_brush', 4, 1], ['b_stall1', 7, 1], ['b_stall2', 9, 1], ['b_stall3', 11, 1], ['b_stall4', 7, 3], ['b_stall5', 9, 3], ['b_stall6', 11, 3],
   ['b_tent1', 13, 1], ['b_tent2', 13, 4], ['y_bonfire', 5, 7], ['b_log', 4, 7], ['b_log', 6, 7], ['b_log', 5, 6], ['b_log', 5, 8],
-  ['b_table', 8, 7], ['b_pyeong', 12, 8], ['b_scope', 15, 11], ['b_onsen', 7, 11], ['b_kinder', 1, 10], ['y_play_tub', 2, 12], ['y_straw_nest', 1, 11], ['y_yak_bed', 3, 11], ['b_ladder', 4, 15]];
+  ['b_table', 8, 7], ['b_pyeong', 12, 8], ['b_scope', 15, 11], ['b_onsen', 6, 11], ['b_kinder', 0, 9], ['y_play_tub', 2, 13], ['y_straw_nest', 3, 13], ['y_yak_bed', 4, 12], ['b_ladder', 4, 15]];
 const ITEMS = L.map(([k, x, y]) => ({ k, x, y, r: 0 }));
 const LIT = { b_stall4: [1, 1, 22], b_table: [1, 1, 14], b_tent1: [1.6, 2.2, 6], b_tent2: [1.6, 2.2, 6] };
 export const SPOTS = {
@@ -18,11 +18,11 @@ export const SPOTS = {
   fire: [[4, 7], [6, 7], [5, 6], [5, 8], [3.6, 6], [6.6, 8.2]],
   table: [[8.4, 8.2], [9.6, 8.2], [8.2, 6.4], [9.6, 6.4]],
   bench: [[12.4, 8.4], [13.4, 8.6], [12.6, 9.4], [13.4, 9.6]],
-  onsen: [[7.9, 11.8], [9.1, 11.7], [7.9, 12.7], [9, 12.6]],
+  onsen: [[7, 11.9], [8.4, 11.8], [9.8, 11.9], [7.3, 13.3], [8.8, 13.2], [10, 13.4]],
   rail: [[14.4, 11.4], [14.6, 12.6], [14.4, 10.2], [15.2, 13.2]],
-  walk: [[9.8, 5.6], [6.8, 4.8], [10.6, 10.4], [3.2, 5.2], [12.2, 6.2], [10.8, 13.6], [7.4, 9.4], [11.4, 11.6]]
+  walk: [[9.8, 5.6], [6.8, 4.8], [11.4, 10.4], [3.2, 5.2], [12.2, 6.2], [11.8, 14.2], [7.4, 9.4], [11.4, 11.6]]
 };
-const KIDS = [[2.2, 12.6], [3.4, 12.2], [1.8, 11.6], [3.2, 11.6], [2.6, 13.4], [1.4, 12.8]];
+const KIDS = [[1.3, 10.3], [2.8, 11], [3.6, 10.2], [1.6, 12.1], [3.3, 12.2], [4.6, 14.6], [2.6, 14.7], [4.8, 11.2]];
 export const iso = (gx, gy) => { const [sx, sy] = room.iso(gx, gy); return [sx + W / 2 - room.O.x - CROP.x, sy + OY - room.O.y - CROP.y]; };
 
 let beastImg = null;
@@ -80,7 +80,7 @@ export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [] } 
   const string = (a0, a1, n, sag, hgt) => { const [x0, y0] = at(...a0), [x1, y1] = at(...a1), pts = []; for (let i = 0; i <= 200; i++) { const t = i / 200, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t - hgt + Math.sin(Math.PI * t) * sag; px(x, y, tint([70, 50, 40])); pts.push([x, y]); } for (let k = 1; k < n; k++) { const [x, y] = pts[Math.round(k / n * 200)]; lantern(x, y + 1, k, false); } };
   const post = (gx, gy, k) => { const [x, y] = at(gx, gy); for (let v = 0; v < 30; v++) { px(x, y - v, tint([74, 50, 36])); px(x + 1, y - v, tint([104, 74, 52])); } for (let d = -4; d <= 5; d++) px(x + d, y - 30, tint([74, 50, 36])); lantern(x + 4, y - 29, k, true); };
   const low = (gx, gy) => { const [x, y] = at(gx, gy); for (let v = 0; v < 9; v++) { px(x, y - v, tint([88, 84, 80])); px(x + 1, y - v, tint([120, 116, 108])); } for (let d = -3; d <= 4; d++) { px(x + d, y - 9, tint([96, 92, 86])); px(x + d, y - 16, tint([96, 92, 86])); } for (let v = 10; v < 16; v++) for (let d = -2; d <= 3; d++) px(x + d, y - v, d === -2 || d === 3 ? tint([96, 92, 86]) : night ? [255, 226, 160] : tint([200, 170, 120])); if (night) EX.push([x, y - 8, 58, .85]); };
-  low(0.7, 14.6); low(10.5, 12.4); low(14.5, 9.2);
+  low(5.7, 15.3); low(11.5, 12.7); low(14.5, 9.2);
   string([0, N], [0, 0], 9, 10, 22); string([0, 0], [N, 0], 9, 10, 22); string([0, N * .55], [N * .55, 0], 7, 14, 30);
   post(N + .4, N * .35, 1); post(N * .35, N + .4, 1); post(N + .4, N + .4, 0); post(N * .7, N + .5, 2); post(N + .5, N * .7, 2);
   sceneLights(data, W, H, glow, phase, wx, EX);
