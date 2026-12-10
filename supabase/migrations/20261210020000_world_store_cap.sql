@@ -16,6 +16,7 @@ update public.world_patch_notes set body = body
   || case when position('## ' || '12월 10일' || ' 업데이트' in body) = 0
        then E'\n## ' || '12월 10일' || E' 업데이트\n' else '' end
   || $n$- [별채] 곳간 칸을 두 배로 늘렸습니다(이미 넓힌 별채에도 바로 적용).
+- [화면] 휴대폰에서 요괴를 만나 토벌 화면으로 바뀐 직후 화면이 아래로 밀려 요괴 이름이 가려지던 것을 고쳤습니다.
 $n$ where note_id = '4.0.0' and position('[별채] 곳간 칸을 두 배로' in body) = 0;
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261210020000', now())

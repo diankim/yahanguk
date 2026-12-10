@@ -127,7 +127,7 @@ async function draw() {
     el.innerHTML =`${scene(s, traveling, downed)}${store.hud?.domain?.white_night ? `<p class="hint warn wn-band">${icon('mask', 14)}<span>${esc(WHITE_NIGHT.band)}</span></p>` : ''}${checklistHtml()}${raidBand()}${questBox()}${partyHtml(pty, s)}${s.region.safe ? town(s, roster) : field(s, roster, traveling || downed || !!store.expedition || !!idleSt || s.overflow > 0)}`;
     if (oldQ && $('#quest-box', el)) $('#quest-box', el).innerHTML = oldQ;
     if (oldR && $('#raid-band', el)) $('#raid-band', el).innerHTML = oldR;
-    const keepY = () => { if (userScrolledSince(t0)) return; if ((y > 0 || back) && el.isConnected) scrollAfterModal(y, true); };
+    const keepY = () => { if (userScrolledSince(t0) || $('#battle-box', el)) return; if ((y > 0 || back) && el.isConnected) scrollAfterModal(y, true); };
     keepY();
     bind(s);
     const release = () => { keepY(); requestAnimationFrame(() => { if (el.isConnected) el.style.minHeight = ''; }); };
