@@ -330,68 +330,60 @@ function sand(cv, L, y0) {
 }
 function drawBeast(cv, L, iso, N) {
   const lt = c => { let r = mixc(c, L.amb, L.ambK * .6); if (L.phase === 'night') r = mixc(r, [24, 40, 72], .55); if (L.phase === 'dusk') r = mixc(r, [110, 60, 70], .22); return r; };
-  const [tx, ty] = iso(0, 0), [bx, by] = iso(N, N), W = cv.w, H = cv.h;
-  const cx = tx, cy = (ty + by) / 2, ex = cx - 10, ey = cy + 4, erx = N * TW * .74, ery = N * TH * .78;
-  const Rf = a => 1 + .07 * Math.sin(3 * a + .6) + .05 * Math.sin(5 * a + 2.1) + (smooth(a * 3 + 10, 91) - .5) * .1 + .1 * Math.max(0, Math.cos(a + .35)) ** 3;
-  const rel = (x, y) => { const dx = (x - ex) / erx, dy = (y - ey) / ery, a = Math.atan2(dy, dx); return Math.hypot(dx, dy) / Rf(a); };
-  const gy = Math.min(H - 26, ey + ery + 250);
-  const LAY = new Int8Array(W * H).fill(-1), K = new Float32Array(W * H);
-  const T_LEGF = 0, T_TAIL = 1, T_NECK = 2, T_FLANK = 3, T_TOP = 4, T_LEGN = 5, T_HEAD = 6;
-  const merge = (a, b) => (a === T_LEGN && b === T_FLANK) || (a === T_FLANK && b === T_NECK) || (a === T_HEAD && b === T_NECK) || (a === T_FLANK && b === T_TAIL);
-  const mark = (x, y, t, k) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; LAY[y * W + x] = t; K[y * W + x] = k; };
-  const TE = new Float32Array(W).fill(NaN); for (let x = 0; x < W; x++) for (let y = H - 1; y >= 0; y--) if (rel(x, y) <= 1) { TE[x] = y; break; }
-  const topEdge = x => { x = Math.round(x); return x < 0 || x >= W || isNaN(TE[x]) ? null : TE[x]; };
-  let X0 = W, X1 = 0; for (let x = 0; x < W; x++) if (!isNaN(TE[x])) { X0 = Math.min(X0, x); X1 = Math.max(X1, x); } const XM = (X0 + X1) / 2, XH = (X1 - X0) / 2;
-  const belly = x => { const t0 = topEdge(x); if (t0 == null) return null; const d = Math.min(1, Math.abs((x - XM) / XH)), s = Math.sqrt(1 - d * d); return t0 + 4 + 112 * Math.pow(s, .75); };
-  const tube = (pts, r0, r1, t, kb) => {
-    const seg = pts.length - 1, at = f => { const k = Math.min(seg - 1, Math.floor(f * seg)), u = f * seg - k; return [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * u, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * u]; };
-    for (let f = 0; f <= 1.0001; f += .004) { const [x0, y0] = at(Math.min(1, f)), r = r0 + (r1 - r0) * Math.pow(f, .9);
-      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const q = (x * x + y * y) / (r * r); if (q > 1) continue; mark(x0 + x, y0 + y, t, kb + .3 * (x / r) + .22 * (y / r) - .1 * Math.sqrt(1 - q)); } }
-  };
-  const shadow = (x0, y0, rx, ry, a) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) { const q = (x / rx) ** 2 + (y / ry) ** 2; if (q > 1) continue; if (bay(x0 + x, y0 + y) < a * (1 - q * .55)) put(cv, x0 + x, y0 + y, lt(mixc(get(cv, x0 + x, y0 + y), [90, 48, 40], .45))); } };
-  shadow(ex + 10, gy + 4, erx * 1.08, 40, .8);
-  const leg = (x0, r, t, foot) => {
-    const top = belly(x0) - (t === T_LEGN ? 34 : 60);
-    for (let y = Math.round(top); y <= foot; y++) { const f = (y - top) / (foot - top), rr = r * (f < .2 ? 1.28 - f * 1.4 : f > .9 ? 1 + (f - .9) * 1.2 : 1) , sway = Math.sin(f * 3) * 3;
-      for (let x = -rr; x <= rr; x++) { const u = x / rr; mark(x0 + x + sway, y, t, .38 + .36 * u + .2 * Math.max(0, 1 - (y - top) / 70) + (u < -.55 && u > -.8 ? -.12 : 0)); } }
-    for (let k = -1; k <= 1; k++) for (let y = 0; y < 5; y++) for (let x = -5; x <= 5; x++) if ((x * x) / 25 + (y * y) / 25 < 1) mark(x0 + k * r * .62 + x, foot - 3 + y, 9, 0);
-    shadow(x0, foot + 3, r * 1.5, 7, .95);
-  };
-  leg(ex - erx * .3, 30, T_LEGF, gy - 12); leg(ex + erx * .52, 30, T_LEGF, gy - 14);
-  tube([[ex - erx * .8, ey + 70], [ex - erx * 1.0, ey + 130], [ex - erx * 1.16, ey + 210], [ex - erx * 1.2, ey + 280], [ex - erx * 1.12, ey + 330]], 62, 8, T_TAIL, .42);
-  tube([[ex + erx * .62, ey + 80], [ex + erx * .98, ey - 10], [ex + erx * 1.14, ey - 100], [ex + erx * 1.22, ey - 165]], 84, 44, T_NECK, .34);
-  const hx = ex + erx * 1.22 + 36, hy = ey - 188;
-  for (let y = -40; y <= 34; y++) for (let x = -50; x <= 74; x++) { const q = (x / (x < 0 ? 50 : 74)) ** 2 + (y / (y < 0 ? 40 : 34)) ** 2 - (x > 30 ? (y / 34) * .25 : 0); if (q > 1) continue; mark(hx + x, hy + y, T_HEAD, .22 + .3 * (y / 40) + .18 * (x / 74) + .3 * (1 - Math.sqrt(Math.max(0, 1 - q)))); }
-  const bcy = ey + 40, brx = XH * 1.04, bry = ery * .95 + 96;
-  for (let y = Math.round(bcy - bry); y <= bcy + bry; y++) for (let x = Math.round(XM - brx); x <= XM + brx; x++) { const dx = (x - XM) / brx, dy = (y - bcy) / (y < bcy ? bcy - (ey - ery * .55) : bry), q = dx * dx + dy * dy; if (q > 1) continue; mark(x, y, T_FLANK, .34 + .5 * Math.max(0, dy) + .16 * dx + .25 * q * Math.max(0, dy)); }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = rel(x, y); if (q <= 1) mark(x, y, T_TOP, q); }
-  leg(ex - erx * .55, 38, T_LEGN, gy); leg(ex + erx * .32, 38, T_LEGN, gy - 2);
-  const SKIN = [[208, 148, 104], [190, 130, 90], [168, 112, 76], [146, 94, 64], [122, 76, 52], [98, 60, 42], [76, 46, 34]];
-  const DIRT = [[204, 150, 104], [188, 134, 92], [168, 118, 80], [146, 100, 68]], GRASS = [[164, 170, 84], [134, 146, 66], [104, 120, 54]], ROCK = [[216, 170, 118], [196, 146, 98], [170, 122, 82], [134, 92, 62], [96, 64, 44]];
-  const OL = [52, 32, 24];
-  const skin = (x, y, k) => { const f = Math.max(0, Math.min(1, k)) * 6 + (bay(x, y) - .5) * .9 + (noise2(x / 9, y / 9, 71) - .5) * .8; let c = SKIN[Math.max(0, Math.min(6, Math.round(f)))]; if (hash(x, y, 72) > .985) c = mixc(c, [236, 196, 150], .5); return c; };
-  const slab = (x, y, s) => { const row = Math.floor(y / 11), off = hash(row, 3, s) * 30, col = Math.floor((x + off) / (22 + hash(row, 4, s) * 10)), cid = col * 31 + row, ly = y - row * 11, lx = x + off - col * (22 + hash(row, 4, s) * 10);
-    return { cid, ly, lx, on: hash(cid, 5, s) > .25 }; };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, t = LAY[i]; if (t < 0) continue; const k = K[i];
-    let edge = false; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= W || Y >= H) { edge = true; break; } const u = LAY[Y * W + X]; if (u < 0 || (u < t && !merge(t, u))) { edge = true; break; } }
-    if (t === 9) { put(cv, x, y, lt(edge ? OL : [232, 214, 176])); continue; }
-    if (t === T_TOP) {
-      if (edge) { put(cv, x, y, lt(LAY[(y + 1) * W + x] === T_FLANK ? [96, 62, 42] : OL)); continue; }
-      const lvl = (X, Y) => { const q = rel(X, Y) + (noise2(X / 60, Y / 30, 87) - .5) * .16; return q < .72 ? 0 : 1 + Math.floor((q - .72) / .1); };
-      const l0 = lvl(x, y); let rise = 0; for (let d = 1; d <= 13; d++) { if (lvl(x, y - d) < l0) { rise = d; break; } }
-      let c;
-      if (rise && rise <= 12 && y > ey - ery * .3) { const sw = 16 + Math.floor(hash(Math.floor(x / 18), l0, 92) * 10), cr = (x + l0 * 7) % sw === 0 || (rise === 6 && hash(Math.floor(x / 9), l0, 93) > .6); c = rise <= 2 ? ROCK[0] : rise <= 5 ? ROCK[1] : rise <= 9 ? ROCK[2] : ROCK[3]; if (cr) c = ROCK[4]; if (rise === 12) c = ROCK[4]; }
-      else if (rise === 1) c = ROCK[2];
-      else { const n = noise2(x / 22, y / 11, 83), g = noise2(x / 18, y / 9, 84 + l0); c = DIRT[n > .62 ? 0 : n < .3 ? 2 : 1]; if (hash(x >> 1, y, 85) > .95) c = DIRT[3]; if (l0 > 0 ? g > .7 : g > .9) c = GRASS[g > .84 ? 0 : 1]; if (l0 > 0 && lvl(x, y + 1) > l0) c = noise2(x / 7, l0, 94) > .45 ? GRASS[0] : ROCK[0]; }
-      put(cv, x, y, lt(c)); continue; }
-    if (edge) { put(cv, x, y, lt(OL)); continue; }
-    if (t === T_FLANK) { const t0 = topEdge(x), v = y - t0;
-      if (v >= 0 && v < 26) { const s = slab(x, v + 3, 12); if (s.on && v < 8 + noise2(x / 18, 1, 13) * 22 - hash(s.cid, 7, 12) * 8) { let c = s.ly < 3 ? ROCK[1] : s.lx < 2 || s.ly > 8 ? ROCK[4] : ROCK[2]; if (s.ly < 2 && hash(s.cid, 9, 12) > .5) c = GRASS[1]; c = mixc(c, [70, 40, 30], v / 80 + Math.max(0, (x - ex) / erx) * .2); put(cv, x, y, lt(c)); continue; } } }
-    put(cv, x, y, lt(skin(x, y, k))); }
-  const ex2 = hx + 34, ey2 = hy - 10;
-  for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) put(cv, ex2 + a, ey2 + b, lt(b === 0 || a === 0 || a === 5 ? OL : b === 1 && a === 1 ? [255, 240, 200] : [40, 26, 20]));
-  for (let x = 48; x <= 70; x++) put(cv, hx + x, hy + 14 + Math.round((x - 48) * .18), lt([96, 56, 40]));
-  put(cv, hx + 66, hy + 2, lt(OL)); put(cv, hx + 67, hy + 2, lt(OL));
+  const [tx, ty] = iso(0, 0), [bx, by] = iso(N, N), W = cv.w, H = cv.h, cx = tx, cy = (ty + by) / 2, S = N / 16;
+  const OL = [62, 36, 26], SKIN = [[218, 156, 108], [204, 140, 96], [186, 124, 84], [166, 108, 72], [144, 92, 62], [120, 76, 52], [96, 60, 42]];
+  const DIRT = [[206, 146, 98], [192, 132, 88], [176, 118, 78], [156, 104, 68]], GRASS = [[178, 182, 90], [146, 156, 70], [110, 124, 56]];
+  const RT = [[230, 178, 122], [212, 158, 106], [194, 140, 92], [168, 118, 78]], RF = [[164, 108, 70], [138, 88, 58], [112, 70, 48]];
+  const M = new Uint8Array(W * H), LEG = new Int8Array(W * H).fill(-1);
+  const at = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+  const fill = (x, y) => { x = Math.round(x); y = Math.round(y); if (at(x, y)) M[y * W + x] = 1; };
+  const bx0 = cx - 8 * S, by0 = cy + 74 * S, brx = 463 * S, bup = 250 * S, bdn = 246 * S;
+  for (let y = Math.round(by0 - bup); y <= by0 + bdn; y++) for (let x = Math.round(bx0 - brx); x <= bx0 + brx; x++) { const dy = (y - by0) / (y < by0 ? bup : bdn), dx = (x - bx0) / brx; if (dx * dx + dy * dy <= 1) fill(x, y); }
+  const tube = (pts, r0, r1, set) => { const seg = pts.length - 1; for (let f = 0; f <= 1.0001; f += .002) { const g = Math.min(1, f), k = Math.min(seg - 1, Math.floor(g * seg)), u = g * seg - k, x0 = pts[k][0] + (pts[k + 1][0] - pts[k][0]) * u, y0 = pts[k][1] + (pts[k + 1][1] - pts[k][1]) * u, r = r0 + (r1 - r0) * Math.pow(g, .85); for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) set(x0 + x, y0 + y); } };
+  const P = (a, b) => [cx + a * S, cy + b * S];
+  tube([P(-380, 120), P(-450, 200), P(-505, 300), P(-522, 395), P(-506, 452)], 66 * S, 9 * S, fill);
+  const NECK = [P(330, 50), P(420, -20), P(482, -100), P(516, -160)];
+  tube(NECK, 104 * S, 46 * S, fill);
+  const [hx, hy] = P(550, -176);
+  for (let y = -30 * S; y <= 26 * S; y++) for (let x = -40 * S; x <= 56 * S; x++) { const q = (x / (x < 0 ? 40 * S : 56 * S)) ** 2 + (y / (y < 0 ? 30 * S : 26 * S)) ** 2; if (q <= 1) fill(hx + x, hy + y); }
+  const BOT = new Float32Array(W).fill(-1); for (let x = 0; x < W; x++) for (let y = H - 1; y >= 0; y--) if (M[y * W + x]) { BOT[x] = y; break; }
+  const R = 14, BL = new Float32Array(W * H), tmp = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) { let s2 = 0; for (let x = -R; x < W + R; x++) { if (x + R < W && x + R >= 0) s2 += M[y * W + x + R]; if (x - R - 1 >= 0 && x - R - 1 < W) s2 -= M[y * W + x - R - 1]; if (x >= 0 && x < W) tmp[y * W + x] = s2 / (2 * R + 1); } }
+  for (let x = 0; x < W; x++) { let s2 = 0; for (let y = -R; y < H + R; y++) { if (y + R < H && y + R >= 0) s2 += tmp[(y + R) * W + x]; if (y - R - 1 >= 0 && y - R - 1 < H) s2 -= tmp[(y - R - 1) * W + x]; if (y >= 0 && y < H) BL[y * W + x] = s2 / (2 * R + 1); } }
+  const skin = (x, y, k) => { const f = Math.max(0, Math.min(1, k)) * 6 + (bay(x, y) - .5) * .95 + (noise2(x / 11, y / 11, 71) - .5) * .5; let c = SKIN[Math.max(0, Math.min(6, Math.round(f)))]; if (hash(x, y, 72) > .988) c = mixc(c, [240, 204, 160], .45); return c; };
+  const shadeAt = (x, y) => { const i = y * W + x, gx = (BL[i + 1] - BL[i - 1]) * .5, gy = (BL[i + W] - BL[i - W]) * .5, gl = Math.hypot(gx, gy) || 1, e = 1 - BL[i], face = (gx * .55 + gy * .83) / gl; return .34 - face * e * .95 + e * .1 + Math.max(0, (y - by0) / (bdn + 40)) * .5; };
+  const leg = (rx, r, near) => { const x0 = cx + rx * S, top = BOT[Math.round(x0)] - (near ? 96 : 80) * S; for (let y = Math.round(top); y < H; y++) { const f = Math.min(1, (y - top) / (H - top)), sway = Math.sin(f * 2.6) * 3 * S; const rr = y < top + r ? r * Math.sqrt(Math.max(0, 1 - ((top + r - y) / r) ** 2)) : r; for (let x = -rr; x <= rr; x++) { const X = Math.round(x0 + x + sway); if (at(X, y)) LEG[y * W + X] = near ? 1 : 0; } }
+    return [x0, top]; };
+  const far = [leg(-330, 32 * S, false), leg(170, 32 * S, false)];
+  const pix = (x, y) => put(cv, x, y, lt(skin(x, y, .3)));
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (LEG[i] !== 0 || M[i]) continue; const ed = LEG[i - 1] !== 0 || LEG[i + 1] !== 0 || LEG[i - W] !== 0; const u = ((x - far[0][0]) ** 2 < (x - far[1][0]) ** 2 ? x - far[0][0] : x - far[1][0]) / (32 * S); put(cv, x, y, lt(ed ? OL : skin(x, y, .5 + .3 * u))); }
+  const bkx = cx - 34 * S, bky = cy + 38 * S, brx2 = 392 * S, bup2 = 280 * S, bdn2 = 156 * S;
+  const backR = (x, y) => { const dx = (x - bkx) / brx2, dy = (y - bky) / (y < bky ? bup2 : bdn2); return Math.hypot(dx, dy) + (noise2(x / 18, y / 9, 41) - .5) * .09; };
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (!M[i]) continue;
+    if (!M[i - 1] || !M[i + 1] || !M[i - W] || !M[i + W]) { put(cv, x, y, lt(OL)); continue; }
+    const r = backR(x, y), wy = Math.min(1, Math.max(0, (y - bky) / 70)), k = shadeAt(x, y) + wy * Math.max(0, r - .72) * .7 + .12 * ((x - cx) / brx) + .1 * ((y - cy) / bdn2);
+    if (r < 1 - (bay(x, y) - .5) * .05) { const n = noise2(x / 26, y / 13, 83); let c = DIRT[n > .66 ? 0 : n < .3 ? 2 : 1]; if (hash(x >> 1, y, 85) > .955) c = DIRT[3]; if (hash(x, y, 86) > .985) c = DIRT[0]; c = mixc(c, SKIN[5], Math.max(0, k - .36) * 1.9); c = mixc(c, [232, 184, 132], Math.max(0, .26 - k) * 1.6); put(cv, x, y, lt(c)); }
+    else { const t = Math.min(1, Math.max(0, (r - 1) / .45)); put(cv, x, y, lt(skin(x, y, k + wy * t * .34))); } }
+  const nearL = [leg(-200, 40 * S, true), leg(300, 40 * S, true)];
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (LEG[i] !== 1) continue; const ed = LEG[i - 1] !== 1 || LEG[i + 1] !== 1 || LEG[i - W] !== 1; const lx = Math.abs(x - nearL[0][0]) < Math.abs(x - nearL[1][0]) ? nearL[0][0] : nearL[1][0], u = (x - lx) / (40 * S); put(cv, x, y, lt(ed ? OL : skin(x, y, .3 + .34 * u + (u < -.45 && u > -.72 ? -.1 : 0)))); }
+  for (let k = 0; k < 9; k++) { const f = .12 + k * .1, seg = NECK.length - 1, j = Math.min(seg - 1, Math.floor(f * seg)), u = f * seg - j, x0 = NECK[j][0] + (NECK[j + 1][0] - NECK[j][0]) * u, y0 = NECK[j][1] + (NECK[j + 1][1] - NECK[j][1]) * u, r = (104 - 58 * Math.pow(f, .85)) * S, w = (6 - k * .3) * S, h = (5 - k * .2) * S, px = x0 - r * .62, py = y0 - r * .76;
+    for (let yy = -h; yy <= h; yy++) for (let xx = -w; xx <= w; xx++) { const q = (xx / w) ** 2 + (yy / h) ** 2; if (q > 1) continue; put(cv, px + xx, py + yy, lt(q > .7 ? [150, 110, 82] : yy < 0 ? [248, 236, 214] : [222, 206, 180])); } }
+  for (let a = 0; a < 5; a++) for (let b = 0; b < 4; b++) put(cv, hx + 26 * S + a, hy - 9 * S + b, lt(b === 0 || a === 0 || a === 4 ? OL : b === 1 && a === 1 ? [255, 240, 200] : [40, 26, 20]));
+  for (let x = 30; x <= 52; x++) put(cv, hx + x * S, hy + (11 + (x - 30) * .15) * S, lt([110, 66, 46]));
+  const diamond = (x, y, m) => Math.abs(x - cx) / (N * TW / 2 + m) + Math.abs(y - cy) / (N * TH / 2 + m / 2) <= 1;
+  const SL = [], rnd = rng(301);
+  for (const [rr, gap] of [[.8, 34], [.91, 22], [1.01, 26], [1.1, 50]]) { const circ = Math.PI * (brx2 + bdn2) * rr; let a = rnd() * .3; while (a < Math.PI * 2) { const w = (22 + rnd() * 20) * S, sx = bkx + Math.cos(a) * brx2 * rr, sy = bky + Math.sin(a) * (Math.sin(a) < 0 ? bup2 * .62 : bdn2) * rr; a += (w * 2 + gap * S) / circ * Math.PI * 2;
+      if (rnd() < .3 || diamond(sx, sy, 26) || !at(Math.round(sx), Math.round(sy)) || !M[Math.round(sy) * W + Math.round(sx)]) continue; if (rr > 1 && Math.sin(a) < .1) continue; SL.push({ sx, sy, w, h: w * (.34 + rnd() * .1), d: (11 + rnd() * 5) * S, grass: rnd() < .45, box: false }); } }
+  for (let k = 0; k < 9; k++) { const a = rnd() * Math.PI * 2, rr = .8 + rnd() * .3, sx = bkx + Math.cos(a) * brx2 * rr, sy = bky + Math.sin(a) * (Math.sin(a) < 0 ? bup2 * .6 : bdn2) * rr, w = (11 + rnd() * 6) * S; if (diamond(sx, sy, 26) || !at(Math.round(sx), Math.round(sy)) || !M[Math.round(sy) * W + Math.round(sx)]) continue; SL.push({ sx, sy, w, h: w * .55, d: w * .8, grass: rnd() < .5, box: true }); }
+  SL.sort((p, q) => p.sy - q.sy);
+  for (const s2 of SL) { const { sx, sy, w, h, d } = s2, inS = (x, y) => { const q = Math.pow(Math.abs(x) / w, 2.6) + Math.pow(Math.abs(y) / h, 2.6); return q <= 1; };
+    for (let y = Math.floor(-h - 1); y <= h + d + 1; y++) for (let x = Math.floor(-w - 1); x <= w + 1; x++) { const top = inS(x, y), fr = !top && (inS(x, y - d) || (Math.abs(x) <= w * .98 && y > 0 && y <= d && inS(x, 0))); if (!top && !fr) continue;
+      const X = Math.round(sx + x), Y = Math.round(sy + y), nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const xx = x + a, yy = y + b; return !(inS(xx, yy) || inS(xx, yy - d) || (Math.abs(xx) <= w * .98 && yy > 0 && yy <= d && inS(xx, 0))); });
+      let c; if (nb) c = OL; else if (top) { const e = Math.pow(Math.abs(x) / w, 2.6) + Math.pow(Math.abs(y) / h, 2.6); c = e > .72 && (x < 0 || y < 0) ? RT[0] : e > .72 ? RT[2] : RT[1]; if (hash(X >> 2, Y >> 1, 301) > .9) c = RT[3]; if (s2.grass && y < -h * .45 && noise2(X / 4, Y / 3, 302) > .5) c = GRASS[hash(X, Y, 303) > .5 ? 0 : 1]; }
+      else { const v = (y - (Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(x) / w, 2.6))) * h)) / d; c = RF[v < .34 ? 0 : v < .7 ? 1 : 2]; if ((Math.round(sx + x) + Math.round(sy)) % 17 === 0) c = RF[2]; }
+      put(cv, X, Y, lt(c)); } }
+  const tuft = (x0, y0) => { for (let b = 0; b < 5; b++) { const x = x0 + b * 2 - 4, hgt = 3 + Math.round(hash(x0 + b, y0, 311) * 4); for (let k = 0; k < hgt; k++) put(cv, x + (k > 2 && b % 2 ? 1 : 0), y0 - k, lt(k === hgt - 1 ? GRASS[0] : GRASS[k < 2 ? 2 : 1])); } };
+  for (let k = 0; k < 70; k++) { const a = rnd() * Math.PI * 2, rr = .78 + rnd() * .3, x = Math.round(bkx + Math.cos(a) * brx2 * rr), y = Math.round(bky + Math.sin(a) * (Math.sin(a) < 0 ? bup2 * .66 : bdn2) * rr); if (diamond(x, y, 10) || !at(x, y) || !M[y * W + x] || !M[(y - 8) * W + x]) continue; tuft(x, y); }
 }
 
 export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false, oy: oyIn = null } = {}) {
