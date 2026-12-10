@@ -207,6 +207,7 @@ export const GROUNDS = {
   dirt: { c: ['#c8a878', '#b49068', '#9a7a58'] },
   gravel: { c: ['#c6c0b4', '#aaa498', '#8c8680'] },
   flag: { c: ['#b8b2a6', '#a09a8e', '#7c766e'] },
+  fur: { c: ['#b08454', '#8e6440', '#6e4a30'] },
 };
 function yardGround(cv, L, iso, N, gkey) {
   const G = GROUNDS[gkey].c.map(c => {
@@ -229,6 +230,7 @@ function yardGround(cv, L, iso, N, gkey) {
         if (gkey === 'dirt') { if (hash(X >> 1, Y, 6) > .93) c = G[2]; else if (hash(X, Y, 7) > .95) c = G[0]; }
         if (gkey === 'gravel') { const h = hash(X, Y, 8); c = h > .7 ? G[0] : h < .3 ? G[2] : G[1]; }
         if (gkey === 'flag') { const u = (X - tx) / TW + (Y - ty) / TH, v = (Y - ty) / TH - (X - tx) / TW; const fu = ((u * 2) % 1 + 1) % 1, fv = ((v * 2 + (Math.floor(u * 2) % 2) * .5) % 1 + 1) % 1; c = fu < .07 || fv < .07 ? G[2] : hash(Math.floor(u * 2), Math.floor(v * 2), 4) > .5 ? G[0] : G[1]; }
+        if (gkey === 'fur') { const n = noise2(X / 10, Y / 6, 21), st = (X + Y * 2 + Math.floor(hash(X >> 2, Y >> 1, 22) * 3)) % 6; c = st === 0 ? G[2] : st === 3 && n > .45 ? G[0] : G[1]; if (n < .28) c = mixc(c, G[2], .35); }
         if (L.W.snow && noise2(X / 9, Y / 5, 12) > .6 && bay(X, Y) < .5) c = mixc(c, [255, 255, 255], .4);
         if (L.W.rain && noise2(X / 16, Y / 8, 11) > .74 && hash(X >> 1, Y, 13) > .3) c = mixc(c, mixc(L.horizon, [200, 210, 226], .3), .55);
         put(cv, X, Y, c);
@@ -241,6 +243,7 @@ const FENCES = {
   brush: { h: 16, cap: 'none' },
   earth: { h: 17, cap: 'tile' },
   bamboo: { h: 20, cap: 'none' },
+  rail: { h: 15, cap: 'none' },
 };
 function fenceFace(L, kind, u, v, H, side) {
   if (kind === 'stone' || kind === 'earth') {
@@ -267,11 +270,12 @@ function fenceFace(L, kind, u, v, H, side) {
     return c;
   }
   if (kind === 'brush') { const s = u % 3; let c = s === 0 ? [118, 92, 60] : s === 1 ? [158, 128, 84] : [140, 110, 72]; if (v === 4 || v === 11) c = [96, 74, 50]; if (v > H - 3 && hash(u, v, 2) > .5) return null; return c; }
+  if (kind === 'rail') { if (u % 12 < 2) return u % 12 === 0 ? [96, 66, 40] : [128, 90, 56]; if (v === 4 || v === 5 || v === 11 || v === 12) return v % 2 ? [150, 108, 66] : [112, 78, 48]; return null; }
   if (kind === 'bamboo') { const s = u % 4; let c = s === 0 ? [74, 96, 52] : s === 3 ? [116, 150, 78] : [96, 128, 64]; if (v % 7 === 0) c = mixc(c, [210, 220, 160], .4); if (v === 6 || v === 14) c = [110, 80, 52]; return c; }
   return [128, 128, 128];
 }
-function drawFence(cv, L, iso, N, kind) {
-  const F = FENCES[kind], H = F.h, gate = [iso(N / 2 - 1.1, 0)[0] - 1, iso(N / 2 + 1.1, 0)[0] + 1];
+function drawFence(cv, L, iso, N, kind, hasGate = true) {
+  const F = FENCES[kind], H = F.h, gate = !hasGate ? null : [iso(N / 2 - 1.1, 0)[0] - 1, iso(N / 2 + 1.1, 0)[0] + 1];
   const light = c => { let r = mixc(c, L.amb, L.ambK * .6); if (L.phase === 'night') r = mixc(r, [24, 40, 72], .55); if (L.phase === 'dusk') r = mixc(r, [90, 50, 70], .2); if (L.W.grey) { const g = r[0] * .3 + r[1] * .55 + r[2] * .15; r = mixc(r, [g, g, g], L.W.grey * .4); } if (L.W.dark) r = mixc(r, [26, 30, 42], L.W.dark); return r; };
   const edge = (ax, ay, bx, by, side) => {
     const steps = Math.round(Math.abs(bx - ax));
@@ -320,7 +324,19 @@ function drawGate(cv, L, iso, N) {
   const [mx, my] = along(.5); for (let d = -2; d <= 2; d++) for (let v = 0; v < 3; v++) put(cv, Math.round(mx) + d, Math.round(my) - H - 9 - v, light(v === 2 ? [112, 120, 136] : [60, 66, 80]));
 }
 
-export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7 } = {}) {
+function drawBeast(cv, L, iso, N) {
+  const lt = c => { let r = mixc(c, L.amb, L.ambK * .6); if (L.phase === 'night') r = mixc(r, [24, 40, 72], .55); if (L.phase === 'dusk') r = mixc(r, [90, 50, 70], .25); return r; };
+  const [tx, ty] = iso(0, 0), [lx, ly] = iso(0, N), [rx, ry] = iso(N, 0), [bx, by] = iso(N, N);
+  const side = (ax, ay, bx, by2, dk) => { const st = Math.round(Math.abs(bx - ax)); for (let k = 0; k <= st; k++) { const t = k / st, x = Math.round(ax + (bx - ax) * t), y0 = Math.round(ay + (by2 - ay) * t), dep = 34 + Math.round(Math.sin(t * Math.PI) * 10);
+    for (let v = 0; v < dep; v++) { const n = hash(x >> 1, (y0 + v) >> 1, 33), sh = v / dep; let c = n > .8 ? [120, 84, 54] : n < .15 ? [70, 46, 30] : [96, 64, 40]; c = mixc(c, [40, 26, 20], sh * .6 + dk); if (v > dep - 3) c = [36, 24, 18]; put(cv, x, y0 + v, lt(c)); } } };
+  side(lx, ly, bx, by, 0); side(bx, by, rx, ry, .18);
+  const hx = tx, hy = ty - 12;
+  for (let y = -34; y <= 16; y++) for (let x = -40; x <= 40; x++) { const d = (x / 40) ** 2 + (y / (y < 0 ? 34 : 16)) ** 2; if (d > 1) continue; const n = hash(x + 99, y, 32); put(cv, hx + x, hy + y, lt(d > .82 ? [52, 34, 24] : n > .8 ? [74, 50, 32] : [92, 62, 40])); }
+  for (const sd of [-1, 1]) for (let t = 0; t < 26; t++) { const a = t / 26, x = hx + sd * (26 + a * 18 - a * a * 12), y = hy - 24 - a * 30 + a * a * 8; for (let k = -2; k <= 2; k++) if (Math.abs(k) <= 2 - a * 1.5) put(cv, Math.round(x + k), Math.round(y), lt(k < 0 ? [214, 200, 170] : [240, 230, 204])); }
+  for (const sd of [-1, 1]) { for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) put(cv, hx + sd * 16 + a - 1, hy - 8 + b, b ? [40, 26, 18] : [252, 220, 120]); }
+}
+
+export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false } = {}) {
   const cv = makeCanvas(w, h), L = lookFor(phase, weather), hz = 150;
   drawSky(cv, L, hz);
   if (phase === 'night' && !L.W.cover && !L.W.fog) drawStars(cv, L, hz, rng(seed + 1));
@@ -338,9 +354,10 @@ export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'g
   treeline(cv, L, 196, -10, 40, seed + 30, 1.5, 0);
   treeline(cv, L, 192, w - 46, w + 10, seed + 31, 1.4, 0);
   const ox = w / 2, oy = h - N * TH - 4, iso = (gx, gy) => [ox + (gx - gy) * TW / 2, oy + (gx + gy) * TH / 2];
+  if (beast) drawBeast(cv, L, iso, N);
   yardGround(cv, L, iso, N, ground);
-  drawFence(cv, L, iso, N, fence);
-  drawGate(cv, L, iso, N);
+  drawFence(cv, L, iso, N, fence, gate);
+  if (gate) drawGate(cv, L, iso, N);
   if (phase === 'night' && !L.W.rain && !L.W.snow) { const fr = rng(seed + 9); for (let k = 0; k < 18; k++) { const x = fr() * w, y = 150 + fr() * 140; put(cv, x, y, [252, 244, 150]); put(cv, x + 1, y, [190, 180, 90], .6); put(cv, x - 1, y, [190, 180, 90], .6); put(cv, x, y - 1, [190, 180, 90], .6); } }
   const r = rng(seed + 5);
   if (L.W.rain) for (let k = 0; k < 520 * L.W.rain; k++) { const x = r() * w, y = r() * h, c = mixc(L.horizon, [236, 240, 252], .55); for (let t = 0; t < 5; t++) put(cv, x - t * .4, y + t, c, .5); }
