@@ -56,6 +56,26 @@ function viewPix(u, v, X, Y, tw, th, e) {
   return c;
 }
 
+const PAPER_TINT = { dawn: ['#f0a890', .22], noon: null, dusk: ['#e07840', .34], night: ['#1c2448', .76] };
+const PAPER_WX = { cloudy: ['#9aa0aa', .12], rain: ['#8a909a', .2], drizzle: ['#a8aeb6', .1], fog: ['#e2e2de', .22], snow: ['#dfe6f0', .1], bloodmist: ['#c04848', .26] };
+function panePix(pane, col, X, Z, e) {
+  const ph = e?.phase || 'noon', w = e?.weather || 'clear';
+  if (pane.kind === 'glass') {
+    const [u0, z0, bw, bh] = pane.box, u = (X - u0 + .5) / bw, v = (Z - z0 + .5) / bh;
+    return (VIEWS[pane.view] || viewPix)(Math.min(1, Math.max(0, u)), Math.min(1, Math.max(0, v)), X - u0, Z - z0, bw, bh, e);
+  }
+  let c = col; const t = PAPER_TINT[ph], wx = PAPER_WX[w];
+  if (t) c = mix(c, t[0], t[1]);
+  if (wx) c = mix(c, wx[0], wx[1]);
+  const h = hash(X, Z), dk = ph === 'night' ? '#0c1024' : '#5a5660', k = ph === 'night' ? .5 : .3;
+  if (w === 'rain' && (X * 2 + Z) % 9 === 0 && hash(X >> 1, Z >> 2) < .65) c = mix(c, dk, k);
+  if (w === 'drizzle' && (X * 2 + Z) % 15 === 0 && hash(X >> 1, Z >> 2) < .4) c = mix(c, dk, k * .7);
+  if (w === 'snow' && h > .93) c = mix(c, dk, k * .8);
+  if (w === 'wind' && hash(X >> 2, Z >> 1) > .94 && h > .3) c = mix(c, dk, k * 1.1);
+  if (w === 'fog' && (Z % 4 === 0)) c = mix(c, '#f0f0ec', .25);
+  return c;
+}
+
 function skyAt(u, v, X, Y, tw, th, S, w, lo) {
   const h1 = hash(X, Y), dith = (X + Y) % 2 === 0, cloudy = w === 'cloudy' || w === 'rain' || w === 'fog';
   const t = (v - lo) / Math.max(.01, 1 - lo), k = t > .72 ? 0 : t > .4 ? 1 : 2;
@@ -256,7 +276,15 @@ export function makeRoom(N, defs) {
   }
   function drawWallItem(it) {
     const d = WALL[it.k]; if (!d) return;
-    for (const [t0, z0, w0, h0, col] of d.rects || []) fillPoly(layer, wallPoly(it.side, it.t + t0, it.z + z0, w0, h0), P(col));
+    const pane = env && d.pane, cols = pane ? (pane.cols || [pane.col]) : null;
+    for (const [t0, z0, w0, h0, col] of d.rects || []) {
+      if (!pane || !cols.includes(col)) { fillPoly(layer, wallPoly(it.side, it.t + t0, it.z + z0, w0, h0), P(col)); continue; }
+      const u0 = Math.round(t0 * 16), nu = Math.max(1, Math.round(w0 * 16)), nz = Math.max(1, Math.round(h0));
+      for (let du = 0; du < nu; du++) for (let dz = 0; dz < nz; dz++) {
+        const X = u0 + du, Z = Math.round(z0) + dz, c = panePix(pane, col, X, Z, env);
+        fillPoly(layer, wallPoly(it.side, it.t + X / 16, it.z + Z, 1 / 16, 1), P(c));
+      }
+    }
     const pic = d.portrait ? portraitPic(d.portrait) : d.frame && it.d != null ? pics[it.d] : null;
     if ((pic?.px || pic?.rgb) && d.paper) {
       const [pw, ph] = pic.rgb ? [pic.w, pic.h] : dimsOf(pic.s), top = it.z + d.paper[1] + ph;

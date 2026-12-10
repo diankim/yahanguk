@@ -245,7 +245,7 @@ const helmArt = cells(28, 28, (u, v) => {
 });
 
 export const CABIN_WALL = {
-  cb_porthole: { name: '둥근 창', grade: 2, kind: 'window', cat: '창문', w: 26 / 16, h: 26, rects: porthole },
+  cb_porthole: { name: '둥근 창', grade: 2, kind: 'window', cat: '창문', w: 26 / 16, h: 26, pane: { kind: 'glass', view: 'sea', cols: [K.sky, '#b8dcea', K.sea, K.sea2, K.sail2], box: [5, 5, 16, 16] }, rects: porthole },
   cb_ship_lamp: { name: '뱃등', grade: 2, kind: 'deco', cat: '조명', w: 1, h: lampRows.length, rects: rowsArt(lampRows, LAMP_PAL) },
   cb_fish_mount: { name: '물고기 박제 판', grade: 3, kind: 'deco', cat: '장식', w: 26 / 16, h: 16, rects: fishPlaque },
   cb_anchor_rack: { name: '닻 걸개', grade: 3, kind: 'deco', cat: '장식', w: 28 / 16, h: 34, rects: anchorArt },

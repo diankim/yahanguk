@@ -1209,7 +1209,7 @@ export const WALL = {
     [.24, 26.5, .04, 3, C.ink], [.24, 23, .04, 2, C.ink], [.72, 25, .04, 4, C.ink], [.72, 21, .04, 2, C.ink],
     [.2, 9, .6, 2, C.lac], [.26, 5, .48, 4, C.paper2], [.3, 7.4, .14, 0.6, C.ink], [.5, 7.4, .2, 0.6, C.ink], [.34, 5.9, .3, 0.6, C.ink],
     [.3, 4, .4, 1, C.dark], [.44, 0, .12, 4, C.red], [.4, 0, .2, 2, C.lac]] },
-  window_sal: { name: '살창', grade: 1, kind: 'window', cat: '창문', w: 1.6, h: 30, rects: [
+  window_sal: { name: '살창', grade: 1, kind: 'window', cat: '창문', w: 1.6, h: 30, pane: { kind: 'paper', col: '#f6ead0' }, rects: [
     [0, 0, 1.6, 30, C.dark], [.08, 2, 1.44, 26, '#f6ead0'],
     [.38, 2, .06, 26, C.dark], [.77, 2, .06, 26, C.dark], [1.16, 2, .06, 26, C.dark],
     [.08, 10, 1.44, 1.5, C.dark], [.08, 19, 1.44, 1.5, C.dark], [-.08, -2, 1.76, 2.5, C.deep]] },
@@ -1232,7 +1232,7 @@ export const WALL = {
     [.62, 4, .3, 6, C.ind2], [.7, 5.5, .14, 3, C.white], [2.08, 4, .3, 6, C.ind2], [2.16, 5.5, .14, 3, C.white],
     [1.2, 3, .6, 8, C.lac], [1.32, 5, .36, 4, C.yellow], [1.44, 6, .12, 2, C.lac],
     [.98, 6, .16, 2, C.yellow], [1.86, 6, .16, 2, C.yellow]] },
-  window_flower: { name: '오방 꽃살창', grade: 2, kind: 'window', cat: '창문', w: 1.6, h: 32, rects: [
+  window_flower: { name: '오방 꽃살창', grade: 2, kind: 'window', cat: '창문', w: 1.6, h: 32, pane: { kind: 'paper', col: '#f6ead0' }, rects: [
     [0, 0, 1.6, 32, C.lac], [.1, 2, 1.4, 28, '#f6ead0'],
     [.1, 9, 1.4, 1.5, C.lacD], [.1, 16, 1.4, 1.5, C.lacD], [.1, 23, 1.4, 1.5, C.lacD],
     [.43, 2, .06, 28, C.lacD], [.77, 2, .06, 28, C.lacD], [1.11, 2, .06, 28, C.lacD],
@@ -1271,7 +1271,7 @@ export const WALL = {
     [.3, 6, 2.2, .5, C.cream], [.3, 8, 2.2, .5, C.cream], [.3, 10, 2.2, .5, C.cream],
     [.8, 5, .08, 7, C.white], [1.2, 5.5, .08, 6, C.white], [1.6, 6, .08, 6, C.white], [2.0, 5, .08, 7, C.white],
     [-.12, 2, .12, 6, C.lac], [-.18, -2, .1, 5, C.red], [-.06, -3, .1, 6, C.red]] },
-  window_round: { name: '둥근 달창', grade: 4, kind: 'window', cat: '창문', w: 1.6, h: 32, rects: [
+  window_round: { name: '둥근 달창', grade: 4, kind: 'window', cat: '창문', w: 1.6, h: 32, pane: { kind: 'paper', col: '#f6ead0' }, rects: [
     [.5, 0, .6, 32, C.dark], [.3, 2, 1.0, 28, C.dark], [.18, 5, 1.24, 22, C.dark], [.1, 9, 1.4, 14, C.dark],
     [.56, 2, .48, 28, '#f6ead0'], [.36, 4, .88, 24, '#f6ead0'], [.24, 7, 1.12, 18, '#f6ead0'], [.18, 11, 1.24, 10, '#f6ead0'],
     [.77, 2, .06, 28, C.dark], [.18, 15, 1.24, 1.5, C.dark], [.48, 4, .04, 24, C.wood], [1.08, 4, .04, 24, C.wood],
@@ -1306,7 +1306,7 @@ export const WALL = {
   wall_bamboo_blind: { name: '죽간 발', grade: 1, kind: 'deco', cat: '족자', w: 1.6, h: 30, rects: [
     [0, 0, 1.6, 2, C.dark], [.05, 2, .18, 26, '#c9b27a'], [.25, 2, .18, 26, '#b89e64'], [.45, 2, .18, 26, '#c9b27a'], [.65, 2, .18, 26, '#b89e64'],
     [.85, 2, .18, 26, '#c9b27a'], [1.05, 2, .18, 26, '#b89e64'], [1.25, 2, .18, 26, '#c9b27a'], [0, 10, 1.6, .6, C.dark], [0, 20, 1.6, .6, C.dark], [.3, 6, .1, 2, C.ink], [.9, 14, .1, 2, C.ink]] },
-  window_meokbi: { name: '먹비 창호', grade: 2, kind: 'window', cat: '창문', w: 1.6, h: 32, rects: [
+  window_meokbi: { name: '먹비 창호', grade: 2, kind: 'window', cat: '창문', w: 1.6, h: 32, pane: { kind: 'glass', view: 'window', col: '#3b3e49', box: [2, 2, 22, 28] }, rects: [
     [0, 0, 1.6, 32, C.deep], [.1, 2, 1.4, 28, '#3b3e49'], [.1, 2, .04, 28, C.paper2], [.4, 2, .04, 28, C.paper2], [.75, 2, .04, 28, C.paper2], [1.1, 2, .04, 28, C.paper2],
     [.1, 9, 1.4, .8, C.paper2], [.1, 16, 1.4, .8, C.paper2], [.1, 23, 1.4, .8, C.paper2], [.25, 5, .03, 3, C.ink], [.9, 12, .03, 4, C.ink], [.6, 20, .03, 3, C.ink], [1.3, 25, .03, 3, C.ink]] },
   rubbing_doorplate_carp: { name: '문패 잉어 탁본', grade: 5, kind: 'deco', cat: '족자', w: 2.2, h: 30, rects: [

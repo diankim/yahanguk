@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>창 풍경</title>
+<style>body{margin:0;background:#141318;color:#e9e3d6;font:13px/1.4 system-ui,sans-serif;padding:12px}table{border-collapse:collapse}td,th{padding:4px 6px;text-align:center}th{color:#d8ab4c;font-weight:600}canvas{image-rendering:pixelated;display:block}</style></head><body>
+<table id="t"></table>
+<script type="module">
+import { makeRoom } from '../../assets/js/housing/render.js';
+import { FUR, WALL, PAPER, GROUND } from '../../assets/js/housing/furniture.js';
+const keys = ['window_sal', 'window_flower', 'window_round', 'window_meokbi', 'cb_porthole'];
+const cases = [['dawn', 'clear', '해돋이'], ['noon', 'clear', '한낮'], ['dusk', 'clear', '땅거미'], ['night', 'clear', '삼경'], ['noon', 'rain', '한낮 · 장우'], ['night', 'snow', '삼경 · 설한'], ['noon', 'fog', '한낮 · 농무'], ['dusk', 'wind', '땅거미 · 삭풍']];
+const room = makeRoom(3, { FUR, WALL, PAPER, GROUND });
+const paper = Object.keys(PAPER)[0], ground = Object.keys(GROUND)[0];
+const t = document.getElementById('t');
+t.innerHTML = '<tr><th></th>' + keys.map(k => `<th>${WALL[k].name}</th>`).join('') + '</tr>';
+for (const [phase, weather, label] of cases) {
+  const tr = document.createElement('tr'); tr.innerHTML = `<th>${label}</th>`;
+  for (const k of keys) {
+    const img = room.render({ paper, ground, items: [], wall: [{ k, side: 'R', t: .6, z: 14 }] }, { env: { phase, weather } });
+    const d = WALL[k], [x0, y0] = room.iso(.6 + d.w / 2, 0, 14 + d.h / 2);
+    const cw = 44, ch = 56, c = document.createElement('canvas'); c.width = cw; c.height = ch; c.getContext('2d').putImageData(img, -Math.round(x0 - cw / 2), -Math.round(y0 - ch / 2));
+    c.style.width = cw * 3 + 'px'; c.style.height = ch * 3 + 'px';
+    const td = document.createElement('td'); td.appendChild(c); tr.appendChild(td);
+  }
+  t.appendChild(tr);
+}
+window.done = 1;
+</script></body></html>
