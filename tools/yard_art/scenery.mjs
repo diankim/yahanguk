@@ -386,7 +386,7 @@ function drawBeast(cv, L, iso, N) {
   for (let k = 0; k < 70; k++) { const a = rnd() * Math.PI * 2, rr = .78 + rnd() * .3, x = Math.round(bkx + Math.cos(a) * brx2 * rr), y = Math.round(bky + Math.sin(a) * (Math.sin(a) < 0 ? bup2 * .66 : bdn2) * rr); if (diamond(x, y, 10) || !at(x, y) || !M[y * W + x] || !M[(y - 8) * W + x]) continue; tuft(x, y); }
 }
 
-export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false, oy: oyIn = null } = {}) {
+export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false, img = null, oy: oyIn = null } = {}) {
   const cv = makeCanvas(w, h), L = lookFor(phase, weather), hz = 150;
   drawSky(cv, L, hz);
   if (phase === 'night' && !L.W.cover && !L.W.fog) drawStars(cv, L, hz, rng(seed + 1));
@@ -403,7 +403,10 @@ export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'g
   if (beast) sand(cv, L, 162); else meadow(cv, L, 162);
   if (!beast) { treeline(cv, L, 196, -10, 40, seed + 30, 1.5, 0); treeline(cv, L, 192, w - 46, w + 10, seed + 31, 1.4, 0); }
   const ox = w / 2, oy = oyIn ?? h - N * TH - 4, iso = (gx, gy) => [ox + (gx - gy) * TW / 2, oy + (gx + gy) * TH / 2];
-  if (beast) drawBeast(cv, L, iso, N);
+  if (beast && !img) drawBeast(cv, L, iso, N);
+  if (img) { const lt = c => { let r = mixc(c, L.amb, L.ambK * .6); if (L.phase === 'night') r = mixc(r, [24, 40, 72], .55); if (L.phase === 'dusk') r = mixc(r, [110, 60, 70], .22); if (L.W.grey) { const g = r[0] * .3 + r[1] * .55 + r[2] * .15; r = mixc(r, [g, g, g], L.W.grey * .35); } if (L.W.dark) r = mixc(r, [26, 30, 42], L.W.dark); return r; };
+    const [ix, iy] = iso(N / 2, N / 2), x0 = Math.round(ix - img.cx), y0 = Math.round(iy - img.cy);
+    for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { const i = (y * img.w + x) * 4; if (img.d[i + 3] < 128) continue; put(cv, x0 + x, y0 + y, lt([img.d[i], img.d[i + 1], img.d[i + 2]])); } }
   if (!beast) yardGround(cv, L, iso, N, ground);
   drawFence(cv, L, iso, N, fence, gate);
   if (gate) drawGate(cv, L, iso, N);
