@@ -26,7 +26,7 @@ export const CHANGES = {
   enh: /enhance|dismantle|sell|discard|downgrade|market|trade|letter|ucomm|reset_identity|storage|overflow|gear_set_apply|equip/,
   dismantle: /dismantle|skill|craft|level|reset_identity|regular_give/,
   avatar: /avatar|outfit|wardrobe|reset_identity|furn_|realm_bond_buy/,
-  owned: /housing_|cabin_save|lantern_catch|realm_bond_buy|portrait_take|furn_weave|pet_|ultimate_buy|mentor_shop|faction_vault|reset_identity|wardrobe/,
+  owned: /housing_|cabin_save|lantern_catch|realm_bond_buy|portrait_take|furn_weave|pet_|ultimate_buy|mentor_shop|faction_vault|reset_identity|wardrobe|beast_act/,
   gearSets: /gear_set_|reset_identity|skill/,
   mounts: /mount|travel|stable|faction_vault|realm_bond_buy|story|gw_|tourney|notice/,
   board: /quest|story|faction|raid_final|level|reset_identity|regular_give|realm_bond_(claim|donate)/,

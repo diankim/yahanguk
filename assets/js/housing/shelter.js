@@ -1,0 +1,86 @@
+import { makeRoom } from './render.js';
+import { drawScene, sceneTint, sceneLights } from './scenery.js';
+import { drawAvatar } from './avatarsprite.js';
+import { drawPet, drawEffect } from './petsprite.js';
+import { SHELTER } from './shelter_furn.js';
+
+export const N = 16, W = 1240, H = 860, OY = 230, CROP = { x: 80, y: 40, w: 1100, h: 760 };
+const FUR = {}; for (const [k, v] of Object.entries(SHELTER)) FUR[k] = { grade: 3, layer: 'floor', cat: '쉼터', ...v };
+const room = makeRoom(N, { FUR, WALL: {}, PAPER: { p: { name: 'p', c: '#888', l: '#999' } }, GROUND: { g: { name: 'g', a: '#7cb258', b: '#70a650' } }, topPad: 120 });
+const L = [['b_trough', 1, 1], ['b_brush', 4, 1], ['b_stall1', 7, 1], ['b_stall2', 9, 1], ['b_stall3', 11, 1], ['b_stall4', 7, 3], ['b_stall5', 9, 3], ['b_stall6', 11, 3],
+  ['b_tent1', 13, 1], ['b_tent2', 13, 4], ['y_bonfire', 5, 7], ['b_log', 4, 7], ['b_log', 6, 7], ['b_log', 5, 6], ['b_log', 5, 8],
+  ['b_table', 8, 7], ['b_pyeong', 12, 8], ['b_scope', 15, 11], ['b_onsen', 7, 11], ['b_kinder', 1, 10], ['y_play_tub', 2, 12], ['y_straw_nest', 1, 11], ['y_yak_bed', 3, 11], ['b_ladder', 4, 15]];
+const ITEMS = L.map(([k, x, y]) => ({ k, x, y, r: 0 }));
+const LIT = { b_stall4: [1, 1, 22], b_table: [1, 1, 14], b_tent1: [1.6, 2.2, 6], b_tent2: [1.6, 2.2, 6] };
+export const SPOTS = {
+  head: [[2.6, 2.4], [1.4, 2.6], [3.2, 1.4], [2.2, 3.4]],
+  brush: [[4.6, 2.4], [5.6, 1.8], [5.2, 3.2]],
+  fire: [[4, 7], [6, 7], [5, 6], [5, 8], [3.6, 6], [6.6, 8.2]],
+  table: [[8.4, 8.2], [9.6, 8.2], [8.2, 6.4], [9.6, 6.4]],
+  bench: [[12.4, 8.4], [13.4, 8.6], [12.6, 9.4], [13.4, 9.6]],
+  onsen: [[7.6, 11.6], [8.8, 11.4], [8.4, 12.6], [9.4, 12.6]],
+  rail: [[14.4, 11.4], [14.6, 12.6], [14.4, 10.2], [15.2, 13.2]],
+  walk: [[9.8, 5.6], [6.8, 4.8], [10.6, 10.4], [3.2, 5.2], [12.2, 6.2], [10.8, 13.6], [7.4, 9.4], [11.4, 11.6]]
+};
+const KIDS = [[2.2, 12.6], [3.4, 12.2], [1.8, 11.6], [3.2, 11.6], [2.6, 13.4], [1.4, 12.8]];
+export const iso = (gx, gy) => { const [sx, sy] = room.iso(gx, gy); return [sx + W / 2 - room.O.x - CROP.x, sy + OY - room.O.y - CROP.y]; };
+
+let beastImg = null;
+export async function loadBeast(src = 'assets/img/beast.png') {
+  if (beastImg) return beastImg;
+  beastImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); res({ w: im.width, h: im.height, d: x.getImageData(0, 0, im.width, im.height).data, cx: 489, cy: 243 }); }; im.onerror = rej; im.src = src; });
+  return beastImg;
+}
+
+const bgCache = new Map(); let bare = null;
+function background(phase, wx) {
+  const key = phase + '|' + wx; let bg = bgCache.get(key);
+  if (!bg) { bg = drawScene(phase, wx, { w: W, h: H, N, ground: 'fur', fence: 'rail', gate: false, beast: true, img: beastImg, oy: OY }).d; bgCache.clear(); bgCache.set(key, bg); }
+  return bg;
+}
+
+export function placeFolks(list, seatOf) {
+  const used = {}, out = [];
+  for (const f of list) {
+    const seat = SPOTS[seatOf(f)] ? seatOf(f) : 'walk', arr = SPOTS[seat], i = used[seat] = (used[seat] ?? -1) + 1;
+    const [x, y] = arr[i % arr.length], ring = Math.floor(i / arr.length);
+    out.push({ f, seat, x: x + ring * .35, y: y - ring * .3 });
+  }
+  return out;
+}
+
+export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [] } = {}) {
+  const night = phase !== 'day', tint = sceneTint(phase, wx, true), ox = W / 2 - room.O.x, oy = OY - room.O.y;
+  const data = new Uint8ClampedArray(background(phase, wx));
+  const extra = [
+    ...folks.map(p => ({ x: p.x, y: p.y, draw: c => { const [sx, sy] = c.iso(p.x + .5, p.y + .5); drawAvatar(c.put, p.f.look, p.frame || 'stand', Math.round(sx), Math.round(sy) + 4, !!p.flip, p.f.job); } })),
+    ...pets.map((p, i) => { const [x, y] = KIDS[i % KIDS.length]; return { x, y, draw: c => { const [sx, sy] = c.iso(x, y); drawPet(c.put, p.pet, !!p.adult, 'idle', sx, sy + 2, i % 2 === 1, p.skin); } }; })];
+  const A = room.render({ paper: 'p', ground: 'g', items: ITEMS, wall: [] }, { pets: extra });
+  if (!bare) bare = room.render({ paper: 'p', ground: 'g', items: [], wall: [] }).data;
+  const glow = [];
+  for (let y = 0; y < room.H; y++) for (let x = 0; x < room.W; x++) {
+    const i = (y * room.W + x) * 4; if (A.data[i] === bare[i] && A.data[i + 1] === bare[i + 1] && A.data[i + 2] === bare[i + 2]) continue;
+    const X = x + ox, Y = y + oy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+    const j = (Y * W + X) * 4, oc = [A.data[i], A.data[i + 1], A.data[i + 2]], tc = tint(oc); if (tc === oc) glow.push([X, Y]);
+    data[j] = tc[0]; data[j + 1] = tc[1]; data[j + 2] = tc[2]; data[j + 3] = 255;
+  }
+  for (const [k, x, y] of L) { const l = LIT[k]; if (!l) continue; const gx = x + l[0] / 2, gy = y + l[1] / 2, X = W / 2 + (gx - gy) * 16, Y = OY + (gx + gy) * 8 - l[2]; for (let n = 0; n < 4; n++) glow.push([X, Y]); }
+  const EX = [], at = (gx, gy) => [W / 2 + (gx - gy) * 16, OY + (gx + gy) * 8];
+  const px = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const j = (y * W + x) * 4; data[j] = c[0]; data[j + 1] = c[1]; data[j + 2] = c[2]; };
+  const LCOL = [[[214, 64, 48], [255, 150, 90]], [[232, 150, 52], [255, 222, 140]], [[204, 82, 120], [255, 176, 196]]];
+  const lantern = (x, y, k, big) => { const [b, l] = LCOL[k % 3], on = night ? l : b, w = big ? 3 : 2, h = big ? 5 : 3; for (let yy = 0; yy < h; yy++) for (let xx = -w; xx <= w; xx++) { const e = Math.abs(xx) === w || yy === 0 || yy === h - 1; px(x + xx, y + yy, e ? tint(b) : (night && Math.abs(xx) < w - (big ? 1 : 0) ? [255, 238, 190] : tint(on))); } px(x, y - 1, tint([60, 40, 30])); px(x, y + h, tint([60, 40, 30])); if (night) EX.push([x, y + 2, big ? 46 : 26, big ? .7 : .32]); };
+  const string = (a0, a1, n, sag, hgt) => { const [x0, y0] = at(...a0), [x1, y1] = at(...a1), pts = []; for (let i = 0; i <= 200; i++) { const t = i / 200, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t - hgt + Math.sin(Math.PI * t) * sag; px(x, y, tint([70, 50, 40])); pts.push([x, y]); } for (let k = 1; k < n; k++) { const [x, y] = pts[Math.round(k / n * 200)]; lantern(x, y + 1, k, false); } };
+  const post = (gx, gy, k) => { const [x, y] = at(gx, gy); for (let v = 0; v < 30; v++) { px(x, y - v, tint([74, 50, 36])); px(x + 1, y - v, tint([104, 74, 52])); } for (let d = -4; d <= 5; d++) px(x + d, y - 30, tint([74, 50, 36])); lantern(x + 4, y - 29, k, true); };
+  const low = (gx, gy) => { const [x, y] = at(gx, gy); for (let v = 0; v < 9; v++) { px(x, y - v, tint([88, 84, 80])); px(x + 1, y - v, tint([120, 116, 108])); } for (let d = -3; d <= 4; d++) { px(x + d, y - 9, tint([96, 92, 86])); px(x + d, y - 16, tint([96, 92, 86])); } for (let v = 10; v < 16; v++) for (let d = -2; d <= 3; d++) px(x + d, y - v, d === -2 || d === 3 ? tint([96, 92, 86]) : night ? [255, 226, 160] : tint([200, 170, 120])); if (night) EX.push([x, y - 8, 58, .85]); };
+  low(0.7, 14.6); low(10.5, 12.4); low(14.5, 9.2);
+  string([0, N], [0, 0], 9, 10, 22); string([0, 0], [N, 0], 9, 10, 22); string([0, N * .55], [N * .55, 0], 7, 14, 30);
+  post(N + .4, N * .35, 1); post(N * .35, N + .4, 1); post(N + .4, N + .4, 0); post(N * .7, N + .5, 2); post(N + .5, N * .7, 2);
+  sceneLights(data, W, H, glow, phase, wx, EX);
+  if (fx.length) {
+    const put = (x, y, v) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const j = (y * W + x) * 4; data[j] = v & 255; data[j + 1] = (v >>> 8) & 255; data[j + 2] = (v >>> 16) & 255; data[j + 3] = 255; };
+    for (const e of fx) { const [sx, sy] = room.iso(e.x + .5, e.y + .5); drawEffect(put, e.key, Math.round(sx + ox), Math.round(sy + oy) - 34); }
+  }
+  const img = new ImageData(CROP.w, CROP.h);
+  for (let y = 0; y < CROP.h; y++) img.data.set(data.subarray(((y + CROP.y) * W + CROP.x) * 4, ((y + CROP.y) * W + CROP.x + CROP.w) * 4), y * CROP.w * 4);
+  ctx.putImageData(img, 0, 0);
+}
