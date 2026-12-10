@@ -1,4 +1,4 @@
-import { makeRoom } from './render.js';
+import { makeRoom, pack } from './render.js';
 import { drawScene, sceneTint, sceneLights } from './scenery.js';
 import { drawAvatar } from './avatarsprite.js';
 import { drawPet, drawEffect } from './petsprite.js';
@@ -18,7 +18,7 @@ export const SPOTS = {
   fire: [[4, 7], [6, 7], [5, 6], [5, 8], [3.6, 6], [6.6, 8.2]],
   table: [[8.4, 8.2], [9.6, 8.2], [8.2, 6.4], [9.6, 6.4]],
   bench: [[12.4, 8.4], [13.4, 8.6], [12.6, 9.4], [13.4, 9.6]],
-  onsen: [[7.6, 11.6], [8.8, 11.4], [8.4, 12.6], [9.4, 12.6]],
+  onsen: [[7.9, 11.8], [9.1, 11.7], [7.9, 12.7], [9, 12.6]],
   rail: [[14.4, 11.4], [14.6, 12.6], [14.4, 10.2], [15.2, 13.2]],
   walk: [[9.8, 5.6], [6.8, 4.8], [10.6, 10.4], [3.2, 5.2], [12.2, 6.2], [10.8, 13.6], [7.4, 9.4], [11.4, 11.6]]
 };
@@ -49,11 +49,19 @@ export function placeFolks(list, seatOf) {
   return out;
 }
 
+const WTR = [pack(90, 176, 208), pack(168, 224, 240), pack(236, 246, 250)];
+function bathe(put, p, X, Y) {
+  const sink = 4, cut = Y + sink - 7, wet = (v, k) => pack(Math.round((v & 255) * (1 - k) + 90 * k), Math.round(((v >>> 8) & 255) * (1 - k) + 176 * k), Math.round(((v >>> 16) & 255) * (1 - k) + 208 * k));
+  drawAvatar((x, y, v) => { if (y < cut - 3) put(x, y, v); else if (y < cut) put(x, y, wet(v, (y - cut + 4) * .16)); }, p.f.look, 'stand', X, Y + sink, !!p.flip, p.f.job);
+  for (let dx = -12; dx <= 12; dx++) { const e = Math.abs(dx) / 12, dy = Math.round(Math.sqrt(1 - e * e) * 2.6); put(X + dx, cut - dy, dx % 3 === 0 ? WTR[2] : WTR[1]); put(X + dx, cut + dy, WTR[dx % 2 ? 0 : 1]); if (Math.abs(dx) < 10 && dx % 4 === 1) put(X + dx, cut, WTR[1]); }
+  for (const dx of [-15, -14, 14, 15]) put(X + dx, cut + 1, WTR[1]);
+}
+
 export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [] } = {}) {
   const night = phase !== 'day', tint = sceneTint(phase, wx, true), ox = W / 2 - room.O.x, oy = OY - room.O.y;
   const data = new Uint8ClampedArray(background(phase, wx));
   const extra = [
-    ...folks.map(p => ({ x: p.x, y: p.y, draw: c => { const [sx, sy] = c.iso(p.x + .5, p.y + .5); drawAvatar(c.put, p.f.look, p.frame || 'stand', Math.round(sx), Math.round(sy) + 4, !!p.flip, p.f.job); } })),
+    ...folks.map(p => ({ x: p.x, y: p.y, draw: c => { const [sx, sy] = c.iso(p.x + .5, p.y + .5), X = Math.round(sx), Y = Math.round(sy) + 4; if (p.seat === 'onsen') return bathe(c.put, p, X, Y); drawAvatar(c.put, p.f.look, p.frame || 'stand', X, Y, !!p.flip, p.f.job); } })),
     ...pets.map((p, i) => { const [x, y] = KIDS[i % KIDS.length]; return { x, y, draw: c => { const [sx, sy] = c.iso(x, y); drawPet(c.put, p.pet, !!p.adult, 'idle', sx, sy + 2, i % 2 === 1, p.skin); } }; })];
   const A = room.render({ paper: 'p', ground: 'g', items: ITEMS, wall: [] }, { pets: extra });
   if (!bare) bare = room.render({ paper: 'p', ground: 'g', items: [], wall: [] }).data;
