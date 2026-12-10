@@ -8,8 +8,8 @@ export const N = 16, W = 1240, H = 860, OY = 230, CROP = { x: 80, y: 40, w: 1100
 const FUR = {}; for (const [k, v] of Object.entries(SHELTER)) FUR[k] = { grade: 3, layer: 'floor', cat: '쉼터', ...v };
 const room = makeRoom(N, { FUR, WALL: {}, PAPER: { p: { name: 'p', c: '#888', l: '#999' } }, GROUND: { g: { name: 'g', a: '#7cb258', b: '#70a650' } }, topPad: 120 });
 const L = [['b_trough', 1, 1], ['b_brush', 4, 1], ['b_stall1', 7, 1], ['b_stall2', 9, 1], ['b_stall3', 11, 1], ['b_stall4', 7, 3], ['b_stall5', 9, 3], ['b_stall6', 11, 3],
-  ['b_tent1', 13, 1], ['b_tent2', 11, 13], ['y_bonfire', 5, 7], ['b_log', 4, 7], ['b_log', 6, 7], ['b_log', 5, 6], ['b_log', 5, 8],
-  ['b_table', 8, 7], ['b_pyeong', 9, 5], ['b_scope', 15, 13], ['b_onsen', 11, 5], ['b_kinder', 0, 9], ['y_play_tub', 2, 13], ['y_straw_nest', 3, 13], ['y_yak_bed', 4, 12], ['b_ladder', 4, 15]];
+  ['b_tent1', 13, 1], ['b_tent2', 13, 4], ['y_bonfire', 5, 7], ['b_log', 4, 7], ['b_log', 6, 7], ['b_log', 5, 6], ['b_log', 5, 8],
+  ['b_table', 8, 7], ['b_pyeong', 7, 11], ['b_scope', 15, 13], ['b_onsen', 11, 8], ['b_kinder', 0, 9], ['y_play_tub', 2, 13], ['y_straw_nest', 3, 13], ['y_yak_bed', 4, 12], ['b_ladder', 4, 15]];
 const ITEMS = L.map(([k, x, y]) => ({ k, x, y, r: 0 }));
 const LIT = { b_stall4: [1, 1, 22], b_table: [1, 1, 14], b_tent1: [1.6, 2.2, 6], b_tent2: [1.6, 2.2, 6] };
 export const SPOTS = {
@@ -17,10 +17,10 @@ export const SPOTS = {
   brush: [[4.6, 2.4], [5.6, 1.8], [5.2, 3.2]],
   fire: [[4, 7], [6, 7], [5, 6], [5, 8], [3.6, 6], [6.6, 8.2]],
   table: [[8.4, 8.2], [9.6, 8.2], [8.2, 6.4], [9.6, 6.4]],
-  bench: [[9.4, 5.4], [10.4, 5.6], [9.6, 6.4], [10.4, 6.6]],
-  onsen: [[12.5, 6.3], [13.8, 6], [15, 6.4], [12.8, 7.6], [14.1, 7.6], [15.2, 7.8]],
+  bench: [[7.4, 11.4], [8.4, 11.6], [7.6, 12.4], [8.4, 12.6]],
+  onsen: [[12.5, 9.3], [13.8, 9], [15, 9.4], [12.8, 10.6], [14.1, 10.6], [15.2, 10.8]],
   rail: [[14.4, 13.4], [14.6, 14.6], [13.6, 13.8], [15.2, 15.2]],
-  walk: [[9.8, 5.6], [6.8, 4.8], [8.4, 13.2], [3.2, 5.2], [10.2, 9.4], [11, 14.6], [7.4, 9.4], [11.4, 11.6]]
+  walk: [[9.8, 5.6], [6.8, 4.8], [10.2, 13.4], [3.2, 5.2], [10.4, 5.6], [11, 14.6], [7.4, 9.4], [11.4, 11.6]]
 };
 const KIDS = [[1.3, 10.3], [2.8, 11], [3.6, 10.2], [1.6, 12.1], [3.3, 12.2], [4.6, 14.6], [2.6, 14.7], [4.8, 11.2]];
 export const iso = (gx, gy) => { const [sx, sy] = room.iso(gx, gy); return [sx + W / 2 - room.O.x - CROP.x, sy + OY - room.O.y - CROP.y]; };
@@ -80,7 +80,7 @@ export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [] } 
   const string = (a0, a1, n, sag, hgt) => { const [x0, y0] = at(...a0), [x1, y1] = at(...a1), pts = []; for (let i = 0; i <= 200; i++) { const t = i / 200, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t - hgt + Math.sin(Math.PI * t) * sag; px(x, y, tint([70, 50, 40])); pts.push([x, y]); } for (let k = 1; k < n; k++) { const [x, y] = pts[Math.round(k / n * 200)]; lantern(x, y + 1, k, false); } };
   const post = (gx, gy, k) => { const [x, y] = at(gx, gy); for (let v = 0; v < 30; v++) { px(x, y - v, tint([74, 50, 36])); px(x + 1, y - v, tint([104, 74, 52])); } for (let d = -4; d <= 5; d++) px(x + d, y - 30, tint([74, 50, 36])); lantern(x + 4, y - 29, k, true); };
   const low = (gx, gy) => { const [x, y] = at(gx, gy); for (let v = 0; v < 9; v++) { px(x, y - v, tint([88, 84, 80])); px(x + 1, y - v, tint([120, 116, 108])); } for (let d = -3; d <= 4; d++) { px(x + d, y - 9, tint([96, 92, 86])); px(x + d, y - 16, tint([96, 92, 86])); } for (let v = 10; v < 16; v++) for (let d = -2; d <= 3; d++) px(x + d, y - v, d === -2 || d === 3 ? tint([96, 92, 86]) : night ? [255, 226, 160] : tint([200, 170, 120])); if (night) EX.push([x, y - 8, 58, .85]); };
-  low(5.7, 15.3); low(10.4, 7.2); low(15.6, 9.6);
+  low(5.7, 15.3); low(10.4, 9.6); low(15.6, 12.4);
   string([0, N], [0, 0], 9, 10, 22); string([0, 0], [N, 0], 9, 10, 22); string([0, N * .55], [N * .55, 0], 7, 14, 30);
   post(N + .4, N * .35, 1); post(N * .35, N + .4, 1); post(N + .4, N + .4, 0); post(N * .7, N + .5, 2); post(N + .5, N * .7, 2);
   sceneLights(data, W, H, glow, phase, wx, EX);
