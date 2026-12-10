@@ -6,10 +6,10 @@ def tear(cx, top, base, w):
         t = (y - top) / max(1, base - top); hw = w * (t ** .75)
         for x in range(W):
             if abs(x + .5 - cx) <= hw: m[y][x] = 1
-tear(12.5, 0, 13, 5.2); tear(8.2, 3, 13, 4); tear(17, 4, 13, 3.6); tear(5.2, 8, 14, 2.6); tear(19.6, 9, 14, 2.4)
+tear(12.2, 0, 13, 3.8); tear(8.6, 2, 12, 2.3); tear(15.9, 3, 12, 2.3); tear(6.4, 7, 13, 1.7); tear(18, 8, 13, 1.6)
 for y in range(11, 19):
     for x in range(W):
-        if ((x + .5 - 12.2) / 9.2) ** 2 + ((y + .5 - 12.5) / 6.2) ** 2 <= 1: m[y][x] = 1
+        if ((x + .5 - 12.2) / 6.6) ** 2 + ((y + .5 - 12.5) / 6.2) ** 2 <= 1: m[y][x] = 1
 INF = 99; d = [[0 if not m[y][x] else INF for x in range(W)] for y in range(H)]
 for _ in range(12):
     for y in range(H):
@@ -29,14 +29,14 @@ for y in range(H):
             g[y][x] = '1' if k == 1 else '2' if k == 2 or (up and k == 3) else '3' if k <= 3 or (up and k == 4) else '4' if k <= 5 else '5'
 for y in range(16, 24):
     for x in range(W):
-        e = ((x + .5 - 12) / 10.6) ** 2 + ((y + .5 - 20.6) / 3.6) ** 2
-        s = ((x + .5 - 12) / 11.8) ** 2 + ((y + .5 - 22) / 3.6) ** 2
+        e = ((x + .5 - 12) / 8.6) ** 2 + ((y + .5 - 20.6) / 3.6) ** 2
+        s = ((x + .5 - 12) / 9.8) ** 2 + ((y + .5 - 22) / 3.6) ** 2
         if g[y][x] != '.' and y < 19: continue
         if e <= 1: g[y][x] = '6' if e > .72 else ('8' if (x + y) % 5 == 0 else '7')
         elif s <= 1: g[y][x] = 'a' if (x * 3 + y) % 4 == 0 else '9'
 for y in range(24, H):
     for x in range(W):
-        s = ((x + .5 - 12) / 11.8) ** 2 + ((y + .5 - 22) / 3.6) ** 2
+        s = ((x + .5 - 12) / 9.8) ** 2 + ((y + .5 - 22) / 3.6) ** 2
         if s <= 1: g[y][x] = '9'
 rows = [''.join(r) for r in g]
 S = 2; big = ''.join(''.join(c * S for c in r) * 1 for r in rows for _ in range(S))
