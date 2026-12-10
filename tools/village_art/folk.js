@@ -14,7 +14,7 @@ export const KINDS = {
       '......FFFWWWWWW', '.......FFFWWWWW', '........FFFFFFF', '..........fFFFF', '...........FFFF'],
       { F: '#a8784a', f: '#c89a64', W: '#f6f0e6', w: '#e2d8c6', E: '#1e1820', G: '#ffffff', B: '#f0a030', b: '#b86a18', P: '#f2b8a8' }),
     body: () => { const pal = { F: '#a8784a', f: '#c89a64', D: '#6e4a2c', B: '#f0a030', b: '#b86a18' };
-      const wing = art(3, 24, ['..fF', '.fFD', 'fFDF', 'FDF.', 'DF..', 'D...'], pal);
+      const wing = art(4, 24, ['...fF', '..fFF', '.fFFF', 'fFDFF', 'FDFDF', 'DFDF.', 'D.D..'], pal);
       const foot = art(9, 33, ['B.B.B', '.bbb.'], pal);
       return [...wing, ...mirror(wing), ...foot, ...mirror(foot)]; }, noFeet: true },
   sugwi: { name: '수귀', look: { top: 'galot', bottom: 'ug_kelp_skirt' },
@@ -25,7 +25,7 @@ export const KINDS = {
       '.....TSCSSSMMMM', '......TSSSSSSSS', '.......TTSSSSSS', '.........TTTTTT', '...........TTTT'],
       { S: '#8fd0c8', s: '#c0ece4', T: '#5aa8a4', F: '#4a9ac0', f: '#a8dcf0', Y: '#f0d060', E: '#1a2030', G: '#ffffff', C: '#4a9894', M: '#24485a' }),
     body: () => { const pal = { F: '#4a9ac0', f: '#a8dcf0' };
-      const fin = art(5, 26, ['.f', 'fF', 'F.'], pal);
+      const fin = art(6, 27, ['.fF', 'fFF', '.fF'], pal);
       return [...fin, ...mirror(fin)]; } },
   gapgak: { name: '갑각', look: { top: 'guard', bottom: 'guard' },
     head: () => half([
@@ -35,7 +35,7 @@ export const KINDS = {
       '...lLLLLLLLLLLM', '....lLLLLLLLLLL', '.....llLLLLLLLL', '.......llllllll'],
       { R: '#d0503a', r: '#f08a5a', K: '#9a3222', L: '#f4b08a', l: '#e0906a', E: '#1a1418', G: '#ffffff', A: '#b84030', W: '#ffffff', P: '#f07a6a', M: '#7a2a1a' }),
     body: () => { const pal = { R: '#d0503a', r: '#f08a5a', K: '#9a3222' };
-      const claw = art(2, 24, ['RR.R', 'RrRR', 'RrrR', 'KRR.', '.KK.'], pal);
+      const claw = art(3, 25, ['....RR', '...RrR', 'RRRRR.', 'Rr....', 'RRrR..', '.KK...'], pal);
       return [...claw, ...mirror(claw)]; } },
   mokryeong: { name: '목령', look: { top: 'knitvest', bottom: 'emberwrap' },
     head: () => [...half([
@@ -46,7 +46,7 @@ export const KINDS = {
       { G: '#5aa040', g: '#8ac860', H: '#3a7030', B: '#a07850', b: '#c09a6a', D: '#6a4a2a', E: '#241810', Y: '#c8f070', T: '#6a4a2a' }),
       [19, 5, '#f0a0b8'], [20, 4, '#f0a0b8'], [21, 5, '#f0a0b8'], [20, 5, '#f8e070'], [8, 8, '#f0a0b8']],
     body: () => { const pal = { T: '#6a4a2a', G: '#5aa040' };
-      const twig = art(4, 26, ['..T', '.T.', 'TG.', 'T..'], pal);
+      const twig = art(6, 23, ['.gG.', 'gGGG', 'GHGG', '.GH.'], { ...pal, g: '#8ac860', H: '#3a7030' });
       return [...twig, ...mirror(twig)]; } },
 };
 
