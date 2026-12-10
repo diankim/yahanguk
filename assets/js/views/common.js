@@ -1,4 +1,4 @@
-import { db, rpc, store, on, emit, registerNames, namesDump, nameOf, esc, icon, fmt, dbVersion, staticCatalog, mapSnapshot, titleSnapshot, MARKET_ONLY, friendlyError } from '../core.js';
+import { db, rpc, store, on, emit, registerNames, namesDump, nameOf, esc, icon, fmt, dbVersion, staticCatalog, mapSnapshot, titleSnapshot, pricesSnapshot, MARKET_ONLY, friendlyError } from '../core.js';
 import { armAlarm } from '../sound.js';
 import { GAMEDATA } from '../gamedata.js';
 import { baseOf } from '../hq.js';
@@ -12,7 +12,7 @@ export async function load(name, args, { maxAge = 0 } = {}) {
   const key = name + JSON.stringify(args ?? null);
   if (maxAge && cacheAt.has(key) && key in store.snaps && Date.now() - (cacheAt.get(key) || 0) < maxAge) return store.snaps[key];
   if (inflight.has(key)) return inflight.get(key);
-  const p = (name === 'world_inventory_snapshot' ? inventorySnap() : name === 'world_map_snapshot' && args === undefined ? mapSnapshot() : name === 'world_title_snapshot' && args === undefined ? titleSnapshot() : rpc(name, args)).then(d => { store.snaps[key] = d; cacheAt.set(key, Date.now()); register(name, d); if (name === 'world_rest_status') { armAlarm('rest_short', 'end', d?.short_ready_at); armAlarm('rest_full', 'end', d?.full_ready_at); } return d; })
+  const p = (name === 'world_inventory_snapshot' ? inventorySnap() : name === 'world_map_snapshot' && args === undefined ? mapSnapshot() : name === 'world_title_snapshot' && args === undefined ? titleSnapshot() : name === 'world_economy_price_snapshot' && args === undefined ? pricesSnapshot() : rpc(name, args)).then(d => { store.snaps[key] = d; cacheAt.set(key, Date.now()); register(name, d); if (name === 'world_rest_status') { armAlarm('rest_short', 'end', d?.short_ready_at); armAlarm('rest_full', 'end', d?.full_ready_at); } return d; })
     .finally(() => inflight.delete(key));
   inflight.set(key, p);
   return p;
@@ -100,6 +100,7 @@ async function inventorySnap() {
   }
   return d;
 }
+export const isFresh = (name, maxAge) => { const k = name + 'null'; return cacheAt.has(k) && k in store.snaps && Date.now() - cacheAt.get(k) < maxAge; };
 export function invalidate(prefix) { for (const k of [...cacheAt.keys()]) if (!prefix || k.startsWith(prefix)) cacheAt.delete(k); }
 const invSigOf = c => c ? JSON.stringify([c.inventory, c.level, c.location, c.crafting_rank, c.gathering_rank, c.crafting_profession, c.gathering_profession]) : '';
 let invSig = '';
@@ -125,7 +126,7 @@ on('changed', ({ name = '', data, field } = {}) => {
   if (hit('tradeRec', name)) invalidate('world_trade_record_view');
   if (hit('faction', name)) { invalidate('world_faction_snapshot'); invalidate('world_faction_mission_snapshot'); invalidate('world_faction_base_snapshot'); }
 });
-on('changed', ({ name, data }) => { if (hit('combat', name)) invalidate('world_combat_profile'); if (hit('skill', name)) invalidate('world_skill_snapshot'); if (hit('codex', name)) { invalidate('world_monster_codex_snapshot'); invalidate('world_gather_codex_snapshot'); } if (hit('roster', name)) { invalidate('world_region_roster'); invalidate('world_party_overview'); } if (hit('map', name)) invalidate('world_map_snapshot'); if (hit('survey', name) && (name !== 'world_field_search' || ['path', 'spot'].includes(data?.outcome))) dropSources(); if (hit('journal', name)) invalidate('world_quest_journal'); });
+on('changed', ({ name, data }) => { if (hit('combat', name)) invalidate('world_combat_profile'); if (hit('skill', name)) invalidate('world_skill_snapshot'); if (hit('codex', name)) { invalidate('world_monster_codex_snapshot'); invalidate('world_gather_codex_snapshot'); } if (hit('roster', name)) { invalidate('world_region_roster'); invalidate('world_party_overview'); } if (hit('map', name)) invalidate('world_map_snapshot'); if (hit('survey', name) && (name !== 'world_field_search' || ['path', 'spot'].includes(data?.outcome))) dropSources(); });
 window.addEventListener('yahang:arrived', () => invalidate());
 window.addEventListener('yh-note', e => { const k = e.detail?.kind || ''; if (k === 'title') invalidate('world_title_snapshot'); if (k === 'cosmetic') { invalidate('world_title_snapshot'); invalidate('world_cosmetic_snapshot'); } });
 

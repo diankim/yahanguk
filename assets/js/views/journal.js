@@ -1,7 +1,7 @@
 import { store, on, act, rpc, ask, nameOf, esc, icon, guard, $, $$, fmt, empty, segmented, bindSegmented, bar, RAID_ON, openModal, closeModal, MARKET_ONLY, toast, userScrolledSince } from '../core.js';
 import { openRegular, regularListHtml } from './regular.js';
 import { loreBundle, refreshLore } from '../lore.js';
-import { load, loadPrices, panel, chip, loading, errorBox, currentRegion, foldOpen, rarRow } from './common.js';
+import { load, loadPrices, isFresh, panel, chip, loading, errorBox, currentRegion, foldOpen, rarRow } from './common.js';
 import { focusRegion } from './map.js';
 import { showResult } from './expedition.js';
 import { taskLine, giveLine, atLine, report, storyCombine } from '../quests.js';
@@ -35,7 +35,7 @@ export async function render(root, s) {
   const qi = $('#log-q', el);
   const apply = () => { if (qi.value === findQ) return; findQ = qi.value; if (QSUBS.includes(sub)) draw(true); else { const b = $('#rec-body', el); if (b) cxFilter(b); } };
   bindSearch(qi, apply);
-  off.forEach(f => f()); off = [on('changed', ({ name } = {}) => { if (hit('journalView', name)) draw(true); })];
+  off.forEach(f => f()); off = [on('changed', ({ name } = {}) => { if (hit('journalView', name) && !(QSUBS.includes(sub) && journalFresh())) draw(true); })];
   await draw();
 }
 export function destroy() { off.forEach(f => f()); off = []; }
@@ -61,7 +61,9 @@ function bindGo(body) {
 }
 
 let capNow = null;
-const journal = () => load('world_quest_journal', undefined, { maxAge: 15000 }).then(j => { capNow = j?.side_cap || null; return j; }).catch(() => null);
+const J_AGE = 300000;
+const journalFresh = () => isFresh('world_quest_journal', J_AGE);
+const journal = () => load('world_quest_journal', undefined, { maxAge: J_AGE }).then(j => { capNow = j?.side_cap || null; return j; }).catch(() => null);
 function sceneList(q, map) {
   const cur = q.cur, next = q.status === 'done' ? null : (q.scenes || []).find(x => !x.done);
   return `<ol class="scene-line">${(q.scenes || []).map(x => {

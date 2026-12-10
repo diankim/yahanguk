@@ -248,11 +248,12 @@ function progress(w, name, data) {
 }
 on('changed', ev => {
   const name = ev?.name || '';
-  if (midBattle(ev) || !qbWatch) return;
+  if (midBattle(ev)) return;
+  if (!qbWatch) { if (hit('journal', name)) invalidate('world_quest_journal'); return; }
   const w = qbWatch;
   const p = progress(w, name, ev?.data);
   if (hit('board', name) || (store.character && w.level != null && store.character.level !== w.level)
-    || p === 'now' || (p === 'soon' && Date.now() - qbAt > 60000) || gains(w, name, ev?.data, ev?.args)) invalidate('world_quest_board');
+    || p === 'now' || (p === 'soon' && Date.now() - qbAt > 60000) || gains(w, name, ev?.data, ev?.args)) { invalidate('world_quest_board'); invalidate('world_quest_journal'); }
 });
 window.addEventListener('yahang:arrived', () => invalidate('world_quest_board'));
 

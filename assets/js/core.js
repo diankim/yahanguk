@@ -494,6 +494,10 @@ function staticFile(name, ok) {
   return staticPs.get(name);
 }
 export const staticCatalog = () => staticFile('catalog', d => Array.isArray(d.catalog) && d.catalog.length && d.st);
+export async function pricesSnapshot() {
+  const st = await staticFile('prices', d => Array.isArray(d.prices) && d.prices.length);
+  return st ? st.prices : rpc('world_economy_price_snapshot');
+}
 export async function titleSnapshot() {
   const st = await staticFile('titles', d => Array.isArray(d.titles) && d.titles.length);
   if (!st) return rpc('world_title_snapshot');
