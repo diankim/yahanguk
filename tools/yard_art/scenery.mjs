@@ -301,8 +301,22 @@ function drawFence(cv, L, iso, N, kind) {
   if (F.cap === 'tile') post(tx, ty);
 }
 function drawGate(cv, L, iso, N) {
-  const [ax, ay] = iso(N, Math.floor(N / 2) - 1), [bx, by] = iso(N, Math.floor(N / 2) + 1);
-  return [ax, ay, bx, by];
+  const light = c => { let r = mixc(c, L.amb, L.ambK * .6); if (L.phase === 'night') r = mixc(r, [24, 40, 72], .55); if (L.phase === 'dusk') r = mixc(r, [90, 50, 70], .2); if (L.W.grey) { const g = r[0] * .3 + r[1] * .55 + r[2] * .15; r = mixc(r, [g, g, g], L.W.grey * .4); } if (L.W.dark) r = mixc(r, [26, 30, 42], L.W.dark); return r; };
+  const m = N / 2, [ax, ay] = iso(N, m - 1.1), [bx, by] = iso(N, m + 1.1), H = 30;
+  const along = (t) => [ax + (bx - ax) * t, ay + (by - ay) * t];
+  const steps = Math.round(Math.abs(bx - ax));
+  for (const t of [0, 1]) { const [x, y] = along(t); for (let v = 0; v < H; v++) for (let d = -1; d <= 1; d++) put(cv, Math.round(x) + d, Math.round(y) - v, light(d === -1 ? [70, 40, 28] : d === 1 ? [128, 74, 48] : [104, 58, 38])); }
+  for (let s = 0; s <= steps; s++) { const t = s / steps, [x, y] = along(t), X = Math.round(x), Y = Math.round(y);
+    for (let v = H - 6; v < H - 3; v++) put(cv, X, Y - v, light(v === H - 4 ? [150, 92, 58] : [100, 56, 36]));
+    if (t > .06 && t < .94) for (let v = 1; v < H - 7; v++) { const leaf = t < .5 ? t / .5 : (1 - t) / .5; if (leaf < .08) continue; let c = (s % 5 === 0) ? [92, 52, 32] : [136, 84, 52]; if (v % 9 === 0) c = [96, 56, 34]; if (Math.abs(t - .5) < .02) c = [60, 34, 22]; put(cv, X, Y - v, light(c)); }
+    for (let v = 0; v < 2; v++) put(cv, X, Y - (H - 7) - v, light([196, 64, 48]));
+  }
+  const ov = 4, [rx0, ry0] = along(-.18), [rx1, ry1] = along(1.18), rs = Math.round(Math.abs(rx1 - rx0));
+  for (let s = 0; s <= rs; s++) { const t = s / rs, X = Math.round(rx0 + (rx1 - rx0) * t), Y = Math.round(ry0 + (ry1 - ry0) * t) - H;
+    for (let v = 0; v < 9; v++) { let c = v === 8 ? [40, 44, 54] : v === 0 ? [112, 120, 136] : (s % 4 < 2 ? [70, 76, 90] : [56, 62, 74]); if (v === 1) c = [92, 100, 116]; if (L.W.snow && v >= 5) c = v === 8 ? [252, 253, 255] : [228, 234, 246]; put(cv, X + (v > 6 ? 0 : 0), Y - v + 2, light(c)); }
+    if (s < ov || s > rs - ov) put(cv, X, Y + 3, light([40, 44, 54]));
+  }
+  const [mx, my] = along(.5); for (let d = -2; d <= 2; d++) for (let v = 0; v < 3; v++) put(cv, Math.round(mx) + d, Math.round(my) - H - 9 - v, light(v === 2 ? [112, 120, 136] : [60, 66, 80]));
 }
 
 export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7 } = {}) {
@@ -325,6 +339,7 @@ export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'g
   const ox = w / 2, oy = h - N * TH - 4, iso = (gx, gy) => [ox + (gx - gy) * TW / 2, oy + (gx + gy) * TH / 2];
   yardGround(cv, L, iso, N, ground);
   drawFence(cv, L, iso, N, fence);
+  drawGate(cv, L, iso, N);
   if (phase === 'night' && !L.W.rain && !L.W.snow) { const fr = rng(seed + 9); for (let k = 0; k < 18; k++) { const x = fr() * w, y = 150 + fr() * 140; put(cv, x, y, [252, 244, 150]); put(cv, x + 1, y, [190, 180, 90], .6); put(cv, x - 1, y, [190, 180, 90], .6); put(cv, x, y - 1, [190, 180, 90], .6); } }
   const r = rng(seed + 5);
   if (L.W.rain) for (let k = 0; k < 520 * L.W.rain; k++) { const x = r() * w, y = r() * h, c = mixc(L.horizon, [236, 240, 252], .55); for (let t = 0; t < 5; t++) put(cv, x - t * .4, y + t, c, .5); }
