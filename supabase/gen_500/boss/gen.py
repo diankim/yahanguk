@@ -139,6 +139,7 @@ def boss(key, extra):
     return r
 
 CX = boss('cheonhyeong', {
+    "raw_n": [0.6, 0.95, 0.8, 0.85],
     "name": "천형수", "who": "천형수", "fight": "갈무리 터", "place": "갈무리 터", "arc": "5.0 본편", "region": "rb_vault", "ev": "cx_win",
     "quest": "nrq_5", "quest_name": "본편 5장", "story_gate": "nrq_6:2", "hard_quest": "nrq_6", "hard_quest_name": "본편 6장",
     "modes": {"story": "이야기판", "hard": "깊은 보관실"},
@@ -179,7 +180,7 @@ SG = boss('sugyeja', {
     "name": "수계자", "who": "수계자", "fight": "방벽 안", "place": "방벽 안", "arc": "5.0 본편", "region": "nk_wall", "ev": "sg_win",
     "quest": "nrq_13", "quest_name": "본편 13장", "story_gate": "nrq_14:3", "hard_quest": "nrq_14", "hard_quest_name": "본편 14장",
     "modes": {"story": "이야기판", "hard": "깊은 방벽"},
-    "gauge": "당김", "hp_n": [1, 1.0, 1, 1],
+    "gauge": "당김", "hp_n": [1, 1.5, 1, 1],
     "phases": ["당김", "들썩이는 돌", "끌려온 것", "손 바꿔 대기", "팽팽한 빛줄기", "무너지는 벽"],
     "mech_names": {"slide": "쓸림", "anchor": "빛줄기 닻", "hand": "손 바꿔 대기", "debris": "끌려온 것", "collapse": "무너지는 벽", "slide_fast": "무너지는 벽", "aoe": "벽 울림"},
     "btn": {"press": "당김 끊기", "hold": "손 잡기"},
