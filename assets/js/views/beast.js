@@ -3,6 +3,7 @@ import { loading, errorBox, panel, catalogList } from './common.js';
 import { bgroup, bclear } from '../rtb.js';
 import { helpQ } from '../tips.js';
 import { BEAST } from '../rules.js';
+import { nameStyle } from '../chat.js';
 import { openItemPick, pickRows } from './itempick.js';
 import { registerDesigns } from '../housing/avatarsprite.js';
 import { PETS } from '../housing/petsprite.js';
@@ -12,11 +13,11 @@ const PH = { dawn: 'dawn', noon: 'day', dusk: 'dusk', night: 'night' };
 const WX = { clear: 'clear', cloudy: 'cloudy', rain: 'rain', drizzle: 'drizzle', fog: 'fog', snow: 'snow', wind: 'wind', bloodmist: 'blood' };
 const FX_OF = k => (k === 'sing' || k === 'solo' || k === 'dance') ? 'note' : (['hug', 'hand', 'pat', 'comfort', 'praise'].includes(k) ? 'heart' : k === 'yawn' ? 'zz' : 'star');
 
-let paintT = null, paintAt = 0;
+let paintT = null, paintAt = 0, chat = [], chatFor = 0;
 let el = null, snap = null, cv = null, spots = [], fx = [], round = 0, reloadT = null, fxT = null, busy = false, target = null;
 
 export async function render(root) {
-  el = root; snap = null; fx = []; target = null;
+  el = root; snap = null; fx = []; target = null; chat = []; chatFor = 0;
   el.innerHTML = head() + loading();
   el.addEventListener('click', onClick);
   try { await loadBeast(); } catch { }
@@ -32,6 +33,7 @@ async function reload() {
   catch (e) { if (el) el.innerHTML = head() + errorBox(e.message); return; }
   if (!el) return;
   registerDesigns(snap.folks?.designs || {});
+  if (snap.open && snap.here && chatFor !== snap.round) { chatFor = snap.round; try { chat = (await rpc('world_beast_chat')).map(m => ({ ...m, kind: 'say' })); } catch { chat = []; } }
   draw();
   if (snap.open && snap.round !== round) { round = snap.round; bgroup('beast', [`beast:${round}`], 'act', onAct, l => { if (l) soonReload(500); }); }
 }
@@ -40,14 +42,23 @@ const soonReload = (ms = 2500) => { clearTimeout(reloadT); reloadT = setTimeout(
 function onAct(p) {
   if (!snap?.open) return;
   const list = snap.folks?.list || [];
+  if (p.k === 'chat') { if (p.m && !chat.some(m => m.id === p.m.id)) addLine({ ...p.m, kind: 'say' }); return; }
   if (p.k === 'seat') { if (!list.some(f => f.id === p.who)) return soonReload(); snap.seats[p.who] = p.seat; paint(); return; }
   if (p.k === 'emote') {
     const s = spots.find(x => x.f.id === p.who); if (!s) return;
     fx.push({ key: FX_OF(p.key), x: s.x, y: s.y, until: Date.now() + 2400 });
     const t = p.to && spots.find(x => x.f.id === p.to); if (t) fx.push({ key: FX_OF(p.key), x: t.x, y: t.y, until: Date.now() + 2400 });
-    if (!p.quiet) bubble(s, BEAST.emoteLine(snap.rules?.emotes?.[p.key]?.name, s.f.name, t?.f.name));
+    if (!p.quiet) { const line = BEAST.emoteLine(snap.rules?.emotes?.[p.key]?.name, s.f.name, t?.f.name); bubble(s, line); addLine({ kind: 'emote', content: line, at: new Date().toISOString() }); }
     paint();
   }
+}
+
+const chatHtml = () => chat.slice(-60).map(m => m.kind === 'emote' ? `<li class="bs-em">${esc(m.content)}</li>` : (ns => `<li class="${ns.cls}" style="--hu:${ns.hu}"><button type="button" class="name-link bs-nm" data-card="${esc(m.who || '')}">${esc(m.name)}</button> ${esc(m.content)}</li>`)(nameStyle(m.color == null ? null : Number(m.color), m.who))).join('');
+function addLine(m) {
+  chat.push(m); if (chat.length > 120) chat = chat.slice(-80);
+  const ul = $('.bs-chat ul', el); if (!ul) return;
+  const near = ul.scrollHeight - ul.scrollTop - ul.clientHeight < 40;
+  ul.innerHTML = chatHtml(); if (near) ul.scrollTop = ul.scrollHeight;
 }
 
 function seatOf(f) { return snap.seats?.[f.id] || 'walk'; }
@@ -86,6 +97,7 @@ function draw() {
     : `<button class="btn small" data-bs="kinder_put" ${snap.here && me.kinder_left > 0 ? '' : 'disabled'} data-here="동무 맡기기">${esc(BEAST.kinderPut(r.kinder?.cost))}</button> <span class="muted small">${esc(BEAST.kinderLeft(me.kinder_left))}</span>`;
   const stall = me.stall ? `<span class="small">${esc(nameOf(me.stall.item))} ×${me.stall.qty} · ${fmt.jeon(me.stall.price)} · ${esc(untilText(me.stall.until))}</span> <button class="btn small" data-bs="stall_take">${esc(BEAST.stallTake)}</button>`
     : `<button class="btn small" data-bs="stall_put" ${snap.here ? '' : 'disabled'} data-here="가판 펼치기">${esc(BEAST.stallPut)}</button>`;
+  const draft = $('.bs-say input', el)?.value || '';
   el.innerHTML = head(snap.region_name) + `
     <div class="bs-wrap">
       <div class="bs-scene"><canvas width="${CROP.w}" height="${CROP.h}"></canvas><div class="bs-tags"></div></div>
@@ -93,12 +105,15 @@ function draw() {
         ${panel(BEAST.whereTitle, `<p>${esc(BEAST.where(snap.region_name, untilText(snap.leave_at)))}</p>${snap.here ? '' : `<p class="muted small">${esc(BEAST.far)}</p><button class="btn small" data-bs-map="${esc(snap.region)}">${esc(BEAST.toMap)}</button>`}<p class="muted small">${esc(BEAST.nextLine((snap.next || []).map(x => x.name || nameOf(x))))}</p>`)}
         ${panel(BEAST.seatTitle, `<div class="chips">${seats}</div><label class="small"><input type="checkbox" data-bs-quiet ${me.quiet ? 'checked' : ''} ${me.seat ? '' : 'disabled'}> ${esc(BEAST.quiet)}</label>`)}
         ${panel(BEAST.emoteTitle, `<p class="small">${esc(BEAST.target)} <select data-bs-to><option value="">${esc(BEAST.noTarget)}</option>${others.map(f => `<option value="${f.id}" ${f.id === target ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></p><div class="chips">${emotes}</div>${snap.more ? `<p class="muted small">${esc(BEAST.more(snap.more))}</p>` : ''}`)}
+        ${snap.here ? panel(BEAST.chatTitle, `<div class="bs-chat"><ul>${chatHtml()}</ul><form class="bs-say"><input name="t" maxlength="500" autocomplete="off" placeholder="${esc(BEAST.chatPh)}"><button class="btn small primary" type="submit">${esc(BEAST.chatSend)}</button></form></div>`) : ''}
         ${panel(BEAST.careTitle, `<div class="bar"><i style="width:${pct}%"></i></div><p class="small">${esc(BEAST.careLine(care.total, st, nextGoal, r.deco?.[st]))}</p>${me.fed ? `<p class="muted small">${esc(BEAST.fed)}</p>` : feedable.length ? `<div class="chips">${feedable.map(id => `<button class="chip" data-bs-feed="${id}" ${snap.here ? '' : 'disabled'}>${esc(nameOf(id))}</button>`).join('')}</div>` : `<p class="muted small">${esc(BEAST.noFood)}</p>`}`)}
         ${panel(BEAST.kinderTitle, `<p class="small">${kinder}</p>`)}
         ${panel(BEAST.stallTitle, `<p class="small">${stall}</p><p class="muted small">${esc(BEAST.stallNote(snap.stalls, r.stall))}</p>`)}
       </div>
     </div>`;
   cv = $('.bs-scene canvas', el);
+  const inp = $('.bs-say input', el); if (inp && draft) inp.value = draft;
+  const ul = $('.bs-chat ul', el); if (ul) ul.scrollTop = ul.scrollHeight;
   paint();
 }
 
@@ -143,6 +158,13 @@ function pickStall() {
   } });
 }
 
+document.addEventListener('submit', async e => {
+  if (!el || !e.target.matches?.('.bs-say') || !el.contains(e.target)) return;
+  e.preventDefault();
+  const inp = e.target.t, text = inp.value.trim(); if (!text) return;
+  try { const r = await rpc('world_chat_send', { p_channel: 'beast', p_content: text, p_recipient_name: null }); inp.value = ''; if (r?.id && !chat.some(m => m.id === r.id)) addLine({ id: r.id, who: store.user?.id, name: r.sender_name, content: r.content, at: r.created_at, kind: 'say' }); }
+  catch (er) { toast(er.message, 'error'); }
+});
 document.addEventListener('change', e => {
   if (!el || !el.contains(e.target)) return;
   if (e.target.matches('[data-bs-to]')) { target = e.target.value || null; paint(); $$('[data-bs-emote]', el).forEach(b => { b.toggleAttribute('data-need', !target && !!snap.rules?.emotes?.[b.dataset.bsEmote]?.to); }); }

@@ -780,5 +780,6 @@ export const BEAST = {
   stallOk: '가판을 펼쳤습니다. 거래소에도 함께 나옵니다.',
   stallNote: (n, s) => `지금 펼친 가판 ${n || 0}곳 · 한 사람 ${s?.per_person ?? 1}곳 · ${s?.hours ?? 6}시간 · 거래세 ${Math.round((s?.tax ?? .03) * 100)}%`,
   qty: '수량', price: '한 개 값(전)',
+  chatTitle: '쉼터 이야기', chatPh: '쉼터에 있는 사람에게 말하기', chatSend: '보내기',
   now: '곧', left: t => `${t} 남음`,
 };
