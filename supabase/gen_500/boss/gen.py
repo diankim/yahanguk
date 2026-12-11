@@ -19,7 +19,7 @@ CX_BOARD = {
     "tags": {"side": [8, 18], "body": [12, 13, 14], "ring": CX_RING},
     "gone_fall": "inside", "grip": ["press", "call"], "mech_mul": 0.45, "aoe_every": 4, "mark_hurt": 20,
     "fall": {
-        "inside": {"cells": [12, 13, 14], "to": "inside", "rounds": 3, "story_rounds": 2, "drain": 6, "back": [8, 18, 7, 9, 17, 19],
+        "inside": {"cells": [12, 13, 14], "to": "inside", "rounds": 3, "story_rounds": 2, "drain": 6, "back": [18, 8, 17, 19, 7, 9],
                    "free": {"act": "call", "at": "side", "where": "옆구리 칸(빛나는 칸)에 서야 부르는 이름이 몸 안까지 닿습니다."},
                    "say": "천형수의 몸에 엉겨 붙었습니다! 옆구리 칸에서 누군가 이름을 불러 주어야 빠져나옵니다.",
                    "freed": "부르는 소리에 엉긴 살 밖으로 빠져나왔습니다.",
@@ -52,9 +52,9 @@ def cx_mechs(story=False):
                     "fail": "아무도 숨을 틔워 주지 않았습니다. 굳은 숨이 그대로 몸 안에 갇힙니다.", "regain": 0, "raw": 0},
     }
     if not story:
-        m["mark"] = {"type": "pair", "mode": "apart", "dist": 3, "raw": 15, "every": 6, "off": 3, "left": 3,
-                     "tell": "두 사람의 이름 위에 같은 표식이 번진다. 세 칸 넘게 떨어져야 한다.",
-                     "bad": "표식이 겹쳐 두 사람의 몸이 한데 엉기려 듭니다.", "good": "떨어져 선 두 사람 사이에서 표식이 흐려졌습니다.", "why": "엉기는 표식에"}
+        m["mark"] = {"type": "pair", "mode": "split", "raw": 15, "every": 6, "off": 3, "left": 3,
+                     "tell": "두 사람의 이름 위에 같은 표식이 번진다. 한 사람은 몸 위쪽, 한 사람은 몸 아래쪽으로 갈라 서야 한다.",
+                     "bad": "표식이 겹쳐 두 사람의 몸이 한데 엉기려 듭니다.", "good": "몸 위아래로 갈라 선 두 사람 사이에서 표식이 흐려졌습니다.", "why": "엉기는 표식에"}
     m["stifle"] = {"type": "point", "groups": [[8], [18]], "n": 2, "need": "any" if story else "all", "hit_mul": 18 if story else 24, "every": 8, "off": 1, "left": 3, "clear": ["hold_pull"],
                    "tell": "숨이 멎는다! 들숨이 끝나지 않는다. " + ("옆구리 칸에서 숨을 틔워야 한다." if story else "옆구리 두 칸 모두에서 숨을 틔워야 한다."),
                    "ok": "멎었던 숨이 컥 하고 돌아왔습니다. 천형수의 몸이 크게 출렁입니다.", "fail": "숨을 틔우지 못했습니다. 컥 — 막힌 숨이 한꺼번에 터지며 방 안을 때립니다.",
@@ -166,7 +166,7 @@ CX = boss('cheonhyeong', {
              "엉겨 붙음: 몸 안에 갇혀 행동할 수 없고 체력이 깎인다. 동료가 옆구리 칸에서 「이름 부르기」로 불러 주면 빠져나온다. 3라운드 안에 못 부르면 그 싸움에서 빠지고, 천형수가 그 사람의 재주를 흉내 낸다.",
              "숨 틔우기: 옆구리가 굳는 ! 라운드에 옆구리 칸에서 하면 크게 휘청이고 다음 들숨 하나를 건너뛴다.",
              "한 몸: 몸 위쪽과 아래쪽 양쪽에서 함께 쳐야 제 피해가 들어간다(한쪽뿐이면 절반).",
-             "이름 지운 표식: 표식이 붙은 두 사람은 세 칸 넘게 떨어져야 한다. 겹치면 엉김이 쌓이고, 세 겹이면 한 라운드 옮겨 서지 못한다.",
+             "이름 지운 표식: 표식이 붙은 두 사람은 한 사람은 몸 위쪽, 한 사람은 몸 아래쪽으로 갈라 서야 한다. 못 하면 엉김이 쌓이고, 세 겹이면 한 라운드 옮겨 서지 못한다.",
              "숨 멎음(마지막 구간): 들숨이 세 라운드 이어진다. 옆구리 두 칸 모두에서 숨을 틔워야 돌아온다."],
     "board": dict(CX_BOARD, mechs=cx_mechs(), seq=CX_SEQ),
     "story": {"phases": ["들숨", "굳은 옆구리", "숨 멎음"], "min": 30, "round_s": 60, "hp_min": 2600, "hp_k": 8, "raw": [12, 2], "first": {"gil": 1300},
@@ -212,6 +212,50 @@ SG = boss('sugyeja', {
     "both": {"with": "cheonhyeong", "name_style": "ns:1050", "name_style_name": "숨결"},
 })
 
+
+CX["say"].update({
+    "wipe": "이야기꾼의 말로는 천형수가 방 안의 모두를 한 몸으로 부르려 했다고 한다 — 「하나로 불린 날」. 한 사람이 몸 안으로 끌려 들어간다! 옆구리 두 칸을 번호 순으로 한 라운드에 하나씩 틔워야 한다.",
+    "wipe_lost": "이야기꾼의 말로는 끝내 그 이름을 불러 주지 못해, 모두가 한 몸으로 엉겨 버렸다고 한다.",
+    "wipe_fail": "이야기꾼의 말로는 번호 맞춰 숨을 틔우지 못해, 방 안의 숨이 한꺼번에 멎었다고 한다.",
+    "wipe_done": "옆구리 두 칸이 번갈아 트이며 천형수가 길게 숨을 내쉰다. 「하나로 불린 날」을 넘겼다.",
+    "ug_begin": "이야기꾼의 말로는 보관실 천장까지 엉킨 발이 닿았다고 한다. 천형수가 숨 한 번에 방 안을 통째로 들이마신다."})
+SG["say"].update({
+    "wipe": "이야기꾼의 말로는 벽이 바위손을 통째로 끌어안으려 했다고 한다 — 「손을 떼는 날」. 빛줄기 넷을 번호 순으로(벽 너머 뒷면 둘, 그다음 앞면 둘) 끊어야 한다. 그다음 앞줄이 또 한 줄 무너지고, 벽이 마지막으로 당길 때 모두 마른 턱이나 마른 턱에 닿은 사슬 위에 있어야 한다.",
+    "wipe_lost": "이야기꾼의 말로는 벽 너머로 넘어간 이를 끝내 데려오지 못해, 벽이 그 이름까지 끌어갔다고 한다.",
+    "wipe_fail": "이야기꾼의 말로는 손을 떼지 못한 이가 있어, 벽이 모두를 한꺼번에 끌어갔다고 한다.",
+    "wipe_done": "마지막 빛줄기가 끊어지고 모두가 마른 턱에 발을 디뎠다. 「손을 떼는 날」을 넘겼다.",
+    "ug_begin": "이야기꾼의 말로는 방벽이 하늘 끝까지 솟아 있었다고 한다. 바위손이 그 벽을 혼자 받치고 서 있다."})
+
+CX_WIPE = {
+    "wipe_engulf": {"type": "engulf", "fall": "inside", "why": "하나로 불리는 숨에"},
+    "wipe_breathe": {"type": "point", "groups": [[8], [18], [8], [18]], "n": 4, "seq": True, "need": "all", "hit_mul": 24, "left": 3, "every": 999, "off": 0,
+                     "tell": "옆구리가 번갈아 굳는다! 번호 순으로 한 라운드에 하나씩 숨을 틔워야 한다.",
+                     "ok": "번호 맞춰 옆구리 하나를 틔웠습니다.", "fail": "번호 맞춰 숨을 틔우지 못했습니다.", "regain": 0, "raw": 0},
+}
+SG_WIPE = {
+    "wipe_gone": {"type": "gone", "cells": [4, 10, 16, 22], "left": 8, "every": 999, "off": 0, "tell": "벽 앞 줄이 또 한 줄 흔들린다. 숫자가 다 되면 그 줄이 무너진다.", "hit": "벽 앞 줄이 또 한 줄 무너진다! 무너진 칸에 선 이는 벽 너머로 떨어진다.", "why": "무너지는 줄에"},
+    "wipe_anchor": {"type": "point", "picks": [["back"], ["back"], ["front_w"], ["front_w"]], "n": 4, "seq": True, "adj": True, "need": "all", "hit_mul": 24, "left": 3, "every": 999, "off": 0,
+                    "tell": "빛줄기 넷이 번호 순으로 당겨진다 — 벽 너머 뒷면 둘, 그다음 앞면 둘, 한 라운드에 하나씩.",
+                    "ok": "번호 맞춰 빛줄기 하나를 끊었습니다.", "fail": "번호 맞춰 빛줄기를 끊지 못했습니다.", "regain": 0, "raw": 0},
+    "wipe_check": {"type": "check", "cells": "dry", "left": 10, "every": 999, "off": 0,
+                   "tell": "벽이 마지막으로 당긴다! 그때 모두 마른 턱이나 마른 턱에 닿은 사슬 위에 있어야 한다.",
+                   "ok": "모두 손을 떼고 마른 턱에 섰습니다.", "fail": "아직 마른 턱 밖에 남아 있습니다."},
+}
+UG_DPS = {"ref": DPS, "hp_k": 155, "spec": COMMON["dps"]["spec"]}
+UG_COMMON = {"min": 35, "raw": [34, 3], "raw_n": [0.6, 0.7, 0.8, 0.85], "hp_min": 9600, "items": 3, "rest_hp": 30, "rest_rounds": 2,
+             "tip": "역할을 나눠 둘 이상이 함께 가야 깰 수 있습니다 — 몰아칠 사람(공격)에 더해, 노림을 받아 버티거나 돕는 사람(방패·보조) 또는 돌볼 사람(치유)을 함께 꾸리세요.",
+             "dps": UG_DPS}
+CX["ultimate"] = dict(UG_COMMON, hp_n=[1, 1.3, 1, 1],
+    acts=[{"boss": "cheonhyeong", "cuts": [25, 48, 73], "name": "천형수", "rounds": 95}, {"boss": "sugyeja", "cuts": [40, 75, 105], "name": "수계자", "rounds": 130}],
+    board={"hide": True, "hand_mul": 0.6, "mechs": dict(cx_mechs(), **CX_WIPE), "wipe": ["wipe_engulf", "wipe_breathe"], "wipe_easy": []})
+SG["ultimate"] = dict(UG_COMMON, hp_n=[1, 0.7, 1, 1],
+    dps=dict(UG_DPS, hp_k=80),
+    board={"hide": True, "hand_mul": 0.6, "front_w": [3, 9, 15, 21], "mechs": dict(sg_mechs(), **SG_WIPE), "wipe": ["wipe_gone", "wipe_anchor", "wipe_check"], "wipe_easy": []})
+CX["modes"]["ultimate"] = "무용담"
+SG["modes"]["ultimate"] = "무용담"
+UG_BOARD = {"boss": "cheonhyeong", "name": "무용담 · 천형수", "token": "ug_tok_cheonhyeong", "token_name": "숨결 패", "region": "rb_vault", "open_quest": "nrq_15", "level": 55,
+            "token_desc": "무용담 「천형수」를 깨고 얻은 숨결 패 하나다. 보관실의 숨소리와 방벽의 당김이 한 장에 새겨져 있다. 무용담 교환에서 5.0 본편의 물건으로 바꾼다."}
+
 for b in (CX, SG):
     b['board']['fall'] = {k: v for k, v in b['board']['fall'].items()}
 
@@ -223,6 +267,22 @@ def P(fn, old, new, n=1):
 MB = "public.world_mb_on(f.boss_id)"
 R = "public.world_boss_rules() -> f.boss_id"
 patches = []
+UGP = []
+UGP += [
+    P('public.world_ug_begin_act(uuid,integer)', "  elsif act ->> 'boss' = 'dohaesu' then\n    perform public.world_dh_begin(p_fight, n);",
+      "  elsif public.world_mb_on(act ->> 'boss') then\n    perform public.world_mb_begin(p_fight, n);\n"
+      "    perform public.world_gw_say(p_fight, f.round, 'phase', public.world_boss_rules() -> (act ->> 'boss') -> 'say' ->> 'ug_begin');\n"
+      "  elsif act ->> 'boss' = 'dohaesu' then\n    perform public.world_dh_begin(p_fight, n);"),
+    P('public.world_ug_begin_act(uuid,integer)', "case when act ->> 'boss' in ('dohaesu', 'ttangul') and", "case when (act ->> 'boss' in ('dohaesu', 'ttangul') or public.world_mb_on(act ->> 'boss')) and"),
+    P('public.world_ug_round(uuid)', "  elsif f.boss_id = 'dohaesu' then perform public.world_dh_round(p_fight);",
+      "  elsif public.world_mb_on(f.boss_id) then perform public.world_mb_round(p_fight);\n  elsif f.boss_id = 'dohaesu' then perform public.world_dh_round(p_fight);"),
+    P('public.world_ug_view(uuid,uuid)', "  elsif f.boss_id = 'dohaesu' then\n    v := public.world_dh_view(p_fight, p_uid) - 'cut';",
+      "  elsif public.world_mb_on(f.boss_id) then\n    v := public.world_mb_view(p_fight, p_uid) - 'cut';\n  elsif f.boss_id = 'dohaesu' then\n    v := public.world_dh_view(p_fight, p_uid) - 'cut';"),
+    P('public.world_gw_ready_check(uuid,text,text)', "    if p_boss = 'dohaesu' and not exists",
+      "    if p_boss = 'cheonhyeong' and not exists (select 1 from public.world_gw_records r where r.owner_id = p_uid and r.boss_id = 'sugyeja' and r.kills > 0) then\n"
+      "      raise exception '수계자 「%」도 한 번 이상 깨야 %에 들어갈 수 있습니다.', public.world_boss_rules() -> 'sugyeja' -> 'modes' ->> 'hard', public.world_ultimate_rules() -> 'boards' -> 'cheonhyeong' ->> 'name'; end if;\n"
+      "    if p_boss = 'dohaesu' and not exists"),
+]
 GR = 'public.world_gw_resolve(uuid)'
 patches += [
     P(GR, "  if f.boss_id = 'ttangul' then v_who := '땅울이'; end if;",
@@ -318,6 +378,15 @@ out = [HEAD, "lock table public.world_characters in access exclusive mode;\n",
        f"    public.world_boss_rules() || jsonb_build_object('cheonhyeong', {J(CX)}, 'sugyeja', {J(SG)}));\nend $$;\n",
        open(os.path.join(HERE, 'a_engine.sql')).read()]
 out += patches
+out.append("do $$\nbegin\n  execute format('create or replace function public.world_ultimate_rules() returns jsonb language plpgsql immutable set search_path = '''' as $f$ begin return %L::jsonb; end $f$',\n"
+           f"    jsonb_set(public.world_ultimate_rules(), '{{boards,cheonhyeong}}', {J(UG_BOARD)}));\nend $$;\n")
+out.append("insert into public.world_item_catalog(item_id, item_name, category, tier, description, stackable, required_stats, minimum_level, equipment_traits, tradeable, reference_price, stack_size, quality_grade, market_only)\n"
+           "select 'ug_tok_cheonhyeong', '숨결 패', 'material', 5, public.world_ultimate_rules() -> 'boards' -> 'cheonhyeong' ->> 'token_desc', true, '{}'::jsonb, 1, '{}'::jsonb, false, 0, 50, 0, false\n"
+           "on conflict (item_id) do update set item_name = excluded.item_name, description = excluded.description, tradeable = excluded.tradeable;\n")
+out += UGP
+out.append("create or replace function public.world_ug_wm_hold(p_fight uuid)\n returns boolean language sql stable security definer set search_path = pg_catalog, public\n"
+           "as $f$ select coalesce((select f.mode = 'ultimate' and ((coalesce(f.board -> 'wm' ->> 'status', '') <> 'done' and public.world_ug_wm_cfg(p_fight) is not null)\n"
+           "  or (public.world_mb_on(f.boss_id) and coalesce(f.board ->> 'wipe', '') <> 'done'))\n  from public.world_gw_fights f where f.fight_id = p_fight), false) $f$;\n")
 fl = ", ".join("public." + f for f in FNS)
 out.append(f"revoke all on function {fl} from public, anon, authenticated;\ngrant execute on function {fl} to service_role, fn_owner_field;\n")
 os.makedirs(os.path.dirname(OUT), exist_ok=True)

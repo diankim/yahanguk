@@ -112,7 +112,8 @@ begin
     update public.world_gw_members set prev = pos::text, pos = to_c, rest = false where fight_id = p_fight and owner_id = p_uid;
   end if;
   update public.world_gw_fights set board = jsonb_set(coalesce(board, '{}'::jsonb), '{inside}', coalesce(board -> 'inside', '{}'::jsonb)
-    || jsonb_build_object(p_uid::text, jsonb_build_object('k', p_kind, 'left', case when story then coalesce((fk ->> 'story_rounds')::int, 2) else (fk ->> 'rounds')::int end))) where fight_id = p_fight;
+    || jsonb_build_object(p_uid::text, jsonb_build_object('k', p_kind, 'left', case when story then coalesce((fk ->> 'story_rounds')::int, 2) else (fk ->> 'rounds')::int end,
+      'w', f.mode = 'ultimate' and coalesce(f.board ->> 'wipe', '') = 'on'))) where fight_id = p_fight;
   perform public.world_gw_pushed(p_fight, p_uid, p_round);
   perform public.world_gw_say(p_fight, p_round, 'bad', m.name || ' — ' || p_why || ' ' || (fk ->> 'say'));
 end $f$;
@@ -127,8 +128,8 @@ begin
   if k is null then return; end if;
   fk := rb -> 'fall' -> k;
   select * into m from public.world_gw_members where fight_id = p_fight and owner_id = p_uid;
-  select z into c from (select jsonb_array_elements_text(fk -> 'back')::int z) v
-   where public.world_mb_kind(rb, f.board, z) = 'floor' order by (select count(*) from public.world_gw_members y where y.fight_id = p_fight and y.pos = z), random() limit 1;
+  select z into c from jsonb_array_elements_text(fk -> 'back') with ordinality v(z0, o), lateral (select z0::int z) zz
+   where public.world_mb_kind(rb, f.board, z) = 'floor' order by (select count(*) from public.world_gw_members y where y.fight_id = p_fight and y.pos = z), o limit 1;
   update public.world_gw_members set pos = coalesce(c, (rb -> 'start' ->> 0)::int), prev = null, out_rounds = 0, rest = false where fight_id = p_fight and owner_id = p_uid;
   update public.world_gw_fights set board = jsonb_set(board, '{inside}', (board -> 'inside') - p_uid::text) where fight_id = p_fight;
   perform public.world_gw_say(p_fight, p_round, 'good', m.name || ' — ' || coalesce(p_by, '') || (fk ->> 'freed'));
@@ -153,7 +154,7 @@ create or replace function public.world_mb_round(p_fight uuid)
 as $f$
 declare f public.world_gw_fights%rowtype; br jsonb := public.world_boss_fight_rules(p_fight); rb jsonb; b jsonb; nr int; ph int; tell text := ''; n int; na int; alive uuid[];
   hz jsonb := '[]'; h jsonb; cur jsonb; mechs text[]; story boolean; len int := 5; hid int; c int; cells int[]; i int; due boolean := false; aoe boolean := false;
-  cuts jsonb; cut int; mk text; sp jsonb; e jsonb; g jsonb; groups jsonb; pool int[]; who uuid; uk text; ins jsonb; lost uuid[] := '{}'; sub boolean; w int;
+  cuts jsonb; cut int; mk text; sp jsonb; e jsonb; g jsonb; groups jsonb; pool int[]; who uuid; uk text; ins jsonb; lost uuid[] := '{}'; sub boolean; w int; wgo boolean := false;
 begin
   select * into f from public.world_gw_fights where fight_id = p_fight for update;
   rb := br -> 'board'; b := coalesce(f.board, '{}'::jsonb); nr := f.round + 1; story := f.mode = 'story';
@@ -169,6 +170,9 @@ begin
   foreach who in array lost loop
     uk := ins -> who::text ->> 'k';
     if story then perform public.world_mb_free(p_fight, who, nr, '');
+    elsif f.mode = 'ultimate' and coalesce((ins -> who::text ->> 'w')::boolean, false) then
+      perform public.world_ug_wipe(p_fight, nr, br -> 'say' ->> 'wipe_lost');
+      return;
     else
       update public.world_gw_fights set board = jsonb_set(board, '{inside}', (board -> 'inside') - who::text) where fight_id = p_fight;
       update public.world_gw_members set out_rounds = 0 where fight_id = p_fight and owner_id = who;
@@ -195,7 +199,7 @@ begin
     if cur -> 'on' -> 'gone' is not null then b := b || jsonb_build_object('gone_perm', coalesce(b -> 'gone_perm', '[]'::jsonb) || (cur -> 'on' -> 'gone'), 'gone', coalesce(b -> 'gone', '[]'::jsonb) || (cur -> 'on' -> 'gone')); end if;
     if cur ->> 'say' is not null then perform public.world_gw_say(p_fight, nr, 'phase', cur ->> 'say'); end if;
   end if;
-  if not story then
+  if not story and f.mode <> 'ultimate' then
     cuts := br -> 'dps' -> 'cuts'; cut := coalesce((b ->> 'cut')::int, 0);
     if cuts is not null and cut < jsonb_array_length(cuts) and nr > (cuts ->> cut)::int then
       if f.hp * 4 > f.max_hp * (3 - cut) then
@@ -210,17 +214,42 @@ begin
   for h in select * from jsonb_array_elements(coalesce(b -> 'hz', '[]'::jsonb)) loop
     hz := hz || jsonb_build_array(h || jsonb_build_object('left', (h ->> 'left')::int - 1));
   end loop;
+  wgo := f.mode = 'ultimate' and b ->> 'wipe' = 'go';
+  if wgo then
+    mechs := array(select jsonb_array_elements_text(rb -> 'wipe'));
+    hz := '[]';
+    b := b || jsonb_build_object('wipe', 'on', 'gone', coalesce(b -> 'gone_perm', '[]'::jsonb), 'skip', '[]'::jsonb, 'boost', 0);
+    perform public.world_gw_say(p_fight, nr, 'wm', br -> 'say' ->> 'wipe');
+  elsif f.mode = 'ultimate' and b ->> 'wipe' = 'on' then
+    mechs := array(select z from unnest(mechs) z where coalesce(rb -> 'wipe_easy', '[]'::jsonb) ? z);
+  end if;
   if na > 0 then
     foreach mk in array mechs loop
       sp := rb -> 'mechs' -> mk;
       if sp is null or sp ->> 'type' = 'passive' then continue; end if;
-      if nr % (sp ->> 'every')::int <> (sp ->> 'off')::int then continue; end if;
+      if not wgo and nr % (sp ->> 'every')::int <> (sp ->> 'off')::int then continue; end if;
+      if sp ->> 'type' = 'engulf' then
+        select owner_id into who from public.world_gw_members where fight_id = p_fight and owner_id = any (alive) and pos <= coalesce((rb -> 'sub' ->> 'base')::int, 100)
+          order by (stats ->> 'pres')::numeric desc, random() limit 1;
+        if who is not null then
+          update public.world_gw_fights set board = b where fight_id = p_fight;
+          perform public.world_mb_fall(p_fight, who, sp ->> 'fall', nr, sp ->> 'why');
+          select board into b from public.world_gw_fights where fight_id = p_fight;
+          alive := array_remove(alive, who); na := na - 1;
+        end if;
+        continue;
+      end if;
       if exists (select 1 from jsonb_array_elements(hz) z where z ->> 'key' = mk) and not coalesce((sp ->> 'stack')::boolean, false) then continue; end if;
       if sp ->> 'type' = 'pair' and na < 2 then continue; end if;
       e := jsonb_build_object('key', mk, 'type', sp ->> 'type', 'left', (sp ->> 'left')::int);
       if sp ->> 'type' = 'zone' then
         pool := array(select jsonb_array_elements_text(coalesce(rb -> (sp ->> 'from'), '[]'::jsonb))::int);
         if cardinality(pool) = 0 then pool := array(select z from generate_series(1, (rb ->> 'w')::int * (rb ->> 'h')::int) z where public.world_mb_kind(rb, b, z) = 'floor'); end if;
+        pool := array(select z from unnest(pool) z where not exists (select 1 from jsonb_array_elements(hz) e2, jsonb_array_elements(coalesce(e2 -> 'groups', '[]'::jsonb)) gg
+            where e2 ->> 'type' = 'point' and abs((e2 ->> 'left')::int - (sp ->> 'left')::int) <= 1 and gg @> to_jsonb(z))
+          and not exists (select 1 from unnest(mechs) m2, jsonb_array_elements(coalesce(rb -> 'mechs' -> m2 -> 'groups', '[]'::jsonb)) gg
+            where rb -> 'mechs' -> m2 ->> 'type' = 'point' and (wgo or nr % (rb -> 'mechs' -> m2 ->> 'every')::int = (rb -> 'mechs' -> m2 ->> 'off')::int)
+              and abs((rb -> 'mechs' -> m2 ->> 'left')::int - (sp ->> 'left')::int) <= 1 and gg @> to_jsonb(z)));
         cells := '{}';
         for i in 1 .. least(na, (sp ->> 'cells')::int) loop
           select pos into c from public.world_gw_members where fight_id = p_fight and owner_id = alive[i];
@@ -252,6 +281,8 @@ begin
             for uk in select jsonb_array_elements_text(coalesce(sp -> 'picks' -> (i - 1), sp -> 'pick')) loop
               select z into c from (select jsonb_array_elements_text(rb -> uk)::int z) v
                where public.world_mb_kind(rb, b, z) = 'floor' and not exists (select 1 from jsonb_array_elements(groups) gg, jsonb_array_elements(gg) q where (q #>> '{}')::int = z)
+                 and (not coalesce((sp ->> 'adj')::boolean, false) or i = 1 or (sp -> 'picks' -> (i - 1)) is distinct from (sp -> 'picks' -> (i - 2))
+                   or public.world_mb_dist(rb, z, (groups -> (i - 2) ->> 0)::int) = 1)
                  and not (g @> to_jsonb(z))
                order by random() limit 1;
               if c is not null then g := g || to_jsonb(c); end if;
@@ -262,7 +293,8 @@ begin
         if coalesce((sp ->> 'seq')::boolean, false) then
           for i in 0 .. jsonb_array_length(groups) - 1 loop
             hid := hid + 1;
-            hz := hz || jsonb_build_array(jsonb_build_object('id', hid, 'key', mk, 'type', 'point', 'left', (sp ->> 'left')::int + i, 'groups', jsonb_build_array(groups -> i), 'no', i + 1));
+            hz := hz || jsonb_build_array(jsonb_build_object('id', hid, 'key', mk, 'type', 'point', 'left', (sp ->> 'left')::int + i, 'groups', jsonb_build_array(groups -> i), 'no', i + 1)
+              || case when wgo then '{"wipe": true}'::jsonb else '{}'::jsonb end);
           end loop;
           tell := tell || case when tell <> '' then ' ' else '' end || (sp ->> 'tell');
           continue;
@@ -270,9 +302,11 @@ begin
         e := e || jsonb_build_object('groups', groups);
       elsif sp ->> 'type' = 'sweep' then
         e := e || jsonb_build_object('dir', sp ->> 'dir');
+      elsif sp ->> 'type' = 'gone' then
+        e := e || jsonb_build_object('cells', sp -> 'cells');
       end if;
       hid := hid + 1;
-      hz := hz || jsonb_build_array(e || jsonb_build_object('id', hid));
+      hz := hz || jsonb_build_array(e || jsonb_build_object('id', hid) || case when wgo then '{"wipe": true}'::jsonb else '{}'::jsonb end);
       tell := tell || case when tell <> '' then ' ' else '' end || coalesce(sp ->> 'tell', '');
     end loop;
     aoe := coalesce((rb ->> 'aoe_every')::int, 0) > 0 and 'aoe' = any (mechs) and nr % (rb ->> 'aoe_every')::int = 0;
@@ -434,6 +468,7 @@ begin
       perform public.world_gw_say(p_fight, p_round, 'boss', replace(sp ->> 'hit', '{c}', array_to_string(cells, '·')));
       for x in select * from public.world_gw_members y where y.fight_id = p_fight and y.out_rounds = 0 and not y.rest and y.pos = any (cells) loop
         perform public.world_mb_dmg(p_fight, x.owner_id, (sp ->> 'raw')::numeric * case when p_broke then 0.5 else 1 end, p_round, sp ->> 'why', true);
+        if f.mode = 'ultimate' then perform public.world_ug_weak_add(p_fight, x.owner_id, p_round); end if;
       end loop;
       if coalesce((sp ->> 'mark')::boolean, false) then
         select coalesce(board -> 'mark', '{}'::jsonb) into q from public.world_gw_fights where fight_id = p_fight;
@@ -445,6 +480,7 @@ begin
       perform public.world_gw_say(p_fight, p_round, 'boss', sp ->> 'hit');
       for x in select * from public.world_gw_members y where y.fight_id = p_fight and y.out_rounds = 0 and not y.rest and y.pos = any (cells) loop
         perform public.world_mb_dmg(p_fight, x.owner_id, (sp ->> 'raw')::numeric, p_round, sp ->> 'why', true);
+        if f.mode = 'ultimate' then perform public.world_ug_weak_add(p_fight, x.owner_id, p_round); end if;
         if x.owner_id = any (anch) then anch := array_remove(anch, x.owner_id); perform public.world_gw_say(p_fight, p_round, 'bad', x.name || ' — ' || coalesce(sp ->> 'unhold', '잡은 손이 풀렸습니다.')); end if;
         if coalesce(x.act ->> 'a', '') = 'brace' and coalesce((sp ->> 'brace_stop')::boolean, false) then
           stop := stop || x.pos::int;
@@ -463,7 +499,8 @@ begin
     elsif h ->> 'type' = 'pair' then
       select pos into a from public.world_gw_members where fight_id = p_fight and owner_id = (h ->> 'a')::uuid;
       select pos into c from public.world_gw_members where fight_id = p_fight and owner_id = (h ->> 'b')::uuid;
-      if (coalesce(sp ->> 'mode', 'apart') = 'apart' and public.world_mb_dist(rb, a, c) <= (sp ->> 'dist')::int)
+      if (sp ->> 'mode' = 'split' and not ((rb -> 'sides' -> 'a' @> to_jsonb(a) and rb -> 'sides' -> 'b' @> to_jsonb(c)) or (rb -> 'sides' -> 'b' @> to_jsonb(a) and rb -> 'sides' -> 'a' @> to_jsonb(c))))
+         or (coalesce(sp ->> 'mode', 'apart') = 'apart' and public.world_mb_dist(rb, a, c) <= (sp ->> 'dist')::int)
          or (sp ->> 'mode' = 'near' and public.world_mb_dist(rb, a, c) > (sp ->> 'dist')::int) then
         perform public.world_gw_say(p_fight, p_round, 'bad', sp ->> 'bad');
         for x in select * from public.world_gw_members y where y.fight_id = p_fight and y.owner_id in ((h ->> 'a')::uuid, (h ->> 'b')::uuid) and y.out_rounds = 0 loop
@@ -502,6 +539,10 @@ begin
         end if;
       else
         perform public.world_gw_say(p_fight, p_round, 'bad', sp ->> 'fail');
+        if coalesce((h ->> 'wipe')::boolean, false) then
+          perform public.world_ug_wipe(p_fight, p_round, br -> 'say' ->> 'wipe_fail');
+          return extra;
+        end if;
         if (sp ->> 'regain')::numeric > 0 then
           update public.world_gw_fights set hp = least(max_hp, hp + round(max_hp * (sp ->> 'regain')::numeric / 100.0)::int) where fight_id = p_fight;
         end if;
@@ -511,6 +552,22 @@ begin
           end loop;
         end if;
         if sp ->> 'boost' is not null then b := b || jsonb_build_object('boost', coalesce((b ->> 'boost')::int, 0) + 1); end if;
+      end if;
+    elsif h ->> 'type' = 'gone' then
+      select board into q from public.world_gw_fights where fight_id = p_fight;
+      b := b || jsonb_build_object('gone_perm', coalesce(q -> 'gone_perm', '[]'::jsonb) || (h -> 'cells'), 'gone', coalesce(q -> 'gone', '[]'::jsonb) || (h -> 'cells'));
+      update public.world_gw_fights set board = board || jsonb_build_object('gone_perm', b -> 'gone_perm', 'gone', b -> 'gone') where fight_id = p_fight;
+      perform public.world_gw_say(p_fight, p_round, 'boss', sp ->> 'hit');
+      for x in select * from public.world_gw_members y where y.fight_id = p_fight and y.out_rounds = 0 and y.pos::text in (select jsonb_array_elements_text(h -> 'cells')) loop
+        perform public.world_mb_fall(p_fight, x.owner_id, coalesce(rb ->> 'gone_fall', 'out'), p_round, sp ->> 'why');
+      end loop;
+    elsif h ->> 'type' = 'check' then
+      select string_agg(y.name, '·') into nm from public.world_gw_members y where y.fight_id = p_fight and y.out_rounds = 0 and not y.rest and y.pos is not null
+        and not (y.owner_id = any (anch)) and not (rb -> (sp ->> 'cells') @> to_jsonb(y.pos));
+      if nm is null then perform public.world_gw_say(p_fight, p_round, 'good', sp ->> 'ok');
+      else
+        perform public.world_gw_say(p_fight, p_round, 'bad', nm || ' — ' || (sp ->> 'fail'));
+        if coalesce((h ->> 'wipe')::boolean, false) then perform public.world_ug_wipe(p_fight, p_round, br -> 'say' ->> 'wipe_fail'); return extra; end if;
       end if;
     elsif h ->> 'type' = 'sweep' then
       if coalesce(b -> 'skip', '[]'::jsonb) ? (h ->> 'key') then
@@ -552,6 +609,10 @@ begin
   select board into q from public.world_gw_fights where fight_id = p_fight;
   update public.world_gw_fights set board = q || jsonb_build_object('hz', keep, 'anch', to_jsonb(anch), 'stop', to_jsonb(stop), 'skip', coalesce(b -> 'skip', '[]'::jsonb), 'boost', coalesce(b -> 'boost', '0'::jsonb))
    where fight_id = p_fight;
+  if q ->> 'wipe' = 'on' and not exists (select 1 from jsonb_array_elements(keep) e where coalesce((e ->> 'wipe')::boolean, false)) then
+    update public.world_gw_fights set board = board || '{"wipe": "done"}'::jsonb where fight_id = p_fight;
+    perform public.world_gw_say(p_fight, p_round, 'good', br -> 'say' ->> 'wipe_done');
+  end if;
   if jsonb_typeof(rb -> 'stack') = 'object' and p_round % coalesce((rb -> 'stack' ->> 'decay')::int, 4) = 0 then
     update public.world_gw_members set gval = greatest(0, coalesce(gval, 0) - 1) where fight_id = p_fight and coalesce(gval, 0) > 0;
   end if;
@@ -566,9 +627,13 @@ begin
   select * into f from public.world_gw_fights where fight_id = p_fight for update;
   if f.status <> 'fight' then return true; end if;
   if not exists (select 1 from public.world_gw_members where fight_id = p_fight and out_rounds < 9999) then
+    if f.mode = 'ultimate' then perform public.world_ug_wipe(p_fight, p_round, br -> 'say' ->> 'all_lost'); return true; end if;
     perform public.world_gw_say(p_fight, p_round, 'bad', br -> 'say' ->> 'all_lost');
     perform public.world_gw_settle(p_fight, false);
     return true;
+  end if;
+  if f.mode = 'ultimate' and jsonb_typeof(rb -> 'wipe') = 'array' and coalesce(f.board ->> 'wipe', '') = '' and f.hp * 4 <= f.max_hp then
+    update public.world_gw_fights set board = board || '{"wipe": "go"}'::jsonb where fight_id = p_fight;
   end if;
   hl := jsonb_array_length(coalesce(f.board -> 'mimic' -> 'heal', '[]'::jsonb));
   if hl > 0 then
@@ -598,7 +663,7 @@ begin
       from jsonb_object_keys(coalesce(rb -> 'fall', '{}'::jsonb)) k where rb -> 'fall' -> k ? 'cells'), 'tags', rb -> 'tags'),
     'gone', coalesce(b -> 'gone', '[]'::jsonb), 'mark', coalesce(b -> 'mark', '{}'::jsonb), 'heave', coalesce(b -> 'heave', '[]'::jsonb), 'pin', coalesce(b -> 'pin', '[]'::jsonb),
     'anch', coalesce(b -> 'anch', '[]'::jsonb), 'inside', coalesce(b -> 'inside', '{}'::jsonb), 'gate', coalesce(b -> 'gate', '[]'::jsonb), 'fell', coalesce(b -> 'fell', '[]'::jsonb),
-    'mimic', coalesce(b -> 'mimic', '{}'::jsonb), 'ob', b -> 'ob', 'stop', coalesce(b -> 'stop', '[]'::jsonb),
+    'mimic', coalesce(b -> 'mimic', '{}'::jsonb), 'ob', b -> 'ob', 'wipe', b ->> 'wipe', 'stop', coalesce(b -> 'stop', '[]'::jsonb),
     'stacks', (select coalesce(jsonb_object_agg(x.owner_id::text, coalesce(x.gval, 0)), '{}'::jsonb) from public.world_gw_members x where x.fight_id = p_fight),
     'stack_max', rb -> 'stack' -> 'max', 'my_pos', me.pos,
     'moves', case when me.pos is not null and f.status = 'fight' and me.out_rounds = 0 then to_jsonb(public.world_mb_nb(rb, b, me.pos)) else '[]'::jsonb end,

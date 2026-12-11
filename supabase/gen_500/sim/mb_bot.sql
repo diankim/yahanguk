@@ -50,7 +50,7 @@ create or replace function pg_temp.yh_mb_pd(rb jsonb, b jsonb, a int, t int) ret
 create or replace function pg_temp.yh_pick_mb(fid uuid, pol text) returns void language plpgsql as $$
 declare f public.world_gw_fights%rowtype; rb jsonb; b jsonb; x public.world_gw_members; hz jsonb; sp jsonb; done_u uuid[] := '{}'; g jsonb; q jsonb; c int; t int; u uuid;
   base int; s numeric; bs numeric; bc int; bbr boolean; k int; fin int; hard boolean; eat boolean := false; ring jsonb; side_a int := 0; side_b int := 0; z int; partner int;
-  plan jsonb := '{}'; uk text; entry int[]; gate int; tr int; due_sweep boolean;
+  plan jsonb := '{}'; uk text; entry int[]; gate int; tr int; due_sweep boolean; soon boolean; diver uuid; s8 int := 0; s18 int := 0;
 begin
   select * into f from public.world_gw_fights where fight_id = fid;
   rb := public.world_boss_fight_rules(fid) -> 'board'; b := coalesce(f.board, '{}'::jsonb); base := coalesce((rb -> 'sub' ->> 'base')::int, 100); hard := f.mode <> 'story';
@@ -72,7 +72,9 @@ begin
     done_u := done_u || u;
   end loop;
   for hz in select * from jsonb_array_elements(coalesce(b -> 'hz', '[]'::jsonb)) order by (value ->> 'left')::int loop
-    continue when hz ->> 'type' <> 'point' or (hz ->> 'left')::int > 3;
+    continue when hz ->> 'type' <> 'point' or (hz ->> 'left')::int > 8;
+    continue when hz ? 'no' and exists (select 1 from jsonb_array_elements(coalesce(b -> 'hz', '[]'::jsonb)) e2 where e2 ->> 'key' = hz ->> 'key' and (e2 ->> 'no')::int = (hz ->> 'no')::int - 1
+      and (e2 ->> 'left')::int = (hz ->> 'left')::int - 1 and public.world_mb_dist(rb, (e2 -> 'groups' -> 0 ->> 0)::int, (hz -> 'groups' -> 0 ->> 0)::int) = 1);
     for g in select * from jsonb_array_elements(hz -> 'groups') loop
       for q in select * from jsonb_array_elements(g) loop
         t := (q #>> '{}')::int;
@@ -82,7 +84,8 @@ begin
               + (select min(public.world_mb_dist(rb, t, gz::int)) from jsonb_array_elements_text(rb -> 'sub' -> 'gates') gz)
             order by public.world_mb_dist(rb, y.pos, t) limit 1;
           if u is null then
-            entry := array(select jsonb_array_elements_text(rb -> 'fall' -> 'beyond' -> 'cells')::int);
+            entry := array(select jsonb_array_elements_text(rb -> 'fall' -> 'beyond' -> 'cells')::int)
+              || case when rb ->> 'gone_fall' = 'beyond' then array(select jsonb_array_elements_text(coalesce(b -> 'gone', '[]'::jsonb))::int) else '{}'::int[] end;
             select y.owner_id into u from public.world_gw_members y where y.fight_id = fid and y.out_rounds = 0 and not y.rest and y.pos is not null and y.pos <= base and not (y.owner_id = any (done_u))
               order by (select min(pg_temp.yh_mb_pd(rb, b, y.pos, e)) from unnest(entry) e), y.joined_at limit 1;
             if u is null then continue; end if;
@@ -95,6 +98,7 @@ begin
             done_u := done_u || u; continue;
           end if;
         else
+          continue when (hz ->> 'left')::int > 3;
           select y.owner_id into u from public.world_gw_members y where y.fight_id = fid and y.out_rounds = 0 and not y.rest and y.pos is not null and y.pos <= base and not (y.owner_id = any (done_u))
             order by public.world_mb_dist(rb, y.pos, t), y.joined_at limit 1;
         end if;
@@ -104,6 +108,12 @@ begin
         if c = t and (hz ->> 'left')::int <= 0 then
           update public.world_gw_members set act = jsonb_build_object('a', 'press') || case when c <> x.pos then jsonb_build_object('m', c) else '{}'::jsonb end, rest = false where fight_id = fid and owner_id = u;
         else
+          if c = t and exists (select 1 from jsonb_array_elements(coalesce(b -> 'hz', '[]'::jsonb)) e where e ->> 'type' in ('zone', 'line') and (e ->> 'left')::int <= 0 and e -> 'cells' @> to_jsonb(c)) then
+            select z0 into z from unnest(public.world_mb_nb(rb, b, c)) z0 where public.world_mb_kind(rb, b, z0) = 'floor'
+              and not exists (select 1 from jsonb_array_elements(coalesce(b -> 'hz', '[]'::jsonb)) e where e ->> 'type' in ('zone', 'line') and (e ->> 'left')::int <= 0 and e -> 'cells' @> to_jsonb(z0))
+              order by random() limit 1;
+            if z is not null then c := z; end if;
+          end if;
           perform pg_temp.yh_set(fid, x, case when c = t and exists (select 1 from jsonb_array_elements(coalesce(b -> 'hz', '[]'::jsonb)) e where e ->> 'type' in ('sweep', 'tank') and (e ->> 'left')::int <= 0
               and (e ->> 'type' = 'sweep' or e ->> 't' = x.owner_id::text)) then 'brace' else 'attack' end, c, jsonb_build_object('_nosup', true));
         end if;
@@ -117,6 +127,15 @@ begin
     done_u := done_u || x.owner_id;
   end loop;
   ring := coalesce(rb -> (rb -> 'mechs' -> 'breath4' ->> 'eat'), '[]'::jsonb);
+  if jsonb_typeof(rb -> 'sides') = 'object' then
+    select count(*) filter (where rb -> 'sides' -> 'a' @> to_jsonb(y.pos)), count(*) filter (where rb -> 'sides' -> 'b' @> to_jsonb(y.pos)) into side_a, side_b
+      from public.world_gw_members y where y.fight_id = fid and y.owner_id = any (done_u) and y.pos is not null;
+  end if;
+  soon := f.mode = 'ultimate' and rb ? 'wipe' and coalesce(b ->> 'wipe', '') = '' and f.hp * 100 <= f.max_hp * 30;
+  if soon then
+    select y.owner_id into diver from public.world_gw_members y where y.fight_id = fid and y.out_rounds = 0 and y.pos is not null and not (y.owner_id = any (done_u)) order by y.joined_at desc limit 1;
+    select count(*) filter (where pos in (7, 8, 9)), count(*) filter (where pos in (17, 18, 19)) into s8, s18 from public.world_gw_members y where y.fight_id = fid and y.owner_id = any (done_u);
+  end if;
   for x in select * from public.world_gw_members y where y.fight_id = fid and y.out_rounds = 0 and y.pos is not null and not (y.owner_id = any (done_u)) order by y.joined_at loop
     bs := -1e9; bc := x.pos; bbr := false;
     foreach c in array array[x.pos::int] || array(select z0 from unnest(public.world_mb_nb(rb, b, x.pos)) z0 where public.world_mb_kind(rb, b, z0) = 'floor') loop
@@ -130,13 +149,28 @@ begin
         if c <> x.pos and coalesce(b -> 'heave', '[]'::jsonb) @> to_jsonb(c) then s := s - 30; end if;
         if coalesce((b -> 'mark' ->> c::text)::int, -1) >= f.round then s := s - 8; end if;
         if b -> 'pin' ? x.owner_id::text and c <> x.pos then s := s - 1e6; end if;
+        if soon and jsonb_typeof(rb -> 'sides') = 'object' then
+          s := s - 2 * public.world_mb_dist(rb, c, case when s8 <= s18 then 8 else 18 end);
+        elsif soon and rb ? 'sub' then
+          if x.owner_id = diver then s := s - 2 * (select min(pg_temp.yh_mb_pd(rb, b, c, e)) from unnest(array(select jsonb_array_elements_text(rb -> 'fall' -> 'beyond' -> 'cells')::int)
+              || array(select jsonb_array_elements_text(coalesce(b -> 'gone', '[]'::jsonb))::int)) e);
+          else s := s - 2 * (select min(public.world_mb_dist(rb, c, z0::int)) from jsonb_array_elements_text(coalesce(rb -> 'front_w', '[]'::jsonb)) z0); end if;
+        end if;
+        if exists (select 1 from jsonb_array_elements(coalesce(b -> 'hz', '[]'::jsonb)) e where e ->> 'type' = 'check' and (e ->> 'left')::int <= 3) then
+          s := s - 15 * coalesce((select min(public.world_mb_dist(rb, c, z0::int)) from jsonb_array_elements_text(rb -> (rb -> 'mechs' -> 'wipe_check' ->> 'cells')) z0), 0);
+        end if;
         for hz in select * from jsonb_array_elements(coalesce(b -> 'hz', '[]'::jsonb)) loop
           sp := rb -> 'mechs' -> (hz ->> 'key');
-          if hz ->> 'type' in ('zone', 'line') and (hz ->> 'left')::int <= 1 and hz -> 'cells' @> to_jsonb(c) then
+          if hz ->> 'type' = 'gone' and (hz ->> 'left')::int <= 1 and hz -> 'cells' @> to_jsonb(c) then
+            s := s - 1000;
+          elsif hz ->> 'type' in ('zone', 'line') and (hz ->> 'left')::int <= 1 and hz -> 'cells' @> to_jsonb(c) then
             s := s - case when (hz ->> 'left')::int = 0 then case when k = 1 then 20 else 40 end else 5 end;
           elsif hz ->> 'type' = 'pair' and (hz ->> 'left')::int <= 1 and x.owner_id::text in (hz ->> 'a', hz ->> 'b') then
             select pos into partner from public.world_gw_members where fight_id = fid and owner_id::text = case when x.owner_id::text = hz ->> 'a' then hz ->> 'b' else hz ->> 'a' end;
-            if public.world_mb_dist(rb, c, partner) <= (sp ->> 'dist')::int + 1 then s := s - 40; end if;
+            if sp ->> 'mode' = 'split' then
+              uk := case when rb -> 'sides' -> 'a' @> to_jsonb(partner) then 'b' when rb -> 'sides' -> 'b' @> to_jsonb(partner) then 'a' when x.owner_id::text = hz ->> 'a' then 'a' else 'b' end;
+              if not (rb -> 'sides' -> uk @> to_jsonb(c)) then s := s - 40; end if;
+            elsif public.world_mb_dist(rb, c, partner) <= (sp ->> 'dist')::int + 1 then s := s - 40; end if;
           elsif hz ->> 'type' = 'tank' and (hz ->> 'left')::int = 0 and hz ->> 't' = x.owner_id::text then
             if k = 0 then s := s - 25; end if;
             fin := pg_temp.yh_mb_after(rb, b, c, sp ->> 'push', case when k = 1 then 0 else 1 end);
@@ -151,6 +185,7 @@ begin
         if s > bs then bs := s; bc := c; bbr := k = 1; end if;
       end loop;
     end loop;
+    if soon then if bc in (7, 8, 9) then s8 := s8 + 1; elsif bc in (17, 18, 19) then s18 := s18 + 1; end if; end if;
     if not bbr and jsonb_typeof(rb -> 'sides') = 'object' then
       if rb -> 'sides' -> 'a' @> to_jsonb(bc) then side_a := side_a + 1; elsif rb -> 'sides' -> 'b' @> to_jsonb(bc) then side_b := side_b + 1; end if;
     end if;
