@@ -4875,6 +4875,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .bs-stalls .bs-stl { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
 .bs-stalls .bs-stl > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+.bs-title { display: flex; align-items: center; gap: 8px; }
 .bs-wrap { display: flex; flex-direction: column; gap: 10px; }
 .bs-scene { max-width: 1100px; width: 100%; margin: 0 auto; }
 .bs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: calc(13px * var(--fz, 1)); }

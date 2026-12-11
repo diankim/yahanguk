@@ -36,7 +36,7 @@ function listen() {
 }
 export function destroy() { window.removeEventListener('yh-beast-act', onRelay); window.removeEventListener('yh-beast-say', onSay); window.removeEventListener('yh-beast-in', onIn); document.removeEventListener('visibilitychange', onVis); bclear('beast'); clearTimeout(paintT); paintT = null; round = 0; clearTimeout(reloadT); clearTimeout(fxT); el = null; cv = null; }
 
-const head = (sub = '') => `<div class="view-head"><div><p class="eyebrow">${icon('map', 14)} 큰 짐승${sub ? ` · ${esc(sub)}` : ''}</p><h1>등 위 쉼터</h1></div><div class="head-actions">${helpQ(BEAST.tip(snap?.rules), '쉼터 안내')}</div></div>`;
+const head = (sub = '', more = '') => `<div class="view-head"><div><p class="eyebrow">${icon('map', 14)} 큰 짐승${sub ? ` · ${esc(sub)}` : ''}</p><h1 class="bs-title">등 위 쉼터${helpQ([BEAST.tip(snap?.rules), more].filter(Boolean).join(' '), '쉼터 안내')}</h1></div></div>`;
 
 async function reload() {
   if (!el) return;
@@ -150,11 +150,11 @@ function draw() {
   const ride = rd ? (rd.used ? `<span class="muted small">${esc(BEAST.rideUsed)}</span>` : `<button class="btn small" data-bs="ride" ${rd.at ? '' : 'disabled'} data-here="지름길 타기" title="${esc(BEAST.rideLine(rHere, rPrev))}">${esc(BEAST.ride(rd.at === 'here' ? rPrev : rHere))}</button>`) : '';
   const hots = Object.entries(HOTS).map(([k, [gx, gy]]) => { const [x, y] = iso(gx, gy); const t = POPS[k] ? POPS[k]() : r.seats?.[k]; return t ? `<button type="button" class="bs-hot" data-bs-hot="${k}" style="left:${(x / CROP.w * 100).toFixed(2)}%;top:${(y / CROP.h * 100).toFixed(2)}%" aria-label="${esc(t)}"><span>${esc(t)}</span></button>` : ''; }).join('');
   const where = `${BEAST.where(snap.region_name, untilText(snap.leave_at))}${snap.mirror_name ? ' ' + BEAST.mirrorLine(snap.mirror_name) : ''}`;
-  el.innerHTML = head(snap.region_name) + `
+  el.innerHTML = head(snap.region_name, [snap.here ? '' : BEAST.far, BEAST.nextLine((snap.next || []).map(x => x.name || nameOf(x))), BEAST.hotTip].filter(Boolean).join(' ')) + `
     <div class="bs-wrap">
       <div class="bs-scene${zoomOn() ? ' zoom' : ''}" style="${zoomStyle()}"><div class="bs-zoom"><canvas width="${CROP.w}" height="${CROP.h}"></canvas><div class="bs-tags"></div><div class="bs-hots">${hots}</div></div></div>
       <div class="bs-bar">
-        <span class="bs-where">${esc(where)}${helpQ([snap.here ? '' : BEAST.far, BEAST.nextLine((snap.next || []).map(x => x.name || nameOf(x))), BEAST.hotTip].filter(Boolean).join(' '), '짐승이 머무는 곳')}</span>
+        <span class="bs-where">${esc(where)}</span>
         ${snap.here ? '' : `<button class="btn small" data-bs-map="${esc(snap.region)}">${esc(BEAST.toMap)}</button>`}
         ${snap.here ? `<button class="btn small${me.inside ? '' : ' primary'}" data-bs="${me.inside ? 'leave' : 'enter'}" title="${esc(me.inside ? BEAST.leaveTip : BEAST.enterTip)}">${esc(me.inside ? BEAST.leave : BEAST.enter)}</button>` : ''}
         ${me.inside ? `<button class="btn small" data-bs="storage">${icon('chest', 14)}<span>${esc(BEAST.storage)}</span></button><button class="btn small" data-bs="market">${icon('coin', 14)}<span>${esc(BEAST.market)}</span></button>` : ''}
