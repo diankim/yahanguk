@@ -13,8 +13,8 @@ begin
 end $m$;
 
 update public.world_patch_notes set body = body
-  || case when position('## ' || '12월 12일' || ' 업데이트' in body) = 0
-       then E'\n## ' || '12월 12일' || E' 업데이트\n' else '' end
+  || case when position('## ' || '12월 11일' || ' 업데이트' in body) = 0
+       then E'\n## ' || '12월 11일' || E' 업데이트\n' else '' end
   || $n$- [기여도] 합동 토벌·우두머리 싸움의 기여도에서, 나를 노린 공격을 직접 받아 낸 피해를 버팀 갈래에 더 무겁게 셉니다. 진법가가 보호막·결계로 미리 막아 준 피해는 버팀 갈래에서 조금 덜 셉니다. 앞을 막아 서서 실제로 맞아 준 방패 직업의 몫이 오르고, 진법가 몫이 다른 직업과 비슷한 선으로 맞춰집니다.
 $n$ where note_id = '4.0.0' and position('나를 노린 공격을 직접 받아 낸 피해를 버팀 갈래에 더 무겁게' in body) = 0;
 
