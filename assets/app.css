@@ -3100,6 +3100,8 @@ b.contest { color: var(--warn); font-weight: 600; }
 .raid-band-row { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: var(--r-sm); border: var(--bw, 1px) solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; font-size: calc(13px * var(--fz, 1)); }
 .raid-band-row span { flex: 1; min-width: 0; } .raid-band-row small { color: var(--accent-ink); font-size: calc(12px * var(--fz, 1)); white-space: nowrap; }
 .raid-band-row.hot { border-color: color-mix(in srgb, var(--bad) 50%, var(--line)); } .raid-band-row.hot .ico { color: var(--bad); }
+.raid-band-row em { font-style: normal; }
+.sb-box { display: flex; flex-direction: column; gap: 12px; } .sb-box section { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; } .sb-box h3 { margin: 0; font-size: calc(14px * var(--fz, 1)); display: flex; gap: 6px; align-items: center; } .sb-box p { margin: 0; }
 .raid-band-row.lock { border-style: dashed; } .raid-band-row.lock .ico { color: var(--warn); }
 .seal-ring { fill: none; stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 3 2; }
 /* 분쟁 중: 땅에 붉은 빗금·점선 테두리, 표식에서 붉은 고리가 퍼진다(움직임 줄이기면 고리만 멈춰 남음) */
