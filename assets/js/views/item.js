@@ -157,7 +157,7 @@ const ACCESSORY = new Set(['hat', 'shoes', 'norigae', 'amulet', 'mask']);
 const STAT_KEYS = ['strength', 'agility', 'vitality', 'perception', 'willpower', 'spirit_affinity'];
 const STAT_PAIR = { vitality: 'strength', strength: 'vitality', agility: 'perception', perception: 'agility', willpower: 'spirit_affinity', spirit_affinity: 'willpower' };
 const topStat = c => Math.max(...STAT_KEYS.map(k => Number(c?.[k] || 0)));
-const RANK_NAME = { gathering_rank: '채집 숙련', crafting_rank: '제작 숙련', investigation_rank: '조사 숙련' };
+const RANK_NAME = { gathering_rank: '채집 숙련', crafting_rank: '제작 숙련', investigation_rank: '조사 숙련', fishing: '낚시 기술' };
 const statReqs = (o, c) => {
   const tr = o.equipment_traits || {};
   if (o.category === 'tool' && Number(tr.req_rank) > 1) {
@@ -166,7 +166,7 @@ const statReqs = (o, c) => {
       const have = Math.max(...lines.map(l => Number(c?.skill_progress?.[l]?.rank || 1))), n = lines.map(l => nameOf(l)).join('·');
       return [[`${n} 기술 ${need}단계 이상`, have >= need, `${n} 기술 ${need}단계 필요 (지금 ${have}단계)`]];
     }
-    const n = RANK_NAME[tr.req_line] || '채집 숙련', have = Number(c?.[tr.req_line] || 1), need = Number(tr.req_rank);
+    const n = RANK_NAME[tr.req_line] || '채집 숙련', have = Number(c?.[tr.req_line] || c?.skill_progress?.[tr.req_line]?.rank || 1), need = Number(tr.req_rank);
     return [[`${n} ${need}단계 이상`, have >= need, `${n} ${need}단계 필요 (지금 ${have}단계)`]];
   }
   if (o.category === 'weapon' || o.category === 'armor') {

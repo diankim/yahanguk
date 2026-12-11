@@ -272,6 +272,8 @@ w("select public.world_quest_label_refresh();")
 
 import gen_food
 out += gen_food.SQL
+import gen_gear
+out += gen_gear.SQL
 if errors:
     print('\n'.join('오류: ' + e for e in errors))
     sys.exit(1)
