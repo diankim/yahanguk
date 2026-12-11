@@ -289,6 +289,8 @@ begin
     to_id := null;
     got := case when it = b.region_id then b.prev_region else b.region_id end;
     if not public.world_region_open(uid, got) then raise exception '아직 갈 수 없는 지역입니다.'; end if;
+    if coalesce((select r.min_level from public.world_map_regions r where r.region_id = got), 1) > c.level then raise exception '레벨이 모자라 그쪽으로 건너갈 수 없습니다.'; end if;
+    if public.world_my_fight(uid) is not null then raise exception '싸우는 중에는 탈 수 없습니다.'; end if;
     if exists (select 1 from public.world_active_encounters a where a.owner_id = uid and not a.defeated and not coalesce(a.fled, false)) then raise exception '요괴와 싸우는 중입니다.'; end if;
     if exists (select 1 from public.world_overflow_items o where o.owner_id = uid) then raise exception '짐 보따리를 먼저 정리하세요.'; end if;
     insert into public.world_beast_rides(owner_id, day) values (uid, today) on conflict do nothing;
