@@ -42,9 +42,10 @@ export function destroy() { off.forEach(f => f()); off = []; }
 
 async function draw(soft) {
   const body = $('#log-body', el); if (!body) return;
-  if (!soft) body.innerHTML = loading();
-  try { await (findQ.trim() && QSUBS.includes(sub) ? findView : ({ story, side, commission, record })[sub])(body); }
+  if (!soft) body.innerHTML = loading(); else body.style.minHeight = body.offsetHeight + 'px';
+  try { await (findQ.trim() && QSUBS.includes(sub) ? findView : ({ story, side, commission, record })[sub])(body, sub === 'record' && soft); }
   catch (e) { body.innerHTML = errorBox(e.message); }
+  finally { body.style.minHeight = ''; }
 }
 
 function goButton(regionId, map) {
@@ -326,13 +327,14 @@ async function commission(body) {
     </article>`).join('') || empty('오늘의 의뢰가 없습니다.', 'scroll')}</div>`;
   $$('[data-claim]', body).forEach(x => x.onclick = () => guard(x, () => act('world_commission_claim', { p_slot: Number(x.dataset.claim) })));
   const rb = document.createElement('section'); rb.className = 'rg-sec'; rb.innerHTML = `<h3>${icon('heart', 16)} 연담</h3>${loading()}`; body.append(rb);
-  rpc('world_regular_list').then(d => {
+  const p1 = rpc('world_regular_list').then(d => {
     rb.innerHTML = `<h3>${icon('heart', 16)} 연담</h3>${regularListHtml(d)}`;
     $$('[data-rg-open]', rb).forEach(b => b.onclick = () => openRegular(b.dataset.rgOpen));
   }).catch(e => { rb.innerHTML = errorBox(e.message); });
   const ub = document.createElement('div'); ub.className = 'ucomm'; body.append(ub);
   ub.innerHTML = loading();
-  userCommissions(ub).catch(e => { ub.innerHTML = errorBox(e.message); });
+  const p2 = userCommissions(ub).catch(e => { ub.innerHTML = errorBox(e.message); });
+  await Promise.allSettled([p1, p2]);
 }
 
 const leftText = t => { const ms = new Date(t).getTime() - Date.now(); if (ms <= 0) return '마감'; const h = Math.floor(ms / 3600e3); return h >= 24 ? `${Math.floor(h / 24)}일 ${h % 24}시간 남음` : h >= 1 ? `${h}시간 남음` : `${Math.max(1, Math.round(ms / 60e3))}분 남음`; };
@@ -439,10 +441,13 @@ async function openUcommPost(here, feePct, noteMax) {
   });
 }
 
-async function record(body) {
-  body.innerHTML = `${segmented('rec-sub', REC, rec)}<div id="rec-body">${loading()}</div>`;
-  bindSegmented(body, 'rec-sub', k => { rec = k; paintFind(); window.history.replaceState(null, '', `#/log/${k}`); record(body); });
-  const box = $('#rec-body', body);
+async function record(body, soft) {
+  let box = soft && body.dataset.rec === rec ? $('#rec-body', body) : null;
+  if (!box) {
+    body.innerHTML = `${segmented('rec-sub', REC, rec)}<div id="rec-body">${loading()}</div>`; body.dataset.rec = rec;
+    bindSegmented(body, 'rec-sub', k => { rec = k; paintFind(); window.history.replaceState(null, '', `#/log/${k}`); record(body); });
+    box = $('#rec-body', body);
+  }
   try { await ({ survey, lore: regionLore, history: expHistory, monster: monsterCodex, gather: gatherCodex, fish: fishCodex, trade: tradeLog })[rec](box); if (CXS.includes(rec)) cxFilter(box); }
   catch (e) { box.innerHTML = errorBox(e.message); }
 }

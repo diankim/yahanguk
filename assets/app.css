@@ -576,11 +576,6 @@ body.chat-open .chat-fab { display: none; }
 .shop-head > div { display: grid; }
 .shop-head small { color: var(--muted); font-size: calc(12px * var(--fz, 1)); }
 .recipe-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
-.recipe-grid > .recipe { content-visibility: auto; contain-intrinsic-size: auto 300px; }
-.inv-item { content-visibility: auto; contain-intrinsic-size: auto 52px; }
-.t-card { content-visibility: auto; contain-intrinsic-size: auto 200px; }
-.fish-card, .mon-card { content-visibility: auto; contain-intrinsic-size: auto 110px; }
-.pet-card { content-visibility: auto; contain-intrinsic-size: auto 220px; }
 .recipe.can { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
 .recipe .out { font-size: calc(12.5px * var(--fz, 1)); color: var(--gold); display: flex; align-items: center; gap: 4px; }
 .ingr { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: calc(12.5px * var(--fz, 1)); }

@@ -74,11 +74,20 @@ export async function render(root, s) {
     ${segmented('bag-sub', SUBS, sub)}<div id="bag-body"></div>`;
   bindSegmented(el, 'bag-sub', k => { sub = k; window.history.replaceState(null, '', `#/bag/${k}`); draw(); });
   $('#open-storage', el).onclick = () => import('./services.js').then(m => m.openStorage());
-  off.forEach(f => f()); off = [on('changed', () => draw(true))];
+  off.forEach(f => f()); off = [on('changed', () => softDraw())];
+  el.addEventListener('pointerdown', e => { const t = e.target.closest('[data-rcp],[data-iid]'); pressAt = t ? (t.dataset.rcp ? `[data-rcp="${CSS.escape(t.dataset.rcp)}"]` : `[data-iid="${CSS.escape(t.dataset.iid)}"]`) : null; }, true);
   await draw();
 }
 export function destroy() { off.forEach(f => f()); off = []; }
 
+let pressAt = null, keepOrder = false, craftShown = new Map();
+async function softDraw() {
+  const sel = pressAt, a = sel ? document.querySelector(sel) : null, before = a?.getBoundingClientRect().top, t0 = Date.now();
+  keepOrder = true;
+  try { await draw(true); } finally { keepOrder = false; }
+  const b = sel ? document.querySelector(sel) : null;
+  if (before != null && b && !userScrolledSince(t0)) { const d = b.getBoundingClientRect().top - before; if (Math.abs(d) > 1) window.scrollBy(0, d); }
+}
 async function draw(soft) {
   const body = $('#bag-body', el); if (!body) return;
   if (!soft) body.innerHTML = loading();
@@ -208,7 +217,7 @@ async function items(body, inv, stg) {
       const sn = sets.get(id), tags = [it?.tier ? `${it.tier}단계` : '', cellTag, sn ? GEAR_POCKET.setTag(sn) : '', (part ? part.eq : equipped.has(id)) ? '장착 중' : '', lockTag(id), GEAR.has(it?.category) && !equipped.has(id) && gearBlock(it, c) ? gearBlock(it, c) : ''].filter(Boolean);
       const showQty = part ? part.q : n, showUse = !!USABLE[id];
       const boss = bossUse(id), cab = cabinUse(id);
-      return `<li class="inv-item r-${esc(it?.rarity || 'common')}${tags.includes('장착 중') ? ' is-eq' : ''}${baseOf(id) === 'gwiryeong_cho' ? ' gw-item' : ''}"><button class="inv-row" data-info="${esc(id)}">
+      return `<li data-iid="${esc(id)}" class="inv-item r-${esc(it?.rarity || 'common')}${tags.includes('장착 중') ? ' is-eq' : ''}${baseOf(id) === 'gwiryeong_cho' ? ' gw-item' : ''}"><button class="inv-row" data-info="${esc(id)}">
         <span class="inv-cat c-${esc(catOf(it))}">${esc(CAT_SHORT[it?.category] || '기타')}</span>
         <span class="inv-name"><span class="inv-title"><b>${esc(nameOf(id))}</b>${enhTag(id)}<span class="inv-qty">${fmt.num(showQty)}</span>${(!part || part.first) && stored[id] ? `<span class="inv-st" data-stopen title="창고에 ${fmt.num(stored[id])}개 · 눌러서 창고 보기">${icon('chest', 10)}${fmt.num(stored[id])}</span>` : ''}</span>${it?.description ? `<small class="brief one" title="${esc(it.description)}">${esc(brief(it.description))}</small>` : ''}${baseOf(id) === 'gwiryeong_cho' ? `<small class="gw-time" data-gw-when data-gw-short hidden></small><small class="gw-note" title="${esc(`${GWIRYEONG.short}. ${GWIRYEONG.supply}`)}">${esc(GWIRYEONG.short)}</small>` : ''}${USABLE[id] ? `<small class="use-fx one" title="${esc(USABLE[id])}">${icon('heart', 11)} <span>${fxHtml(USABLE[id])}</span></small>` : ''}${tags.length || boss || cab ? `<small class="inv-tags">${boss ? `<i class="boss" title="${esc(boss.tip)}">${icon('sword', 10)}${esc(boss.label)}</i>` : ''}${cab ? `<i class="boss cabin" title="${esc(cab.tip)}">${icon('ship', 10)}${esc(cab.label)}</i>` : ''}${tags.map(t => `<i class="${t === '장착 중' ? 'eq' : t.startsWith('세트 ') ? 'set' : t.startsWith('잠금') ? 'lk' : /필요|전용/.test(t) ? 'bad' : ''}">${esc(t)}</i>`).join('')}</small>` : ''}</span>
 </button>
@@ -381,8 +390,10 @@ async function craft(body, inv, stg) {
     .filter(x => freeFind || !craftFields.size || craftFields.has(x.r.field || (cookOut.has(x.r.output) ? 'cooking' : '')))
     .filter(x => freeFind || !craftKinds.size || craftKinds.has(x.kind))
     .filter(x => freeFind || !craftJobs.size || (jobGear(cmap.get(x.r.output)) && weaponJobs(cmap.get(x.r.output)).some(j => craftJobs.has(j))))
-    .filter(x => cq.trim() || craftFilter === 'all' || (craftFilter === 'fav' ? favs.has(x.r.id) : craftFilter === 'can' ? x.can && (x.kind !== 'quest' || craftKinds.has('quest') || (questHid++, false)) : x.atLoc))
+    .filter(x => cq.trim() || craftFilter === 'all' || (craftFilter === 'fav' ? favs.has(x.r.id) : craftFilter === 'can' ? x.can && (x.kind !== 'quest' || craftKinds.has('quest') || (questHid++, false)) : x.atLoc) || (keepOrder && craftShown.has(x.r.id)))
     .sort(favFirst);
+  if (keepOrder && craftShown.size) { const at = id => craftShown.has(id) ? craftShown.get(id) : 1e9; rows.sort((a, b) => at(a.r.id) - at(b.r.id)); }
+  craftShown = new Map(rows.map((x, i) => [x.r.id, i]));
   const kindCount = {}, jobCount = {}; (inv.recipes || []).forEach(r => { const k = kindOf(r); kindCount[k] = (kindCount[k] || 0) + 1; if (jobGear(cmap.get(r.output))) weaponJobs(cmap.get(r.output)).forEach(j => { jobCount[j] = (jobCount[j] || 0) + 1; }); });
   renderKeep(body, `
     ${stUse ? `<p class="muted small">${icon('chest', 13)} 안전지대에서는 창고 재료도 함께 씁니다(가방 먼저). 재료 수량에 창고 몫을 더해 보입니다.</p>` : stg?.in_safe ? `<p class="muted small">${icon('chest', 13)} ${esc(WEAK_NAMES)}에서는 창고 재료를 쓰지 않습니다. 가방에 든 재료만 셉니다.</p>` : ''}
@@ -395,7 +406,7 @@ async function craft(body, inv, stg) {
     ${cq.trim() ? `<p class="muted small">「${esc(cq.trim())}」 검색 결과 ${rows.length}개 · 검색 중에는 모든 제작법에서 찾습니다.</p>` : ''}
     ${matFocus || recipeFocus ? `<div class="focus-bar">${icon('search', 14)}<span>${matFocus ? `${esc(`「${nameOf(matFocus)}」이(가)`)} 들어가는 제작법` : `「${esc(nameOf(recipeFocus))}」 제작법`}</span>${focusBack.length ? `<button class="btn small ghost" id="craft-back" title="앞서 보던 제작법으로 돌아갑니다">${icon('back', 14)}<span>이전</span></button>` : ''}<button class="btn small ghost" id="craft-unfocus">모두 보기</button></div>` : ''}
     ${rows.length ? `<div class="recipe-grid">${rows.map(({ r, lacks, toolOk, toolBy, reqs, can, maxN, atLoc, kind, tier }) => `
-      <article class="recipe ${can ? 'can' : ''}">
+      <article class="recipe ${can ? 'can' : ''}" data-rcp="${esc(r.id)}">
         <header><button class="fav-star ${favs.has(r.id) ? 'on' : ''}" data-fav="${esc(r.id)}" aria-pressed="${favs.has(r.id)}" aria-label="${favs.has(r.id) ? '즐겨찾기에서 빼기' : '즐겨찾기에 넣기'}" title="${favs.has(r.id) ? '즐겨찾기에서 빼기' : `즐겨찾기에 넣기 (${favs.size}/${FAV_MAX})`}">${STAR}</button><button class="linkish recipe-name" data-info="${esc(r.output)}" title="만드는 물품 정보 보기"><b>${esc(r.name)}</b></button>${(SLOTS[kind] || kind === 'craft') ? `<span class="chip slot">${icon(SLOTS[kind]?.[1] || 'hammer', 12)}${esc(SLOTS[kind]?.[0] || KIND_LABEL.craft)}${tier ? ` ${tier}단계` : ''}</span>` : ''}${r.field ? chip(nameOf(r.field), r.field === inv.crafting_profession ? 'ok' : '') : ''}${atLoc ? chip(`품질 +${LOC_BONUS}`, 'accent') : ''}${kind === 'quest' ? chip('퀘스트 물품') : ''}</header>
         ${(() => { const fx = USABLE[r.output] || ((SLOTS[kind] || kind === 'craft') ? gearFx(cmap.get(r.output), kind) : ''); return `<p class="muted small">${descFx(r.description || '', r.output_name || nameOf(r.output), fx)}</p>`; })()}
         <p class="out">${icon('chevron', 14)} <button class="linkish" data-info="${esc(r.output)}">${esc(r.output_name || nameOf(r.output))}</button> ×${r.qty || 1} ${ownedLine(r.output)}</p>
