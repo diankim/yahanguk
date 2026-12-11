@@ -328,7 +328,8 @@ begin
   if tell = '' then tell := br -> 'say' ->> 'idle'; end if;
   b := b || jsonb_build_object('hz', hz, 'hid', hid);
   if jsonb_typeof(rb -> 'sub' -> 'gates') = 'array' then
-    b := b || jsonb_build_object('gate', jsonb_build_array(rb -> 'sub' -> 'gates' -> ((nr / coalesce((rb -> 'sub' ->> 'gate_every')::int, 3)) % jsonb_array_length(rb -> 'sub' -> 'gates'))));
+    b := b || jsonb_build_object('gate', case when coalesce((rb -> 'sub' ->> 'open')::boolean, false) then rb -> 'sub' -> 'gates'
+      else jsonb_build_array(rb -> 'sub' -> 'gates' -> ((nr / coalesce((rb -> 'sub' ->> 'gate_every')::int, 3)) % jsonb_array_length(rb -> 'sub' -> 'gates'))) end);
   end if;
   update public.world_gw_fights set phase = ph, round = nr, cycle = f.cycle + 1, board = b,
     mech = jsonb_build_object('k', 'normal', 'phase_name', br -> 'phases' ->> ((cur ->> 'i')::int), 'aoe', aoe, 'tell', tell, 'mechs', to_jsonb(mechs)),

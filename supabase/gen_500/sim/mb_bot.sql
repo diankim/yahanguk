@@ -122,9 +122,13 @@ begin
     end loop;
   end loop;
   for x in select * from public.world_gw_members y where y.fight_id = fid and y.out_rounds = 0 and not y.rest and y.pos > base and not (y.owner_id = any (done_u)) loop
+    if coalesce((rb -> 'sub' ->> 'open')::boolean, false) then
+      select gz::int into tr from jsonb_array_elements_text(rb -> 'sub' -> 'gates') gz order by public.world_mb_dist(rb, x.pos, gz::int) limit 1;
+    else
     select g0 into tr from (select gz::int g0, (select min(r0) from generate_series(f.round + greatest(0, public.world_mb_dist(rb, x.pos, gz::int) - 1), f.round + 20) r0
         where (rb -> 'sub' -> 'gates' ->> ((r0 / coalesce((rb -> 'sub' ->> 'gate_every')::int, 3)) % jsonb_array_length(rb -> 'sub' -> 'gates')))::int = gz::int) arr
       from jsonb_array_elements_text(coalesce(rb -> 'sub' -> 'gates', '[]'::jsonb)) gz) q0 order by arr nulls last limit 1;
+    end if;
     c := case when tr is not null then pg_temp.yh_mb_toward(rb, b, x.pos, tr, false) when gate is not null then pg_temp.yh_mb_toward(rb, b, x.pos, gate, false) else x.pos end;
     perform pg_temp.yh_set(fid, x, 'attack', c, jsonb_build_object('_nosup', true));
     done_u := done_u || x.owner_id;
@@ -194,4 +198,7 @@ begin
     end if;
     perform pg_temp.yh_set(fid, x, case when bbr then 'brace' else 'attack' end, bc, null);
   end loop;
+  if pol = 'slip' then
+    update public.world_gw_members set act = jsonb_build_object('a', 'attack') where fight_id = fid and out_rounds = 0 and pos is not null and random() < 0.15;
+  end if;
 end $$;
