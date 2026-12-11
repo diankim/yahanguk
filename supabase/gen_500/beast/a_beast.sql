@@ -156,7 +156,7 @@ begin
   for g, k in select key, value from jsonb_each_text(sh) loop acc := acc + k::numeric; if r < acc then exit; end if; end loop;
   select i.item_id into out from public.world_item_catalog i
    where i.category in ('material', 'consumable') and i.tradeable and i.base_item_id is null and i.rarity = g
-     and i.tier between greatest(1, tr - 2) and tr and coalesce(i.reference_price, 0) > 0
+     and i.tier <= tr and coalesce(i.reference_price, 0) > 0 and coalesce(grp ->> i.item_id, '') <> 'quest'
      and i.item_id not like 'mz\_%' and i.item_id not like 'pet\_%' and i.item_id not like 'bj\_map%' and i.item_id not in ('gwiryeong_cho', 'reset_identity', 'reset_stats')
      and not exists (select 1 from public.world_fish_species f where f.fish_id = i.item_id and f.named)
    order by -ln(1 - random()) / case when fav is not null and coalesce(grp ->> i.item_id, 'etc') = fav then fw else 1 end limit 1;
