@@ -33,7 +33,8 @@ function noteTasks(b) {
 
 const mapBtns = (regs, n = 3) => (regs || []).slice(0, n).map(r => `<button type="button" class="q-link" data-q-map="${esc(r)}" title="지도에서 보기">${icon('map', 12)}<span>${esc(nameOf(r))}</span></button>`).join('');
 const craftBtn = id => `<button type="button" class="q-link" data-q-craft="${esc(nameOf(id))}" title="제작법 찾기">${icon('hammer', 12)}<span>제작법</span></button>`;
-const srcSlot = id => `<span class="q-src" data-q-src="${esc(id)}"></span>`;
+const srcMemo = new Map();
+const srcSlot = id => `<span class="q-src" data-q-src="${esc(id)}">${srcMemo.get(id) || ''}</span>`;
 const itemsOf = t => Array.isArray(t.items) ? t.items : Object.keys(t.items || {});
 export const taskLine = t => { const done = t.cur >= t.n, items = t.t === 'craft' ? itemsOf(t) : [];
   const src = !done && t.t === 'gather' && !(t.regions || []).length ? itemsOf(t).slice(0, 1).map(srcSlot).join('') : '';
@@ -51,6 +52,7 @@ async function fillSrc(root = document) {
       if (!el.isConnected) continue;
       el.innerHTML = (places.length ? `<small class="muted">얻는 곳</small>${places.slice(0, 5).map(r => regionBtn(r, true, nearH(nearAny(s), r))).join('')}${sourcesMore(id, total - Math.min(5, places.length))}`
         : s.smithy ? '<small class="muted">안전지대 대장간에서 삽니다</small>' : s.shop && !sh ? '<small class="muted">안전지대 상점에서 삽니다</small>' : '') + (sh ? `<span class="q-shop">${sh}</span>` : '') + shutHtml(s);
+      srcMemo.set(id, el.innerHTML);
     } catch {}
   }
 }

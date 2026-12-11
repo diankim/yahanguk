@@ -578,7 +578,6 @@ body.chat-open .chat-fab { display: none; }
 .recipe-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
 .recipe-grid > .recipe { content-visibility: auto; contain-intrinsic-size: auto 300px; }
 .inv-item { content-visibility: auto; contain-intrinsic-size: auto 52px; }
-.q-item { content-visibility: auto; contain-intrinsic-size: auto 90px; }
 .t-card { content-visibility: auto; contain-intrinsic-size: auto 200px; }
 .fish-card, .mon-card { content-visibility: auto; contain-intrinsic-size: auto 110px; }
 .pet-card { content-visibility: auto; contain-intrinsic-size: auto 220px; }
