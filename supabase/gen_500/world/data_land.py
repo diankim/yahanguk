@@ -539,3 +539,34 @@ SITES = {
     'nk_wall': [('relic', '방벽 안 · 방벽 새김 흐려진 곳', ['seal_paper', WS, 'ward_fragment', BP], [WS, HW, C]),
                 ('abyss', '방벽 안 · 바위손 손바닥 아래', [SS, 'spirit_dust', 'ward_fragment', HW], [HW, C, WS])],
 }
+
+SPECIALS = [
+    ('gureum', 'gr_city', '석류 호두 꼬치구이', {'mt_beast': 1, 'fd_hw_pomegranate': 1, 'fd_hw_walnut': 1}, '꼬챙이에 꿴 고기를 망루 화덕에 굽고, 석류 즙과 간 호두를 끼얹었다. 구름성 사람들은 노래 부르는 저녁마다 이것을 나눈다.',
+     '배 모양 수유 빵', {'highland_barley': 2, 'fd_hw_butter': 1}, '반죽을 배처럼 길게 빚어 가운데를 오목하게 파고, 구운 뒤 그 자리에 털소 젖 수유를 녹여 담았다. 가장자리를 뜯어 가운데 수유에 찍어 먹는다.'),
+    ('pulbaram', 'rb_spring', '사프란 대추야자 밥', {'fd_hw_rice': 1, 'fd_hw_saffron': 1, 'fd_hw_date': 1}, '사프란을 우린 물로 지어 노랗게 물든 밥에 대추야자를 얹었다. 대상이 샘에 닿은 첫날 저녁에 짓는다.',
+     '화덕 케밥', {'mt_beast': 1, 'fd_hw_flat_wheat': 1, 'red_spice_pod': 1}, '향신 꼬투리에 재운 고기를 화덕에 굽고, 화덕 벽에 붙여 구운 납작빵에 싸서 낸다.'),
+    ('bamul', 'bu_town', '라그만', {'fd_hw_flat_wheat': 2, 'mt_beast': 1, 'red_spice_pod': 1}, '반죽을 손으로 길게 늘여 뽑은 국수에 고기와 채소 볶음을 얹었다. 밤울림골 저자에서는 국수 뽑는 소리가 종소리만큼 흔하다.',
+     '건포도 고기밥', {'fd_hw_rice': 1, 'fd_hw_raisin': 1, 'mt_beast': 1}, '고기를 기름에 볶다가 쌀을 붓고 건포도를 얹어 뜸을 들였다. 잔칫날이면 큰 솥째 수로 곁에 내놓는다.'),
+    ('neoul', 'nk_isle', '가다랑어 맑은 국', {'fd_hw_dried_tuna': 1, 'fd_hw_island_lime': 1, 'fd_hw_rice': 1}, '말린 가다랑어를 끓여 낸 맑은 국에 섬 라임을 짜 넣고 밥을 곁들였다. 고깃배가 돌아온 날 섬 집집마다 끓인다.',
+     '가다랑어 야자 버무림', {'fd_hw_dried_tuna': 1, 'fd_hw_coconut': 1, 'fd_hw_chili': 1, 'fd_hw_breadfruit': 1}, '잘게 부순 가다랑어를 긁은 야자 속살과 고추에 버무리고, 구운 빵나무 열매를 곁들였다. 섬의 아침 밥상이다.'),
+]
+SPECIAL_LV = 55
+SPECIAL_FX = ({'hp': 40, 'mn': 15}, {'hp': 80, 'mn': 30, 'sp': 20})
+SPECIAL_CAP = 5
+STATUSES = [
+    ('fs_gureum', '망루 노랫가락', 'positive', 90, {'travel_time_pct': -8, 'mental_loss_pct': -8}, 'leaf', '망루 저녁 밥상을 받고 나니 걸음이 가볍고 마음이 덜 흔들립니다.'),
+    ('fs_pulbaram', '대상 밥심', 'positive', 90, {'gather_qty_pct': 8, 'incoming_damage_pct': -5}, 'shield', '대상 밥을 든든히 먹어 손이 빠르고 모래바람을 버팁니다.'),
+    ('fs_bamul', '땅속 온기', 'positive', 90, {'erosion_pct': -8, 'healing_pct': 8}, 'leaf', '땅속 저자 음식이 속을 데워 기운이 덜 스미고 몸이 잘 아뭅니다.'),
+    ('fs_neoul', '석호 바람', 'positive', 90, {'fish_bite_pct': 8, 'rare_loot_pct': 5}, 'eye', '섬 밥상을 받고 나니 입질이 잦고 눈이 밝아집니다.'),
+]
+SHOPS = {
+    'gr_city': [('tonic', 220, 10), ('ward_talisman', 270, 8), ('travel_ration', 170, 10), ('repair_kit', 0, 3), ('revival_charm', 1150, 1), ('reset_identity', 100, None),
+                ('mt_beast', 20, None), ('mt_pheasant', 39, None)],
+    'rb_spring': [('tonic', 220, 10), ('ward_talisman', 270, 8), ('travel_ration', 170, 10), ('repair_kit', 0, 3), ('revival_charm', 1150, 1), ('reset_identity', 100, None),
+                  ('mt_beast', 20, None), ('mt_crab', 39, None)],
+    'bu_town': [('tonic', 220, 10), ('ward_talisman', 270, 8), ('travel_ration', 170, 10), ('repair_kit', 0, 3), ('revival_charm', 1150, 1), ('reset_identity', 100, None),
+                ('mt_beast', 20, None), ('mt_yofish', 20, None)],
+    'nk_isle': [('tonic', 220, 10), ('ward_talisman', 270, 8), ('travel_ration', 170, 10), ('repair_kit', 0, 3), ('revival_charm', 1150, 1), ('reset_identity', 100, None),
+                ('mt_crab', 39, None), ('mt_yofish', 20, None)],
+}
+FISH_ALT = [('h5_spring_fish', 'r_hw_goby_crisp', {'fd_hw_coconut': 1}, 2), ('h5_lamp_fish', 'r_hw_lantern_skewer', {'fd_hw_citrus': 1}, 1)]

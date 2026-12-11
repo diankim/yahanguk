@@ -270,6 +270,8 @@ w("""do $c$ begin
 end $c$;""")
 w("select public.world_quest_label_refresh();")
 
+import gen_food
+out += gen_food.SQL
 if errors:
     print('\n'.join('오류: ' + e for e in errors))
     sys.exit(1)
