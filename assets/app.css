@@ -4880,3 +4880,6 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .bs-say { display: flex; gap: 6px; }
 .bs-say input { flex: 1; min-width: 0; }
 .bs-chat .bs-nm { color: hsl(var(--hu, 30) 55% var(--name-l, 62%)); font-weight: 700; }
+.bs-stalls { margin: 6px 0; max-height: 220px; overflow-y: auto; }
+.bs-stalls .bs-stl { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.bs-stalls .bs-stl > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

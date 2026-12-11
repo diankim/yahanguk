@@ -65,7 +65,7 @@ select pg_temp.yh_fix('world_rt_can', array[
 
 select pg_temp.yh_fix('world_trade_offer_buy(uuid,integer)', array[
   $a$then 0.10 else 0.05 end)$a$,
-  $a$then 0.10 when s.stall_until is not null then (public.world_beast_rules() -> 'stall' ->> 'tax')::numeric else 0.05 end)$a$,
+  $a$then 0.10 when s.stall_until is not null then (public.world_beast_rules() -> 'stall' ->> case when coalesce(current_setting('yh.beast_stall', true), '') = '1' then 'here_tax' else 'tax' end)::numeric else 0.05 end)$a$,
   $a$insert into public.world_trade_offers(seller_id,item_id,quantity,unit_price,status,created_at,expires_at)
    values(s.seller_id,s.item_id,s.quantity-q,s.unit_price,'open',s.created_at,s.expires_at)$a$,
   $a$insert into public.world_trade_offers(seller_id,item_id,quantity,unit_price,status,created_at,expires_at,stall_until)

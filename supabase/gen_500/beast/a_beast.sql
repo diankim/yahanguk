@@ -18,9 +18,12 @@ begin
     'feed', jsonb_build_object('items', (select coalesce(jsonb_agg(item_id order by item_id), '[]'::jsonb) from public.world_item_catalog where item_id like 'fd\_hw\_%' and base_item_id is null)),
     'stages', jsonb_build_array(0, 150, 500, 1200, 2500),
     'deco', jsonb_build_array('등불 줄', '천막', '풍경 종', '작은 정원', '짐승 등 위 깃발'),
-    'stall', jsonb_build_object('tax', 0.03, 'hours', 6, 'per_person', 1),
+    'stall', jsonb_build_object('tax', 0.03, 'here_tax', 0.01, 'hours', 6, 'per_person', 1, 'list', 30),
+    'ride', jsonb_build_object('per_day', 1),
     'kinder', jsonb_build_object('item', 'pet_token', 'cost', 1, 'hours', 4, 'per_day', 2, 'affinity', 5, 'show', 30,
-      'share', jsonb_build_object('common', 55, 'uncommon', 30, 'rare', 11, 'epic', 4))));
+      'share', jsonb_build_object('common', 55, 'uncommon', 30, 'rare', 11, 'epic', 4),
+      'favor_w', 2, 'favor', jsonb_build_object('water', 'fish', 'shell', 'fish', 'bird', 'food', 'giant', 'food', 'swarm', 'food', 'wood', 'gather', 'ghost', 'gather', 'shadow', 'gather',
+        'breaker', 'loot', 'venom', 'loot', 'sky', 'loot', 'ward', 'etc', 'mirror', 'etc'))));
 end $f$;
 
 create table if not exists public.world_beast (
@@ -131,12 +134,22 @@ begin
     'kinder', (select coalesce(jsonb_agg(jsonb_build_object('pet', y.pet_id, 'skin', p.skin, 'adult', public.world_pet_look_adult(p.affinity, p.baby_look)) order by y.at desc), '[]'::jsonb)
        from (select * from public.world_beast_kinder where until > now() and pet_id is not null order by at desc limit (ru -> 'kinder' ->> 'show')::int) y join public.world_pets p on p.owner_id = y.owner_id and p.pet_id = y.pet_id),
     'stalls', (select count(*) from public.world_trade_offers o where o.status = 'open' and o.stall_until > now()),
+    'stall_list', (select coalesce(jsonb_agg(jsonb_build_object('offer', o.offer_id, 'item', o.item_id, 'qty', o.quantity, 'price', o.unit_price, 'until', o.stall_until,
+        'seller', (select w.character_name from public.world_characters w where w.owner_id = o.seller_id), 'mine', o.seller_id = uid) order by o.created_at desc), '[]'::jsonb)
+       from (select * from public.world_trade_offers o where o.status = 'open' and o.stall_until > now()
+              and not exists (select 1 from public.world_blocks bl where (bl.owner_id = uid and bl.blocked_id = o.seller_id) or (bl.owner_id = o.seller_id and bl.blocked_id = uid))
+             order by o.created_at desc limit coalesce((ru -> 'stall' ->> 'list')::int, 30)) o),
+    'ride', case when b.prev_region is not null then jsonb_build_object('from', b.prev_region,
+        'from_name', (select region_name from public.world_map_regions where region_id = b.prev_region),
+        'used', exists (select 1 from public.world_beast_rides x where x.owner_id = uid and x.day = today),
+        'at', (select case r.region_id when b.region_id then 'here' when b.prev_region then 'prev' end from public.world_characters c join public.world_map_regions r on r.region_name = c.location where c.owner_id = uid)) end,
     'rules', ru);
 end $f$;
 
-create or replace function public.world_beast_kinder_roll(p_uid uuid)
+create or replace function public.world_beast_kinder_roll(p_uid uuid, p_pet text)
  returns text language plpgsql volatile security definer set search_path to 'pg_catalog', 'public' as $f$
-declare lv int; tr int; sh jsonb := public.world_beast_rules() -> 'kinder' -> 'share'; r numeric := random() * 100; acc numeric := 0; g text; k text; out text;
+declare lv int; tr int; kr jsonb := public.world_beast_rules() -> 'kinder'; sh jsonb := kr -> 'share'; r numeric := random() * 100; acc numeric := 0; g text; k text; out text;
+  fav text := kr -> 'favor' ->> (select s.kind from public.world_pet_species s where s.pet_id = p_pet); grp jsonb := public.world_item_mat_groups(); fw numeric := coalesce((kr ->> 'favor_w')::numeric, 1);
 begin
   select level into lv from public.world_characters where owner_id = p_uid;
   tr := greatest(1, least(9, ceil(coalesce(lv, 1) / 6.2)::int));
@@ -146,7 +159,7 @@ begin
      and i.tier between greatest(1, tr - 2) and tr and coalesce(i.reference_price, 0) > 0
      and i.item_id not like 'mz\_%' and i.item_id not like 'pet\_%' and i.item_id not like 'bj\_map%' and i.item_id not in ('gwiryeong_cho', 'reset_identity', 'reset_stats')
      and not exists (select 1 from public.world_fish_species f where f.fish_id = i.item_id and f.named)
-   order by random() limit 1;
+   order by -ln(1 - random()) / case when fav is not null and coalesce(grp ->> i.item_id, 'etc') = fav then fw else 1 end limit 1;
   if out is null then select i.item_id into out from public.world_item_catalog i where i.category = 'material' and i.tradeable and i.base_item_id is null and i.rarity = 'common' and i.tier <= tr order by random() limit 1; end if;
   return out;
 end $f$;
@@ -160,7 +173,7 @@ begin
   perform public.world_seal_guard();
   select * into b from public.world_beast where id = 1;
   if b.id is null then raise exception '큰 짐승이 아직 보이지 않습니다.'; end if;
-  if p_act <> 'kinder_take' and not public.world_beast_here(uid) then raise exception '큰 짐승이 머무는 곳에 서 있어야 합니다.' using hint = 'beast_far'; end if;
+  if p_act not in ('kinder_take', 'ride') and not public.world_beast_here(uid) then raise exception '큰 짐승이 머무는 곳에 서 있어야 합니다.' using hint = 'beast_far'; end if;
   if p_act in ('seat', 'emote', 'quiet') then
     select * into s from public.world_beast_seats where owner_id = uid for update;
     if s.last_at > now() - make_interval(secs => (ru ->> 'gap_s')::int) then raise exception '조금 뒤에 다시 하세요.' using hint = 'rate'; end if;
@@ -237,7 +250,7 @@ begin
     if k.until > now() then raise exception '아직 노는 중입니다.' using hint = 'kinder_wait'; end if;
     perform public.world_travel_guard('동무 찾기');
     select * into c from public.world_characters where owner_id = uid for update;
-    got := public.world_beast_kinder_roll(uid);
+    got := public.world_beast_kinder_roll(uid, k.pet_id);
     inv := coalesce(c.inventory, '{}'::jsonb);
     if got is not null then
       if public.world_bag_room(inv, got, public.world_bag_limit(uid), uid) < 1 then raise exception '가방에 자리가 없습니다. 한 칸 비운 뒤 다시 찾아가세요.' using hint = 'bag'; end if;
@@ -259,6 +272,30 @@ begin
     update public.world_trade_offers set stall_until = now() + make_interval(hours => (ru -> 'stall' ->> 'hours')::int),
       expires_at = least(expires_at, now() + make_interval(hours => (ru -> 'stall' ->> 'hours')::int)) where offer_id = oid;
     return res || jsonb_build_object('stall', true);
+  elsif p_act = 'stall_buy' then
+    oid := nullif(p_arg ->> 'offer', '')::uuid;
+    if not exists (select 1 from public.world_trade_offers o where o.offer_id = oid and o.status = 'open' and o.stall_until > now()) then raise exception '이미 거둔 가판입니다.'; end if;
+    perform set_config('yh.beast_stall', '1', true);
+    res := public.world_trade_offer_buy(oid, coalesce((p_arg ->> 'qty')::int, 1));
+    perform set_config('yh.beast_stall', '', true);
+    return res || jsonb_build_object('stall', true);
+  elsif p_act = 'ride' then
+    perform public.world_travel_guard('지름길 타기');
+    select * into c from public.world_characters where owner_id = uid for update;
+    if c.downed_at is not null or coalesce(c.is_dead, false) then raise exception '전투불능 상태에서는 탈 수 없습니다.'; end if;
+    if b.prev_region is null then raise exception '짐승이 아직 한 곳에만 머물렀습니다.'; end if;
+    it := (select r.region_id from public.world_map_regions r where r.region_name = c.location);
+    if it is distinct from b.region_id and it is distinct from b.prev_region then raise exception '짐승이 지금 머무는 곳이나 바로 전에 머문 곳에 서 있어야 합니다.' using hint = 'beast_far'; end if;
+    to_id := null;
+    got := case when it = b.region_id then b.prev_region else b.region_id end;
+    if not public.world_region_open(uid, got) then raise exception '아직 갈 수 없는 지역입니다.'; end if;
+    if exists (select 1 from public.world_active_encounters a where a.owner_id = uid and not a.defeated and not coalesce(a.fled, false)) then raise exception '요괴와 싸우는 중입니다.'; end if;
+    if exists (select 1 from public.world_overflow_items o where o.owner_id = uid) then raise exception '짐 보따리를 먼저 정리하세요.'; end if;
+    insert into public.world_beast_rides(owner_id, day) values (uid, today) on conflict do nothing;
+    if not found then raise exception '지름길은 하루 한 번입니다.' using hint = 'ride_used'; end if;
+    update public.world_characters set location = (select region_name from public.world_map_regions where region_id = got), current_exploration_node_id = null, updated_at = now() where owner_id = uid;
+    perform public.world_title_award_check(uid, 'beast');
+    return jsonb_build_object('ok', true, 'region', got, 'location', (select region_name from public.world_map_regions where region_id = got));
   elsif p_act = 'stall_take' then
     select o.offer_id into oid from public.world_trade_offers o where o.seller_id = uid and o.status = 'open' and o.stall_until > now() limit 1;
     if oid is null then raise exception '펼친 가판이 없습니다.'; end if;
@@ -267,12 +304,18 @@ begin
   raise exception '알 수 없는 행동입니다.';
 end $f$;
 
+create or replace function public.world_beast_travel()
+ returns jsonb language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
+begin
+  return public.world_beast_act('ride');
+end $f$;
+
 do $g$ declare f text; begin
-  foreach f in array array['world_beast_view()', 'world_beast_act(text,jsonb)'] loop
+  foreach f in array array['world_beast_view()', 'world_beast_act(text,jsonb)', 'world_beast_travel()'] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
     execute format('grant execute on function public.%s to authenticated, service_role', f);
   end loop;
-  foreach f in array array['world_beast_rules()', 'world_beast_regions()', 'world_beast_next(text,timestamptz,integer)', 'world_beast_move(timestamptz)', 'world_beast_fx(text)', 'world_beast_here(uuid)', 'world_beast_kinder_roll(uuid)'] loop
+  foreach f in array array['world_beast_rules()', 'world_beast_regions()', 'world_beast_next(text,timestamptz,integer)', 'world_beast_move(timestamptz)', 'world_beast_fx(text)', 'world_beast_here(uuid)', 'world_beast_kinder_roll(uuid,text)'] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
   end loop;
 end $g$;

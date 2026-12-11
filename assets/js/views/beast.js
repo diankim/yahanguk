@@ -1,5 +1,5 @@
 import { rpc, act, store, esc, icon, $, $$, toast, ask, openLayer, fmt, nameOf } from '../core.js';
-import { loading, errorBox, panel, catalogList } from './common.js';
+import { loading, errorBox, panel, catalogList, rarRow } from './common.js';
 import { bgroup, bclear } from '../rtb.js';
 import { helpQ } from '../tips.js';
 import { BEAST } from '../rules.js';
@@ -99,18 +99,20 @@ function draw() {
     : `<button class="btn small" data-bs="kinder_put" ${snap.here && me.kinder_left > 0 ? '' : 'disabled'} data-here="동무 맡기기">${esc(BEAST.kinderPut(r.kinder?.cost))}</button> <span class="muted small">${esc(BEAST.kinderLeft(me.kinder_left))}</span>`;
   const stall = me.stall ? `<span class="small">${esc(nameOf(me.stall.item))} ×${me.stall.qty} · ${fmt.jeon(me.stall.price)} · ${esc(untilText(me.stall.until))}</span> <button class="btn small" data-bs="stall_take">${esc(BEAST.stallTake)}</button>`
     : `<button class="btn small" data-bs="stall_put" ${snap.here ? '' : 'disabled'} data-here="가판 펼치기">${esc(BEAST.stallPut)}</button>`;
+  const sl = (snap.stall_list || []).map(o => `<li class="bs-stl ${rarRow(o.item)}"><span>${esc(nameOf(o.item))} ×${o.qty} · ${fmt.jeon(o.price)} · <span class="muted">${esc(o.seller || '')}</span></span>${o.mine ? '' : `<button class="btn small" data-bs-buy="${o.offer}" ${snap.here ? '' : 'disabled'} data-here="가판에서 사기">${esc(BEAST.buy)}</button>`}</li>`).join('');
+  const rd = snap.ride, ride = rd ? `<p class="small">${esc(BEAST.rideLine(snap.region_name, rd.from_name))}</p>${rd.used ? `<p class="muted small">${esc(BEAST.rideUsed)}</p>` : `<button class="btn small" data-bs="ride" ${rd.at ? '' : 'disabled'} data-here="지름길 타기">${esc(BEAST.ride(rd.at === 'here' ? rd.from_name : snap.region_name))}</button>${rd.at ? '' : ` <span class="muted small">${esc(BEAST.rideFar)}</span>`}`}` : '';
   const draft = $('.bs-say input', el)?.value || '';
   el.innerHTML = head(snap.region_name) + `
     <div class="bs-wrap">
       <div class="bs-scene"><canvas width="${CROP.w}" height="${CROP.h}"></canvas><div class="bs-tags"></div></div>
       <div class="bs-side">
-        ${panel(BEAST.whereTitle, `<p>${esc(BEAST.where(snap.region_name, untilText(snap.leave_at)))}</p>${snap.here ? '' : `<p class="muted small">${esc(BEAST.far)}</p><button class="btn small" data-bs-map="${esc(snap.region)}">${esc(BEAST.toMap)}</button>`}<p class="muted small">${esc(BEAST.nextLine((snap.next || []).map(x => x.name || nameOf(x))))}</p>`)}
+        ${panel(BEAST.whereTitle, `<p>${esc(BEAST.where(snap.region_name, untilText(snap.leave_at)))}</p>${snap.here ? '' : `<p class="muted small">${esc(BEAST.far)}</p><button class="btn small" data-bs-map="${esc(snap.region)}">${esc(BEAST.toMap)}</button>`}<p class="muted small">${esc(BEAST.nextLine((snap.next || []).map(x => x.name || nameOf(x))))}</p>${ride}`)}
         ${panel(BEAST.seatTitle, `<div class="chips">${seats}</div><label class="small"><input type="checkbox" data-bs-quiet ${me.quiet ? 'checked' : ''} ${me.seat ? '' : 'disabled'}> ${esc(BEAST.quiet)}</label>`)}
         ${panel(BEAST.emoteTitle, `<p class="small">${esc(BEAST.target)} <select data-bs-to><option value="">${esc(BEAST.noTarget)}</option>${others.map(f => `<option value="${f.id}" ${f.id === target ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></p><div class="chips">${emotes}</div>${snap.more ? `<p class="muted small">${esc(BEAST.more(snap.more))}</p>` : ''}`)}
         ${snap.here ? panel(BEAST.chatTitle, `<div class="bs-chat"><ul>${chatHtml()}</ul><form class="bs-say"><input name="t" maxlength="500" autocomplete="off" placeholder="${esc(BEAST.chatPh)}"><button class="btn small primary" type="submit">${esc(BEAST.chatSend)}</button></form></div>`) : ''}
         ${panel(BEAST.careTitle, `<div class="bar"><i style="width:${pct}%"></i></div><p class="small">${esc(BEAST.careLine(care.total, st, nextGoal, r.deco?.[st]))}</p>${me.fed ? `<p class="muted small">${esc(BEAST.fed)}</p>` : feedable.length ? `<div class="chips">${feedable.map(id => `<button class="chip" data-bs-feed="${id}" ${snap.here ? '' : 'disabled'}>${esc(nameOf(id))}</button>`).join('')}</div>` : `<p class="muted small">${esc(BEAST.noFood)}</p>`}`)}
         ${panel(BEAST.kinderTitle, `<p class="small">${kinder}</p>`)}
-        ${panel(BEAST.stallTitle, `<p class="small">${stall}</p><p class="muted small">${esc(BEAST.stallNote(snap.stalls, r.stall))}</p>`)}
+        ${panel(BEAST.stallTitle, `<p class="small">${stall}</p>${sl ? `<ul class="item-list bs-stalls">${sl}</ul>` : ''}<p class="muted small">${esc(BEAST.stallNote(snap.stalls, r.stall))}</p>`)}
       </div>
     </div>`;
   cv = $('.bs-scene canvas', el);
@@ -135,10 +137,12 @@ async function onClick(e) {
   const em = t.closest('[data-bs-emote]');
   if (em) { const k = em.dataset.bsEmote, to = snap.rules?.emotes?.[k]?.to; if (to && !target) return toast(BEAST.pickTarget, 'error'); return doAct('emote', { key: k, to: to ? target : null }, () => { const s = spots.find(x => x.f.me); if (s) { fx.push({ key: FX_OF(k), x: s.x, y: s.y, until: Date.now() + 2400 }); } }); }
   const fd = t.closest('[data-bs-feed]'); if (fd) { if (!(await ask(BEAST.feedAsk(nameOf(fd.dataset.bsFeed))))) return; return doAct('feed', { item: fd.dataset.bsFeed }, () => toast(BEAST.fedOk, 'ok')); }
+  const by = t.closest('[data-bs-buy]'); if (by) return buyStall(by.dataset.bsBuy);
   const b = t.closest('[data-bs]'); if (!b) return;
   const a = b.dataset.bs;
   if (a === 'kinder_take') return doAct(a, {}, r => toast(BEAST.kinderGot(PETS[r.pet]?.name, r.item_name), 'ok', 6000));
   if (a === 'stall_take') { if (!(await ask(BEAST.stallTakeAsk))) return; return doAct(a); }
+  if (a === 'ride') { if (!(await ask(BEAST.rideAsk(snap.ride?.at === 'here' ? snap.ride.from_name : snap.region_name)))) return; if (busy) return; busy = true; try { const r = await act('world_beast_travel'); toast(BEAST.rideOk(r.location), 'ok'); } catch (er) { toast(er.message, 'error'); } finally { busy = false; } return reload(); }
   if (a === 'kinder_put') return pickPet();
   if (a === 'stall_put') return pickStall();
 }
@@ -149,6 +153,12 @@ async function pickPet() {
   if (!mine.length) return toast(BEAST.noPet, 'error');
   const lay = openLayer({ title: BEAST.kinderTitle, body: `<p class="muted small">${esc(BEAST.kinderNote(snap.rules?.kinder))}</p><div class="chips">${mine.map(p => `<button class="chip" data-bs-pet="${p.id}">${esc(p.nick || PETS[p.id].name)}</button>`).join('')}</div>` });
   lay.addEventListener('click', ev => { const c = ev.target.closest('[data-bs-pet]'); if (!c) return; lay.close(); doAct('kinder_put', { pet: c.dataset.bsPet }, () => toast(BEAST.kinderOk, 'ok')); });
+}
+
+function buyStall(id) {
+  const o = (snap.stall_list || []).find(x => x.offer === id); if (!o) return;
+  const lay = openLayer({ title: nameOf(o.item), body: `<form class="bs-stall"><p class="small">${esc(BEAST.buyLine(o.seller, o.price, snap.rules?.stall))}</p><label>${esc(BEAST.qty)} <input name="qty" type="number" min="1" max="${o.qty}" value="1"></label> <button class="btn primary small" type="submit">${esc(BEAST.buy)}</button></form>` });
+  $('form', lay).addEventListener('submit', ev => { ev.preventDefault(); const q = Math.max(1, Math.min(o.qty, Number(ev.target.qty.value) || 1)); lay.close(); doAct('stall_buy', { offer: id, qty: q }, r => toast(r.content || BEAST.bought, 'ok')); });
 }
 
 function pickStall() {
