@@ -179,7 +179,7 @@ SG = boss('sugyeja', {
     "name": "수계자", "who": "수계자", "fight": "방벽 안", "place": "방벽 안", "arc": "5.0 본편", "region": "nk_wall", "ev": "sg_win",
     "quest": "nrq_13", "quest_name": "본편 13장", "story_gate": "nrq_14:3", "hard_quest": "nrq_14", "hard_quest_name": "본편 14장",
     "modes": {"story": "이야기판", "hard": "깊은 방벽"},
-    "gauge": "당김",
+    "gauge": "당김", "hp_n": [1, 1.0, 1, 1],
     "phases": ["당김", "들썩이는 돌", "끌려온 것", "손 바꿔 대기", "팽팽한 빛줄기", "무너지는 벽"],
     "mech_names": {"slide": "쓸림", "anchor": "빛줄기 닻", "hand": "손 바꿔 대기", "debris": "끌려온 것", "collapse": "무너지는 벽", "slide_fast": "무너지는 벽", "aoe": "벽 울림"},
     "btn": {"press": "당김 끊기", "hold": "손 잡기"},
