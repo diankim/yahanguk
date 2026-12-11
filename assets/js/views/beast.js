@@ -8,7 +8,7 @@ import { beastChatOn } from '../chat.js';
 import { openItemPick, pickRows } from './itempick.js';
 import { registerDesigns } from '../housing/avatarsprite.js';
 import { PETS } from '../housing/petsprite.js';
-import { loadBeast, paintShelter, placeFolks, iso, CROP } from '../housing/shelter.js';
+import { loadBeast, paintShelter, placeFolks, iso, CROP, paintHot, hotAt } from '../housing/shelter.js';
 
 const PH = { dawn: 'dawn', noon: 'day', dusk: 'dusk', night: 'night' };
 const WX = { clear: 'clear', cloudy: 'cloudy', rain: 'rain', drizzle: 'drizzle', fog: 'fog', snow: 'snow', wind: 'wind', bloodmist: 'blood' };
@@ -152,7 +152,7 @@ function draw() {
   const where = `${BEAST.where(snap.region_name, untilText(snap.leave_at))}${snap.mirror_name ? ' ' + BEAST.mirrorLine(snap.mirror_name) : ''}`;
   el.innerHTML = head(snap.region_name, [snap.here ? '' : BEAST.far, BEAST.nextLine((snap.next || []).map(x => x.name || nameOf(x))), BEAST.hotTip].filter(Boolean).join(' '), snap.here ? (me.inside ? `<button class="btn small danger keep-label" data-bs="leave" title="${esc(BEAST.leaveTip)}">${icon('back', 15)}<span>${esc(BEAST.leave)}</span></button>` : `<button class="btn small primary keep-label" data-bs="enter" title="${esc(BEAST.enterTip)}">${icon('route', 15)}<span>${esc(BEAST.enter)}</span></button>`) : '') + `
     <div class="bs-wrap">
-      <div class="bs-scene${zoomOn() ? ' zoom' : ''}" style="${zoomStyle()}"><div class="bs-zoom"><canvas width="${CROP.w}" height="${CROP.h}"></canvas><div class="bs-tags"></div><div class="bs-hots">${hots}</div></div></div>
+      <div class="bs-scene${zoomOn() ? ' zoom' : ''}" style="${zoomStyle()}"><div class="bs-zoom"><canvas width="${CROP.w}" height="${CROP.h}"></canvas><canvas class="bs-hl" width="${CROP.w}" height="${CROP.h}"></canvas><div class="bs-tags"></div><div class="bs-hots">${hots}</div></div></div>
       <div class="bs-bar">
         <span class="bs-where">${esc(where)}</span>
         ${snap.here ? '' : `<button class="btn small" data-bs-map="${esc(snap.region)}">${esc(BEAST.toMap)}</button>`}
@@ -169,6 +169,17 @@ function draw() {
       </div>
     </div>`;
   cv = $('.bs-scene canvas', el);
+  const hl = $('.bs-hl', el)?.getContext('2d');
+  const zm = $('.bs-zoom', el), fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (hl && zm && fine) {
+    let cur = null;
+    const at = e => { const b = cv.getBoundingClientRect(); return hotAt((e.clientX - b.left) / b.width * CROP.w, (e.clientY - b.top) / b.height * CROP.h); };
+    const set = k => { if (k === cur) return; cur = k; paintHot(hl, k); zm.classList.toggle('bs-pt', !!k); $$('.bs-hot', el).forEach(b => b.classList.toggle('on', b.dataset.bsHot === k)); };
+    zm.addEventListener('mousemove', e => set(e.target.closest('[data-bs-hot]')?.dataset.bsHot || at(e)));
+    zm.addEventListener('mouseleave', () => set(null));
+    zm.addEventListener('click', e => { if (e.target.closest('[data-bs-hot]')) return; const k = at(e); if (k) openPop(k); });
+  }
+  if (hl) $$('.bs-hot', el).forEach(b => { b.addEventListener('focus', () => paintHot(hl, b.dataset.bsHot)); b.addEventListener('blur', () => paintHot(hl, null)); });
   if (pop && !pop.lay.isConnected) pop = null;
   if (pop) { const box = $('.bs-pop-in', pop.lay); if (box) box.innerHTML = section(pop.key); }
   paint();

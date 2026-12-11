@@ -92,3 +92,32 @@ export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [] } 
   for (let y = 0; y < CROP.h; y++) img.data.set(data.subarray(((y + CROP.y) * W + CROP.x) * 4, ((y + CROP.y) * W + CROP.x + CROP.w) * 4), y * CROP.w * 4);
   ctx.putImageData(img, 0, 0);
 }
+
+export const HOT_ITEMS = { feed: ['b_trough'], brush: ['b_brush'], stall: ['b_stall1', 'b_stall2', 'b_stall3', 'b_stall4', 'b_stall5', 'b_stall6'], fire: ['b_fire', 'b_log'], table: ['b_table'], onsen: ['b_onsen'], bench: ['b_pyeong'], kinder: ['b_kinder', 'y_play_tub', 'y_straw_nest', 'y_yak_bed'], rail: ['b_scope'] };
+const hotCache = new Map();
+function hotMask(key) {
+  if (hotCache.has(key)) return hotCache.get(key);
+  const keys = HOT_ITEMS[key]; if (!keys) return null;
+  if (!bare) bare = room.render({ paper: 'p', ground: 'g', items: [], wall: [] }).data;
+  const A = room.render({ paper: 'p', ground: 'g', items: ITEMS.filter(i => keys.includes(i.k)), wall: [] }).data;
+  const ox = W / 2 - room.O.x - CROP.x, oy = OY - room.O.y - CROP.y, w = room.W, h = room.H, m = new Uint8Array(CROP.w * CROP.h);
+  const on = (x, y) => x >= 0 && y >= 0 && x < CROP.w && y < CROP.h && m[y * CROP.w + x];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const j = (y * w + x) * 4; if (A[j] === bare[j] && A[j + 1] === bare[j + 1] && A[j + 2] === bare[j + 2]) continue; const X = x + ox, Y = y + oy; if (X >= 0 && Y >= 0 && X < CROP.w && Y < CROP.h) m[Y * CROP.w + X] = 1; }
+  const edge = [];
+  for (let y = 0; y < CROP.h; y++) for (let x = 0; x < CROP.w; x++) {
+    if (m[y * CROP.w + x]) continue;
+    let d = 9; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (on(x + dx, y + dy)) d = Math.min(d, Math.max(Math.abs(dx), Math.abs(dy)));
+    if (d <= 2) edge.push(x, y, d);
+  }
+  const r = { m, edge }; hotCache.set(key, r); return r;
+}
+export function hotAt(x, y) {
+  x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= CROP.w || y >= CROP.h) return null;
+  for (const k of Object.keys(HOT_ITEMS)) { const h = hotMask(k); if (h && h.m[y * CROP.w + x]) return k; }
+  return null;
+}
+export function paintHot(ctx, key) {
+  ctx.clearRect(0, 0, CROP.w, CROP.h);
+  const e = key && hotMask(key)?.edge; if (!e) return;
+  for (let i = 0; i < e.length; i += 3) { ctx.fillStyle = e[i + 2] === 1 ? '#ffd76a' : 'rgba(120, 80, 20, .55)'; ctx.fillRect(e[i], e[i + 1], 1, 1); }
+}

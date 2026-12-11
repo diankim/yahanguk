@@ -4854,6 +4854,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .tr-holdact { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .bs-scene { position: relative; border-radius: var(--radius, 6px); overflow: hidden; background: #1a1410; }
 .bs-scene canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.bs-scene canvas.bs-hl { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .bs-tags { position: absolute; inset: 0; pointer-events: none; }
 .bs-zoom { position: relative; }
 .bs-scene.zoom { aspect-ratio: var(--zr); max-width: 100%; }
@@ -4891,8 +4892,10 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .bs-hot { position: absolute; width: 9%; height: 8%; transform: translate(-50%, -50%); pointer-events: auto; background: transparent; border: 0; padding: 0; cursor: pointer; border-radius: 50%; }
 .bs-hot::before, .bs-hot::after { opacity: .8; transition: opacity .15s; } .bs-hot:hover::before, .bs-hot:focus-visible::before, .bs-hot:hover::after { opacity: 1; }
 .bs-hot span { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); white-space: nowrap; font-size: calc(11px * var(--fz, 1)); padding: 1px 6px; border-radius: 8px; background: rgba(20, 14, 10, .78); color: #f6ead2; opacity: 0; transition: opacity .15s; pointer-events: none; }
-.bs-hot:hover span, .bs-hot:focus-visible span { opacity: 1; }
-.bs-hot:hover, .bs-hot:focus-visible { outline: 2px solid rgba(246, 234, 210, .7); outline-offset: -2px; }
+.bs-hot:hover span, .bs-hot:focus-visible span, .bs-hot.on span { opacity: 1; }
+.bs-zoom.bs-pt { cursor: pointer; }
+.bs-hot:focus-visible { outline: none; }
+@media (hover: hover) and (pointer: fine) { .bs-hot::before, .bs-hot::after { display: none; } }
 .bs-bub.say { white-space: normal; max-width: 34%; width: max-content; font-size: calc(11px * var(--fz, 1)); line-height: 1.35; }
 .bs-bub.say::after { content: ''; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: rgba(250, 244, 230, .94); }
 .bs-hot::before { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 19px; margin: -18px 0 0 -7px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M12 31C12 31 2.5 19 2.5 11.5a9.5 9.5 0 0 1 19 0C21.5 19 12 31 12 31z' fill='%23ffffff' fill-opacity='.38' stroke='%23ffffff' stroke-opacity='.9' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='11.5' r='3.6' fill='none' stroke='%23ffffff' stroke-opacity='.95' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat; z-index: 1; }
