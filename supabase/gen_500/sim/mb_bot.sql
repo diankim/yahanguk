@@ -79,6 +79,7 @@ begin
         if t > base then
           select y.owner_id into u from public.world_gw_members y where y.fight_id = fid and y.out_rounds = 0 and not y.rest and y.pos > base and not (y.owner_id = any (done_u))
             and coalesce((b -> 'inside' -> y.owner_id::text ->> 'left')::int, 0) >= (hz ->> 'left')::int + 1
+              + (select min(public.world_mb_dist(rb, t, gz::int)) from jsonb_array_elements_text(rb -> 'sub' -> 'gates') gz)
             order by public.world_mb_dist(rb, y.pos, t) limit 1;
           if u is null then
             entry := array(select jsonb_array_elements_text(rb -> 'fall' -> 'beyond' -> 'cells')::int);

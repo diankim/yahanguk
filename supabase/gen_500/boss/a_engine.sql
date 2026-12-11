@@ -249,7 +249,7 @@ begin
           if sp -> 'groups' is not null then g := sp -> 'groups' -> (i - 1);
           else
             g := '[]';
-            for uk in select jsonb_array_elements_text(sp -> 'pick') loop
+            for uk in select jsonb_array_elements_text(coalesce(sp -> 'picks' -> (i - 1), sp -> 'pick')) loop
               select z into c from (select jsonb_array_elements_text(rb -> uk)::int z) v
                where public.world_mb_kind(rb, b, z) = 'floor' and not exists (select 1 from jsonb_array_elements(groups) gg, jsonb_array_elements(gg) q where (q #>> '{}')::int = z)
                  and not (g @> to_jsonb(z))

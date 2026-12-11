@@ -112,8 +112,8 @@ def sg_mechs(story=False):
         m["debris"] = {"type": "line", "raw": 35, "push": "W", "brace_stop": True, "every": 5, "off": 2, "left": 2,
                        "tell": "벽 쪽에서 끌려온 문짝과 널판이 한 줄로 날아온다.", "hit": "끌려온 널판이 한 줄을 쓸고 지나갑니다!", "why": "날아온 널판에",
                        "unhold": "날아온 널판에 잡은 손이 풀렸습니다.", "stop_say": "버티며 받아 낸 널판이 그 자리에 걸렸습니다. 다음 쓸림 한 번을 막아 줍니다."}
-        m["collapse"] = {"type": "point", "pick": ["front", "back"], "n": 4, "seq": True, "need": "all", "hit_mul": 24, "every": 12, "off": 1, "left": 3,
-                         "tell": "벽이 무너진다! 빛줄기 넷이 번호 순으로 당겨진다 — 앞면과 뒷면을 한 라운드에 하나씩.",
+        m["collapse"] = {"type": "point", "picks": [["front"], ["back"], ["front"], ["back"]], "n": 4, "seq": True, "need": "all", "hit_mul": 24, "every": 12, "off": 1, "left": 3,
+                         "tell": "벽이 무너진다! 빛줄기 넷이 번호 순으로 당겨진다 — 앞면과 벽 너머 뒷면이 번갈아, 한 라운드에 하나씩.",
                          "ok": "번호 맞춰 빛줄기 하나를 끊었습니다.", "fail": "빛줄기를 놓쳤습니다. 무너지는 벽이 더 세게 당깁니다.", "regain": 2, "raw": 30, "boost": True, "why": "당기는 벽에"}
         m["slide_fast"] = {"type": "sweep", "dir": "E", "n": 1, "every": 1, "off": 0, "left": 1, "safe": "dry",
                            "hit": "무너지는 벽이 라운드마다 바닥을 끌어당깁니다!", "why": "무너지는 벽에"}
@@ -204,7 +204,7 @@ SG = boss('sugyeja', {
              "빛줄기 닻: ! 라운드에 닻 칸에서 「당김 끊기」. 깊은 판은 앞면과 벽 너머 뒷면을 같은 라운드에 함께 끊어야 끊어진다 — 한 사람은 일부러 벽 너머로 가야 한다.",
              "들썩이는 돌: 지난 라운드에 떠난 칸을 다시 밟으면 넘어져 다음 라운드에 못 움직인다.",
              "끌려온 것: 한 줄을 쓸고 지나가며 잡은 손을 풀고 한 칸 민다. 「버티기」로 받으면 그 자리에 걸려 다음 쓸림 한 번을 막아 준다.",
-             "무너지는 벽(마지막 구간): 벽 앞 줄이 무너지고 라운드마다 쓸린다. 빛줄기 넷을 번호 순으로 한 라운드에 하나씩 끊어야 멈춘다."],
+             "무너지는 벽(마지막 구간): 벽 앞 줄이 무너지고 라운드마다 쓸린다. 빛줄기 넷(앞면·벽 너머 뒷면 번갈아)을 번호 순으로 한 라운드에 하나씩 끊어야 멈춘다."],
     "board": dict(SG_BOARD, mechs=sg_mechs(), seq=SG_SEQ),
     "story": {"phases": ["당김", "손 바꿔 대기", "팽팽한 빛줄기"], "min": 30, "round_s": 60, "hp_min": 2800, "hp_k": 8, "raw": [12, 2], "first": {"gil": 1500},
               "board": {"mech_mul": 1, "fall_hp": 40, "heave": False, "mechs": sg_mechs(True), "seq": SG_STORY_SEQ, "aoe_every": 0}},
