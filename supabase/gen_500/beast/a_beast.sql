@@ -15,7 +15,7 @@ begin
       'bow', jsonb_build_object('name', '절', 'to', false), 'cheers', jsonb_build_object('name', '건배', 'to', false), 'yawn', jsonb_build_object('name', '하품', 'to', false),
       'stretch', jsonb_build_object('name', '기지개', 'to', false), 'sing', jsonb_build_object('name', '노래', 'to', false), 'solo', jsonb_build_object('name', '춤', 'to', false),
       'nod', jsonb_build_object('name', '고개 끄덕', 'to', false)),
-    'feed', jsonb_build_object('items', (select coalesce(jsonb_agg(item_id order by item_id), '[]'::jsonb) from public.world_item_catalog where item_id like 'fd\_hw\_%' and base_item_id is null)),
+    'feed', jsonb_build_object('items', (select coalesce(jsonb_agg(item_id order by item_id), '[]'::jsonb) from public.world_item_catalog where item_id like 'fd\_%' and base_item_id is null)),
     'stages', jsonb_build_array(0, 150, 500, 1200, 2500),
     'deco', jsonb_build_array('등불 줄', '천막', '풍경 종', '작은 정원', '짐승 등 위 깃발'),
     'stall', jsonb_build_object('tax', 0.03, 'here_tax', 0.01, 'hours', 6, 'per_person', 1, 'list', 30),
@@ -220,7 +220,7 @@ begin
     return jsonb_build_object('quiet', res);
   elsif p_act = 'feed' then
     it := p_arg ->> 'item';
-    if not (ru -> 'feed' -> 'items') ? coalesce(it, '') then raise exception '짐승은 건넛누리 식재료만 받아 먹습니다.'; end if;
+    if not (ru -> 'feed' -> 'items') ? coalesce(it, '') then raise exception '짐승은 식재료(고기 말고)만 받아 먹습니다.'; end if;
     perform public.world_travel_guard('짐승 먹이 주기');
     select * into c from public.world_characters where owner_id = uid for update;
     inv := coalesce(c.inventory, '{}'::jsonb);
