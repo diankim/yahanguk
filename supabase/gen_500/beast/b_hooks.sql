@@ -97,6 +97,18 @@ select pg_temp.yh_fix('world_guard_action_context', array[
   $a$IF k = 'trade' AND (p ? 'unit_price' OR (p ? 'gil' AND NOT (p ? 'trade_id'))) AND (r.region_id IS NULL OR NOT r.is_safe_zone) THEN$a$,
   $a$IF k = 'trade' AND (p ? 'unit_price' OR (p ? 'gil' AND NOT (p ? 'trade_id'))) AND (r.region_id IS NULL OR NOT r.is_safe_zone) AND coalesce(current_setting('yh.beast_stall', true), '') <> '1' THEN$a$]);
 
+create or replace function public.world_beast_where()
+ returns jsonb language plpgsql stable security definer set search_path to 'pg_catalog', 'public' as $f$
+begin
+  return (select jsonb_build_object('region', b.region_id, 'leave_at', b.since + make_interval(hours => (public.world_beast_rules() ->> 'stay_h')::int)) from public.world_beast b where b.id = 1);
+end $f$;
+revoke all on function public.world_beast_where() from public, anon, authenticated;
+grant execute on function public.world_beast_where() to authenticated;
+
+select pg_temp.yh_fix('world_map_me', array[
+  $a$'care',care,$a$,
+  $a$'care',care,'beast',public.world_beast_where(),$a$]);
+
 do $g$ declare r record; begin
   for r in with f as (select p.proname, o.rolname owner, p.prosrc from pg_proc p join pg_roles o on o.oid = p.proowner where p.prosecdef and p.pronamespace = 'public'::regnamespace and p.prosrc like '%world_beast%'),
     c as (select distinct f.owner, m[1] callee from f, regexp_matches(f.prosrc, 'public\.(world_beast_[a-z_]+)\(', 'g') m)

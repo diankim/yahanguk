@@ -4865,3 +4865,12 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .bs-stall { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .bs-stall input { width: 90px; }
 @media (max-width: 899px) { .bs-wrap { grid-template-columns: minmax(0, 1fr); } }
+.beast-mark { pointer-events: none; }
+.beast-mark .bm-body { fill: var(--gold, #e0b44a); stroke: var(--bg); stroke-width: .9; }
+.beast-mark .bm-legs { stroke: var(--gold, #e0b44a); stroke-width: 1.7; stroke-linecap: round; }
+.beast-mark .bm-edge { fill: none; stroke: var(--bg); stroke-width: 3.6; stroke-linecap: round; }
+.beast-mark .bm-neck { fill: none; stroke: var(--gold, #e0b44a); stroke-width: 2; stroke-linecap: round; }
+.beast-mark .bm-tent { fill: #c8483a; stroke: var(--bg); stroke-width: .6; }
+.beast-mark .bm-bob { animation: bm-walk 2.4s ease-in-out infinite; }
+@keyframes bm-walk { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+.lg.beast { background: var(--gold, #e0b44a); border-radius: 40% 60% 30% 30%; }

@@ -516,7 +516,7 @@ export async function mapSnapshot() {
     travel_from: me.tf?.[r.region_id] || (r.travel_from || []).filter(t => !hide.has(t)),
     level_locked: (me.level || 1) < r.min_level, reachable: reach.has(r.region_id), care: me.care?.[r.region_id] ?? null,
   }));
-  return { regions, location: me.location, level: me.level, major_faction_id: me.major_faction_id, faction_reputation: me.faction_reputation, current_region_id: me.current_region_id };
+  return { regions, location: me.location, level: me.level, major_faction_id: me.major_faction_id, faction_reputation: me.faction_reputation, current_region_id: me.current_region_id, beast: me.beast || null };
 }
 export const isGM = id => !!id && store.staff.has(id);
 export const gmBadge = id => isGM(id) ? '<span class="gm-badge" title="운영진(GM)">GM</span>' : '';
