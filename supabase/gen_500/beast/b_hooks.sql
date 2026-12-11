@@ -110,3 +110,7 @@ select pg_temp.yh_fix('world_map_me', array[
   $a$'care',care,$a$,
   $a$'care',care,'beast',public.world_beast_where(),$a$]);
 
+
+select pg_temp.yh_fix('world_hud_snapshot', array[
+  $a$'job_cd', public.world_job_change_until(uid),$a$,
+  $a$'job_cd', public.world_job_change_until(uid), 'beast_in', public.world_beast_in_round(),$a$]);

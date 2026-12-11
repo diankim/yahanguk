@@ -6,8 +6,12 @@ select pg_temp.yh_fix('world_chat_send', array[
   $a$ if p_channel not in ('global','region','whisper','faction','beast') then$a$,
   $a$ elsif p_channel='faction' then$a$,
   $a$ elsif p_channel='beast' then
-  if not public.world_beast_here(uid) then raise exception '큰 짐승이 머무는 곳에 서 있어야 쉼터에서 말할 수 있습니다.' using hint = 'beast_far'; end if;
+  if not public.world_beast_inside(uid) then raise exception '쉼터에 들어가야 쉼터에서 말할 수 있습니다.' using hint = 'beast_far'; end if;
+  perform public.world_beast_touch(uid);
  elsif p_channel='faction' then$a$,
+  $a$if coalesce(c.location,'')='' then raise exception '현재 지역을 확인할 수 없습니다.'; end if;$a$,
+  $a$if coalesce(c.location,'')='' then raise exception '현재 지역을 확인할 수 없습니다.'; end if;
+  if public.world_beast_inside(uid) then raise exception '쉼터 안에서는 지역 채팅 대신 쉼터 채팅을 씁니다.' using hint = 'beast_in'; end if;$a$,
   $a$values(p_channel,uid,c.character_name,case when p_channel='region' then c.location else null end,$a$,
   $a$values(p_channel,uid,c.character_name,case when p_channel='region' then c.location when p_channel='beast' then 'beast:' || (public.world_beast_where() ->> 'round') else null end,$a$]);
 
@@ -21,7 +25,7 @@ create or replace function public.world_beast_chat()
 declare uid uuid := public.fn_owner_auth_uid(); rnd int := (select b.round from public.world_beast b where b.id = 1);
 begin
   if uid is null then raise exception '로그인이 필요합니다.'; end if;
-  if rnd is null or not public.world_beast_here(uid) then return '[]'::jsonb; end if;
+  if rnd is null or not public.world_beast_inside(uid) then return '[]'::jsonb; end if;
   return (select coalesce(jsonb_agg(x order by x ->> 'at'), '[]'::jsonb) from (
     select jsonb_build_object('id', m.id, 'who', m.sender_id, 'name', m.sender_name, 'color', m.sender_color, 'content', m.content, 'at', m.created_at) x
     from public.world_chat_messages m

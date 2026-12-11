@@ -1,9 +1,9 @@
-import { rpc, act, store, esc, icon, $, $$, toast, ask, openLayer, fmt, nameOf } from '../core.js';
+import { rpc, act, store, emit, esc, icon, $, $$, toast, ask, openLayer, fmt, nameOf } from '../core.js';
 import { loading, errorBox, catalogList, rarRow, foldOpen } from './common.js';
 import { bgroup, bclear } from '../rtb.js';
 import { helpQ } from '../tips.js';
 import { BEAST } from '../rules.js';
-import { nameStyle } from '../chat.js';
+import { beastChatOn } from '../chat.js';
 import { openItemPick, pickRows } from './itempick.js';
 import { registerDesigns } from '../housing/avatarsprite.js';
 import { PETS } from '../housing/petsprite.js';
@@ -13,19 +13,27 @@ const PH = { dawn: 'dawn', noon: 'day', dusk: 'dusk', night: 'night' };
 const WX = { clear: 'clear', cloudy: 'cloudy', rain: 'rain', drizzle: 'drizzle', fog: 'fog', snow: 'snow', wind: 'wind', bloodmist: 'blood' };
 const FX_OF = k => (k === 'sing' || k === 'solo' || k === 'dance') ? 'note' : (['hug', 'hand', 'pat', 'comfort', 'praise'].includes(k) ? 'heart' : k === 'yawn' ? 'zz' : 'star');
 
-let paintT = null, paintAt = 0, chat = [], chatFor = 0;
+let paintT = null, paintAt = 0, leftHere = false;
 let el = null, snap = null, cv = null, spots = [], fx = [], round = 0, reloadT = null, fxT = null, busy = false, target = null;
 
 export async function render(root) {
-  el = root; snap = null; fx = []; target = null; chat = []; chatFor = 0;
+  el = root; snap = null; fx = []; target = null; leftHere = false;
   el.innerHTML = head() + loading();
   el.addEventListener('click', onClick);
   document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('yh-beast-act', onRelay); window.addEventListener('yh-beast-say', onSay); window.addEventListener('yh-beast-in', onIn);
   try { await loadBeast(); } catch { }
   await reload();
 }
 const onVis = () => { if (!el) return; if (document.hidden) { bclear('beast'); round = 0; } else reload(); };
-export function destroy() { document.removeEventListener('visibilitychange', onVis); bclear('beast'); clearTimeout(paintT); paintT = null; round = 0; clearTimeout(reloadT); clearTimeout(fxT); el = null; cv = null; }
+const onRelay = e => { if (el && beastChatOn()) onAct(e.detail || {}); };
+const onSay = e => { if (el) sayBubble(e.detail?.who, e.detail?.content); };
+const onIn = () => { if (el) { round = 0; listen(); } };
+function listen() {
+  if (!snap?.open || beastChatOn()) { bclear('beast'); return; }
+  if (snap.round !== round) { round = snap.round; bgroup('beast', [`beast:${round}`], 'act', onAct, l => { if (l) soonReload(500); }); }
+}
+export function destroy() { window.removeEventListener('yh-beast-act', onRelay); window.removeEventListener('yh-beast-say', onSay); window.removeEventListener('yh-beast-in', onIn); document.removeEventListener('visibilitychange', onVis); bclear('beast'); clearTimeout(paintT); paintT = null; round = 0; clearTimeout(reloadT); clearTimeout(fxT); el = null; cv = null; }
 
 const head = (sub = '') => `<div class="view-head"><div><p class="eyebrow">${icon('map', 14)} 큰 짐승${sub ? ` · ${esc(sub)}` : ''}</p><h1>등 위 쉼터</h1></div><div class="head-actions">${helpQ(BEAST.tip(snap?.rules), '쉼터 안내')}</div></div>`;
 
@@ -35,32 +43,30 @@ async function reload() {
   catch (e) { if (el) el.innerHTML = head() + errorBox(e.message); return; }
   if (!el) return;
   registerDesigns(snap.folks?.designs || {});
-  if (snap.open && snap.here && chatFor !== snap.round) { chatFor = snap.round; try { chat = (await rpc('world_beast_chat')).map(m => ({ ...m, kind: 'say' })); } catch { chat = []; } }
+  if (snap.open && snap.here && !snap.me?.inside && !leftHere && !busy) return enter();
   draw();
-  if (snap.open && snap.round !== round) { round = snap.round; bgroup('beast', [`beast:${round}`], 'act', onAct, l => { if (l) soonReload(500); }); }
+  listen();
+}
+async function enter() {
+  busy = true;
+  try { await rpc('world_beast_act', { p_act: 'enter', p_arg: {} }); emit('beastIn', snap.round); } catch (e) { leftHere = true; toast(e.message, 'error'); } finally { busy = false; }
+  return reload();
 }
 const soonReload = (ms = 2500) => { clearTimeout(reloadT); reloadT = setTimeout(reload, ms); };
 
 function onAct(p) {
   if (!snap?.open) return;
   const list = snap.folks?.list || [];
-  if (p.k === 'chat') { if (p.m && !chat.some(m => m.id === p.m.id)) { addLine({ ...p.m, kind: 'say' }); sayBubble(p.m.who, p.m.content); } return; }
+  if (p.k === 'chat') { if (p.m && p.m.who !== store.user?.id) sayBubble(p.m.who, p.m.content); return; }
+  if (p.k === 'leave') { if (list.some(f => f.id === p.who)) soonReload(); return; }
   if (p.k === 'seat') { if (!list.some(f => f.id === p.who)) return soonReload(); snap.seats[p.who] = p.seat; paint(); return; }
   if (p.k === 'emote') {
     const s = spots.find(x => x.f.id === p.who); if (!s) return;
     fx.push({ key: FX_OF(p.key), x: s.x, y: s.y, until: Date.now() + 2400 });
     const t = p.to && spots.find(x => x.f.id === p.to); if (t) fx.push({ key: FX_OF(p.key), x: t.x, y: t.y, until: Date.now() + 2400 });
-    if (!p.quiet) { const line = BEAST.emoteLine(snap.rules?.emotes?.[p.key]?.name, s.f.name, t?.f.name); bubble(s, line); addLine({ kind: 'emote', content: line, at: new Date().toISOString() }); }
+    if (!p.quiet) bubble(s, BEAST.emoteLine(snap.rules?.emotes?.[p.key]?.name, s.f.name, t?.f.name));
     paint();
   }
-}
-
-const chatHtml = () => chat.slice(-60).map(m => m.kind === 'emote' ? `<li class="bs-em">${esc(m.content)}</li>` : (ns => `<li class="${ns.cls}" style="--hu:${ns.hu}"><button type="button" class="name-link bs-nm" data-card="${esc(m.who || '')}">${esc(m.name)}</button> ${esc(m.content)}</li>`)(nameStyle(m.color == null ? null : Number(m.color), m.who))).join('');
-function addLine(m) {
-  chat.push(m); if (chat.length > 120) chat = chat.slice(-80);
-  const ul = $('.bs-chat ul', el); if (!ul) return;
-  const near = ul.scrollHeight - ul.scrollTop - ul.clientHeight < 40;
-  ul.innerHTML = chatHtml(); if (near) ul.scrollTop = ul.scrollHeight;
 }
 
 function seatOf(f) { return snap.seats?.[f.id] || 'walk'; }
@@ -79,7 +85,7 @@ function paint() {
   clearTimeout(fxT); if (fx.length) fxT = setTimeout(paint, Math.max(200, Math.min(...fx.map(e => e.until)) - Date.now()));
 }
 
-function sayBubble(who, text) { const s = spots.find(x => x.f.id === who); if (s && text) bubble(s, text.length > 40 ? text.slice(0, 39) + '…' : text, 'say'); }
+function sayBubble(who, text) { const s = spots.find(x => x.f.id === who || (who === store.user?.id && x.f.me)); if (s && text) bubble(s, text.length > 40 ? text.slice(0, 39) + '…' : text, 'say'); }
 function bubble(s, text, kind = '') {
   const box = $('.bs-tags', el); if (!box || !text) return;
   const [x, y] = iso(s.x + .5, s.y + .5), b = document.createElement('span');
@@ -122,7 +128,6 @@ function section(key) {
     const sl = (snap.stall_list || []).filter(o => !o.mine).map(o => `<li class="bs-stl ${rarRow(o.item)}"><span>${esc(nameOf(o.item))} ×${o.qty} · ${fmt.jeon(o.price)} · <span class="muted">${esc(o.seller || '')}</span></span><button class="btn small" data-bs-buy="${o.offer}" ${snap.here ? '' : 'disabled'} data-here="가판에서 사기">${esc(BEAST.buy)}</button></li>`).join('');
     return `${mine}${sl ? `<ul class="item-list bs-stalls">${sl}</ul>` : `<p class="muted small">${esc(BEAST.noStall)}</p>`}`;
   }
-  if (key === 'talk') return snap.here ? `<div class="bs-chat"><ul>${chatHtml()}</ul><form class="bs-say"><input name="t" maxlength="500" autocomplete="off" placeholder="${esc(BEAST.chatPh)}"><button class="btn small primary" type="submit">${esc(BEAST.chatSend)}</button></form></div>` : `<p class="muted small">${esc(BEAST.far)}</p>`;
   return '';
 }
 
@@ -142,7 +147,6 @@ function draw() {
   const r = snap.rules || {}, me = snap.me || {}, care = snap.care || {}, st = Math.max(0, care.stage || 0);
   const rd = snap.ride, main = rd?.side === 'main', rHere = main ? snap.mirror_name : snap.region_name, rPrev = main ? rd?.mirror_name : rd?.from_name;
   const ride = rd ? (rd.used ? `<span class="muted small">${esc(BEAST.rideUsed)}</span>` : `<button class="btn small" data-bs="ride" ${rd.at ? '' : 'disabled'} data-here="지름길 타기" title="${esc(BEAST.rideLine(rHere, rPrev))}">${esc(BEAST.ride(rd.at === 'here' ? rPrev : rHere))}</button>`) : '';
-  const draft = $('.bs-say input', el)?.value || '';
   const hots = Object.entries(HOTS).map(([k, [gx, gy]]) => { const [x, y] = iso(gx, gy); const t = POPS[k] ? POPS[k]() : r.seats?.[k]; return t ? `<button type="button" class="bs-hot" data-bs-hot="${k}" style="left:${(x / CROP.w * 100).toFixed(2)}%;top:${(y / CROP.h * 100).toFixed(2)}%" aria-label="${esc(t)}"><span>${esc(t)}</span></button>` : ''; }).join('');
   const where = `${BEAST.where(snap.region_name, untilText(snap.leave_at))}${snap.mirror_name ? ' ' + BEAST.mirrorLine(snap.mirror_name) : ''}`;
   el.innerHTML = head(snap.region_name) + `
@@ -151,11 +155,11 @@ function draw() {
       <div class="bs-bar">
         <span class="bs-where">${esc(where)}${helpQ([snap.here ? '' : BEAST.far, BEAST.nextLine((snap.next || []).map(x => x.name || nameOf(x))), BEAST.hotTip].filter(Boolean).join(' '), '짐승이 머무는 곳')}</span>
         ${snap.here ? '' : `<button class="btn small" data-bs-map="${esc(snap.region)}">${esc(BEAST.toMap)}</button>`}
+        ${snap.here ? `<button class="btn small${me.inside ? '' : ' primary'}" data-bs="${me.inside ? 'leave' : 'enter'}" title="${esc(me.inside ? BEAST.leaveTip : BEAST.enterTip)}">${esc(me.inside ? BEAST.leave : BEAST.enter)}</button>` : ''}
         ${ride}
         <button class="btn small ghost" data-bs-zoom>${esc(zoomOn() ? BEAST.zoomAll : BEAST.zoomBack)}</button>
       </div>
       <div class="bs-grid">
-        ${fold('bs-talk', BEAST.chatTitle, section('talk'), { open: true })}
         ${fold('bs-emote', BEAST.emoteTitle, section('emote'), { open: true, sum: snap.more ? BEAST.more(snap.more) : '' })}
         ${fold('bs-seats', BEAST.seatTitle, section('seats'), { sum: me.seat ? r.seats?.[me.seat] : BEAST.noSeat })}
         ${fold('bs-feed', BEAST.careTitle, section('feed'), { sum: `${st}단계${me.fed ? ' · ' + BEAST.fedShort : ''}`, help: BEAST.careTip })}
@@ -164,8 +168,6 @@ function draw() {
       </div>
     </div>`;
   cv = $('.bs-scene canvas', el);
-  const inp = $('.bs-say input', el); if (inp && draft) inp.value = draft;
-  const ul = $('.bs-chat ul', el); if (ul) ul.scrollTop = ul.scrollHeight;
   if (pop && !pop.lay.isConnected) pop = null;
   if (pop) { const box = $('.bs-pop-in', pop.lay); if (box) box.innerHTML = section(pop.key); }
   paint();
@@ -199,6 +201,8 @@ async function onClick(e) {
   if (a === 'kinder_take') return doAct(a, {}, r => toast(BEAST.kinderGot(PETS[r.pet]?.name, r.item_name), 'ok', 6000));
   if (a === 'stall_take') { if (!(await ask(BEAST.stallTakeAsk))) return; return doAct(a); }
   if (a === 'ride') { const rd = snap.ride, main = rd?.side === 'main'; if (!(await ask(BEAST.rideAsk(rd?.at === 'here' ? (main ? rd.mirror_name : rd.from_name) : (main ? snap.mirror_name : snap.region_name))))) return; if (busy) return; busy = true; try { const r = await act('world_beast_travel'); toast(BEAST.rideOk(r.location), 'ok'); } catch (er) { toast(er.message, 'error'); } finally { busy = false; } return reload(); }
+  if (a === 'enter') { leftHere = false; return enter(); }
+  if (a === 'leave') { leftHere = true; return doAct('leave', {}, () => emit('beastIn', null)); }
   if (a === 'kinder_put') return pickPet();
   if (a === 'stall_put') return pickStall();
 }
@@ -226,13 +230,6 @@ function pickStall() {
   } });
 }
 
-document.addEventListener('submit', async e => {
-  if (!el || !e.target.matches?.('.bs-say') || !el.contains(e.target)) return;
-  e.preventDefault();
-  const inp = e.target.t, text = inp.value.trim(); if (!text) return;
-  try { const r = await rpc('world_chat_send', { p_channel: 'beast', p_content: text, p_recipient_name: null }); inp.value = ''; if (r?.id && !chat.some(m => m.id === r.id)) { addLine({ id: r.id, who: store.user?.id, name: r.sender_name, content: r.content, at: r.created_at, kind: 'say' }); const s = spots.find(x => x.f.me); if (s) bubble(s, text.length > 40 ? text.slice(0, 39) + '…' : text, 'say'); } }
-  catch (er) { toast(er.message, 'error'); }
-});
 document.addEventListener('change', e => {
   if (!el || !el.contains(e.target)) return;
   if (e.target.matches('[data-bs-to]')) { target = e.target.value || null; paint(); $$('[data-bs-emote]', el).forEach(b => { b.toggleAttribute('data-need', !target && !!snap.rules?.emotes?.[b.dataset.bsEmote]?.to); }); }

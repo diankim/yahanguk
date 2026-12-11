@@ -9,12 +9,15 @@ import { face } from './people.js';
 import { bgroup, bclear } from './rtb.js';
 import { load as loadSnap } from './views/common.js';
 import { hit } from './changes.js';
-import { SYS_CHAT } from './rules.js';
+import { SYS_CHAT, BEAST } from './rules.js';
 import { RB_NAME_STYLES } from './realm_cosmetics.js';
 import { DH_NAME_STYLES } from './boss40_cosmetics.js';
 
-const BASE_TABS = [['global', '전체'], ['region', '지역'], ['faction', '세력'], ['party', '파티']];
-const tabsNow = () => circles().length ? [...BASE_TABS, ['circle', '모임']] : BASE_TABS;
+let beastIn = null;
+const baseTabs = () => [['global', '전체'], ['region', beastIn ? BEAST.chatTab : '지역'], ['faction', '세력'], ['party', '파티']];
+const tabsNow = () => circles().length ? [...baseTabs(), ['circle', '모임']] : baseTabs();
+const tabType = () => tab === 'region' && beastIn ? 'beast' : tab;
+const hintOf = t => t === 'region' && beastIn ? BEAST.chatHint : HINT[t];
 const HINT = {
   global: '모든 조사원에게 보입니다',
   region: '같은 지역에 있는 조사원에게만 보입니다',
@@ -79,6 +82,8 @@ export function mountChat(colEl, fabEl) {
   subscribeCircles();
   syncPartySub();
   on('character', () => { if (!away) subscribe(); });
+  on('beastIn', r => setBeastIn(r));
+  if (store.hud?.beast_in) setBeastIn(store.hud.beast_in);
   window.addEventListener('yahang:arrived', () => { if (!away) load(); });
   popLink();
   let hiddenAt = 0;
@@ -156,7 +161,7 @@ function switchTab(t) {
   tab = t; forceEnd = true;
   if (t in chanNew) { chanNew[t] = false; paintChanDots(); }
   $$('.chat-tabs button', panel).forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  $('#chat-hint', panel).textContent = HINT[t];
+  $('#chat-hint', panel).textContent = hintOf(t);
   $('#chat-circles', panel).hidden = t !== 'circle';
   clearInterval(partyPoll);
   if (t === 'party') {
@@ -289,7 +294,8 @@ async function loadNow() {
   try {
     const { data, error } = await db.from('world_chat_messages').select(COLS).order('created_at', { ascending: false }).limit(80);
     if (error) throw error;
-    msgs = (data || []).reverse(); lastFull = Date.now(); quiet = 0;
+    const keepB = msgs.filter(m => m.channel_type === 'beast');
+    msgs = byTime((data || []).reverse().filter(m => m.channel_type !== 'beast').concat(keepB)); lastFull = Date.now(); quiet = 0;
     for (const k of Object.keys(olderDone)) if (!k.startsWith('c:')) delete olderDone[k];
     draw();
   } catch (e) { drawError(friendlyError(e)); }
@@ -324,7 +330,7 @@ let olderBusy = false, holdScroll = false;
 async function loadOlder() {
   if (olderBusy) return;
   const circle = tab === 'circle', key = circle ? 'c:' + circleId : tab;
-  if (circle ? !circleId || !circleLoaded.has(circleId) : !(tab in chanNew)) return;
+  if (circle ? !circleId || !circleLoaded.has(circleId) : !(tab in chanNew) || tabType() === 'beast') return;
   if (olderDone[key]) return;
   const have = circle ? (circleMsgs[circleId] || []) : msgs.filter(m => m.channel_type === tab);
   const first = have.reduce((a, m) => (!a || m.created_at < a ? m.created_at : a), null);
@@ -361,8 +367,9 @@ function addMsg(m) {
   msgs.push(m); if (msgs.length > KEEP) msgs.shift();
   if (m.channel_type === 'whisper') { if (!blocked.has(m.sender_id)) onWhisper(m); return; }
   mentionAlarm(m);
-  if (m.channel_type === tab) draw();
-  else if (m.channel_type in chanNew && m.sender_id !== store.user?.id && !blocked.has(m.sender_id) && !chanNew[m.channel_type]) { chanNew[m.channel_type] = true; paintChanDots(); }
+  const ck = m.channel_type === 'beast' ? 'region' : m.channel_type;
+  if (m.channel_type === tabType()) draw();
+  else if (ck in chanNew && (m.channel_type !== 'region' || !beastIn) && m.sender_id !== store.user?.id && !blocked.has(m.sender_id) && !chanNew[ck]) { chanNew[ck] = true; paintChanDots(); }
   const sheetClosed = !matchMedia('(min-width: 1280px)').matches && !document.body.classList.contains('chat-open');
   if (sheetClosed && m.sender_id !== store.user?.id && !blocked.has(m.sender_id)) { unread++; badge(); }
 }
@@ -401,9 +408,9 @@ function draw() {
     if (!store.partyId) { list.innerHTML = `<li class="chat-empty">파티에 가입하면 파티 채팅을 쓸 수 있습니다.</li>`; return; }
     rows = partyMsgs.filter(m => !blocked.has(m.sender_id)).map(m => ({ ...msgOf(m, me), who: m.sender_name || m.character_name }));
   } else {
-    rows = msgs.filter(m => m.channel_type === tab && !blocked.has(m.sender_id)).map(m => ({ sys: SYS_CHAT[m.sender_name] || null, up: m.sender_name === '구조 알림' && /일어났습니다/.test(m.content || ''), ...msgOf(m, me), to: m.channel_type === 'whisper' && m.sender_id === me }));
+    rows = msgs.filter(m => m.channel_type === tabType() && !blocked.has(m.sender_id)).map(m => ({ sys: SYS_CHAT[m.sender_name] || null, up: m.sender_name === '구조 알림' && /일어났습니다/.test(m.content || ''), ...msgOf(m, me), to: m.channel_type === 'whisper' && m.sender_id === me }));
   }
-  list.innerHTML = rows.length ? (tab in chanNew ? topNote(tab) : '') + rows.map((r, i) => msgRow(r, rows[i - 1])).join('')
+  list.innerHTML = rows.length ? (tab in chanNew && !(tab === 'region' && beastIn) ? topNote(tab) : '') + rows.map((r, i) => msgRow(r, rows[i - 1])).join('')
     : `<li class="chat-empty">아직 메시지가 없습니다.</li>`;
   scrollEnd();
 }
@@ -498,8 +505,9 @@ async function send(e) {
     if (tab === 'party') { await act('world_party_chat_send', { p_content: text }); await loadParty(); }
     else if (tab === 'circle') { if (!circleId) throw new Error('모임을 골라 주세요.'); await rpc('world_circle_send', { p_circle: circleId, p_content: text }); await loadCircleNew(); }
     else {
-      await rpc('world_chat_send', { p_channel: tab, p_content: text, p_recipient_name: null });
-      await (live && msgs.length ? loadNew(true) : load());
+      const r = await rpc('world_chat_send', { p_channel: tabType(), p_content: text, p_recipient_name: null });
+      if (tabType() === 'beast') { if (r?.id) addMsg({ id: r.id, channel_type: 'beast', sender_id: store.user?.id, sender_name: r.sender_name, content: r.content, created_at: r.created_at }); window.dispatchEvent(new CustomEvent('yh-beast-say', { detail: { who: store.user?.id, content: text } })); }
+      else await (live && msgs.length ? loadNew(true) : load());
     }
     form.text.value = ''; try { sessionStorage.removeItem('yh-chat-draft'); } catch {} form._fit?.();
   } catch (err) { toast(friendlyError(err), 'error'); }
@@ -529,7 +537,7 @@ function popLink() {
 function suspend() {
   away = true;
   live = circleLive = partyLive = false; partySubId = undefined;
-  bclear('chat'); bclear('party'); bclear('circle');
+  bclear('chat'); bclear('chatbeast'); bclear('party'); bclear('circle');
   toggleSheet(false);
   document.body.classList.add('chat-out');
   panel.hidden = true;
@@ -548,7 +556,7 @@ function resume() {
   document.body.classList.remove('chat-out');
   $('#btn-chat-back')?.remove();
   panel.hidden = false;
-  subscribe(); subscribeCircles(); syncPartySub(); refillAfterPop();
+  subscribe(); subscribeBeast(); subscribeCircles(); syncPartySub(); refillAfterPop();
 }
 async function refillAfterPop() {
   await load();
@@ -569,9 +577,30 @@ function subscribe() {
   clearTimeout(arriveTimer);
   if (at > now + 2000) arriveTimer = setTimeout(() => { if (!away) subscribe(); }, at - now - 2000);
   const fresh = t => t && !(now - (denied.get(t) || 0) < 60000);
-  const region = c?.location && !(at && at <= now + 2000) ? `chat:region:${c.location}` : null;
+  const region = c?.location && !beastIn && !(at && at <= now + 2000) ? `chat:region:${c.location}` : null;
   bgroup('chat', ['chat:global', region, c?.major_faction_id && `chat:faction:${c.major_faction_id}`, me && `whisper:${me}`].filter(fresh), 'msg', p => { if (p?.spar) { window.dispatchEvent(new CustomEvent('yh-spar-news', { detail: p.spar })); return; } addMsg(p.new); },
     l => { const was = live; live = l; if (l && !was) loadNew(); if (!l && was) quiet = 0; }, chatDenied, downs => { downTypes = [...new Set(downs.map(TOPIC_TYPE).filter(Boolean))]; });
+}
+const beastMsg = m => ({ id: m.id, channel_type: 'beast', sender_id: m.who, sender_name: m.name, sender_color: m.color, content: m.content, created_at: m.at });
+async function loadBeast() {
+  if (!beastIn) return;
+  try { const list = await rpc('world_beast_chat'); const seen = new Set(msgs.map(m => m.id)); const add = (list || []).map(beastMsg).filter(m => !seen.has(m.id)); if (add.length) { msgs = byTime(msgs.concat(add)); if (tabType() === 'beast') draw(); } } catch {}
+}
+function subscribeBeast() {
+  if (away || !beastIn) { bclear('chatbeast'); return; }
+  bgroup('chatbeast', [`beast:${beastIn}`], 'act', p => { window.dispatchEvent(new CustomEvent('yh-beast-act', { detail: p })); if (p?.k === 'chat' && p.m) addMsg(beastMsg(p.m)); }, l => { if (l) loadBeast(); });
+}
+export const beastChatOn = () => !!beastIn && !away;
+export function setBeastIn(r) {
+  r = r || null; if (r === beastIn) return;
+  beastIn = r;
+  if (!panel) return;
+  msgs = msgs.filter(m => m.channel_type !== 'beast');
+  renderTabs();
+  if (tab === 'region') switchTab('region');
+  subscribe(); subscribeBeast();
+  if (r) loadBeast();
+  window.dispatchEvent(new CustomEvent('yh-beast-in', { detail: r }));
 }
 let deniedAt = 0;
 function chatDenied(topic) {

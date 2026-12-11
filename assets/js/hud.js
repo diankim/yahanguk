@@ -73,6 +73,7 @@ export async function refresh({ char = true, idle: readIdle = true, hudAge = 0 }
     const wasIdle = !!store.idle?.active;
     store.expedition = state.exp; store.idle = idle;
     store.hud = hud;
+    if (hud) emit('beastIn', hud.beast_in ?? null);
     render();
     if (was !== !!state.exp) emit('expedition', state.exp);
     if (hud && sailed && !['sail', 'raid'].includes(hud?.voyage?.voyage?.status)) window.dispatchEvent(new CustomEvent('yahang:arrived', { detail: { location: store.character?.location } }));
