@@ -28,7 +28,7 @@ import { regionIntro } from '../lore.js';
 import { USABLE } from './item.js';
 import { hit } from '../changes.js';
 import { LANTERN } from '../rules.js';
-import { HFEAST, ownerless } from '../rules.js';
+import { HFEAST, ownerless, BEAST } from '../rules.js';
 
 const THEME_SCENE = { city: '도성', wild: '들과 숲', shrine: '사당', water: '물가', mountain: '산악', desert: '황무지', deep: '지하', sky: '천문' };
 const OUTCOME = {
@@ -366,6 +366,7 @@ function field(s, roster, blocked) {
           ${fightBack()}
           ${TRADE.isPort(s.region.region_id) ? `<a class="tile" href="#/port" title="${esc(portLine(s.region.region_id))}">${icon('ship', 22)}<span>항구</span></a>` : ''}
           ${ugBoards(s).map(([k, b]) => `<a class="tile danger" href="#/gw/${esc(b.boss)}" title="${esc(`${b.name} · ${ugReq()}`)}">${icon('flag', 22)}<span>${esc(b.name)}</span></a><button class="tile" type="button" data-ug-shop="${esc(k)}" title="${esc(ugShopTip(b))}">${icon('chest', 22)}<span>${esc(b.name)} 교환</span></button>`).join('')}
+          ${s.region.beast ? `<a class="tile primary" href="#/beast" title="${esc(BEAST.tileTip(s.region.beast))}">${icon('route', 22)}<span>${esc(BEAST.tile)}</span></a>` : ''}
           ${LANTERN.isPort(s.region.region_id) ? `<button class="tile" type="button" data-fac="lantern" title="${esc(LANTERN.tile)}">${icon('lantern', 22)}<span>등불 편지</span></button>` : ''}
           ${HFEAST.isPort(s.region.region_id) ? `<button class="tile" type="button" data-fac="hfeast" title="${esc(HFEAST.tile)}">${icon('bowl', 22)}<span>잔칫상</span></button>` : ''}
           ${bjHere(s) ? `<button class="tile danger" id="bj-dig" title="${esc(`펼친 ${bjHere(s).name}을(를) 따라 흙을 팝니다 · 탐색력 ${GAMEDATA.bijang?.stamina ?? 1} · 파수꾼과 싸움`)}" ${blocked ? 'disabled' : ''}>${icon('chest', 22)}<span>비장도 따라 파기</span></button>` : ''}

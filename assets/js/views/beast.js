@@ -102,7 +102,7 @@ function draw() {
   paint();
 }
 
-function untilText(t) { if (!t) return ''; const ms = new Date(t) - Date.now(); if (ms <= 0) return BEAST.now; const h = Math.floor(ms / 3600000), m = Math.ceil(ms % 3600000 / 60000); return h ? BEAST.left(`${h}시간 ${m}분`) : BEAST.left(`${m}분`); }
+function untilText(t) { if (!t) return ''; const u = BEAST.until(t); return u === '곧' ? BEAST.now : BEAST.left(u); }
 
 async function doAct(a, arg = {}, done) {
   if (busy) return; busy = true;

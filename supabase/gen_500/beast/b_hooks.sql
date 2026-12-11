@@ -76,3 +76,31 @@ select pg_temp.yh_fix('world_character_purge(uuid)', array[
   $a$  delete from public.world_mount_last where owner_id = p_uid;
   delete from public.world_beast_seats where owner_id = p_uid;
   delete from public.world_beast_kinder where owner_id = p_uid;$a$]);
+
+create or replace function public.world_beast_brief(p_uid uuid)
+ returns jsonb language plpgsql stable security definer set search_path to 'pg_catalog', 'public' as $f$
+declare b public.world_beast%rowtype;
+begin
+  select * into b from public.world_beast where id = 1;
+  if b.id is null or not public.world_beast_here(p_uid) then return null; end if;
+  return jsonb_build_object('round', b.round, 'leave_at', b.since + make_interval(hours => (public.world_beast_rules() ->> 'stay_h')::int),
+    'n', (select count(*) from public.world_beast_seats s where s.round = b.round and s.at > now() - make_interval(mins => (public.world_beast_rules() ->> 'fresh_min')::int)));
+end $f$;
+revoke all on function public.world_beast_brief(uuid) from public, anon, authenticated;
+grant execute on function public.world_beast_brief(uuid) to fn_owner_field;
+
+select pg_temp.yh_fix('world_field_snapshot', array[
+  $a$'regular', public.world_regular_brief(uid), $a$,
+  $a$'regular', public.world_regular_brief(uid), 'beast', public.world_beast_brief(uid), $a$]);
+
+select pg_temp.yh_fix('world_guard_action_context', array[
+  $a$IF k = 'trade' AND (p ? 'unit_price' OR (p ? 'gil' AND NOT (p ? 'trade_id'))) AND (r.region_id IS NULL OR NOT r.is_safe_zone) THEN$a$,
+  $a$IF k = 'trade' AND (p ? 'unit_price' OR (p ? 'gil' AND NOT (p ? 'trade_id'))) AND (r.region_id IS NULL OR NOT r.is_safe_zone) AND coalesce(current_setting('yh.beast_stall', true), '') <> '1' THEN$a$]);
+
+do $g$ declare r record; begin
+  for r in with f as (select p.proname, o.rolname owner, p.prosrc from pg_proc p join pg_roles o on o.oid = p.proowner where p.prosecdef and p.pronamespace = 'public'::regnamespace and p.prosrc like '%world_beast%'),
+    c as (select distinct f.owner, m[1] callee from f, regexp_matches(f.prosrc, 'public\.(world_beast_[a-z_]+)\(', 'g') m)
+    select c.owner, q.oid::regprocedure fn from c join pg_proc q on q.proname = c.callee and q.pronamespace = 'public'::regnamespace
+    where c.owner <> 'postgres' and not has_function_privilege(c.owner, q.oid, 'execute')
+  loop execute format('grant execute on function %s to %I', r.fn, r.owner); end loop;
+end $g$;

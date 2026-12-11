@@ -248,7 +248,9 @@ begin
     return jsonb_build_object('ok', true, 'pet', k.pet_id, 'item', got, 'item_name', (select item_name from public.world_item_catalog where item_id = got), 'inventory', inv);
   elsif p_act = 'stall_put' then
     if exists (select 1 from public.world_trade_offers o where o.seller_id = uid and o.status = 'open' and o.stall_until > now()) then raise exception '가판은 한 사람에 하나입니다.'; end if;
+    perform set_config('yh.beast_stall', '1', true);
     res := public.world_trade_offer_create(p_arg ->> 'item', (p_arg ->> 'qty')::int, (p_arg ->> 'price')::bigint);
+    perform set_config('yh.beast_stall', '', true);
     oid := (res ->> 'offer_id')::uuid;
     update public.world_trade_offers set stall_until = now() + make_interval(hours => (ru -> 'stall' ->> 'hours')::int),
       expires_at = least(expires_at, now() + make_interval(hours => (ru -> 'stall' ->> 'hours')::int)) where offer_id = oid;
