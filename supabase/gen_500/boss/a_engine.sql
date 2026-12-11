@@ -262,8 +262,7 @@ begin
         pool := array(select z from unnest(pool) z where not exists (select 1 from jsonb_array_elements(hz) e2, jsonb_array_elements(coalesce(e2 -> 'groups', '[]'::jsonb)) gg
             where e2 ->> 'type' = 'point' and abs((e2 ->> 'left')::int - (sp ->> 'left')::int) <= 1 and gg @> to_jsonb(z))
           and not exists (select 1 from unnest(mechs) m2, jsonb_array_elements(coalesce(rb -> 'mechs' -> m2 -> 'groups', '[]'::jsonb)) gg
-            where rb -> 'mechs' -> m2 ->> 'type' = 'point' and (wgo or nr % (rb -> 'mechs' -> m2 ->> 'every')::int = (rb -> 'mechs' -> m2 ->> 'off')::int)
-              and abs((rb -> 'mechs' -> m2 ->> 'left')::int - (sp ->> 'left')::int) <= 1 and gg @> to_jsonb(z)));
+            where rb -> 'mechs' -> m2 ->> 'type' = 'point' and gg @> to_jsonb(z)));
         cells := '{}';
         for i in 1 .. least(na, (sp ->> 'cells')::int) loop
           select pos into c from public.world_gw_members where fight_id = p_fight and owner_id = alive[i];
