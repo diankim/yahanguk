@@ -196,7 +196,21 @@ begin
   mechs := array(select jsonb_array_elements_text(cur -> 'm'));
   if (cur ->> 'i')::int <> coalesce((b ->> 'seq')::int, 0) then
     b := b || jsonb_build_object('seq', (cur ->> 'i')::int);
-    if cur -> 'on' -> 'gone' is not null then b := b || jsonb_build_object('gone_perm', coalesce(b -> 'gone_perm', '[]'::jsonb) || (cur -> 'on' -> 'gone'), 'gone', coalesce(b -> 'gone', '[]'::jsonb) || (cur -> 'on' -> 'gone')); end if;
+    if cur -> 'on' -> 'gone' is not null then
+      b := b || jsonb_build_object('gone_perm', coalesce(b -> 'gone_perm', '[]'::jsonb) || (cur -> 'on' -> 'gone'), 'gone', coalesce(b -> 'gone', '[]'::jsonb) || (cur -> 'on' -> 'gone'));
+      update public.world_gw_fights set board = b where fight_id = p_fight;
+      for who, c in select owner_id, pos from public.world_gw_members where fight_id = p_fight and out_rounds = 0 and pos::text in (select jsonb_array_elements_text(cur -> 'on' -> 'gone')) loop
+        i := public.world_mb_step(rb, c, coalesce(cur -> 'on' ->> 'push', 'W'));
+        if i is not null and public.world_mb_kind(rb, b, i) = 'floor' then
+          update public.world_gw_members set prev = pos::text, pos = i where fight_id = p_fight and owner_id = who;
+          perform public.world_gw_say(p_fight, nr, 'bad', (select name from public.world_gw_members where fight_id = p_fight and owner_id = who) || ' — ' || coalesce(cur -> 'on' ->> 'push_say', '발밑이 무너져 옆 칸으로 물러났습니다.'));
+        else
+          perform public.world_mb_fall(p_fight, who, coalesce(rb ->> 'gone_fall', 'out'), nr, coalesce(cur ->> 'why', ''));
+        end if;
+      end loop;
+      select board into b from public.world_gw_fights where fight_id = p_fight;
+      b := b || jsonb_build_object('seq', (cur ->> 'i')::int);
+    end if;
     if cur ->> 'say' is not null then perform public.world_gw_say(p_fight, nr, 'phase', cur ->> 'say'); end if;
   end if;
   if not story and f.mode <> 'ultimate' then
@@ -377,7 +391,7 @@ begin
         select board into b from public.world_gw_fights where fight_id = p_fight;
         continue;
       end if;
-      if jsonb_typeof(rb -> 'heave') = 'object' and t = any (heave) then
+      if jsonb_typeof(rb -> 'heave') = 'object' and t = any (heave) and t <= base then
         perform public.world_mb_dmg(p_fight, x.owner_id, (rb -> 'heave' ->> 'raw')::numeric, p_round, rb -> 'heave' ->> 'why', false);
         newpin := newpin || x.owner_id::text;
         perform public.world_gw_say(p_fight, p_round, 'bad', x.name || ' — ' || (rb -> 'heave' ->> 'say'));

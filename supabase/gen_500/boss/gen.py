@@ -125,7 +125,7 @@ SG_SEQ = [
     {"at": 75, "m": ["slide", "anchor", "debris", "aoe"], "say": "벽 쪽에서 끌려온 것들이 날아오기 시작한다."},
     {"at": 50, "m": ["slide", "anchor", "debris", "hand", "aoe"], "say": "바위손이 손을 바꿔 대기 시작한다."},
     {"at": 37.5, "m": ["slide", "anchor", "debris", "hand", "aoe"]},
-    {"at": 25, "m": ["slide_fast", "collapse", "hand", "aoe"], "on": {"gone": [5, 23]}, "say": "벽 앞 줄이 무너진다! 판이 한 줄 좁아지고, 당김이 멈추지 않는다."},
+    {"at": 25, "m": ["slide_fast", "collapse", "hand", "aoe"], "on": {"gone": [5, 23], "push": "W", "push_say": "발밑의 벽 앞 줄이 무너져 한 칸 물러났습니다."}, "why": "무너지는 벽 앞 줄에", "say": "벽 앞 줄이 무너진다! 판이 한 줄 좁아지고, 당김이 멈추지 않는다."},
 ]
 SG_STORY_SEQ = [
     {"at": 100, "m": ["slide", "anchor"]},
@@ -233,11 +233,11 @@ CX_WIPE = {
                      "ok": "번호 맞춰 옆구리 하나를 틔웠습니다.", "fail": "번호 맞춰 숨을 틔우지 못했습니다.", "regain": 0, "raw": 0},
 }
 SG_WIPE = {
-    "wipe_gone": {"type": "gone", "cells": [4, 10, 16, 22], "left": 8, "every": 999, "off": 0, "tell": "벽 앞 줄이 또 한 줄 흔들린다. 숫자가 다 되면 그 줄이 무너진다.", "hit": "벽 앞 줄이 또 한 줄 무너진다! 무너진 칸에 선 이는 벽 너머로 떨어진다.", "why": "무너지는 줄에"},
-    "wipe_anchor": {"type": "point", "picks": [["back"], ["back"], ["front_w"], ["front_w"]], "n": 4, "seq": True, "adj": True, "need": "all", "hit_mul": 24, "left": 3, "every": 999, "off": 0,
+    "wipe_gone": {"type": "gone", "cells": [4, 10, 16, 22], "left": 10, "every": 999, "off": 0, "tell": "벽 앞 줄이 또 한 줄 흔들린다. 숫자가 다 되면 그 줄이 무너진다.", "hit": "벽 앞 줄이 또 한 줄 무너진다! 무너진 칸에 선 이는 벽 너머로 떨어진다.", "why": "무너지는 줄에"},
+    "wipe_anchor": {"type": "point", "picks": [["back"], ["back"], ["front_w"], ["front_w"]], "n": 4, "seq": True, "adj": True, "need": "all", "hit_mul": 24, "left": 5, "every": 999, "off": 0,
                     "tell": "빛줄기 넷이 번호 순으로 당겨진다 — 벽 너머 뒷면 둘, 그다음 앞면 둘, 한 라운드에 하나씩.",
                     "ok": "번호 맞춰 빛줄기 하나를 끊었습니다.", "fail": "번호 맞춰 빛줄기를 끊지 못했습니다.", "regain": 0, "raw": 0},
-    "wipe_check": {"type": "check", "cells": "dry", "left": 10, "every": 999, "off": 0,
+    "wipe_check": {"type": "check", "cells": "dry", "left": 12, "every": 999, "off": 0,
                    "tell": "벽이 마지막으로 당긴다! 그때 모두 마른 턱이나 마른 턱에 닿은 사슬 위에 있어야 한다.",
                    "ok": "모두 손을 떼고 마른 턱에 섰습니다.", "fail": "아직 마른 턱 밖에 남아 있습니다."},
 }
@@ -248,9 +248,12 @@ UG_COMMON = {"min": 35, "raw": [34, 3], "raw_n": [0.6, 0.7, 0.8, 0.85], "hp_min"
 CX["ultimate"] = dict(UG_COMMON, hp_n=[1, 1.3, 1, 1],
     acts=[{"boss": "cheonhyeong", "cuts": [25, 48, 73], "name": "천형수", "rounds": 95}, {"boss": "sugyeja", "cuts": [40, 75, 105], "name": "수계자", "rounds": 130}],
     board={"hide": True, "hand_mul": 0.6, "mechs": dict(cx_mechs(), **CX_WIPE), "wipe": ["wipe_engulf", "wipe_breathe"], "wipe_easy": []})
-SG["ultimate"] = dict(UG_COMMON, hp_n=[1, 0.7, 1, 1],
+SG_UG_MECHS = sg_mechs()
+SG_UG_MECHS["anchor"] = dict(SG_UG_MECHS["anchor"], pick=["front"], tell="바위손의 등에서 빛줄기가 팽팽해진다. 닻 칸에서 「당김 끊기」를 해야 한다.")
+SG_UG_MECHS["collapse"] = dict(SG_UG_MECHS["collapse"], picks=[["front"], ["front"], ["front"], ["front"]], tell="벽이 무너진다! 앞면 빛줄기 넷이 번호 순으로 당겨진다 — 한 라운드에 하나씩.")
+SG["ultimate"] = dict(UG_COMMON, hp_n=[1, 0.7, 1, 1], raw=[26, 3],
     dps=dict(UG_DPS, hp_k=80),
-    board={"hide": True, "hand_mul": 0.6, "front_w": [3, 9, 15, 21], "mechs": dict(sg_mechs(), **SG_WIPE), "wipe": ["wipe_gone", "wipe_anchor", "wipe_check"], "wipe_easy": []})
+    board={"hide": True, "hand_mul": 0.6, "front_w": [3, 9, 15, 21], "mech_mul": 0.35, "fall": dict(SG_BOARD["fall"], beyond=dict(SG_BOARD["fall"]["beyond"], rounds=6, say="벽에 끌려 방벽 너머로 넘어갔습니다! 6라운드 안에 돌아오는 틈에 서야 합니다.")), "mechs": dict(SG_UG_MECHS, **SG_WIPE), "wipe": ["wipe_gone", "wipe_anchor", "wipe_check"], "wipe_easy": []})
 CX["modes"]["ultimate"] = "무용담"
 SG["modes"]["ultimate"] = "무용담"
 UG_BOARD = {"boss": "cheonhyeong", "name": "무용담 · 천형수", "token": "ug_tok_cheonhyeong", "token_name": "숨결 패", "region": "rb_vault", "open_quest": "nrq_15", "level": 55,

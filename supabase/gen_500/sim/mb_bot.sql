@@ -80,7 +80,7 @@ begin
         t := (q #>> '{}')::int;
         if t > base then
           select y.owner_id into u from public.world_gw_members y where y.fight_id = fid and y.out_rounds = 0 and not y.rest and y.pos > base and not (y.owner_id = any (done_u))
-            and coalesce((b -> 'inside' -> y.owner_id::text ->> 'left')::int, 0) >= (hz ->> 'left')::int + 1
+            and coalesce((b -> 'inside' -> y.owner_id::text ->> 'left')::int, 0) >= (hz ->> 'left')::int
               + (select min(public.world_mb_dist(rb, t, gz::int)) from jsonb_array_elements_text(rb -> 'sub' -> 'gates') gz)
             order by public.world_mb_dist(rb, y.pos, t) limit 1;
           if u is null then
@@ -91,7 +91,7 @@ begin
             if u is null then continue; end if;
             select * into x from public.world_gw_members where fight_id = fid and owner_id = u;
             select e into tr from unnest(entry) e order by pg_temp.yh_mb_pd(rb, b, x.pos, e) limit 1;
-            if pg_temp.yh_mb_pd(rb, b, x.pos, tr) + 1 + public.world_mb_dist(rb, (rb -> 'sub' ->> 'start')::int, t) >= (hz ->> 'left')::int then
+            if pg_temp.yh_mb_pd(rb, b, x.pos, tr) + public.world_mb_dist(rb, (rb -> 'sub' ->> 'start')::int, t) >= (hz ->> 'left')::int then
               c := pg_temp.yh_mb_toward(rb, b, x.pos, tr, true);
             else c := x.pos; end if;
             perform pg_temp.yh_set(fid, x, 'attack', c, jsonb_build_object('_nosup', true));
@@ -122,7 +122,10 @@ begin
     end loop;
   end loop;
   for x in select * from public.world_gw_members y where y.fight_id = fid and y.out_rounds = 0 and not y.rest and y.pos > base and not (y.owner_id = any (done_u)) loop
-    c := case when gate is not null then pg_temp.yh_mb_toward(rb, b, x.pos, gate, false) else x.pos end;
+    select g0 into tr from (select gz::int g0, (select min(r0) from generate_series(f.round + greatest(0, public.world_mb_dist(rb, x.pos, gz::int) - 1), f.round + 20) r0
+        where (rb -> 'sub' -> 'gates' ->> ((r0 / coalesce((rb -> 'sub' ->> 'gate_every')::int, 3)) % jsonb_array_length(rb -> 'sub' -> 'gates')))::int = gz::int) arr
+      from jsonb_array_elements_text(coalesce(rb -> 'sub' -> 'gates', '[]'::jsonb)) gz) q0 order by arr nulls last limit 1;
+    c := case when tr is not null then pg_temp.yh_mb_toward(rb, b, x.pos, tr, false) when gate is not null then pg_temp.yh_mb_toward(rb, b, x.pos, gate, false) else x.pos end;
     perform pg_temp.yh_set(fid, x, 'attack', c, jsonb_build_object('_nosup', true));
     done_u := done_u || x.owner_id;
   end loop;
