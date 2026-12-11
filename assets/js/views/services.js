@@ -757,6 +757,13 @@ export function openStorage() {
   const offc = on('changed', ({ name } = {}) => { if (!box.isConnected) return offc(); if (!hit('invQuiet', name) && !localAct(name)) keepScroll(box, () => renderStorage(box)); });
 }
 
+export function openMarket() {
+  const m = openModal({ title: '거래소', wide: true, body: '<div class="fac-body"></div>' });
+  const box = $('.fac-body', m);
+  renderMarket(box);
+  const offc = on('changed', ({ name } = {}) => { if (!box.isConnected) return offc(); if (!hit('invQuiet', name) && !localAct(name)) keepScroll(box, () => renderMarket(box)); });
+}
+
 export async function renderStable(box) {
   box.innerHTML = loading();
   try {

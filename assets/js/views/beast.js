@@ -1,5 +1,6 @@
 import { rpc, act, store, emit, esc, icon, $, $$, toast, ask, openLayer, fmt, nameOf } from '../core.js';
-import { loading, errorBox, catalogList, rarRow, foldOpen } from './common.js';
+import { load, loading, errorBox, catalogList, rarRow, foldOpen } from './common.js';
+import { openStorage, openMarket } from './services.js';
 import { bgroup, bclear } from '../rtb.js';
 import { helpQ } from '../tips.js';
 import { BEAST } from '../rules.js';
@@ -156,6 +157,7 @@ function draw() {
         <span class="bs-where">${esc(where)}${helpQ([snap.here ? '' : BEAST.far, BEAST.nextLine((snap.next || []).map(x => x.name || nameOf(x))), BEAST.hotTip].filter(Boolean).join(' '), '짐승이 머무는 곳')}</span>
         ${snap.here ? '' : `<button class="btn small" data-bs-map="${esc(snap.region)}">${esc(BEAST.toMap)}</button>`}
         ${snap.here ? `<button class="btn small${me.inside ? '' : ' primary'}" data-bs="${me.inside ? 'leave' : 'enter'}" title="${esc(me.inside ? BEAST.leaveTip : BEAST.enterTip)}">${esc(me.inside ? BEAST.leave : BEAST.enter)}</button>` : ''}
+        ${me.inside ? `<button class="btn small" data-bs="storage">${icon('chest', 14)}<span>${esc(BEAST.storage)}</span></button><button class="btn small" data-bs="market">${icon('coin', 14)}<span>${esc(BEAST.market)}</span></button>` : ''}
         ${ride}
         <button class="btn small ghost" data-bs-zoom>${esc(zoomOn() ? BEAST.zoomAll : BEAST.zoomBack)}</button>
       </div>
@@ -203,6 +205,8 @@ async function onClick(e) {
   if (a === 'ride') { const rd = snap.ride, main = rd?.side === 'main'; if (!(await ask(BEAST.rideAsk(rd?.at === 'here' ? (main ? rd.mirror_name : rd.from_name) : (main ? snap.mirror_name : snap.region_name))))) return; if (busy) return; busy = true; try { const r = await act('world_beast_travel'); toast(BEAST.rideOk(r.location), 'ok'); } catch (er) { toast(er.message, 'error'); } finally { busy = false; } return reload(); }
   if (a === 'enter') { leftHere = false; return enter(); }
   if (a === 'leave') { leftHere = true; return doAct('leave', {}, () => emit('beastIn', null)); }
+  if (a === 'storage') return openStorage();
+  if (a === 'market') return openMarket();
   if (a === 'kinder_put') return pickPet();
   if (a === 'stall_put') return pickStall();
 }
@@ -221,10 +225,13 @@ function buyStall(id) {
   $('form', lay).addEventListener('submit', ev => { ev.preventDefault(); const q = Math.max(1, Math.min(o.qty, Number(ev.target.qty.value) || 1)); lay.close(); doAct('stall_buy', { offer: id, qty: q }, r => toast(r.content || BEAST.bought, 'ok')); });
 }
 
-function pickStall() {
-  const inv = store.character?.inventory || {}, list = Object.entries(inv).filter(([, n]) => n > 0).map(([id, n]) => ({ id, have: n }));
+async function pickStall() {
+  const inv = store.character?.inventory || {}, st = {};
+  try { const s = await load('world_storage_snapshot', undefined, { maxAge: 60000 }); if (s?.can_move) for (const i of s.items || []) st[i.item_id] = Number(i.qty) || 0; } catch {}
+  const all = { ...st }; for (const [id, n] of Object.entries(inv)) all[id] = (all[id] || 0) + (Number(n) || 0);
+  const list = Object.entries(all).filter(([, n]) => n > 0).map(([id, n]) => ({ id, have: n }));
   openItemPick({ title: BEAST.stallPut, rows: pickRows(list, catalogList() || []), note: BEAST.stallNote(snap.stalls, snap.rules?.stall), onDone: id => {
-    const have = inv[id] || 1;
+    const have = all[id] || 1;
     const lay = openLayer({ title: nameOf(id), body: `<form class="bs-stall"><label>${esc(BEAST.qty)} <input name="qty" type="number" min="1" max="${have}" value="1"></label> <label>${esc(BEAST.price)} <input name="price" type="number" min="1" value="10"></label> <button class="btn primary small" type="submit">${esc(BEAST.stallPut)}</button></form>` });
     $("form", lay).addEventListener('submit', ev => { ev.preventDefault(); const f = ev.target; lay.close(); doAct('stall_put', { item: id, qty: Number(f.qty.value), price: Number(f.price.value) }, () => toast(BEAST.stallOk, 'ok')); });
   } });

@@ -313,6 +313,10 @@ begin
     return jsonb_build_object('ok', true, 'pet', k.pet_id, 'item', got, 'item_name', (select item_name from public.world_item_catalog where item_id = got), 'inventory', inv);
   elsif p_act = 'stall_put' then
     if exists (select 1 from public.world_trade_offers o where o.seller_id = uid and o.status = 'open' and o.stall_until > now()) then raise exception '가판은 한 사람에 하나입니다.'; end if;
+    it := p_arg ->> 'item';
+    if coalesce((select (c2.inventory ->> it)::int from public.world_characters c2 where c2.owner_id = uid), 0) < (p_arg ->> 'qty')::int then
+      perform public.world_storage_take(it, (p_arg ->> 'qty')::int - coalesce((select (c2.inventory ->> it)::int from public.world_characters c2 where c2.owner_id = uid), 0));
+    end if;
     perform set_config('yh.beast_stall', '1', true);
     res := public.world_trade_offer_create(p_arg ->> 'item', (p_arg ->> 'qty')::int, (p_arg ->> 'price')::bigint);
     perform set_config('yh.beast_stall', '', true);

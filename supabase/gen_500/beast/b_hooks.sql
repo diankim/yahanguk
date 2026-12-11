@@ -96,7 +96,15 @@ select pg_temp.yh_fix('world_field_snapshot', array[
 
 select pg_temp.yh_fix('world_guard_action_context', array[
   $a$IF k = 'trade' AND (p ? 'unit_price' OR (p ? 'gil' AND NOT (p ? 'trade_id'))) AND (r.region_id IS NULL OR NOT r.is_safe_zone) THEN$a$,
-  $a$IF k = 'trade' AND (p ? 'unit_price' OR (p ? 'gil' AND NOT (p ? 'trade_id'))) AND (r.region_id IS NULL OR NOT r.is_safe_zone) AND coalesce(current_setting('yh.beast_stall', true), '') <> '1' THEN$a$]);
+  $a$IF k = 'trade' AND (p ? 'unit_price' OR (p ? 'gil' AND NOT (p ? 'trade_id'))) AND (r.region_id IS NULL OR NOT r.is_safe_zone) AND coalesce(current_setting('yh.beast_stall', true), '') <> '1' AND NOT public.world_beast_inside(new.actor_id) THEN$a$,
+  $a$IF k = 'trade' AND p ? 'unit_price' AND public.world_weak_safe(r.region_id) AND NOT public.world_weak_lift(new.actor_id, r.region_id, 'market') THEN$a$,
+  $a$IF k = 'trade' AND p ? 'unit_price' AND public.world_weak_safe(r.region_id) AND NOT public.world_weak_lift(new.actor_id, r.region_id, 'market') AND NOT public.world_beast_inside(new.actor_id) THEN$a$]);
+
+select pg_temp.yh_fix('world_storage_check', array[
+  $a$if not exists (select 1 from public.world_current_shop(p_uid)) then raise exception '창고는 안전지대에서만 열 수 있습니다.'; end if;
+  if public.world_weak_here(p_uid, 'storage') then$a$,
+  $a$if not exists (select 1 from public.world_current_shop(p_uid)) and not public.world_beast_inside(p_uid) then raise exception '창고는 안전지대나 큰 짐승 등 위 쉼터에서만 열 수 있습니다.'; end if;
+  if public.world_weak_here(p_uid, 'storage') and not public.world_beast_inside(p_uid) then$a$]);
 
 create or replace function public.world_beast_where()
  returns jsonb language plpgsql stable security definer set search_path to 'pg_catalog', 'public' as $f$

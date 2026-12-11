@@ -21,7 +21,7 @@ export const CHANGES = {
   idle: /idle/,
   skill: /skill|regular_give/,
   codex: /battle|gather|expedition|meisho_dig/,
-  storage: /craft_(item|batch)|storage|mount_acquire|travel|garden_act|trade_ship_part|enhance|outfit_design_weave|furn_weave|housing_expand|project_give|regular_give|kin_gift/,
+  storage: /craft_(item|batch)|storage|mount_acquire|travel|garden_act|trade_ship_part|enhance|outfit_design_weave|furn_weave|housing_expand|project_give|regular_give|kin_gift|beast_act/,
   storageIfUsed: /mount_acquire$|garden_act$|trade_ship_part$|craft_(item|batch)$|outfit_design_weave$|furn_weave$|housing_expand$|ultimate_buy$|project_give$|regular_give$/,
   enh: /enhance|dismantle|sell|discard|downgrade|market|trade|letter|ucomm|reset_identity|storage|overflow|gear_set_apply|equip/,
   dismantle: /dismantle|skill|craft|level|reset_identity|regular_give/,
