@@ -6,7 +6,7 @@ import { raidLocks, raidShadow, raidFlows } from './raid.js';
 import { hit as touched } from '../changes.js';
 import { GAMEDATA } from '../gamedata.js';
 import { helpQ, helpLine } from '../tips.js';
-import { weakSafe, TRAVEL_FAMILIAR, MOUNT_REALM, TOKEN_CAP, TOKEN_TIP, CARE, REALM_NAMES, ownerless, FINDS, NEOL } from '../rules.js';
+import { weakSafe, TRAVEL_FAMILIAR, MOUNT_REALM, TOKEN_CAP, TOKEN_TIP, CARE, REALM_NAMES, ownerless, FINDS, NEOL, BEAST } from '../rules.js';
 import { mountRealmBar, bindMountRealm, mountRow, mountFold, mountRealmSum, mountFavFirst, mountFavBtn, bindMountFav } from './services.js';
 
 function careHatch(r, i, d, tf) {
@@ -548,6 +548,7 @@ function drawDetail() {
       <header class="panel-head"><h2>${esc(r.region_name)}</h2>${isHere ? chip('현재 위치', 'accent') : ''}</header>
       <div class="panel-body">
         <p class="terr-line"><i></i>${esc(r.territory_name || '')} · ${esc(realmOf(r) === 'main' ? r.faction_control || ownerless(r.territory_id) : ownerless(r.territory_id))}${r.care ? ` · <b class="care-txt">돌봄 ${r.care.c}%</b>` : ''}${sealed.has(r.region_id) ? ' · <b class="sealed">봉연에 잠김</b>' : ''}${flows.has(r.region_id) ? ` · <b class="${flows.get(r.region_id) === 'flow' ? 'flowed' : 'dried'}">${esc(flows.get(r.region_id) === 'flow' ? NEOL.winName : NEOL.failName)}</b>` : ''}${shadow && shadow.region === r.region_name ? ` · <b class="shadow">${esc(shadowText(shadow))}</b>` : ''}</p>
+        ${mapData?.beast?.region === r.region_id ? `<p class="hint accent">${icon('route', 14)} ${esc(BEAST.mapLine(mapData.beast))}</p>` : ''}
         ${bjAt(r.region_id).map(m => `<p class="hint accent">${icon('chest', 14)} 펼친 ${esc(m.name)}이(가) 이곳을 가리킵니다 · 와서 「비장도 따라 파기」</p>`).join('')}
         <div class="chips">${zone?.is_safe_zone ? chip('안전지대', 'ok') : danger(r.danger_level)}${chip(nameOf(r.region_type))}${chip(`Lv.${r.min_level}+`)}</div>
         ${zone?.is_safe_zone ? `<p class="hint ok">${icon('shield', 14)} ${esc(zone.shop_name || '상점')}${weakSafe(r.region_id) ? ' · 빈약한 안전지대' : ` · 거래소${zone.has_stable ? ' · 마구간' : ''}`} · 전투 없음</p>` : ''}

@@ -75,7 +75,8 @@ select pg_temp.yh_fix('world_character_purge(uuid)', array[
   $a$  delete from public.world_mount_last where owner_id = p_uid;$a$,
   $a$  delete from public.world_mount_last where owner_id = p_uid;
   delete from public.world_beast_seats where owner_id = p_uid;
-  delete from public.world_beast_kinder where owner_id = p_uid;$a$]);
+  delete from public.world_beast_kinder where owner_id = p_uid;
+  delete from public.world_beast_rides where owner_id = p_uid;$a$]);
 
 create or replace function public.world_beast_brief(p_uid uuid)
  returns jsonb language plpgsql stable security definer set search_path to 'pg_catalog', 'public' as $f$

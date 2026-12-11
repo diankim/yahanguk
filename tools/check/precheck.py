@@ -4,7 +4,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 JS = ROOT / 'assets/js'
 
 ACCOUNT_TABLES = {
-    'world_sanctions', 'world_active_sessions', 'world_blocks', 'world_bug_reports', 'world_circle_members', 'world_economy_ledger',
+    'world_sanctions', 'world_beast_feeds', 'world_active_sessions', 'world_blocks', 'world_bug_reports', 'world_circle_members', 'world_economy_ledger',
     'world_expedition_hits', 'world_faction_base_activity_log', 'world_faction_donations', 'world_faction_request_claims',
     'world_faction_supply_claims', 'world_friend_notes', 'world_friends', 'world_gw_members', 'world_gw_records',
     'world_gwiryeong_log', 'world_legacy_marks', 'world_letter_sends', 'world_notify_prefs', 'world_party_loot_allocations',

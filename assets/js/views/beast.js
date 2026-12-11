@@ -20,10 +20,12 @@ export async function render(root) {
   el = root; snap = null; fx = []; target = null; chat = []; chatFor = 0;
   el.innerHTML = head() + loading();
   el.addEventListener('click', onClick);
+  document.addEventListener('visibilitychange', onVis);
   try { await loadBeast(); } catch { }
   await reload();
 }
-export function destroy() { bclear('beast'); clearTimeout(paintT); paintT = null; round = 0; clearTimeout(reloadT); clearTimeout(fxT); el = null; cv = null; }
+const onVis = () => { if (!el) return; if (document.hidden) { bclear('beast'); round = 0; } else reload(); };
+export function destroy() { document.removeEventListener('visibilitychange', onVis); bclear('beast'); clearTimeout(paintT); paintT = null; round = 0; clearTimeout(reloadT); clearTimeout(fxT); el = null; cv = null; }
 
 const head = (sub = '') => `<div class="view-head"><div><p class="eyebrow">${icon('map', 14)} 큰 짐승${sub ? ` · ${esc(sub)}` : ''}</p><h1>등 위 쉼터</h1></div><div class="head-actions">${helpQ(BEAST.tip(snap?.rules), '쉼터 안내')}</div></div>`;
 
@@ -68,7 +70,7 @@ function paint() {
   const wait = paintAt + 1200 - Date.now();
   if (wait > 0) { if (!paintT) paintT = setTimeout(() => { paintT = null; paint(); }, wait); return; }
   paintAt = Date.now();
-  fx = fx.filter(e => e.until > Date.now());
+  fx = fx.filter(e => e.until > Date.now()).slice(-8);
   spots = placeFolks(snap.folks?.list || [], seatOf);
   const phase = PH[store.env?.phase?.key] || 'dusk', wx = WX[store.env?.weather?.key] || 'clear';
   try { paintShelter(cv.getContext('2d'), phase, wx, { folks: spots, pets: snap.kinder || [], fx }); } catch (e) { console.error(e); }

@@ -34,10 +34,11 @@ create table if not exists public.world_beast_feeds (owner_id uuid not null, day
 create table if not exists public.world_beast_kinder (
   owner_id uuid primary key, pet_id text, at timestamptz, until timestamptz, day date, n int not null default 0, was jsonb);
 create index if not exists idx_world_beast_kinder_until on public.world_beast_kinder (until desc);
+create table if not exists public.world_beast_rides (owner_id uuid not null, day date not null, primary key (owner_id, day));
 alter table public.world_trade_offers add column if not exists stall_until timestamptz;
 create index if not exists idx_world_trade_offers_stall on public.world_trade_offers (stall_until) where stall_until is not null;
 do $d$ declare t text; begin
-  foreach t in array array['world_beast', 'world_beast_seats', 'world_beast_feeds', 'world_beast_kinder'] loop
+  foreach t in array array['world_beast', 'world_beast_seats', 'world_beast_feeds', 'world_beast_kinder', 'world_beast_rides'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from public, anon, authenticated', t);
   end loop;
@@ -172,6 +173,7 @@ begin
     on conflict (owner_id) do update set round = b.round, seat = it, at = now(), last_at = now(),
       min_at = case when x.min_at > now() - interval '1 minute' then x.min_at else now() end, min_n = case when x.min_at > now() - interval '1 minute' then x.min_n + 1 else 1 end;
     perform realtime.send(jsonb_build_object('k', 'seat', 'who', uid, 'seat', it, 'quiet', coalesce(s.quiet, false)), 'act', 'beast:' || b.round, true);
+    perform public.world_title_award_check(uid, 'beast');
     return jsonb_build_object('ok', true, 'seat', it);
   elsif p_act = 'emote' then
     it := p_arg ->> 'key';
@@ -187,6 +189,7 @@ begin
     if not (s.last_key is not distinct from it and s.last_to is not distinct from to_id and s.last_at > now() - make_interval(secs => (ru ->> 'same_s')::int)) then
       perform realtime.send(jsonb_build_object('k', 'emote', 'who', uid, 'key', it, 'to', to_id, 'quiet', s.quiet), 'act', 'beast:' || b.round, true);
     end if;
+    if (s.emotes + 1) % 10 = 0 then perform public.world_title_award_check(uid, 'beast'); end if;
     return jsonb_build_object('ok', true, 'emotes', s.emotes + 1);
   elsif p_act = 'quiet' then
     update public.world_beast_seats set quiet = coalesce((p_arg ->> 'on')::boolean, not quiet), last_at = now() where owner_id = uid returning quiet into res;
@@ -203,6 +206,7 @@ begin
     if not found then raise exception '오늘은 이미 먹이를 주었습니다.'; end if;
     inv := case when (inv ->> it)::int <= 1 then inv - it else jsonb_set(inv, array[it], to_jsonb((inv ->> it)::int - 1)) end;
     update public.world_characters set inventory = inv where owner_id = uid;
+    perform public.world_title_award_check(uid, 'beast');
     return jsonb_build_object('ok', true, 'inventory', inv, 'total', (select count(*) from public.world_beast_feeds));
   elsif p_act = 'kinder_put' then
     it := p_arg ->> 'pet';

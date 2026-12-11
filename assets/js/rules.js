@@ -741,6 +741,7 @@ export const LV_SYNC = {
 export const BEAST = {
   tip: r => `건넛누리를 천천히 떠도는 큰 짐승입니다. 등 위에 사람들이 머무는 쉼터가 있어, 짐승이 머무는 지역에 서 있으면 올라가 자리를 고르고 다른 조사원과 감정 표현을 나눌 수 있습니다. 짐승은 ${r?.stay_h ?? 72}시간마다 조사원들이 많이 돌본 이웃 지역으로 옮겨 갑니다. 모닥불·온천에 앉아 있으면 함께 앉은 사람 수만큼 조금 더 회복합니다. 하루 한 번 건넛누리 식재료를 먹이면 쉼터가 차츰 꾸며집니다. 동무 유치원에 동무를 맡기면 ${r?.kinder?.hours ?? 4}시간 뒤 친밀도가 오르고 작은 선물을 물어 옵니다. 가판에 올린 물품은 거래소에도 함께 나옵니다. 쉼터 그림의 큰 짐승은 생성형 AI로 그린 그림을 바탕으로 했습니다.`,
   tile: '큰 짐승 쉼터',
+  mapLine: b => `큰 짐승이 머묾 · ${b?.leave_at ? `떠나기까지 ${BEAST.until(b.leave_at)}` : ''} · 와서 「큰 짐승 쉼터」`,
   tileTip: b => `큰 짐승이 여기 머뭅니다 · 등 위 쉼터에 ${b?.n || 0}명${b?.leave_at ? ` · ${BEAST.left(BEAST.until(b.leave_at))}` : ''}`,
   until: t => { const ms = new Date(t) - Date.now(); if (ms <= 0) return '곧'; const h = Math.floor(ms / 3600000), m = Math.ceil(ms % 3600000 / 60000); return h ? `${h}시간 ${m}분` : `${m}분`; },
   closed: '큰 짐승이 아직 보이지 않습니다.',
