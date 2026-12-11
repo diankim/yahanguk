@@ -396,7 +396,7 @@ const SKILL_GAIN = {
   smithing: '제작·분해 +12', carpentry: '제작·분해 +12', artifice: '제작·분해 +12', wardcraft: '제작·분해 +12', weaving: '제작·분해 +12', leatherwork: '제작·분해 +12',
   alchemy: '제작 +12', cooking: '요리 +12', tracking: '탐색 +5 · 이야기 +10 · 이동 +3',
 };
-const SKILL_CAP = 50;
+const SKILL_CAP = 55;
 const lineXp = r => { if (r <= 1) return 0; const n = Math.max(0, r - 30); return 4 * r * r + 76 * r - 80 + n * (n + 1) * (2 * n + 1); };
 const SKILL_NAME = { sealing: '봉인술', guarding: '막기', formation: '진법', bloodcraft: '혈투', spear: '창술' };
 const mineOnly = (cats, c) => cats.filter(x => !COMBAT_LINES.includes(x) || x === JOB_LINE[c?.job_key]);
@@ -433,7 +433,7 @@ async function skills(body) {
   const otherLines = COMBAT_LINES.filter(k => foreignLine(k, c) && groups[k]);
   const otherHtml = otherLines.length ? `<details class="sk-other" data-fold="sk-other" ${foldOpen('sk-other', false) ? 'open' : ''}><summary>다른 직업 기술 <small class="muted">${otherLines.length}계열 · 지금 직업이 아니면 효과가 없습니다</small></summary><div class="sk-lines">${otherLines.map(k => line(k, true)).join('')}</div></details>` : '';
   const KN = Object.fromEntries(BRANCHES.flatMap(([, , , cats]) => cats.map(k => [k, SKILL_NAME[k] || nameOf(k)])));
-  body.innerHTML = `<div class="notice">${icon('help', 18)}<div><b>숙련과 기술</b><span>기술은 행동을 되풀이할수록 오르는 계열별 단계(최고 50)입니다. 전투 계열은 직업마다 하나(${Object.entries(JOB_LINE).map(([j, l]) => `${esc(JOBS[j]?.name || j)} ${esc(SKILL_NAME[l] || nameOf(l))}`).join(' · ')})이고 분석·막기·응급 처치는 모두가 함께 씁니다(분석은 요괴의 수법 낌새를 본 턴에 행동하면 오릅니다). 단계마다 기술을 익히고, 13·30단계에는 추가 기술(직업 전투 계열은 사격을 빼고 13·30단계도 택일), 24·43단계에는 둘 중 하나를 고르는 기술, 50단계에는 가장 강한 숙달 기술이 있습니다. 네모를 누르면 그 단계의 기술이 펼쳐집니다(빨간 점: 고를 기술이 있음).</span></div></div>
+  body.innerHTML = `<div class="notice">${icon('help', 18)}<div><b>숙련과 기술</b><span>기술은 행동을 되풀이할수록 오르는 계열별 단계(최고 55)입니다. 전투 계열은 직업마다 하나(${Object.entries(JOB_LINE).map(([j, l]) => `${esc(JOBS[j]?.name || j)} ${esc(SKILL_NAME[l] || nameOf(l))}`).join(' · ')})이고 분석·막기·응급 처치는 모두가 함께 씁니다(분석은 요괴의 수법 낌새를 본 턴에 행동하면 오릅니다). 단계마다 기술을 익히고, 13·30단계에는 추가 기술(직업 전투 계열은 사격을 빼고 13·30단계도 택일), 24·43단계에는 둘 중 하나를 고르는 기술, 50단계에는 가장 강한 숙달 기술이, 55단계에는 수치가 조금 더 오르는 기술이 있습니다. 네모를 누르면 그 단계의 기술이 펼쳐집니다(빨간 점: 고를 기술이 있음).</span></div></div>
     ${Object.keys(groups).length ? `<div class="skill-groups">${[['combat'], ['gathering', 'investigation'], ['crafting']].map(col => `<div class="sk-col">${col.map(key => BRANCHES.find(b => b[0] === key)).map(([k, n, ico, cats]) => panel(`${n} 숙련 · ${fmt.num(c[k + '_rank'] || 1)}단계`,
       `<div class="sk-lines">${mineOnly(cats, c).map(k => line(k)).join('')}</div>${k === 'combat' ? otherHtml : ''}`, { ico, cls: 'compact' })).join('')}</div>`).join('')}</div>`
     : empty('익힌 기술 정보가 없습니다.')}
