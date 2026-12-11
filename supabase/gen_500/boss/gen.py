@@ -139,7 +139,7 @@ def boss(key, extra):
     return r
 
 CX = boss('cheonhyeong', {
-    "raw_n": [0.6, 0.95, 0.8, 0.85],
+    "raw_n": [0.6, 0.85, 0.8, 0.85],
     "name": "천형수", "who": "천형수", "fight": "갈무리 터", "place": "갈무리 터", "arc": "5.0 본편", "region": "rb_vault", "ev": "cx_win",
     "quest": "nrq_5", "quest_name": "본편 5장", "story_gate": "nrq_6:2", "hard_quest": "nrq_6", "hard_quest_name": "본편 6장",
     "modes": {"story": "이야기판", "hard": "깊은 보관실"},
