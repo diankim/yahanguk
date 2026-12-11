@@ -101,6 +101,8 @@ def gate(rid):
 
 
 import heapq
+for a, b in L.OPEN_WITH.items():
+    if order[b] < order[a]: order[a] = order[b]
 nbs = {r['id']: [n for n in r['nb'] if n in RID] for r in R}
 start = [r['id'] for r in R if any(n not in RID for n in r['nb'])]
 for dest in sorted(RID, key=lambda x: order[x]):
