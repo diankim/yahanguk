@@ -95,15 +95,21 @@ begin
   if here = b.region_id then return coalesce((res -> 'here' ->> p_key)::numeric, 0); end if;
   if here in (select n from public.world_region_neighbors(b.region_id) n join public.world_map_regions a on a.region_id = n join public.world_map_regions z on z.region_id = b.region_id where a.territory_id = z.territory_id) then
     return coalesce((res -> 'near' ->> p_key)::numeric, 0); end if;
-  select public.world_domain_rules() -> r.territory_id -> 'twins' ->> b.region_id into tw from public.world_map_regions r where r.region_id = b.region_id;
+  tw := public.world_beast_mirror(b.region_id);
   if here = tw then return round(coalesce((res -> 'here' ->> p_key)::numeric, 0) * 0.5, 2); end if;
   return 0;
 end $f$;
 
+create or replace function public.world_beast_mirror(p_region text)
+ returns text language sql stable security definer set search_path to 'pg_catalog', 'public' as $f$
+  select public.world_domain_rules() -> r.territory_id -> 'twins' ->> r.region_id from public.world_map_regions r where r.region_id = p_region
+$f$;
+
 create or replace function public.world_beast_here(p_uid uuid)
  returns boolean language sql stable security definer set search_path to 'pg_catalog', 'public' as $f$
-  select exists (select 1 from public.world_characters c join public.world_map_regions r on r.region_name = c.location join public.world_beast b on b.region_id = r.region_id
-   where c.owner_id = p_uid and c.downed_at is null and (c.travel_arrives_at is null or c.travel_arrives_at <= now()))
+  select exists (select 1 from public.world_characters c join public.world_map_regions r on r.region_name = c.location join public.world_beast b on r.region_id in (b.region_id, public.world_beast_mirror(b.region_id))
+   where c.owner_id = p_uid and c.downed_at is null and (c.travel_arrives_at is null or c.travel_arrives_at <= now())
+     and public.world_region_open(p_uid, r.region_id))
 $f$;
 
 create or replace function public.world_beast_view()
@@ -122,6 +128,7 @@ begin
   select jsonb_build_object('offer_id', o.offer_id, 'item', o.item_id, 'qty', o.quantity, 'price', o.unit_price, 'until', o.stall_until) into st
     from public.world_trade_offers o where o.seller_id = uid and o.status = 'open' and o.stall_until > now() limit 1;
   return jsonb_build_object('open', true, 'round', b.round, 'region', b.region_id,
+    'mirror', public.world_beast_mirror(b.region_id), 'mirror_name', (select region_name from public.world_map_regions where region_id = public.world_beast_mirror(b.region_id)),
     'region_name', (select region_name from public.world_map_regions where region_id = b.region_id),
     'leave_at', b.since + make_interval(hours => (ru ->> 'stay_h')::int), 'next', public.world_beast_next(b.region_id, b.since, (ru ->> 'next_n')::int),
     'here', public.world_beast_here(uid), 'folks', public.world_scene_folks(rows), 'seats', seats,
@@ -142,7 +149,11 @@ begin
     'ride', case when b.prev_region is not null then jsonb_build_object('from', b.prev_region,
         'from_name', (select region_name from public.world_map_regions where region_id = b.prev_region),
         'used', exists (select 1 from public.world_beast_rides x where x.owner_id = uid and x.day = today),
-        'at', (select case r.region_id when b.region_id then 'here' when b.prev_region then 'prev' end from public.world_characters c join public.world_map_regions r on r.region_name = c.location where c.owner_id = uid)) end,
+        'mirror_name', (select region_name from public.world_map_regions where region_id = public.world_beast_mirror(b.prev_region)),
+        'at', (select case when r.region_id = b.region_id or r.region_id = public.world_beast_mirror(b.region_id) then 'here' when r.region_id = b.prev_region or r.region_id = public.world_beast_mirror(b.prev_region) then 'prev' end
+                 from public.world_characters c join public.world_map_regions r on r.region_name = c.location where c.owner_id = uid),
+        'side', (select case when r.region_id in (public.world_beast_mirror(b.region_id), public.world_beast_mirror(b.prev_region)) then 'main' else 'hanul' end
+                 from public.world_characters c join public.world_map_regions r on r.region_name = c.location where c.owner_id = uid)) end,
     'rules', ru);
 end $f$;
 
@@ -285,9 +296,10 @@ begin
     if c.downed_at is not null or coalesce(c.is_dead, false) then raise exception '전투불능 상태에서는 탈 수 없습니다.'; end if;
     if b.prev_region is null then raise exception '짐승이 아직 한 곳에만 머물렀습니다.'; end if;
     it := (select r.region_id from public.world_map_regions r where r.region_name = c.location);
-    if it is distinct from b.region_id and it is distinct from b.prev_region then raise exception '짐승이 지금 머무는 곳이나 바로 전에 머문 곳에 서 있어야 합니다.' using hint = 'beast_far'; end if;
-    to_id := null;
-    got := case when it = b.region_id then b.prev_region else b.region_id end;
+    got := case it when b.region_id then b.prev_region when b.prev_region then b.region_id
+      when public.world_beast_mirror(b.region_id) then public.world_beast_mirror(b.prev_region)
+      when public.world_beast_mirror(b.prev_region) then public.world_beast_mirror(b.region_id) end;
+    if it is null or got is null then raise exception '짐승이 지금 머무는 곳이나 바로 전에 머문 곳(또는 그 본토 짝 지역)에 서 있어야 합니다.' using hint = 'beast_far'; end if;
     if not public.world_region_open(uid, got) then raise exception '아직 갈 수 없는 지역입니다.'; end if;
     if coalesce((select r.min_level from public.world_map_regions r where r.region_id = got), 1) > c.level then raise exception '레벨이 모자라 그쪽으로 건너갈 수 없습니다.'; end if;
     if public.world_my_fight(uid) is not null then raise exception '싸우는 중에는 탈 수 없습니다.'; end if;
@@ -317,7 +329,7 @@ do $g$ declare f text; begin
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
     execute format('grant execute on function public.%s to authenticated, service_role', f);
   end loop;
-  foreach f in array array['world_beast_rules()', 'world_beast_regions()', 'world_beast_next(text,timestamptz,integer)', 'world_beast_move(timestamptz)', 'world_beast_fx(text)', 'world_beast_here(uuid)', 'world_beast_kinder_roll(uuid,text)'] loop
+  foreach f in array array['world_beast_rules()', 'world_beast_regions()', 'world_beast_next(text,timestamptz,integer)', 'world_beast_move(timestamptz)', 'world_beast_fx(text)', 'world_beast_here(uuid)', 'world_beast_mirror(text)', 'world_beast_kinder_roll(uuid,text)'] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
   end loop;
 end $g$;

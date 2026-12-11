@@ -4866,6 +4866,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .bs-stall input { width: 90px; }
 @media (max-width: 899px) { .bs-wrap { grid-template-columns: minmax(0, 1fr); } }
 .beast-mark { pointer-events: none; }
+.beast-mark.mirror { opacity: .6; }
 .beast-mark .bm-body { fill: var(--gold, #e0b44a); stroke: var(--bg); stroke-width: .9; }
 .beast-mark .bm-legs { stroke: var(--gold, #e0b44a); stroke-width: 1.7; stroke-linecap: round; }
 .beast-mark .bm-edge { fill: none; stroke: var(--bg); stroke-width: 3.6; stroke-linecap: round; }

@@ -100,13 +100,14 @@ function draw() {
   const stall = me.stall ? `<span class="small">${esc(nameOf(me.stall.item))} ×${me.stall.qty} · ${fmt.jeon(me.stall.price)} · ${esc(untilText(me.stall.until))}</span> <button class="btn small" data-bs="stall_take">${esc(BEAST.stallTake)}</button>`
     : `<button class="btn small" data-bs="stall_put" ${snap.here ? '' : 'disabled'} data-here="가판 펼치기">${esc(BEAST.stallPut)}</button>`;
   const sl = (snap.stall_list || []).map(o => `<li class="bs-stl ${rarRow(o.item)}"><span>${esc(nameOf(o.item))} ×${o.qty} · ${fmt.jeon(o.price)} · <span class="muted">${esc(o.seller || '')}</span></span>${o.mine ? '' : `<button class="btn small" data-bs-buy="${o.offer}" ${snap.here ? '' : 'disabled'} data-here="가판에서 사기">${esc(BEAST.buy)}</button>`}</li>`).join('');
-  const rd = snap.ride, ride = rd ? `<p class="small">${esc(BEAST.rideLine(snap.region_name, rd.from_name))}</p>${rd.used ? `<p class="muted small">${esc(BEAST.rideUsed)}</p>` : `<button class="btn small" data-bs="ride" ${rd.at ? '' : 'disabled'} data-here="지름길 타기">${esc(BEAST.ride(rd.at === 'here' ? rd.from_name : snap.region_name))}</button>${rd.at ? '' : ` <span class="muted small">${esc(BEAST.rideFar)}</span>`}`}` : '';
+  const rd = snap.ride, main = rd?.side === 'main', rHere = main ? snap.mirror_name : snap.region_name, rPrev = main ? rd?.mirror_name : rd?.from_name;
+  const ride = rd ? `<p class="small">${esc(BEAST.rideLine(rHere, rPrev))}</p>${rd.used ? `<p class="muted small">${esc(BEAST.rideUsed)}</p>` : `<button class="btn small" data-bs="ride" ${rd.at ? '' : 'disabled'} data-here="지름길 타기">${esc(BEAST.ride(rd.at === 'here' ? rPrev : rHere))}</button>${rd.at ? '' : ` <span class="muted small">${esc(BEAST.rideFar)}</span>`}`}` : '';
   const draft = $('.bs-say input', el)?.value || '';
   el.innerHTML = head(snap.region_name) + `
     <div class="bs-wrap">
       <div class="bs-scene"><canvas width="${CROP.w}" height="${CROP.h}"></canvas><div class="bs-tags"></div></div>
       <div class="bs-side">
-        ${panel(BEAST.whereTitle, `<p>${esc(BEAST.where(snap.region_name, untilText(snap.leave_at)))}</p>${snap.here ? '' : `<p class="muted small">${esc(BEAST.far)}</p><button class="btn small" data-bs-map="${esc(snap.region)}">${esc(BEAST.toMap)}</button>`}<p class="muted small">${esc(BEAST.nextLine((snap.next || []).map(x => x.name || nameOf(x))))}</p>${ride}`)}
+        ${panel(BEAST.whereTitle, `<p>${esc(BEAST.where(snap.region_name, untilText(snap.leave_at)))}</p>${snap.mirror_name ? `<p class="small">${esc(BEAST.mirrorLine(snap.mirror_name))}</p>` : ''}${snap.here ? '' : `<p class="muted small">${esc(BEAST.far)}</p><button class="btn small" data-bs-map="${esc(snap.region)}">${esc(BEAST.toMap)}</button>`}<p class="muted small">${esc(BEAST.nextLine((snap.next || []).map(x => x.name || nameOf(x))))}</p>${ride}`)}
         ${panel(BEAST.seatTitle, `<div class="chips">${seats}</div><label class="small"><input type="checkbox" data-bs-quiet ${me.quiet ? 'checked' : ''} ${me.seat ? '' : 'disabled'}> ${esc(BEAST.quiet)}</label>`)}
         ${panel(BEAST.emoteTitle, `<p class="small">${esc(BEAST.target)} <select data-bs-to><option value="">${esc(BEAST.noTarget)}</option>${others.map(f => `<option value="${f.id}" ${f.id === target ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></p><div class="chips">${emotes}</div>${snap.more ? `<p class="muted small">${esc(BEAST.more(snap.more))}</p>` : ''}`)}
         ${snap.here ? panel(BEAST.chatTitle, `<div class="bs-chat"><ul>${chatHtml()}</ul><form class="bs-say"><input name="t" maxlength="500" autocomplete="off" placeholder="${esc(BEAST.chatPh)}"><button class="btn small primary" type="submit">${esc(BEAST.chatSend)}</button></form></div>`) : ''}
@@ -142,7 +143,7 @@ async function onClick(e) {
   const a = b.dataset.bs;
   if (a === 'kinder_take') return doAct(a, {}, r => toast(BEAST.kinderGot(PETS[r.pet]?.name, r.item_name), 'ok', 6000));
   if (a === 'stall_take') { if (!(await ask(BEAST.stallTakeAsk))) return; return doAct(a); }
-  if (a === 'ride') { if (!(await ask(BEAST.rideAsk(snap.ride?.at === 'here' ? snap.ride.from_name : snap.region_name)))) return; if (busy) return; busy = true; try { const r = await act('world_beast_travel'); toast(BEAST.rideOk(r.location), 'ok'); } catch (er) { toast(er.message, 'error'); } finally { busy = false; } return reload(); }
+  if (a === 'ride') { const rd = snap.ride, main = rd?.side === 'main'; if (!(await ask(BEAST.rideAsk(rd?.at === 'here' ? (main ? rd.mirror_name : rd.from_name) : (main ? snap.mirror_name : snap.region_name))))) return; if (busy) return; busy = true; try { const r = await act('world_beast_travel'); toast(BEAST.rideOk(r.location), 'ok'); } catch (er) { toast(er.message, 'error'); } finally { busy = false; } return reload(); }
   if (a === 'kinder_put') return pickPet();
   if (a === 'stall_put') return pickStall();
 }

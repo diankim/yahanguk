@@ -101,7 +101,7 @@ select pg_temp.yh_fix('world_guard_action_context', array[
 create or replace function public.world_beast_where()
  returns jsonb language plpgsql stable security definer set search_path to 'pg_catalog', 'public' as $f$
 begin
-  return (select jsonb_build_object('region', b.region_id, 'round', b.round, 'leave_at', b.since + make_interval(hours => (public.world_beast_rules() ->> 'stay_h')::int)) from public.world_beast b where b.id = 1);
+  return (select jsonb_build_object('region', b.region_id, 'mirror', public.world_beast_mirror(b.region_id), 'round', b.round, 'leave_at', b.since + make_interval(hours => (public.world_beast_rules() ->> 'stay_h')::int)) from public.world_beast b where b.id = 1);
 end $f$;
 revoke all on function public.world_beast_where() from public, anon, authenticated;
 grant execute on function public.world_beast_where() to authenticated;
