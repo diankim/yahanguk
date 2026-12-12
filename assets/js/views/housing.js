@@ -249,9 +249,9 @@ function paint() {
   if (isYard()) {
     const ye = snap.yard_env || { phase: store.env?.phase?.key, weather: store.env?.weather?.key }, { phase, wx } = yardEnv(ye), env = { phase: ye.phase, weather: ye.weather };
     const fence = PAPER[state.paper]?.scene || 'stone', ground = GROUND[state.ground]?.scene || 'grass';
-    g.putImageData(paintYard(room, () => room.render(state, { sel, bad: false, bg: '#000000', pets: drawn, env, sway: performance.now(), glow: phase !== 'day' }), () => room.render({ paper: state.paper, ground: state.ground, items: [], wall: [] }, { bg: '#000000' }), { phase, wx, fence, ground }), 0, 0);
+    g.putImageData(paintYard(room, () => room.render(state, { sel, bad: false, bg: '#000000', pets: drawn, env, sway: performance.now(), anim: performance.now(), glow: phase !== 'day' }), () => room.render({ paper: state.paper, ground: state.ground, items: [], wall: [] }, { bg: '#000000' }), { phase, wx, fence, ground }), 0, 0);
   } else {
-    const img = room.render(state, { sel, bad: false, bg: /^#[0-9a-f]{6}$/i.test(bg) ? bg : '#1b1d24', pets: drawn, drawings: snap.drawings || {}, env: store.env ? { phase: store.env.phase?.key, weather: store.env.weather?.key } : null });
+    const img = room.render(state, { sel, bad: false, bg: /^#[0-9a-f]{6}$/i.test(bg) ? bg : '#1b1d24', pets: drawn, drawings: snap.drawings || {}, env: store.env ? { phase: store.env.phase?.key, weather: store.env.weather?.key } : null, anim: performance.now() });
     g.putImageData(img, 0, 0);
   }
   if (pick && hover) ghost(g);
@@ -269,7 +269,7 @@ function loop() {
   const step = t => {
     if (!el || !cv) return;
     raf = requestAnimationFrame(step);
-    if (!pets.length && !fx.length && !folks.length && !state?.items?.some(x => (x.f?.length && FUR[x.k]?.tank) || (isYard() && FUR[x.k]?.sway))) return;
+    if (!pets.length && !fx.length && !folks.length && !state?.items?.some(x => (x.f?.length && FUR[x.k]?.tank) || FUR[x.k]?.anim || (isYard() && FUR[x.k]?.sway))) return;
     if (t - lastDraw < 125 || document.hidden) return;
     lastDraw = t; pets.forEach(tickPet); folks.forEach(tickFolk); fx = fx.filter(f => f.until > Date.now()); paint();
   };
@@ -920,9 +920,9 @@ function walkable(kind) {
     const f = FUR[it.k]; if (!f || f.layer !== 'floor') continue;
     const [w, d] = dimsOf(it);
     for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) {
-      if (f.pet === 'bed' || f.pet === 'bowl' || f.pet === 'toy') spots[f.pet].push([x, y]); else block.add(`${x},${y}`);
+      if (f.pet === 'bed' || f.pet === 'bowl' || f.pet === 'toy') spots[f.pet].push([x, y, f.nap || 0]); else block.add(`${x},${y}`);
       if (f.pet === 'perch') spots.perch.push([x, y, f.top || 1]);
-      if (f.pet && kind && f.petKind === kind) spots.fav.push([x, y, f.pet, f.top || 0]);
+      if (f.pet && kind && f.petKind === kind) spots.fav.push([x, y, f.pet, f.top || f.nap || 0]);
     }
   }
   for (const it of state.items) { const f = FUR[it.k]; if (f?.layer === 'rug' && f.pet === 'bed') { const [w, d] = dimsOf(it); for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) spots.bed.push([x, y]); } }
@@ -967,7 +967,7 @@ function tickPet(pet) {
   pet.f++;
   if (pet.path.length) {
     const [tx, ty] = pet.path[0], dx = tx - pet.x, dy = ty - pet.y, sp = 0.14;
-    if (Math.abs(dx) + Math.abs(dy) <= sp) { pet.x = tx; pet.y = ty; pet.path.shift(); if (!pet.path.length) { pet.state = pet.next || 'idle'; if (pet.state === 'perch') pet.z = pet.top * ZU; pet.wait = pet.state === 'sleep' ? 60 : pet.state === 'perch' ? 40 : pet.state === 'idle' ? 10 + Math.random() * 30 : 24; } }
+    if (Math.abs(dx) + Math.abs(dy) <= sp) { pet.x = tx; pet.y = ty; pet.path.shift(); if (!pet.path.length) { pet.state = pet.next || 'idle'; if (pet.state === 'perch' || (pet.state === 'sleep' && pet.top)) pet.z = pet.top * ZU; pet.wait = pet.state === 'sleep' ? 60 : pet.state === 'perch' ? 40 : pet.state === 'idle' ? 10 + Math.random() * 30 : 24; } }
     else { pet.x += Math.sign(dx) * Math.min(sp, Math.abs(dx)); pet.y += Math.sign(dy) * Math.min(sp, Math.abs(dy)); pet.flip = (dx - dy) < 0; pet.state = 'walk'; }
     return;
   }
@@ -977,14 +977,14 @@ function tickPet(pet) {
   const pickOf = list => list[Math.floor(Math.random() * list.length)];
   pet.z = 0; pet.top = 0;
   if (r < 0.3 && w.spots.fav.length) { target = pickOf(w.spots.fav); next = PET_GO[target[2]] || 'idle'; pet.top = target[3]; }
-  else if (r < 0.44 && w.spots.bed.length) { target = pickOf(w.spots.bed); next = 'sleep'; }
+  else if (r < 0.44 && w.spots.bed.length) { target = pickOf(w.spots.bed); next = 'sleep'; pet.top = target[2] || 0; }
   else if (r < 0.52 && w.spots.bowl.length) { target = pickOf(w.spots.bowl); next = 'eat'; }
   else if (r < 0.6 && w.spots.toy.length) { target = pickOf(w.spots.toy); next = 'play'; }
   else if (r < 0.68 && w.spots.perch.length) { target = pickOf(w.spots.perch); next = 'perch'; pet.top = target[2]; }
   else { const free = []; for (let x = 0; x < w.N; x++) for (let y = 0; y < w.N; y++) if (w.ok(x, y)) free.push([x, y]); target = pickOf(free); }
   const path = target && pathTo(w, sx, sy, target[0], target[1]);
   pet.x = sx; pet.y = sy;
-  if (path && path.length) { pet.path = path; pet.next = next; } else { const here = target && target[0] === sx && target[1] === sy; pet.state = here ? next : 'idle'; if (here && next === 'perch') pet.z = pet.top * ZU; pet.wait = 20; }
+  if (path && path.length) { pet.path = path; pet.next = next; } else { const here = target && target[0] === sx && target[1] === sy; pet.state = here ? next : 'idle'; if (here && (next === 'perch' || (next === 'sleep' && pet.top))) pet.z = pet.top * ZU; pet.wait = 20; }
 }
 function drawPetIn(c, pet) {
   const [sx, sy] = c.iso(pet.x + .5, pet.y + .5, pet.z || 0);

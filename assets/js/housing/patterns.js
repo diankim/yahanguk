@@ -139,6 +139,14 @@ export const WALL_PAT = {
     if (Math.abs(q - .82) < .015 || Math.abs(q - .02) < .015) return wd[side];
     return hash(x, y) < .03 ? wl[side] : wc[side];
   },
+  breath(pp, side, t, z, wc, wl, wd) {
+    if (z < 10) return ((t * 6) % 1) < .5 ? C(pp.f, side, .9) : wd[side];
+    if (z < 11.4) return C(pp.f, side);
+    const row = Math.floor((z - 11) / 16), off = row % 2 ? .5 : 0, dx = (((t * 1.5 + off) % 1) - .5) * 10.7, dz = ((z - 11) % 16) - 4, r = Math.hypot(dx, dz * 1.3);
+    if (dz > -1 && r < 1.4) return C(pp.f, side);
+    if (dz > -1 && r > 2.6 && r < 7.2 && (r % 2.2) < .9) return wl[side];
+    return wc[side];
+  },
 };
 
 export const FLOOR_PAT = {
@@ -195,5 +203,12 @@ export const FLOOR_PAT = {
     const px = (gx * 3) % 1, py = (gy * 3) % 1, off = Math.floor(gy * 3) % 2 ? .5 : 0, d = Math.hypot(((px + off) % 1) - .5, py - .5);
     if (d < .17) return sh(gg.c, 1);
     return ga;
+  },
+  sanddrift(gg, gx, gy, u, v, x, y, ga, gb, gd, gl) {
+    const w = gx * .9 + gy * .55 + Math.sin(gy * 2.6 + gx * .7) * .18, r = ((w * 3.2) % 1 + 1) % 1;
+    if (r < .1) return gd;
+    if (r < .18) return gl;
+    if (hash(Math.floor(gx * 6), Math.floor(gy * 6)) < .015) return sh(gg.c, 1);
+    return Math.floor(w * 3.2) % 3 ? ga : gb;
   },
 };

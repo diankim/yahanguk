@@ -149,12 +149,25 @@ function viewCloud(u, v, X, Y, tw, th, e) {
   if (w === 'fog') c = mix(c, cl, v < top + .15 ? .55 : .2);
   return weatherAt(c, u, v, X, Y, tw, th, w === 'fog' ? 'clear' : w, top);
 }
-const VIEWS = { window: viewPix, sea: viewSea, cloud: viewCloud };
+let VT = 0;
+function viewRift(u, v, X, Y, tw, th) {
+  const t = VT / 1000, cx = Math.abs(u - .5) * 2, edge = cx > .8 - Math.sin(v * 9) * .12;
+  if (edge) return v > .5 ? '#0e1424' : '#141c30';
+  for (let k = 0; k < 4; k++) {
+    const sx = hash(k, 3) * .7 + .15, sp = .05 + hash(k + 5, 1) * .07, sy = 1 - ((hash(k, 9) + t * sp) % 1);
+    const d = Math.hypot((u - sx) * tw, (v - sy) * th);
+    if (d < .8) return k % 2 ? '#fff4c8' : '#bff4ea';
+    if (d < 1.6) return k % 2 ? '#c8a454' : '#4fb6aa';
+  }
+  const wv = Math.sin(v * 14 - t * 1.4 + u * 4);
+  return wv > .82 ? '#2c4a6a' : v > .62 ? '#16223c' : '#1b2a48';
+}
+const VIEWS = { window: viewPix, sea: viewSea, cloud: viewCloud, rift: viewRift };
 
 export function makeRoom(N, defs) {
   const PX = PAD + (defs.padX || 0), O = { x: N * TW / 2 + PX, y: WALLH + PAD + 4 + (defs.topPad || 0) };
   const W = N * TW + PX * 2, H = O.y + N * TH + 12;
-  let shx = 0, swayT = null;
+  let shx = 0, swayT = null, animT = null;
   const iso = (gx, gy, z = 0) => [O.x + (gx - gy) * TW / 2 + shx, O.y + (gx + gy) * TH / 2 - z];
   const main = new Uint32Array(W * H), ids = new Int16Array(W * H), layer = new Uint32Array(W * H);
   let bb;
@@ -253,7 +266,9 @@ export function makeRoom(N, defs) {
     if (FUR[it.k].spr) return drawSpr(it, FUR[it.k]);
     const fd = FUR[it.k].tank && !it.demo ? { ...FUR[it.k], parts: [...FUR[it.k].parts.filter(p => p.o !== -15), ...tankFish(FUR[it.k], it.f || [])] } : FUR[it.k];
     const sw = swayT != null && FUR[it.k].sway, ph = sw ? (it.x * 7 + it.y * 13) % 10 : 0, amp = sw ? (env?.weather === 'wind' ? 1.6 : 1) : 0;
+    const an = animT != null && FUR[it.k].anim, at = an ? animT / 1000 / an.per + (it.x * 3 + it.y * 5) / 17 : 0;
     for (const p of rotParts(fd, it.r || 0)) {
+      if (an && p.an) { const s = Math.sin(2 * Math.PI * (at + (p.an[2] || 0))); p.z += p.an[0] * s; if (p.an[1]) p.h = Math.max(.01, p.h + p.an[1] * s); }
       shx = sw && p.z >= sw.from && (sw.to == null || p.z <= sw.to) ? Math.round(amp * (p.z - sw.from >= .6 ? 2 : 1) * Math.sin(swayT / 3000 * 2 * Math.PI + ph)) : 0;
       if (p.t === 'spr') { drawFish(it, p, z0); continue; }
       if (p.t === 'ell') { const [cx, cy] = iso(it.x + p.x, it.y + p.y, p.z * ZU + z0); if (p.dith) fillEllDith(layer, cx, cy, p.rx, p.ry, P(p.c), p.dith); else fillEll(layer, cx, cy, p.rx, p.ry, P(p.c)); if (!p.flat && !p.dith) fillEll(layer, cx - p.rx * .3, cy - p.ry * .35, Math.max(1, p.rx * .35), Math.max(1, p.ry * .3), sh(p.c, 1.14)); }
@@ -356,10 +371,11 @@ export function makeRoom(N, defs) {
     }
   }
   function glow(it) {
-    const [w, d] = dims(it), [cx, cy] = iso(it.x + w / 2, it.y + d / 2); const [gr, gg, gb] = [255, 196, 110];
+    const [w, d] = dims(it), [cx, cy] = iso(it.x + w / 2, it.y + d / 2), f = FUR[it.k], [gr, gg, gb] = f.glowC || [255, 196, 110];
+    const pk = animT != null && f.anim?.glow ? .55 + .45 * Math.sin(2 * Math.PI * (animT / 1000 / f.anim.per + (it.x * 3 + it.y * 5) / 17)) : 1;
     for (let y = Math.floor(cy - 13); y <= cy + 13; y++) for (let x = Math.floor(cx - 26); x <= cx + 26; x++) {
       if (x < 0 || y < 0 || x >= W || y >= H) continue; const r = Math.hypot((x - cx) / 26, (y - cy) / 13); if (r > 1) continue;
-      if (((x + y) & 1) && r > .55) continue; const i = y * W + x, c = main[i], k = r > .55 ? .22 : .3;
+      if (((x + y) & 1) && r > .55) continue; const i = y * W + x, c = main[i], k = (r > .55 ? .22 : .3) * pk;
       main[i] = pack(Math.round((c & 255) * (1 - k) + gr * k), Math.round((c >> 8 & 255) * (1 - k) + gg * k), Math.round((c >> 16 & 255) * (1 - k) + gb * k));
     }
   }
@@ -385,7 +401,7 @@ export function makeRoom(N, defs) {
 
   let drawn = [];
   function render(st, opts = {}) {
-    background(st, opts.bg); drawn = []; pics = opts.drawings || {}; env = opts.env || null; swayT = opts.sway ?? null;
+    background(st, opts.bg); drawn = []; pics = opts.drawings || {}; env = opts.env || null; swayT = opts.sway ?? null; animT = opts.anim ?? null; VT = animT || 0;
     for (const it of st.wall || []) {
       begin(); drawWallItem(it); drawn.push(it); commit(drawn.length - 1);
       if (opts.sel === it) { const d = WALL[it.k]; const p = wallPoly(it.side, it.t, it.z, d.w, d.h); const col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, p[k], p[(k + 1) % 4], col, true); }
@@ -407,11 +423,11 @@ export function makeRoom(N, defs) {
   const thumbs = {};
   function thumb(k) {
     if (thumbs[k]) return thumbs[k];
-    const keep = main.slice(), keepIds = ids.slice(), keepEnv = env, keepSw = swayT; main.fill(0); env = null; swayT = null;
+    const keep = main.slice(), keepIds = ids.slice(), keepEnv = env, keepSw = swayT, keepAn = animT; main.fill(0); env = null; swayT = null; animT = null;
     begin(); if (FUR[k]) drawItem({ k, x: 1, y: 1, r: 0, demo: 1 }); else drawWallItem({ k, side: 'R', t: 2, z: 20 }); commit(0);
     const box = bb.slice(), w = box[2] - box[0] + 1, h = box[3] - box[1] + 1, c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h);
     const img = new ImageData(c.width, c.height); const v = new Uint32Array(img.data.buffer); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) v[y * w + x] = main[(y + box[1]) * W + x + box[0]];
-    c.getContext('2d').putImageData(img, 0, 0); main.set(keep); ids.set(keepIds); env = keepEnv; swayT = keepSw;
+    c.getContext('2d').putImageData(img, 0, 0); main.set(keep); ids.set(keepIds); env = keepEnv; swayT = keepSw; animT = keepAn;
     return thumbs[k] = c.toDataURL();
   }
   return { N, W, H, O, iso, dims, render, hit, toGrid, thumb, wallPoly };

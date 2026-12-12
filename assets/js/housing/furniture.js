@@ -4,6 +4,7 @@ import { RB_FUR, RB_WALL } from './realm_furn.js';
 import { NL_FUR, NL_WALL } from './neol_furn.js';
 import { HW_FUR, HW_WALL } from './hw_furn.js';
 import { DH_FUR, DH_WALL, DH_PAPER, DH_GROUND } from './boss40_furn.js';
+import { CX_FUR, CX_PAPER, CX_GROUND } from './boss50_furn.js';
 import { MORE_PAPER, MORE_GROUND } from './decor_more.js';
 import { YARD_FUR, YARD_PAPER, YARD_GROUND, YARD_BOTH } from './yard_furn.js';
 const C = {
@@ -1640,6 +1641,7 @@ for (const [T, S] of [[FUR, RB_FUR], [WALL, RB_WALL]]) for (const [k, d] of Obje
 Object.assign(FUR, NL_FUR); Object.assign(WALL, NL_WALL);
 Object.assign(FUR, HW_FUR); Object.assign(WALL, HW_WALL);
 Object.assign(FUR, DH_FUR); Object.assign(WALL, DH_WALL); Object.assign(PAPER, DH_PAPER); Object.assign(GROUND, DH_GROUND);
+Object.assign(FUR, CX_FUR); Object.assign(PAPER, CX_PAPER); Object.assign(GROUND, CX_GROUND);
 
 Object.assign(PAPER, MORE_PAPER); Object.assign(GROUND, MORE_GROUND);
 Object.assign(FUR, YARD_FUR); Object.assign(PAPER, YARD_PAPER); Object.assign(GROUND, YARD_GROUND);
