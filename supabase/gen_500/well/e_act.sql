@@ -71,7 +71,7 @@ begin
   return jsonb_build_object('run_id', r.run_id, 'status', r.status, 'result', r.result, 'phase', w ->> 'phase', 'floor', (w ->> 'floor')::int, 'start', (w ->> 'start')::int,
     'bottom', (ru ->> 'bottom')::int, 'boss', coalesce((w ->> 'boss')::boolean, false), 'rest', coalesce((w ->> 'rest')::boolean, false), 'hard', coalesce((w ->> 'hard')::boolean, false),
     'ends', w -> 'ends', 'leader_id', r.leader_id, 'now', now(), 'week', wkj, 'size', (w ->> 'size')::int,
-    'mechs', (select coalesce(jsonb_agg(jsonb_build_object('k', x, 'name', case when shown or x = 'fog' then mechs -> x ->> 'name' else '???' end,
+    'mechs', (select coalesce(jsonb_agg(jsonb_build_object('k', case when shown or x = 'fog' then x end, 'name', case when shown or x = 'fog' then mechs -> x ->> 'name' else '???' end,
         'desc', case when shown or x = 'fog' then mechs -> x ->> 'desc' end, 'solve', case when shown or x = 'fog' then mechs -> x ->> 'solve' end,
         'off', coalesce(w -> 'off', '[]'::jsonb) ? x, 'week', coalesce(w -> 'week', '[]'::jsonb) ? x)), '[]'::jsonb) from jsonb_array_elements_text(coalesce(w -> 'mechs', '[]'::jsonb)) x),
     'tangles', (select coalesce(jsonb_agg(jsonb_build_object('k', g ->> 'k', 'name', g ->> 'name', 'desc', g ->> 'desc')), '[]'::jsonb) from jsonb_array_elements(ru -> 'tangles') g

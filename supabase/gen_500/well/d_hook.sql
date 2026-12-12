@@ -20,7 +20,7 @@ begin
     return (p_ctx - 'bijang') || case when shown then '{}'::jsonb else jsonb_build_object('intent', null,
         'battle', case when p_ctx -> 'battle' is null or jsonb_typeof(p_ctx -> 'battle') = 'null' then p_ctx -> 'battle' else (p_ctx -> 'battle') || jsonb_build_object('intent', null, 'gimmick', null) end) end
       || jsonb_build_object('well', jsonb_build_object('run', rid, 'floor', (w ->> 'floor')::int, 'boss', coalesce((w ->> 'boss')::boolean, false),
-        'mechs', (select coalesce(jsonb_agg(jsonb_build_object('k', x, 'name', case when shown or x = 'fog' or coalesce((w -> 'off') ? 'echo', false) then ru -> 'mechs' -> x ->> 'name' else '???' end,
+        'mechs', (select coalesce(jsonb_agg(jsonb_build_object('k', case when shown or x = 'fog' or coalesce((w -> 'off') ? 'echo', false) then x end, 'name', case when shown or x = 'fog' or coalesce((w -> 'off') ? 'echo', false) then ru -> 'mechs' -> x ->> 'name' else '???' end,
             'desc', case when shown or x = 'fog' then ru -> 'mechs' -> x ->> 'desc' end, 'off', coalesce(w -> 'off', '[]'::jsonb) ? x)), '[]'::jsonb) from jsonb_array_elements_text(coalesce(w -> 'mechs', '[]'::jsonb)) x),
         'tangles', (select coalesce(jsonb_agg(jsonb_build_object('k', g ->> 'k', 'name', g ->> 'name', 'desc', g ->> 'desc')), '[]'::jsonb) from jsonb_array_elements(ru -> 'tangles') g where g ->> 'k' = any(tg_on) and shown),
         'hand', (select coalesce(jsonb_agg(jsonb_build_object('k', h, 'name', tools -> h ->> 'name', 'use', tools -> h ->> 'use', 'desc', tools -> h ->> 'desc',
