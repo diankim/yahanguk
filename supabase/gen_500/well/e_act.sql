@@ -25,8 +25,8 @@ begin
   if uid is null then raise exception '로그인이 필요합니다.'; end if;
   if p_run is null then
     select x.run_id into p_run from public.world_bijang_runs x join public.world_bijang_members y on y.run_id = x.run_id and y.owner_id = uid
-     where x.kind = 'well' and (x.status <> 'end' or x.ended_at > now() - interval '30 minutes') and (x.status = 'end' or y.well ->> 'out' is null)
-     order by (x.status <> 'end') desc, x.created_at desc limit 1;
+     where x.kind = 'well' and x.status <> 'end' and y.well ->> 'out' is null
+     order by x.created_at desc limit 1;
   end if;
   if p_run is not null then
     select * into r from public.world_bijang_runs where run_id = p_run and kind = 'well';
@@ -54,7 +54,10 @@ begin
       'can_enter', why is null, 'why', why,
       'state', jsonb_build_object('stone', coalesce((st.lap ->> 'stone')::int, 0), 'hand', coalesce(st.lap -> 'hand', '[]'::jsonb), 'aura', coalesce((st.lap ->> 'aura')::int, 0),
         'saved', st.lap is not null and st.lap <> '{}'::jsonb, 'box', coalesce(st.box, '[]'::jsonb), 'laps', coalesce(st.laps, 0), 'deep', coalesce(st.deep, 0), 'best', coalesce(st.best, '{}'::jsonb),
-        'dash', coalesce(st.dash, 0), 'relics', coalesce(st.relics, '[]'::jsonb), 'tokens', coalesce(st.tokens, 0), 'aura_next', coalesce(st.aura_next, 0)),
+        'dash', coalesce(st.dash, 0), 'relics', coalesce(st.relics, '[]'::jsonb), 'tokens', coalesce(st.tokens, 0), 'aura_next', coalesce(st.aura_next, 0),
+        'top', coalesce((st.got ->> 'top')::int, 0), 'bought', coalesce(st.bought, '[]'::jsonb),
+        'owned', (select coalesce(jsonb_agg(o.look_key), '[]'::jsonb) from public.world_wardrobe o where o.owner_id = uid and o.look_key like '%:well\_%')),
+      'shop_here', public.world_bijang_here(uid, ru ->> 'region'),
       'party_run', (select jsonb_build_object('run_id', x.run_id, 'leader', (select character_name from public.world_characters where owner_id = x.leader_id), 'ends', x.well -> 'ends')
          from public.world_bijang_runs x join public.world_party_members pm on pm.party_id = x.party_id and pm.owner_id = uid
         where x.kind = 'well' and x.status <> 'end' and x.well ->> 'phase' = 'gather' order by x.created_at desc limit 1),

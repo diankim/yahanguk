@@ -352,6 +352,7 @@ create or replace function public.world_well_act(p_act text, p_arg jsonb default
  returns jsonb language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
 declare uid uuid := public.fn_owner_auth_uid(); ru jsonb := public.world_well_rules(); rid uuid; fid uuid; pid uuid; r public.world_bijang_runs%rowtype; nm text; mk public.world_well_marks%rowtype;
   me public.world_bijang_members%rowtype; words text; n int; today date := (now() at time zone 'Asia/Seoul')::date;
+  chr public.world_characters%rowtype; wst public.world_well_state%rowtype; sx jsonb; cost int; dk text;
 begin
   if uid is null then raise exception '로그인이 필요합니다.'; end if;
   p_arg := coalesce(p_arg, '{}'::jsonb);
@@ -382,6 +383,41 @@ begin
     if exists (select 1 from public.world_bijang_members b join public.world_bijang_runs x on x.run_id = b.run_id where b.owner_id = uid and x.kind = 'well' and x.status <> 'end' and b.well ->> 'out' is null) then
       raise exception '우물 길에 있는 동안에는 저장을 지울 수 없습니다.'; end if;
     update public.world_well_state set lap = '{}'::jsonb, updated_at = now() where owner_id = uid;
+    return public.world_well_view(null);
+  end if;
+  if p_act in ('buy', 'dye') then
+    select * into chr from public.world_characters where owner_id = uid for update;
+    if chr.health <= 0 or chr.downed_at is not null then raise exception '전투불능 상태에서는 바꿀 수 없습니다.'; end if;
+    if not public.world_bijang_here(uid, ru ->> 'region') then
+      raise exception '우물 징표 교환은 %에서만 할 수 있습니다.', (select region_name from public.world_map_regions where region_id = ru ->> 'region'); end if;
+    insert into public.world_well_state(owner_id) values (uid) on conflict do nothing;
+    select * into wst from public.world_well_state where owner_id = uid for update;
+    if p_act = 'buy' then
+      select x into sx from jsonb_array_elements(ru -> 'shop') x where x ->> 'k' = p_arg ->> 'k';
+      if sx is null then raise exception '바꿀 수 없는 것입니다.'; end if;
+      if wst.bought ? (sx ->> 'k') then raise exception '이미 바꾼 것입니다. 같은 것은 한 번만 바꿀 수 있습니다.'; end if;
+      if sx ->> 'need' = 'bottom' and wst.laps < 1 then raise exception '우물 바닥을 본 조사원만 바꿀 수 있습니다.'; end if;
+      cost := (sx ->> 'price')::int;
+      if sx ->> 'kind' = 'outfit' and exists (select 1 from public.world_wardrobe o where o.owner_id = uid and o.look_key = sx ->> 'k') then
+        raise exception '이미 옷장에 있는 옷입니다.'; end if;
+    else
+      if not (ru -> 'dye' -> 'pieces') ? (p_arg ->> 'k') then raise exception '물빛을 들일 수 없는 옷입니다.'; end if;
+      if not exists (select 1 from jsonb_array_elements(ru -> 'dye' -> 'colors') x where x ->> 'k' = p_arg ->> 'color') then raise exception '고를 수 없는 물빛입니다.'; end if;
+      if not exists (select 1 from public.world_wardrobe o where o.owner_id = uid and o.look_key = p_arg ->> 'k') then raise exception '옷장에 있는 우물 옷에만 물빛을 들일 수 있습니다.'; end if;
+      dk := (p_arg ->> 'k') || '_dy_' || (p_arg ->> 'color');
+      if exists (select 1 from public.world_wardrobe o where o.owner_id = uid and o.look_key = dk) then raise exception '이미 그 물빛으로 들인 옷이 있습니다.'; end if;
+      cost := (ru -> 'dye' ->> 'price')::int;
+    end if;
+    if wst.tokens < cost then raise exception '우물 징표가 모자랍니다(% 필요, 지금 %).', cost, wst.tokens; end if;
+    if p_act = 'buy' and sx ->> 'kind' = 'item' then
+      if public.world_bag_room(chr.inventory, sx ->> 'k', public.world_bag_limit(uid), uid) < 1 then raise exception '가방 자리가 모자랍니다.'; end if;
+      update public.world_characters set inventory = public.world_inv_add(inventory, sx ->> 'k', 1), updated_at = now() where owner_id = uid;
+    elsif p_act = 'buy' then
+      perform public.world_outfit_give(uid, sx ->> 'k', '우물 징표로');
+    else
+      perform public.world_outfit_give(uid, dk, '물빛을 들여');
+    end if;
+    update public.world_well_state set tokens = tokens - cost, bought = case when p_act = 'buy' then bought || to_jsonb(sx ->> 'k') else bought end, updated_at = now() where owner_id = uid;
     return public.world_well_view(null);
   end if;
   if p_act = 'mark' then

@@ -256,3 +256,20 @@ SETS = [
     {'name': '우두머리 탈 · 가면극', 'full': [],
      'items': [['acc', k] for k in ('well_mask_water', 'well_mask_mist', 'well_mask_mirror', 'well_mask_venom', 'well_mask_stone', 'well_mask_floor')]},
 ]
+
+DYES = {'water': ('물빛', '#3a8ab8'), 'moss': ('이끼', '#5e7e3c'), 'ink': ('바닥 먹', '#34303c'), 'lamp': ('등불 금', '#d0a040')}
+DYE_PIECES = [f'{s}:{k}' for st in SETS for s, k in st['items']]
+
+
+def dye_letters(slot, pal, rows):
+    if slot in ('top', 'bottom'):
+        return ['a', 'b']
+    got = [c for c in ('a', 'b') if c in pal]
+    if got:
+        return got
+    cnt = {}
+    for r in rows:
+        for ch in r:
+            if ch in pal:
+                cnt[ch] = cnt.get(ch, 0) + 1
+    return [max(cnt, key=cnt.get)]

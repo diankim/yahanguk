@@ -10,7 +10,7 @@ begin
     'fight_pct', 50, 'offer', 3, 'week_n', 3, 'week_w', 3,
     'hard', jsonb_build_object('free_below', 50, 'from', 150, 'pct', 10),
     'aura', jsonb_build_object('max', 5, 'dealt', 2, 'taken', 2, 'burn', 3),
-    'tokens', jsonb_build_object('per', 10, 'boss', 1, 'week', 1),
+    'tokens', __TOKENS__, 'shop', __SHOP__, 'dye', __DYE__, 'first', __FIRST__, 'yard', __YARD__,
     'num', jsonb_build_object('turn_s', 30, 'fast_s', 8, 'fog_fast_s', 6, 'stagnant', 25, 'poison', 5, 'blur', 35, 'shadow', 50, 'shadow_blur', 70,
       'revive_burst', 35, 'revive_hp', 40, 'revive_dry_hp', 60, 'collapse_r', 3, 'collapse', 12, 'suffocate_s', 180, 'suffocate', 8, 'lock_s', 90, 'dry_cost', 5,
       'trap_cells', 5, 'traps', 2, 'trap_s', 10, 'trap_dmg', 30, 'trap_agile', 40, 'keys', 3, 'key_tries', 6, 'key_pct', 40, 'key_per', 1,

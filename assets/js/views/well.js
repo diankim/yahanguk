@@ -77,9 +77,35 @@ function lobbyHtml(s) {
     </div></section>
     <section class="panel"><header class="panel-head"><h2>${icon('star', 16)} 이번 주 기록</h2></header><div class="panel-body">
       ${sizes.length ? sizes.map(k => `<p class="small"><b>${k}명</b> · ${board[k].slice(0, 5).map(x => `<span class="${x.me ? 'accent' : ''}">${esc(x.name)} ${x.floor}층</span>`).join(' · ')}</p>`).join('') : '<p class="muted small">아직 이번 주 기록이 없습니다.</p>'}
-      ${(st.relics || []).length ? `<p class="small">${icon('chest', 14)} 유물 · ${(st.relics || []).map(k => esc(WELL.relic(k).name)).join(', ')}</p>` : ''}
       ${(s.marks || []).length ? `<p class="small muted">내가 남긴 표시</p><ul class="wl-marks">${s.marks.map(m => `<li>${m.floor}층 · ${esc(m.words)} <small class="muted">도움 ${m.votes}</small></li>`).join('')}</ul>` : ''}
-      <p class="muted small">${esc(WELL.aura)}</p><p class="muted small">${esc(WELL.mark)}</p></div></section></div>`;
+      <p class="muted small">${esc(WELL.aura)}</p><p class="muted small">${esc(WELL.mark)}</p></div></section>
+    ${relicHtml(st)}${shopHtml(s)}</div>`;
+}
+
+function relicHtml(st) {
+  const got = new Set(st.relics || []);
+  return `<section class="panel"><header class="panel-head"><h2>${icon('chest', 16)} 유물첩 ${got.size} / ${(R.relics || []).length} ${helpQ(WELL.relicBook, '유물첩')}</h2></header><div class="panel-body">
+    <ul class="wl-relics">${(R.relics || []).map(r => `<li class="${got.has(r.k) ? 'on' : ''}">${got.has(r.k) ? esc(r.name) : '?'}</li>`).join('')}</ul>
+    <p class="muted small">${(R.first || []).map(f => esc(WELL.firstLine(f))).join(' · ')}</p></div></section>`;
+}
+
+function shopHtml(s) {
+  const st = s.state || {}, bought = new Set(st.bought || []), owned = new Set(st.owned || []), tk = st.tokens || 0;
+  const sets = [];
+  for (const x of R.shop || []) { let g = sets.find(a => a.name === x.set); if (!g) sets.push(g = { name: x.set, list: [] }); g.list.push(x); }
+  const why = x => bought.has(x.k) || owned.has(x.k) ? '바꿈' : x.need === 'bottom' && !(st.laps > 0) ? '바닥을 본 뒤' : !s.shop_here ? '' : tk < x.price ? '징표 모자람' : '';
+  const row = x => { const w = why(x); return `<li><span>${esc(x.name)}</span><small class="muted">${fmt.num(x.price)}개</small>
+    <button class="btn small" data-wbuy="${esc(x.k)}" data-here="우물 징표 교환" ${!w && s.shop_here ? '' : 'disabled'}>${esc(w || '바꾸기')}</button></li>`; };
+  const dyeBase = (R.dye?.pieces || []).filter(k => owned.has(k));
+  const shopName = k => WELL.shopItem(k)?.name || k;
+  return `<section class="panel wl-shop"><header class="panel-head"><h2>${icon('star', 16)} 우물 징표 교환 ${helpQ(WELL.shopRule, '우물 징표 교환')}</h2></header><div class="panel-body">
+    <p class="small">가진 징표 <b>${fmt.num(tk)}</b>${s.shop_here ? '' : ' · <span class="muted">밤울림골에 있을 때 바꿀 수 있습니다</span>'}</p>
+    ${sets.map(g => `<details class="wl-set"><summary>${esc(g.name)} <small class="muted">${g.list.filter(x => bought.has(x.k) || owned.has(x.k)).length} / ${g.list.length}</small></summary><ul class="wl-shoplist">${g.list.map(row).join('')}</ul></details>`).join('')}
+    <div class="wl-dye"><p class="small">${icon('flame', 14)} 물빛 들이기 · 징표 ${fmt.num(R.dye?.price || 0)}개</p>
+      ${dyeBase.length ? `<select id="wl-dye-k">${dyeBase.map(k => `<option value="${esc(k)}">${esc(shopName(k))}</option>`).join('')}</select>
+      <select id="wl-dye-c">${(R.dye?.colors || []).map(c => `<option value="${esc(c.k)}">${esc(c.name)}</option>`).join('')}</select>
+      <button class="btn small" id="wl-dye" data-here="우물 징표 교환" ${s.shop_here && tk >= (R.dye?.price || 0) ? '' : 'disabled'}>들이기</button>`
+        : '<span class="muted small">우물 옷을 하나 바꾸면 물빛을 들일 수 있습니다.</span>'}</div></div></section>`;
 }
 
 function phaseHtml(s) {
@@ -184,6 +210,8 @@ function bind() {
     on('#wl-enter', b => run(b, () => act('world_well_act', { p_act: 'enter', p_arg: base() })));
     on('#wl-solo', b => run(b, () => act('world_well_act', { p_act: 'enter', p_arg: { ...base(), solo: true } })));
     on('#wl-join', b => run(b, () => act('world_well_act', { p_act: 'join', p_arg: { run: snap.party_run.run_id, tools: pickTools } })));
+    $$('[data-wbuy]', el).forEach(b => b.onclick = async () => { const x = WELL.shopItem(b.dataset.wbuy); if (x && await ask(`${x.name}을(를) 우물 징표 ${fmt.num(x.price)}개로 바꿉니다. 같은 것은 한 번만 바꿀 수 있습니다.`, { title: '우물 징표 교환', ok: '바꾸기' })) run(b, () => act('world_well_act', { p_act: 'buy', p_arg: { k: x.k } })); });
+    on('#wl-dye', async b => { const k = $('#wl-dye-k', el).value, c = $('#wl-dye-c', el).value; if (await ask(`${WELL.shopItem(k)?.name || k}에 ${WELL.dyeName(c)}을(를) 들인 옷을 한 벌 더 받습니다. 징표 ${fmt.num(R.dye?.price || 0)}개.`, { title: '물빛 들이기', ok: '들이기' })) run(b, () => act('world_well_act', { p_act: 'dye', p_arg: { k, color: c } })); });
     on('#wl-reset', async b => { if (await ask('저장된 쉼돌·손에 든 도구·우물 기운을 지우고 다음에 1층부터 시작합니다. 되돌릴 수 없습니다.', { title: '새로 시작', ok: '지우기', danger: true })) run(b, () => act('world_well_act', { p_act: 'reset' })); });
     return;
   }

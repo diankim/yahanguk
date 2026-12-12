@@ -44,7 +44,7 @@ function pickBlock([slot, table, swatch], crop, snap) {
   const keys = Object.keys(AV[table]), cur = draft[slot];
   const owned = WEAR.includes(slot) ? keys.filter(k => owns(snap, slot, k)) : keys;
   const opts = slot === 'acc' ? ['', ...owned] : owned;
-  const locked = keys.length - owned.length;
+  const locked = keys.filter(k => !owned.includes(k) && !AV[table][k]?.of).length;
   if (swatch) {
     const ck = TONE_KEYS[slot]?.[0], own = ck && draft[ck];
     return `<div class="lk-sws">${opts.map(k => { const n = esc(AV[table][k].name); return `<button class="lk-sw${k === cur && !own ? ' on' : ''}" data-lk="${slot}" data-v="${esc(k)}" title="${n}" aria-label="${n}" style="--c:${AV[table][k][swatch]}"></button>`; }).join('')}${ck ? `<button class="lk-sw own${own ? ' on' : ''}" data-lkc="${ck}" data-from="${esc(AV[table][cur]?.[swatch] || '#888888')}" title="직접 고르기" aria-label="직접 고르기" style="--c:${own ? '#' + own : 'transparent'}">${own ? '' : icon('palette', 14)}</button>` : ''}</div>`;
@@ -53,7 +53,7 @@ function pickBlock([slot, table, swatch], crop, snap) {
   return `<div class="lk-grid">${opts.map(k => { const n = esc(AV[table][k]?.name || '없음'); return `<button class="lk-opt${k === cur && !draft[dkey] ? ' on' : ''}" data-lk="${slot}" data-v="${esc(k)}" title="${n}" aria-label="${n}"><img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></button>`; }).join('')}</div>
     ${woven.length ? `<p class="lk-cur">지은 도안</p><div class="lk-grid">${woven.map(id => { const d = snap.designs[id]; return `<button class="lk-opt${String(draft[dkey]) === id ? ' on' : ''}" data-lkd="${slot}" data-id="${esc(id)}" data-base="${esc(d.base)}" title="도안 · ${esc(AV[slot][d.base]?.name || '')}"><img src="${avatarImage(wornLook({ ...draft, [slot]: d.base, [dkey]: id }, slot), { scale: 3, crop: cropOf(slot, d.base) || CROP[crop] })}" alt=""></button>`; }).join('')}</div>` : ''}
     ${locked ? `<p class="lk-cur">아직 없는 ${slot === 'acc' ? '장신구' : '옷'} <small class="muted">${locked}${slot === 'acc' ? '가지' : '벌'} · 눌러 얻는 곳 보기</small></p>
-    <div class="lk-grid">${keys.filter(k => !owned.includes(k)).map(k => { const n = AV[table][k].name, src = GD.outfit?.src?.[`${slot}:${k}`] || ''; return `<span class="lk-opt lk-lock" tabindex="0" data-tip="${esc(n)}${src ? ' — ' + esc(src) : ''}" aria-label="${esc(n)}"><img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></span>`; }).join('')}</div>
+    <div class="lk-grid">${keys.filter(k => !owned.includes(k) && !AV[table][k]?.of).map(k => { const n = AV[table][k].name, src = GD.outfit?.src?.[`${slot}:${k}`] || ''; return `<span class="lk-opt lk-lock" tabindex="0" data-tip="${esc(n)}${src ? ' — ' + esc(src) : ''}" aria-label="${esc(n)}"><img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></span>`; }).join('')}</div>
     <p class="muted small">물품으로 얻은 옷은 가방에서 「옷장에」를 누르고, 칭호·행사로 얻는 옷은 옷장에 바로 들어갑니다.</p>` : ''}`;
 }
 

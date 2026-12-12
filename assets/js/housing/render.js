@@ -167,7 +167,7 @@ const VIEWS = { window: viewPix, sea: viewSea, cloud: viewCloud, rift: viewRift 
 export function makeRoom(N, defs) {
   const PX = PAD + (defs.padX || 0), O = { x: N * TW / 2 + PX, y: WALLH + PAD + 4 + (defs.topPad || 0) };
   const W = N * TW + PX * 2, H = O.y + N * TH + 12;
-  let shx = 0, swayT = null, animT = null;
+  let shx = 0, swayT = null, animT = null, wellInfo = null;
   const iso = (gx, gy, z = 0) => [O.x + (gx - gy) * TW / 2 + shx, O.y + (gx + gy) * TH / 2 - z];
   const main = new Uint32Array(W * H), ids = new Int16Array(W * H), layer = new Uint32Array(W * H);
   let bb;
@@ -264,7 +264,7 @@ export function makeRoom(N, defs) {
   function drawItem(it) {
     const z0 = (it.z0 || 0) * ZU;
     if (FUR[it.k].spr) return drawSpr(it, FUR[it.k]);
-    const fd = FUR[it.k].tank && !it.demo ? { ...FUR[it.k], parts: [...FUR[it.k].parts.filter(p => p.o !== -15), ...tankFish(FUR[it.k], it.f || [])] } : FUR[it.k];
+    const fd = FUR[it.k].tank && !it.demo ? { ...FUR[it.k], parts: [...FUR[it.k].parts.filter(p => p.o !== -15), ...tankFish(FUR[it.k], it.f || [])] } : FUR[it.k].wellParts && wellInfo ? { ...FUR[it.k], parts: FUR[it.k].wellParts(wellInfo) } : FUR[it.k];
     const sw = swayT != null && FUR[it.k].sway, ph = sw ? (it.x * 7 + it.y * 13) % 10 : 0, amp = sw ? (env?.weather === 'wind' ? 1.6 : 1) : 0;
     const an = animT != null && FUR[it.k].anim, at = an ? animT / 1000 / an.per + (it.x * 3 + it.y * 5) / 17 : 0;
     for (const p of rotParts(fd, it.r || 0)) {
@@ -401,7 +401,7 @@ export function makeRoom(N, defs) {
 
   let drawn = [];
   function render(st, opts = {}) {
-    background(st, opts.bg); drawn = []; pics = opts.drawings || {}; env = opts.env || null; swayT = opts.sway ?? null; animT = opts.anim ?? null; VT = animT || 0;
+    background(st, opts.bg); drawn = []; pics = opts.drawings || {}; env = opts.env || null; wellInfo = opts.well || null; swayT = opts.sway ?? null; animT = opts.anim ?? null; VT = animT || 0;
     for (const it of st.wall || []) {
       begin(); drawWallItem(it); drawn.push(it); commit(drawn.length - 1);
       if (opts.sel === it) { const d = WALL[it.k]; const p = wallPoly(it.side, it.t, it.z, d.w, d.h); const col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, p[k], p[(k + 1) % 4], col, true); }
@@ -409,7 +409,7 @@ export function makeRoom(N, defs) {
     const items = (st.items || []).filter(i => FUR[i.k]);
     for (const s of items) if (FUR[s.k].layer === 'surface') { s.host = hostOf(items, s); s.z0 = s.host ? FUR[s.host.k].top : 0; }
     const order = depthOrder(items, (opts.pets || []).filter(p => p.draw));
-    if (opts.glow !== false) for (const it of order) if (!it.draw && FUR[it.k].glow) glow(it);
+    if (opts.glow !== false) for (const it of order) if (!it.draw && (typeof FUR[it.k].glow === 'function' ? FUR[it.k].glow(wellInfo) : FUR[it.k].glow)) glow(it);
     const ctx = { put: (x, y, c) => put(main, x, y, c), iso, main, W, H };
     for (const it of order) {
       if (it.draw) { it.draw(ctx); continue; }

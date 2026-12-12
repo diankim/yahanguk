@@ -2072,6 +2072,7 @@ body.chat-open .chat-grip { display: grid; place-items: center; height: 20px; cu
 .chat-list li.msg.ns-1043 .meta b::before, .card-name.ns-1043::before, .hue-preview.ns-1043 b::before { transform: none !important; width: 8px !important; height: 4px !important; border-radius: 8px 8px 0 0; margin-bottom: 3px !important; }
 .ns-1050 { --ns: #8fe0c8; } [data-tone=light] .ns-1050 { --ns: #1f7a64; }
 .ns-1051 { --ns: #c3b2ff; } [data-tone=light] .ns-1051 { --ns: #5b45a8; }
+.ns-1053 { --ns: #6ad8e8; } [data-tone=light] .ns-1053 { --ns: #1f6a7a; }
 .ns-1044 { --ns: #ffd25e; } [data-tone=light] .ns-1044 { --ns: #9a6400; }
 .chat-list li.msg.ns-1044 .meta b::before, .card-name.ns-1044::before, .hue-preview.ns-1044 b::before { transform: none !important; width: 8px !important; height: 8px !important; clip-path: polygon(50% 0, 60% 30%, 90% 20%, 72% 48%, 100% 60%, 0 60%, 28% 48%, 10% 20%, 40% 30%); }
 /* 야행묵금(레거시): 마름모 대신 작은 「痕」, 이름 아래 붉은 붓 한 획 */
@@ -5156,3 +5157,13 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   .gw-wrap.map.playing .mk-duo .gw-tell.l { font-size: calc(14px * var(--fz, 1)); }
   .gw-wrap.map.playing .mk-duo .gw-tell:is(.xl, .xxl) { font-size: calc(13px * var(--fz, 1)); line-height: 1.45; }
 }
+.wl-relics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0 0 6px; padding: 0; list-style: none; }
+.wl-relics li { padding: 6px 4px; border: var(--bw, 1px) dashed var(--line); border-radius: var(--r-sm); text-align: center; font-size: calc(12px * var(--fz, 1)); color: var(--muted); }
+.wl-relics li.on { border-style: solid; border-color: var(--gold); color: var(--text); }
+.wl-set summary { cursor: pointer; padding: 4px 0; font-size: calc(13px * var(--fz, 1)); }
+.wl-shoplist { margin: 0 0 6px; padding: 0; list-style: none; }
+.wl-shoplist li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 3px 0; border-bottom: var(--bw, 1px) solid var(--line); font-size: calc(13px * var(--fz, 1)); }
+.wl-dye { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.wl-dye p { width: 100%; margin: 0; }
+.pouch-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 12px; margin: 0 0 6px; padding: 0; list-style: none; }
+.pouch-list li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: var(--bw, 1px) solid var(--line); font-size: calc(13px * var(--fz, 1)); }

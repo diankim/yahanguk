@@ -102,7 +102,25 @@ for k in T.ACC:
     n, pal, gg = T.acc_grid(k)
     out['acc'][k] = dict(name=n, pal=pal, part=part(gg))
 out['jobDefault'] = {j: dict(top=t, bottom=b) for j, (t, b) in D.JOB_DEFAULT.items()}
+import well_draft as WD
+DYED = {}
+for piece in WD.DYE_PIECES:
+    slot, k = piece.split(':')
+    src = out[slot][k]
+    rows = src['part']['rows'] if 'part' in src else src['stand']['rows']
+    lets = WD.dye_letters(slot, src['pal'], rows)
+    lead = src['pal'][lets[0]]
+    for dk, (dn, dc) in WD.DYES.items():
+        pal = {l: shade(dc, lum(src['pal'][l]) / max(lum(lead), 1e-3)) for l in lets}
+        if slot == 'top':
+            pal.update(x=shade(pal['a'], 1.14), y=shade(pal['a'], .74))
+        elif slot == 'bottom':
+            pal.update(x=shade(pal['a'], 1.14), y=shade(pal['a'], .74))
+        key = f'{k}_dy_{dk}'
+        out[slot][key] = dict(of=k, name=f"{src['name']} · {dn}", pal={**src['pal'], **pal})
+        DYED[f'{slot}:{key}'] = dict(slot=slot, name=f"{src['name']} · {dn}", grade=1, of=piece, dye=dk)
 js = 'export const AV = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
+js += "for (const s of ['top', 'bottom', 'acc']) for (const [k, v] of Object.entries(AV[s])) if (v.of) AV[s][k] = { ...AV[s][v.of], ...v };\n"
 (ROOT / 'assets/js/housing/avatar.js').write_text(js)
 print(len(js))
 
@@ -115,8 +133,9 @@ for k in T.BOTTOMS:
     outfits['bottom:' + k] = dict(slot='bottom', name=T.BOTTOMS[k][0], grade=1)
 for k in T.ACC:
     outfits['acc:' + k] = dict(slot='acc', name=T.ACC[k][0], grade=1)
-masks = {'top:' + k: dict(n=t['mask']['n'], deco=len(t['mask']['deco'])) for k, t in tops.items()}
-masks.update({'bottom:' + k: dict(n=bt['mask']['n'], deco=len(bt['mask']['deco'])) for k, bt in bots.items()})
+outfits.update(DYED)
+masks = {'top:' + k: dict(n=t['mask']['n'], deco=len(t['mask']['deco'])) for k, t in tops.items() if 'mask' in t}
+masks.update({'bottom:' + k: dict(n=bt['mask']['n'], deco=len(bt['mask']['deco'])) for k, bt in bots.items() if 'mask' in bt})
 rules = dict(free=parts, outfits=outfits, job=out['jobDefault'], masks=masks, face=dict(n=out['face']['w'] * out['face']['h']),
              hair=dict(w=out['hairBox']['w'], n=out['hairBox']['w'] * out['hairBox']['h'], bx=out['face']['x'] - out['hairBox']['x'], by=out['face']['y'] - out['hairBox']['y'], bw=out['face']['w'], bh=out["face"]["h"]))
 (ROOT / 'supabase/gen_avatar').mkdir(exist_ok=True)
