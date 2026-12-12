@@ -278,6 +278,11 @@ w("""do $c$ begin
 end $c$;""")
 import gen_quest
 out += gen_quest.SQL
+sys.path.insert(0, os.path.join(HERE, '..', 'side'))
+import gen_side
+_side_sql = gen_side.emit()[0]
+errors.extend('보조: ' + e for e in gen_side.errors)
+w(_side_sql)
 w("select public.world_quest_label_refresh();")
 
 import gen_food

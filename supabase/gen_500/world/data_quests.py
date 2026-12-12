@@ -144,6 +144,8 @@ def task(piece, ch, sc):
     if m: return {'gil': int(m.group(2)), '_r': place(m.group(1))}
     m = re.match(r'^(.+?)에서 등불 편지 (\d+) 띄우기$', p)
     if m: return {'t': 'lantern', 'r': [place(m.group(1))], 'n': int(m.group(2))}
+    m = re.match(r'^(.+?)에서 교역품 (\d+) 팔기$', p)
+    if m: return {'t': 'tradesale', 'r': [place(m.group(1))], 'n': int(m.group(2))}
     m = re.match(r'^(.+?) 잔칫상에 요리 (\d+) 올리기$', p)
     if m:
         if int(m.group(2)) > 3: errors.append(f'{at} 잔칫상 한 사람 셋까지: {p}')
