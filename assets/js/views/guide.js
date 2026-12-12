@@ -2029,6 +2029,15 @@ const S = [
     <h4>챙김 쓰기</h4>
     <ul>${(MENTOR.shop || []).map(x => `<li><b>${esc(x.name)}</b> ${x.price} — ${esc(x.desc || '')}</li>`).join('')}</ul>
     <p class="muted small">모두 거래할 수 없고 능력치 효과가 없습니다. 칭호는 분류 「선배와 새내기」에 있습니다(챙김 누계·함께한 새내기 수·덤을 받은 횟수).</p>
+    <h4>익명 후원 · 등롱 꾸러미</h4>
+    <p>${esc(MENTOR.gift.note)} 동료 화면 「선배와 새내기」의 「꾸러미 보내기」에서 삽니다. 새내기도 살 수 있습니다.</p>
+    <table class="guide-table"><tr><th>꾸러미</th><th>값</th><th>받는 것</th><th>챙김</th></tr>
+    ${MENTOR.gift.packs.map(p => `<tr><td>${esc(p.name)}</td><td>${p.price.toLocaleString()}전</td><td>${p.feast ? `새내기 ${p.n}명에게 저마다 ` : ''}${esc(MENTOR.gift.line(p))}</td><td>${p.merit}</td></tr>`).join('')}</table>
+    <ul>
+      <li>${esc(MENTOR.gift.help)}</li>
+      <li>보낸 사람은 「n명에게 닿았습니다」만 보고, 받는 사람은 누가 보냈는지 알 수 없습니다. 꾸러미에는 글을 붙일 수 없습니다.</li>
+      <li>잔칫상을 차리면 전체 채팅 「선배 소식」에 이름 없이 한 줄 알리고, 잔칫상 횟수로 얻는 칭호가 있습니다(효과 없음).</li>
+    </ul>
     <h4>성장 덤</h4>
     <p>최근 활동한 조사원 평균 레벨보다 많이 뒤처진 조사원은 얻는 경험치를 더 받습니다. 차이가 클수록 더 받고, 평균에 가까워지면 저절로 줄어듭니다. 상태판 경험치 칸에 「덤 n%」로 보입니다.</p>`],
   ['letter', '서신(친구 우편)', `

@@ -195,7 +195,7 @@ function noteActs(n) {
 const GO_KIND = { garden_shoo: 'garden', bond_emote: 'house', title: 'char/titles', cosmetic: 'settings', reward: 'bag/items', bag_full: 'bag/items', trade_result: 'bag/items', skill_rerank: 'char/skills',
   yohwa: 'char/status', notice: 'patch', friend_accepted: 'party', party_leave: 'party', party_join: 'party', party_kick: 'party', party_leader: 'party', party_disband: 'party', party_exp_departed: 'home', tourney_partner: 'tourney',
   drawing_gift: 'house', drawing_removed: 'house', ucomm_done: 'log/commission', ucomm_note_removed: 'log/commission', outfit_gift: 'char/look', outfit_removed: 'char/look', outfit_got: 'char/look', project_stage: 'home', regular_stage: 'log/side',
-  trade_arrive: 'port', trade_sail: 'port', trade_cancel: 'port', trade_board_reply: 'port', trade_raid: 'port' };
+  trade_arrive: 'port', trade_sail: 'port', trade_cancel: 'port', trade_board_reply: 'port', trade_raid: 'port', mentor_gift: 'bag/items', mentor_gift_sent: 'party' };
 const pastActs = n => { if (n.kind === 'trade_offer' && n.payload?.trade_id) return '<button class="btn small" data-tview="1">받은 거래 보기</button>';
   const a = noteActs(n); return /data-(invite|trade|tboard|friend|circle|bondn|spar|pexo|pexp|wed|rescue)="|data-join="1"/.test(a) ? '' : a; };
 const ACT_SEL = ['ride', 'tboard', 'invite', 'trade', 'friend', 'circle', 'bondn', 'bug', 'rescue', 'go-exp', 'ov', 'spar', 'sparv', 'sparw', 'pexp', 'pexo', 'raid', 'gw', 'pfight', 'tn', 'wed', 'wedv', 'feastv', 'fdown', 'letter', 'lgone', 'house', 'goto', 'tview'].map(k => `[data-${k}]`).join(',');

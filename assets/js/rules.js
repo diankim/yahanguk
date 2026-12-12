@@ -502,6 +502,16 @@ export const MENTOR = {
   role: (me, other) => other - me >= MT.gap ? 'mentor' : me - other >= MT.gap ? 'mentee' : '',
   canSeek: lv => lv <= (GD.level?.cap ?? 45) - MT.gap,
   canOffer: lv => lv >= 1 + MT.gap,
+  gift: (g => ({
+    ...g,
+    packs: g.packs || [],
+    name: k => (g.packs || []).find(p => p.key === k)?.name || '꾸러미',
+    itemName: id => MT.gift_names?.[id] || id,
+    line: p => `${Object.entries(p.items || {}).map(([k, n]) => `${MT.gift_names?.[k] || k} ${n}`).join(' · ')}${p.gil ? ` · ${p.gil.toLocaleString()}전` : ''}`,
+    note: `전으로 꾸러미를 사서 이름을 밝히지 않고 새내기에게 보냅니다. 받는 사람은 「익명의 선배」로만 봅니다.`,
+    help: `받는 사람은 최근 ${g.active_days ?? 2}일 안에 움직인 Lv.${g.max_lv ?? 40} 이하 조사원 가운데 무작위로 정해집니다(나·운영진·서로 차단한 사이는 빼고). 받을 새내기가 없으면 최근에 움직인 조사원 가운데 전이 가장 적은 ${g.poor_n ?? 3}명 중 한 명이 받습니다. 한 사람이 받는 꾸러미는 하루 ${g.recv_day ?? 2}개·한 주 ${g.recv_week ?? 10}개(잔칫상은 따로 하루 ${g.recv_feast_day ?? 1}개)까지이고, 아무도 받을 수 없으면 기다렸다가 ${g.wait_days ?? 3}일 안에 닿지 않으면 값을 돌려받습니다. 보내는 꾸러미는 하루 ${g.buy_day ?? 3}개·잔칫상 ${g.feast_day ?? 1}번까지, 얻는 챙김은 하루 챙김 상한 ${MT.day_cap} 안에서 셉니다. 가방이 차 있으면 받는 사람의 창고로 들어갑니다.`,
+    ask: p => `${p.name}을(를) ${p.price.toLocaleString()}전에 사서 익명으로 보낼까요?${p.feast ? ` 새내기 ${p.n}명에게 저마다 꾸러미가 닿고, 전체 채팅 「선배 소식」에 이름 없이 한 줄 알립니다.` : ''}`,
+  }))(MT.gift || {}),
   help: () => `레벨이 ${MT.gap} 이상 차이 나는 파티원과 함께하면 새내기는 경험치 덤을 받고, 선배는 「챙김」을 쌓아 꾸미기·탈것·칭호로 바꿉니다(능력치 효과 없음).
 · 셈하는 것: 함께 토벌(파티 현장 토벌 +${MT.kinds.pfight?.pct ?? 25}%) · 곁에서 토벌(새내기 혼자 토벌, 같은 곳의 선배가 ${MT.near_min}분 안에 움직였을 때 +${MT.kinds.win?.pct ?? 15}%) · 파티 원정 완주(+${MT.kinds.exp?.pct ?? 25}%) · 할 일 있는 퀘스트 보고(+${MT.kinds.quest?.pct ?? 25}%, 같은 곳에 선배)
 · 셈하지 않는 것: ${(MT.skip || []).join('·')}

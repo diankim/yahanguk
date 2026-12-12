@@ -112,7 +112,8 @@ def build(dsn):
     d['harborFeast'] = q(dsn, "select world_harbor_feast_rules() || jsonb_build_object('ports', (select jsonb_agg(jsonb_build_object('port', p.port_id, 'r', p.region_id, 'name', p.port_name) order by p.port_name) from world_hfeast_ports() p), 'cap', (world_status_rules() ->> 'cap')::int)")
     d['realmBond'] = q(dsn, "select world_realm_bond_rules()")
     d['level'] = q(dsn, "select world_level_rules()")
-    d['mentor'] = q(dsn, "select world_mentor_rules()")
+    d['mentor'] = q(dsn, """select world_mentor_rules() || jsonb_build_object('gift_names', (select jsonb_object_agg(i.item_id, i.item_name) from world_item_catalog i
+        where i.item_id in (select jsonb_object_keys(p -> 'items') from jsonb_array_elements(world_mentor_rules() -> 'gift' -> 'packs') p)))""")
     d['questReplay'] = q(dsn, "select world_quest_replay_rules()")
     d['focus'] = q(dsn, "select world_gather_focus_rules()")
     d['questCap'] = q(dsn, "select world_quest_cap_rules()")

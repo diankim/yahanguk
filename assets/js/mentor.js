@@ -3,6 +3,7 @@ import { cardName } from './views/card.js';
 import { face } from './people.js';
 import { openWhisper } from './chat.js';
 import { MENTOR } from './rules.js';
+import { helpLine } from './tips.js';
 
 let snap = null, at = 0, loading = null;
 
@@ -58,7 +59,39 @@ export function mentorPanelHtml(s, { canInvite = true } = {}) {
     <h3 class="sub-h">${icon('search', 14)} 선배 찾기</h3>
     ${post}
     ${(s.posts || []).length ? `<ul class="people cards mt-posts">${s.posts.map(card).join('')}</ul>` : `<p class="muted small mt-none">지금은 나와 레벨이 ${MENTOR.gap} 이상 차이 나는 글이 없습니다.</p>`}
+    ${giftHtml(s, me)}
     ${people ? `<h3 class="sub-h">함께한 이</h3>${people}` : ''}`;
+}
+
+const G = MENTOR.gift;
+
+function giftHtml(s, me) {
+  const g = s.gift; if (!g || !G.packs?.length) return '';
+  const got = g.got ? `<p class="small mt-gift-got">${icon('lantern', 14)} 익명의 선배에게서 꾸러미 ${fmt.num(g.got)}개를 받았습니다${(g.recent || []).length ? ` · 최근 ${esc(G.name(g.recent[0].pack))} ${esc(ago(g.recent[0].at))}` : ''}</p>` : '';
+  return `<h3 class="sub-h">${icon('lantern', 14)} 익명 후원 · 등롱 꾸러미</h3>
+    <div class="mt-gift"><p class="muted small">${esc(G.note)}</p>
+      <div class="mt-gift-row"><small>오늘 꾸러미 ${g.buys}/${G.buy_day} · 잔칫상 ${g.feasts}/${G.feast_day}${g.sent ? ` · 닿은 꾸러미 ${fmt.num(g.sent)}` : ''}${g.wait ? ` · 기다리는 몫 ${g.wait}` : ''}</small>
+        <button class="btn small primary" id="mt-gift" type="button">${icon('lantern', 14)}<span>꾸러미 보내기</span></button></div></div>
+    ${got}`;
+}
+
+function openGift(s, redraw) {
+  const g = s?.gift || {}, gil = store.character?.gil || 0;
+  const left = p => p.feast ? G.feast_day - (g.feasts || 0) : G.buy_day - (g.buys || 0);
+  const m = openModal({ title: '등롱 꾸러미 보내기', body: `${helpLine(G.help, '받는 사람과 하루 수', esc(G.note) + ' ')}
+    <ul class="mt-shop mt-packs">${G.packs.map(p => {
+      const ok = left(p) > 0 && gil >= p.price;
+      return `<li class="${p.feast ? 'feast' : ''}"><div><b>${esc(p.name)}</b><small>${p.feast ? `새내기 ${p.n}명에게 저마다 ` : ''}${esc(G.line(p))}</small><small class="muted">챙김 +${p.merit}${left(p) > 0 ? '' : ' · 오늘 다 보냄'}</small></div>
+        <span class="mt-price ug">${fmt.num(p.price)}<small>전</small></span>
+        <button class="btn small ${ok ? 'primary' : ''}" data-mt-gift="${esc(p.key)}" ${ok ? '' : 'disabled'}>보내기</button></li>`;
+    }).join('')}</ul>
+    <p class="muted small">가진 전 <b>${fmt.num(gil)}</b></p>` });
+  $$('[data-mt-gift]', m).forEach(b => b.onclick = () => guard(b, async () => {
+    const p = G.packs.find(v => v.key === b.dataset.mtGift);
+    if (!await ask(G.ask(p), { title: '등롱 꾸러미', ok: '보내기' })) return;
+    const r = await act('world_mentor_gift_buy', { p_pack: p.key });
+    closeModal(); await loadMentor(true); redraw?.(); return r;
+  }));
 }
 
 function openShop(s, redraw) {
@@ -91,6 +124,8 @@ export function bindMentorPanel(root, { pt, redraw } = {}) {
     return act('world_party_invite', { p_invitee_id: b.dataset.mtInv });
   }));
   $$('.mt-posts [data-whisper]', root).forEach(b => b.onclick = () => openWhisper(b.dataset.whisper, b.dataset.whisperId));
+  const gb = $('#mt-gift', root);
+  if (gb) gb.onclick = () => openGift(snap, redraw);
   const sh = $('#mt-shop', root);
   if (sh) sh.onclick = () => openShop(snap, redraw);
 }

@@ -4264,6 +4264,14 @@ details.pt-fold > summary h2 .help-q { margin-left: 2px; }
 .mt-shop li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 8px 10px; border: var(--bw) solid var(--line); border-radius: var(--r-sm); }
 .mt-shop li > div { display: grid; min-width: 0; }
 .mt-shop small { color: var(--muted); }
+.mt-gift { display: grid; gap: 6px; padding: 8px 10px; border: var(--bw) solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); }
+.mt-gift p { margin: 0; }
+.mt-gift-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mt-gift-row small { color: var(--muted); }
+.mt-gift-got { margin: 6px 0 0; color: var(--gold); display: flex; align-items: center; gap: 4px; }
+.mt-packs li.feast { border-color: var(--gold); }
+.mt-packs li small { line-height: 1.45; }
+@media (max-width: 640px) { .mt-packs li { grid-template-columns: minmax(0, 1fr) auto; } .mt-packs li > div { grid-column: 1 / -1; } }
 .mt-shop li.have { opacity: .6; }
 .mt-price { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mt-price::after { content: ' 챙김'; font-size: .8em; font-weight: 500; color: var(--muted); }
