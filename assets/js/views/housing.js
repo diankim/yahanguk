@@ -49,7 +49,7 @@ const HEAD_ICO = () => cabin ? 'ship' : 'home';
 const HEAD_NAME = () => cabin ? (CABIN.name || '객실') : '별채';
 const isYard = () => !cabin && !!curRoom()?.yard;
 const placeOk = id => { const t = catItem(id)?.equipment_traits; if (cabin) return !!t?.cabin; if (t?.ship_only) return false; return isYard() ? !!t?.yard : t?.yard !== 'only'; };
-const guests = () => (isYard() ? snap?.guests || [] : []).filter(g => PETS[g.id]);
+const guests = () => (cabin ? [] : snap?.guests || []).filter(g => PETS[g.id] && (g.room ?? 0) === (curRoom()?.room ?? 0));
 let firstLoad = true;
 export async function render(root, sub) {
   cabin = /^cabin/.test(sub || ''); el = root; ownerArg = (cabin ? (sub || '').slice(6) : sub) || null; cur = 0; firstLoad = true; editing = false; pick = null; sel = null; dirty = false; pets = []; fx = [];
@@ -799,7 +799,7 @@ async function openPets(keepY = 0) {
       else if (b.dataset.token != null) { r = await act('world_pet_token_trade'); fetch = true; }
       else if (b.dataset.slotbuy != null) { r = await act('world_pet_slot_buy'); if (r?.slots) ps.slots = r.slots; else fetch = true; }
       else if (b.dataset.unplace) { const id = b.dataset.unplace; r = await rpc('world_pet_unplace', { p_pet: id }); ps.placed = placed.filter(x => x !== id); }
-      else if (b.dataset.masilSend) { r = await act('world_pet_masil', { p_act: 'send', p_pet: b.dataset.masilSend }); fetch = true; r = { ...r, content: r?.content || `${nm(b.dataset.masilSend)}을(를) ${r?.home || ''}님 마당으로 마실 보냈습니다.` }; }
+      else if (b.dataset.masilSend) { r = await act('world_pet_masil', { p_act: 'send', p_pet: b.dataset.masilSend }); fetch = true; r = { ...r, content: r?.content || `${nm(b.dataset.masilSend)}을(를) ${r?.home || ''}님 별채로 마실 보냈습니다.` }; }
       else if (b.dataset.prof !== undefined) { const id = b.dataset.prof || null; r = await rpc('world_pet_profile_set', { p_pet: id }); ps.profile = id; if (id) ps.placed = placed.filter(x => x !== id); }
       else {
         const id = b.dataset.place || null; r = await rpc('world_pet_place', { p_pet: id });
