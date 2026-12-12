@@ -286,7 +286,7 @@ begin
     perform public.world_bijang_say(p_run, jsonb_build_array(p_arg ->> 'line'));
     insert into public.world_notifications(user_id, kind, title, content, payload)
     select b.owner_id, 'well', '깊은 우물', (p_arg ->> 'line') || ' 우물 징표 ' || coalesce((b.well ->> 'paid')::int, 0) || '개를 받았습니다.', jsonb_build_object('run_id', p_run, 'result', p_arg ->> 'result')
-      from public.world_bijang_members b where b.run_id = p_run and b.entered;
+      from public.world_bijang_members b where b.run_id = p_run and b.entered and b.owner_id is distinct from public.fn_owner_auth_uid();
     return null;
   end if;
   return null;
