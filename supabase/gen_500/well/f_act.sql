@@ -1,7 +1,7 @@
 create or replace function public.world_well_act_in(p_run uuid, p_uid uuid, p_act text, p_arg jsonb)
  returns void language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
 declare ru jsonb := public.world_well_rules(); num jsonb; tools jsonb; r public.world_bijang_runs%rowtype; w jsonb; me public.world_bijang_members%rowtype; mw jsonb;
-  m record; mon text[]; tg text[]; k text; t jsonb; n int; lo int; hp int; lines jsonb := '[]'::jsonb; stone int; st public.world_well_state%rowtype; aura int;
+  m record; mon text[]; tg text[]; k text; pz jsonb; cu jsonb; v numeric; j int; tu uuid; t jsonb; n int; lo int; hp int; lines jsonb := '[]'::jsonb; stone int; st public.world_well_state%rowtype; aura int;
   today date := (now() at time zone 'Asia/Seoul')::date; cnt int; cell int; push uuid; per numeric; ok boolean; hand jsonb; tl jsonb; seg int;
 begin
   num := ru -> 'num'; tools := ru -> 'tools';
@@ -10,7 +10,7 @@ begin
   mon := public.world_well_on(w);
   tg := array(select g ->> 'k' from jsonb_array_elements(ru -> 'tangles') g where g ->> 'a' = any(mon) and g ->> 'b' = any(mon));
   select * into me from public.world_bijang_members where run_id = p_run and owner_id = p_uid;
-  mw := coalesce(me.well, '{}'::jsonb);
+  mw := coalesce(me.well, '{}'::jsonb); cu := coalesce(mw -> 'cur', '{}'::jsonb); pz := w -> 'pz';
 
   if p_act = 'tick' then
     if r.status = 'end' then return; end if;
@@ -116,10 +116,10 @@ begin
         lines := lines || jsonb_build_array(m.name || ' · 밀물에 밀려 ' || cell || '번 칸으로 미끄러졌다.');
       end if;
       if (w -> 'trap' -> 'cells') @> to_jsonb(cell) then
-        lines := lines || jsonb_build_array(m.name || ' · ' || cell || '번 칸 · 덫이 튀어 올랐다(체력 −' || (num ->> 'trap_dmg') || ', 이 층 싸움에서 받는 피해 +' || (num ->> 'trap_taken') || '%).');
+        lines := lines || jsonb_build_array(m.name || ' · ' || cell || '번 칸 · 덫이 튀어 올랐다(체력 −' || (num ->> 'trap_dmg') || ', 다음 층 싸움에서 받는 피해 +' || (num ->> 'trap_taken') || '%).');
         perform public.world_bijang_say(p_run, lines); lines := '[]'::jsonb;
         if (public.world_well_floor(p_run, 'hurt', jsonb_build_object('uid', m.owner_id, 'dmg', (num ->> 'trap_dmg')::int)) ->> 'alive')::boolean then
-          update public.world_bijang_members set well = well || '{"trapped": true}'::jsonb where run_id = p_run and owner_id = m.owner_id;
+          update public.world_bijang_members set well = well || '{"trap_hit": true}'::jsonb where run_id = p_run and owner_id = m.owner_id;
         end if;
       else
         lines := lines || jsonb_build_array(m.name || ' · ' || cell || '번 칸 · 무사히 건넜다.');
@@ -219,6 +219,221 @@ begin
     return;
   end if;
 
+  if p_act = 'untie' then
+    tu := (p_arg ->> 'target')::uuid; k := p_arg ->> 'k';
+    if tu is null or tu = p_uid then raise exception '내 몸의 상태는 동료가 풀어 줘야 합니다.'; end if;
+    if cu ? 'toad' or cu ? 'bound' then raise exception '두꺼비거나 손이 묶여서는 남을 풀어 줄 수 없습니다.'; end if;
+    if coalesce((mw ->> 'untied')::boolean, false) then raise exception '이 층에서는 이미 한 사람을 풀어 주었습니다.'; end if;
+    if not coalesce((ru -> 'curses' -> k ->> 'mate')::boolean, false) then raise exception '동료가 풀어 줄 수 없는 상태입니다.'; end if;
+    if not exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.owner_id = tu and b.entered and b.well ->> 'out' is null and coalesce(b.well -> 'cur', '{}'::jsonb) ? k) then
+      raise exception '그 동료에게 걸린 상태가 아닙니다.'; end if;
+    update public.world_bijang_members set well = well || jsonb_build_object('cur', (well -> 'cur') - k) where run_id = p_run and owner_id = tu;
+    update public.world_bijang_members set well = well || '{"untied": true}'::jsonb where run_id = p_run and owner_id = p_uid;
+    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) ' || (select name from public.world_bijang_members where run_id = p_run and owner_id = tu) || '의 「' || (ru -> 'curses' -> k ->> 'name') || '」을(를) 풀어 주었다.'));
+    return;
+  end if;
+
+  if p_act = 'pz' then
+    if pz is null or w ->> 'phase' <> pz ->> 'k' then raise exception '지금 풀 방이 없습니다.'; end if;
+    k := p_arg ->> 'do'; n := (p_arg ->> 'n')::int;
+    if k in ('pull', 'press', 'feel', 'step', 'listen', 'read', 'call') and (cu ? 'toad' or cu ? 'heavy') then
+      raise exception '%', case when cu ? 'toad' then '두꺼비 몸으로는 방 사물을 다룰 수 없습니다.' else '몸이 무거워 방 사물을 당기거나 누를 수 없습니다.' end; end if;
+    if k in ('listen', 'read', 'feel') and cu ? 'blind' then raise exception '눈이 멀어 낌새를 살필 수 없습니다.'; end if;
+    if k in ('force', 'skip', 'press') and pz ->> 'k' <> 'plates' and p_uid <> r.leader_id then raise exception '길잡이가 정합니다.'; end if;
+    if pz ->> 'k' = 'sluice' then
+      if k = 'listen' then
+        if pz -> 'heard' ? p_uid::text then raise exception '이미 귀를 기울였습니다.'; end if;
+        ok := random() * 100 < least((num ->> 'listen_cap')::numeric, coalesce((public.world_combat_stats(p_uid) -> 'stats' ->> 'perception')::numeric, 0));
+        j := (pz -> 'sec' -> 'order' ->> (pz ->> 'step')::int)::int;
+        if ok and 'echo_sluice' = any(tg) and random() < 0.5 then j := 1 + (j + floor(random() * 2)::int) % (num ->> 'gates')::int; end if;
+        pz := jsonb_set(pz, array['heard', p_uid::text], jsonb_build_object('step', (pz ->> 'step')::int, 'gate', case when ok then j end));
+        update public.world_bijang_runs set well = jsonb_set(well, '{pz}', pz) where run_id = p_run;
+        perform public.world_bijang_say(p_run, jsonb_build_array(me.name || case when ok then ' · 물소리에 귀를 기울였다. 어느 수문 뒤에서 물이 우는지 들렸다.' else ' · 귀를 기울였지만 물소리가 뒤섞여 알 수 없었다.' end));
+      elsif k = 'pull' then
+        if n is null or n not between 1 and (num ->> 'gates')::int then raise exception '수문 번호가 맞지 않습니다.'; end if;
+        if n = (pz -> 'sec' -> 'order' ->> (pz ->> 'step')::int)::int then
+          pz := jsonb_set(pz, '{step}', to_jsonb((pz ->> 'step')::int + 1));
+          update public.world_bijang_runs set well = jsonb_set(well, '{pz}', pz) where run_id = p_run;
+          perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · ' || n || '번 수문이 덜컹 열려 물이 한 단 빠졌다(' || (pz ->> 'step') || '/' || (num ->> 'gates') || ').'));
+          if (pz ->> 'step')::int >= (num ->> 'gates')::int then
+            perform public.world_bijang_say(p_run, jsonb_build_array('수문이 차례로 열려 물이 모두 빠졌다.'));
+            perform public.world_well_floor(p_run, 'clear');
+          end if;
+        else
+          pz := jsonb_set(pz, '{rise}', to_jsonb((pz ->> 'rise')::int + 1));
+          update public.world_bijang_runs set well = jsonb_set(well, '{pz}', pz) where run_id = p_run;
+          perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · ' || n || '번 수문은 틀렸다. 물이 한 단 차올랐다(' || (pz ->> 'rise') || '/' || (num ->> 'rise_max') || ').'));
+          if (pz ->> 'rise')::int >= (num ->> 'rise_max')::int then
+            perform public.world_bijang_say(p_run, jsonb_build_array('물이 가득 차 모두 떠밀려 넘어갔다.'));
+            perform public.world_well_floor(p_run, 'curse', jsonb_build_object('k', 'heavy'));
+            perform public.world_well_floor(p_run, 'curse', jsonb_build_object('k', 'more'));
+            perform public.world_well_floor(p_run, 'clear');
+          end if;
+        end if;
+      elsif k = 'force' then
+        perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) 앞장서 모두 차오르는 물을 헤엄쳐 건넜다.'));
+        perform public.world_well_floor(p_run, 'curse', jsonb_build_object('k', 'lose_aura'));
+        perform public.world_well_floor(p_run, 'clear');
+      else raise exception '수문 방에서 할 수 없는 일입니다.'; end if;
+    elsif pz ->> 'k' = 'tablet' then
+      if k = 'read' then
+        if pz -> 'read' ? p_uid::text then raise exception '이미 살펴 읽었습니다.'; end if;
+        ok := random() * 100 < least((num ->> 'read_cap')::numeric, coalesce((public.world_combat_stats(p_uid) -> 'stats' ->> 'perception')::numeric, 0));
+        select g into j from generate_series(1, jsonb_array_length(pz -> 'names')) g where g <> (pz -> 'sec' ->> 'true')::int and not (pz -> 'gone') @> to_jsonb(g) order by random() limit 1;
+        pz := jsonb_set(pz, array['read', p_uid::text], 'true');
+        if ok and j is not null then pz := jsonb_set(pz, '{gone}', (pz -> 'gone') || to_jsonb(j)); end if;
+        update public.world_bijang_runs set well = jsonb_set(well, '{pz}', pz) where run_id = p_run;
+        perform public.world_bijang_say(p_run, jsonb_build_array(me.name || case when ok and j is not null then ' · 이끼를 걷어 보니 「' || (pz -> 'names' ->> (j - 1)) || '」은(는) 나중에 덧새긴 가짜였다.' else ' · 돌판을 살폈지만 알아낸 것이 없다.' end));
+      elsif k = 'call' then
+        if n is null or n not between 1 and jsonb_array_length(pz -> 'names') or (pz -> 'gone') @> to_jsonb(n) then raise exception '부를 수 없는 이름입니다.'; end if;
+        if n = (pz -> 'sec' ->> 'true')::int then
+          perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) 「' || (pz -> 'names' ->> (n - 1)) || '」을(를) 부르자 돌판이 물러나며 길이 열렸다.'));
+          perform public.world_well_floor(p_run, 'clear');
+        else
+          pz := jsonb_set(pz, '{gone}', (pz -> 'gone') || to_jsonb(n));
+          update public.world_bijang_runs set well = jsonb_set(well, '{pz}', pz) where run_id = p_run;
+          v := least((num ->> 'will_cap')::numeric, coalesce((public.world_combat_stats(p_uid) -> 'stats' ->> 'willpower')::numeric, 0));
+          if random() * 100 < v then
+            perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · 「' || (pz -> 'names' ->> (n - 1)) || '」은(는) 틀린 이름이었다. 몸이 오그라들려 했지만 제 이름을 붙잡고 버텼다.'));
+          else
+            perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · 「' || (pz -> 'names' ->> (n - 1)) || '」은(는) 틀린 이름이었다.'));
+            perform public.world_well_floor(p_run, 'curse', jsonb_build_object('uid', p_uid, 'k', 'toad'));
+          end if;
+        end if;
+      elsif k = 'skip' then
+        perform public.world_bijang_say(p_run, jsonb_build_array('돌판을 두고 옆 물길로 돌아 지나갔다.'));
+        perform public.world_well_floor(p_run, 'curse', jsonb_build_object('k', 'more'));
+        perform public.world_well_floor(p_run, 'clear');
+      else raise exception '돌판 방에서 할 수 없는 일입니다.'; end if;
+    elsif pz ->> 'k' = 'plates' then
+      if k = 'stand' then
+        if n is null or n not between 0 and 2 then raise exception '발판 번호가 맞지 않습니다.'; end if;
+        pz := jsonb_set(pz, '{on}', case when n = 0 then (pz -> 'on') - p_uid::text else (pz -> 'on') || jsonb_build_object(p_uid::text, n) end);
+        update public.world_bijang_runs set well = jsonb_set(well, '{pz}', pz) where run_id = p_run;
+      elsif k = 'lay' then
+        if n is null or n not between 1 and 2 then raise exception '발판 번호가 맞지 않습니다.'; end if;
+        k := p_arg ->> 'tool'; hand := coalesce(mw -> 'hand', '[]'::jsonb);
+        if not hand ? k then raise exception '손에 없는 도구입니다.'; end if;
+        if cu ? 'toad' or cu ? 'bound' then raise exception '지금은 도구를 내려놓을 수 없습니다.'; end if;
+        if k = 'stake' and coalesce(mw -> 'used', '[]'::jsonb) ? 'stake' then raise exception '쇠말뚝은 이 층에서 이미 썼습니다.'; end if;
+        pz := jsonb_set(pz, '{lay}', jsonb_set(pz -> 'lay', array[(n - 1)::text], to_jsonb((pz -> 'lay' ->> (n - 1))::int + case when k = 'stake' then 2 else 1 end)));
+        pz := jsonb_set(pz, '{laid}', (pz -> 'laid') || jsonb_build_object('k', k, 'n', n, 'by', me.name));
+        update public.world_bijang_runs set well = jsonb_set(well, '{pz}', pz) where run_id = p_run;
+        if k = 'stake' then
+          update public.world_bijang_members set well = jsonb_set(well, '{used}', coalesce(well -> 'used', '[]'::jsonb) || '"stake"'::jsonb) where run_id = p_run and owner_id = p_uid;
+        else
+          update public.world_bijang_members set well = jsonb_set(well, '{hand}', (select coalesce(jsonb_agg(x order by o), '[]'::jsonb) from jsonb_array_elements_text(well -> 'hand') with ordinality z(x, o)
+            where o <> (select min(o2) from jsonb_array_elements_text(well -> 'hand') with ordinality z2(x2, o2) where x2 = k))) where run_id = p_run and owner_id = p_uid;
+        end if;
+        perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · ' || n || '번 발판에 ' || (tools -> k ->> 'name') || '을(를) ' || case when k = 'stake' then '박았다.' else '올려놓았다.' end));
+      elsif k = 'press' then
+        if (select count(*) from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and pz -> 'on' ? b.owner_id::text) = 0
+           and (pz -> 'lay' ->> 0)::int + (pz -> 'lay' ->> 1)::int = 0 then raise exception '아무도 발판에 서지 않았습니다.'; end if;
+        select coalesce(sum(case when (pz -> 'on' ->> b.owner_id::text)::int = 1 then case when coalesce(b.well -> 'cur', '{}'::jsonb) ? 'heavy' then 2 else 1 end else 0 end), 0),
+               coalesce(sum(case when (pz -> 'on' ->> b.owner_id::text)::int = 2 then case when coalesce(b.well -> 'cur', '{}'::jsonb) ? 'heavy' then 2 else 1 end else 0 end), 0)
+          into n, j from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null;
+        n := n + (pz -> 'lay' ->> 0)::int; j := j + (pz -> 'lay' ->> 1)::int;
+        if n = (pz -> 'need' ->> 0)::int and j = (pz -> 'need' ->> 1)::int then
+          perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) 단추를 누르자 발판 둘이 나란히 가라앉으며 문이 열렸다.'));
+          perform public.world_well_floor(p_run, 'clear');
+        else
+          perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) 단추를 눌렀지만 무게가 맞지 않았다(' || n || '·' || j || ' / ' || (pz -> 'need' ->> 0) || '·' || (pz -> 'need' ->> 1) || ').'));
+          for m in select b.owner_id from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and pz -> 'on' ? b.owner_id::text loop
+            perform public.world_well_floor(p_run, 'curse', jsonb_build_object('uid', m.owner_id, 'k', 'small'));
+          end loop;
+        end if;
+      elsif k = 'force' then
+        if p_uid <> r.leader_id then raise exception '길잡이가 정합니다.'; end if;
+        perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) 돌문을 두드리자 문지기가 성나 깨어났다.'));
+        perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('atk_pct', (num ->> 'gate_atk')::int));
+      else raise exception '발판 방에서 할 수 없는 일입니다.'; end if;
+    elsif pz ->> 'k' = 'bridge' then
+      if k = 'cross' then
+        if pz -> 'done' ? p_uid::text then raise exception '이미 건넜습니다.'; end if;
+        v := (num ->> 'bridge_base')::numeric + coalesce((public.world_combat_stats(p_uid) -> 'stats' ->> 'agility')::numeric, 0) * (num ->> 'bridge_agi')::numeric
+          + coalesce((pz -> 'pulled' ->> p_uid::text)::int, 0) * (num ->> 'bridge_pull')::numeric
+          + case when coalesce((mw -> 'arm' ->> 'stake')::boolean, false) then (num ->> 'bridge_stake')::numeric else 0 end
+          - case when cu ? 'heavy' then (num ->> 'bridge_heavy')::numeric else 0 end - case when 'tide_bridge' = any(tg) then (num ->> 'bridge_tide')::numeric else 0 end;
+        ok := coalesce((pz ->> 'lit')::boolean, false) or random() * 100 < least((num ->> 'bridge_cap')::numeric, v);
+        pz := jsonb_set(pz, array['done', p_uid::text], to_jsonb(case when ok then 'ok' else 'fell' end));
+        update public.world_bijang_runs set well = jsonb_set(well, '{pz}', pz) where run_id = p_run;
+        if ok then
+          perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · 디딤돌을 사뿐히 건넜다.'));
+        else
+          perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · 발이 미끄러져 물살에 떠내려갔다가 겨우 건너편 기슭을 붙잡았다' || case when coalesce((pz ->> 'tied')::boolean, false) then '(묶은 줄 덕에 도구는 지켰다).' else '.' end));
+          if not coalesce((pz ->> 'tied')::boolean, false) then perform public.world_well_floor(p_run, 'curse', jsonb_build_object('uid', p_uid, 'k', 'lose_tool')); end if;
+          perform public.world_well_floor(p_run, 'hurt', jsonb_build_object('uid', p_uid, 'dmg', (num ->> 'bridge_dmg')::int));
+        end if;
+        select well -> 'pz' into pz from public.world_bijang_runs where run_id = p_run;
+        if not exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and not pz -> 'done' ? b.owner_id::text) then
+          if not exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null) then
+            perform public.world_well_floor(p_run, 'end', jsonb_build_object('result', 'lost', 'line', (w ->> 'floor') || '층 다리에서 모두 쓰러져 우물을 빠져나왔다.'));
+          else
+            perform public.world_bijang_say(p_run, jsonb_build_array('모두 다리를 건넜다.'));
+            perform public.world_well_floor(p_run, 'clear');
+          end if;
+        end if;
+      elsif k = 'help' then
+        tu := (p_arg ->> 'target')::uuid;
+        if pz -> 'done' ->> p_uid::text is distinct from 'ok' then raise exception '먼저 무사히 건너야 끌어 줄 수 있습니다.'; end if;
+        if pz -> 'helped' ? p_uid::text then raise exception '이미 한 사람을 끌어 주었습니다.'; end if;
+        if tu is null or pz -> 'done' ? tu::text or not exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.owner_id = tu and b.entered and b.well ->> 'out' is null) then
+          raise exception '끌어 줄 사람이 아닙니다.'; end if;
+        pz := jsonb_set(jsonb_set(pz, array['helped', p_uid::text], 'true'), array['pulled', tu::text], to_jsonb(coalesce((pz -> 'pulled' ->> tu::text)::int, 0) + 1));
+        update public.world_bijang_runs set well = jsonb_set(well, '{pz}', pz) where run_id = p_run;
+        perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) 건너편에서 손을 뻗어 ' || (select name from public.world_bijang_members where run_id = p_run and owner_id = tu) || '을(를) 끌어 줄 채비를 했다.'));
+      else raise exception '다리 방에서 할 수 없는 일입니다.'; end if;
+    elsif pz ->> 'k' = 'dark' and k = 'force' then
+      perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) 어둠 속 벽을 더듬다 문을 밀어젖히자 문지기가 깨어났다.'));
+      perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('atk_pct', (num ->> 'gate_atk')::int));
+    elsif pz ->> 'k' = 'dark' then
+      if n is null or n not between 1 and (pz ->> 'n')::int then raise exception '손잡이 번호가 맞지 않습니다.'; end if;
+      if (pz -> 'pulled') @> to_jsonb(n) then raise exception '이미 당긴 손잡이입니다.'; end if;
+      if k = 'feel' then
+        if 'fog_dark' = any(tg) then raise exception '안개가 짙어 손끝으로는 알 수 없습니다.'; end if;
+        if coalesce((pz -> 'felt' ->> p_uid::text)::int, 0) >= (num ->> 'feels')::int then raise exception '더 더듬을 수 없습니다(사람마다 %번).', num ->> 'feels'; end if;
+        ok := random() * 100 < least((num ->> 'feel_cap')::numeric, coalesce((public.world_combat_stats(p_uid) -> 'stats' ->> 'perception')::numeric, 0));
+        pz := jsonb_set(pz, array['felt', p_uid::text], to_jsonb(coalesce((pz -> 'felt' ->> p_uid::text)::int, 0) + 1));
+        if ok then pz := jsonb_set(pz, array['info', n::text], to_jsonb(case when (pz -> 'sec' -> 'traps') @> to_jsonb(n) then 'trap' else 'safe' end)); end if;
+        update public.world_bijang_runs set well = jsonb_set(well, '{pz}', pz) where run_id = p_run;
+        perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · ' || n || '번 손잡이를 더듬었다' || case when not ok then '. 알 수 없었다.' when (pz -> 'sec' -> 'traps') @> to_jsonb(n) then '. 뒤에서 무언가 숨어 기다리는 느낌이다 — 덫이다.' else '. 덫은 아닌 것 같다.' end));
+      elsif k = 'pull' then
+        pz := jsonb_set(pz, '{pulled}', (pz -> 'pulled') || to_jsonb(n));
+        update public.world_bijang_runs set well = jsonb_set(well, '{pz}', pz) where run_id = p_run;
+        if n = (pz -> 'sec' ->> 'right')::int then
+          perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) ' || n || '번 손잡이를 당기자 어둠 저편에서 문이 열렸다.'));
+          perform public.world_well_floor(p_run, 'clear');
+        elsif (pz -> 'sec' -> 'traps' ->> 0)::int = n or (pz -> 'sec' -> 'traps' ->> 1)::int = n then
+          perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · ' || n || '번 손잡이는 덫이었다!'));
+          perform public.world_well_floor(p_run, 'curse', jsonb_build_object('uid', p_uid, 'k', case when (pz -> 'sec' -> 'traps' ->> 0)::int = n then 'bound' else 'blind' end));
+        else
+          perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · ' || n || '번 손잡이는 헛것이었다.'));
+        end if;
+      else raise exception '손잡이 방에서 할 수 없는 일입니다.'; end if;
+    elsif pz ->> 'k' = 'mirror' then
+      if k = 'step' then
+        if p_arg ->> 'dir' not in ('left', 'right', 'up', 'down') then raise exception '디딜 곳이 맞지 않습니다.'; end if;
+        if pz ->> 'last' = p_uid::text and (select count(*) from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null) > 1 then
+          raise exception '한 사람이 잇달아 디딜 수 없습니다. 동료와 번갈아 디디세요.'; end if;
+        if p_arg ->> 'dir' = pz -> 'sec' -> 'seq' ->> (pz ->> 'step')::int then
+          pz := jsonb_set(jsonb_set(pz, '{step}', to_jsonb((pz ->> 'step')::int + 1)), '{last}', to_jsonb(p_uid::text));
+          update public.world_bijang_runs set well = jsonb_set(well, '{pz}', pz) where run_id = p_run;
+          perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · 물거울 위를 바르게 디뎠다(' || (pz ->> 'step') || '/' || jsonb_array_length(pz -> 'sec' -> 'seq') || ').'));
+          if (pz ->> 'step')::int >= jsonb_array_length(pz -> 'sec' -> 'seq') then
+            perform public.world_bijang_say(p_run, jsonb_build_array('물거울이 잔잔해지며 길이 드러났다.'));
+            perform public.world_well_floor(p_run, 'clear');
+          end if;
+        else
+          perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · 그림자를 그대로 따라 디뎠다 — 물그림자가 거울 밖으로 걸어 나왔다!'));
+          perform public.world_well_floor(p_run, 'spawn', '{}'::jsonb);
+        end if;
+      elsif k = 'skip' then
+        perform public.world_well_floor(p_run, 'clear', jsonb_build_object('lost', true));
+      else raise exception '물거울 방에서 할 수 없는 일입니다.'; end if;
+    end if;
+    return;
+  end if;
+
   if p_act = 'pick' or p_act = 'pass' then
     if jsonb_typeof(mw -> 'offer') is distinct from 'array' then raise exception '고를 상자가 없습니다.'; end if;
     hand := coalesce(mw -> 'hand', '[]'::jsonb);
@@ -273,19 +488,36 @@ begin
     k := p_arg ->> 'tool';
     hand := coalesce(mw -> 'hand', '[]'::jsonb);
     if not hand ? k then raise exception '손에 없는 도구입니다.'; end if;
+    if cu ? 'toad' and k <> 'incense' then raise exception '두꺼비 몸으로는 정화 향 밖의 도구를 쥘 수 없습니다.'; end if;
+    if cu ? 'bound' then raise exception '손이 묶여 도구를 쓸 수 없습니다.'; end if;
     tl := tools -> k;
     if tl ->> 'use' = 'floor' and coalesce(mw -> 'used', '[]'::jsonb) ? k then raise exception '이 층에서는 이미 썼습니다(층마다 한 번).'; end if;
     if w ->> 'phase' in ('gather', 'end') then raise exception '우물에 들어선 뒤에 쓸 수 있습니다.'; end if;
-    if k in ('bell', 'rope') and r.status <> 'fight' then raise exception '파수꾼과 싸울 때 쓰는 도구입니다.'; end if;
-    if k = 'water' and (r.status = 'fight' or coalesce((w ->> 'boss')::boolean, false) or w ->> 'phase' not in ('trap', 'lock', 'mimic')) then
-      raise exception '여는 물은 싸움이 없는 방(덫·잠긴 문·상자)에서 씁니다.'; end if;
-    if k = 'thread' and w ->> 'phase' <> 'trap' then raise exception '숨은 덫 방에서 씁니다.'; end if;
+    if k = 'bell' and r.status <> 'fight' then raise exception '파수꾼과 싸울 때 쓰는 도구입니다.'; end if;
+    if k = 'rope' and r.status <> 'fight' and w ->> 'phase' <> 'bridge' then raise exception '싸움이나 흐르는 다리에서 쓰는 도구입니다.'; end if;
+    if k = 'water' and (r.status = 'fight' or coalesce((w ->> 'boss')::boolean, false) or not (w ->> 'phase' in ('trap', 'lock', 'mimic') or (ru -> 'rooms') ? (w ->> 'phase'))) then
+      raise exception '여는 물은 싸움이 없는 방에서 씁니다.'; end if;
+    if k = 'thread' and w ->> 'phase' not in ('trap', 'bridge') then raise exception '숨은 덫이나 흐르는 다리에서 씁니다.'; end if;
     if tl ? 'off' then
       update public.world_bijang_runs set well = well || jsonb_build_object('off', coalesce(well -> 'off', '[]'::jsonb) || (tl -> 'off'),
         'shown', coalesce((well ->> 'shown')::boolean, false) or k = 'lamp', 'reveal', coalesce((well ->> 'reveal')::boolean, false) or k = 'echo') where run_id = p_run;
     end if;
     if k = 'mirror' and w ? 'mimic' then update public.world_bijang_runs set well = jsonb_set(well, '{mimic,lit}', 'true') where run_id = p_run; end if;
-    if k = 'thread' then update public.world_bijang_runs set well = jsonb_set(well, '{trap,lit}', 'true') where run_id = p_run; end if;
+    if k = 'thread' and w ->> 'phase' = 'trap' then update public.world_bijang_runs set well = jsonb_set(well, '{trap,lit}', 'true') where run_id = p_run; end if;
+    if pz is not null and w ->> 'phase' = pz ->> 'k' then
+      if (k = 'thread' and pz ->> 'k' = 'bridge') or (k = 'echo' and pz ->> 'k' in ('sluice', 'tablet')) or (k = 'mirror' and pz ->> 'k' = 'mirror') then
+        update public.world_bijang_runs set well = jsonb_set(well, '{pz,lit}', 'true') where run_id = p_run;
+      elsif k = 'rope' and pz ->> 'k' = 'bridge' then
+        update public.world_bijang_runs set well = jsonb_set(well, '{pz,tied}', 'true') where run_id = p_run;
+      elsif k = 'lamp' and pz ->> 'k' = 'dark' then
+        update public.world_bijang_runs set well = jsonb_set(well, '{pz,info}', (select jsonb_object_agg(g::text, case when g = (pz -> 'sec' ->> 'right')::int then 'right' when (pz -> 'sec' -> 'traps') @> to_jsonb(g) then 'trap' else 'safe' end)
+          from generate_series(1, (pz ->> 'n')::int) g)) where run_id = p_run;
+      end if;
+    end if;
+    if tl ? 'cure' and coalesce(mw -> 'cur', '{}'::jsonb) ?| array(select jsonb_array_elements_text(tl -> 'cure')) then
+      update public.world_bijang_members set well = well || jsonb_build_object('cur', (well -> 'cur') - array(select jsonb_array_elements_text(tl -> 'cure'))) where run_id = p_run and owner_id = p_uid;
+      lines := lines || jsonb_build_array(me.name || ' · 걸려 있던 우물 상태가 풀렸다.');
+    end if;
     if k in ('breath', 'stake', 'morph', 'feather', 'double') then
       update public.world_bijang_members set well = jsonb_set(well, '{arm}', coalesce(well -> 'arm', '{}'::jsonb) || jsonb_build_object(k, true)) where run_id = p_run and owner_id = p_uid;
     end if;
@@ -293,7 +525,7 @@ begin
       update public.world_pfights set hp = greatest(1, hp - round(max_hp * (num ->> 'bell')::numeric / 100)), updated_at = now() where fight_id = r.fight_id;
       update public.world_bijang_runs set well = well || '{"shown": true}'::jsonb where run_id = p_run;
     end if;
-    if k = 'rope' then update public.world_pfights set mon_done = true, updated_at = now() where fight_id = r.fight_id; end if;
+    if k = 'rope' and r.status = 'fight' then update public.world_pfights set mon_done = true, updated_at = now() where fight_id = r.fight_id; end if;
     if k = 'cake' then
       update public.world_characters set health = case when 'reverse' = any(mon) then health else least(100, health + (num ->> 'cake')::int) end,
         spiritual_power = least(100, spiritual_power + (num ->> 'cake')::int), updated_at = now() where owner_id = p_uid and health > 0;

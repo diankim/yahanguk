@@ -80,7 +80,16 @@ const ART = {
   whirl: '<ellipse class="wr-pool" cx="20" cy="22" rx="19" ry="10"/><g class="wr-spin"><path d="M20 22a3 2 0 113-1.5 7 4.5 0 01-9 2.5 11 7 0 0118-3"/></g>',
   monster: '<path class="wr-mon" d="M8 40c0-12 3-20 6-24-2-3-2-7 0-9 2 2 3 4 4 5h4c1-1 2-3 4-5 2 2 2 6 0 9 3 4 6 12 6 24z"/><circle class="wr-meye" cx="17" cy="19" r="1.5"/><circle class="wr-meye" cx="23" cy="19" r="1.5"/>',
   call: '<path class="wr-bub" d="M6 8h28v18H16l-7 6v-6H6z"/><path class="wr-line" d="M12 15h16M12 20h10"/>',
+  gate: '<rect class="wr-rock" x="6" y="4" width="28" height="34" rx="2"/><path class="wr-gap" d="M10 10h20v24H10z"/><path class="wr-line" d="M10 16h20M10 22h20M10 28h20"/><rect class="wr-latch" x="16" y="0" width="8" height="6" rx="1"/>',
+  tablet: '<path class="wr-rock" d="M7 38V9a13 6 0 0126 0v29z"/><path class="wr-line" d="M12 14h16M12 19h14M12 24h16M12 29h12"/>',
+  plate: '<ellipse class="wr-rock" cx="20" cy="28" rx="19" ry="8"/><ellipse class="wr-top" cx="20" cy="25" rx="17" ry="6"/>',
+  lever: '<rect class="wr-rock" x="14" y="24" width="12" height="12" rx="2"/><path class="wr-line" d="M20 26L28 8"/><circle class="wr-latch" cx="28" cy="8" r="3.4"/>',
+  press: '<rect class="wr-rock" x="10" y="22" width="20" height="16" rx="2"/><circle class="wr-latch" cx="20" cy="18" r="6"/>',
+  pool: '<ellipse class="wr-pool" cx="20" cy="24" rx="19" ry="12"/><ellipse class="wr-shine" cx="20" cy="22" rx="12" ry="6"/>',
+  bridge: '<path class="wr-pool" d="M0 30q10-6 20 0t20 0v10H0z"/><ellipse class="wr-rock" cx="6" cy="27" rx="5" ry="3"/><ellipse class="wr-rock" cx="17" cy="25" rx="5" ry="3"/><ellipse class="wr-rock" cx="28" cy="27" rx="5" ry="3"/><ellipse class="wr-rock" cx="38" cy="25" rx="4" ry="3"/>',
 };
+const DIR = { left: '←', right: '→', up: '↑', down: '↓' };
+export const dirText = d => DIR[d] || '?';
 
 function mechDeco(s) {
   const on = new Map((s.mechs || []).map(m => [m.k, m]));
@@ -112,7 +121,7 @@ function nextTag(nx) {
 
 export function roomKey(s, ui) {
   const me = s.me || {};
-  return JSON.stringify([s.run_id, s.floor, s.phase, s.boss, s.rest, s.mechs, s.tangles, s.next, s.trap && { ...s.trap, ends: 0, picked: 0 }, s.lock && { ...s.lock, ends: 0 }, s.mimic,
+  return JSON.stringify([s.run_id, s.floor, s.phase, s.boss, s.rest, s.mechs, s.tangles, s.next, s.trap && { ...s.trap, ends: 0, picked: 0 }, s.lock && { ...s.lock, ends: 0 }, s.mimic, s.pz, me.cur,
     s.fight && [s.fight.id, s.fight.hp, s.fight.max_hp, s.fight.mine, s.fight.monster], me.offer, me.swapped, (me.box || []).length, ui.lead, ui.open, ui.menu]);
 }
 
@@ -135,9 +144,9 @@ export function roomHtml(s, ui) {
     objs.push(`<span class="wr-mname ${blur ? 'blur' : ''}" style="${P(dr[0] - 60, dr[1] - 22, dr[2] + 120, 16)}">${esc(blur ? '???' : f.monster || '파수꾼')}</span>`);
     if (blur) objs.push(obj('wr-call', [dr[0] + dr[2] + 26, 92, 52, 52], ART.call, 'id="wl-call" data-tip="이름 부르기"'));
   } else {
-    const locked = ph === 'lock', open = canDown;
-    const tip = ph === 'gather' ? (lead ? '지금 내려가기' : tipLead) : locked ? `잠긴 문 · 누르면 부수기(문지기와 싸움 · 문지기 공격 +${R.num?.gate_atk ?? 20}%)` : open ? '내려가기' : (ph === 'chest' || ph === 'rest') ? tipLead : '이 층을 넘기면 열립니다';
-    const act = ph === 'gather' ? (lead ? 'go' : '') : locked ? 'force' : open ? 'down' : '';
+    const locked = ph === 'lock', open = canDown, pzd = PZ_DOOR[ph];
+    const tip = ph === 'gather' ? (lead ? '지금 내려가기' : tipLead) : locked ? `잠긴 문 · 누르면 부수기(문지기와 싸움 · 문지기 공격 +${R.num?.gate_atk ?? 20}%)` : pzd ? `${pzd}${lead ? '' : `\n${tipLead}`}` : open ? '내려가기' : (ph === 'chest' || ph === 'rest') ? tipLead : '이 층을 넘기면 열립니다';
+    const act = ph === 'gather' ? (lead ? 'go' : '') : locked ? 'force' : pzd ? (lead ? 'pzdoor' : '') : open ? 'down' : '';
     objs.push(obj(`wr-door ${big ? 'boss' : ''} ${act ? 'live' : ''}`, dr, doorSvg(false, locked ? LOCK : ''), `${act ? `data-wr="${act}"` : 'disabled'} data-tip="${esc(tip)}"`));
   }
   if (s.trap && (ph === 'trap' || ph === 'chest')) {
@@ -154,6 +163,7 @@ export function roomHtml(s, ui) {
     const spots = [['jar', [20, 160, 54, 76]], ['crack', [36, 68, 50, 54]], ['pebbles', [92, 196, 54, 48]], ['slab', [176, 202, 50, 44]], ['niche', [312, 70, 50, 54]], ['bucket', [318, 168, 56, 70]]].slice(0, max);
     spots.forEach(([a, box], i) => objs.push(obj(`wr-search ${i < tries ? 'done' : ''}`, box, ART[a], `data-wr="key" ${tries >= max || i < tries ? 'disabled' : ''} data-tip="${esc(i < tries ? '이미 뒤졌다' : `뒤져 열쇠 조각 찾기 · 헛짚으면 체력 −${R.num?.key_dmg ?? 10}`)}"`)));
   }
+  if (s.pz && ph === s.pz.k) objs.push(...pzObjs(s, ui));
   if (ph === 'mimic') {
     const m = s.mimic || {};
     objs.push(obj(`wr-chest mimic ${m.known === true ? 'bad' : m.known === false ? 'safe' : 'odd'}`, [280, 168, 86, 72], m.known === true ? ART.mimic : ART.chest,
@@ -170,14 +180,59 @@ export function roomHtml(s, ui) {
   if (nx?.slide && (ph === 'chest' || ph === 'rest')) objs.push(obj('wr-whirl', [150, 192, 100, 50], ART.whirl, `data-wr="slide" ${lead ? '' : 'disabled'} data-tip="${esc(`물결 타고 한 층 더${lead ? '' : `\n${tipLead}`}`)}"`));
   const chips = [...(s.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''} ${m.week ? 'week' : ''}" data-tip="${esc([m.desc, m.solve ? `대처 · ${m.solve}` : '', m.off ? '꺼짐' : '', m.week ? '이번 주 물살 · 징표 +1' : ''].filter(Boolean).join('\n'))}">${esc(m.name)}</span>`),
     ...(s.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`)].join('');
+  const curs = (me.cur || []).map(c => { const d = WELL.curse(c.k); return `<span class="wr-chip curse" data-tip="${esc(`${d.name} · ${c.left}층 남음\n${d.desc || ''}\n푸는 길 · ${d.cure || ''}`)}">${esc(d.name)} ${c.left}</span>`; }).join('');
   const pop = popHtml(s, ui);
   return `<div class="wr-room ${big ? 'boss' : ''} ${s.rest ? 'rest' : ''} ph-${esc(ph || '')}">
     <svg class="wr-bg" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true">${ROOM}${deco.back}</svg>
     ${objs.join('')}
     ${deco.front ? `<svg class="wr-fg" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true">${deco.front}</svg>` : ''}
-    <div class="wr-chips">${chips}</div>
+    <div class="wr-chips">${chips}${curs}</div>
     ${(ph === 'chest' || ph === 'rest') && nx ? `<div class="wr-plaque">${nextTag(nx)}</div>` : ''}
     ${pop}${ui.menu || ''}</div>`;
+}
+
+const PZ_DOOR = { sluice: '물을 헤엄쳐 지나가기 · 모두 우물 기운 한 겹을 잃음', tablet: '돌판을 두고 돌아 지나가기 · 다음 층 수법 하나 더', plates: '문 부수기 · 문지기와 싸움', dark: '문 밀어젖히기 · 문지기와 싸움', mirror: '돌아가기 · 길을 잃어 같은 깊이를 한 번 더 지남' };
+
+function pzObjs(s, ui) {
+  const z = s.pz, me = s.me || {}, o = [], cur = new Set((me.cur || []).map(c => c.k)), stuck = cur.has('toad') || cur.has('heavy');
+  if (z.k === 'sluice') {
+    const boxes = [[26, 104, 50, 88], [96, 112, 46, 80], [320, 104, 50, 88]];
+    boxes.forEach((b, i) => {
+      const n = i + 1, ord = z.order ? z.order.indexOf(n) + 1 : 0, heard = z.heard === n;
+      o.push(obj(`wr-gate ${heard ? 'hint' : ''} ${ord && ord <= z.step ? 'done' : ''}`, b, `${ART.gate}${ord ? `<text x="20" y="27" class="wr-num">${ord}</text>` : heard ? '<text x="20" y="27" class="wr-num">?</text>' : ''}`,
+        `data-wr="sluice" data-n="${n}" data-tip="${esc(`${n}번 수문${heard ? ' · 이 뒤에서 물이 운다' : ''}${ord ? ` · ${ord}째` : ''}`)}"`));
+    });
+    o.push(`<span class="wr-level" style="${P(0, 250 - (z.rise || 0) * 22, 400, (z.rise || 0) * 22)}"></span>`);
+  }
+  if (z.k === 'tablet') o.push(obj('wr-tablet', [40, 100, 80, 110], ART.tablet, `data-wr="tablet" data-tip="${esc(`이름 새긴 돌판\n${(z.names || []).map((n, i) => `${(z.gone || []).includes(i + 1) ? '×' : '·'} ${n}`).join('  ')}`)}"`));
+  if (z.k === 'plates') {
+    const w = [0, 0], ids = z.on || {}, mem = s.members || [];
+    for (const m of mem) { const p = ids[m.id]; if (p) w[p - 1] += (m.cur || []).some(c => c.k === 'heavy') ? 2 : 1; }
+    [[60, 192, 100, 44], [240, 192, 100, 44]].forEach((b, i) => {
+      const cur = w[i] + (z.lay?.[i] || 0), need = z.need?.[i] || 0, who = mem.filter(m => ids[m.id] === i + 1).map(m => m.name).join('·');
+      o.push(obj(`wr-plate ${cur === need ? 'ok' : ''} ${ids[me.id] === i + 1 ? 'mine' : ''}`, b, `${ART.plate}<text x="20" y="28" class="wr-num">${cur}/${need}</text>`,
+        `data-wr="plate" data-n="${i + 1}" data-tip="${esc(`${i + 1}번 발판 · 무게 ${cur}/${need}${who ? `\n선 사람 · ${who}` : ''}`)}"`));
+    });
+    o.push(obj('wr-press', [330, 140, 40, 56], ART.press, `data-wr="press" ${stuck ? 'disabled' : ''} data-tip="단추 누르기 · 무게가 틀리면 서 있던 사람이 작아짐"`));
+  }
+  if (z.k === 'bridge') {
+    const d = z.done || {};
+    o.push(obj(`wr-bridge ${d[me.id] ? 'done' : ''}`, [70, 180, 260, 64], ART.bridge, `data-wr="bridge" data-tip="${esc(`흐르는 다리 · 건넌 사람 ${Object.keys(d).length}/${(s.members || []).filter(m => m.entered && !m.out).length}${z.lit ? '\n길 찾는 실이 이어져 있다' : ''}${z.tied ? '\n서로 줄로 묶었다' : ''}`)}"`, '0 0 40 40'));
+  }
+  if (z.k === 'dark') {
+    const info = z.info || {}, pulled = z.pulled || [];
+    for (let i = 1; i <= (z.n || 5); i++) {
+      const v = info[i], done = pulled.includes(i);
+      o.push(obj(`wr-lever ${v || ''} ${done ? 'done' : ''}`, [128 + (i - 1) * 29, 92, 26, 44], `${ART.lever}<text x="20" y="40" class="wr-num">${v === 'trap' ? '!' : v === 'right' ? '★' : v === 'safe' ? '○' : i}</text>`,
+        `data-wr="lever" data-n="${i}" ${done ? 'disabled' : ''} data-tip="${esc(`${i}번 손잡이${v === 'trap' ? ' · 덫' : v === 'right' ? ' · 문을 여는 손잡이' : v === 'safe' ? ' · 덫은 아님' : ''}${done ? ' · 당겼음' : ''}`)}"`));
+    }
+  }
+  if (z.k === 'mirror') {
+    const shown = (z.shown || []).map((d, i) => `<tspan class="${i < z.step ? 'done' : ''}">${dirText(d)}</tspan>`).join(' ');
+    o.push(obj('wr-mirror', [110, 178, 180, 64], `${ART.pool}<text x="20" y="27" class="wr-num wr-dirs">${shown}</text>`,
+      `data-wr="mirror" data-tip="${esc(`물거울 속 그림자의 걸음 · ${(z.shown || []).map(dirText).join(' ')}\n좌우를 바꿔 디딥니다${z.ans ? `\n바른 걸음 · ${z.ans.map(dirText).join(' ')}` : ''}\n${z.step}/${(z.shown || []).length}걸음`)}"`));
+  }
+  return o;
 }
 
 function popHtml(s, ui) {

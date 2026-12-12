@@ -63,10 +63,10 @@ begin
   end if;
   w := r.well;
   mon := public.world_well_on(w);
-  shown := not ('fog' = any(mon)) or coalesce((w ->> 'shown')::boolean, false) or coalesce((w ->> 'reveal')::boolean, false);
-  nx := w -> 'next';
-  nshown := nx is null or not coalesce(nx -> 'mechs', '[]'::jsonb) ? 'fog';
   select * into me from public.world_bijang_members where run_id = r.run_id and owner_id = uid;
+  shown := (not ('fog' = any(mon)) or coalesce((w ->> 'shown')::boolean, false) or coalesce((w ->> 'reveal')::boolean, false)) and not coalesce(me.well -> 'cur', '{}'::jsonb) ? 'blind';
+  nx := w -> 'next';
+  nshown := (nx is null or not coalesce(nx -> 'mechs', '[]'::jsonb) ? 'fog') and not coalesce(me.well -> 'cur', '{}'::jsonb) ? 'blind';
   select * into f from public.world_pfights where fight_id = r.fight_id;
   return jsonb_build_object('run_id', r.run_id, 'status', r.status, 'result', r.result, 'phase', w ->> 'phase', 'floor', (w ->> 'floor')::int, 'start', (w ->> 'start')::int,
     'bottom', (ru ->> 'bottom')::int, 'boss', coalesce((w ->> 'boss')::boolean, false), 'rest', coalesce((w ->> 'rest')::boolean, false), 'hard', coalesce((w ->> 'hard')::boolean, false),
@@ -84,6 +84,14 @@ begin
        'lit', case when coalesce((w -> 'trap' ->> 'lit')::boolean, false) or w ->> 'phase' <> 'trap' then w -> 'trap' -> 'cells' end,
        'hint', case when w ->> 'phase' = 'trap' then me.well -> 'hint' end, 'picked', (select count(*) from jsonb_object_keys(coalesce(w -> 'trap' -> 'picks', '{}'::jsonb)))) end,
     'lock', case when w -> 'lock' is not null then (w -> 'lock') || jsonb_build_object('need', (ru -> 'num' ->> 'keys')::int, 'max', (ru -> 'num' ->> 'key_tries')::int) end,
+    'pz', case when w -> 'pz' is not null then ((w -> 'pz') - 'sec' - 'heard' - 'read' - 'felt' - 'helped')
+       || jsonb_build_object('heard', case when (w -> 'pz' -> 'heard' -> uid::text ->> 'step')::int = (w -> 'pz' ->> 'step')::int then w -> 'pz' -> 'heard' -> uid::text ->> 'gate' end,
+         'listened', coalesce(w -> 'pz' -> 'heard', '{}'::jsonb) ? uid::text, 'read_me', coalesce(w -> 'pz' -> 'read', '{}'::jsonb) ? uid::text,
+         'felt_me', coalesce((w -> 'pz' -> 'felt' ->> uid::text)::int, 0), 'helped_me', coalesce(w -> 'pz' -> 'helped', '{}'::jsonb) ? uid::text,
+         'order', case when coalesce((w -> 'pz' ->> 'lit')::boolean, false) then w -> 'pz' -> 'sec' -> 'order' end,
+         'true', case when coalesce((w -> 'pz' ->> 'lit')::boolean, false) then w -> 'pz' -> 'sec' -> 'true' end,
+         'ans', case when coalesce((w -> 'pz' ->> 'lit')::boolean, false) then w -> 'pz' -> 'sec' -> 'seq' end,
+         'gates', (ru -> 'num' ->> 'gates')::int, 'rise_max', (ru -> 'num' ->> 'rise_max')::int, 'feels', (ru -> 'num' ->> 'feels')::int) end,
     'mimic', case when w -> 'mimic' is not null then jsonb_build_object('known', case when coalesce((w -> 'mimic' ->> 'lit')::boolean, false) then (w -> 'mimic' ->> 'is')::boolean end,
        'peeked', coalesce(w -> 'mimic' -> 'seen', '{}'::jsonb) ? uid::text, 'peek_ok', not ('fog' = any(mon) and 'mimic' = any(mon))) end,
     'fight', case when f.fight_id is not null then jsonb_build_object('id', f.fight_id, 'status', f.status, 'monster', f.monster_name, 'rank', f.rank, 'hp', f.hp, 'max_hp', f.max_hp,
@@ -92,12 +100,14 @@ begin
        'hand', (select coalesce(jsonb_agg(jsonb_build_object('k', h, 'name', tools -> h ->> 'name', 'use', tools -> h ->> 'use', 'desc', tools -> h ->> 'desc', 'used', coalesce(me.well -> 'used', '[]'::jsonb) ? h)), '[]'::jsonb)
          from jsonb_array_elements_text(coalesce(me.well -> 'hand', '[]'::jsonb)) h),
        'offer', (select jsonb_agg(jsonb_build_object('k', h, 'name', tools -> h ->> 'name', 'use', tools -> h ->> 'use', 'desc', tools -> h ->> 'desc')) from jsonb_array_elements_text(case when jsonb_typeof(me.well -> 'offer') = 'array' then me.well -> 'offer' else '[]'::jsonb end) h),
-       'aura', coalesce((me.well ->> 'aura')::int, 0), 'arm', coalesce(me.well -> 'arm', '{}'::jsonb), 'tk', coalesce((me.well ->> 'tk')::int, 0), 'paid', (me.well ->> 'paid')::int,
+       'aura', coalesce((me.well ->> 'aura')::int, 0), 'arm', coalesce(me.well -> 'arm', '{}'::jsonb), 'untied', coalesce((me.well ->> 'untied')::boolean, false),
+       'cur', (select coalesce(jsonb_agg(jsonb_build_object('k', cz.key, 'left', cz.value::int)), '[]'::jsonb) from jsonb_each_text(coalesce(me.well -> 'cur', '{}'::jsonb)) cz), 'tk', coalesce((me.well ->> 'tk')::int, 0), 'paid', (me.well ->> 'paid')::int,
        'down_floor', (me.well ->> 'down_floor')::int, 'marked', coalesce((me.well ->> 'marked')::boolean, false), 'swapped', coalesce((me.well ->> 'swapped')::boolean, false),
        'box', coalesce(st.box, '[]'::jsonb), 'can_burn', coalesce((me.well ->> 'aura')::int, 0) >= (ru -> 'aura' ->> 'burn')::int and not coalesce((w ->> 'boss')::boolean, false)
          and coalesce((w ->> 'burn_seg')::int, -1) <> coalesce((w ->> 'floor')::int, 0) / 10 and w ->> 'phase' not in ('end', 'gather', 'rest')),
     'members', (select coalesce(jsonb_agg(jsonb_build_object('id', m.owner_id, 'name', m.name, 'job', ch.job_key, 'hp', ch.health, 'sp', ch.spiritual_power, 'leader', m.owner_id = r.leader_id,
-        'entered', m.entered, 'out', m.well ->> 'out', 'aura', coalesce((m.well ->> 'aura')::int, 0), 'tools', jsonb_array_length(coalesce(m.well -> 'hand', '[]'::jsonb)),
+        'entered', m.entered, 'out', m.well ->> 'out', 'aura', coalesce((m.well ->> 'aura')::int, 0),
+        'cur', (select coalesce(jsonb_agg(jsonb_build_object('k', cz.key, 'left', cz.value::int)), '[]'::jsonb) from jsonb_each_text(coalesce(m.well -> 'cur', '{}'::jsonb)) cz), 'tools', jsonb_array_length(coalesce(m.well -> 'hand', '[]'::jsonb)),
         'picked', jsonb_typeof(m.well -> 'offer') is distinct from 'array', 'here', public.world_bijang_here(m.owner_id, r.region_id)) order by m.joined_at), '[]'::jsonb)
       from public.world_bijang_members m join public.world_characters ch on ch.owner_id = m.owner_id where m.run_id = r.run_id),
     'marks', case when w ->> 'phase' not in ('end', 'gather') then (select coalesce(jsonb_agg(jsonb_build_object('id', k.id, 'name', k.name, 'words', k.words, 'votes', k.votes,

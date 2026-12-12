@@ -3,7 +3,7 @@ import { loading, errorBox, chip } from './common.js';
 import { resultBox, settleFight, jobName, logRow } from './fightui.js';
 import { helpQ } from '../tips.js';
 import { WELL } from '../rules.js';
-import { roomHtml, roomKey, handHtml, toolCard, WELL_TOP, seen, markSeen, crumbleStone, toolIcon } from './wellroom.js';
+import { roomHtml, roomKey, handHtml, toolCard, WELL_TOP, seen, markSeen, crumbleStone, toolIcon, dirText } from './wellroom.js';
 
 const R = WELL.rules;
 let el = null, rid = null, snap = null, timer = null, sending = false, pickTools = [];
@@ -42,7 +42,7 @@ function plan() {
   if (!snap || document.hidden || !el) return;
   if (snap.lobby) { if (snap.party_run) timer = setTimeout(refresh, 4000); return; }
   if (snap.status === 'end') return;
-  timer = setTimeout(refresh, snap.phase === 'gather' || snap.phase === 'trap' ? 2000 : snap.phase === 'fight' ? 3000 : 4000);
+  timer = setTimeout(refresh, snap.phase === 'gather' || snap.phase === 'trap' ? 2000 : snap.phase === 'fight' || snap.pz ? 3000 : 4000);
 }
 const left = t => t ? Math.max(0, Math.ceil((new Date(t) - Date.now()) / 1000)) : null;
 
@@ -116,9 +116,21 @@ function capHtml(s) {
   if (ph === 'fight') return `${icon('sword', 14)} ${s.boss ? '우두머리와' : s.fight?.rank === 'elite' ? '정예 파수꾼과' : '파수꾼과'} 싸우는 중 ${s.fight?.mine ? '<small>요괴를 누르면 싸움으로</small>' : ''}`;
   if (ph === 'trap') { const tr = s.trap || {}; return `${icon('flame', 14)} 디딜 돌 고르기 ${sec(left(tr.ends))} <small>고른 사람 ${tr.picked || 0}</small>`; }
   if (ph === 'lock') { const l = s.lock || {}; return `${icon('chest', 14)} 열쇠 <b>${l.found || 0}/${l.need}</b> · 뒤진 곳 ${l.tries || 0}/${l.max} ${left(l.ends) != null ? `· 숨 막힘 ${sec(left(l.ends))}` : ''}`; }
+  if (s.pz && ph === s.pz.k) return pzCap(s);
   if (ph === 'mimic') { const m = s.mimic || {}; return `${icon('chest', 14)} 수상한 상자${m.known === true ? ' · <b class="bad">미믹!</b>' : m.known === false ? ' · 그냥 상자' : ''}`; }
   if (ph === 'chest') return me.offer ? `${icon('chest', 14)} 상자를 열어 도구 고르기` : lead ? `${icon('down', 14)} 문을 눌러 내려가기` : `${icon('down', 14)} 길잡이를 기다리는 중`;
   if (ph === 'rest') return `${icon('heart', 14)} 쉬는 방 ${lead ? '· 문을 눌러 내려가기' : ''}`;
+  return '';
+}
+
+function pzCap(s) {
+  const z = s.pz, i = icon('compass', 14);
+  if (z.k === 'sluice') return `${i} 수문을 차례대로 · 연 수문 <b>${z.step}/${z.gates}</b> · 물 ${z.rise}/${z.rise_max}단 ${z.heard ? `<small>들린 수문 ${z.heard}번</small>` : ''}`;
+  if (z.k === 'tablet') return `${i} 돌판의 이름 ${(z.names || []).map((n, k) => (z.gone || []).includes(k + 1) ? `<s>${esc(n)}</s>` : esc(n)).join(' · ')} ${z.true ? `<small>바른 이름 ${esc(z.names[z.true - 1])}</small>` : ''}`;
+  if (z.k === 'plates') return `${i} 발판 무게 ${(z.need || []).join(' · ')} 맞추기 <small>사람 하나·도구 하나가 무게 하나</small>`;
+  if (z.k === 'bridge') return `${i} 디딤돌 건너기 · 건넌 사람 ${Object.keys(z.done || {}).length} <small>먼저 건넌 동료가 끌어 줄 수 있음</small>`;
+  if (z.k === 'dark') return `${i} 어둠 속 손잡이 ${z.n}개 · 당긴 것 ${(z.pulled || []).length} <small>더듬기 ${z.felt_me}/${z.feels}</small>`;
+  if (z.k === 'mirror') return `${i} 물거울 걸음 ${(z.shown || []).map(dirText).join(' ')} · <b>${z.step}/${(z.shown || []).length}</b> <small>좌우를 바꿔 디디기</small>`;
   return '';
 }
 
@@ -163,7 +175,7 @@ function draw() {
     <section class="panel"><header class="panel-head"><h2>${icon('users', 16)} 함께 내려간 이 ${(s.members || []).length}명</h2></header><div class="panel-body">
       <ul class="bj-mem wr-mem">${(s.members || []).map(m => `<li class="${m.id === c.owner_id ? 'me' : ''} ${m.out ? 'out' : ''}">
         <span class="bj-mn"><b>${esc(m.name)}</b>${m.leader ? `<small data-tip="길잡이 · 문을 고르고 내려갑니다">${icon('crown', 12)}</small>` : ''}</span>
-        <small class="wr-mstat"><span>${esc(jobName(m.job))}</span><span data-tip="체력">${icon('heart', 11)}${m.hp}</span><span data-tip="우물 기운">${icon('spark', 11)}${m.aura}</span><span data-tip="손에 든 도구">${icon('bag', 11)}${m.tools}</span>${m.out ? `<span class="bad">${esc(WELL.out[m.out] || m.out)}</span>` : ''}${m.here ? '' : '<span class="muted">자리 비움</span>'}</small></li>`).join('')}</ul></div></section>
+        <small class="wr-mstat"><span>${esc(jobName(m.job))}</span><span data-tip="체력">${icon('heart', 11)}${m.hp}</span><span data-tip="우물 기운">${icon('spark', 11)}${m.aura}</span><span data-tip="손에 든 도구">${icon('bag', 11)}${m.tools}</span>${(m.cur || []).map(cc => `<span class="bad" data-tip="${esc(`${WELL.curse(cc.k).name} · ${cc.left}층 남음\n${WELL.curse(cc.k).desc || ''}`)}">${esc(WELL.curse(cc.k).name)}</span>${active && m.id !== c.owner_id && !me.untied && WELL.curse(cc.k).mate && !(me.cur || []).some(x => x.k === 'toad' || x.k === 'bound') ? `<button type="button" class="btn small" data-untie="${esc(`${m.id}|${cc.k}`)}" data-tip="풀어 주기 · 층마다 한 사람">풀기</button>` : ''}`).join('')}${m.out ? `<span class="bad">${esc(WELL.out[m.out] || m.out)}</span>` : ''}${m.here ? '' : '<span class="muted">자리 비움</span>'}</small></li>`).join('')}</ul></div></section>
     <section class="panel"><header class="panel-head"><h2>${icon('scroll', 16)} 기록</h2></header><div class="panel-body">
       <ol class="raid-log bj-log">${[...(s.log || [])].reverse().map(l => logRow('no-time', esc(l))).join('') || '<li class="muted">아직 기록이 없습니다.</li>'}</ol></div></section></div>`;
   const slot = $('#wr-slot', el);
@@ -241,6 +253,47 @@ function bind() {
     fight: () => snap.fight?.mine && window.yahangGo('pfight', snap.fight.id),
     chest: async b => { if (seen(rid, `open:${snap.floor}:${snap.phase}`)) return; b.classList.add('open'); await wait(650); markSeen(rid, `open:${snap.floor}:${snap.phase}`); draw(); },
     box: () => { markSeen(rid, `open:${snap.floor}:${snap.phase}`); draw(); },
+    pzdoor: async b => {
+      const z = snap.pz || {}, msg = { sluice: ['차오르는 물을 헤엄쳐 지나갑니다. 모두 우물 기운 한 겹을 잃습니다.', 'force'], tablet: ['돌판을 두고 돌아 지나갑니다. 다음 층에 수법이 하나 더 걸립니다.', 'skip'], plates: ['돌문을 부숩니다. 문지기가 깨어나 싸움이 벌어집니다.', 'force'], dark: ['어둠 속 문을 억지로 밀어젖힙니다. 문지기가 깨어나 싸움이 벌어집니다.', 'force'], mirror: ['물거울을 두고 돌아갑니다. 길을 잃어 같은 깊이를 한 번 더 지납니다.', 'skip'] }[z.k];
+      if (msg && await ask(msg[0], { title: WELL.mech(z.k).name, ok: '그렇게 하기', danger: true })) run(b, () => a('pz', { do: msg[1] }));
+    },
+    sluice: async b => {
+      const z = snap.pz || {}, n = Number(b.dataset.n);
+      const k = await popMenu(b, [{ k: 'pull', label: `${n}번 수문 당기기`, icon: 'down', primary: true }, { k: 'listen', label: '귀 기울이기', icon: 'eye', off: z.listened }]);
+      if (k) run(b, () => a('pz', { do: k, n }));
+    },
+    tablet: async b => {
+      const z = snap.pz || {};
+      const k = await popMenu(b, [{ k: 'read', label: '살펴 읽기', icon: 'eye', off: z.read_me }, ...(z.names || []).map((nm, i) => ({ k: `call:${i + 1}`, label: `「${nm}」 부르기`, icon: 'scroll', off: (z.gone || []).includes(i + 1) }))]);
+      if (!k) return;
+      if (k === 'read') run(b, () => a('pz', { do: 'read' }));
+      else if (await ask('틀린 이름을 부르면 두꺼비가 될 수 있습니다(의지로 버틸 수 있음).', { title: '이름 부르기', ok: '부르기' })) run(b, () => a('pz', { do: 'call', n: Number(k.split(':')[1]) }));
+    },
+    plate: async b => {
+      const n = Number(b.dataset.n), mine = (snap.pz?.on || {})[snap.me?.id] === n;
+      const hand = snap.me?.hand || [];
+      const k = await popMenu(b, [{ k: mine ? 'off' : 'stand', label: mine ? '내려오기' : `${n}번 발판에 서기`, icon: 'down', primary: true }, ...hand.map(t => ({ k: `lay:${t.k}`, label: `${WELL.tool(t.k).name} 올려놓기${t.k === 'stake' ? ' (무게 둘)' : ''}`, html: toolIcon(t.k, 16) }))]);
+      if (!k) return;
+      if (k.startsWith('lay:')) { const t = k.slice(4); if (t === 'stake' || await ask(`${WELL.tool(t).name}을(를) 발판에 올려놓습니다. 올려놓은 도구는 사라집니다.`, { title: '도구 올려놓기', ok: '올려놓기' })) run(b, () => a('pz', { do: 'lay', n, tool: t })); }
+      else run(b, () => a('pz', { do: 'stand', n: k === 'off' ? 0 : n }));
+    },
+    press: b => run(b, () => a('pz', { do: 'press' })),
+    bridge: async b => {
+      const z = snap.pz || {}, d = z.done || {}, me = snap.me || {};
+      const left = (snap.members || []).filter(m => m.entered && !m.out && !d[m.id] && m.id !== me.id);
+      const k = await popMenu(b, [{ k: 'cross', label: '디딤돌 건너기', icon: 'chevron', primary: true, off: !!d[me.id] }, ...left.map(m => ({ k: `help:${m.id}`, label: `${m.name} 끌어 주기`, icon: 'users', off: d[me.id] !== 'ok' || z.helped_me }))]);
+      if (!k) return;
+      if (k === 'cross') run(b, () => a('pz', { do: 'cross' })); else run(b, () => a('pz', { do: 'help', target: k.slice(5) }));
+    },
+    lever: async b => {
+      const z = snap.pz || {}, n = Number(b.dataset.n);
+      const k = await popMenu(b, [{ k: 'feel', label: '더듬어 보기', icon: 'eye', off: (z.felt_me || 0) >= (z.feels || 2) }, { k: 'pull', label: `${n}번 손잡이 당기기`, icon: 'down', primary: true }]);
+      if (k) run(b, () => a('pz', { do: k, n }));
+    },
+    mirror: async b => {
+      const k = await popMenu(b, ['left', 'up', 'down', 'right'].map(d => ({ k: d, label: `${dirText(d)} 디디기`, primary: false })), '다음 걸음(좌우를 바꿔서)');
+      if (k) run(b, () => a('pz', { do: 'step', dir: k }));
+    },
     mimic: async b => {
       const m = snap.mimic || {};
       const k = await popMenu(b, [{ k: 'peek', label: '살펴보기', icon: 'eye', off: m.peeked || !m.peek_ok }, { k: 'open', label: '열기', icon: 'chest', off: !lead, primary: true }, { k: 'skip', label: '지나가기', icon: 'chevron', off: !lead }]);
@@ -262,6 +315,7 @@ function bind() {
   $$('[data-use]', el).forEach(b => b.onclick = () => run(b, () => a('use', { tool: b.dataset.use })));
   $$('[data-offer]', el).forEach(b => b.onclick = async () => { const d = await chooseDrop(b); if (d === null) return; run(b, () => a('pick', { tool: b.dataset.offer, ...(d ? { drop: d } : {}) })); });
   $$('[data-take]', el).forEach(b => b.onclick = async () => { const d = await chooseDrop(b); if (d === null) return; run(b, () => a('swap', { take: b.dataset.take, ...(d ? { drop: d } : {}) })); });
+  $$('[data-untie]', el).forEach(b => b.onclick = () => { const [target, k] = b.dataset.untie.split('|'); run(b, () => a('untie', { target, k })); });
   $$('[data-vote]', el).forEach(b => b.onclick = () => run(b, () => act('world_well_act', { p_act: 'vote', p_arg: { id: Number(b.dataset.vote), run: rid } })));
 }
 

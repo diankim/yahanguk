@@ -5346,3 +5346,11 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .wl-dye p { width: 100%; margin: 0; }
 .pouch-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 12px; margin: 0 0 6px; padding: 0; list-style: none; }
 .pouch-list li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: var(--bw, 1px) solid var(--line); font-size: calc(13px * var(--fz, 1)); }
+.wr-chip.curse { border-color: var(--accent); color: var(--accent); }
+.wr-gate.hint > svg, .wr-lever.safe > svg, .wr-plate.ok > svg { filter: drop-shadow(0 0 3px var(--gold)); }
+.wr-gate.done > svg, .wr-lever.done > svg { opacity: .45; }
+.wr-lever.trap .wr-num { fill: var(--bad); } .wr-lever.right .wr-num { fill: var(--gold); }
+.wr-plate.mine .wr-top { fill: color-mix(in srgb, var(--accent) 50%, var(--wr-rock)); }
+.wr-level { position: absolute; z-index: 1; background: color-mix(in srgb, var(--wr-water) 45%, transparent); pointer-events: none; transition: top .4s, height .4s; }
+.wr-dirs tspan.done { opacity: .4; }
+.wr-bridge.done > svg { opacity: .6; }

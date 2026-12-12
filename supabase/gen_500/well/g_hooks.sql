@@ -18,6 +18,8 @@ select pg_temp.yh_fix('world_pfight_resolve(uuid)', array[
   $a$        for ln in select jsonb_array_elements_text(coalesce(r -> 'lines', '[]'::jsonb)) loop lines := lines || jsonb_build_array(mm.name || ' · ' || ln); end loop;$a$,
   $a$        for ln in select jsonb_array_elements_text(coalesce(r -> 'lines', '[]'::jsonb)) loop lines := lines || jsonb_build_array(mm.name || ' · ' || ln); end loop;
         lines := lines || wxl;$a$,
+  $a$      update public.world_pfights set status = 'won', hp = 0, fx = f.fx,$a$,
+  $a$      update public.world_pfights set status = 'won', hp = 0, round_dmg = f.round_dmg, fx = f.fx,$a$,
   $a$      turn_id = nxt, round_ends = now() + interval '30 seconds', log = log || lines where fight_id = p_fight;$a$,
   $a$      turn_id = nxt, round_ends = now() + make_interval(secs => coalesce((public.world_well_hook(p_fight, null, 'secs', null) ->> 's')::int, 30)), log = log || lines where fight_id = p_fight;$a$]);
 
