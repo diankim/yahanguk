@@ -7,6 +7,7 @@ import { TOURNEY_WEEK, TOURNEY_TEAM } from '../rules.js';
 
 const MODE = { solo: '1:1', team: '팀전(2:2)' };
 const STATUS = { signup: '신청 받는 중', locked: '대진 확정 · 곧 시작', running: '진행 중', done: '끝남', cancelled: '열리지 않음' };
+const statusOf = t => t.status === 'signup' && t.signup_ends && now() >= new Date(t.signup_ends) ? '신청 마감 · 대진 기다림' : STATUS[t.status] || t.status;
 const TR = GD.tourney;
 const pctTxt = (k, m) => { const d = Math.round((m - 1) * 100); return d ? `${k} ${d > 0 ? '+' : '−'}${Math.abs(d)}%` : ''; };
 const stanceTxt = k => { const s = TR.stance[k]; return [pctTxt('주는 피해', s.dealt), pctTxt('받는 피해', s.taken), s.evade ? `회피 +${s.evade}` : ''].filter(Boolean).join(' · ') || '보정 없음'; };
@@ -65,7 +66,7 @@ function tCard(t, b, c) {
   const tac = mine?.tactic || { stance: 'balanced', items: [], skill: 'mid' };
   const canTac = mine && ['signup', 'locked'].includes(t.status) && now() < new Date(t.starts_at);
   const inv = c.inventory || {};
-  return panel(`${MODE[t.mode]} · ${STATUS[t.status] || t.status}`, `
+  return panel(`${MODE[t.mode]} · ${statusOf(t)}`, `
     <dl class="kv"><div><dt>열리는 때</dt><dd>${new Date(t.starts_at).toLocaleString('ko-KR', { weekday: 'short', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</dd></div>
       <div><dt>개최지</dt><dd>${esc(t.venue_name || '')}</dd></div><div><dt>신청</dt><dd>${fmt.num(t.count)}${t.mode === 'solo' ? '명' : '팀'}${open ? ` · ${signupEnd(t.signup_ends)} 마감` : ''}</dd></div></dl>
     ${(t.entries || []).length ? `<p class="small muted">${t.entries.map(esc).join(' · ')}</p>` : ''}
@@ -108,7 +109,7 @@ function drawView() {
   const v = view || {};
   const rounds = Math.max(1, v.rounds || 1);
   const col = r => (v.matches || []).filter(m => m.round === r);
-  el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('sword', 14)} 야행 비무회 · ${esc(MODE[v.mode] || '')}</p><h1>대진표 <small>${esc(STATUS[v.status] || '')}</small></h1></div>
+  el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('sword', 14)} 야행 비무회 · ${esc(MODE[v.mode] || '')}</p><h1>대진표 <small>${esc(statusOf(v) || '')}</small></h1></div>
       <div class="head-actions"><a class="btn small ghost" href="#/tourney">비무 방</a></div></div>
     <p class="muted small">${esc(v.venue_name || '')} · ${new Date(v.starts_at).toLocaleString('ko-KR', { weekday: 'short', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${v.can_watch ? '' : ' · 경기 기록은 개최지에서 볼 수 있습니다(대회가 끝나면 모두 볼 수 있음)'}</p>
     <div class="scene-slot"></div>
