@@ -134,7 +134,7 @@ def client_checks():
     html = (ROOT / 'index.html').read_text()
     for p in js_files():
         rel = p.relative_to(ROOT).as_posix()
-        if rel not in NOT_PRELOADED and not rel.startswith('assets/js/mount/') and f'href="{rel}"' not in html:
+        if rel not in NOT_PRELOADED and f'href="{rel}"' not in html:
             out.append(('미리 불러오기', rel, 'index.html modulepreload에 없음'))
     return out
 

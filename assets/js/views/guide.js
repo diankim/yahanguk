@@ -6,7 +6,7 @@ import { MAJOR_FACTIONS } from './common.js';
 import { bindSearch } from './itempick.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
-import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE, WELL } from '../rules.js';
+import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE, WELL, DICE } from '../rules.js';
 import { FOCUS, QUEST_CAP, WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, BOT, MERIT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
@@ -48,7 +48,7 @@ const ARMOR_ORDER = ['guard', 'blade', 'ward', 'mend', 'bow'];
 const armorLinesHtml = () => ARMOR_ORDER.map(k => GD.armor?.lines?.[k]).filter(Boolean).map(l => `<b>${esc(l.jobs.map(nameOf).join('·'))}</b> 방어 ${l.def} — ${esc(armorFx(l.a))} / ${esc(armorFx(l.b))}<br>`).join('');
 const mainStatsHtml = () => `<table class="guide-table"><tr><th>직업</th><th>주 능력치</th></tr>${Object.entries(GD.jobChange?.alloc || {}).map(([j, ks]) => `<tr><td>${esc(nameOf(j))}</td><td>${esc(ks.map(nameOf).join('·'))}</td></tr>`).join('')}</table>`;
 const weaponRankTable = () => `<table class="guide-table"><tr><th>무기·방어구 장착 레벨</th>${WEAPON_RANK.steps.map(([l], i, a) => `<td>${l}${a[i + 1] ? `~${a[i + 1][0] - 1}` : '~'}</td>`).join('')}</tr><tr><th>직업 기술 단계</th>${WEAPON_RANK.steps.map(([, r]) => `<td>${r}</td>`).join('')}</tr></table>`;
-const scrollText = () => { const r = GD.jobChange || {}; return `「환골탈태 서첩」은 모든 안전지대 상점에서 늘 팝니다(값 ${r.price_lv ? `${r.price_base}전 + 레벨×${r.price_lv}전` : `${r.price_base ?? 500}전`}, 거래 불가). 쓰면 직업만 새로 고르고, 레벨로 받은 능력치는 새 직업의 주 능력치에 맞게 저절로 놓입니다. 소속·레벨·기술 단계·대세력은 그대로입니다. 쓴 뒤 ${r.cd_min || 15}분은 다시 쓸 수 없고, 남은 시간은 가방의 서첩 단추에 보입니다.`; };
+const scrollText = () => { const r = GD.jobChange || {}; return `「환골탈태 서첩」은 모든 안전지대 상점에서 늘 팝니다(값 ${r.price_lv ? `${r.price_base}전 + 레벨×${r.price_lv}전` : `${r.price_base ?? 500}전`}, 거래 불가). 쓰면 직업만 새로 고르고, 레벨로 받은 능력치는 새 직업의 주 능력치에 맞게 저절로 놓입니다. 소속·레벨·기술 단계·대세력은 그대로입니다. 쓴 뒤 ${r.cd_min || 15}분은 다시 쓸 수 없고, 남은 시간은 가방의 서첩 단추에 보입니다. 싸움(합동 토벌·우두머리·파티 토벌·비장고)에 참가하는 동안에는 쓸 수 없고, 합동 토벌은 「나가기」로 나온 뒤 바꿔 다시 참가하면 새 직업으로 싸웁니다(기여도 직업 보정은 직업마다 한 행동 수로 나눠 셈).`; };
 function coopTableHtml() {
   const band = k => `<tr class="g-band"><th colspan="4">${esc(JOBS[k].name)} · ${esc(JOBS[k].trait)}</th></tr>` +
     GD.coop.filter(c => c.job === k).sort((a, b) => a.rank - b.rank)
@@ -156,7 +156,8 @@ const S = [
       <li><b>퀵슬롯</b> 캐릭터 › 상태 맨 위의 8칸에 자주 쓰는 물품을 올려 두면 상태판에서도 바로 씁니다.</li>
       <li><b>채팅</b> PC 넓은 화면은 오른쪽 열에 있고, 그 밖에는 오른쪽 아래 단추로 엽니다. PC에서는 채팅·귓속말을 새 창으로 띄울 수도 있습니다.
         <ul><li>채팅·여기 있는 이들·동료에서 이름을 누르면 그 조사원의 카드가 열립니다. 레벨·직업·소속·칭호·숙련·지금 상황이 보입니다.</li>
-          <li>카드에서 친구 신청·귓속말·파티 초대·거래 제안·비무·차단을 할 수 있습니다.</li></ul></li>
+          <li>카드에서 친구 신청·귓속말·파티 초대·거래 제안·비무·차단을 할 수 있습니다.</li>
+          <li><b>주사위</b> 입력칸에 「/주사위」를 쓰면 서버가 주사위를 굴려 그 채널의 모두에게 같은 결과를 보입니다. 「/주사위 20」처럼 면 수를 ${DICE.min}~${DICE.max}에서 정하고, 비우면 ${DICE.def}면입니다. 전체·지역·세력·파티·모임 채팅에서 쓰고, ${DICE.gap_s}초에 한 번 굴릴 수 있습니다.</li></ul></li>
       <li><b>프로필 꾸미기</b> 테두리·바탕 무늬·낙관을 여러 활동으로 얻습니다.
         <ul><li>얻는 길: 칭호·이야기·탐사·전투·제작·채집·낚시·친구·구조·직접 거래·원정·세력 보급 등</li>
           <li>게임 설정 › 프로필 › 꾸미기에서 고르면 조사원 카드와 목록에 보입니다. 채팅에는 테두리만 얼굴 바깥 테 한 줄로 보입니다.</li>
@@ -292,7 +293,7 @@ const S = [
     <ul>
       <li><b>파는 것</b>: 장비 제작·강화 재료와 수리 도구. 품목은 회차마다 바뀌고, 월철 주괴·정련 숯은 늘 있습니다.</li>
       <li><b>수리</b>: 가진 장비를 <b>하나씩 또는 한 번에 모두 고칩니다</b>. 장착하지 않은 가방 속 장비도 고칩니다.</li>
-      <li><b>무기 강화</b>: 장착 중인 무기를 강화합니다.
+      <li><b>무기 강화</b>: 장착한 무기나 가방에 든 무기를 골라 강화합니다.
         <ul><li>+10까지, 단계마다 위력 +5%</li>
           <li>성공 확률: +3까지는 반드시 성공하고, 그 뒤 90·80·70·60·50·40·30%입니다.</li>
           <li>비용: 전 30×무기 단계×다음 단계 · 월철 주괴 · 정련 숯. +5 도전부터 강철 주괴, +8 도전부터 응축 영핵도 듭니다.</li>
@@ -1503,7 +1504,7 @@ const S = [
         <ul><li>1장 「붉은 인장」 해결 +5</li>
           <li>2~5장 해결 +3씩</li>
           <li>지역 답사 보고서 +4</li>
-          <li>지역 완전 답사마다 +1</li>
+          <li>지역 완전 답사마다 +1 — 가방은 150칸까지 늘고, 그 뒤로는 완전 답사 세 곳마다 탐색력 최대치가 +1 늘어납니다</li>
           <li>수향연맹 가입 +6</li></ul></li>
       <li><b>가방이 넘칠 때</b>
         <ul><li>사기·제작처럼 무언가를 내주는 행동은 거절됩니다.</li>
@@ -1859,7 +1860,7 @@ const S = [
           <li><b>버팀</b>: 나를 노린 공격을 받아 낸 피해와 동료 대신 막아 준 피해(결계 · 연막 · 대신 막기 · 퇴마 결계, 봉인 사슬과 흐름 끊기로 요괴가 놓친 반격, 철벽 수호 등). 모두가 함께 맞는 광역은 셈하지 않습니다.</li>
           <li><b>치유</b>: 동료를 회복시킨 양. 자기 회복은 셈하지 않습니다.</li>
           <li><b>북돋움</b>: 내 기술로 늘어난 동료의 피해와 채워 준 영력. 그 몫은 때린 사람이 아니라 기술을 건 사람에게 갑니다.</li></ul></li>
-      <li>갈래 무게는 대략 ${CONTRIB.weights}입니다. ${CONTRIB.deal}.${CONTRIB.guard ? ` ${CONTRIB.guard}.` : ''}</li>
+      <li>갈래 무게는 대략 ${CONTRIB.weights}입니다. ${CONTRIB.deal}.${CONTRIB.guard ? ` ${CONTRIB.guard}.` : ''}${CONTRIB.hit1 ? ` ${CONTRIB.hit1}.` : ''}${CONTRIB.act ? ` ${CONTRIB.act}.` : ''}</li>
       <li>요괴가 거의 아프게 치지 않은 싸움에서는 버팀·치유 갈래가 작게, 많이 친 싸움에서는 크게 셈합니다. 북돋움도 동료가 실제로 친 만큼만 셉니다. 그래서 방패·의무관도 제 몫을 다하면 기여 1등을 할 수 있습니다.</li>
       <li>「내 기여」와 피해 기록판의 「기여」 칸에 보입니다.</li>
       <li><b>피해 기록판</b>: 합동 토벌·파티 토벌·귀허의 주인 화면에서 참가자마다 준 피해·받은 피해·회복을 수치·몫·막대로 봅니다. 갈래 단추로 정렬하고, 휴대폰은 오른쪽 끝 손잡이로 펼칩니다.</li>
@@ -2153,8 +2154,8 @@ const S = [
           <li>${TOURNEY_WEEK.min}명, 팀전은 짝을 지은 뒤 ${TOURNEY_WEEK.min}팀 이상이어야 열립니다.</li></ul></li>
       <li><b>방식</b>: 단판 토너먼트입니다. 겨루기는 서버가 자동으로 펼칩니다. 한 라운드의 겨루기는 하나씩 차례로 열리고, 합마다 ${GD.tourney?.exchange_s ?? 3}초, 겨루기 사이에 ${GD.tourney?.between_s ?? 8}초 쉽니다.</li>
       <li><b>작전</b>: 시작 전에 정해 둡니다. 태세는 공격·균형·수비 가운데 고르고, 회복품 ${GD.battleItems?.tourney?.pick || 2}가지와 직업 기술 쓰는 때를 정합니다. 고를 수 있는 회복품은 ${(GD.battleItems?.tourney?.items || []).map(itemName).join(' · ')}(우수품도 됨)입니다.</li>
-      <li><b>레벨 보정</b>: 기세는 경기 평균 레벨로 같게 둡니다. 레벨 차 1마다 2%만 유리하고, 최대 20%입니다. 능력치·장비 차이는 ${Math.round((GD.tourney?.spread ?? 0.5) * 100)}%만 반영합니다. 음식·비약·행사 등으로 얻은 기운과 흉한 상태는 비무에 들어가지 않습니다.</li>
-      <li><b>기세와 합</b>: 기세는 (100+8×평균 레벨)×${GD.tourney?.hp_mul ?? 2}입니다. 1:1은 ${GD.tourney?.rounds?.solo ?? 20}합, 팀전은 ${GD.tourney?.rounds?.team ?? 27}합 안에 승부가 안 나면 기세가 더 남은 쪽이 이깁니다. 피해 감소는 ${GD.tourney?.red_cap ?? 80}%, 치명타는 ${GD.tourney?.crit_cap ?? 60}%, 회피는 ${GD.tourney?.eva_cap ?? 40}%까지 셉니다. 상대 방어를 무시하는 기술(파갑참·관통 찌르기)은 피해 감소를 ${Math.round((1 - (GD.tourney?.pierce_keep ?? 0)) * 100)}%만 무시합니다.</li>
+      <li><b>레벨 보정</b>: 기세는 경기 평균 레벨로 같게 둡니다. 레벨 차 1마다 2%만 유리하고, 최대 20%입니다. 합마다 누가 먼저 칠지 새로 정하며, 민첩이 높으면 먼저 칠 가능성이 조금 높습니다(최대 ${Math.round(50 + (GD.tourney?.init?.cap ?? 0.1) * 100)}% 안팎). 능력치·장비 차이는 ${Math.round((GD.tourney?.spread ?? 0.5) * 100)}%만 반영합니다. 음식·비약·행사 등으로 얻은 기운과 흉한 상태는 비무에 들어가지 않습니다.</li>
+      <li><b>기세와 합</b>: 기세는 (100+8×평균 레벨)×${GD.tourney?.hp_mul ?? 2}입니다. 1:1은 ${GD.tourney?.rounds?.solo ?? 20}합, 팀전은 ${GD.tourney?.rounds?.team ?? 27}합 안에 승부가 안 나면 기세가 더 남은 쪽이 이깁니다. 피해 감소는 ${GD.tourney?.red_cap ?? 80}%, 치명타는 ${GD.tourney?.crit_cap ?? 60}%, 회피는 ${GD.tourney?.eva_cap ?? 40}%까지 셉니다. ${(GD.tourney?.pierce_keep ?? 0) >= 1 ? '현장에서 상대 방어를 무시하는 기술(파갑참·관통 찌르기)은 비무에서는 방어를 무시하지 않고 피해 배수만 셉니다.' : `상대 방어를 무시하는 기술(파갑참·관통 찌르기)은 피해 감소를 ${Math.round((1 - (GD.tourney?.pierce_keep ?? 0)) * 100)}%만 무시합니다.`}</li>
       <li><b>직업 보정</b>: 직업마다 비무에서만 주는 피해·받는 피해에 작은 배수가 붙어, 어느 직업이든 이길 기회가 비슷하게 맞춰져 있습니다. 조련사는 공격이 맞을 때 데리고 다니는 동무도 함께 덮칩니다(「휘파람」을 쓴 차례에는 두 배).</li>
       <li><b>관람</b>: 개최지에 있으면 같은 회차 경기 가운데 골라 봅니다. 결과는 전체 채팅 「비무 소식」으로 알리고, 비무 방에 일주일 남깁니다.</li>
       <li>목숨·체력·물품·전·경험치는 그대로입니다.</li>
@@ -2200,9 +2201,9 @@ const S = [
       <li>벽지·바닥재는 방마다 하나만 바릅니다. 바꾸면 전에 바른 것은 곳간으로 갑니다.</li>
       <li><b>곳간</b>: 거둔 가구가 들어가는 곳이고 방이 여럿이어도 하나입니다. ${HR.store?.base ?? 50}칸이고, ${josa(`${hrN(0)}을(를)`)} 넓힐 때마다 +${HR.store?.per_size ?? 10}칸, 방을 열 때마다 +${HR.store?.per_room ?? 20}칸입니다.
         <ul><li>곳간에서 꺼내면 가방으로 갑니다.</li>
-          <li>칭호·이야기·토벌로 받은 가구도 곳간으로 들어옵니다.</li>
+          <li>칭호·이야기 보상으로 받은 가구는 곳간으로 들어옵니다.</li>
           <li><b>버리기는 어디서나</b> 됩니다.</li>
-          <li>곳간이 가득 찬 채 토벌·원정에서 가구를 얻으면 가방으로 들어옵니다. 가방도 차 있으면 다른 전리품처럼 두고 오고, 알림이 갑니다.</li>
+          <li>토벌·원정에서 얻은 가구는 가방에 먼저 들어옵니다. 가방이 가득 차 있으면 곳간으로 가고, 곳간도 차 있으면 다른 전리품처럼 두고 오며 알림이 갑니다.</li>
           <li>칭호·이야기 보상처럼 한 번만 받는 가구는 곳간이 차 있어도 넘쳐서 들어옵니다.</li></ul></li>
       <li><b>기본 세트 「단청 별채」</b>: 주칠 좌식 탁자 · 청사초롱 · 단청 들보 · 오방 꽃살창 · 단청 벽지 · 대청마루. 만들 수 없는 대신 백등 야시장 상점에서 140~350전에 늘 팝니다. 귀속 물품입니다. 오방색 방석은 만들 수 있습니다.</li>
       <li>놓기·옮기기·거두기·곳간 넣기·꺼내기·넓히기는 빈약한 안전지대(${esc(WEAK_NAMES)})를 뺀 <b>안전지대</b>에서만 됩니다. 구경은 어디서나 됩니다.</li>

@@ -1,7 +1,7 @@
 import { yohwaDownNow } from '../hud.js';
 import { cardName } from './card.js';
 import { sealMark } from '../cosmetics.js';
-import { deathAt, gmBadge, ask, store, on, act, rpc, nameOf, esc, icon, bar, guard, $, $$, fmt, empty, openModal, closeModal, toast, scrollAfterModal, userScrolledSince, spOf, hasWeapon } from '../core.js';
+import { deathAt, gmBadge, ask, store, on, act, rpc, nameOf, esc, icon, bar, guard, $, $$, fmt, empty, openModal, closeModal, toast, scrollAfterModal, userScrolledSince, cancelScrollRestore, spOf, hasWeapon } from '../core.js';
 import { face } from '../people.js';
 import { helpQ, helpLine } from '../tips.js';
 import { haveOf, baseOf } from '../hq.js';
@@ -19,7 +19,6 @@ import { renderBattle, stopBattle, STYLE, kindTag } from './battle.js';
 import { setScene } from '../sound.js';
 import { envChip } from '../env.js';
 import { sceneArt } from '../scenery.js';
-import { registerDesigns } from '../housing/avatarsprite.js';
 import { checklistHtml, noteRegion } from '../tutorial.js';
 import { GAMEDATA } from '../gamedata.js';
 import { questBox, fillQuests } from '../quests.js';
@@ -129,42 +128,15 @@ async function draw() {
     el.innerHTML =`${scene(s, traveling, downed)}${store.hud?.domain?.white_night ? `<p class="hint warn wn-band">${icon('mask', 14)}<span>${esc(WHITE_NIGHT.band)}</span></p>` : ''}${checklistHtml()}${raidBand()}${questBox()}${partyHtml(pty, s)}${s.region.safe ? town(s, roster) : field(s, roster, traveling || downed || !!store.expedition || !!idleSt || s.overflow > 0)}`;
     if (oldQ && $('#quest-box', el)) $('#quest-box', el).innerHTML = oldQ;
     if (oldR && $('#raid-band', el)) $('#raid-band', el).innerHTML = oldR;
-    const keepY = () => { if (userScrolledSince(t0)) return; if ((y > 0 || back) && el.isConnected) scrollAfterModal(y, true); };
+    const keepY = () => { if (userScrolledSince(t0) || $('#battle-box', el)) return; if ((y > 0 || back) && el.isConnected) scrollAfterModal(y, true); };
     keepY();
     bind(s);
-    attachRide(s, pty, traveling);
     const release = () => { keepY(); requestAnimationFrame(() => { if (el.isConnected) el.style.minHeight = ''; }); };
     Promise.all([fillQuests($('#quest-box', el)), fillRaidBand($('#raid-band', el))]).then(release, release);
     clearInterval(timer); timer = setInterval(tick, 1000); tick();
   } catch (e) { el.style.minHeight = ''; el.innerHTML = errorBox(e.message); }
   finally { busy = false; }
   if (again) return draw();
-}
-
-const rideCards = new Map();
-function rideLook(id, trip) {
-  const k = `${id}|${trip}`;
-  if (!rideCards.has(k)) rideCards.set(k, rpc('world_character_card', { p_owner: id }).then(r => { registerDesigns(r?.look_designs); return { look: r?.look, job: r?.job_key }; }).catch(() => null));
-  return rideCards.get(k);
-}
-async function attachRide(s, pty, traveling) {
-  const sc = $('.scene', el);
-  if (!sc || store.expedition) return;
-  const c = store.character, key = `${c.mount_id || ''}|${traveling ? c.travel_destination : ''}`;
-  try {
-    const [R, me] = await Promise.all([import('../mount/ride.js'), load('world_avatar_get', undefined, { maxAge: Infinity })]);
-    if (!sc.isConnected || $('canvas.ride-mount', sc)) return;
-    registerDesigns(me?.designs);
-    const looks = [{ look: me?.look, job: me?.job || c.job_key }];
-    if (traveling && c.mount_id && pty?.party) {
-      const dest = nameOf(c.travel_destination), room = R.seatsOf(c.mount_id) - 1;
-      const mates = (pty.members || []).filter(m => m.owner_id !== c.owner_id && m.traveling && m.traveling === dest).slice(0, Math.max(0, room));
-      for (const m of await Promise.all(mates.map(m => rideLook(m.owner_id, `${c.travel_destination}|${c.travel_arrives_at}`)))) if (m) looks.push(m);
-    }
-    if (!sc.isConnected || $('canvas.ride-mount', sc)) return;
-    sc.dataset.ride = key;
-    R.mountRide(sc, { mount: c.mount_id, looks, moving: !!traveling, phase: store.env?.phase?.key, weather: store.env?.weather?.key, theme: s.region?.theme, territory: s.region?.territory_id });
-  } catch {}
 }
 
 const mtChip = (m, near) => {
@@ -212,7 +184,7 @@ function drawBattle(pty) {
     <div id="battle-box"></div>`;
   const onCall = b => guard(b, async () => { const r = await act('world_pfight_call'); if (r?.fight_id) window.yahangGo('pfight', r.fight_id); return r; });
   renderBattle($('#battle-box', el), snap, r => { if (!r) invalidate('world_field_snapshot'); draw(); }, near ? { call: near, onCall } : null);
-  if (entering) { window.scrollTo(0, 0); requestAnimationFrame(() => { if (el.isConnected && $('#battle-box', el)) window.scrollTo(0, 0); }); }
+  if (entering) { cancelScrollRestore(); window.scrollTo(0, 0); requestAnimationFrame(() => { if (el.isConnected && $('#battle-box', el)) window.scrollTo(0, 0); }); }
   if (entering) rpc('world_pfight_mine').then(id => { if (id && el?.isConnected) window.yahangGo('pfight', id); }).catch(() => {});
 }
 
