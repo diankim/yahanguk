@@ -6,7 +6,7 @@ import { MAJOR_FACTIONS } from './common.js';
 import { bindSearch } from './itempick.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
-import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD } from '../rules.js';
+import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE } from '../rules.js';
 import { FOCUS, QUEST_CAP, WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, BOT, MERIT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
@@ -1001,6 +1001,28 @@ const S = [
       <li>9단계 장비는 장착 Lv${(GD.weaponRank?.steps || []).at(-1)?.[0] ?? 53}이고, 9단계 무기·방어구는 지금 직업 전투 기술 ${(GD.weaponRank?.steps || []).at(-1)?.[1] ?? 44}단계부터 낍니다. 건넛누리 재료와 흐름 맺힌 정으로 만들고 달맞이성에서 만들면 품질이 오릅니다. Lv51부터 요괴에게서도 나옵니다. 9단계 생활 도구도 있습니다.</li>
       <li>탈것은 제 땅에서만 탑니다(「탈것과 노정패」). 배는 탈것과 따로라 어느 땅에서나 씁니다(「교역선」).</li>
       <li>함께 보기: 「도해수 · 「도해록」 5장」 · 「땅울이 · 「도해록」 13장」 · 「권역 인연」 · 「합동 토벌 · 결전 · 협동 기술」(엉긴 너울) · 「나눔 잔칫상」 · 「등불 편지」.</li>
+    </ul>
+  `],
+  ['village', '마을 되살리기 — 주민의 집', `
+    <p>건넛누리에는 사람이 떠나 빈 마을 넷이 있습니다. 조사원들이 함께 주민의 집을 한 채씩 지으면, 열세 갈래 요괴 기운을 타고난 주민이 차례로 이사 와 마을이 되살아납니다. 서버 전체가 한 번에 한 채만 짓습니다.</p>
+    <table class="guide-table"><tr><th>마을</th><th>들어오는 주민 갈래(차례대로)</th><th>단계</th><th>살 수 있는 주민</th></tr>
+      ${(VILLAGE.villages || []).map(v => `<tr><td>${esc(v.name)}</td><td>${(v.kinds || []).map(k => esc(VILLAGE.kindName(k))).join(' → ')}</td><td>${v.stages}</td><td>${v.cap}명</td></tr>`).join('')}</table>
+    <h4>집 짓기</h4>
+    <ul>
+      <li>집마다 칸 여덟을 채웁니다: ${(VILLAGE.slots || []).map(x => `${esc(VILLAGE.groupName(x.g))} ${x.need}`).join(' · ')}.</li>
+      <li>집 재료는 그 주민 갈래에 맞는 건넛누리 재료, 살림은 그 마을 음식과 주민 일솜씨로 만든 물건, 뱃짐은 본토 먹거리입니다.</li>
+      <li>손 보태기는 이 집 짓기가 시작된 뒤 그 마을 둘레 지역에서 한 탐색과, 주민 갈래에 맞는 일(조용히 살피기 탐색·토벌·채집·낚시)을 셉니다. 마을에서 「손 보태기 알리기」를 누르면 그동안 한 만큼 더합니다.</li>
+      <li>한 사람이 하루에 칸마다 보탤 수 있는 몫은 그 칸 목표의 1/${VILLAGE.day_div}입니다. 넘는 물품은 넘기지 않고 돌려받습니다.</li>
+      <li>마을이 아직 열리지 않았어도 본부 정청에서 뱃짐 칸은 보탤 수 있습니다. 나머지 칸은 그 마을에 가서 보탭니다. 가방에 모자란 물품은 창고에서 꺼내 씁니다.</li>
+      <li>칸이 모두 차면 주민이 이사 오고 다음 집 짓기가 바로 시작됩니다. 칸마다 보탠 몫을 고르게 따져 목표의 ${Math.round((VILLAGE.share_min || 0.01) * 100)}% 넘게 보탠 사람에게는 주민이 이사 편지를 보냅니다.</li>
+      <li>한 마을의 주민 갈래가 모두 들어오면 마을 단계가 오르고, 마을 모습이 바뀝니다. 네 마을이 다 차면 처음 마을부터 다시 돕니다.</li>
+    </ul>
+    <h4>주민과 어울리기</h4>
+    <ul>
+      <li>이사 온 주민과 하루에 한 사람씩 어울립니다 — 이야기(친밀도 +${VILLAGE.aff?.talk}) · 선물(+${VILLAGE.aff?.gift}, 주민 일솜씨로 만든 물건이면 +${VILLAGE.aff?.liked}) · 부탁 들어주기(+${VILLAGE.aff?.ask}).</li>
+      <li>친밀도 ${(VILLAGE.aff?.stages || []).slice(1).join(' · ')}에서 ${VILLAGE.affNames.slice(1).join(' · ')} 사이가 되고, 오랜 벗이 되면 편지가 옵니다.</li>
+      <li>마을이 가득 차면 가장 오래 산 주민이 떠납니다. 오랜 벗이었다면 작별 편지를 남기고, 마을 화면 「떠난 오랜 벗」에 남습니다.</li>
+      <li>칭호 ${VILLAGE.titles}개(분류 「마을」)와, 열세 갈래 주민 모두와 오랜 벗이 되면 이름 색 「${esc(VILLAGE.style_name || '')}」을 받습니다.</li>
     </ul>
   `],
   ['deungdo', '등도 옛터와 「명등기」', `
@@ -2634,7 +2656,7 @@ const S = [
 
 const GROUPS = [
   ['basic', '처음', 'spark', ['lore-world', 'start', 'screen', 'quests', 'growth-note', 'notify']],
-  ['world', '세계·이동', 'map', ['world', 'gwiheo', 'mukjeok', 'deungdo', 'geonneo', 'mount', 'safe', 'weather']],
+  ['world', '세계·이동', 'map', ['world', 'gwiheo', 'mukjeok', 'deungdo', 'geonneo', 'village', 'mount', 'safe', 'weather']],
   ['battle', '탐색·전투', 'sword', ['combat', 'monsters', 'fights', 'pfight', 'bijang', 'raid', 'mkboss', 'ggboss', 'byboss', 'dhboss', 'duboss', 'ugboss', 'gear', 'gearset', 'durability', 'survival']],
   ['life', '생활', 'leaf', ['gather', 'meisho', 'lifeskill', 'lifeslot', 'fishing', 'cooking', 'craft']],
   ['home', '별채', 'home', ['house', 'yard', 'masil', 'garden', 'cabin', 'furn', 'portrait', 'pets', 'look', 'outfit']],

@@ -215,6 +215,13 @@ def build(dsn):
         'sources', jsonb_build_object('cross', (select jsonb_agg(i.item_name) from jsonb_array_elements_text(r -> 'sources' -> 'cross' -> 'items') x join world_item_catalog i on i.item_id = x),
           'raid', (select jsonb_agg(i.item_name) from jsonb_object_keys(r -> 'sources' -> 'raid' -> 'items') x join world_item_catalog i on i.item_id = x)))
         from (select world_cabin_rules() r) x""")
+    d['village'] = q(dsn, """select jsonb_build_object('hq', r -> 'hq', 'day_div', r -> 'day_div', 'share_min', r -> 'share_min', 'aff', r -> 'aff', 'style', r -> 'style', 'style_name', r -> 'style_name',
+        'villages', (select jsonb_agg(jsonb_build_object('key', v ->> 'key', 'name', v ->> 'name', 'region', v ->> 'region', 'stages', (v ->> 'stages')::int, 'cap', (v ->> 'cap')::int, 'kinds', v -> 'kinds', 'why', v ->> 'why')) from jsonb_array_elements(r -> 'villages') v),
+        'kinds', (select jsonb_object_agg(k, jsonb_build_object('name', x ->> 'name', 'art', x ->> 'art', 'act', x -> 'act')) from jsonb_each(r -> 'kinds') e(k, x)),
+        'natures', r -> 'natures', 'jobs', (select jsonb_object_agg(k, jsonb_build_object('name', x ->> 'name', 'prop', x ->> 'prop')) from jsonb_each(r -> 'jobs') e(k, x)),
+        'slots', r -> 'slots', 'group_of', r -> 'group_of', 'groups', r -> 'groups', 'act_names', r -> 'act_names',
+        'titles', (select count(*) from world_title_catalog where category = '마을'))
+      from (select world_village_rules() r) z""")
     d['project'] = q(dsn, """select (world_project_rules() - 'projects' - 'v' - 'vault' - 'vault_faction' - 'f_shop' - 'c_shop' - 'titles') || jsonb_build_object(
         'titles', jsonb_array_length(world_project_rules() -> 'titles'),
         'vault', (select jsonb_agg(jsonb_build_object('name', i.item_name, 'price', (v ->> 'price')::int, 'rank', (v ->> 'rank')::int, 'stage', (v ->> 'stage')::int) order by (v ->> 'stage')::int, (v ->> 'price')::int)

@@ -353,6 +353,7 @@ export const SYS_CHAT = {
   '사업 소식': { icon: 'hammer', cls: 'note' },
   '잔치 소식': { icon: 'bowl', cls: 'note' },
   '교역 소식': { icon: 'ship', cls: 'note' },
+  '마을 소식': { icon: 'home', cls: 'note' },
 };
 
 const PJ = GD.project || { pay: { day_cap: 16000, faction: { per_merit: 100 }, common: { gil_rate: 0.6 }, help: { gil_rate: 0.6 }, after_mul: 0.5 }, urgent: { n: 2, mul: 1.5 }, hq_mul: 1.5, mul_cap: 2, help_rel: { per_k: 1, person_day: 3, pair_day: 10 }, memento: { pct: 1, faction_merit: 20, common_gil_pct: 0.5 }, lift: {}, perk_text: { faction: [], common: [] }, projects: {}, vault: [], titles: 0 };
@@ -850,4 +851,33 @@ export const YARD = {
   onlyYard: name => `${name}은(는) 마당에만 놓을 수 있습니다.`,
   notYard: name => `${name}은(는) 마당에 놓을 수 없습니다.`,
   room: YD.room ?? 3,
+};
+const VG = GD.village || { villages: [], kinds: {}, natures: {}, jobs: {}, slots: [], groups: {}, group_of: {}, act_names: {}, aff: { stages: [0, 50, 150, 300], talk: 8, gift: 10, liked: 18, ask: 12 }, day_div: 10, share_min: 0.01 };
+export const VILLAGE = {
+  ...VG,
+  title: '마을 되살리기',
+  tile: '주민의 집',
+  stageNames: ['빈 마을', '굴뚝 연기', '처마 등', '오가는 사람', '물·깃발'],
+  stageName: n => VILLAGE.stageNames[n] || `${n}단계`,
+  affNames: ['처음 본 사이', '낯이 익은 사이', '가까운 이웃', '오랜 벗'],
+  affName: s => VILLAGE.affNames[s] || '',
+  village: k => (VG.villages || []).find(v => v.key === k),
+  kindName: k => VG.kinds?.[k]?.name || k,
+  natureName: k => VG.natures?.[k] || k,
+  jobName: k => VG.jobs?.[k]?.name || k,
+  actName: s => VG.act_names?.[s] || s,
+  groupName: g => VG.groups?.[VG.group_of?.[g] || g] || '',
+  tip: () => `건넛누리의 빈 마을 넷에 주민의 집을 한 채씩 함께 짓습니다. 한 번에 한 채만 지으며, 집 재료·살림·손 보태기·뱃짐 칸이 모두 차면 주민이 이사 옵니다. 칸마다 한 사람이 하루에 보탤 수 있는 몫은 그 칸 목표의 1/${VG.day_div || 10}입니다. 목표의 ${Math.round((VG.share_min || 0.01) * 100)}% 넘게 보탠 사람에게는 주민이 이사 편지를 보냅니다. 마을이 아직 열리지 않았으면 본부 정청에서 뱃짐 칸만 보탤 수 있습니다.`,
+  folkTip: () => `이사 온 주민과 하루에 한 사람씩 이야기하고(친밀도 +${VG.aff?.talk}), 선물하고(+${VG.aff?.gift}, 주민 일솜씨로 만든 물건이면 +${VG.aff?.liked}), 부탁을 들어줄 수 있습니다(+${VG.aff?.ask}). 친밀도 ${(VG.aff?.stages || []).slice(1).join('·')}마다 사이가 가까워지고, 오랜 벗이 되면 편지가 옵니다. 마을이 가득 차면 가장 오래 산 주민이 떠나며, 오랜 벗에게는 작별 편지를 남깁니다.`,
+  handTip: '손 보태기 칸은 이 집 짓기가 시작된 뒤 그 지역에서 한 탐색·토벌·채집·낚시를 셉니다. 「알리기」를 누르면 그동안 한 만큼(하루 몫까지) 칸에 더합니다.',
+  shipTip: '뱃짐은 본부 정청에서도 보탤 수 있습니다.',
+  share: p => `내 몫 ${p}%`,
+  givers: n => `보탠 조사원 ${n}명`,
+  todayLine: (t, c) => `오늘 ${t}/${c}`,
+  dayUsed: n => `오늘은 ${n}과(와) 이미 어울렸습니다. 주민과는 하루에 한 사람씩 어울립니다.`,
+  farFolk: '이 마을에 와 있어야 주민과 어울릴 수 있습니다.',
+  closed: '아직 열리지 않은 마을입니다.',
+  askLine: a => `부탁 · ${a.name} ${a.n}개`,
+  mapLine: (stage, max, cur) => `마을 ${stage}/${max}단계${cur ? ` · 지금 ${cur}의 집을 짓는 중` : ''}`,
+  fieldTip: b => b?.hq ? `지금 ${b.cur?.name || '주민'}의 집을 짓는 중 · 정청에서는 뱃짐만 보탭니다` : `${b?.name} ${b?.stage}/${b?.stages}단계 · 주민 ${b?.n || 0}명${b?.cur ? ` · ${b.cur.name}의 집 ${b.cur.pct}%` : ''}`,
 };

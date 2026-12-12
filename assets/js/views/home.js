@@ -28,7 +28,8 @@ import { regionIntro } from '../lore.js';
 import { USABLE } from './item.js';
 import { hit } from '../changes.js';
 import { LANTERN } from '../rules.js';
-import { HFEAST, ownerless, BEAST } from '../rules.js';
+import { HFEAST, ownerless, BEAST, VILLAGE } from '../rules.js';
+import { villageArt } from '../village/scene.js';
 
 const THEME_SCENE = { city: '도성', wild: '들과 숲', shrine: '사당', water: '물가', mountain: '산악', desert: '황무지', deep: '지하', sky: '천문' };
 const OUTCOME = {
@@ -222,7 +223,7 @@ function sceneTint(r) {
 function sceneFx(r) {
   const e = store.env;
   const w = e?.weather?.key || '', p = e?.phase?.key || '';
-  return `<div class="scene-fx" aria-hidden="true" data-w="${esc(w)}" data-p="${esc(p)}" data-t="${esc(r?.theme || '')}">${sceneArt(r?.theme || 'wild', p, w, r?.project?.here, r?.territory_id)}<i class="fx-veil"></i><i class="fx-a"></i><i class="fx-b"></i><i class="fx-c"></i></div>`;
+  return `<div class="scene-fx" aria-hidden="true" data-w="${esc(w)}" data-p="${esc(p)}" data-t="${esc(r?.theme || '')}">${sceneArt(r?.theme || 'wild', p, w, r?.project?.here, r?.territory_id)}${r?.village && !r.village.hq ? `<span class="vg-field-art">${villageArt(r.village.name, r.village.stage)}</span>` : ''}<i class="fx-veil"></i><i class="fx-a"></i><i class="fx-b"></i><i class="fx-c"></i></div>`;
 }
 function inflHtml(m) {
   const v = inflMine(m);
@@ -269,6 +270,7 @@ function town(s, roster) {
     wk?.storage ? null : ['storage', 'chest', '창고', '어디서나 같은 개인 창고'],
     TRADE.isPort(r.region_id) ? ['port', 'ship', '항구', portLine(r.region_id)] : null,
     ...regularTiles(r.regular),
+    r.village?.open && r.village.cur ? ['village', 'home', r.village.hq ? `${r.village.cur.name}의 집` : `${r.village.name} 마을`, VILLAGE.fieldTip(r.village)] : null,
     pj ? ['project', 'hammer', pj.kind !== 'faction' ? '공동 사업' : pj.help ? `${pj.place || ''} 사업 돕기` : '거점 사업', `${pj.name} · ${pj.stage >= 5 ? '다섯 단계 마침' : `${pj.stage + 1}단계 ${pj.pct}%`}`] : null,
     r.has_stable ? ['stable', 'route', '마구간', '탈것 들이기'] : null,
     ['inn', 'moon', r.rest_spot_name || '숙소', restLine() || '쉬며 회복하고 탐색력 채우기'],
@@ -366,6 +368,7 @@ function field(s, roster, blocked) {
           ${fightBack()}
           ${TRADE.isPort(s.region.region_id) ? `<a class="tile" href="#/port" title="${esc(portLine(s.region.region_id))}">${icon('ship', 22)}<span>항구</span></a>` : ''}
           ${ugBoards(s).map(([k, b]) => `<a class="tile danger" href="#/gw/${esc(b.boss)}" title="${esc(`${b.name} · ${ugReq()}`)}">${icon('flag', 22)}<span>${esc(b.name)}</span></a><button class="tile" type="button" data-ug-shop="${esc(k)}" title="${esc(ugShopTip(b))}">${icon('chest', 22)}<span>${esc(b.name)} 교환</span></button>`).join('')}
+          ${s.region.village?.open && !s.region.safe ? `<a class="tile" href="#/village" title="${esc(VILLAGE.fieldTip(s.region.village))}">${icon('home', 22)}<span>${esc(s.region.village.name || VILLAGE.tile)}</span></a>` : ''}
           ${s.region.beast ? `<a class="tile primary" href="#/beast" title="${esc(BEAST.tileTip(s.region.beast))}">${icon('route', 22)}<span>${esc(BEAST.tile)}</span></a>` : ''}
           ${LANTERN.isPort(s.region.region_id) ? `<button class="tile" type="button" data-fac="lantern" title="${esc(LANTERN.tile)}">${icon('lantern', 22)}<span>등불 편지</span></button>` : ''}
           ${HFEAST.isPort(s.region.region_id) ? `<button class="tile" type="button" data-fac="hfeast" title="${esc(HFEAST.tile)}">${icon('bowl', 22)}<span>잔칫상</span></button>` : ''}
@@ -680,6 +683,7 @@ function openFacility(k, s) {
   if (k === 'lantern') return import('../lantern.js').then(x => x.openLantern());
   if (k === 'hfeast') return import('../hfeast.js').then(x => x.openHarborFeast());
   if (k === 'realm') return import('./realmbond.js').then(x => x.openRealmBond(null));
+  if (k === 'village') { location.hash = '#/village'; return; }
   if (k === 'project') return openProject(s.region.project?.here?.key || null);
   if (k.startsWith('regular')) return openRegular(k.split(':')[1] || s.region.regular?.npc || null);
   const title = { shop: s.region.shop_name || '상점', smithy: '대장간', market: '거래소', stable: '마구간', storage: '창고' }[k];
