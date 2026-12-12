@@ -279,93 +279,86 @@ skin(key='masil_jindo', pet='neun_puppy', name='아기 진돗개',
      desc='네눈박이 강아지와 같은 또래지만 털이 하얗고 귀가 세모로 꼿꼿이 서며 꼬리를 동그랗게 말아 올린 아기 진돗개입니다. 한 번 다녀온 집은 절대 잊지 않아, 다음 마실에서는 길을 앞장서 갑니다.',
      baby=JIN_BABY, adult=JIN_ADULT)
 
-BUM = {'y': '#f2c840', 'b': '#2a2018', 'o': '#fbf8f0', 'w': '#cfe6f2', 'e': '#2a1a14', 'i': I, 'p': PK}
+BUM = {'y': '#f2c840', 'l': '#f8e08a', 'b': '#2a2018', 'r': '#e8862e', 'w': '#cfe6f2', 'e': '#2a1a14', 'i': I, 'p': PK}
 BUM_BABY = dict(pal=BUM, lid='y', idle='''
-w......w..w......w
-wwyyyyww..wwyyyyww
-yieyyiey..yieyyiey
-yeeyyeey..yeeyyeey
-pyyyyyyp..pyyyyyyp
-.bbbbbb....bbbbbb.
-..ooow......wooo..
-.....wwyyyyww.....
-.....yieyyiey.....
-.....yeeyyeey.....
-.....pyyyyyyp.....
-......bbbbbb......
-.......oooo.......''', step='''
-w......w..w......w
-wwyyyyww..wwyyyyww
-yieyyiey..yieyyiey
-yeeyyeey..yeeyyeey
-pyyyyyyp..pyyyyyyp
-.bbbbbb....bbbbbb.
-..oooow.....owoo..
-......wwyyyyww....
-......yieyyiey....
-......yeeyyeey....
-......pyyyyyyp....
-.......bbbbbb.....
-........oooo......''', sleep='''
-w......w..w......w
-wwyyyyww..wwyyyyww
-ykkyykky..ykkyykky
-pyyyyyyp..pyyyyyyp
-.bbbbbb....bbbbbb.
-..oooo......oooo..
-.....w......w.....
-.....wwyyyyww.....
-.....ykkyykky.....
-.....pyyyyyyp.....
-......bbbbbb......
-.......oooo.......''')
+..b......b..
+...b....b...
+.ww.yyyy.ww.
+wwwyllyyywww
+.wyyyyyyyyw.
+.yyieyyieyy.
+.yyeeyyeeyy.
+.ypyyyyyypy.
+.bbbbbbbbbb.
+.yyyyyyyyyy.
+..rrrrrrrr..
+...rrrrrr...''', step='''
+..b......b..
+ww.b....b.ww
+www.yyyy.www
+.wwyllyyyww.
+..yyyyyyyy..
+.yyieyyieyy.
+.yyeeyyeeyy.
+.ypyyyyyypy.
+.bbbbbbbbbb.
+.yyyyyyyyyy.
+..rrrrrrrr..
+...rrrrrr...''', sleep='''
+..b......b..
+.ww.yyyy.ww.
+wwwyllyyywww
+.yykkyykkyy.
+.ypyyyyyypy.
+.bbbbbbbbbb.
+.yyyyyyyyyy.
+..rrrrrrrr..
+...rrrrrr...''')
 BUM_ADULT = dict(pal=BUM, lid='y', idle='''
-ww.....ww..ww.....ww
-wwwyyywww..wwwyyywww
-.yyyyyyy....yyyyyyy.
-yyieyieyy..yyieyieyy
-yyeeyeeyy..yyeeyeeyy
-ypyyyyypy..ypyyyyypy
-.bbbbbbb....bbbbbbb.
-..oooww.....wwoooo..
-.....wwwyyywww......
-......yyyyyyy.......
-.....yyieyieyy......
-.....yyeeyeeyy......
-.....ypyyyyypy......
-......bbbbbbb.......
-.......ooooo........''', step='''
-ww.....ww..ww.....ww
-wwwyyywww..wwwyyywww
-.yyyyyyy....yyyyyyy.
-yyieyieyy..yyieyieyy
-yyeeyeeyy..yyeeyeeyy
-ypyyyyypy..ypyyyyypy
-.bbbbbbb....bbbbbbb.
-..ooooww.....wwooo..
-......wwwyyywww.....
-.......yyyyyyy......
-......yyieyieyy.....
-......yyeeyeeyy.....
-......ypyyyyypy.....
-.......bbbbbbb......
-........ooooo.......''', sleep='''
-ww.....ww..ww.....ww
-wwwyyywww..wwwyyywww
-.yyyyyyy....yyyyyyy.
-yykkykkyy..yykkykkyy
-ypyyyyypy..ypyyyyypy
-.bbbbbbb....bbbbbbb.
-..ooooo......ooooo..
-.....ww.....ww......
-.....wwwyyywww......
-......yyyyyyy.......
-.....yykkykkyy......
-.....ypyyyyypy......
-......bbbbbbb.......
-.......ooooo........''')
-skin(key='masil_bumblebee', pet='bee_trio', name='호박벌 삼형제',
-     desc='꿀벌 삼형제처럼 셋이 붙어 다니지만 몸이 털뭉치처럼 동글동글하고 배에 까만 띠, 꽁무니에 하얀 털을 두른 호박벌 삼형제입니다. 날개가 몸에 비해 작아 붕붕 소리만 요란합니다. 남의 마당 꽃밭에 들어가면 셋이 한 송이에 매달려 꽃대를 휘게 합니다.',
+...b.......b...
+....b.....b....
+.ww..yyyyy..ww.
+wwwwyyllyyyywww
+.wwyyyyyyyyyww.
+..yyyyyyyyyyy..
+.yyyieyyyieyyy.
+.yyyeeyyyeeyyy.
+.yypyyyyyyypyy.
+.bbbbbbbbbbbbb.
+.yyyyyyyyyyyyy.
+..bbbbbbbbbbb..
+..rrrrrrrrrrr..
+...rrrrrrrrr...
+.....b...b.....''', step='''
+...b.......b...
+ww..b.....b..ww
+www..yyyyy..www
+.wwwyyllyyyyww.
+...yyyyyyyyy...
+..yyyyyyyyyyy..
+.yyyieyyyieyyy.
+.yyyeeyyyeeyyy.
+.yypyyyyyyypyy.
+.bbbbbbbbbbbbb.
+.yyyyyyyyyyyyy.
+..bbbbbbbbbbb..
+..rrrrrrrrrrr..
+...rrrrrrrrr...
+......b...b....''', sleep='''
+...b.......b...
+.ww.b.....b.ww.
+wwww.yyyyy.wwww
+.wwyyllyyyyyww.
+.yyyyyyyyyyyyy.
+.yyykkyyykkyyy.
+.yypyyyyyyypyy.
+.bbbbbbbbbbbbb.
+.yyyyyyyyyyyyy.
+..bbbbbbbbbbb..
+..rrrrrrrrrrr..
+...rrrrrrrrr...''')
+skin(key='masil_bumblebee', pet='bee_trio', name='호박벌',
+     desc='꿀벌 삼형제의 먼 친척쯤 되는, 털뭉치처럼 동글동글한 호박벌 한 마리입니다. 노란 털옷에 까만 띠를 두르고 꽁무니는 주홍빛으로 물들었습니다. 날개가 몸에 비해 작아 붕붕 소리만 요란하고, 남의 마당 꽃밭에 앉으면 꽃대가 휘청 휩니다.',
      baby=BUM_BABY, adult=BUM_ADULT)
 
 CRY = {'a': '#d8643a', 'b': '#a24024', 'c': '#ec8a5c', 'l': '#f6c09a', 'e': E, 'i': I, 'p': PK}
@@ -600,52 +593,48 @@ skin(key='masil_red_panda', pet='ug_brush_panda', name='아기 레서판다',
      desc='붓꼬리 판다처럼 동글동글하지만 털이 단풍처럼 붉고 눈썹과 볼이 하얗고 꼬리에 줄무늬 고리를 두른 아기 레서판다입니다. 놀라면 두 팔을 번쩍 들어 몸을 크게 보이려 합니다. 남의 별채 마루에서는 늘 꼬리를 베고 낮잠을 잡니다.',
      baby=RPD_BABY, adult=RPD_ADULT)
 
-SLP = {'a': '#ecebe6', 'h': '#cfcdc6', 's': '#5a5860', 'n': '#e8a0a8', 'e': '#3a4a3a', 'i': I, 'p': PK}
+SLP = {'a': '#f2f1ec', 'h': '#d6d4ce', 's': '#b0aca8', 'r': '#6e6c76', 'g': '#c4c2c8', 'n': '#3a3236', 'e': E, 'i': I, 'p': PK}
 SLP_BABY = dict(pal=SLP, idle='''
-.........a...a.
-........aaaaaaa
-.ss.....aieaiea
-saas....aeeaeea
-s..s....paanaap
-sa.s.aaaaaaaaa.
-.sas.asaasaasa.
-..saaaaaaaaaaa.
-...hh.hh.hh.hh.''', step_tail='''
-....hh.hh.hh.hh''', sleep='''
-.........a...a.
-........aaaaaaa
-.ss.....akkakka
-saas....paanaap
-s..saaaaaaaaaa.
-.sasaasaasaasa.
-..saaaaaaaaaaa.''')
+........hhhhh...
+..rar..haaaaahh.
+.araa.haraaaaaah
+.raa..hshshshshh
+.aar..hhshshshan
+raaaaraaaraaaaap
+.aaargraargraaa.
+....hh.hh.hh.hh.''', step_tail='''
+.....hh.hh.hh.h.''', sleep='''
+........hhhhh...
+.......haaaaahh.
+......haraaaaaah
+.ar...hshshshshh
+ar..haaargraaaan
+raaaaraaargraaap
+.aarraarraarraa.''')
 SLP_ADULT = dict(pal=SLP, idle='''
-............a....a.
-...........aaaaaaaa
-...........aieaaiea
-..ss.......aeeaaeea
-.saas......paanaaap
-sa..s......aaaaaaa.
-s...s..aaaaaaaaaaa.
-sa..s.asaasaasaaa..
-.saasaaaaaaaaaasa..
-..ssaasaasaasaaaa..
-....aaaaaaaaaaaaa..
-....hh.hh...hh.hh..
-....hh.hh...hh.hh..''', step_tail='''
-.....hh.hh.hh.hh...
-.....hh.hh.hh.hh...''', sleep='''
-............a....a.
-...........aaaaaaaa
-..ss.......akkaakka
-.saas......paanaaap
-sa..s..aaaaaaaaaaa.
-s...s.asaasaasaaa..
-sa..saaaaaaaaaaasa.
-.saasaasaasaasaaaa.
-..ssaaaaaaaaaaaaaa.''')
+..........hhhhhh....
+..rar....haaaaaahh..
+.araar..haaraaaaaah.
+.raaa...hshshshshshh
+..aar...hhshshshshan
+..raa...haaaaaaaaaap
+..aaa.haargraaaraah.
+..aaaaaaraaargraaa..
+...aaargraaaargraa..
+.....hh.hh...hh.hh..
+.....ss.ss...ss.ss..''', step_tail='''
+......hh.hh.hh..hh.
+......ss.ss.ss..ss.''', sleep='''
+..........hhhhhh....
+.........haaaaaahh..
+........haaraaaaaah.
+.ar.....hshshshshshh
+arra..haaaaaaaaaaaan
+raa.haaargraaargraap
+aaaaaaaraaargraaaaa.
+.aarraarraarraarraa.''')
 skin(key='masil_snow_leopard', pet='baby_jangsanbeom', name='아기 눈표범',
-     desc='아기 장산범처럼 털이 하얗지만 온몸에 잿빛 꽃무늬 점이 박히고 제 몸만큼 굵은 꼬리를 단 아기 눈표범입니다. 추우면 꼬리를 코끝까지 감아 목도리로 씁니다. 남의 마당 담 위를 사뿐사뿐 걷는 것을 좋아합니다.',
+     desc='아기 장산범처럼 하얀 앞머리 털이 눈까지 덮었지만 온몸에 잿빛 고리 무늬가 박히고 제 몸만큼 굵은 꼬리를 단 아기 눈표범입니다. 추우면 꼬리를 코끝까지 감아 목도리로 씁니다. 남의 마당 담 위를 사뿐사뿐 걷는 것을 좋아합니다.',
      baby=SLP_BABY, adult=SLP_ADULT)
 
 PNG = {'y': '#c48e58', 'x': '#8a5a30', 'f': '#ecd0ae', 'o': '#3a2620', 'b': '#7a5236', 'e': E, 'i': I, 'p': PK}

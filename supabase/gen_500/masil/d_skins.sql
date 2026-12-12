@@ -37,7 +37,7 @@ select pg_temp.yh_ms_setjson('public.world_pet_skin_rules()'::regprocedure, json
   "masil_owlet": {"pet": "little_hawk", "name": "아기 부엉이", "how": "earn", "by": "masil_trips", "n": 50, "src": "동무가 마실을 50번 다녀옴"},
   "masil_flying_squirrel": {"pet": "ug_whitenight_bat", "name": "아기 하늘다람쥐", "how": "earn", "by": "masil_trips", "n": 80, "src": "동무가 마실을 80번 다녀옴"},
   "masil_crayfish": {"pet": "baby_scorpion", "name": "아기 가재", "how": "earn", "by": "masil_trips", "n": 120, "src": "동무가 마실을 120번 다녀옴"},
-  "masil_bumblebee": {"pet": "bee_trio", "name": "호박벌 삼형제", "how": "earn", "by": "masil_guests", "n": 5, "src": "내 별채에 마실 손님 동무가 5마리 놀러 옴"},
+  "masil_bumblebee": {"pet": "bee_trio", "name": "호박벌", "how": "earn", "by": "masil_guests", "n": 5, "src": "내 별채에 마실 손님 동무가 5마리 놀러 옴"},
   "masil_alpaca": {"pet": "baby_girin", "name": "아기 알파카", "how": "earn", "by": "masil_guests", "n": 15, "src": "내 별채에 마실 손님 동무가 15마리 놀러 옴"},
   "masil_red_panda": {"pet": "ug_brush_panda", "name": "아기 레서판다", "how": "earn", "by": "masil_guests", "n": 30, "src": "내 별채에 마실 손님 동무가 30마리 놀러 옴"},
   "masil_snow_leopard": {"pet": "baby_jangsanbeom", "name": "아기 눈표범", "how": "earn", "by": "masil_guests", "n": 60, "src": "내 별채에 마실 손님 동무가 60마리 놀러 옴"},
