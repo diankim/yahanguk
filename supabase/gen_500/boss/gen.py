@@ -140,7 +140,7 @@ def boss(key, extra):
 
 CX = boss('cheonhyeong', {
     "raw_n": [0.6, 0.85, 0.8, 0.85],
-    "name": "천형수", "who": "천형수", "fight": "갈무리 터", "place": "갈무리 터", "arc": "5.0 본편", "region": "rb_vault", "ev": "cx_win",
+    "name": "천형수", "who": "천형수", "fight": "갈무리 터", "place": "갈무리 터", "arc": "수결전", "region": "rb_vault", "ev": "cx_win",
     "quest": "nrq_5", "quest_name": "본편 5장", "story_gate": "nrq_6:2", "hard_quest": "nrq_6", "hard_quest_name": "본편 6장",
     "modes": {"story": "이야기판", "hard": "깊은 보관실"},
     "phases": ["들숨", "지운 이름", "삼키는 숨", "엉긴 몸", "가쁜 숨", "숨 멎음"],
@@ -177,7 +177,7 @@ CX = boss('cheonhyeong', {
 })
 
 SG = boss('sugyeja', {
-    "name": "수계자", "who": "수계자", "fight": "방벽 안", "place": "방벽 안", "arc": "5.0 본편", "region": "nk_wall", "ev": "sg_win",
+    "name": "수계자", "who": "수계자", "fight": "방벽 안", "place": "방벽 안", "arc": "수결전", "region": "nk_wall", "ev": "sg_win",
     "quest": "nrq_13", "quest_name": "본편 13장", "story_gate": "nrq_14:3", "hard_quest": "nrq_14", "hard_quest_name": "본편 14장",
     "modes": {"story": "이야기판", "hard": "깊은 방벽"},
     "gauge": "당김", "hp_n": [1, 1.5, 1, 1],
@@ -258,7 +258,7 @@ SG["ultimate"] = dict(UG_COMMON, hp_n=[1, 0.7, 1, 1], raw=[26, 3],
 CX["modes"]["ultimate"] = "무용담"
 SG["modes"]["ultimate"] = "무용담"
 UG_BOARD = {"boss": "cheonhyeong", "name": "무용담 · 천형수", "token": "ug_tok_cheonhyeong", "token_name": "숨결 패", "region": "rb_vault", "open_quest": "nrq_15", "level": 55,
-            "token_desc": "무용담 「천형수」를 깨고 얻은 숨결 패 하나다. 보관실의 숨소리와 방벽의 당김이 한 장에 새겨져 있다. 무용담 교환에서 5.0 본편의 물건으로 바꾼다."}
+            "token_desc": "무용담 「천형수」를 깨고 얻은 숨결 패 하나다. 보관실의 숨소리와 방벽의 당김이 한 장에 새겨져 있다. 무용담 교환에서 수결전의 물건으로 바꾼다."}
 
 for b in (CX, SG):
     b['board']['fall'] = {k: v for k, v in b['board']['fall'].items()}

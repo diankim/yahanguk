@@ -9,7 +9,7 @@ sys.path.insert(0, HERE)
 import data_land as L
 
 SCRIPTS = os.path.join(HERE, '..', '..', 'gen_part2', 'scripts_50', 'v5')
-ARC = '5.0 본편'
+ARC = '수결전'
 CAT = '외전·' + ARC
 QID = 'nrq_'
 LV = 55
