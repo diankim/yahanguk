@@ -297,7 +297,8 @@ begin
                  and (not coalesce((sp ->> 'adj')::boolean, false) or i = 1 or (sp -> 'picks' -> (i - 1)) is distinct from (sp -> 'picks' -> (i - 2))
                    or public.world_mb_dist(rb, z, (groups -> (i - 2) ->> 0)::int) = 1)
                  and not (g @> to_jsonb(z))
-               order by random() limit 1;
+               order by case when uk = 'back' and coalesce((sp ->> 'adj')::boolean, false) and (sp -> 'picks' -> i) is distinct from (sp -> 'picks' -> (i - 1))
+                   and not exists (select 1 from jsonb_array_elements_text(coalesce(rb -> 'sub' -> 'gates', '[]'::jsonb)) gt where public.world_mb_dist(rb, z, gt::int) = 1) then 1 else 0 end, random() limit 1;
               if c is not null then g := g || to_jsonb(c); end if;
             end loop;
           end if;

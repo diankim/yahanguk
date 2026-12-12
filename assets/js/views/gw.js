@@ -42,6 +42,8 @@ const BOSS = {
     hard: '깊은 판 · 라운드마다 마감이 있고 수법이 거셉니다. 밀려나면 장비가 닳고 침식이 오릅니다.' },
   dohaesu: SEA_BOSS.dohaesu.boss,
   ttangul: SEA_BOSS.ttangul.boss,
+  cheonhyeong: SEA_BOSS.cheonhyeong.boss,
+  sugyeja: SEA_BOSS.sugyeja.boss,
 };
 const PHASE_AT = { 1: '체력 75%까지', 2: '50%까지', 3: '25%까지', 4: '끝까지' };
 const COLOR = { 청: 'c-blue', 적: 'c-red', 황: 'c-yellow', 백: 'c-white' };
@@ -184,7 +186,7 @@ function actName(s, a) {
   if (a.a === 'coop') { const sk = (s.skills || []).find(x => x.id === a.s); return `기술 「${sk?.name || ''}」${t ? ` → ${t}` : ''}`; }
   if (a.a === 'item') return `회복품 「${nameOf(a.i)}」${t ? ` → ${t}` : ''}`;
   const mv = a.m ? ` · ${s?.boss === 'mukjeok' && CELL[a.m] ? `「${CELL[a.m]}」` : `${a.m}번`} 칸으로` : '';
-  return (({ ...SEA_BOSS.dohaesu.act, ...SEA_BOSS.ttangul.act, attack: '공격', guard: '방어', brace: '버티기', call: snap?.boss === 'gapgwi' ? `값 매기기 → ${t}` : t && a.t === snap?.me && snap?.boss === 'baekya' ? '제 이름 외기' : `이름 부르기 → ${t}`, light: '등 켜기', sweep: `${a.c || ''}번 칸 걷어 내기`, move: '옮겨 서기', chain: `${a.c || ''} 사슬 끊기`, recall: '되찾기', deal: '흥정' })[a.a] || a.a) + mv;
+  return (({ ...SEA_BOSS.dohaesu.act, ...SEA_BOSS.ttangul.act, ...SEA_BOSS[snap?.boss]?.act, attack: '공격', guard: '방어', brace: '버티기', call: snap?.boss === 'gapgwi' ? `값 매기기 → ${t}` : t && a.t === snap?.me && snap?.boss === 'baekya' ? '제 이름 외기' : `이름 부르기 → ${t}`, light: '등 켜기', sweep: `${a.c || ''}번 칸 걷어 내기`, move: '옮겨 서기', chain: `${a.c || ''} 사슬 끊기`, recall: '되찾기', deal: '흥정' })[a.a] || a.a) + mv;
 }
 
 function draw() {
