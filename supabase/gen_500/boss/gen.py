@@ -377,6 +377,12 @@ FNS = ["world_mb_on(text)", "world_mb_step(jsonb,integer,text)", "world_mb_kind(
        "world_mb_begin(uuid,integer)", "world_mb_round(uuid)", "world_mb_push(uuid,uuid,text,integer,integer,text)", "world_mb_steps(uuid,integer)",
        "world_mb_on_attack(uuid,uuid,integer,numeric)", "world_mb_mech(uuid,integer,boolean,boolean,uuid[])", "world_mb_after(uuid,integer)", "world_mb_view(uuid,uuid)", "world_mb_settle(uuid,boolean)"]
 
+import sys
+sys.path.insert(0, HERE)
+import d_reward
+WARN = []
+REWARD = d_reward.emit(J, CX, SG, WARN)
+
 out = [HEAD, "lock table public.world_characters in access exclusive mode;\n",
        "do $$\nbegin\n  execute format('create or replace function public.world_boss_rules() returns jsonb language plpgsql immutable set search_path = '''' as $f$ begin return %L::jsonb; end $f$',\n"
        f"    public.world_boss_rules() || jsonb_build_object('cheonhyeong', {J(CX)}, 'sugyeja', {J(SG)}));\nend $$;\n",
@@ -393,6 +399,10 @@ out.append("create or replace function public.world_ug_wm_hold(p_fight uuid)\n r
            "  or (public.world_mb_on(f.boss_id) and coalesce(f.board ->> 'wipe', '') <> 'done'))\n  from public.world_gw_fights f where f.fight_id = p_fight), false) $f$;\n")
 fl = ", ".join("public." + f for f in FNS)
 out.append(f"revoke all on function {fl} from public, anon, authenticated;\ngrant execute on function {fl} to service_role, fn_owner_field;\n")
+out.append(open(os.path.join(HERE, 'c_bot.sql')).read())
+out.append(REWARD)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 open(OUT, 'w').write("\n".join(out))
 print(OUT, sum(len(x) for x in out))
+for w in WARN + ['그림 대기(새로 그려야 함): ' + p for p in d_reward.PENDING]:
+    print('  -', w)

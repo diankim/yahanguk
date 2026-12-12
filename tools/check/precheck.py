@@ -13,11 +13,11 @@ ACCOUNT_TABLES = {
     'world_events', 'world_chat_messages', 'world_party_messages', 'world_circles', 'world_circle_invites',
     'world_gwiryeong_plants', 'world_case_state', 'world_party_loot_pool',
 }
-UNUSED_OK = {'pet_token', 'ug_tok_gwiheo', 'ug_tok_mukjeok', 'ug_tok_gapgwi', 'ug_tok_dohaesu', 'channel_timber', 'forge_tool_set', 'wood_bird_toy', 'wood_toy_pair', 'field_sickle'}
+UNUSED_OK = {'pet_token', 'channel_timber', 'forge_tool_set', 'wood_bird_toy', 'wood_toy_pair', 'field_sickle'}
 HQ_SKIP = {'travel_ration'}
 GEAR_LV = [1, 5, 10, 15, 20, 32, 42, 47, 53]
 GEAR_LV_OK = {'raid_norigae', 'raid_amulet', 'raid_mask', 'n5_lighthouse'}
-NOSRC_OK = {'pet_token', 'seal_shard', 'neol_drop', 'ug_tok_gwiheo', 'ug_tok_mukjeok', 'ug_tok_gapgwi', 'ug_tok_dohaesu'}
+NOSRC_OK = {'pet_token', 'seal_shard', 'neol_drop'}
 HQ_OK_JS = {'QS_DEFAULT'}
 HQ_OK_FN = {'world_case_combine_regional'}
 BASE_KEYED = re.compile(r"\.output\s*===\s*([\w$.]+)|ingredients\??\.?\[([\w$.]+)\]|lore\.items\??\.?\[([\w$.]+)\]|l\.items\??\.?\[([\w$.]+)\]")
@@ -43,7 +43,8 @@ where prosecdef and has_function_privilege('anon', p.oid, 'execute')""",
 where proname like 'world\\_%' and has_function_privilege('authenticated', p.oid, 'execute')""",
     'unused': """select coalesce(json_agg(i.item_id order by i.item_id), '[]') from public.world_item_catalog i
 where (i.category = 'material' or exists (select 1 from public.world_fish_species f where f.fish_id = i.item_id)) and i.base_item_id is null
-  and not exists (select 1 from public.world_crafting_recipes r where r.ingredients ? i.item_id)""",
+  and not exists (select 1 from public.world_crafting_recipes r where r.ingredients ? i.item_id)
+  and i.item_id not in (select b ->> 'token' from jsonb_each(public.world_ultimate_rules() -> 'boards') e(k, b) where exists (select 1 from jsonb_array_elements(public.world_ultimate_rules() -> 'shop') x where x ->> 'board' = e.k))""",
     'hq_missing': """select coalesce(json_agg(i.item_id order by i.item_id), '[]') from public.world_item_catalog i
 where i.base_item_id is null and exists (select 1 from public.world_crafting_recipes r where r.output_item = i.item_id)
   and not exists (select 1 from public.world_item_catalog h where h.base_item_id = i.item_id)
@@ -51,7 +52,8 @@ where i.base_item_id is null and exists (select 1 from public.world_crafting_rec
     'no_source': """select coalesce(json_agg(i.item_id order by i.item_id), '[]') from public.world_item_catalog i, lateral (select public.world_item_sources(i.item_id) s) x
 where i.base_item_id is null and i.category = 'material'
   and coalesce((s->>'gather_n')::int, 0) + coalesce((s->>'meisho_n')::int, 0) + coalesce((s->>'sites_n')::int, 0) + coalesce((s->>'monsters_n')::int, 0) + coalesce((s->>'fish_n')::int, 0) = 0
-  and not coalesce((s->>'craft')::boolean, false) and not coalesce((s->>'shop')::boolean, false) and not coalesce((s->>'smithy')::boolean, false) and not coalesce((s->>'vault')::boolean, false)""",
+  and not coalesce((s->>'craft')::boolean, false) and not coalesce((s->>'shop')::boolean, false) and not coalesce((s->>'smithy')::boolean, false) and not coalesce((s->>'vault')::boolean, false)
+  and i.item_id not in (select b ->> 'token' from jsonb_each(public.world_ultimate_rules() -> 'boards') e(k, b) where exists (select 1 from jsonb_array_elements(public.world_ultimate_rules() -> 'shop') x where x ->> 'board' = e.k))""",
     'cosmetics': "select coalesce(json_agg(cosmetic_key), '[]') from public.world_cosmetic_catalog where kind in ('frame','pattern','seal')",
     'tool_gaps': """select coalesce(json_agg(line order by line), '[]') from (select l.line, min(c.tier) lo, max(c.tier) hi, count(distinct c.tier) n
   from public.world_tool_lines l join public.world_item_catalog c on c.item_id = l.item_id group by l.line) x where n < hi - lo + 1""",
