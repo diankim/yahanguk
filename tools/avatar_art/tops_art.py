@@ -520,6 +520,18 @@ TOPS = {
         "..cbb.bcb.bbbc..",
         "..dd...d...ddd..",
     ]),
+    'ug_breath_coat': ('숨결 두른 대상 겉옷', {'a': '#8a3a2a', 'b': '#62261c', 'c': '#f2dcb0', 'd': '#d8a84a', 'e': '#e8a040', 'r': '#3aa0a0'}, [
+        ".....cccccc.....",
+        "...ccdccccdcc...",
+        "..bxaeccccaeaby.",
+        "..bxaeaccaeaaby.",
+        "..bddddrrddddb..",
+        "...xaeaaaaeaab..",
+        "...xaeaaaaeaab..",
+        "..xaaeaaaaeaaab.",
+        ".xaaaeaaaaeaaaab",
+        ".dydydyyydydydyd",
+    ]),
 }
 
 
@@ -672,9 +684,19 @@ BOTTOM_SHAPES = {
         "....ddd..ddd....",
         "....zzu..zzu....",
     ],
+    'pulled': [
+        "....xaaaaaab....",
+        "...xaaaaaaaab...",
+        "...xaaabaaaab...",
+        "..xaaaabaaaaab..",
+        "..dddxabaaaaab..",
+        "....ssxaabaaaab.",
+        "....ss..xaaaaab.",
+        "....zz....yddddd",
+    ],
 }
 
-SKIRTS = ('skirt', 'pleat', 'bloom', 'mini', 'tide', 'sarong')
+SKIRTS = ('skirt', 'pleat', 'bloom', 'mini', 'tide', 'sarong', 'pulled')
 
 BOTTOMS = {
     'guard': ('검은 바지와 가죽 장화', 'boots', '#3a3030', '#2a2222', '#4a3020', '#c9a24a'),
@@ -713,6 +735,7 @@ BOTTOMS = {
     'hw_lotus_wrap': ('연잎 두른 치마', 'sarong', '#4f8a4a', '#3c6e3a', '#2a2a2e', '#e898a8'),
     'hw_ember_hakama': ('불티 박힌 잿빛 바지', 'hakama', '#4a4442', '#3a3432', '#2a2220', '#f08a3a'),
     'hw_cuff_trousers': ('수놓은 발목 너른 바지', 'gather', '#2a6a6a', '#1f5454', '#8a5a32', '#e8c25a'),
+    'ug_pulled_skirt': ('벽 쪽으로 당겨진 자락 치마', 'pulled', '#2e6a78', '#1f4c58', '#3a2a22', '#7ef0e2'),
 }
 
 
@@ -745,6 +768,18 @@ def top_grid(key):
 
 
 ACC = {
+    'ug_light_sash': ('빛줄기 어깨끈', {'a': '#c8ae78', 'b': '#7ef0e2', 'c': '#e8fffa', 'd': '#94784a'}, 8, 22, [
+        "ad...........",
+        ".aab.........",
+        "...ad........",
+        "....aab......",
+        "......ad.....",
+        ".......aab...",
+        ".........ad..",
+        "..........abc",
+        "...........b.",
+        "...........c.",
+    ]),
     'flowerpin': ('꽃 머리핀', {'a': '#e86a8a', 'b': '#b8405e', 'c': '#f6d36a'}, 19, 8, [
         ".a.",
         "aca",

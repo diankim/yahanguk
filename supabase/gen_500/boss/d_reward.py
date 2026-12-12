@@ -14,15 +14,15 @@ SRC = '무용담 교환 · 무용담 · 천형수'
 PRICE = {4: 800, 5: 2400}
 
 UG_FURN = [
-    ('hf_ug_tangle_rug', '엉긴 발자국 깔개', 4, 'rug', 2, 2, '깔개', 14),
-    ('hf_ug_side_lamp', '옆구리 빛 등롱', 4, 'floor', 1, 1, '조명', 16),
-    ('hf_ug_anchor_post', '빛줄기 닻 기둥', 4, 'floor', 1, 1, '장식', 18),
-    ('hf_ug_wall_screen', '방벽 돌 병풍', 4, 'floor', 3, 1, '병풍', 24),
-    ('hf_ug_ledge_bed', '마른 턱 평상', 5, 'floor', 2, 1, '침구', 40),
+    ('hf_ug_breath_bellows', '숨결 풀무', 4, 'floor', 1, 1, '장치', 16),
+    ('hf_ug_sand_glass', '벽 쪽으로 흐르는 모래시계', 4, 'floor', 1, 1, '장치', 16),
+    ('hf_ug_light_reel', '빛줄기 감개', 4, 'floor', 1, 1, '장치', 18),
+    ('hf_ug_rift_stone', '벽 너머 틈돌', 4, 'floor', 1, 1, '벽 너머', 24),
+    ('hf_ug_net_hammock', '산호석 그물 침상', 5, 'floor', 2, 1, '함께 쓰는 자리', 40),
     ('hp_ug_breath', '들숨 날숨 벽지', 4, 'paper', 0, 0, '벽지', 10),
     ('hg_ug_sand', '쓸리는 모래 바닥', 4, 'ground', 0, 0, '바닥재', 10),
 ]
-UG_OUTFITS = [('top:ug_breath_coat', '숨결 겹저고리', 26), ('bottom:ug_anchor_skirt', '빛줄기 주름치마', 20), ('acc:ug_side_pin', '옆구리 빛 머리꽂이', 18)]
+UG_OUTFITS = [('top:ug_breath_coat', '숨결 두른 대상 겉옷', 26), ('bottom:ug_pulled_skirt', '벽 쪽으로 당겨진 자락 치마', 20), ('acc:ug_light_sash', '빛줄기 어깨끈', 18)]
 UG_COSM = [('fr_ug_cheonhyeong', 'frame', '무용담 · 숨결', 22), ('sl_ug_heup', 'seal', '낙관 「吸」', 18)]
 UG_NAME = [('ns:1051', '이름 색 「들숨」', 32)]
 UG_ITEMS = [('furn_pattern', '가구 그리기 도안', 8)]
@@ -30,10 +30,11 @@ UG_SKINS = [('ug_breath_toad', 'little_toad', '숨결 두꺼비', 45), ('ug_wall
             ('ug_anchor_crab', 'baby_crab', '빛줄기 집게', 36), ('ug_sand_lizard', 'bj_rainbow_lizard', '모래 도마뱀', 32)]
 UG_TITLES = [('ug_cheonhyeong_1', '무용담 속 보관실을 건넌 이', 1, '무용담 · 천형수를 깬다'), ('ug_cheonhyeong_10', '숨과 당김을 다스린 이', 10, '무용담 · 천형수를 10번 깬다')]
 
-BOSS_FIRST = {'cheonhyeong': ('cx_first', 'hf_cx_vault_shelf', '갈무리 보관함', 'cx_vault_shelf', '천형수 첫 진정', 'floor', 1, 1, '장식',
+BOSS_FIRST = {'cheonhyeong': ('cx_first', 'hf_cx_vault_shelf', '갈무리 보관함', 'cx_vault_shelf', '천형수 첫 진정', 'floor', 1, 1, '장치',
                               '깊은 보관실에서 천형수의 숨을 처음 돌려준 이에게 남는 보관함입니다.'),
-              'sugyeja': ('sg_first', 'hf_sg_hand_stone', '바위손 받침돌', 'sg_hand_stone', '수계자 첫 진정', 'floor', 1, 1, '장식',
+              'sugyeja': ('sg_first', 'hf_sg_hand_stone', '바위손 받침돌', 'sg_hand_stone', '수계자 첫 진정', 'floor', 1, 1, '벽 너머',
                           '깊은 방벽에서 수계자의 당김을 처음 끊은 이에게 남는 받침돌입니다.')}
+BOSS_SKIN = ('cx_gold_jar', 'cracked_jar', '금줄 갈무리 단지', 'cheonhyeong', 'nrq_6', '천형수 「깊은 보관실」을 처음 진정시키기')
 TITLES = [
     ('cx_kill1', '숨을 돌려준 이', '깊은 보관실에서 천형수의 숨을 돌려주었다.', '깊은 보관실에서 천형수의 숨을 돌려준다', {'presence': 6, 'erosion_pct': -6, 'combat_damage_pct': 3}, {'n': 1, 'ev': 'cx_win'}, 3301),
     ('sg_kill1', '당김을 끊은 이', '깊은 방벽에서 수계자의 당김을 끊었다.', '깊은 방벽에서 수계자의 당김을 끊는다', {'presence': 6, 'erosion_pct': -6, 'combat_damage_pct': 3}, {'n': 1, 'ev': 'sg_win'}, 3302),
@@ -43,10 +44,7 @@ COSM = [('sl_sik', 'seal', 'legend', '낙관 「息」', '깊은 보관실에서
         ('fr_bangbyeok', 'frame', 'legend', '방벽', '깊은 방벽에서 수계자의 당김을 끊는다', {'ev': 'sg_win'}, 1151)]
 
 PENDING = [
-    '천형수 첫 진정 가구 「갈무리 보관함」 hf_cx_vault_shelf(1×1 바닥, 명품) — 별채 그림(assets/js/housing)',
-    '수계자 첫 진정 가구 「바위손 받침돌」 hf_sg_hand_stone(1×1 바닥, 명품) — 별채 그림',
-    '천형수 동무 무늬 하나(plan_boss.md 4절) — tools/pet_art 무늬 그림·얻는 길(깊은 판 처치)',
-    '수계자 탈것 하나(plan_boss.md 4절, 속도는 지금 최고와 같게) — assets/js/mount 몸틀에서 넓힌 그림·이름',
+    '수계자 탈것 하나(plan_boss.md 4절, 속도는 지금 최고와 같게) — 이동 모습 몸틀(assets/js/mount)이 keep/5.0에 아직 없음(keep-ride-5.0 가지), 합친 뒤 그 몸틀에서 넓혀 그림',
 ]
 
 
@@ -110,14 +108,23 @@ def emit(J, CX, SG, warn):
 select x.item_id, x.item_name, 'furniture', x.tier, x.description, false, '{{}}'::jsonb, 1, x.equipment_traits, false, x.reference_price, 1, 0, false
   from jsonb_to_recordset({J(rows)}) as x(item_id text, item_name text, tier int, description text, equipment_traits jsonb, reference_price bigint)
 on conflict (item_id) do update set item_name = excluded.item_name, tier = excluded.tier, description = excluded.description, equipment_traits = excluded.equipment_traits, tradeable = false, reference_price = excluded.reference_price;""")
-    if outfits:
-        out.append(f"""create or replace function pg_temp.yh_cx_setjson(p_fn regprocedure, p_j jsonb) returns void language plpgsql as $f$
+    out.append("""create or replace function pg_temp.yh_cx_setjson(p_fn regprocedure, p_j jsonb) returns void language plpgsql as $f$
 declare src text := pg_get_functiondef(p_fn); body text := (select prosrc from pg_proc where oid = p_fn);
 begin
   if position(body in src) = 0 then raise exception 'yh_cx_setjson %: 본문을 못 찾음', p_fn; end if;
-  execute replace(src, body, ' select ' || quote_literal(p_j::text) || '::jsonb ');
-end $f$;
-select pg_temp.yh_cx_setjson('public.world_avatar_parts()'::regprocedure, public.world_avatar_parts()
+  execute replace(src, body, case when (select l.lanname from pg_proc f join pg_language l on l.oid = f.prolang where f.oid = p_fn) = 'plpgsql'
+    then ' begin return ' || quote_literal(p_j::text) || '::jsonb; end ' else ' select ' || quote_literal(p_j::text) || '::jsonb ' end);
+end $f$;""")
+    skins = {k: {'pet': pet, 'name': nm, 'how': 'earn', 'by': 'shop', 'src': SRC} for k, pet, nm, _ in UG_SKINS if skin_art(k)}
+    sk, spet, snm, sboss, srev, ssrc = BOSS_SKIN
+    if skin_art(sk):
+        skins[sk] = {'pet': spet, 'name': snm, 'how': 'earn', 'by': 'boss', 'boss': sboss, 'n': 1, 'reveal': srev, 'src': ssrc}
+    else:
+        warn.append(f'천형수 동무 무늬 {sk} 「{snm}」: 그림 대기(tools/pet_art)')
+    if skins:
+        out.append(f"""select pg_temp.yh_cx_setjson('public.world_pet_skin_rules()'::regprocedure, jsonb_set(public.world_pet_skin_rules(), '{{skins}}', (public.world_pet_skin_rules() -> 'skins') || {J(skins)}));""")
+    if outfits:
+        out.append(f"""select pg_temp.yh_cx_setjson('public.world_avatar_parts()'::regprocedure, public.world_avatar_parts()
   || jsonb_build_object('outfits', (public.world_avatar_parts() -> 'outfits') || {J(outfits)}, 'masks', (public.world_avatar_parts() -> 'masks') || {J(masks)}));
 select pg_temp.yh_cx_setjson('public.world_outfit_rules()'::regprocedure, jsonb_set(public.world_outfit_rules(), '{{src}}',
   coalesce(public.world_outfit_rules() -> 'src', '{{}}'::jsonb) || {J({look: SRC for look in outfits})}));""")
