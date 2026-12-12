@@ -1237,6 +1237,8 @@ a.facility { text-decoration: none; }
 .fx-list li.good { color: var(--ok); } .fx-list li.bad { color: var(--bad); }
 .hs-env { font-size: calc(11px * var(--fz, 1)); color: var(--muted); white-space: nowrap; flex: none; }
 .hud-strip:has(.hs-yohwa) .hs-env { display: none; }
+.hud-strip:has(.hs-status:not(.st-calm)) .hs-env { display: none; }
+.hs-status em { min-width: 4em; }
 .terr-weather { fill: var(--muted); font-weight: 600; paint-order: stroke; stroke: color-mix(in srgb, var(--bg) 80%, transparent); stroke-width: 4px; pointer-events: none; }
 .terr-weather.w-bloodmist { fill: var(--bad); }
 .map-peek { position: absolute; left: 10px; right: 68px; top: 10px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: var(--r); background: var(--surface); border: var(--bw) solid var(--gold); }
