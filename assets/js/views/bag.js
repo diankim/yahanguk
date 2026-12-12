@@ -31,7 +31,7 @@ const CRAFT_MAX = 50;
 const craftN = new Map();
 const craftLabel = n => n > 1 ? `제작 ×${n}` : '제작';
 const loadFavs = () => favs ? Promise.resolve(favs) : rpc('world_craft_favs').then(r => (favs = new Set(r || []))).catch(() => (favs = new Set()));
-const KIND_LABEL = { weapon: '무기', armor: '방어구', hat: '관모', shoes: '신', norigae: '노리개', amulet: '호신부', mask: '탈', tool: '채집 도구', explore: '탐사 도구', fishing: '낚싯대', craft: '제작 공구', consumable: '소모품', material: '재료', furniture: '가구', outfit: '옷', etc: '기타' };
+const KIND_LABEL = { weapon: '무기', armor: '방어구', hat: '관모', shoes: '신', norigae: '노리개', amulet: '호신부', mask: '탈', tool: '채집 도구', explore: '탐사 도구', fishing: '낚싯대', craft: '제작 공구', consumable: '소모품', material: '재료', furniture: '가구', outfit: '옷', quest: '퀘스트 물품', etc: '기타' };
 const SORTS = { tier: ['기본(단계)', '낮은 단계 먼저', '높은 단계 먼저'], acquired: ['획득순', '최근 얻은 것 먼저', '오래전에 얻은 것 먼저'],
   name: ['이름순', '가나다순', '가나다 역순'], rarity: ['희귀도순', '신품 먼저', '범품 먼저'] };
 const RARITY = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4 };
@@ -59,8 +59,12 @@ function sorter(acq) {
   }[sortKey];
   return sortRev ? (a, b) => base(b, a) : base;
 }
-let matFocus = null, recipeFocus = null;
-window.addEventListener('yh-craft-focus', e => { matFocus = e.detail?.material ? baseOf(e.detail.material) : null; recipeFocus = e.detail?.recipe || null; if (matFocus || recipeFocus) { craftFilter = 'all'; cq = ''; }
+let matFocus = null, recipeFocus = null, focusBack = [];
+window.addEventListener('yh-craft-focus', e => { const m = e.detail?.material ? baseOf(e.detail.material) : null, r = e.detail?.recipe || null;
+  const onCraft = location.hash.startsWith('#/bag/craft');
+  if ((m || r) && onCraft && (m !== matFocus || r !== recipeFocus)) focusBack = [...focusBack, { m: matFocus, r: recipeFocus, q: cq, f: craftFilter }].slice(-20);
+  else if (!onCraft || (!m && !r)) focusBack = [];
+  matFocus = m; recipeFocus = r; if (matFocus || recipeFocus) { craftFilter = 'all'; cq = ''; }
   if (e.detail?.search) cq = e.detail.search; });
 
 export async function render(root, s) {
@@ -70,11 +74,20 @@ export async function render(root, s) {
     ${segmented('bag-sub', SUBS, sub)}<div id="bag-body"></div>`;
   bindSegmented(el, 'bag-sub', k => { sub = k; window.history.replaceState(null, '', `#/bag/${k}`); draw(); });
   $('#open-storage', el).onclick = () => import('./services.js').then(m => m.openStorage());
-  off.forEach(f => f()); off = [on('changed', () => draw(true))];
+  off.forEach(f => f()); off = [on('changed', () => softDraw())];
+  el.addEventListener('pointerdown', e => { const t = e.target.closest('[data-rcp],[data-iid]'); pressAt = t ? (t.dataset.rcp ? `[data-rcp="${CSS.escape(t.dataset.rcp)}"]` : `[data-iid="${CSS.escape(t.dataset.iid)}"]`) : null; }, true);
   await draw();
 }
 export function destroy() { off.forEach(f => f()); off = []; }
 
+let pressAt = null, keepOrder = false, craftShown = new Map();
+async function softDraw() {
+  const sel = pressAt, a = sel ? document.querySelector(sel) : null, before = a?.getBoundingClientRect().top, t0 = Date.now();
+  keepOrder = true;
+  try { await draw(true); } finally { keepOrder = false; }
+  const b = sel ? document.querySelector(sel) : null;
+  if (before != null && b && !userScrolledSince(t0)) { const d = b.getBoundingClientRect().top - before; if (Math.abs(d) > 1) window.scrollBy(0, d); }
+}
 async function draw(soft) {
   const body = $('#bag-body', el); if (!body) return;
   if (!soft) body.innerHTML = loading();
@@ -115,7 +128,7 @@ function gearFx(it, kind) {
   return head && t.startsWith(head + ' · ') ? t.slice(head.length + 3) : t === head ? '' : t;
 }
 let craftFiltOpen = (() => { try { return localStorage.getItem('yh-craft-filt') === '1'; } catch { return false; } })();
-const KIND_GROUPS = [['장비', ['weapon', 'armor', 'hat', 'shoes', 'norigae', 'amulet', 'mask']], ['생활 도구', ['tool', 'explore', 'fishing', 'craft']], ['그 밖', ['consumable', 'material', 'furniture', 'outfit', 'etc']]];
+const KIND_GROUPS = [['장비', ['weapon', 'armor', 'hat', 'shoes', 'norigae', 'amulet', 'mask']], ['생활 도구', ['tool', 'explore', 'fishing', 'craft']], ['그 밖', ['consumable', 'material', 'furniture', 'outfit', 'quest', 'etc']]];
 const CRAFT_SORTS = [['can', '가능한 것 먼저'], ['lv', '제작 레벨 낮은순'], ['lvd', '제작 레벨 높은순']];
 function craftFilterBox(inv, kindCount, jobCount) {
   const tog = (attr, k, on, label, n, cls = '') => `<label class="tg ${cls}"><input type="checkbox" ${attr}="${k}" ${on ? 'checked' : ''}><span>${esc(label)}${n != null ? ` <small>${n}</small>` : ''}</span></label>`;
@@ -178,7 +191,7 @@ async function items(body, inv, stg) {
     .filter(r => cat !== 'material' || matPick === 'all' || matKindOf(r.id) === matPick)
     .filter(r => cat !== 'gear' || gearPick === 'all' || gearKindOf(r.it) === gearPick)
     .filter(r => !q.trim() || nameOf(r.id).toLowerCase().includes(q.trim().toLowerCase()))
-    .sort(sorter(acq));
+    .sort(sorter(acq)).sort((a, b) => (baseOf(b.id) === 'gwiryeong_cho') - (baseOf(a.id) === 'gwiryeong_cho'));
   const c = store.character, used = bagUsed(c), cap = bagLimit(c), pk = bagPocket(c);
   const sets = rows.some(r => GEAR.has(r.it?.category)) ? await gearSetMap() : new Map();
   renderKeep(body, `<div class="bag-cap ${used >= cap ? 'full' : ''}"><div class="cap-top"><span>${icon('bag', 16)} 가방 ${fmt.num(used)} / ${fmt.num(cap)}칸 <span class="muted pk-cap ${pk.used >= pk.cap ? 'full' : ''}" title="${esc(GEAR_POCKET.tip(GAMEDATA.gearPocket))}">· ${GEAR_POCKET.name} ${pk.used} / ${pk.cap}칸</span></span><button class="btn small" data-storage title="창고에 무엇이 있는지 봅니다. 맡기기·꺼내기는 안전지대에서만 됩니다.">${icon('chest', 14)}<span>창고 열기</span></button></div>${bar(used, cap, used >= cap ? 'enemy' : 'xp')}
@@ -204,9 +217,9 @@ async function items(body, inv, stg) {
       const sn = sets.get(id), tags = [it?.tier ? `${it.tier}단계` : '', cellTag, sn ? GEAR_POCKET.setTag(sn) : '', (part ? part.eq : equipped.has(id)) ? '장착 중' : '', lockTag(id), GEAR.has(it?.category) && !equipped.has(id) && gearBlock(it, c) ? gearBlock(it, c) : ''].filter(Boolean);
       const showQty = part ? part.q : n, showUse = !!USABLE[id];
       const boss = bossUse(id), cab = cabinUse(id) || yardUse(id);
-      return `<li class="inv-item r-${esc(it?.rarity || 'common')}${tags.includes('장착 중') ? ' is-eq' : ''}"><button class="inv-row" data-info="${esc(id)}">
+      return `<li data-iid="${esc(id)}" class="inv-item r-${esc(it?.rarity || 'common')}${tags.includes('장착 중') ? ' is-eq' : ''}${baseOf(id) === 'gwiryeong_cho' ? ' gw-item' : ''}"><button class="inv-row" data-info="${esc(id)}">
         <span class="inv-cat c-${esc(catOf(it))}">${esc(CAT_SHORT[it?.category] || '기타')}</span>
-        <span class="inv-name"><span class="inv-title"><b>${esc(nameOf(id))}</b>${enhTag(id)}<span class="inv-qty">${fmt.num(showQty)}</span>${(!part || part.first) && stored[id] ? `<span class="inv-st" data-stopen title="창고에 ${fmt.num(stored[id])}개 · 눌러서 창고 보기">${icon('chest', 10)}${fmt.num(stored[id])}</span>` : ''}</span>${it?.description ? `<small class="brief one" title="${esc(it.description)}">${esc(brief(it.description))}</small>` : ''}${baseOf(id) === 'gwiryeong_cho' ? `<small class="gw-note" data-gw-when data-gw-keep title="${esc(`${GWIRYEONG.short}. ${GWIRYEONG.supply}`)}">${esc(GWIRYEONG.short)}</small>` : ''}${USABLE[id] ? `<small class="use-fx one" title="${esc(USABLE[id])}">${icon('heart', 11)} <span>${fxHtml(USABLE[id])}</span></small>` : ''}${tags.length || boss || cab ? `<small class="inv-tags">${boss ? `<i class="boss" title="${esc(boss.tip)}">${icon('sword', 10)}${esc(boss.label)}</i>` : ''}${cab ? `<i class="boss cabin" title="${esc(cab.tip)}">${icon(cab.label.startsWith('마당') ? 'home' : 'ship', 10)}${esc(cab.label)}</i>` : ''}${tags.map(t => `<i class="${t === '장착 중' ? 'eq' : t.startsWith('세트 ') ? 'set' : t.startsWith('잠금') ? 'lk' : /필요|전용/.test(t) ? 'bad' : ''}">${esc(t)}</i>`).join('')}</small>` : ''}</span>
+        <span class="inv-name"><span class="inv-title"><b>${esc(nameOf(id))}</b>${enhTag(id)}<span class="inv-qty">${fmt.num(showQty)}</span>${(!part || part.first) && stored[id] ? `<span class="inv-st" data-stopen title="창고에 ${fmt.num(stored[id])}개 · 눌러서 창고 보기">${icon('chest', 10)}${fmt.num(stored[id])}</span>` : ''}</span>${it?.description ? `<small class="brief one" title="${esc(it.description)}">${esc(brief(it.description))}</small>` : ''}${baseOf(id) === 'gwiryeong_cho' ? `<small class="gw-time" data-gw-when data-gw-short hidden></small><small class="gw-note" title="${esc(`${GWIRYEONG.short}. ${GWIRYEONG.supply}`)}">${esc(GWIRYEONG.short)}</small>` : ''}${USABLE[id] ? `<small class="use-fx one" title="${esc(USABLE[id])}">${icon('heart', 11)} <span>${fxHtml(USABLE[id])}</span></small>` : ''}${tags.length || boss || cab ? `<small class="inv-tags">${boss ? `<i class="boss" title="${esc(boss.tip)}">${icon('sword', 10)}${esc(boss.label)}</i>` : ''}${cab ? `<i class="boss cabin" title="${esc(cab.tip)}">${icon('ship', 10)}${esc(cab.label)}</i>` : ''}${tags.map(t => `<i class="${t === '장착 중' ? 'eq' : t.startsWith('세트 ') ? 'set' : t.startsWith('잠금') ? 'lk' : /필요|전용/.test(t) ? 'bad' : ''}">${esc(t)}</i>`).join('')}</small>` : ''}</span>
 </button>
         ${actsHtml(id, n, it, part, ri, showUse, equipped)}</li>`; }).join('')}</ul>`
       : empty(q.trim() ? `「${q.trim()}」에 맞는 물품이 없습니다.` : cat === 'all' ? '가방이 비어 있습니다. 탐사와 채집으로 물품을 모으세요.' : '이 분류의 물품이 없습니다.', 'bag')}
@@ -347,13 +360,14 @@ async function craft(body, inv, stg) {
   const c = store.character;
   const cookOut = new Set((inv.catalog || []).filter(i => i.crafting_specialization === 'cooking').map(i => i.id));
   const cmap = catalogMap(inv);
-  const kindOf = r => { const it = cmap.get(r.output); if (!it) return 'etc'; if (SLOTS[slotOf(it)]) return slotOf(it); if (slotOf(it) === 'craft') return 'craft'; if (it.category === 'furniture') return 'furniture'; if (it.category === 'outfit') return 'outfit'; const k = catOf(it); return k === 'consumable' || k === 'material' ? k : 'etc'; };
+  const kindOf = r => { const it = cmap.get(r.output); if (!it) return 'etc'; if (SLOTS[slotOf(it)]) return slotOf(it); if (slotOf(it) === 'craft') return 'craft'; if (it.category === 'furniture') return 'furniture'; if (it.category === 'outfit') return 'outfit'; if (it.sg === 'quest') return 'quest'; const k = catOf(it); return k === 'consumable' || k === 'material' ? k : 'etc'; };
   const lvOf = x => Number(x.r.minimum_level) || 1, tierOf = x => Number(cmap.get(x.r.output)?.tier) || 0;
   const byLv = (a, b) => lvOf(a) - lvOf(b) || tierOf(a) - tierOf(b) || (a.r.difficulty || 0) - (b.r.difficulty || 0) || String(a.r.name).localeCompare(String(b.r.name), 'ko');
   const SORTS = { can: (a, b) => b.can - a.can || b.atLoc - a.atLoc || byLv(a, b), lv: byLv, lvd: (a, b) => byLv(b, a) };
   const furnLast = (a, b) => craftKinds.has('furniture') ? 0 : (a.kind === 'furniture') - (b.kind === 'furniture');
   const favFirst = (f => (a, b) => favs.has(b.r.id) - favs.has(a.r.id) || furnLast(a, b) || f(a, b))(SORTS[craftSort] || SORTS.can);
   const freeFind = !!(cq.trim() || matFocus || recipeFocus);
+  let questHid = 0;
   const rows = (inv.recipes || []).filter(r => (!matFocus || r.ingredients?.[baseOf(matFocus)]) && (!recipeFocus || r.id === recipeFocus)).map(r => {
     const lacks = Object.entries(r.ingredients || {}).filter(([k, n]) => Number(have[k] || 0) < n);
     const toolBy = !r.tool ? null : [...Object.keys(bagHave).filter(k => Number(bagHave[k]) > 0), ...eq].find(k => toolCovers(k, r.tool))
@@ -376,8 +390,10 @@ async function craft(body, inv, stg) {
     .filter(x => freeFind || !craftFields.size || craftFields.has(x.r.field || (cookOut.has(x.r.output) ? 'cooking' : '')))
     .filter(x => freeFind || !craftKinds.size || craftKinds.has(x.kind))
     .filter(x => freeFind || !craftJobs.size || (jobGear(cmap.get(x.r.output)) && weaponJobs(cmap.get(x.r.output)).some(j => craftJobs.has(j))))
-    .filter(x => cq.trim() || craftFilter === 'all' || (craftFilter === 'fav' ? favs.has(x.r.id) : craftFilter === 'can' ? x.can : x.atLoc))
+    .filter(x => cq.trim() || craftFilter === 'all' || (craftFilter === 'fav' ? favs.has(x.r.id) : craftFilter === 'can' ? x.can && (x.kind !== 'quest' || craftKinds.has('quest') || (questHid++, false)) : x.atLoc) || (keepOrder && craftShown.has(x.r.id)))
     .sort(favFirst);
+  if (keepOrder && craftShown.size) { const at = id => craftShown.has(id) ? craftShown.get(id) : 1e9; rows.sort((a, b) => at(a.r.id) - at(b.r.id)); }
+  craftShown = new Map(rows.map((x, i) => [x.r.id, i]));
   const kindCount = {}, jobCount = {}; (inv.recipes || []).forEach(r => { const k = kindOf(r); kindCount[k] = (kindCount[k] || 0) + 1; if (jobGear(cmap.get(r.output))) weaponJobs(cmap.get(r.output)).forEach(j => { jobCount[j] = (jobCount[j] || 0) + 1; }); });
   renderKeep(body, `
     ${stUse ? `<p class="muted small">${icon('chest', 13)} 안전지대에서는 창고 재료도 함께 씁니다(가방 먼저). 재료 수량에 창고 몫을 더해 보입니다.</p>` : stg?.in_safe ? `<p class="muted small">${icon('chest', 13)} ${esc(WEAK_NAMES)}에서는 창고 재료를 쓰지 않습니다. 가방에 든 재료만 셉니다.</p>` : ''}
@@ -386,11 +402,12 @@ async function craft(body, inv, stg) {
     <label class="search"><span>${icon('search', 16)}</span><input id="craft-q" type="search" placeholder="만들 물품 찾기 (제작법·완성품 이름)" value="${esc(cq)}"></label>
     ${segmented('craft-filter', [['fav', `즐겨찾기 ${favs.size}`], ['can', '지금 가능'], ['here', '이곳 덤'], ['all', '전체']], craftFilter)}
     ${craftFilterBox(inv, kindCount, jobCount)}
+    ${questHid ? `<p class="muted small">퀘스트에 넘기려고만 만드는 물품 ${questHid}가지는 「지금 가능」에서 뺐습니다. 「거르기·정렬」의 「퀘스트 물품」에서 볼 수 있습니다.</p>` : ''}
     ${cq.trim() ? `<p class="muted small">「${esc(cq.trim())}」 검색 결과 ${rows.length}개 · 검색 중에는 모든 제작법에서 찾습니다.</p>` : ''}
-    ${matFocus || recipeFocus ? `<div class="focus-bar">${icon('search', 14)}<span>${matFocus ? `${esc(`「${nameOf(matFocus)}」이(가)`)} 들어가는 제작법` : `「${esc(nameOf(recipeFocus))}」 제작법`}</span><button class="btn small ghost" id="craft-unfocus">모두 보기</button></div>` : ''}
+    ${matFocus || recipeFocus ? `<div class="focus-bar">${icon('search', 14)}<span>${matFocus ? `${esc(`「${nameOf(matFocus)}」이(가)`)} 들어가는 제작법` : `「${esc(nameOf(recipeFocus))}」 제작법`}</span>${focusBack.length ? `<button class="btn small ghost" id="craft-back" title="앞서 보던 제작법으로 돌아갑니다">${icon('back', 14)}<span>이전</span></button>` : ''}<button class="btn small ghost" id="craft-unfocus">모두 보기</button></div>` : ''}
     ${rows.length ? `<div class="recipe-grid">${rows.map(({ r, lacks, toolOk, toolBy, reqs, can, maxN, atLoc, kind, tier }) => `
-      <article class="recipe ${can ? 'can' : ''}">
-        <header><button class="fav-star ${favs.has(r.id) ? 'on' : ''}" data-fav="${esc(r.id)}" aria-pressed="${favs.has(r.id)}" aria-label="${favs.has(r.id) ? '즐겨찾기에서 빼기' : '즐겨찾기에 넣기'}" title="${favs.has(r.id) ? '즐겨찾기에서 빼기' : `즐겨찾기에 넣기 (${favs.size}/${FAV_MAX})`}">${STAR}</button><button class="linkish recipe-name" data-info="${esc(r.output)}" title="만드는 물품 정보 보기"><b>${esc(r.name)}</b></button>${(SLOTS[kind] || kind === 'craft') ? `<span class="chip slot">${icon(SLOTS[kind]?.[1] || 'hammer', 12)}${esc(SLOTS[kind]?.[0] || KIND_LABEL.craft)}${tier ? ` ${tier}단계` : ''}</span>` : ''}${r.field ? chip(nameOf(r.field), r.field === inv.crafting_profession ? 'ok' : '') : ''}${atLoc ? chip(`품질 +${LOC_BONUS}`, 'accent') : ''}</header>
+      <article class="recipe ${can ? 'can' : ''}" data-rcp="${esc(r.id)}">
+        <header><button class="fav-star ${favs.has(r.id) ? 'on' : ''}" data-fav="${esc(r.id)}" aria-pressed="${favs.has(r.id)}" aria-label="${favs.has(r.id) ? '즐겨찾기에서 빼기' : '즐겨찾기에 넣기'}" title="${favs.has(r.id) ? '즐겨찾기에서 빼기' : `즐겨찾기에 넣기 (${favs.size}/${FAV_MAX})`}">${STAR}</button><button class="linkish recipe-name" data-info="${esc(r.output)}" title="만드는 물품 정보 보기"><b>${esc(r.name)}</b></button>${(SLOTS[kind] || kind === 'craft') ? `<span class="chip slot">${icon(SLOTS[kind]?.[1] || 'hammer', 12)}${esc(SLOTS[kind]?.[0] || KIND_LABEL.craft)}${tier ? ` ${tier}단계` : ''}</span>` : ''}${r.field ? chip(nameOf(r.field), r.field === inv.crafting_profession ? 'ok' : '') : ''}${atLoc ? chip(`품질 +${LOC_BONUS}`, 'accent') : ''}${kind === 'quest' ? chip('퀘스트 물품') : ''}</header>
         ${(() => { const fx = USABLE[r.output] || ((SLOTS[kind] || kind === 'craft') ? gearFx(cmap.get(r.output), kind) : ''); return `<p class="muted small">${descFx(r.description || '', r.output_name || nameOf(r.output), fx)}</p>`; })()}
         <p class="out">${icon('chevron', 14)} <button class="linkish" data-info="${esc(r.output)}">${esc(r.output_name || nameOf(r.output))}</button> ×${r.qty || 1} ${ownedLine(r.output)}</p>
         <ul class="ingr">${Object.entries(r.ingredients || {}).map(([k, n]) => { const h = Number(have[k] || 0), sh = (stHave[k] || 0) + (stHave[hqOf(k)] || 0), so = stUse ? 0 : (stAll[k] || 0) + (stAll[hqOf(k)] || 0); return `<li class="${h >= n ? 'ok' : 'bad'}"><button class="linkish" data-info="${esc(k)}">${esc(nameOf(k))}</button><b>${fmt.num(h)}/${n}</b>${sh ? `<small class="muted" title="가방 ${fmt.num((Number(bagHave[k]) || 0) + (Number(bagHave[hqOf(k)]) || 0))} · 창고 ${fmt.num(sh)}">창고 ${fmt.num(sh)}</small>` : ''}${so ? `<small class="muted" title="창고는 창고를 쓸 수 있는 안전지대에서만 제작 재료로 씁니다">창고 ${fmt.num(so)}(여기선 못 씀)</small>` : ''}</li>`; }).join('')}</ul>
@@ -420,7 +437,8 @@ async function craft(body, inv, stg) {
   const ci = $('#craft-q', body);
   const redo = () => { cq = ci.value; craft(body, inv, stg); };
   bindSearch(ci, redo);
-  $('#craft-unfocus', body)?.addEventListener('click', () => { matFocus = recipeFocus = null; craft(body, inv, stg); });
+  $('#craft-unfocus', body)?.addEventListener('click', () => { matFocus = recipeFocus = null; focusBack = []; craft(body, inv, stg); });
+  $('#craft-back', body)?.addEventListener('click', () => { const b = focusBack.at(-1); focusBack = focusBack.slice(0, -1); matFocus = b?.m || null; recipeFocus = b?.r || null; if (b) { cq = b.q || ''; craftFilter = b.f || craftFilter; } craft(body, inv, stg); const qi = $('#craft-q', body); if (qi) qi.value = cq; });
   $$('.recipe [data-info]', body).forEach(b => b.onclick = () => openItemInfo(b.dataset.info, { mode: 'bag' }));
   $$('.craft-qty', body).forEach(box => {
     const id = box.dataset.cq, max = Number(box.dataset.max) || 1, inp = $('.cq-n', box);

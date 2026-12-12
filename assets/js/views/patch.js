@@ -25,6 +25,30 @@ function bodyHtml(t) {
   });
   flush(); return out.join('');
 }
+const DATE_HEAD = /^##\s*(\d{1,2})월\s*(\d{1,2})일\s*업데이트\s*$/;
+const PAGE = 5;
+const CATS = [['all', '전체'], ['day', '날짜별 업데이트'], ['big', '패치'], ['old', '시험 기간 기록']];
+let cat = 'all', page = 0;
+function splitPosts(n) {
+  const base = new Date(n.created_at), lines = String(n.body || '').split('\n'), out = [];
+  let main = [], cur = null;
+  for (const line of lines) {
+    const m = line.trim().match(DATE_HEAD);
+    if (m) {
+      const mo = Number(m[1]), d = Number(m[2]), y = base.getFullYear() + (mo < base.getMonth() + 1 ? 1 : 0);
+      cur = { id: `${n.note_id}@${String(mo).padStart(2, '0')}${String(d).padStart(2, '0')}`, kind: 'day', title: `${mo}월 ${d}일 업데이트`, parent: n, at: new Date(y, mo - 1, d, 23, 59).getTime(), lines: [] };
+      out.push(cur); continue;
+    }
+    (cur ? cur.lines : main).push(line);
+  }
+  const old = n.note_id.startsWith('0-');
+  return [{ id: n.note_id, kind: old ? 'old' : 'big', title: n.title, parent: n, at: base.getTime(), body: main.join('\n') },
+    ...out.map(x => ({ ...x, kind: old ? 'old' : 'day', body: x.lines.join('\n') }))];
+}
+const shownId = id => id.replace(/^0-/, '');
+const dateOf = t => new Date(t).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+const noTag = t => String(t || '').replace(/^\[공지\]\s*/, '');
+const isNew = p => Date.now() - p.at < 3 * 86400000;
 export async function render(el, sub) {
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('scroll', 14)} 야행국 소식</p><h1>패치노트</h1></div>
     <div class="head-actions"><a class="btn small ghost" href="#/guide">${icon('help', 15)}<span>도움말</span></a></div></div><div id="patch-body">${loading()}</div>`;
@@ -32,28 +56,46 @@ export async function render(el, sub) {
   try {
     const list = await notes();
     if (!list.length) { box.innerHTML = '<p class="muted">아직 올라온 패치노트가 없습니다.</p>'; return; }
-    const notice = list.find(n => n.note_id === NOTICE), rest = list.filter(n => n.note_id !== NOTICE && !n.note_id.startsWith('0-'));
-    const archive = list.filter(n => n.note_id.startsWith('0-'));
-    const shownId = id => id.replace(/^0-/, '');
-    const item = (n, isOpen) => `
-      <details class="panel patch" id="pn-${esc(n.note_id)}" ${isOpen ? 'open' : ''}>
-        <summary><b>${esc(n.title)}</b><small class="muted">${esc(shownId(n.note_id))} · ${new Date(n.created_at).toLocaleDateString('ko-KR')}</small></summary>
-        <div class="patch-body">${bodyHtml(n.body)}</div>
-      </details>`;
+    const notice = list.find(n => n.note_id === NOTICE);
+    const posts = list.filter(n => n.note_id !== NOTICE).flatMap(splitPosts).sort((a, b) => b.at - a.at);
+    const want = sub ? decodeURIComponent(sub) : '';
+    let sel = want === NOTICE && notice ? NOTICE : posts.find(p => p.id === want)?.id || posts.find(p => p.id === '0-' + want)?.id || null;
+    if (!sel) sel = posts.find(p => p.kind !== 'old')?.id || posts[0]?.id || null;
+    const selPost = sel === NOTICE ? null : posts.find(p => p.id === sel);
+    if (want && selPost) { const k = selPost.kind; if (cat !== 'all' && cat !== k) cat = 'all'; const i = posts.filter(p => cat === 'all' ? p.kind !== 'old' || k === 'old' : p.kind === cat).indexOf(selPost); if (i >= 0) page = Math.floor(i / PAGE); }
     const gm = isGM(store.character?.owner_id);
-    const want = sub && !list.some(n => n.note_id === sub) && list.some(n => n.note_id === '0-' + sub) ? '0-' + sub : sub;
-    const open = want && list.some(n => n.note_id === want) ? want : rest[0]?.note_id;
-    box.innerHTML = `<div class="patch-list">${notice ? `
-      <details class="panel patch notice-pin" id="pn-${NOTICE}" open>
-        <summary><b>${esc(notice.title)}</b><small class="muted">공지</small></summary>
-        <div class="patch-body">${bodyHtml(notice.body)}</div>
-        ${gm ? `<div class="btn-row"><button class="btn small" id="notice-edit">${icon('scroll', 14)}<span>공지 고치기</span></button></div>` : ''}
-      </details>` : gm ? `<div class="btn-row"><button class="btn small" id="notice-edit">${icon('scroll', 14)}<span>공지 쓰기</span></button></div>` : ''}${rest.map(n => item(n, n.note_id === open)).join('')}
-      ${archive.length ? `<details class="patch-archive" ${archive.some(n => n.note_id === open) ? 'open' : ''}>
-        <summary><b>시험 기간 기록</b><small class="muted">첫째 밤 · ${archive.length}개</small></summary>
-        ${archive.map(n => item(n, n.note_id === open)).join('')}</details>` : ''}</div>`;
-    if (want) $(`#pn-${CSS.escape(open)}`, box)?.scrollIntoView({ block: 'start' });
-    $('#notice-edit', box)?.addEventListener('click', () => editNotice(notice, () => render(el, sub)));
+    const draw = () => {
+      const shown = posts.filter(p => cat === 'all' ? p.kind !== 'old' : p.kind === cat);
+      const pages = Math.max(1, Math.ceil(shown.length / PAGE)); page = Math.min(Math.max(0, page), pages - 1);
+      const rows = shown.slice(page * PAGE, page * PAGE + PAGE);
+      const cur = sel === NOTICE ? { id: NOTICE, title: notice?.title || '공지', body: notice?.body || '', notice: true } : posts.find(p => p.id === sel);
+      const row = p => `<li><button class="pb-row ${p.id === sel ? 'on' : ''}" data-post="${esc(p.id)}">
+        <span class="pb-kind k-${p.kind}">${p.kind === 'day' ? '업데이트' : p.kind === 'old' ? '기록' : '패치'}</span>
+        <b>${esc(p.title)}</b><span class="pb-meta">${isNew(p) ? '<span class="pb-new">새 글</span>' : ''}<small class="muted">${dateOf(p.at)}</small></span></button></li>`;
+      box.innerHTML = `<section class="panel pb-list">
+        <div class="pb-cats">${CATS.map(([k, n]) => `<button class="chip-btn ${cat === k ? 'on' : ''}" data-cat="${k}">${esc(n)}</button>`).join('')}</div>
+        <ul class="pb-rows">${notice ? `<li><button class="pb-row pin ${sel === NOTICE ? 'on' : ''}" data-post="${NOTICE}"><span class="pb-kind k-pin">공지</span><b>${esc(noTag(notice.title))}</b></button></li>` : ''}${rows.map(row).join('') || '<li class="muted small">글이 없습니다.</li>'}</ul>
+        <div class="pb-pager"><button class="btn small ghost" data-pg="-1" ${page <= 0 ? 'disabled' : ''}>${icon('back', 14)}<span>최근 글</span></button><small class="muted">${page + 1} / ${pages}</small><button class="btn small ghost" data-pg="1" ${page >= pages - 1 ? 'disabled' : ''}><span>지난 글</span>${icon('chevron', 14)}</button></div>
+        ${gm ? `<div class="btn-row"><button class="btn small" id="notice-edit">${icon('scroll', 14)}<span>${notice ? '공지 고치기' : '공지 쓰기'}</span></button></div>` : ''}
+      </section>
+      ${cur ? `<article class="panel pb-post ${cur.notice ? 'notice-pin' : ''}" id="pb-post">
+        <header class="pb-head">${cur.notice ? '<span class="pb-kind k-pin">공지</span>' : `<span class="pb-kind k-${cur.kind}">${cur.kind === 'day' ? '업데이트' : cur.kind === 'old' ? '기록' : '패치'}</span>`}
+          <h2>${esc(cur.notice ? noTag(cur.title) : cur.title)}</h2>${cur.notice ? '' : `<small class="muted">${cur.kind === 'day' ? `${esc(shownId(cur.parent.note_id))} · ` : `${esc(shownId(cur.id))} · `}${dateOf(cur.at)}</small>`}</header>
+        <div class="patch-body">${bodyHtml(cur.body) || '<p class="muted">본문이 없습니다.</p>'}</div>
+        ${cur.notice ? '' : (() => { const i = posts.indexOf(cur), nx = posts[i - 1], pv = posts[i + 1];
+          return `<nav class="pb-nav">${pv ? `<button class="btn small ghost" data-post="${esc(pv.id)}">${icon('back', 14)}<span>이전 글 · ${esc(pv.title)}</span></button>` : '<span></span>'}${nx ? `<button class="btn small ghost" data-post="${esc(nx.id)}"><span>다음 글 · ${esc(nx.title)}</span>${icon('chevron', 14)}</button>` : ''}</nav>`; })()}
+      </article>` : ''}`;
+      box.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { cat = b.dataset.cat; page = 0; draw(); });
+      box.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { page += Number(b.dataset.pg); draw(); });
+      box.querySelectorAll('[data-post]').forEach(b => b.onclick = () => {
+        sel = b.dataset.post; window.history.replaceState(null, '', `#/patch/${encodeURIComponent(sel)}`);
+        const inList = !!b.closest('.pb-list'); draw();
+        if (!inList || window.innerWidth < 900) $('#pb-post', box)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
+      $('#notice-edit', box)?.addEventListener('click', () => editNotice(notice, () => render(el, sel)));
+    };
+    draw();
+    if (want) $('#pb-post', box)?.scrollIntoView({ block: 'start' });
   } catch (e) { box.innerHTML = errorBox(e.message || '패치노트를 읽지 못했습니다.'); }
 }
 function editNotice(n, done) {

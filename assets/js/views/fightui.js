@@ -203,6 +203,8 @@ export function unfitFight() { fitRO?.disconnect(); fitRO = null; fitRoot = null
 const BOSS_ASK = {
   dh: SEA_BOSS.dohaesu.ask,
   du: SEA_BOSS.ttangul.ask,
+  cx: SEA_BOSS.cheonhyeong.ask,
+  sg: SEA_BOSS.sugyeja.ask,
   final: {
     tail: '결전은 20분 동안 이어지고, 체력이 다하면 30초씩 물러납니다. 모두 물러나 있는 동안 구중 봉주가 기운을 되찾습니다.\n싸우는 동안에는 이동·탐색을 할 수 없고, 결전 화면의 「포기하고 나오기」로만 먼저 나올 수 있습니다.',
     1: ['혼자서 결전을 엽니까?', '혼자서는 거의 이길 수 없습니다.\n구중 봉주는 넷이 함께 맞서도록 만든 최종 보스입니다.', '그래도 혼자 시작'],

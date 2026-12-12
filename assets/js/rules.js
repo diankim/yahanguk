@@ -119,7 +119,9 @@ const pc = v => Math.round(Number(v) * 100);
 const allAt = n => Math.round(100 * Math.min(1, Math.pow(CR.all_full / n, CR.all_pow)));
 export const CONTRIB = {
   weights: `공격 약 ${pc(CB.deal)}% · 버팀 약 ${pc(CB.hold)}% · 치유 약 ${pc(CB.heal)}% · 북돋움 약 ${pc(CB.boost)}%`,
+  act: CB.act ? `합동 토벌은 여기에 싸움 동안 한 행동 수의 몫(성실 몫)을 ${pc(CB.act)}% 무게로 섞습니다` : '',
   guard: ((CB.guard_mul || {}).formation || 1) !== 1 ? `진법가가 막아 준 피해는 버팀 갈래에서 ${(CB.guard_mul || {}).formation}배로 셉니다(방패처럼 도발로 맞지 않고 보호막·결계로 미리 막기 때문)` : '',
+  hit1: CB.hit1_mul && CB.hit1_mul !== 1 ? `버팀 갈래에서 나를 노린 공격을 직접 받아 낸 피해는 ${CB.hit1_mul}배로 셉니다(막아 준 피해보다 수치가 작게 잡혀서)` : '',
   deal: `공격 갈래 안에서 실제로 깎은 피해는 약 ${pc(CB.result)}%, 내 공격력에 비해 얼마나 꾸준히 쳤나는 약 ${pc(1 - CB.result)}%로 셉니다`,
 };
 export const SHADOW = {
@@ -348,6 +350,8 @@ export const UG_RESULT = {
 };
 const BROKEN = '▒▣▤▥▦▧▨▩◈■';
 export const brokenName = name => [...String(name || '')].map((ch, i) => ch === ' ' ? ' ' : BROKEN[(ch.codePointAt(0) + i) % BROKEN.length]).join('');
+const DC = GD.dice || { min: 2, max: 100, def: 100, gap_s: 5 };
+export const DICE = { ...DC, hint: () => `「/주사위」 → 1~${DC.def} 중 하나. 「/주사위 20」처럼 숫자를 붙이면 1~20 중 하나(숫자는 ${DC.min}~${DC.max}). 전체·지역·세력·파티·모임 채팅에서, 한 사람 ${DC.gap_s}초에 한 번 굴릴 수 있습니다.`, bad: () => `주사위 면 수는 ${DC.min}~${DC.max} 사이로 적어 주세요. 예: /주사위 20` };
 export const NAMELESS = { mine: '이름을 잃었습니다 — 묵적 봉쇄령의 침식을 낮추면 돌아옵니다', other: '이름이 지워져 읽을 수 없습니다' };
 export const domainFxOf = territory => GD.domains?.[territory]?.fx || null;
 export const gwWhen = (until, warnH = GW.warn_h) => {
@@ -437,7 +441,7 @@ export const TRADE = {
   },
   bonusTip: k => { const b = TD.bonus?.[k] || {}, m = TD.bonus?.max_mates || 3;
     return k === 'time' ? `함께 탄 동료 한 명마다 뱃길 시간 −${b.per}%(${m}명까지)` : k === 'guard' ? `습격에 졌을 때 잃는 짐이 동료 한 명마다 −${b.per}%(${m}명까지)` : `닿은 항구에서 팔 때 값이 동료 한 명마다 +${b.per}%(${m}명까지)`; },
-  boardTip: `같은 항구에 있는 파티원에게 함께 타자고 합니다. ${TD.sail?.board_s ?? 60}초 안에 답한 사람만 태우고 떠납니다. 태울 수 있는 사람 수는 내 배 크기를 따릅니다. 함께 탄 동료의 배는 짐칸만 끌배로 따라옵니다.`,
+  boardTip: `같은 항구에 있는 파티원에게 함께 타자고 합니다. ${TD.sail?.board_s ?? 60}초 안에 답한 사람만 태우고 떠납니다. 태울 수 있는 사람 수는 내 배 크기를 따릅니다. 함께 탄 동료의 배는 짐칸만 끌배로 따라오는데, 그 동료의 배도 같은 항구에 대 있고 부서지지 않았을 때만입니다. 아니면 동료는 짐 없이 사람만 탑니다.`,
   leftText: ms => ms > 0 ? `${tLeft(ms)} 뒤 닿음` : '닿는 중…',
   inviteText: ms => ms > 0 ? `${tLeft(ms)} 안에 답하세요` : '마감',
   boardText: ms => ms > 0 ? `${tLeft(ms)} 뒤 떠남 · 동료의 답을 기다리는 중` : '떠나는 중…',
@@ -676,6 +680,47 @@ export const SEA_BOSS = {
     solo: n => `깊은 판은 ${n}명 이상이 함께해야 합니다. 혼자라면 동료 봇과 함께 서거나 이야기판에 서세요.`,
   },
 };
+const MB_PH = B => { const p = B.phases || []; return p.length > 4 ? { 1: p[0], 2: p[2], 3: p[3], 4: p[p.length - 1] } : SEA_PH(B); };
+function mbBoss(k, o) {
+  const B = GD.boss?.[k] || {}, b = B.board || {}, fl = Object.values(b.fall || {}).find(x => x.cells) || {};
+  return {
+    boss: { name: B.name || o.name, arc: `본편 · ${B.arc || '수결전'}`, place: B.place || o.place, PHASE: MB_PH(B), last: (B.phases || [])[(B.phases || []).length - 1] || '', mechs: [], ask: o.ask,
+      calm: o.calm, tray: `${B.place || o.place}에서 쓸 물품`, win: o.win, lose: o.lose, open: o.open, killed: o.killed, wonTag: o.wonTag, lostTag: '밀려남', hpName: B.gauge || B.name || o.name, after: o.after, desc: o.desc,
+      story: `이야기판 · 누구든 깰 수 있는 쉬운 판입니다. 마감이 없고(여럿이면 1분), 회복품도 마음껏 쓰며 밀려나도 잃는 것이 없습니다. ${o.storyFall(B.story?.board?.fall_hp ?? 40)}`,
+      hard: `${B.modes?.hard || '깊은 판'} · 라운드마다 마감이 있고 수법이 거셉니다(둘에서 넷). ${o.hardFall(fl.rounds ?? 3)} 지면 장비가 닳고 침식이 오릅니다.` },
+    ask: {
+      tail: `싸움은 ${B.min ?? 18}분 동안 라운드마다 행동 하나를 고르고, 가로·세로 이웃 칸으로 한 칸씩 옮겨 설 수 있습니다. ${o.hardFall(fl.rounds ?? 3)} 지면 장착 장비 내구도가 ${B.fail?.dur ?? 10}% 깎이고 침식이 ${B.fail?.er ?? 10} 오르지만, 바로 다시 도전할 수 있습니다.`,
+      1: [`혼자서는 ${B.modes?.hard || '깊은 판'}에 설 수 없습니다`, `${B.modes?.hard || '깊은 판'}은 ${B.hard_min ?? 2}명 이상이 함께해야 합니다. 혼자라면 동료 봇과 함께 서거나 이야기판에 서세요.`, '돌아가기'],
+      2: o.two, 3: o.three, 4: o.four,
+      call: n => `같은 곳의 파티원 ${n - 1}명에게 합류 알림이 갑니다(60초 안에 합류, 함께 ${n}명).`, ok: o.open, name: '도전',
+    },
+    act: B.btn || {},
+    cell: o.cell, hz: B.mech_names || {}, gim: o.gim,
+  };
+}
+SEA_BOSS.cheonhyeong = mbBoss('cheonhyeong', {
+  name: '천형수', place: '갈무리 터', ask: 'cx', open: '갈무리 터 보관실에 서기', killed: '숨을 돌려준 횟수', wonTag: '숨 돌려줌',
+  calm: '천형수의 옆구리가 낮게 오르내린다. 눅눅한 온기가 바닥에 고인다.', win: '천형수의 숨을 돌려주었습니다', lose: '엉킨 발에 밀려났습니다',
+  after: { won: '거칠던 숨이 고르게 돌아오고, 엉킨 발들이 차례로 바닥에 내려앉았습니다.', lost: '천형수는 아직 거친 숨을 몰아쉬며 보관실 깊은 곳에 웅크려 있습니다.' },
+  desc: '다섯 칸 다섯 줄 보관실, 가운데 세 칸이 천형수의 몸이고 그 위아래 빛나는 칸이 옆구리입니다. 숨을 막지 않게 옆구리를 짚어 틔우며 가라앉히는 싸움입니다. 이야기판은 혼자서도, 깊은 판은 같은 곳의 파티원 둘에서 넷이 함께 섭니다(혼자라면 동료 봇과).',
+  storyFall: n => `몸에 엉겨 붙어도 빠지지 않고 체력 ${n}을 잃은 채 옆구리로 돌아옵니다.`,
+  hardFall: n => `들숨에 끌려 몸 칸에 들어가면 엉겨 붙습니다 — ${n}라운드 안에 동료가 옆구리 칸에서 이름을 불러 주지 못하면 그 싸움에서 빠집니다.`,
+  two: '둘이서는 쉽지 않은 싸움입니다. 옆구리 두 칸을 누가 맡을지 미리 정해 두세요.', three: '셋이면 한결 수월합니다. 옆구리를 지킬 사람과 몸 위아래에서 칠 사람을 나누세요.', four: '넷이 함께하는 것이 천형수에게 가장 알맞은 인원입니다.',
+  cell: { block: '벽 모서리', body: '천형수의 몸 · 들어가면 엉겨 붙음', side: '옆구리 · 숨 틔우기·이름 부르기 자리', ring: '바깥 고리 · 들숨에 먹힐 수 있음', floor: '보관실 바닥', gone: '엉긴 살 속으로 잠긴 칸 · 디디면 엉겨 붙음', mark: '이름 지운 표식 · 받는 피해 증가' },
+  gim: { wipe: '하나로 불린 날', head: '보관실', press: '옆구리 칸에서, 옆구리가 굳는 라운드(!)에 숨을 틔웁니다(공격 대신). 제때 하면 크게 휘청이고 다음 들숨 하나를 건너뜁니다.', pressOff: '옆구리 칸(빛나는 칸)에 서야 숨을 틔울 수 있습니다. 옆구리로 옮겨 서는 라운드에도 누를 수 있습니다.', call: n => `${n}의 이름을 불러 몸 밖으로 꺼냅니다(공격 대신).`, callOff: '옆구리 칸에 서야 부르는 이름이 몸 안까지 닿습니다.', inside: '몸 안', ob: '한 몸 · 몸 위아래 양쪽에서 함께 쳐야 제 피해가 들어갑니다', stack: n => `엉김 ${n}`, pin: '굳어 못 움직임', mimic: '흉내' },
+});
+SEA_BOSS.sugyeja = mbBoss('sugyeja', {
+  name: '수계자', place: '방벽 안', ask: 'sg', open: '방벽 앞에 서기', killed: '당김을 끊은 횟수', wonTag: '당김 끊음',
+  calm: '벽 틈에서 찬 바람이 새어 나온다. 바위손이 숨을 고르며 손등을 벽에 붙인다.', win: '수계자의 당김을 끊었습니다', lose: '당김에 밀려났습니다',
+  after: { won: '끊어진 빛줄기가 하나씩 돌 안으로 감겨 들어가고, 바위손이 벽에서 손을 뗐습니다.', lost: '빛줄기는 아직 팽팽하고, 바닥은 벽 쪽으로 쓸립니다.' },
+  desc: '여섯 칸 네 줄 방벽 앞 바닥과, 벽 너머 네 칸 두 줄. 오른쪽 끝이 벽, 왼쪽 끝이 마른 턱입니다. 바위손은 치지 않습니다 — 벽이 그 몸을 빌려 당기는 빛줄기를 끊어 당김을 꺾는 싸움입니다. 이야기판은 혼자서도, 깊은 판은 같은 곳의 파티원 둘에서 넷이 함께 섭니다(혼자라면 동료 봇과).',
+  storyFall: n => `벽 너머로 넘어가도 빠지지 않고 체력 ${n}을 잃은 채 마른 턱으로 돌아옵니다.`,
+  hardFall: n => `벽으로 끌려 들어가면 벽 너머로 넘어갑니다 — ${n}라운드 안에 돌아오는 틈에 서지 못하면 그 싸움에서 빠집니다.`,
+  two: '둘이서는 쉽지 않은 싸움입니다. 벽 너머 뒷면 닻을 누가 맡을지 미리 정해 두세요.', three: '셋이면 한결 수월합니다. 닻을 끊을 사람과 마른 턱을 지킬 사람을 나누세요.', four: '넷이 함께하는 것이 수계자에게 가장 알맞은 인원입니다.',
+  cell: { block: '바위손 · 설 수 없음', dry: '마른 턱 · 쓸리지 않음(공격은 절반)', wall: '벽 · 들어가면 벽 너머로 넘어감', floor: '방벽 앞 바닥', beyond: '벽 너머', gate: '돌아오는 틈 · 서면 마른 턱으로 돌아감', gone: '무너진 칸 · 디디면 벽 너머로 떨어짐', heave: '들썩이는 돌 · 다시 밟으면 넘어짐', stop: '걸린 널판 · 다음 쓸림 한 번을 막음' },
+  gim: { wipe: '손을 떼는 날', head: '방벽', press: '닻 칸에서, 빛줄기가 팽팽한 라운드(!)에 당김을 끊습니다(공격 대신). 깊은 판은 앞면과 벽 너머 뒷면을 같은 라운드에 함께 끊어야 끊어집니다.', pressOff: '빛나는 닻 칸에 서야 끊을 수 있습니다. 닻 칸으로 옮겨 서는 라운드에도 누를 수 있습니다.', hold: '이웃 칸 동료와 손을 잡아 사슬을 잇습니다(공격 대신). 사슬 한쪽 끝이 마른 턱에 닿아 있으면 쓸리지 않고, 벽 앞까지 닿으면 벽 너머에서 손을 잡은 동료가 사슬로 돌아옵니다.', inside: '벽 너머', anch: '손 잡은 사슬', stack: n => `엉김 ${n}`, pin: '넘어져 못 움직임' },
+});
+
 
 export const PET_SKIN = {
   noPet: '바탕 동무가 있어야 고를 수 있음',
@@ -744,6 +789,7 @@ export const MOUNT_REALM = {
 };
 
 export const FINDS = { noSpot: '찾은 채집터가 없습니다', noFish: '아직 여기서 낚은 물고기가 없습니다', drops: p => `답사도 70%부터 보임 · 지금 ${p}%` };
+export const SRC_SHUT = { line: n => `아직 열리지 않은 곳 ${n}곳`, tip: '이야기를 진행해 그 지역이 열리면 이름이 보입니다.' };
 export const SPOT_SRC = { label: '찾은 채집터', count: n => `${n}곳`, more: n => `외 ${n}곳`, cut: (r, n) => `가까운 지역 ${r}곳까지 보입니다 · 더 먼 곳의 채집터 ${n}곳은 줄였습니다` };
 export const GEAR_KINDS = [['all', '전체'], ['weapon', '무기'], ['armor', '방어구'], ['acc', '장신구'], ['gather', '채집 도구'], ['craft', '제작 공구'], ['field', '탐사·낚시']];
 export const gearKindOf = it => { const c = it?.category; if (c === 'weapon' || c === 'armor') return c; if (c !== 'tool') return 'acc'; const ls = it?.equipment_traits?.life_slot; return ls === 'craft' ? 'craft' : ls === 'explore' || ls === 'fishing' ? 'field' : 'gather'; };
@@ -753,7 +799,7 @@ export const GEAR_POCKET = {
   setTag: ns => `세트 ${ns.join('·')}`,
   setTip: ns => `장비 세트 ${ns.join('·')}번에 들어 있습니다`,
 };
-export const MAT_KINDS = [['all', '전체'], ['fish', '어류'], ['food', '식재료'], ['gather', '채집'], ['loot', '전리품'], ['etc', '기타']];
+export const MAT_KINDS = [['all', '전체'], ['fish', '어류'], ['food', '식재료'], ['gather', '채집'], ['loot', '전리품'], ['quest', '퀘스트'], ['etc', '기타']];
 export const BUFF_KINDS = [
   ['fight', '전투', ['combat_damage_pct', 'incoming_damage_pct', 'crit_pct', 'evade_pct', 'melee_damage_pct', 'ranged_damage_pct', 'magic_damage_pct', 'defense', 'flee_pct']],
   ['find', '발견', ['gather_qty_pct', 'rare_loot_pct', 'clue_bonus_pct', 'fish_bite_pct', 'fish_rare_pct', 'fish_size_pct', 'encounter_pct', 'mz_next']],

@@ -11,10 +11,11 @@ const nameOf = (s, id) => (s.members || []).find(m => m.id === id)?.name || '';
 const C = T.common;
 
 const hasMech = (s, k) => { const B = GD.boss?.[s.boss] || {}, seq = (s.mode === 'story' ? B.story?.board?.seq : B.board?.seq) || []; return !seq.length || seq.some(e => (e.m || []).includes(k)); };
-export const seaOn = s => s?.boss === 'dohaesu' || s?.boss === 'ttangul';
+export const mbOn = s => s?.board?.engine === 'mb' || ['cheonhyeong', 'sugyeja'].includes(s?.boss);
+export const seaOn = s => s?.boss === 'dohaesu' || s?.boss === 'ttangul' || mbOn(s);
 const memOf = (s, id) => (s.members || []).find(m => m.id === id);
 export const seaFell = (s, id) => seaOn(s) && !!(memOf(s, id)?.fell ?? (s.board?.fell || []).includes(id));
-export const seaDue = s => (s.board?.hz || []).some(h => h.k !== 'whirl' && due(h));
+export const seaDue = s => (s.board?.hz || []).some(h => h.k !== 'whirl' && h.type !== 'engulf' && due(h));
 
 let seen = { key: '', at: 0 };
 function moved(s) {
@@ -195,11 +196,113 @@ function duBoard(s, live, moveTo) {
     ${hint(s, live, moveTo, lines)}</div>`;
 }
 
-export const seaBoard = (s, live, moveTo) => s.boss === 'dohaesu' ? dhBoard(s, live, moveTo) : duBoard(s, live, moveTo);
+const MB_G = 46, MB_P = 4, MB_X = 8, MB_Y = 26;
+const MBT = s => T[s.board?.ug?.act_boss || s.boss] || T.cheonhyeong;
+function mbGeo(s) {
+  const g = s.board?.grid || {}, w = Number(g.w || 5), h = Number(g.h || 5), sub = g.sub, base = Number(sub?.base || 100), S = MB_G + MB_P;
+  const subY = MB_Y + h * S + 26, subX = MB_X + (w - Number(sub?.w || 0)) * S;
+  const at = c => {
+    c = Number(c);
+    if (sub && c > base) { const k = c - base - 1, sw = Number(sub.w); return [subX + (k % sw) * S + MB_G / 2, subY + Math.floor(k / sw) * S + MB_G / 2]; }
+    return [MB_X + ((c - 1) % w) * S + MB_G / 2, MB_Y + Math.floor((c - 1) / w) * S + MB_G / 2];
+  };
+  const W = MB_X * 2 + w * S - MB_P, H = (sub ? subY + Number(sub.h) * S : MB_Y + h * S) - MB_P + 6;
+  const cells = [...Array(w * h).keys()].map(i => i + 1).concat(sub ? [...Array(Number(sub.w) * Number(sub.h)).keys()].map(i => base + i + 1) : []);
+  return { w, h, sub, base, at, W, H, cells, subY, subX, S };
+}
+const mbAng = (dir, x, y, at) => {
+  if (dir === 'E') return 0; if (dir === 'W') return Math.PI; if (dir === 'N') return -Math.PI / 2; if (dir === 'S') return Math.PI / 2;
+  const m = /^([TA])(\d+)$/.exec(dir || ''); if (!m) return 0;
+  const [cx, cy] = at(Number(m[2])), a = Math.atan2(cy - y, cx - x);
+  return m[1] === 'T' ? a : a + Math.PI;
+};
+const mbInside = s => Object.entries(s.board?.inside || {}).map(([id, v]) => ({ id, ...v, m: memOf(s, id) })).filter(x => x.m);
+function mbBoard(s, live, moveTo) {
+  const b = s.board || {}, G = mbGeo(s), g = b.grid || {}, tg = g.tags || {}, TB = MBT(s), C1 = TB.cell || {}, hz = b.hz || [], here = b.my_pos, dest = live ? moveTo : null;
+  const set = a => new Set((a || []).map(Number));
+  const block = set(g.block), body = set(tg.body), side = set(tg.side), ring = set(tg.ring), dry = set(tg.dry), wall = set(tg.wall), boss = set(tg.boss);
+  const gone = set(b.gone), heave = set(b.heave), stop = set(b.stop), gates = set(b.gate), moves = new Set(live ? seaMoves(s) : []), mm = moved(s), round = Number(s.fight?.round || 0);
+  const mark = new Set(Object.entries(b.mark || {}).filter(([, r]) => Number(r) >= round).map(([c]) => Number(c)));
+  const pointCells = new Map(), zoneCells = new Map(), pushCells = new Map();
+  for (const h of hz) {
+    if (h.type === 'point') for (const c of h.cells || []) pointCells.set(Number(c), [...(pointCells.get(Number(c)) || []), h]);
+    if (h.type === 'zone' || h.type === 'line') for (const c of h.cells || []) zoneCells.set(Number(c), h);
+    if (h.type === 'gone') for (const c of h.cells || []) zoneCells.set(Number(c), h);
+  }
+  let cells = '', marks = '', tags = '';
+  const isFloor = c => !block.has(c) && !body.has(c) && !wall.has(c) && !gone.has(c) && !boss.has(c);
+  for (const c of G.cells) {
+    const [x, y] = G.at(c), sub = G.sub && c > G.base;
+    const kind = block.has(c) ? (boss.has(c) ? 'boss' : 'block') : body.has(c) ? 'body' : wall.has(c) ? 'wall' : gone.has(c) ? 'gone' : sub ? (gates.has(c) ? 'gate' : 'beyond') : dry.has(c) ? 'dry' : side.has(c) ? 'side' : ring.has(c) ? 'ring' : 'floor';
+    if (kind === 'block') continue;
+    const z = zoneCells.get(c), pt = pointCells.get(c);
+    const cls = ['mb-cell', `mb-${kind}`, z && isFloor(c) ? `mb-zone${due(z) ? ' due' : ''}` : '', pt ? `mb-point${pt.some(due) ? ' due' : ''}` : '', heave.has(c) ? 'mb-heave' : '', moves.has(c) ? 'mk-step' : '', c === dest ? 'dest' : '', c === here ? 'here' : '', mm.fresh.has(c) ? 'sea-fell-new' : ''].filter(Boolean).join(' ');
+    const lbl = [`${sub ? `${C1.beyond || ''} ` : ''}${c > G.base ? c - G.base : c}번 칸`, C1[kind] || '', heave.has(c) ? C1.heave : '', stop.has(c) ? C1.stop : '', mark.has(c) ? C1.mark : '', moves.has(c) ? '눌러서 옮겨 서기' : ''].filter(Boolean).join(' · ');
+    cells += `<rect class="${cls}" x="${fx(x - MB_G / 2)}" y="${fx(y - MB_G / 2)}" width="${MB_G}" height="${MB_G}" rx="5" ${moves.has(c) || (live && c === here) ? `data-mk-step="${c}"` : ''}><title>${esc(lbl)}</title></rect>`;
+    if (isFloor(c) || kind === 'gate') cells += `<text class="hx-no" x="${fx(x - MB_G / 2 + 7)}" y="${fx(y - MB_G / 2 + 11)}">${c > G.base ? c - G.base : c}</text>`;
+    if (heave.has(c)) cells += `<path class="du-crack" d="M${fx(x - 12)} ${fx(y + 6)} l6 -4 l4 5 l6 -7 l7 3"/>`;
+    if (stop.has(c)) cells += `<rect class="mb-stop" x="${fx(x - 15)}" y="${fx(y + 8)}" width="30" height="6" rx="1"/>`;
+    if (mark.has(c)) cells += `<path class="mb-mark" d="M${fx(x + 10)} ${fx(y - 18)} l4 8 l-8 0 z"/>`;
+    if (gates.has(c)) cells += `<path class="mb-gate-t" d="M${fx(x - 8)} ${fx(y - 12)} q8 12 0 24 M${fx(x + 2)} ${fx(y - 12)} q8 12 0 24"/>`;
+  }
+  const bc = [...(body.size ? body : boss)].map(c => G.at(c));
+  if (bc.length) {
+    const xs = bc.map(p => p[0]), ys = bc.map(p => p[1]), x0 = Math.min(...xs) - MB_G / 2 + 2, y0 = Math.min(...ys) - MB_G / 2 + 2, x1 = Math.max(...xs) + MB_G / 2 - 2, y1 = Math.max(...ys) + MB_G / 2 - 2;
+    const breath = hz.find(h => h.type === 'sweep' && /^T/.test(h.dir || '')), sw = hz.find(h => h.type === 'sweep');
+    marks += `<g class="mb-boss ${s.board?.ug?.act_boss || s.boss} ${breath ? 'breath' : ''} ${sw && due(sw) ? 'due' : ''}"><rect x="${fx(x0)}" y="${fx(y0)}" width="${fx(x1 - x0)}" height="${fx(y1 - y0)}" rx="${body.size ? 18 : 10}"/><text x="${fx((x0 + x1) / 2)}" y="${fx((y0 + y1) / 2 + 4)}">${esc(TB.boss.name)}</text></g>`;
+  }
+  if (G.sub) {
+    const wx = Math.max(...[...wall].map(c => G.at(c)[0])) + MB_G / 2;
+    marks += `<text class="mb-sublabel" x="${fx(G.subX)}" y="${fx(G.subY - 9)}">${esc(C1.beyond || '')}</text><line class="mb-wallline" x1="${fx(G.subX - 6)}" y1="${fx(G.subY - 4)}" x2="${fx(wx)}" y2="${fx(G.subY - 4)}"/>`;
+  }
+  for (const h of hz) {
+    if (h.type === 'sweep') {
+      const ang0 = G.at(G.cells[0]);
+      for (const c of G.cells) {
+        if (!isFloor(c) || (G.sub && c > G.base) || (h.dir === 'E' && dry.has(c))) continue;
+        const [x, y] = G.at(c), a = mbAng(h.dir, x, y, G.at);
+        marks += h.dir === 'E' || h.dir === 'W' ? telWave(x, y, a, due(h)) : telChev(x, y, a, due(h));
+      }
+      void ang0;
+    }
+    if (h.type === 'zone' || h.type === 'line') for (const c of h.cells || []) { const [x, y] = G.at(c); tags += tag(x + 15, y - 15, h, h.type === 'line' ? '' : 'burst', 8.5); }
+    if (h.type === 'line' && h.cells?.length) { const xs = h.cells.map(c => G.at(c)), [x0, y0] = xs[0], [x1] = xs[xs.length - 1]; marks += `<g class="du-boulder ${due(h) ? 'due' : ''}"><line x1="${fx(x0)}" y1="${fx(y0)}" x2="${fx(x1)}" y2="${fx(y0)}"/></g>`; }
+    if (h.type === 'point') for (const c of h.cells || []) { const [x, y] = G.at(c); marks += `<circle class="mb-ring ${due(h) ? 'due' : ''}" cx="${fx(x)}" cy="${fx(y)}" r="19"/>`; tags += tag(x + 16, y - 16, h, 'burst', 8.5); if (h.no) tags += `<g class="wm-n"><circle cx="${fx(x - 16)}" cy="${fx(y + 16)}" r="8"/><text x="${fx(x - 16)}" y="${fx(y + 20)}">${h.no}</text></g>`; }
+    if (h.type === 'gone') for (const c of h.cells || []) { const [x, y] = G.at(c); tags += tag(x + 15, y - 15, h, '', 8.5); }
+    if (h.type === 'pair' && (h.cells || []).length === 2) { const [x1, y1] = G.at(h.cells[0]), [x2, y2] = G.at(h.cells[1]); marks += `<g class="hx-chain ${due(h) ? 'due' : ''}"><line x1="${fx(x1)}" y1="${fx(y1)}" x2="${fx(x2)}" y2="${fx(y2)}"/></g>`; tags += tag((x1 + x2) / 2, (y1 + y2) / 2, h, '', 8.5); }
+    if (h.type === 'tank') for (const c of h.cells || []) { const [x, y] = G.at(c); marks += `<circle class="du-fist ${due(h) ? 'due' : ''}" cx="${fx(x)}" cy="${fx(y)}" r="20"/>`; tags += tag(x + 16, y - 16, h, 'burst', 8.5); }
+    if (h.type === 'check') for (const c of dry) { const [x, y] = G.at(c); marks += `<circle class="mb-ring ${due(h) ? 'due' : ''}" cx="${fx(x)}" cy="${fx(y)}" r="19"/>`; tags += tag(x + 16, y - 16, h, 'tide', 8.5); }
+  }
+  const anch = (b.anch || []).map(id => memOf(s, id)).filter(m => m?.pos != null);
+  for (let i = 0; i < anch.length; i++) for (let j = i + 1; j < anch.length; j++) {
+    const a = Number(anch[i].pos), c = Number(anch[j].pos), [x1, y1] = G.at(a), [x2, y2] = G.at(c);
+    if (Math.abs(x1 - x2) + Math.abs(y1 - y2) <= G.S + 1) marks += `<g class="mb-anch"><line x1="${fx(x1)}" y1="${fx(y1)}" x2="${fx(x2)}" y2="${fx(y2)}"/></g>`;
+  }
+  const sw = hz.filter(h => h.type === 'sweep').sort((a, z) => a.left - z.left)[0];
+  const top = sw ? `<text class="dh-flow ${due(sw) ? 'due' : ''}" x="${fx(G.W / 2)}" y="17">${esc(b.mech_names?.[sw.key] || TB.hz?.[sw.key] || '')} ${num(sw)}</text>` : '';
+  const stacks = b.stacks || {}, pin = new Set(b.pin || []);
+  const toks = tokens(s, G.at, (m, x, y) => {
+    const n = Math.min(Number(b.stack_max || 3), Number(stacks[m.id] || 0));
+    return (n ? `<g class="dh-wet mb-stack">${Array.from({ length: n }, (_, i) => `<circle cx="${fx(x - 5 + i * 5)}" cy="${fx(y + 15)}" r="2.4"/>`).join('')}</g>` : '') + (pin.has(m.id) ? `<circle class="mb-pin" cx="${fx(x)}" cy="${fx(y)}" r="14"/>` : '');
+  });
+  let destMark = '';
+  if (dest) { const [x, y] = G.at(dest); destMark = `<rect class="hx-destmark" x="${fx(x - MB_G / 2 + 5)}" y="${fx(y - MB_G / 2 + 5)}" width="${MB_G - 10}" height="${MB_G - 10}" rx="4"/>`; }
+  const ins = mbInside(s), gm = TB.gim || {}, mim = Object.entries(b.mimic || {}).filter(([, v]) => (v || []).length);
+  const lines = [
+    ins.length ? `<b class="bad">${esc(gm.inside || '')}: ${ins.map(x => `${esc(x.m.name)}${x.left != null ? ` ${x.left}` : ''}`).join(', ')}</b>` : '',
+    b.ob != null && Number(b.ob) < 1 ? `<span data-tip="${esc(gm.ob || '')}">${esc((gm.ob || '').split(' · ')[0])} ×${Number(b.ob)}</span>` : '',
+    mim.length ? esc(`${gm.mimic || '흉내'} ${mim.map(([k, v]) => `${k} ${v.length}`).join(', ')}`) : '',
+    b.wipe && b.wipe !== 'done' && gm.wipe ? `<b class="wm-name">「${esc(gm.wipe)}」</b>` : ''];
+  return `<div class="sea-wrap mb-wrap"><svg class="sea-map mb-map ${s.boss}" viewBox="0 0 ${fx(G.W)} ${fx(G.H)}" role="img" aria-label="${esc(TB.boss.place)}">${TEL_DEFS}${top}${cells}${marks}${mm.trails.map(t => trailSvg(t, G.at)).join('')}${toks}${tags}${destMark}</svg>
+    ${hint(s, live, moveTo, lines)}</div>`;
+}
+
+export const seaBoard = (s, live, moveTo) => mbOn(s) ? mbBoard(s, live, moveTo) : s.boss === 'dohaesu' ? dhBoard(s, live, moveTo) : duBoard(s, live, moveTo);
 
 export function seaGim(s, me, a, moveTo) {
   if (!seaOn(s) || me.out || seaFell(s, me.id)) return '';
   const b = s.board || {}, at = moveTo || b.my_pos;
+  if (mbOn(s)) return mbGim(s, me, a, at);
   if (s.boss === 'dohaesu') {
     const G = T.dohaesu.gim, head = Number(b.head), ok = Number(at) === head || (b.ug?.wm?.k === 'rift4' && [1, 4, 13, 16].includes(Number(at)));
     return `<div class="gw-gim sea-gim"><span class="gw-gim-h" title="${esc(C.gimTip(G.head))}">${icon('bell', 13)}<b>${esc(G.head)}</b></span>
@@ -214,13 +317,31 @@ export function seaGim(s, me, a, moveTo) {
   </div>`;
 }
 
+function mbGim(s, me, a, at) {
+  const b = s.board || {}, TB = MBT(s), G = TB.gim || {}, btn = b.btn || {}, tg = b.grid?.tags || {}, here = Number(at);
+  if (b.inside?.[me.id] && me.pos == null) return '';
+  const onPoint = (b.hz || []).some(h => h.type === 'point' && (h.cells || []).map(Number).includes(here));
+  const onSide = (tg.side || []).map(Number).includes(here), ins = mbInside(s).filter(x => x.m.pos == null && x.id !== me.id);
+  const out = [];
+  if (btn.press) out.push(`<button class="btn ${a?.a === 'press' ? 'on' : ''}" data-gw="press" ${onPoint ? '' : 'disabled'} title="${esc(onPoint ? G.press : G.pressOff)}">${icon('spark', 16)}<span>${esc(btn.press)}${onPoint ? ` · ${here > 100 ? here - 100 : here}번 칸` : ''}</span></button>`);
+  if (btn.call) for (const x of ins.length ? ins : [null]) out.push(`<button class="btn ${a?.a === 'call' && (!x || a.t === x.id) ? 'on' : ''}" data-gw="call" ${x ? `data-t="${esc(x.id)}"` : ''} ${x && onSide ? '' : 'disabled'} title="${esc(!x ? G.callOff : onSide ? G.call(x.m.name) : G.callOff)}">${icon('bell', 16)}<span>${esc(btn.call)}${x ? ` → ${esc(x.m.name)}` : ''}</span></button>`);
+  if (btn.hold) out.push(`<button class="btn ${a?.a === 'hold' ? 'on' : ''}" data-gw="hold" title="${esc(G.hold)}">${icon('hand', 16)}<span>${esc(btn.hold)}</span></button>`);
+  return `<div class="gw-gim sea-gim"><span class="gw-gim-h" title="${esc(C.gimTip(G.head))}">${icon('bell', 13)}<b>${esc(G.head)}</b></span>${out.join('')}</div>`;
+}
+
 export function seaMemTag(s, m) {
   if (!seaOn(s)) return '';
   if (seaFell(s, m.id)) return `<b class="bad">${esc(C.fell)}</b>`;
+  if (mbOn(s)) {
+    const b = s.board || {}, G = MBT(s).gim || {}, ins = b.inside?.[m.id], st = Number(b.stacks?.[m.id] || 0);
+    return [ins ? `<b class="bad">${esc(G.inside)}${ins.left != null ? ` ${ins.left}라운드` : ''}</b>` : m.pos != null ? `${m.pos > 100 ? m.pos - 100 : m.pos}번 칸` : '',
+      st > 0 && G.stack ? `<b class="warn">${esc(G.stack(st))}</b>` : '', (b.pin || []).includes(m.id) ? `<b class="warn">${esc(G.pin)}</b>` : '',
+      (b.anch || []).includes(m.id) && G.anch ? esc(G.anch) : ''].filter(Boolean).join(' · ');
+  }
   const out = [m.pos != null ? `${m.pos}번 칸` : ''];
   if (s.boss === 'dohaesu' && Number(m.val || 0) > 0) out.push(`<b class="${Number(m.val) >= Number(s.board?.wet_max || 3) ? 'warn' : ''}">${esc(T.dohaesu.wet(m.val))}</b>`);
   if (s.boss === 'ttangul' && Number(m.val || 0) > 0) out.push(`<b>${esc(T.ttangul.gim.carry)}</b>`);
   return out.filter(Boolean).join(' · ');
 }
 
-export const seaState = (s, m) => seaFell(s, m.id) ? C.fellLong : null;
+export const seaState = (s, m) => seaFell(s, m.id) ? C.fellLong : mbOn(s) && s.board?.inside?.[m.id] && m.pos == null ? `${MBT(s).gim?.inside || ''}에 갇힘` : null;

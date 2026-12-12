@@ -73,7 +73,7 @@ def rules(R, ports):
                            desc=f'{nm} 사람들이 집안 식구처럼 맞아 줍니다.', cond=f'{nm} 권역 인연 5단계(한식구)에 닿는다'))
     titles.append(dict(key='rb_all_neighbor', name='건넛누리의 이웃', grade=3, rule=dict(realm_bond='realms', stage=3, n=6),
                        desc='건넛누리 여섯 권역 어디를 가도 아는 얼굴이 있습니다.', cond='여섯 권역 모두 권역 인연 3단계(이웃)에 닿는다'))
-    titles.append(dict(key='rb_all_kin', name='한울땅 한식구', grade=4, rule=dict(realm_bond='realms', stage=5, n=6),
+    titles.append(dict(key='rb_all_kin', name='건넛누리 한식구', grade=4, rule=dict(realm_bond='realms', stage=5, n=6),
                        desc='건넛누리 여섯 권역이 모두 제 집처럼 문을 열어 줍니다.', cond='여섯 권역 모두 권역 인연 5단계(한식구)에 닿는다'))
     quests = {f'rb_{k}_{s}': [k, s] for k, _, _, _ in REALMS for s in range(2, 6)}
     if set(OPEN_AFTER) != {k for k, _, _, _ in REALMS}:

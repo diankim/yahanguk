@@ -1,4 +1,4 @@
-import { rpc, act, store, emit, esc, icon, fmt, $, $$, toast, ask, nameOf, RAID_ON, spOf, particle, xpGot, myWeaponStyle } from '../core.js';
+import { rpc, act, store, emit, esc, icon, fmt, $, $$, toast, ask, openModal, nameOf, RAID_ON, spOf, particle, xpGot, myWeaponStyle } from '../core.js';
 import { fightFx } from '../inkfx.js';
 import { sceneHtml, mountScene } from '../scene.js';
 import { feastBandRow, bindFeastBand } from '../feast.js';
@@ -440,22 +440,37 @@ export async function fillRaidBand(box) {
   if (wed?.wed_id) rows.push(`<a class="raid-band-row hot" href="#" data-wed-band="${esc(wed.wed_id)}">${icon('heart', 14)}<span><b>${esc(wed.a)}·${esc(wed.b)}</b>의 혼례 · ${esc(wed.place || '')} · ${wed.status === 'ceremony' || new Date(wed.starts_at) <= new Date() ? `${left(wed.ends_at)} 남음` : `${left(wed.starts_at)} 뒤 시작`}</span><small>혼례 보기</small></a>`);
   if (sw.length) rows.push(`<a class="raid-band-row${sw.some(x => x.live) ? ' hot' : ''}" href="#" data-sw-band>${icon('sword', 14)}<span>${esc(SPAR_WATCH.band(sw.length))}</span><small>보기</small></a>`);
   if (b?.final) rows.push(`<a class="raid-band-row hot" href="#/raid/${esc(b.final)}">${icon('sword', 14)}<span><b>구중 봉주와의 결전</b>이 열려 있습니다</span><small>들어가기</small></a>`);
-  if (w) {
-    const t = x => x ? left(x) : '';
-    const what = w.status === 'announced' ? (w.region ? `<b>${esc(w.region)}</b> · ${t(w.spawn_at)} 뒤 출현` : `후보 · ${esc((w.candidates || []).join(', '))}`)
-      : w.status === 'signup' ? `<b>${esc(w.region || '')}</b> · 참가 신청 ${t(w.signup_until)} 남음${w.joined ? ' · 신청함' : ''}`
-      : `<b>${esc(w.region || '')}</b> · 토벌 중 ${w.max_hp ? Math.round(w.hp / w.max_hp * 100) : 0}% · ${t(w.ends_at)} 남음${w.joined ? '' : ' · 지금도 합류 가능'}`;
-    rows.push(`<a class="raid-band-row ${w.status === 'announced' ? '' : 'hot'}" href="#/raid/${esc(w.id)}">${icon('flame', 14)}<span>${esc(w.boss)} · ${what}</span><small>${w.status === 'announced' ? '보기' : w.joined ? '들어가기' : w.status === 'signup' ? '신청·보기' : '합류·관전'}</small></a>`);
+  const flows = b?.flows || [], locks = b?.locks || [];
+  if (w || flows.length || locks.length) {
+    const more = [...flows.map(f => `${f.kind === 'flow' ? NEOL.winName : NEOL.failName} ${f.region}`), ...(locks.length ? [`봉연에 잠김 ${locks.map(l => l.region).join(', ')}`] : [])];
+    const hot = w && w.status !== 'announced';
+    rows.push(`<a class="raid-band-row ${hot ? 'hot' : w ? '' : flows.some(f => f.kind === 'flow') ? 'flow' : 'lock'}" href="#" data-sb-band>${icon(w ? 'flame' : 'drop', 14)}<span>${w ? `${esc(w.boss)} · ${bossWhat(w)}` : '서버 보스 소식'}${more.length ? `<em class="muted"> · ${esc(more.join(' · '))}</em>` : ''}</span><small>${w && w.status !== 'announced' ? (w.joined ? '들어가기' : w.status === 'signup' ? '신청·보기' : '합류·관전') : '보기'}</small></a>`);
   }
-  for (const f of b?.flows || []) rows.push(`<a class="raid-band-row ${f.kind === 'flow' ? 'flow' : 'lock'}" href="#/raid">${icon('drop', 14)}<span>${esc(f.kind === 'flow' ? NEOL.winName : NEOL.failName)} · ${esc(f.region)}</span><small>자세히</small></a>`);
-  if ((b?.locks || []).length) rows.push(`<a class="raid-band-row lock" href="#/raid">${icon('moon', 14)}<span>봉연에 잠김 · ${b.locks.map(l => esc(l.region)).join(', ')}</span><small>자세히</small></a>`);
   box.innerHTML = rows.length ? `<div class="raid-band">${rows.join('')}</div>` : '';
   bindFeastBand(box);
   const swb = $('[data-sw-band]', box);
   if (swb) swb.onclick = async e => { e.preventDefault(); const m = await import('../spar.js'); if (sw.length === 1) m.openSparWatch(sw[0].id); else m.openSparWatchList(sw); };
   const wb = $('[data-wed-band]', box);
   if (wb) wb.onclick = async e => { e.preventDefault(); (await import('../bond.js')).openWedding(wb.dataset.wedBand); };
+  const sbb = $('[data-sb-band]', box);
+  if (sbb) sbb.onclick = e => { e.preventDefault(); openServerBoss(b); };
   backPrompt(w);
+}
+function bossWhat(w) {
+  const t = x => x ? left(x) : '';
+  return w.status === 'announced' ? (w.region ? `<b>${esc(w.region)}</b> · ${t(w.spawn_at)} 뒤 출현` : `후보 · ${esc((w.candidates || []).join(', '))}`)
+    : w.status === 'signup' ? `<b>${esc(w.region || '')}</b> · 참가 신청 ${t(w.signup_until)} 남음${w.joined ? ' · 신청함' : ''}`
+    : `<b>${esc(w.region || '')}</b> · 토벌 중 ${w.max_hp ? Math.round(w.hp / w.max_hp * 100) : 0}% · ${t(w.ends_at)} 남음${w.joined ? '' : ' · 지금도 합류 가능'}`;
+}
+export function openServerBoss(b) {
+  const w = b?.world;
+  const go = w ? `<a class="btn ${w.status === 'announced' ? '' : 'primary'}" href="#/raid/${esc(w.id)}" data-close>${icon('flag', 16)}<span>${w.status === 'announced' ? '토벌 화면 보기' : w.joined ? '토벌에 들어가기' : w.status === 'signup' ? '참가 신청·보기' : '합류·관전'}</span></a>` : '';
+  const body = `<div class="sb-box">
+    <section><h3>${icon('flame', 14)} 다음 서버 보스</h3>${w ? `<p><b>${esc(w.boss)}</b> · ${bossWhat(w)}</p>${go}` : `<p class="desc">지금은 드러난 서버 보스가 없습니다.</p>`}</section>
+    ${(b?.flows || []).length ? `<section><h3>${icon('drop', 14)} ${esc(NEOL.name)} 뒤의 땅</h3>${flowsHtml(b.flows)}</section>` : ''}
+    ${(b?.locks || []).length ? `<section><h3>${icon('moon', 14)} 봉연에 잠긴 곳</h3>${locksHtml(b.locks)}</section>` : ''}
+    <p class="muted small">출현 하루 전부터 전체 채팅 「그림자 소식」·「${esc(NEOL.news)}」과 알림으로 후보 지역을 알려 드립니다.</p></div>`;
+  openModal({ title: '서버 보스 소식', body });
 }
 function backPrompt(w) {
   const loc = store.character?.location; if (!w || !loc || w.status !== 'fight' || !w.joined) return;

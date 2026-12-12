@@ -6,7 +6,7 @@ import { MAJOR_FACTIONS } from './common.js';
 import { bindSearch } from './itempick.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
-import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE, WELL } from '../rules.js';
+import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE, WELL, DICE } from '../rules.js';
 import { FOCUS, QUEST_CAP, WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, BOT, MERIT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
@@ -48,7 +48,7 @@ const ARMOR_ORDER = ['guard', 'blade', 'ward', 'mend', 'bow'];
 const armorLinesHtml = () => ARMOR_ORDER.map(k => GD.armor?.lines?.[k]).filter(Boolean).map(l => `<b>${esc(l.jobs.map(nameOf).join('·'))}</b> 방어 ${l.def} — ${esc(armorFx(l.a))} / ${esc(armorFx(l.b))}<br>`).join('');
 const mainStatsHtml = () => `<table class="guide-table"><tr><th>직업</th><th>주 능력치</th></tr>${Object.entries(GD.jobChange?.alloc || {}).map(([j, ks]) => `<tr><td>${esc(nameOf(j))}</td><td>${esc(ks.map(nameOf).join('·'))}</td></tr>`).join('')}</table>`;
 const weaponRankTable = () => `<table class="guide-table"><tr><th>무기·방어구 장착 레벨</th>${WEAPON_RANK.steps.map(([l], i, a) => `<td>${l}${a[i + 1] ? `~${a[i + 1][0] - 1}` : '~'}</td>`).join('')}</tr><tr><th>직업 기술 단계</th>${WEAPON_RANK.steps.map(([, r]) => `<td>${r}</td>`).join('')}</tr></table>`;
-const scrollText = () => { const r = GD.jobChange || {}; return `「환골탈태 서첩」은 모든 안전지대 상점에서 늘 팝니다(값 ${r.price_lv ? `${r.price_base}전 + 레벨×${r.price_lv}전` : `${r.price_base ?? 500}전`}, 거래 불가). 쓰면 직업만 새로 고르고, 레벨로 받은 능력치는 새 직업의 주 능력치에 맞게 저절로 놓입니다. 소속·레벨·기술 단계·대세력은 그대로입니다. 쓴 뒤 ${r.cd_min || 15}분은 다시 쓸 수 없고, 남은 시간은 가방의 서첩 단추에 보입니다.`; };
+const scrollText = () => { const r = GD.jobChange || {}; return `「환골탈태 서첩」은 모든 안전지대 상점에서 늘 팝니다(값 ${r.price_lv ? `${r.price_base}전 + 레벨×${r.price_lv}전` : `${r.price_base ?? 500}전`}, 거래 불가). 쓰면 직업만 새로 고르고, 레벨로 받은 능력치는 새 직업의 주 능력치에 맞게 저절로 놓입니다. 소속·레벨·기술 단계·대세력은 그대로입니다. 쓴 뒤 ${r.cd_min || 15}분은 다시 쓸 수 없고, 남은 시간은 가방의 서첩 단추에 보입니다. 싸움(합동 토벌·우두머리·파티 토벌·비장고)에 참가하는 동안에는 쓸 수 없고, 합동 토벌은 「나가기」로 나온 뒤 바꿔 다시 참가하면 새 직업으로 싸웁니다(기여도 직업 보정은 직업마다 한 행동 수로 나눠 셈).`; };
 function coopTableHtml() {
   const band = k => `<tr class="g-band"><th colspan="4">${esc(JOBS[k].name)} · ${esc(JOBS[k].trait)}</th></tr>` +
     GD.coop.filter(c => c.job === k).sort((a, b) => a.rank - b.rank)
@@ -156,7 +156,8 @@ const S = [
       <li><b>퀵슬롯</b> 캐릭터 › 상태 맨 위의 8칸에 자주 쓰는 물품을 올려 두면 상태판에서도 바로 씁니다.</li>
       <li><b>채팅</b> PC 넓은 화면은 오른쪽 열에 있고, 그 밖에는 오른쪽 아래 단추로 엽니다. PC에서는 채팅·귓속말을 새 창으로 띄울 수도 있습니다.
         <ul><li>채팅·여기 있는 이들·동료에서 이름을 누르면 그 조사원의 카드가 열립니다. 레벨·직업·소속·칭호·숙련·지금 상황이 보입니다.</li>
-          <li>카드에서 친구 신청·귓속말·파티 초대·거래 제안·비무·차단을 할 수 있습니다.</li></ul></li>
+          <li>카드에서 친구 신청·귓속말·파티 초대·거래 제안·비무·차단을 할 수 있습니다.</li>
+          <li><b>주사위</b> 입력칸에 「/주사위」를 쓰면 서버가 주사위를 굴려 그 채널의 모두에게 같은 결과를 보입니다. 「/주사위 20」처럼 면 수를 ${DICE.min}~${DICE.max}에서 정하고, 비우면 ${DICE.def}면입니다. 전체·지역·세력·파티·모임 채팅에서 쓰고, ${DICE.gap_s}초에 한 번 굴릴 수 있습니다.</li></ul></li>
       <li><b>프로필 꾸미기</b> 테두리·바탕 무늬·낙관을 여러 활동으로 얻습니다.
         <ul><li>얻는 길: 칭호·이야기·탐사·전투·제작·채집·낚시·친구·구조·직접 거래·원정·세력 보급 등</li>
           <li>게임 설정 › 프로필 › 꾸미기에서 고르면 조사원 카드와 목록에 보입니다. 채팅에는 테두리만 얼굴 바깥 테 한 줄로 보입니다.</li>
@@ -292,7 +293,7 @@ const S = [
     <ul>
       <li><b>파는 것</b>: 장비 제작·강화 재료와 수리 도구. 품목은 회차마다 바뀌고, 월철 주괴·정련 숯은 늘 있습니다.</li>
       <li><b>수리</b>: 가진 장비를 <b>하나씩 또는 한 번에 모두 고칩니다</b>. 장착하지 않은 가방 속 장비도 고칩니다.</li>
-      <li><b>무기 강화</b>: 장착 중인 무기를 강화합니다.
+      <li><b>무기 강화</b>: 장착한 무기나 가방에 든 무기를 골라 강화합니다.
         <ul><li>+10까지, 단계마다 위력 +5%</li>
           <li>성공 확률: +3까지는 반드시 성공하고, 그 뒤 90·80·70·60·50·40·30%입니다.</li>
           <li>비용: 전 30×무기 단계×다음 단계 · 월철 주괴 · 정련 숯. +5 도전부터 강철 주괴, +8 도전부터 응축 영핵도 듭니다.</li>
@@ -1503,7 +1504,7 @@ const S = [
         <ul><li>1장 「붉은 인장」 해결 +5</li>
           <li>2~5장 해결 +3씩</li>
           <li>지역 답사 보고서 +4</li>
-          <li>지역 완전 답사마다 +1</li>
+          <li>지역 완전 답사마다 +1 — 가방은 150칸까지 늘고, 그 뒤로는 완전 답사 세 곳마다 탐색력 최대치가 +1 늘어납니다</li>
           <li>수향연맹 가입 +6</li></ul></li>
       <li><b>가방이 넘칠 때</b>
         <ul><li>사기·제작처럼 무언가를 내주는 행동은 거절됩니다.</li>
@@ -1859,7 +1860,7 @@ const S = [
           <li><b>버팀</b>: 나를 노린 공격을 받아 낸 피해와 동료 대신 막아 준 피해(결계 · 연막 · 대신 막기 · 퇴마 결계, 봉인 사슬과 흐름 끊기로 요괴가 놓친 반격, 철벽 수호 등). 모두가 함께 맞는 광역은 셈하지 않습니다.</li>
           <li><b>치유</b>: 동료를 회복시킨 양. 자기 회복은 셈하지 않습니다.</li>
           <li><b>북돋움</b>: 내 기술로 늘어난 동료의 피해와 채워 준 영력. 그 몫은 때린 사람이 아니라 기술을 건 사람에게 갑니다.</li></ul></li>
-      <li>갈래 무게는 대략 ${CONTRIB.weights}입니다. ${CONTRIB.deal}.${CONTRIB.guard ? ` ${CONTRIB.guard}.` : ''}</li>
+      <li>갈래 무게는 대략 ${CONTRIB.weights}입니다. ${CONTRIB.deal}.${CONTRIB.guard ? ` ${CONTRIB.guard}.` : ''}${CONTRIB.hit1 ? ` ${CONTRIB.hit1}.` : ''}${CONTRIB.act ? ` ${CONTRIB.act}.` : ''}</li>
       <li>요괴가 거의 아프게 치지 않은 싸움에서는 버팀·치유 갈래가 작게, 많이 친 싸움에서는 크게 셈합니다. 북돋움도 동료가 실제로 친 만큼만 셉니다. 그래서 방패·의무관도 제 몫을 다하면 기여 1등을 할 수 있습니다.</li>
       <li>「내 기여」와 피해 기록판의 「기여」 칸에 보입니다.</li>
       <li><b>피해 기록판</b>: 합동 토벌·파티 토벌·귀허의 주인 화면에서 참가자마다 준 피해·받은 피해·회복을 수치·몫·막대로 봅니다. 갈래 단추로 정렬하고, 휴대폰은 오른쪽 끝 손잡이로 펼칩니다.</li>
@@ -2153,8 +2154,8 @@ const S = [
           <li>${TOURNEY_WEEK.min}명, 팀전은 짝을 지은 뒤 ${TOURNEY_WEEK.min}팀 이상이어야 열립니다.</li></ul></li>
       <li><b>방식</b>: 단판 토너먼트입니다. 겨루기는 서버가 자동으로 펼칩니다. 한 라운드의 겨루기는 하나씩 차례로 열리고, 합마다 ${GD.tourney?.exchange_s ?? 3}초, 겨루기 사이에 ${GD.tourney?.between_s ?? 8}초 쉽니다.</li>
       <li><b>작전</b>: 시작 전에 정해 둡니다. 태세는 공격·균형·수비 가운데 고르고, 회복품 ${GD.battleItems?.tourney?.pick || 2}가지와 직업 기술 쓰는 때를 정합니다. 고를 수 있는 회복품은 ${(GD.battleItems?.tourney?.items || []).map(itemName).join(' · ')}(우수품도 됨)입니다.</li>
-      <li><b>레벨 보정</b>: 기세는 경기 평균 레벨로 같게 둡니다. 레벨 차 1마다 2%만 유리하고, 최대 20%입니다. 능력치·장비 차이는 ${Math.round((GD.tourney?.spread ?? 0.5) * 100)}%만 반영합니다. 음식·비약·행사 등으로 얻은 기운과 흉한 상태는 비무에 들어가지 않습니다.</li>
-      <li><b>기세와 합</b>: 기세는 (100+8×평균 레벨)×${GD.tourney?.hp_mul ?? 2}입니다. 1:1은 ${GD.tourney?.rounds?.solo ?? 20}합, 팀전은 ${GD.tourney?.rounds?.team ?? 27}합 안에 승부가 안 나면 기세가 더 남은 쪽이 이깁니다. 피해 감소는 ${GD.tourney?.red_cap ?? 80}%, 치명타는 ${GD.tourney?.crit_cap ?? 60}%, 회피는 ${GD.tourney?.eva_cap ?? 40}%까지 셉니다. 상대 방어를 무시하는 기술(파갑참·관통 찌르기)은 피해 감소를 ${Math.round((1 - (GD.tourney?.pierce_keep ?? 0)) * 100)}%만 무시합니다.</li>
+      <li><b>레벨 보정</b>: 기세는 경기 평균 레벨로 같게 둡니다. 레벨 차 1마다 2%만 유리하고, 최대 20%입니다. 합마다 누가 먼저 칠지 새로 정하며, 민첩이 높으면 먼저 칠 가능성이 조금 높습니다(최대 ${Math.round(50 + (GD.tourney?.init?.cap ?? 0.1) * 100)}% 안팎). 능력치·장비 차이는 ${Math.round((GD.tourney?.spread ?? 0.5) * 100)}%만 반영합니다. 음식·비약·행사 등으로 얻은 기운과 흉한 상태는 비무에 들어가지 않습니다.</li>
+      <li><b>기세와 합</b>: 기세는 (100+8×평균 레벨)×${GD.tourney?.hp_mul ?? 2}입니다. 1:1은 ${GD.tourney?.rounds?.solo ?? 20}합, 팀전은 ${GD.tourney?.rounds?.team ?? 27}합 안에 승부가 안 나면 기세가 더 남은 쪽이 이깁니다. 피해 감소는 ${GD.tourney?.red_cap ?? 80}%, 치명타는 ${GD.tourney?.crit_cap ?? 60}%, 회피는 ${GD.tourney?.eva_cap ?? 40}%까지 셉니다. ${(GD.tourney?.pierce_keep ?? 0) >= 1 ? '현장에서 상대 방어를 무시하는 기술(파갑참·관통 찌르기)은 비무에서는 방어를 무시하지 않고 피해 배수만 셉니다.' : `상대 방어를 무시하는 기술(파갑참·관통 찌르기)은 피해 감소를 ${Math.round((1 - (GD.tourney?.pierce_keep ?? 0)) * 100)}%만 무시합니다.`}</li>
       <li><b>직업 보정</b>: 직업마다 비무에서만 주는 피해·받는 피해에 작은 배수가 붙어, 어느 직업이든 이길 기회가 비슷하게 맞춰져 있습니다. 조련사는 공격이 맞을 때 데리고 다니는 동무도 함께 덮칩니다(「휘파람」을 쓴 차례에는 두 배).</li>
       <li><b>관람</b>: 개최지에 있으면 같은 회차 경기 가운데 골라 봅니다. 결과는 전체 채팅 「비무 소식」으로 알리고, 비무 방에 일주일 남깁니다.</li>
       <li>목숨·체력·물품·전·경험치는 그대로입니다.</li>
@@ -2200,9 +2201,9 @@ const S = [
       <li>벽지·바닥재는 방마다 하나만 바릅니다. 바꾸면 전에 바른 것은 곳간으로 갑니다.</li>
       <li><b>곳간</b>: 거둔 가구가 들어가는 곳이고 방이 여럿이어도 하나입니다. ${HR.store?.base ?? 50}칸이고, ${josa(`${hrN(0)}을(를)`)} 넓힐 때마다 +${HR.store?.per_size ?? 10}칸, 방을 열 때마다 +${HR.store?.per_room ?? 20}칸입니다.
         <ul><li>곳간에서 꺼내면 가방으로 갑니다.</li>
-          <li>칭호·이야기·토벌로 받은 가구도 곳간으로 들어옵니다.</li>
+          <li>칭호·이야기 보상으로 받은 가구는 곳간으로 들어옵니다.</li>
           <li><b>버리기는 어디서나</b> 됩니다.</li>
-          <li>곳간이 가득 찬 채 토벌·원정에서 가구를 얻으면 가방으로 들어옵니다. 가방도 차 있으면 다른 전리품처럼 두고 오고, 알림이 갑니다.</li>
+          <li>토벌·원정에서 얻은 가구는 가방에 먼저 들어옵니다. 가방이 가득 차 있으면 곳간으로 가고, 곳간도 차 있으면 다른 전리품처럼 두고 오며 알림이 갑니다.</li>
           <li>칭호·이야기 보상처럼 한 번만 받는 가구는 곳간이 차 있어도 넘쳐서 들어옵니다.</li></ul></li>
       <li><b>기본 세트 「단청 별채」</b>: 주칠 좌식 탁자 · 청사초롱 · 단청 들보 · 오방 꽃살창 · 단청 벽지 · 대청마루. 만들 수 없는 대신 백등 야시장 상점에서 140~350전에 늘 팝니다. 귀속 물품입니다. 오방색 방석은 만들 수 있습니다.</li>
       <li>놓기·옮기기·거두기·곳간 넣기·꺼내기·넓히기는 빈약한 안전지대(${esc(WEAK_NAMES)})를 뺀 <b>안전지대</b>에서만 됩니다. 구경은 어디서나 됩니다.</li>
@@ -2630,10 +2631,64 @@ const S = [
       <li>처음 잠재우면 칭호 「땅울음을 잠재운 이」와 테두리 「땅울림」을 받습니다. 도해수도 깊은 판에서 돌려보내면 칭호 「도해록의 끝」과 이름 색 「${esc(B.both?.name_style_name || '물때')}」.</li>
       <li>지면 장착 장비 내구도 −${x.dur ?? 10}% · 침식 +${x.er ?? 10}, 바로 다시 도전할 수 있습니다. 처치 인정·보상은 하루 한 번이고, 그 뒤로는 보상 없이 다시 설 수 있습니다.</li>
     </ul>`; })()}`],
+  ['cxboss', '천형수 · 「수결전」 5장', `${(() => { const B = GD.boss?.cheonhyeong || {}, b = B.board || {}, f = B.first || {}, g = B.again || {}, x = B.fail || {}, st = B.story || {}, nm = B.mech_names || {}, fl = b.fall?.inside || {}; return `
+    <p>「${esc(B.arc || '수결전')}」 5장에서 ${esc(B.place || '갈무리 터')}의 「${esc(B.name || '천형수')}」와 싸웁니다(Lv${B.lv ?? 55}부터, 현장의 「${esc(B.name || '천형수')}」 칸). 한 몸에 붙은 여러 발로 아파 몸부림치는 천형수의 숨을 틔워 가라앉히는 싸움입니다. 판은 둘입니다.</p>
+    <table class="guide-table"><tr><th>판</th><th>여는 조건과 규칙</th></tr>
+      <tr><td>${esc(B.modes?.story || '이야기판')}</td><td>5장의 싸움으로, 혼자서도 깰 수 있는 쉬운 판입니다. 혼자면 마감이 없고(여럿이면 ${st.round_s ?? 60}초), 입장 물품이 필요 없으며 회복품도 마음껏 씁니다. 몸에 엉겨 붙어도 빠지지 않고 체력 ${st.board?.fall_hp ?? 40}을 잃은 채 옆구리로 돌아옵니다. 처음 가라앉히면 ${(st.first?.gil || 0).toLocaleString()}전.</td></tr>
+      <tr><td>${esc(B.modes?.hard || '깊은 보관실')}</td><td>${esc(B.hard_quest_name || '수결전 6장')}을 마치면 열립니다. 같은 곳의 파티원 ${B.hard_min ?? 2}명에서 4명까지 함께 섭니다(혼자라면 동료 봇과, 입장 물품은 필요 없음). ${B.min ?? 18}분 안에 가라앉혀야 합니다.</td></tr></table>
+    <h4>보관실</h4>
+    <ul>
+      <li>다섯 칸 다섯 줄 보관실입니다. 네 모서리는 벽, 가운데 세 칸이 천형수의 몸, 그 위아래 빛나는 두 칸이 옆구리입니다. 라운드마다 가로·세로 바로 옆 칸으로 한 칸 옮겨 섭니다(행동과 따로, 맵을 눌러서).</li>
+      <li><b>들숨·날숨</b>: 숫자가 다 되면 모두 몸 쪽으로 한 칸 끌리고, 다음 라운드 날숨에 바깥으로 한 칸 밀립니다. 「버티기」면 한 칸 덜 움직입니다.</li>
+      <li><b>엉겨 붙음</b>: 몸 칸(또는 엉긴 살 속으로 잠긴 칸)에 들어가면 몸 안에 갇혀 행동할 수 없고 체력이 깎입니다. 동료가 옆구리 칸에서 「이름 부르기」로 불러 주면 빠져나옵니다. 깊은 보관실에서 ${fl.rounds ?? 3}라운드 안에 아무도 부르지 못하면 그 싸움에서 빠지고, 천형수가 그 사람의 재주를 흉내 냅니다.</li>
+      <li><b>숨 틔우기</b>: 옆구리 칸에서, 옆구리가 굳는 정확한 라운드(!)에 누르면 천형수가 크게 휘청입니다. 단추는 늘 떠 있지만 때가 아니면 그 라운드를 버립니다.</li>
+      <li><b>한 몸</b>: 깊은 보관실에서는 몸 위쪽과 아래쪽 양쪽에서 함께 쳐야 제 피해가 들어갑니다(한쪽뿐이면 ${Math.round((b.sides?.mul ?? 0.5) * 100)}%).</li>
+      <li>정해진 라운드까지 체력을 75·50·25% 아래로 깎지 못하면 천형수가 거세져 받는 피해가 늘어납니다(맵 아래에 남은 라운드가 보입니다).</li>
+    </ul>
+    <h4>깊은 보관실의 수법 — 귀띔</h4>
+    <table class="guide-table"><tr><th>수법</th><th>귀띔</th></tr>
+      <tr><td>${esc(nm.breath4 || '들숨·날숨')}</td><td>숨이 가빠질수록 들숨이 잦아지고, 벽가의 칸이 숨에 먹힙니다.</td></tr>
+      <tr><td>${esc(nm.feet || '엉킨 발')}</td><td>발이 짚을 칸은 숫자로 미리 보입니다.</td></tr>
+      <tr><td>${esc(nm.mark || '이름 지운 표식')}</td><td>같은 표식이 붙은 두 사람은 함께 서면 안 됩니다.</td></tr>
+      <tr><td>${esc(nm.stifle || '숨 멎음')}</td><td>마지막에는 숨이 멎습니다. 한 사람으로는 모자랍니다.</td></tr></table>
+    <ul><li>체력이 줄수록 수법이 겹쳐 쌓입니다. 귀띔은 여기까지입니다 — 보관실에서 몇 번 겪으며 받아치는 법을 직접 알아내세요.</li></ul>
+    <h4>보상</h4>
+    <ul>
+      <li>깊은 보관실에서 처음 가라앉히면 ${(f.gil || 0).toLocaleString()}전과 필요 경험치의 ${f.xp ?? 0.5}배(Lv${B.xp_cap_lv ?? 55} 이상이면 경험치 없음)${f.furniture_name ? ` · 별채 가구 「${esc(f.furniture_name)}」` : ''}, 그 뒤에는 하루 한 번 ${(g.gil || 0).toLocaleString()}전.</li>
+      <li>처음 가라앉히면 칭호 「숨을 돌려준 이」, 10번 가라앉히면 낙관 「息」. 수계자도 깊은 판에서 이기면 칭호 「${esc(B.arc || '수결전')}의 끝」과 이름 색 「${esc(B.both?.name_style_name || '숨결')}」.</li>
+      <li>지면 장착 장비 내구도 −${x.dur ?? 10}% · 침식 +${x.er ?? 10}, 바로 다시 도전할 수 있습니다. 처치 인정·보상은 하루 한 번이고, 그 뒤로는 보상 없이 다시 설 수 있습니다.</li>
+    </ul>`; })()}`],
+  ['sgboss', '수계자 · 「수결전」 13장', `${(() => { const B = GD.boss?.sugyeja || {}, b = B.board || {}, f = B.first || {}, g = B.again || {}, x = B.fail || {}, st = B.story || {}, nm = B.mech_names || {}, fl = b.fall?.beyond || {}; return `
+    <p>「${esc(B.arc || '수결전')}」 13장에서 ${esc(B.place || '방벽 안')}의 「${esc(B.name || '수계자')}」와 싸웁니다(Lv${B.lv ?? 55}부터, 현장의 「${esc(B.name || '수계자')}」 칸). 바위손은 치지 않습니다 — 벽이 그 몸을 빌려 당기는 빛줄기를 끊어 당김을 꺾는 싸움이고, 게이지도 「${esc(B.gauge || '당김')}」입니다. 판은 둘입니다.</p>
+    <table class="guide-table"><tr><th>판</th><th>여는 조건과 규칙</th></tr>
+      <tr><td>${esc(B.modes?.story || '이야기판')}</td><td>13장의 싸움으로, 혼자서도 깰 수 있는 쉬운 판입니다. 혼자면 마감이 없고(여럿이면 ${st.round_s ?? 60}초), 입장 물품이 필요 없으며 회복품도 마음껏 씁니다. 벽 너머로 넘어가도 빠지지 않고 체력 ${st.board?.fall_hp ?? 40}을 잃은 채 마른 턱으로 돌아옵니다. 처음 끊으면 ${(st.first?.gil || 0).toLocaleString()}전.</td></tr>
+      <tr><td>${esc(B.modes?.hard || '깊은 방벽')}</td><td>${esc(B.hard_quest_name || '수결전 14장')}을 마치면 열립니다. 같은 곳의 파티원 ${B.hard_min ?? 2}명에서 4명까지 함께 섭니다(혼자라면 동료 봇과, 입장 물품은 필요 없음). ${B.min ?? 18}분 안에 당김을 꺾어야 합니다.</td></tr></table>
+    <h4>방벽 앞</h4>
+    <ul>
+      <li>여섯 칸 네 줄 방벽 앞 바닥과, 그 아래에 그린 벽 너머 네 칸 두 줄. 오른쪽 끝 줄이 벽, 왼쪽 끝 줄이 마른 턱입니다. 라운드마다 가로·세로 바로 옆 칸으로 한 칸 옮겨 섭니다(행동과 따로, 맵을 눌러서).</li>
+      <li><b>쓸림</b>: 숫자가 다 되면 마른 턱 밖의 모두가 벽 쪽으로 한 칸 쓸립니다. 「버티기」면 제자리. 마른 턱에서는 공격이 ${Math.round((b.far?.mul ?? 0.5) * 100)}%만 닿습니다.</li>
+      <li><b>벽 너머</b>: 벽으로 끌려 들어가면 벽 너머 판으로 넘어갑니다. 깊은 방벽에서 ${fl.rounds ?? 6}라운드 안에 「돌아오는 틈」(초록 칸)에 서야 마른 턱으로 돌아오고, 못 가면 그 싸움에서 빠집니다. 벽 너머에서는 수계자에게 공격이 닿지 않습니다.</li>
+      <li><b>손 잡기</b>: 이웃 칸끼리 「손 잡기」로 사슬을 이으면, 사슬 한쪽 끝이 마른 턱에 닿아 있는 동안 쓸리지 않습니다. 사슬이 벽 앞까지 닿으면 벽 너머에서 손 잡기를 한 동료가 사슬로 돌아옵니다. 이어진 사슬은 맵에 줄로 보입니다.</li>
+      <li><b>당김 끊기</b>: 빛나는 닻 칸에서, 빛줄기가 팽팽한 정확한 라운드(!)에 누르면 당김이 크게 흔들립니다. 깊은 방벽에서는 앞면과 벽 너머 뒷면을 같은 라운드에 함께 끊어야 합니다.</li>
+      <li>정해진 라운드까지 당김을 75·50·25% 아래로 꺾지 못하면 벽이 더 세게 당겨 받는 피해가 늘어납니다.</li>
+    </ul>
+    <h4>깊은 방벽의 수법 — 귀띔</h4>
+    <table class="guide-table"><tr><th>수법</th><th>귀띔</th></tr>
+      <tr><td>들썩이는 돌</td><td>방금 떠난 돌은 아직 흔들립니다.</td></tr>
+      <tr><td>${esc(nm.debris || '끌려온 것')}</td><td>날아오는 널판은 한 줄을 쓸고, 받아 낸 널판은 그 자리에 걸립니다.</td></tr>
+      <tr><td>${esc(nm.hand || '손 바꿔 대기')}</td><td>바위손은 가장 앞에 선 이를 벽 쪽으로 쓸어 냅니다.</td></tr>
+      <tr><td>${esc(nm.collapse || '무너지는 벽')}</td><td>마지막에는 벽 앞 줄이 무너지고, 빛줄기 넷이 차례로 당겨집니다.</td></tr></table>
+    <ul><li>체력이 줄수록 수법이 겹쳐 쌓입니다. 귀띔은 여기까지입니다 — 방벽 앞에서 몇 번 버텨 보며 받아치는 법을 직접 알아내세요.</li></ul>
+    <h4>보상</h4>
+    <ul>
+      <li>깊은 방벽에서 처음 당김을 끊으면 ${(f.gil || 0).toLocaleString()}전과 필요 경험치의 ${f.xp ?? 0.5}배(Lv${B.xp_cap_lv ?? 55} 이상이면 경험치 없음)${f.furniture_name ? ` · 별채 가구 「${esc(f.furniture_name)}」` : ''}, 그 뒤에는 하루 한 번 ${(g.gil || 0).toLocaleString()}전.</li>
+      <li>처음 끊으면 칭호 「당김을 끊은 이」와 테두리 「방벽」. 천형수도 깊은 판에서 이기면 칭호 「${esc(B.arc || '수결전')}의 끝」과 이름 색 「${esc(B.both?.name_style_name || '숨결')}」.</li>
+      <li>지면 장착 장비 내구도 −${x.dur ?? 10}% · 침식 +${x.er ?? 10}, 바로 다시 도전할 수 있습니다. 처치 인정·보상은 하루 한 번이고, 그 뒤로는 보상 없이 다시 설 수 있습니다.</li>
+    </ul>`; })()}`],
   ['ugboss', '무용담 · 가장 어려운 판', `${(() => { const U = GD.ultimate || {}, T = U.tokens || {}; return `
-    <p>객사 이야기꾼 춘보가 부풀린 무용담이 퍼지자, 보낸 우두머리들이 이야기 속 모습으로 더 사납게 다시 깨어납니다. 이야기판 → 깊은 판 다음의 셋째 판입니다. 판마다 그 이야기를 들려주는 사람의 퀘스트를 마치면 열립니다 — 구중 봉연 나루지기 덕삼(요인록을 마친 뒤), 묵창 주막 홍매댁(묵적록을 마친 뒤), 남문 수로 선착 등지기 차랑(명등기를 마친 뒤). 넷째 판 「무용담 · 도해수」(1막 도해수 → 2막 땅울이)는 Lv55에서 도해록 15장을 마치고 도해수·땅울이의 깊은 판을 모두 이기면 열립니다.</p>
+    <p>객사 이야기꾼 춘보가 부풀린 무용담이 퍼지자, 보낸 우두머리들이 이야기 속 모습으로 더 사납게 다시 깨어납니다. 이야기판 → 깊은 판 다음의 셋째 판입니다. 판마다 그 이야기를 들려주는 사람의 퀘스트를 마치면 열립니다 — 구중 봉연 나루지기 덕삼(요인록을 마친 뒤), 묵창 주막 홍매댁(묵적록을 마친 뒤), 남문 수로 선착 등지기 차랑(명등기를 마친 뒤). 넷째 판 「무용담 · 도해수」(1막 도해수 → 2막 땅울이)는 Lv55에서 도해록 15장을 마치고 도해수·땅울이의 깊은 판을 모두 이기면 열립니다. 다섯째 판 「${esc(U.boards?.cheonhyeong?.name || '무용담 · 천형수')}」(1막 천형수 → 2막 수계자)는 Lv${U.boards?.cheonhyeong?.level ?? 55}에서 「수결전」 15장을 마치고 천형수·수계자의 깊은 판을 모두 이기면 열립니다.</p>
     <table class="guide-table"><tr><th>판</th><th>순서</th><th>들어가는 곳</th></tr>
-      ${['gwiheo', 'mukjeok', 'gapgwi', 'dohaesu'].map(k => U.boards?.[k]).filter(Boolean).map(b => `<tr><td>${esc(b.name)}</td><td>${b.boss === 'gwiheo' ? '구중 봉주 → 귀허의 주인' : b.boss === 'gapgwi' ? '값귀 → 백야' : b.boss === 'dohaesu' ? '도해수 → 땅울이' : '먹그림자'}</td><td>${esc(b.place || '')}${b.level && b.level !== U.level ? ` · Lv${b.level}` : ''}</td></tr>`).join('')}
+      ${['gwiheo', 'mukjeok', 'gapgwi', 'dohaesu', 'cheonhyeong'].map(k => U.boards?.[k]).filter(Boolean).map(b => `<tr><td>${esc(b.name)}</td><td>${b.boss === 'gwiheo' ? '구중 봉주 → 귀허의 주인' : b.boss === 'gapgwi' ? '값귀 → 백야' : b.boss === 'dohaesu' ? '도해수 → 땅울이' : b.boss === 'cheonhyeong' ? '천형수 → 수계자' : '먹그림자'}</td><td>${esc(b.place || '')}${b.level && b.level !== U.level ? ` · Lv${b.level}` : ''}</td></tr>`).join('')}
     </table>
     <h4>들어가기</h4>
     <ul>
@@ -2657,14 +2712,14 @@ const S = [
     <ul>
       <li>깰 때마다 그 판의 토큰 ${T.clear ?? 3}개, 처음 깨면 ${T.first ?? 10}개 더(${Object.values(U.boards || {}).map(b => esc(b.token_name)).join(' · ')}). 경험치·전은 없습니다.</li>
       <li>판마다 그 판 퀘스트를 준 사람(구중 봉연·묵창 나루·남문 수로 선착·뒤집힌 물목)의 「무용담 교환」에서 그 판 토큰으로 꾸미기 물품(가구·벽지·바닥재·옷·장신구·테두리·바탕 무늬·낙관·이름 색·꼬마 동무·동무 무늬)으로 바꿉니다. 동무 무늬는 바탕 동무를 가진 사람만 동무 도감의 「무늬」에서 고릅니다. 물품마다 값이 다르고, 같은 것은 한 번만 바꿀 수 있습니다. 모두 거래할 수 없습니다.</li>
-      <li>칭호는 판마다 처음 깸·10번 깸, 그리고 둘이서·흠 없이·여러 판 다로 얻습니다(능력치 효과 없음). 무용담 · 도해수에는 「무용담 속 물목을 건넌 이」·「물때를 다스린 이」가 있습니다.</li>
+      <li>칭호는 판마다 처음 깸·10번 깸, 그리고 둘이서·흠 없이·여러 판 다로 얻습니다(능력치 효과 없음). 무용담 · 도해수에는 「무용담 속 물목을 건넌 이」·「물때를 다스린 이」, 무용담 · 천형수에는 「무용담 속 보관실을 건넌 이」·「숨과 당김을 다스린 이」가 있습니다.</li>
     </ul>`; })()}`],
 ];
 
 const GROUPS = [
   ['basic', '처음', 'spark', ['lore-world', 'start', 'screen', 'quests', 'growth-note', 'notify']],
   ['world', '세계·이동', 'map', ['world', 'gwiheo', 'mukjeok', 'deungdo', 'geonneo', 'village', 'mount', 'safe', 'weather']],
-  ['battle', '탐색·전투', 'sword', ['combat', 'monsters', 'fights', 'pfight', 'bijang', 'well', 'raid', 'mkboss', 'ggboss', 'byboss', 'dhboss', 'duboss', 'ugboss', 'gear', 'gearset', 'durability', 'survival']],
+  ['battle', '탐색·전투', 'sword', ['combat', 'monsters', 'fights', 'pfight', 'bijang', 'well', 'raid', 'mkboss', 'ggboss', 'byboss', 'dhboss', 'duboss', 'cxboss', 'sgboss', 'ugboss', 'gear', 'gearset', 'durability', 'survival']],
   ['life', '생활', 'leaf', ['gather', 'meisho', 'lifeskill', 'lifeslot', 'fishing', 'cooking', 'craft']],
   ['home', '별채', 'home', ['house', 'yard', 'masil', 'garden', 'cabin', 'furn', 'portrait', 'pets', 'look', 'outfit']],
   ['exp', '원정', 'flame', ['expedition', 'expskill', 'idle']],
