@@ -23,13 +23,14 @@ export function paintYard(room, renderA, renderBare, { phase, wx, fence, ground,
   return new ImageData(out, W, H);
 }
 let inKey = '', inBg = null;
-export function paintIndoor(W, H, N, oy, renderIn, { phase, wx }) {
-  const key = [W, H, N, oy, phase, wx].join('|');
-  if (key !== inKey) { inBg = drawScene(phase, wx, { w: W, h: H, N, oy, bare: true }).d; inKey = key; }
+export function paintIndoor(W, H, N, oy, renderIn, { phase, wx, ex = 0 }) {
+  const Wt = W + ex * 2, key = [W, H, N, oy, phase, wx, ex].join('|');
+  if (key !== inKey) { inBg = drawScene(phase, wx, { w: Wt, h: H, N, oy, bare: true, tile: ex > 0 }).d; inKey = key; }
   const A = renderIn().data, out = new Uint8ClampedArray(inBg);
   for (let i = 0; i < A.length; i += 4) {
     if (A[i] === 1 && A[i + 1] === 2 && A[i + 2] === 3) continue;
-    out[i] = A[i]; out[i + 1] = A[i + 1]; out[i + 2] = A[i + 2]; out[i + 3] = 255;
+    const p = i >> 2, j = ((((p / W) | 0) * Wt) + (p % W) + ex) * 4;
+    out[j] = A[i]; out[j + 1] = A[i + 1]; out[j + 2] = A[i + 2]; out[j + 3] = 255;
   }
-  return new ImageData(out, W, H);
+  return new ImageData(out, Wt, H);
 }

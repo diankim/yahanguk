@@ -401,18 +401,19 @@ export function sceneLights(d, W, H, pts, phase, weather, extra = []) {
   for (let i = 0; i < W * H; i++) { const v = I[i] * wk; if (v < .02) continue; const t = Math.min(1, v + (bay(i % W, (i / W) | 0) - .5) * .12), j = i * 4; for (let c = 0; c < 3; c++) d[j + c] = Math.min(255, d[j + c] * (1 + [.75, .45, .12][c] * t) + [46, 20, 0][c] * t); }
 }
 
-export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false, img = null, oy: oyIn = null, bare = false } = {}) {
+export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false, img = null, oy: oyIn = null, bare = false, tile = false } = {}) {
   const cv = makeCanvas(w, h), L = lookFor(phase, weather), hz = 150;
   drawSky(cv, L, hz);
   if (phase === 'night' && !L.W.cover && !L.W.fog) drawStars(cv, L, hz, rng(seed + 1));
   if (!L.W.hideSun) drawSun(cv, L, hz);
   drawClouds(cv, L, hz, seed + 2);
   const fog = L.W.fog || 0;
-  peaksLayer(cv, L, 128, [[96, 46, 70], [180, 30, 50], [330, 54, 80]], L.far, { jag: 5, to: 160, fog: .32 + fog * .5, mist: 1 });
-  peaksLayer(cv, L, 142, [[40, 26, 60], [250, 32, 64], [400, 22, 50]], L.mid, { jag: 4, to: 160, fog: .14 + fog * .45, mist: 1 });
+  const tl = pts => tile ? [-2, -1, 0, 1, 2].flatMap(k => pts.map(([x, a, b]) => [x + (w - 420) / 2 + k * 420, a, b])) : pts;
+  peaksLayer(cv, L, 128, tl([[96, 46, 70], [180, 30, 50], [330, 54, 80]]), L.far, { jag: 5, to: 160, fog: .32 + fog * .5, mist: 1 });
+  peaksLayer(cv, L, 142, tl([[40, 26, 60], [250, 32, 64], [400, 22, 50]]), L.mid, { jag: 4, to: 160, fog: .14 + fog * .45, mist: 1 });
   drawWater(cv, L, 148, 160);
   if (fog) for (let y = 120; y < 165; y++) for (let x = 0; x < w; x++) if (fog * .55 > bay(x, y)) put(cv, x, y, L.fogc, .6);
-  peaksLayer(cv, L, 158, [[-20, 22, 90], [70, 14, 60], [360, 18, 70], [450, 26, 90]], L.hill, { jag: 2, to: h, skew: .6, fog: fog * .3 });
+  peaksLayer(cv, L, 158, tl([[-20, 22, 90], [70, 14, 60], [360, 18, 70], [450, 26, 90]]), L.hill, { jag: 2, to: h, skew: .6, fog: fog * .3 });
   treeline(cv, L, 160, -6, 120, seed + 20, .85, fog * .35);
   treeline(cv, L, 160, 300, w + 8, seed + 21, .85, fog * .35);
   if (beast) sand(cv, L, 162); else meadow(cv, L, 162);

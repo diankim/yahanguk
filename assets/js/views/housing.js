@@ -35,7 +35,7 @@ const palTabs = () => (isYard() ? YARD_TABS : PAL_TABS);
 const gradeOf = id => (id.startsWith('hp_') ? PAPER[id.slice(3)] : id.startsWith('hg_') ? GROUND[id.slice(3)] : FUR[id.slice(3)] || WALL[id.slice(3)])?.grade || 1;
 const furName = id => (id.startsWith('hp_') ? PAPER[id.slice(3)] : id.startsWith('hg_') ? GROUND[id.slice(3)] : FUR[id.slice(3)] || WALL[id.slice(3)])?.name || nameOf(id);
 
-let cabin = false, el = null, ownerArg = null, snap = null, room = null, cv = null, raf = null, lastDraw = 0, cur = 0;
+let ex = 0, cabin = false, el = null, ownerArg = null, snap = null, room = null, cv = null, raf = null, lastDraw = 0, cur = 0;
 let state = null, orig = null, editing = false, pick = null, sel = null, palTab = 'floor', dirty = false;
 let pets = [], fx = [], poops = [], folks = [];
 let bondP = null, emoteLeft = 0, emoteBusy = false, yv = null;
@@ -236,13 +236,14 @@ function designRows() {
 }
 function fit() {
   if (!cv || !room) return;
-  cv.width = room.W; cv.height = room.H;
+  ex = 0; cv.width = room.W; cv.height = room.H;
   const stage = cv.closest('.hs-stage'), cs = stage && getComputedStyle(stage);
   const box = (stage ? stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : 0) || room.W * 2;
   if (isYard()) return fitYard(box);
   const raw = Math.min(box / room.W, (window.innerHeight * 0.72) / room.H);
   const s = raw >= 2 ? Math.min(4, Math.floor(raw)) : Math.max(1, raw);
-  cv.style.width = `${room.W * s}px`; cv.style.height = `${room.H * s}px`;
+  if (!cabin) { ex = Math.max(0, Math.floor((box / s - room.W) / 2)); cv.width = room.W + ex * 2; }
+  cv.style.width = `${cv.width * s}px`; cv.style.height = `${room.H * s}px`;
 }
 const YARD_HEAD = 84, YARD_REF = 9;
 function fitYard(box) {
@@ -321,10 +322,10 @@ function paint() {
       g.putImageData(room.render(state, { sel, bad: false, bg: /^#[0-9a-f]{6}$/i.test(bg) ? bg : '#1b1d24', pets: drawn, drawings: snap.drawings || {}, well: wellOf(), env, anim: performance.now() }), 0, 0);
     } else {
       const ye = snap.yard_env || env || {}, { phase, wx } = yardEnv(ye);
-      g.putImageData(paintIndoor(room.W, room.H, room.N, room.O.y, () => room.render(state, { sel, bad: false, bg: '#010203', pets: drawn, drawings: snap.drawings || {}, well: wellOf(), env, anim: performance.now() }), { phase, wx }), 0, 0);
+      g.putImageData(paintIndoor(room.W, room.H, room.N, room.O.y, () => room.render(state, { sel, bad: false, bg: '#010203', pets: drawn, drawings: snap.drawings || {}, well: wellOf(), env, anim: performance.now() }), { phase, wx, ex }), 0, 0);
     }
   }
-  if (pick && hover) ghost(g);
+  if (pick && hover) { g.save(); g.translate(ex, 0); ghost(g); g.restore(); }
 }
 let hover = null;
 function ghost(g) {
@@ -572,7 +573,7 @@ function drawingChanged(r, x) {
 }
 function resetKeepEdit() { if (!editing) { resetState(); } draw(); }
 function redrawEdit() { const y = window.scrollY; draw(); window.scrollTo(0, y); }
-const bufXY = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * room.W / r.width, (e.clientY - r.top) * room.H / r.height]; };
+const bufXY = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width - ex, (e.clientY - r.top) * room.H / r.height]; };
 function wallAt(bx, by) {
   const O = room.O, N = room.N; let side, t;
   if (bx < O.x) { side = 'L'; t = (O.x - bx) / (TW / 2); } else { side = 'R'; t = (bx - O.x) / (TW / 2); }
@@ -1124,7 +1125,7 @@ function openEmoteMenu(mate) {
   if (emoteBusy) return;
   const stage = $('.hs-stage', el); if (!stage || !room) return;
   const [bx, by] = room.iso(mate.x + .5, mate.y + .5, 0), r = cv.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-  const px = r.left - sr.left + bx * r.width / room.W, py = r.top - sr.top + (by - 18) * r.height / room.H;
+  const px = r.left - sr.left + (bx + ex) * r.width / cv.width, py = r.top - sr.top + (by - 18) * r.height / room.H;
   const list = BOND_EMOTE.emotes, rad = Math.min(118, Math.max(84, r.width * 0.2));
   const box = document.createElement('div'); box.className = 'hs-emote';
   box.innerHTML = `<button type="button" class="hs-emote-c" data-emx aria-label="닫기"><b>${esc(mate.name)}</b><small>${esc(BOND_EMOTE.left(emoteLeft))}</small></button>` + list.map((e, i) => {
