@@ -2309,6 +2309,12 @@ b.contest { color: var(--warn); font-weight: 600; }
 .dlg-arrow:disabled { color: var(--muted); opacity: .3; cursor: default; }
 .dlg-arrow:not(:disabled):active { transform: scale(.92); }
 .dlg-count { font-family: var(--font-serif, serif); color: var(--muted); }
+.dlg-text.cutline { display: grid; place-items: center; }
+.dlg-cut { display: grid; justify-items: center; gap: 4px; width: min(100%, 360px); padding: 12px 10px; border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); text-align: center; font-style: normal; color: var(--text); }
+.dlg-cut small { font: 12.5px var(--font-serif, serif); color: var(--gold); letter-spacing: .08em; }
+.dlg-cut b { font: 700 17px/1.4 var(--font-serif, serif); }
+.dlg-cut > span { font-size: 13px; color: var(--muted); }
+.dlg-cut.back { border-color: var(--line); } .dlg-cut.back small { color: var(--muted); }
 .dlg-end { display: grid; gap: 8px; margin-top: 10px; } .dlg-end p { margin: 0; }
 .dlg-end:not(.on) { display: none; }
 /* 물품 고르기(거래소·직접 거래): 분류 칩 + 이름 검색 + 가나다 목록 */

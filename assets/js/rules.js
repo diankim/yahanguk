@@ -540,11 +540,11 @@ export const REBOND = (h => h % 24 ? `${h}시간` : h === 24 ? '하루' : `${h /
 
 export const ARC_NAME = { '귀허도': '요인록' };
 export const storyArcOf = cat => { const [a, b] = String(cat || '').split('·'); return a === '외전' ? (ARC_NAME[b] || b || '') : ''; };
-export const storyChapterNo = id => +((/^(?:gq|mkq|mdq|hwq)_(\d+)$/.exec(id || '') || [])[1] || 0);
+export const storyChapterNo = id => +((/^(?:gq|mkq|mdq|hwq|nrq)_(\d+)$/.exec(id || '') || [])[1] || 0);
 export const isStoryMain = q => q?.kind === 'main' || q?.quest_id === 'fq_sealed_lord' || storyChapterNo(q?.quest_id) > 0;
-export const STORY_ARCS = ['홍인사', '요인록', '묵적록', '명등기', '도해록'];
+export const STORY_ARCS = ['홍인사', '요인록', '묵적록', '명등기', '도해록', '5.0 본편'];
 export const STORY_OTHER = '그 밖';
-export const storyTabOf = story => (/^(\S+) \d+장$/.exec(story || '') || [])[1] || STORY_OTHER;
+export const storyTabOf = story => (/^(.+?) \d+장$/.exec(story || '') || [])[1] || STORY_OTHER;
 
 const WRK = GD.weaponRank?.steps || [[1, 1], [10, 5], [14, 10], [20, 15], [32, 25], [42, 33], [47, 38]];
 export const weaponRankNeed = lv => { let n = 1; for (const [l, r] of WRK) if (Number(lv || 1) >= l) n = r; return n; };

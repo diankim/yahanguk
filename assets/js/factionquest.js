@@ -30,9 +30,11 @@ export function playDialogue(r, fid) {
       <div class="dlg-end">${r.extra || ''}${r.rank_name ? `<p class="hint good">${icon('flag', 14)} 지금 등급 · <b>${esc(r.rank_name)}</b></p>` : ''}${r.reward ? `<p class="hint">${icon('bag', 14)} 받은 것 · ${esc(r.reward)}</p>` : ''}${r.again ? `<p class="muted small">${esc(r.again)}</p>` : ''}<button class="btn primary" data-dlg-close>닫기</button></div>` });
   const box = $('.dlg-box', m), plate = $('.dlg-plate', m), text = $('.dlg-text', m), cnt = $('.dlg-count', m), end = $('.dlg-end', m), prev = $('.dlg-prev', m), nextBtn = $('.dlg-next', m);
   const show = () => {
-    const l = lines[i], who = l.s ? (r.cast?.[l.s]?.name || '') : '';
-    plate.textContent = who; plate.hidden = !who;
-    text.innerHTML = esc(fillLine(l.t)).replace(/\u0001([^\u0002]*)\u0002/g, '<s class="name-broken">$1</s>'); text.classList.toggle('narr', !l.s);
+    const l = lines[i], cut = Array.isArray(l.cut) ? l.cut : null, who = l.s ? (r.cast?.[l.s]?.name || '') + (l.via ? ` · ${l.via}` : '') : '';
+    plate.textContent = who; plate.hidden = !who || !!cut;
+    const fill = t => esc(fillLine(t)).replace(/\u0001([^\u0002]*)\u0002/g, '<s class="name-broken">$1</s>');
+    text.innerHTML = cut ? `<span class="dlg-cut${cut[0] === '다시' ? ' back' : ''}"><small>${fill(cut[0])}</small><b>${fill(cut[1] || '')}</b><span>${fill(cut[2] || '')}</span></span>` : fill(l.t);
+    text.classList.toggle('narr', !l.s && !cut); text.classList.toggle('cutline', !!cut);
     cnt.textContent = `${i + 1} / ${lines.length}`; prev.disabled = i === 0; nextBtn.disabled = i === lines.length - 1;
     if (i === lines.length - 1) end.classList.add('on');
   };

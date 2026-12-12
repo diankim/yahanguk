@@ -268,6 +268,8 @@ w("""do $c$ begin
   if exists (select 1 from public.world_region_monsters m, jsonb_object_keys(m.drops) k where not exists (select 1 from public.world_item_catalog c where c.item_id = k)) then
     raise exception '요괴 전리품에 없는 물품'; end if;
 end $c$;""")
+import gen_quest
+out += gen_quest.SQL
 w("select public.world_quest_label_refresh();")
 
 import gen_food

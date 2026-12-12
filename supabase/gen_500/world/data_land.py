@@ -178,7 +178,7 @@ NODES = {
         ['방벽 안 들어서는 틈'],
         ['비늘 돌 일어선 벽', '고운 모래 깔린 바닥'],
         ['바위손 그림자 아래', '벽 숨 쉬는 틈', '쓸려 간 모래 자국', '돌좀 파고든 벽'],
-        ['방벽 안 굽이 첫머리', '찬 바람 새는 틈', '비늘 겹친 큰 벽', '그리마 다니는 틈길', '무너진 벽 조각 더미', '모래 고인 웅덩이'],
+        ['방벽 안 굽이 첫머리', '찬 바람 새는 틈', '비늘 겹친 큰 벽', '갯강구 다니는 틈길', '무너진 벽 조각 더미', '모래 고인 웅덩이'],
         ['바위손 손바닥 아래', '방벽 가장 깊은 굽이', '벽이 숨 멈춘 자리', '비늘 가장 두꺼운 벽', '모래가 쓸려 드는 곳', '틈길 끝 막힌 벽', '방벽 새김 흐려진 곳', '물돌이목 쪽 물소리'],
     ],
 }
@@ -255,7 +255,7 @@ SPOT_POOL = {
                  'wood': [UT, 'wood', 'lumber', DS, 'charcoal']},
     'bu_town': {'supplies': [F_RAI, 'travel_ration', F_MEL, F_FLAT, 'highland_barley'], 'water': ['river_reed', F_MEL, EC, 'herbal_extract', F_RAI]},
     'bu_bend': {'ore': [EC, 'ore', 'raw_iron', 'charcoal', 'iron_ingot'], 'relics': ['seal_paper', EC, 'ward_fragment', 'raw_iron', 'lumber'],
-                'supplies': [EC, 'travel_ration', F_RAI, F_FLAT, 'charcoal']},
+                'supplies': [EC, 'travel_ration', F_RAI, F_FLAT, F_MEL]},
     'bu_ledge': {'spirit': [GP, 'spirit_dust', HW, 'ward_fragment', BM], 'herbs': [BM, 'herb', 'medicine_base', 'herbal_extract', GP],
                  'ore': [GP, 'ore', 'raw_iron', 'charcoal', EC]},
     'bu_lab': {'relics': [BP, 'seal_paper', 'ward_fragment', 'raw_iron', 'iron_ingot'], 'ore': ['ore', BP, 'raw_iron', 'iron_ingot', 'charcoal'],
@@ -382,7 +382,7 @@ MONSTERS = {
     ],
     'nk_wall': [
         ('h5_wall_1', '벽틈 돌좀', '무리 생물', 'common', 'swarm', 'swarm', '방벽 틈에 파고들어 사는 돌좀 떼다. 비늘 같은 돌조각을 갉아 고운 모래로 만들고, 벽이 숨 쉴 때 한꺼번에 쏟아져 나온다.', {WS: 1, HW: 1}),
-        ('h5_wall_2', '틈길 그리마', '숨는 생물', 'common', 'shadow', 'ambush', '벽 틈새 길만 골라 다니는 그리마다. 다리가 많아 소리 없이 빠르고, 틈에서 틈으로 건너뛰며 뒤를 노린다.', {SS: 1, HW: 1}),
+        ('h5_wall_2', '틈길 갯강구', '숨는 생물', 'common', 'shadow', 'ambush', '손가락만 한 납작한 잿빛 갯강구다. 양쪽 짧은 다리로 금 줄을 따라서만 사사삭 내달리고, 틈에서 틈으로 건너뛰며 뒤를 노린다.', {SS: 1, HW: 1}),
         ('h5_wall_3', '방벽에 기댄 파수꾼', '폭주한 존재', 'main', 'ghost', 'spectral', '방벽을 등지고 서서 안쪽을 지키다 이름이 흐려진 파수꾼이다. 벽이 무너질까 봐 등을 떼지 못하고, 다가오는 이에게 창만 겨눈다.', {WS: 2, HW: 2}),
         ('h5_wall_4', '비늘 돌 덩이', '요기가 뭉친 것', 'main', 'breaker', 'seal_breaker', '벽 비늘 돌조각에 기운이 엉겨 일어섰다. 휘두르는 팔에 벽 비늘이 우수수 떨어진다.', {WS: 2, SS: 1, HW: 1}),
         ('h5_wall_5', '바위손 손톱 밑 큰 가재', '지역 우두머리', 'guardian', 'shell', 'boss', '방벽을 누르는 바위손 손톱 밑에 사는 거대한 가재다. 바위손이 들썩일 때마다 집게를 들어 틈을 막는다.', {WS: 3, HW: 3, C: 1}),
@@ -404,7 +404,7 @@ GROUNDS = {
     'nk_reed': [('띠풀 갯벌', '흰올 띠풀이 깔린 갈대숲 들머리다.'), ('물 드는 갈대 골', '물이 들면 잠기는 갈대숲 안쪽이다.'), ('갈대숲 작은 석호', '늙은 바다악어가 사는 석호다.')],
     'nk_band': [('흰 띠 첫 층', '물보라가 오르는 바위턱 아래층이다.'), ('새김 드러나는 가운데 층', '물이 비켜 갈 때 방벽 새김이 드러나는 층이다.'), ('바깥 물목 경계 바위', '큰 투구게가 붙어 사는 물목 끝 바위다.')],
     'nk_turn': [('갈래 물길 첫 갈림', '지맥 뿌리 사이로 물길이 갈라지는 들머리다.'), ('빈 돌자리 둘레', '물보라를 맞는 빈 돌자리 둘레다.'), ('물 꺾이는 소', '늙은 메기가 사는 물목 가장 깊은 소다.')],
-    'nk_wall': [('비늘 돌 벽 아래', '비늘 돌이 일어선 방벽 안 들머리다.'), ('틈길 굽이', '그리마가 다니는 틈길과 무너진 벽 조각 둘레다.'), ('바위손 손바닥 아래', '큰 가재가 틈을 지키는 방벽 가장 깊은 굽이다.')],
+    'nk_wall': [('비늘 돌 벽 아래', '비늘 돌이 일어선 방벽 안 들머리다.'), ('틈길 굽이', '갯강구가 다니는 틈길과 무너진 벽 조각 둘레다.'), ('바위손 손바닥 아래', '큰 가재가 틈을 지키는 방벽 가장 깊은 굽이다.')],
 }
 
 FISH = [
@@ -569,4 +569,5 @@ SHOPS = {
     'nk_isle': [('tonic', 220, 10), ('ward_talisman', 270, 8), ('travel_ration', 170, 10), ('repair_kit', 0, 3), ('revival_charm', 1150, 1), ('reset_identity', 100, None),
                 ('mt_crab', 39, None), ('mt_yofish', 20, None)],
 }
-FISH_ALT = [('h5_spring_fish', 'r_hw_goby_crisp', {'fd_hw_coconut': 1}, 2), ('h5_lamp_fish', 'r_hw_lantern_skewer', {'fd_hw_citrus': 1}, 1)]
+FISH_ALT = [('h5_spring_fish', 'r_hw_goby_crisp', {'fd_hw_coconut': 1}, 2), ('h5_lamp_fish', 'r_hw_lantern_skewer', {'fd_hw_citrus': 1}, 1),
+            (F_MEL, 'r_hw_sweet_sticky_rice', {'fd_hw_coconut': 1, 'fd_hw_glutinous': 2}, 1)]

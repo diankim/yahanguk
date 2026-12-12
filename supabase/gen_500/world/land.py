@@ -7,7 +7,7 @@ import data_world as D4
 
 REF = json.load(open(os.path.join(HERE, 'ref/existing_names.json')))
 G = json.load(open(os.path.join(HERE, '../../gen_400/world/ref/mainland_graph.json')))
-SCRIPTS = os.path.join(HERE, '../../gen_part2/scripts_50/v4')
+SCRIPTS = os.path.join(HERE, '../../gen_part2/scripts_50/v5')
 QID = 'nrq_'
 errors, warns = [], []
 R = L.REGIONS
