@@ -4396,11 +4396,9 @@ b.dried { color: #c98a2b; }
 @media (hover: hover) and (pointer: fine) { .wr-tap.t { display: none; } .wr-tap.m { display: inline; } }
 .wr-room :is(.wr-gate, .wr-plate, .wr-lever, .wr-search, .wr-step, .wr-tablet, .wr-press, .wr-mirror, .wr-chest, .wr-bridge) { container-type: size; --art-top: calc(100% - min(100cqh, 100cqw * var(--ar, 1)) * (1 - var(--in, 0))); }
 .wr-room .wr-step { --ar: .7; } .wr-room .wr-mirror { --in: .3; } .wr-room .wr-bridge { --in: .55; } .wr-room .wr-plate { --in: .4; } .wr-room .wr-press { --in: .35; } .wr-room .wr-lever { --in: .15; }
-.wr-hot { position: absolute; left: 50%; top: var(--art-top, 0); z-index: 3; width: 14px; height: 19px; margin: -18px 0 0 -7px; background: var(--hot-pin) center / contain no-repeat; opacity: .85; pointer-events: none; }
+.wr-hot { position: absolute; left: 50%; top: var(--art-top, 0); z-index: 3; width: 14px; height: 19px; margin: -24px 0 0 -7px; background: var(--hot-pin) center / contain no-repeat; opacity: .85; pointer-events: none; }
 .wr-chest .wr-hot { left: 78%; }
 .wr-o:disabled .wr-hot, .wr-o.done .wr-hot, .wr-plate.mine .wr-hot { display: none; }
-.wr-n { position: absolute; left: 50%; top: var(--art-top, 0); z-index: 3; min-width: 16px; margin: -16px 0 0 -26px; padding: 0 4px; border-radius: 8px; background: rgba(20, 14, 10, .62); color: #f6ead2; font-size: 10.5px; font-weight: 700; line-height: 16px; text-align: center; pointer-events: none; }
-.wr-o.done .wr-n, .wr-o:disabled .wr-n { opacity: .5; }
 .wr-room .wr-plate.mine > svg, .wr-room .wr-bridge.done > svg { filter: drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)); }
 .wr-room .wr-plate.mine::after { content: '나'; position: absolute; right: -6px; top: var(--art-top, 0); margin-top: -8px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: var(--gold); color: var(--surface); font-size: 11px; font-weight: 800; }
 .wr-room .wr-plate .wr-num { fill: var(--text); } .wr-room .wr-plate .wr-top { fill: color-mix(in srgb, var(--wr-rock) 70%, var(--text)); } .wr-room .wr-plate.ok .wr-top { fill: color-mix(in srgb, var(--ok) 45%, var(--wr-rock)); }

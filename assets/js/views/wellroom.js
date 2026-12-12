@@ -47,7 +47,7 @@ const P = (x, y, w, h) => `left:${x / 4}%;top:${y / 2.5}%;width:${w / 4}%;height
 const live = attrs => /\bdisabled\b/.test(attrs) || /tabindex="-1"/.test(attrs) ? attrs : attrs.replace(/data-tip=/g, 'title=');
 const obj = (cls, [x, y, w, h], inner, attrs = '', vb = '0 0 40 40', extra = '') =>
   `<button type="button" class="wr-o ${cls}" style="${P(x, y, w, h)}" ${live(attrs)}><svg viewBox="${vb}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${inner}</svg>${extra}</button>`;
-const hot = n => `<i class="wr-hot" aria-hidden="true"></i>${n ? `<b class="wr-n" aria-hidden="true">${n}</b>` : ''}`;
+const hot = () => '<i class="wr-hot" aria-hidden="true"></i>';
 
 const ROOM = `<polygon class="wr-ceil" points="0,0 400,0 275,55 125,55"/>
   <polygon class="wr-wall" points="0,0 125,55 125,165 0,250"/>
@@ -201,7 +201,7 @@ function pzObjs(s, ui) {
     boxes.forEach((b, i) => {
       const n = i + 1, ord = z.order ? z.order.indexOf(n) + 1 : 0, heard = z.heard === n;
       o.push(obj(`wr-gate ${heard ? 'hint' : ''} ${ord && ord <= z.step ? 'done' : ''}`, b, `${ART.gate}${ord ? `<text x="20" y="27" class="wr-num">${ord}</text>` : heard ? '<text x="20" y="27" class="wr-num">?</text>' : ''}`,
-        `data-wr="sluice" data-n="${n}" data-tip="${esc(`${n}번 수문${heard ? ' · 이 뒤에서 물이 운다' : ''}${ord ? ` · ${ord}째` : ''}`)}"`, undefined, hot(n)));
+        `data-wr="sluice" data-n="${n}" data-tip="${esc(`${n}번 수문${heard ? ' · 이 뒤에서 물이 운다' : ''}${ord ? ` · ${ord}째` : ''}`)}"`, undefined, hot()));
     });
     o.push(`<span class="wr-level" style="${P(0, 250 - (z.rise || 0) * 22, 400, (z.rise || 0) * 22)}"></span>`);
   }
@@ -212,7 +212,7 @@ function pzObjs(s, ui) {
     [[60, 192, 100, 44], [240, 192, 100, 44]].forEach((b, i) => {
       const cur = w[i] + (z.lay?.[i] || 0), need = z.need?.[i] || 0, who = mem.filter(m => ids[m.id] === i + 1).map(m => m.name).join('·');
       o.push(obj(`wr-plate ${cur === need ? 'ok' : ''} ${ids[me.id] === i + 1 ? 'mine' : ''}`, b, `${ART.plate}<text x="20" y="28" class="wr-num">${cur}/${need}</text>`,
-        `data-wr="plate" data-n="${i + 1}" data-tip="${esc(`${i + 1}번 발판 · 무게 ${cur}/${need}${who ? `\n선 사람 · ${who}` : ''}`)}"`, undefined, hot(i + 1)));
+        `data-wr="plate" data-n="${i + 1}" data-tip="${esc(`${i + 1}번 발판 · 무게 ${cur}/${need}${who ? `\n선 사람 · ${who}` : ''}`)}"`, undefined, hot()));
     });
     o.push(obj('wr-press', [348, 124, 40, 56], ART.press, `data-wr="press" ${stuck ? 'disabled' : ''} data-tip="단추 누르기 · 무게가 틀리면 서 있던 사람이 작아짐"`, undefined, hot()));
   }
@@ -225,7 +225,7 @@ function pzObjs(s, ui) {
     for (let i = 1; i <= (z.n || 5); i++) {
       const v = info[i], done = pulled.includes(i);
       o.push(obj(`wr-lever ${v || ''} ${done ? 'done' : ''}`, [52 + (i - 1) * 62, 178, 48, 60], `${ART.lever}<text x="20" y="40" class="wr-num">${v === 'trap' ? '!' : v === 'right' ? '★' : v === 'safe' ? '○' : ''}</text>`,
-        `data-wr="lever" data-n="${i}" ${done ? 'disabled' : ''} data-tip="${esc(`${i}번 손잡이${v === 'trap' ? ' · 덫' : v === 'right' ? ' · 문을 여는 손잡이' : v === 'safe' ? ' · 덫은 아님' : ''}${done ? ' · 당겼음' : ''}`)}"`, undefined, hot(i)));
+        `data-wr="lever" data-n="${i}" ${done ? 'disabled' : ''} data-tip="${esc(`${i}번 손잡이${v === 'trap' ? ' · 덫' : v === 'right' ? ' · 문을 여는 손잡이' : v === 'safe' ? ' · 덫은 아님' : ''}${done ? ' · 당겼음' : ''}`)}"`, undefined, hot()));
     }
   }
   if (z.k === 'mirror') {
