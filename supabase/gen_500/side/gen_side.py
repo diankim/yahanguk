@@ -74,6 +74,8 @@ def npc_key(qid, name):
         return Q.KNOWN[name]
     if name in Q.NEW_NPCS:
         return Q.NEW_NPCS[name][0]
+    if name in REF['npcs']:
+        return REF['npcs'][name]
     return 'q:' + qid.split('_')[0] + '_' + hashlib.md5(name.encode()).hexdigest()[:6]
 
 
