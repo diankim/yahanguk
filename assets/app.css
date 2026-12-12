@@ -4395,6 +4395,7 @@ b.dried { color: #c98a2b; }
 .wr-tap.m { display: none; }
 @media (hover: hover) and (pointer: fine) { .wr-tap.t { display: none; } .wr-tap.m { display: inline; } }
 .wr-room :is(.wr-gate, .wr-plate, .wr-lever, .wr-search, .wr-step, .wr-tablet, .wr-press, .wr-mirror, .wr-chest, .wr-bridge) { container-type: size; --art-top: calc(100% - min(100cqh, 100cqw * var(--ar, 1)) * (1 - var(--in, 0))); }
+.wr-room .wr-s-jar { --in: .15; } .wr-room .wr-s-crack { --in: .1; } .wr-room .wr-s-pebbles { --in: .54; } .wr-room .wr-s-slab { --in: .6; } .wr-room .wr-s-niche { --in: .2; } .wr-room .wr-s-bucket { --in: .25; }
 .wr-room .wr-step { --ar: .7; } .wr-room .wr-mirror { --in: .3; } .wr-room .wr-bridge { --in: .55; } .wr-room .wr-plate { --in: .4; } .wr-room .wr-press { --in: .35; } .wr-room .wr-lever { --in: .15; }
 .wr-hot { position: absolute; left: 50%; top: var(--art-top, 0); z-index: 3; width: 14px; height: 19px; margin: -24px 0 0 -7px; background: var(--hot-pin) center / contain no-repeat; opacity: .85; pointer-events: none; }
 .wr-chest .wr-hot { left: 78%; }

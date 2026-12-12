@@ -162,7 +162,7 @@ export function roomHtml(s, ui) {
   if (ph === 'lock') {
     const l = s.lock || {}, tries = l.tries || 0, max = l.max || 6;
     const spots = [['jar', [20, 160, 54, 76]], ['crack', [36, 68, 50, 54]], ['pebbles', [92, 196, 54, 48]], ['slab', [176, 202, 50, 44]], ['niche', [312, 70, 50, 54]], ['bucket', [318, 168, 56, 70]]].slice(0, max);
-    spots.forEach(([a, box], i) => objs.push(obj(`wr-search ${i < tries ? 'done' : ''}`, box, ART[a], `data-wr="key" ${tries >= max || i < tries ? 'disabled' : ''} data-tip="${esc(i < tries ? '이미 뒤졌다' : `뒤져 열쇠 조각 찾기 · 헛짚으면 체력 −${R.num?.key_dmg ?? 10}`)}"`, undefined, hot())));
+    spots.forEach(([a, box], i) => objs.push(obj(`wr-search wr-s-${a} ${i < tries ? 'done' : ''}`, box, ART[a], `data-wr="key" ${tries >= max || i < tries ? 'disabled' : ''} data-tip="${esc(i < tries ? '이미 뒤졌다' : `뒤져 열쇠 조각 찾기 · 헛짚으면 체력 −${R.num?.key_dmg ?? 10}`)}"`, undefined, hot())));
   }
   if (s.pz && ph === s.pz.k) objs.push(...pzObjs(s, ui));
   if (ph === 'mimic') {
