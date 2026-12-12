@@ -197,7 +197,7 @@ function duBoard(s, live, moveTo) {
 }
 
 const MB_G = 46, MB_P = 4, MB_X = 8, MB_Y = 26;
-const MBT = s => T[s.boss] || T.cheonhyeong;
+const MBT = s => T[s.board?.ug?.act_boss || s.boss] || T.cheonhyeong;
 function mbGeo(s) {
   const g = s.board?.grid || {}, w = Number(g.w || 5), h = Number(g.h || 5), sub = g.sub, base = Number(sub?.base || 100), S = MB_G + MB_P;
   const subY = MB_Y + h * S + 26, subX = MB_X + (w - Number(sub?.w || 0)) * S;
@@ -249,7 +249,7 @@ function mbBoard(s, live, moveTo) {
   if (bc.length) {
     const xs = bc.map(p => p[0]), ys = bc.map(p => p[1]), x0 = Math.min(...xs) - MB_G / 2 + 2, y0 = Math.min(...ys) - MB_G / 2 + 2, x1 = Math.max(...xs) + MB_G / 2 - 2, y1 = Math.max(...ys) + MB_G / 2 - 2;
     const breath = hz.find(h => h.type === 'sweep' && /^T/.test(h.dir || '')), sw = hz.find(h => h.type === 'sweep');
-    marks += `<g class="mb-boss ${s.boss} ${breath ? 'breath' : ''} ${sw && due(sw) ? 'due' : ''}"><rect x="${fx(x0)}" y="${fx(y0)}" width="${fx(x1 - x0)}" height="${fx(y1 - y0)}" rx="${body.size ? 18 : 10}"/><text x="${fx((x0 + x1) / 2)}" y="${fx((y0 + y1) / 2 + 4)}">${esc(TB.boss.name)}</text></g>`;
+    marks += `<g class="mb-boss ${s.board?.ug?.act_boss || s.boss} ${breath ? 'breath' : ''} ${sw && due(sw) ? 'due' : ''}"><rect x="${fx(x0)}" y="${fx(y0)}" width="${fx(x1 - x0)}" height="${fx(y1 - y0)}" rx="${body.size ? 18 : 10}"/><text x="${fx((x0 + x1) / 2)}" y="${fx((y0 + y1) / 2 + 4)}">${esc(TB.boss.name)}</text></g>`;
   }
   if (G.sub) {
     const wx = Math.max(...[...wall].map(c => G.at(c)[0])) + MB_G / 2;
@@ -292,7 +292,7 @@ function mbBoard(s, live, moveTo) {
     ins.length ? `<b class="bad">${esc(gm.inside || '')}: ${ins.map(x => `${esc(x.m.name)}${x.left != null ? ` ${x.left}` : ''}`).join(', ')}</b>` : '',
     b.ob != null && Number(b.ob) < 1 ? `<span data-tip="${esc(gm.ob || '')}">${esc((gm.ob || '').split(' · ')[0])} ×${Number(b.ob)}</span>` : '',
     mim.length ? esc(`${gm.mimic || '흉내'} ${mim.map(([k, v]) => `${k} ${v.length}`).join(', ')}`) : '',
-    b.wipe && b.wipe !== 'done' ? `<b class="wm-name">「${esc(GD.boss?.[s.boss]?.ultimate?.wm_name || '전멸기')}」</b>` : ''];
+    b.wipe && b.wipe !== 'done' && gm.wipe ? `<b class="wm-name">「${esc(gm.wipe)}」</b>` : ''];
   return `<div class="sea-wrap mb-wrap"><svg class="sea-map mb-map ${s.boss}" viewBox="0 0 ${fx(G.W)} ${fx(G.H)}" role="img" aria-label="${esc(TB.boss.place)}">${TEL_DEFS}${top}${cells}${marks}${mm.trails.map(t => trailSvg(t, G.at)).join('')}${toks}${tags}${destMark}</svg>
     ${hint(s, live, moveTo, lines)}</div>`;
 }
