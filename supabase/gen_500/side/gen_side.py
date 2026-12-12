@@ -28,7 +28,6 @@ for r, rid, n1, _, _, n2, _, _ in L.SPECIALS:
     Q.ITEM[n1] = f'sp_{r}_1'
     Q.ITEM[n2] = f'sp_{r}_2'
 
-CHAIN_CAT = {'nrc_ud': '연담·여운비와 단비', 'nrc_wolha': '연담·월하', 'nrc_hisu': '연담·희수'}
 SAFE = {'gr_city', 'rb_spring', 'bu_town', 'nk_isle', 'pd_city', 'ho_city', 'bs_town', 'jb_village', 'nm_village', 'dm_city'}
 
 REWARD = {
@@ -178,9 +177,8 @@ def build():
                 names[nm] = k
                 if k.startswith('q:nrs_') or k.startswith('q:nrc_'):
                     npcs[k] = (nm, bio or f"{q['at']} 사람.")
-            chain = next((c for p, c in CHAIN_CAT.items() if qid.startswith(p)), None)
             parts = q['cat'].split('·') if q['cat'] else ['']
-            cat = chain or (parts[0] + '·' + parts[-1])
+            cat = q['cat'] if parts[0] == '연담' else (parts[0] + '·' + parts[-1])
             region = Q.place(q['at'])
             quests.append(dict(id=qid, cat=cat, title=q['title'], summary=q['summary'], region=region, after=q['after'], items=REWARD.get(qid, {})))
             if qid not in REWARD and not qid.startswith('nrc_'): errors.append(f'{qid} 보상 표 없음')
