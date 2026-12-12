@@ -165,7 +165,7 @@ function draw() {
   const stat = (ic, txt, tip) => `<span ${tip ? `data-tip="${esc(tip)}"` : ''}>${icon(ic, 13)}${txt}</span>`;
   el.innerHTML = `${head(s)}<div class="wl-wrap">
     <section class="panel wl-main"><div class="panel-body">
-      <div class="wr-stats">${stat('down', `${s.floor || 0}<small>/${s.bottom}층</small>`, `${s.start || 1}층에서 내려옴 · 바닥 ${s.bottom}층\n${WELL.floor}`)}${stat('flag', `쉼돌 ${s.state?.stone || 0}`, WELL.save)}${stat('token', fmt.num(s.state?.tokens || 0), WELL.token)}
+      <div class="wr-stats">${stat('down', `${s.floor || 0}<small>/${s.bottom}층</small>`, `${s.start || 1}층에서 내려옴 · 바닥 ${s.bottom}층\n${WELL.floor}`)}${stat('flag', `쉼돌 ${s.state?.stone || 0}`, WELL.save)}${stat('token', fmt.num(s.state?.tokens || 0), WELL.token)}${active ? `<span class="${s.cursed >= (s.curse_cap || 3) - 1 ? 'bad' : ''}" data-tip="${esc(WELL.curseCap)}">${icon('bolt', 13)}${esc(WELL.curseLine(s.cursed || 0, s.curse_cap || 3))}</span>` : ''}${active && s.grow ? `<span class="bad" data-tip="${esc(WELL.grow)}">${icon('flame', 13)}${esc(WELL.growLine(s.grow))}</span>` : ''}
         ${active ? `<button type="button" class="wr-exit" id="wl-exit" title="우물을 나서기 · 쉼돌·도구·기운은 저장">${icon('logout', 14)}<span>나서기</span></button>` : ''}</div>
       ${showRoom ? `<div id="wr-slot"></div><p class="wr-cap">${capHtml(s)}</p>` : endHtml(s)}
       ${active && s.phase !== 'gather' ? handHtml(me, s, { flame: icon('flame', 14) }) : ''}

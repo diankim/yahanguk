@@ -37,16 +37,18 @@ declare ru jsonb := public.world_well_rules(); r public.world_bijang_runs%rowtyp
   wk date := public.world_merit_week(); wkm text[]; hard jsonb; m record; mon public.world_region_monsters%rowtype; lv int; hp int; v_atk int; df int; v_intent text;
   rk text; fid uuid; lead uuid; mates uuid[]; u uuid; nm text; cnt int; mul numeric; lines jsonb := '[]'::jsonb; f public.world_pfights%rowtype; tk int;
   st public.world_well_state%rowtype; rel jsonb; ok boolean; i int; psize int; num jsonb := ru -> 'num'; dep jsonb := ru -> 'depth'; sn jsonb; ch public.world_characters%rowtype; tg_on text[];
+  gk text; gkc jsonb; gl jsonb; gr int;
 begin
   perform set_config('yh.well', '1', true);
   select * into r from public.world_bijang_runs where run_id = p_run;
+  if r.status = 'end' and p_step not in ('out', 'end', 'gen') then return null; end if;
   w := r.well;
   select array_agg(q.mk order by md5(wk::text || q.mk)) into wkm from (select mk from jsonb_object_keys(ru -> 'mechs') mk where ru -> 'mechs' -> mk ->> 'kind' <> 'stairs' order by md5(wk::text || mk) limit (ru ->> 'week_n')::int) q;
 
   if p_step = 'gen' then
     n := (p_arg ->> 'floor')::int;
     select (c ->> 1)::int into k from jsonb_array_elements(ru -> 'count') c where (c ->> 0)::int <= n order by (c ->> 0)::int desc limit 1;
-    k := k + coalesce((w ->> 'more')::int, 0);
+    k := k + coalesce((w ->> 'more')::int, 0) + least((ru -> 'grow' ->> 'max')::int, coalesce((w ->> 'grow')::int, 0));
     if n % (ru -> 'rest' ->> 'every')::int = (ru -> 'rest' ->> 'at')::int then
       return jsonb_build_object('floor', n, 'mechs', '[]'::jsonb, 'rest', true);
     end if;
@@ -83,7 +85,7 @@ begin
   if p_step = 'enter' then
     t := p_arg;
     n := (t ->> 'floor')::int;
-    w := (w - 'trap' - 'lock' - 'mimic' - 'next' - 'acts' - 'revived' - 'shown' - 'reveal' - 'called' - 'boss' - 'rest' - 'skip' - 'pz' - 'more' - 'lost')
+    w := (w - 'trap' - 'lock' - 'mimic' - 'next' - 'acts' - 'revived' - 'shown' - 'reveal' - 'called' - 'boss' - 'rest' - 'skip' - 'pz' - 'more' - 'lost' - 'gm' - 'failed')
       || jsonb_build_object('floor', n, 'mechs', case when coalesce((t ->> 'hard')::boolean, false) then t -> 'alt' else coalesce(t -> 'mechs', '[]'::jsonb) end,
         'hard', coalesce((t ->> 'hard')::boolean, false), 'off', '[]'::jsonb, 'at', now(), 'boss', coalesce((t ->> 'boss')::boolean, false),
         'rest', coalesce((t ->> 'rest')::boolean, false), 'week', coalesce(t -> 'week', '[]'::jsonb));
@@ -101,6 +103,10 @@ begin
       update public.world_characters c set health = least(100, c.health + (ru -> 'rest' ->> 'hp')::int), spiritual_power = least(100, c.spiritual_power + (ru -> 'rest' ->> 'sp')::int), updated_at = now()
         from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and c.owner_id = b.owner_id and c.downed_at is null;
       lines := lines || jsonb_build_array('맑은 물이 고인 쉼터다. 모두 숨을 돌렸다(체력·영력 +' || (ru -> 'rest' ->> 'hp') || ', 걸린 우물 상태가 풀렸다).');
+      if coalesce((w ->> 'grow')::int, 0) > 0 then
+        w := w || jsonb_build_object('grow', greatest(0, (w ->> 'grow')::int - (ru -> 'grow' ->> 'rest')::int));
+        lines := lines || jsonb_build_array('맑은 물에 불어난 물살이 가라앉았다(층마다 더 걸리는 수법 ' || (w ->> 'grow') || ').');
+      end if;
       update public.world_bijang_members b set well = b.well || jsonb_build_object('tk', coalesce((b.well ->> 'tk')::int, 0) + public.world_well_got(b.owner_id, n, false, false))
        where b.run_id = p_run and b.entered and b.well ->> 'out' is null;
       w := w || jsonb_build_object('phase', 'rest');
@@ -171,13 +177,22 @@ begin
     end if;
     lead := case when r.leader_id = any(mates) then r.leader_id else mates[1] end;
     rk := case when coalesce((p_arg ->> 'boss')::boolean, false) then 'guardian' else 'elite' end;
+    gk := coalesce(p_arg ->> 'gk', p_arg ->> 'mult', case when rk = 'guardian' then 'boss' else 'elite' end);
+    if p_arg ? 'mon' or not ru -> 'gk' ? gk then w := w - 'gm';
+    else
+      gkc := ru -> 'gk' -> gk;
+      select jsonb_agg(q) into gl from (select q from jsonb_array_elements_text(gkc -> 'pool') q order by random() limit (gkc ->> 'n')::int) z;
+      w := w || jsonb_build_object('gm', jsonb_build_object('kind', gk, 'list', gl, 'i', 0, 'at', 1, 'due', 2, 'limit', (gkc ->> 'limit')::int, 'done', 0, 'acts', '{}'::jsonb,
+        'tgt', case when gl ->> 0 = 'wash' then mates[1 + floor(random() * array_length(mates, 1))::int] end));
+    end if;
+    if gk = 'gate' or coalesce((p_arg ->> 'fail')::boolean, false) then w := w || '{"failed": true}'::jsonb; end if;
     n := coalesce((w ->> 'floor')::int, 1);
     select * into mon from public.world_region_monsters x where x.region_id in (select jsonb_array_elements_text(ru -> 'mon_regions'))
        and case when p_arg ? 'mon' then x.monster_id = p_arg ->> 'mon' when rk = 'guardian' then x.role = 'guardian' else x.role in ('common', 'main') end
      order by -ln(greatest(random(), 1e-9)) / (1 + case when n >= (dep ->> 'gim_from')::int then (dep ->> 'gim_w')::numeric
        * (select count(*) from public.world_monster_gimmicks g where g.kind_key = x.kind and (dep -> 'gim_types') ? g.gtype) else 0 end) limit 1;
     lv := (ru ->> 'mlv')::int;
-    t := ru -> 'guard' -> coalesce(p_arg ->> 'mult', case when rk = 'guardian' then 'boss' else 'elite' end);
+    t := ru -> 'guard' -> case when ru -> 'guard' ? gk then gk when rk = 'guardian' then 'boss' else 'elite' end;
     hp := round((70 + lv * 14) * (t ->> 0)::numeric);
     v_atk := round((8 + lv * 1.1) * (t ->> 1)::numeric * (100 + coalesce((p_arg ->> 'atk_pct')::numeric, 0)) / 100);
     df := round(lv * 0.6 * case when mon.mechanic_key = 'armored' then 2 else 1 end);
@@ -187,7 +202,7 @@ begin
     select character_name into nm from public.world_characters where owner_id = lead;
     insert into public.world_pfights(party_id, region_id, leader_id, monster_id, monster_name, rank, mlevel, base_hp, max_hp, hp, intent, fx, gather_ends, log)
     values (r.party_id, ru ->> 'region', lead, mon.monster_id, mon.monster_name, rk, lv, hp, round(hp * (1 + (ru -> 'guard' ->> 'join')::numeric * (cnt - 1))), greatest(1, round(hp * mul)), v_intent, '{}'::jsonb, now(),
-      jsonb_build_array(coalesce(w ->> 'floor', '?') || '층 · ' || mon.monster_name || '이(가) 길을 막았다.'))
+      jsonb_build_array(coalesce(w ->> 'floor', '?') || '층 · ' || mon.monster_name || '이(가) 길을 막았다.' || case when w ? 'gm' then ' ' || (ru ->> 'gm_hold') else '' end))
     returning fight_id into fid;
     foreach u in array mates loop
       insert into public.world_active_encounters(owner_id, region_id, monster_id, current_hp, max_hp, defeated, fled, started_at, updated_at,
@@ -246,10 +261,12 @@ begin
 
   if p_step = 'clear' and coalesce((p_arg ->> 'lost')::boolean, false) then
     n := (w ->> 'floor')::int;
-    w := w || jsonb_build_object('phase', 'chest', 'slid', true, 'floor', n - 1);
+    gr := least((ru -> 'grow' ->> 'max')::int, coalesce((w ->> 'grow')::int, 0) + (ru -> 'grow' ->> 'fail')::int);
+    w := w || jsonb_build_object('phase', 'chest', 'slid', true, 'floor', n - 1, 'grow', gr);
     update public.world_bijang_runs set well = w, status = 'room', fight_id = null, updated_at = now() where run_id = p_run;
     update public.world_bijang_members set well = well - 'offer' - 'extra' where run_id = p_run and entered and well ->> 'out' is null;
-    perform public.world_bijang_say(p_run, jsonb_build_array('물길을 잘못 들어 길을 잃었다. 같은 깊이(' || n || '층)를 한 번 더 지나야 한다.'));
+    perform public.world_bijang_say(p_run, jsonb_build_array('물길을 잘못 들어 길을 잃었다. 같은 깊이(' || n || '층)를 한 번 더 지나야 한다.',
+      '헤맨 물살이 불어난다 — 이 바퀴 동안 층마다 수법이 ' || gr || '개 더 걸린다.'));
     perform public.world_well_floor(p_run, 'stairs');
     return null;
   end if;
@@ -277,13 +294,28 @@ begin
       update public.world_bijang_runs set well = well || jsonb_build_object('more', coalesce((well ->> 'more')::int, 0) + 1) where run_id = p_run;
       lines := lines || jsonb_build_array('물이 어지러워져 다음 층에 수법 하나가 더 걸린다.');
     end if;
+    if p_arg ->> 'k' in ('more', 'lose_aura') and not coalesce((p_arg ->> 'nofail')::boolean, false) then update public.world_bijang_runs set well = well || '{"failed": true}'::jsonb where run_id = p_run; end if;
     if jsonb_array_length(lines) > 0 then perform public.world_bijang_say(p_run, lines); end if;
+    if ru -> 'curses' ? (p_arg ->> 'k') and public.world_well_floor(p_run, 'cursed') ->> 'over' = 'true' then
+      perform public.world_well_floor(p_run, 'end', jsonb_build_object('result', 'lost', 'line', '우물 상태가 ' || (ru -> 'curse_cap' ->> 'n') || '겹 쌓여 이름이 흐려졌다. 모두 우물 밖으로 떠밀려 나왔다.'));
+    end if;
     return null;
+  end if;
+
+  if p_step = 'cursed' then
+    cnt := (select count(*) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z
+      where b.run_id = p_run and b.entered and b.well ->> 'out' is null and ru -> 'curses' ? z);
+    return jsonb_build_object('n', cnt, 'cap', (ru -> 'curse_cap' ->> 'n')::int, 'over', cnt >= (ru -> 'curse_cap' ->> 'n')::int);
   end if;
 
   if p_step = 'clear' then
     n := (w ->> 'floor')::int;
     lines := jsonb_build_array(n || '층을 넘겼다.');
+    if coalesce((w ->> 'failed')::boolean, false) then
+      gr := least((ru -> 'grow' ->> 'max')::int, coalesce((w ->> 'grow')::int, 0) + (ru -> 'grow' ->> 'fail')::int);
+      w := w || jsonb_build_object('grow', gr);
+      lines := lines || jsonb_build_array('실수로 흐트러진 물살이 불어난다 — 이 바퀴 동안 층마다 수법이 ' || gr || '개 더 걸린다(쉬는 방에서 가라앉음).');
+    end if;
     for m in select b.* from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null loop
       t := m.well;
       tk := public.world_well_got(m.owner_id, n, coalesce((w ->> 'boss')::boolean, false), jsonb_array_length(coalesce(w -> 'week', '[]'::jsonb)) > 0);
@@ -377,7 +409,7 @@ begin
       if hp is distinct from ch.health then update public.world_characters set health = hp, updated_at = now() where owner_id = u; end if;
       return jsonb_build_object('alive', true);
     end if;
-    if coalesce((m.well -> 'arm' ->> 'feather')::boolean, false) then
+    if coalesce((m.well -> 'arm' ->> 'feather')::boolean, false) and not coalesce((p_arg ->> 'sure')::boolean, false) then
       update public.world_characters set health = (num ->> 'feather')::int, downed_at = null, updated_at = now() where owner_id = u;
       update public.world_bijang_members set well = jsonb_set(well, '{arm}', (well -> 'arm') - 'feather') where run_id = p_run and owner_id = u;
       perform public.world_bijang_say(p_run, jsonb_build_array(m.name || ' · 되살림 깃이 타올라 다시 일어섰다.'));

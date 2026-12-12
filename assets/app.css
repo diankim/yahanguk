@@ -5354,3 +5354,14 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .wr-level { position: absolute; z-index: 1; background: color-mix(in srgb, var(--wr-water) 45%, transparent); pointer-events: none; transition: top .4s, height .4s; }
 .wr-dirs tspan.done { opacity: .4; }
 .wr-bridge.done > svg { opacity: .6; }
+.wl-gm { display: grid; gap: 3px; padding: 6px 8px; border: var(--bw, 1px) solid color-mix(in srgb, var(--gold) 45%, var(--line)); border-radius: var(--r-sm); background: color-mix(in srgb, var(--gold) 6%, var(--surface)); }
+.wl-gm.due { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
+.wl-gm.clear { border-color: var(--ok); }
+.wl-gm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: calc(12.5px * var(--fz, 1)); }
+.wl-gm-steps { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.wl-gm-steps li { padding: 0 6px; border: var(--bw, 1px) solid var(--line); border-radius: 999px; font-size: calc(11px * var(--fz, 1)); }
+.wl-gm-steps li.now { border-color: var(--gold); color: var(--gold); } .wl-gm-steps li.done { opacity: .55; text-decoration: line-through; }
+.wl-gm-tell { margin: 0; font-size: calc(13px * var(--fz, 1)); line-height: 1.45; } .wl-gm-tell.ok { color: var(--ok); }
+.wl-gm-solve { margin: 0; } .wl-gm-row { display: flex; gap: 6px; }
+.wl-gm-cap { display: inline-flex; align-items: center; gap: 3px; font-size: calc(11.5px * var(--fz, 1)); } .wl-gm-cap.bad { color: var(--bad); }
+.wl-gm-head .wl-gm-cap:first-of-type { margin-left: auto; }

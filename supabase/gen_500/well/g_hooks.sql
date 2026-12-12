@@ -114,6 +114,11 @@ select pg_temp.yh_fix('world_battle_action(text,text)', array[
   $a$IF coalesce((inv ->> 'revival_charm')::int, 0) > 0 AND NOT coalesce((v_pfx ->> 'revived')::boolean, false) AND NOT coalesce((a.pfx ->> 'well')::boolean, false) THEN$a$,
   $a$    VALUES (uid, c.character_name, 'battle_lost', m.monster_name || '에게 쓰러졌습니다.', jsonb_build_object('region_id', a.region_id, 'monster_id', m.monster_id));$a$,
   $a$    SELECT uid, c.character_name, 'battle_lost', m.monster_name || '에게 쓰러졌습니다.', jsonb_build_object('region_id', a.region_id, 'monster_id', m.monster_id) WHERE NOT coalesce((a.pfx ->> 'well')::boolean, false);$a$,
+  $a$  v_pfx := v_pfx - 'bound'; v_fx := v_fx - 'evade' - 'thorns' - 'mirror';
+  IF a.current_hp <= 0 THEN$a$,
+  $a$  v_pfx := v_pfx - 'bound'; v_fx := v_fx - 'evade' - 'thorns' - 'mirror';
+  IF a.current_hp <= 0 AND coalesce(current_setting('yh.well_hold', true), '') = '1' THEN a.current_hp := 1; END IF;
+  IF a.current_hp <= 0 THEN$a$,
   $a$sig := public.world_gear_roll(m.mechanic_key, a.mlevel, a.rank, rare);$a$,
   $a$sig := CASE WHEN coalesce((a.pfx ->> 'well')::boolean, false) OR coalesce(current_setting('yh.well', true), '') = '1' THEN NULL ELSE public.world_gear_roll(m.mechanic_key, a.mlevel, a.rank, rare) END;$a$,
   $a$lines := lines || jsonb_build_array('이야기를 따라 흘러든 요괴라 거둘 것이 남지 않았다.');$a$,

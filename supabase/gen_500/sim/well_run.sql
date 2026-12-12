@@ -132,7 +132,16 @@ begin
   select job_key, health into j, hp from public.world_characters where owner_id = u;
   tank := public.yh_bot_role(j) = 'tank';
   if p_pol = 'none' then return 0; end if;
-  if 'blur' = any(public.yh_w_known(w)) and not coalesce((w ->> 'called')::boolean, false) and r.status = 'fight' and public.yh_w_follow(p_pol) then
+  if r.status = 'fight' and jsonb_typeof(w -> 'gm') = 'object' and not coalesce((w -> 'gm' ->> 'clear')::boolean, false) and w -> 'gm' -> 'list' ->> (w -> 'gm' ->> 'i')::int = 'name'
+     and coalesce((w -> 'gm' ->> 'called')::int, 0) < (w -> 'gm' ->> 'at')::int and not coalesce(mw -> 'cur', '{}'::jsonb) ? 'toad'
+     and (select f.round from public.world_pfights f where f.fight_id = r.fight_id) between (w -> 'gm' ->> 'at')::int and (w -> 'gm' ->> 'due')::int
+     and (not ('fog' = any(public.world_well_on(w)) and not coalesce((w ->> 'shown')::boolean, false) and not coalesce((w ->> 'reveal')::boolean, false))
+          or (select f.round from public.world_pfights f where f.fight_id = r.fight_id) >= (w -> 'gm' ->> 'due')::int)
+     and public.yh_w_follow(p_pol) then
+    if public.yh_w_try(u, 'call', jsonb_build_object('run', p_run)) is null then n := n + 1; end if;
+  end if;
+  if ('blur' = any(public.yh_w_known(w)) or ('blur' = any(public.world_well_on(w)) and (select f.round from public.world_pfights f where f.fight_id = r.fight_id) >= 2))
+     and not coalesce((w ->> 'called')::boolean, false) and r.status = 'fight' and public.yh_w_follow(p_pol) then
     if public.yh_w_try(u, 'call', jsonb_build_object('run', p_run)) is null then n := n + 1; end if;
   end if;
   hand := array(select jsonb_array_elements_text(coalesce(mw -> 'hand', '[]'::jsonb)));
@@ -147,6 +156,8 @@ begin
       when 'echo' then w ->> 'phase' in ('sluice', 'tablet') or 'blur' = any(kn) or ('fog' = any(on_) and not coalesce((w ->> 'shown')::boolean, false) and not coalesce((w ->> 'reveal')::boolean, false) and not 'lamp' = any(hand))
       when 'channel' then 'fast' = any(kn)
       when 'incense' then 'poison' = any(kn) or coalesce(mw -> 'cur', '{}'::jsonb) ? 'toad'
+        or (r.status = 'fight' and jsonb_typeof(w -> 'gm') = 'object' and not coalesce((w -> 'gm' ->> 'clear')::boolean, false) and w -> 'gm' -> 'list' ->> (w -> 'gm' ->> 'i')::int = 'wash'
+            and coalesce((w -> 'gm' ->> 'washed')::int, 0) < (w -> 'gm' ->> 'at')::int)
       when 'mirror' then w ->> 'phase' = 'mirror' or 'shadow' = any(kn) or (w ->> 'phase' = 'mimic' and not coalesce((w -> 'mimic' ->> 'lit')::boolean, false))
       when 'breath' then 'stagnant' = any(kn) and not tank
       when 'stake' then 'tide' = any(kn) or w ->> 'phase' = 'bridge'
@@ -191,7 +202,7 @@ end $f$;
 
 create or replace function public.yh_w_choose(p_run uuid, fid uuid, u uuid, p_pol text) returns jsonb language plpgsql as $f$
 declare w jsonb; f public.world_pfights%rowtype; c public.world_characters%rowtype; e public.world_active_encounters%rowtype; kn text[]; tg text[]; mw jsonb; act text := 'attack'; itm text;
-  tank boolean; shown boolean; used jsonb; reverse_ boolean; skill_ok boolean; pf jsonb;
+  tank boolean; shown boolean; used jsonb; reverse_ boolean; skill_ok boolean; pf jsonb; gm jsonb; gk text; lockact boolean := false; see boolean;
 begin
   select well into w from public.world_bijang_runs where run_id = p_run;
   select * into f from public.world_pfights where fight_id = fid;
@@ -215,7 +226,18 @@ begin
   elsif skill_ok then act := 'skill';
   end if;
   if act = 'item' and coalesce((mw -> 'arm' ->> 'morph')::boolean, false) then act := 'attack'; end if;
-  if p_pol <> 'none' and 'echo' = any(kn) and public.yh_w_follow(p_pol) then
+  gm := w -> 'gm';
+  if p_pol <> 'none' and jsonb_typeof(gm) = 'object' and not coalesce((gm ->> 'clear')::boolean, false) and public.yh_w_follow(p_pol) then
+    gk := gm -> 'list' ->> (gm ->> 'i')::int;
+    see := not ('fog' = any(public.world_well_on(w)) and not coalesce((w ->> 'shown')::boolean, false) and not coalesce((w ->> 'reveal')::boolean, false)) or f.round >= (gm ->> 'due')::int;
+    if see and gk = 'brace' and f.round = (gm ->> 'due')::int and not exists (select 1 from jsonb_each_text(coalesce(gm -> 'acts' -> (gm ->> 'due'), '{}'::jsonb)) v where v.value = 'guard') then
+      act := 'guard'; lockact := true;
+    elsif see and gk = 'still' and f.round = (gm ->> 'due')::int and act in ('attack', 'skill') then act := 'guard'; lockact := true;
+    elsif see and gk = 'wash' and gm ->> 'tgt' = u::text and f.round between (gm ->> 'at')::int and (gm ->> 'due')::int and coalesce((gm ->> 'washed')::int, 0) < (gm ->> 'at')::int
+      and itm is not null and not coalesce((mw -> 'arm' ->> 'morph')::boolean, false) and not coalesce(mw -> 'cur', '{}'::jsonb) ? 'bound' then act := 'item'; lockact := true;
+    end if;
+  end if;
+  if not lockact and p_pol <> 'none' and 'echo' = any(kn) and public.yh_w_follow(p_pol) then
     used := coalesce(w -> 'acts' -> f.round::text, '[]'::jsonb);
     if used ? act and (act <> 'guard' or 'echo_fast' = any(tg)) then
       act := case when not used ? 'attack' then 'attack' when not used ? 'skill' and skill_ok then 'skill'
@@ -280,8 +302,8 @@ begin
       select * into f from public.world_pfights where fight_id = r.fight_id;
       if f.status = 'fight' and f.round > 400 then ended := 'long_fight'; res := coalesce(res, '{}') || jsonb_build_object('long_fight', jsonb_build_object('floor', w ->> 'floor', 'hp', f.hp, 'max', f.max_hp, 'mechs', w -> 'mechs')); exit; end if;
       if f.status = 'fight' and f.turn_id is not null then
-        if done_floor not like '%' || r.fight_id::text || f.turn_id::text || '%' then
-          done_floor := right(done_floor, 2000) || r.fight_id::text || f.turn_id::text || ';';
+        if done_floor not like '%' || r.fight_id::text || f.turn_id::text || ':' || f.round || ';%' then
+          done_floor := right(done_floor, 2000) || r.fight_id::text || f.turn_id::text || ':' || f.round || ';';
           perform public.yh_w_burn(rid, p_pol);
           perform public.yh_w_tools(rid, f.turn_id, p_pol, fsecs);
         elsif (select health from public.world_characters where owner_id = f.turn_id) < 45 then
@@ -430,6 +452,8 @@ begin
       err := public.yh_w_try(u, 'tick', jsonb_build_object('run', rid));
       perform public.yh_w_as(u); perform public.world_well_view(rid);
     end if;
+    cnt := cnt || jsonb_build_object('grow_max', greatest(coalesce((cnt ->> 'grow_max')::int, 0), coalesce((w ->> 'grow')::int, 0)),
+      'cursed_max', greatest(coalesce((cnt ->> 'cursed_max')::int, 0), (select count(*) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z where b.run_id = rid and b.entered and b.well ->> 'out' is null)::int));
     if sig = last then stall := stall + 1; else stall := 0; end if;
     last := sig;
     commit;
@@ -453,6 +477,10 @@ begin
   select coalesce(sum(tokens), 0) into tok1 from public.world_well_state where owner_id = any(p_ids);
   select coalesce(sum(coalesce((inventory ->> 'banyo_salve')::int, 0) + coalesce((inventory ->> 'grand_pill')::int, 0) + coalesce((inventory ->> 'rejuv_pill')::int, 0)), 0) into inv1 from public.world_characters where owner_id = any(p_ids);
   select (select coalesce(max((b.well ->> 'deep')::int), 0) from public.world_bijang_members b where b.run_id = rid) into tries;
+  cnt := cnt || jsonb_build_object('curse_end', exists (select 1 from jsonb_array_elements_text(coalesce((select log from public.world_bijang_runs where run_id = rid), '[]'::jsonb)) xl where xl like '%이름이 흐려졌다%'),
+    'wipe', (select count(*) from public.world_pfights pf0 join public.world_bijang_fights bf on bf.fight_id = pf0.fight_id, jsonb_array_elements_text(pf0.log) xl where bf.run_id = rid and xl like '물이 우물 목까지%'),
+    'gm_miss', (select count(*) from public.world_pfights pf0 join public.world_bijang_fights bf on bf.fight_id = pf0.fight_id, jsonb_array_elements_text(pf0.log) xl where bf.run_id = rid and xl like '「%」 · %' and xl not like '%풀었%' and xl not like '%받아 냈%' and xl not like '%되찾았%' and xl not like '%깨졌다%' and xl not like '%씻어 냈%'),
+    'gm_ok', (select count(*) from public.world_pfights pf0 join public.world_bijang_fights bf on bf.fight_id = pf0.fight_id, jsonb_array_elements_text(pf0.log) xl where bf.run_id = rid and xl like '「%」 · %' and (xl like '%받아 냈%' or xl like '%되찾았%' or xl like '%깨졌다%' or xl like '%씻어 냈%')));
   lastlog := (select jsonb_agg(x) from (select x from jsonb_array_elements(coalesce((select log from public.world_bijang_runs where run_id = rid), '[]'::jsonb)) with ordinality t(x, o) order by o desc limit 8) z);
   res := coalesce(res, '{}') || jsonb_build_object('run', rid, 'start', start_floor, 'deep', tries, 'result', coalesce(r.result, ended), 'turns', turns, 'floors', floors, 'secs', secs,
     'tokens', tok1 - tok0, 'items', inv0 - inv1, 'deaths', deaths, 'cnt', cnt, 'lastlog', lastlog, 'stone', (select (lap ->> 'stone')::int from public.world_well_state where owner_id = p_ids[1]));
