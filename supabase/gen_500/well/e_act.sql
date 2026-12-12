@@ -97,7 +97,7 @@ begin
          'gates', (ru -> 'num' ->> 'gates')::int, 'rise_max', (ru -> 'num' ->> 'rise_max')::int, 'feels', (ru -> 'num' ->> 'feels')::int) end,
     'mimic', case when w -> 'mimic' is not null then jsonb_build_object('known', case when coalesce((w -> 'mimic' ->> 'lit')::boolean, false) then (w -> 'mimic' ->> 'is')::boolean end,
        'peeked', coalesce(w -> 'mimic' -> 'seen', '{}'::jsonb) ? uid::text, 'peek_ok', not ('fog' = any(mon) and 'mimic' = any(mon))) end,
-    'fight', case when f.fight_id is not null then jsonb_build_object('id', f.fight_id, 'status', f.status, 'monster', f.monster_name, 'rank', f.rank, 'hp', f.hp, 'max_hp', f.max_hp,
+    'fight', case when f.fight_id is not null then jsonb_build_object('id', f.fight_id, 'status', f.status, 'monster', f.monster_name, 'rank', f.rank, 'kname', ru -> 'gk' -> (w -> 'gm' ->> 'kind') ->> 'name', 'hp', f.hp, 'max_hp', f.max_hp,
        'mine', exists (select 1 from public.world_pfight_members pm where pm.fight_id = f.fight_id and pm.owner_id = uid and pm.out_reason is null)) end,
     'me', jsonb_build_object('id', uid, 'member', me.owner_id is not null, 'entered', coalesce(me.entered, false), 'out', me.well ->> 'out',
        'hand', (select coalesce(jsonb_agg(jsonb_build_object('k', h, 'name', tools -> h ->> 'name', 'use', tools -> h ->> 'use', 'desc', tools -> h ->> 'desc', 'used', coalesce(me.well -> 'used', '[]'::jsonb) ? h)), '[]'::jsonb)

@@ -3,7 +3,7 @@ create or replace function public.world_well_hook(p_fight uuid, p_uid uuid, p_st
 declare rid uuid; w jsonb; mw jsonb; ru jsonb; num jsonb; mon text[]; a text; lines jsonb := '[]'::jsonb; nm text; f public.world_pfights%rowtype;
   rr jsonb; hb int; sb int; hp int; sp int; mh int; mb int; dm int; tk int; aura int; job text; push uuid; arm jsonb; d int; tg jsonb; tools jsonb; shown boolean;
   tg_on text[]; xd int := 0; cur jsonb; ps int; sf int; st jsonb; sx int; atk int; tgt uuid;
-  g jsonb; gk2 text; gp jsonb; gacts jsonb; gok boolean; gd int; ga int; gself int := 0; gdm int; glast uuid; jr jsonb; gmv jsonb; see boolean; pm2 record; gfog boolean; gh boolean := false; hs jsonb;
+  g jsonb; gk2 text; gp jsonb; gacts jsonb; gok boolean; gd int; ga int; gself int := 0; gdm int; glast uuid; jr jsonb; gmv jsonb; see boolean; pm2 record; gfog boolean; gh boolean := false; hs jsonb; gwn text;
 begin
   select b.run_id into rid from public.world_bijang_fights b join public.world_bijang_runs r on r.run_id = b.run_id where b.fight_id = p_fight and r.kind = 'well';
   if rid is null then return case when p_stage = 'view' then p_ctx end; end if;
@@ -12,6 +12,11 @@ begin
   mon := public.world_well_on(w);
   tg_on := array(select x ->> 'k' from jsonb_array_elements(ru -> 'tangles') x where x ->> 'a' = any(mon) and x ->> 'b' = any(mon));
   g := case when jsonb_typeof(w -> 'gm') = 'object' then w -> 'gm' end;
+  if g is not null then
+    gwn := coalesce(ru -> 'gk' -> (g ->> 'kind') ->> 'name', '파수꾼');
+    ru := ru || jsonb_build_object('gm', replace(replace((ru -> 'gm')::text, '{whose}', gwn || '의'), '{who}', public.world_josa(gwn, '이', '가'))::jsonb,
+      'gm_fog', replace(ru ->> 'gm_fog', '{who}', public.world_josa(gwn, '이', '가')), 'gm_hold', replace(ru ->> 'gm_hold', '{who}', public.world_josa(gwn, '이', '가')));
+  end if;
   gfog := 'fog' = any(mon) and not coalesce((w ->> 'shown')::boolean, false) and not coalesce((w ->> 'reveal')::boolean, false);
   hs := case when w ? 'stance' then public.world_hold_rules() -> 'stances' -> (w ->> 'stance') end;
   if p_stage = 'pres' then return jsonb_build_object('p', coalesce((hs ->> 'presence')::int, 0)); end if;
@@ -33,7 +38,7 @@ begin
           from jsonb_array_elements_text(g -> 'list') with ordinality z(x, o)),
         'cur', case when not coalesce((g ->> 'clear')::boolean, false) then jsonb_build_object('k', case when see then gk2 end, 'name', case when see then gp ->> 'name' else '???' end,
           'tell', case when not see then ru ->> 'gm_fog' when f.round >= (g ->> 'due')::int then gp ->> 'due' else gp ->> 'tell' end,
-          'solve', case when see then gp ->> 'solve' end, 'miss', case when see then gp ->> 'miss' end, 'now', f.round >= (g ->> 'due')::int,
+          'solve', case when see then gp ->> 'solve' end, 'do', case when see then gp ->> 'do' end, 'when', case when see then gp ->> 'when' end, 'miss', case when see then gp ->> 'miss' end, 'now', f.round >= (g ->> 'due')::int,
           'tgt', case when see and g ->> 'tgt' is not null then (select pm.name from public.world_pfight_members pm where pm.fight_id = p_fight and pm.owner_id = (g ->> 'tgt')::uuid) end,
           'tgt_me', see and g ->> 'tgt' = p_uid::text,
           'called', coalesce((g ->> 'called')::int, 0) >= (g ->> 'at')::int, 'washed', coalesce((g ->> 'washed')::int, 0) >= (g ->> 'at')::int) end);

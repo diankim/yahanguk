@@ -102,7 +102,7 @@ function draw() {
       const m = byId[id], st = m.out ? 'out' : id === s.turn_id ? 'now' : i < curIdx ? 'done' : '';
       return `<li class="${st} ${id === c.owner_id ? 'me' : ''}">${esc(m.name)}</li>${id === s.target_id ? `<li class="foe ${s.mon_done ? 'done' : ''}">${icon('flame', 12)}요괴</li>` : ''}`; }).join('')}</ol>` : '';
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('users', 14)} 파티 토벌 · Lv.${s.level}</p><h1>${esc(s.monster || '요괴')} <small>${esc(head)}</small></h1></div>
-      <div class="head-actions">${s.rank && s.rank !== 'normal' ? chip(s.rank === 'guardian' ? '우두머리' : '정예', s.rank === 'guardian' ? 'bad' : 'warn') : ''}</div></div>
+      <div class="head-actions">${s.rank && s.rank !== 'normal' ? chip(s.well?.gm?.kname || (s.rank === 'guardian' ? '우두머리' : '정예'), s.rank === 'guardian' ? 'bad' : 'warn') : ''}</div></div>
     <div class="raid-wrap pf-wrap ${playing ? 'playing' : ''}">
       ${fightCol('l', `<section class="panel raid-boss"><div class="panel-body">
         ${s.status === 'gather' ? `<p class="raid-time">${icon('hourglass', 14)} <b data-until="${esc(s.gather_ends)}">…</b> 뒤 시작 · 같은 곳의 파티원이 합류할 수 있습니다(4명까지 · 탐색력 1)</p>
@@ -166,26 +166,29 @@ function resultHtml(s) {
 }
 
 function wellBand(w) {
-  return `<div class="wl-band"><div class="wl-bhead">${icon('compass', 14)}<span>깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''}</span><span title="우물 기운">${icon('spark', 12)}${w.aura}</span>${w.stance ? `<span data-tip="${esc(`${w.stance.name} · ${WELL.stanceFx(w.stance)}\n태세는 싸우는 중에는 바꿀 수 없습니다.`)}">${icon('shield', 12)}${esc(w.stance.name)}</span>` : ''}<a href="#/well/${esc(w.run)}">우물 보기</a></div>
+  const cap = w.curse_cap || 3, cn = w.cursed || 0;
+  return `<div class="wl-band"><div class="wl-bhead">${icon('compass', 14)}<span>깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''}</span><span data-tip="우물 기운">${icon('spark', 12)}${w.aura}</span>${w.stance ? `<span data-tip="${esc(`${w.stance.name} · ${WELL.stanceFx(w.stance)}\n${WELL.stancePick}`)}">${icon('shield', 12)}${esc(w.stance.name)}</span>` : ''}<span class="${cn >= cap - 1 ? 'bad' : ''}" data-tip="${esc(`${WELL.curseCap}\n${WELL.curseClear}`)}">${icon('bolt', 12)}${esc(WELL.curseLine(cn, cap))}</span>${w.grow ? `<span class="bad" data-tip="${esc(WELL.grow)}">${icon('flame', 12)}${esc(WELL.growLine(w.grow))}</span>` : ''}<a href="#/well/${esc(w.run)}">우물 보기</a></div>
     ${(w.mechs || []).length || (w.tangles || []).length || (w.cur || []).length ? `<div class="wr-chips static">${(w.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}</span>`).join('')}${(w.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`).join('')}${(w.cur || []).map(c => `<span class="wr-chip curse" data-tip="${esc(`${c.name} · ${c.left}층 남음\n${c.desc || ''}`)}">${esc(c.name)} ${c.left}</span>`).join('')}</div>` : ''}
     ${gmHtml(w)}
     <div class="wr-hand-row">${(w.hand || []).map(t => toolCard(t, 'wlu', { off: t.used, tag: w.arm?.[t.k] ? '준비됨' : '' })).join('')}
-      ${w.can_call ? `<button type="button" class="wr-tool" id="wl-call">${icon('chat', 22)}<b>이름 부르기</b></button>` : ''}</div></div>`;
+      ${w.can_call ? `<button type="button" class="wr-tool ${w.gm?.cur?.k === 'name' && !w.gm.cur.called ? 'wr-due' : ''}" id="wl-call">${icon('chat', 22)}<b>이름 부르기</b></button>` : ''}</div></div>`;
 }
 
 function gmHtml(w) {
   const g = w.gm;
-  const cap = w.curse_cap || 3, cn = w.cursed || 0;
-  const curse = `<span class="wl-gm-cap ${cn >= cap - 1 ? 'bad' : ''}" data-tip="${esc(`${WELL.curseCap}\n${WELL.curseClear}`)}">${icon('bolt', 12)}${esc(WELL.curseLine(cn, cap))}</span>${w.grow ? `<span class="wl-gm-cap bad" data-tip="${esc(WELL.grow)}">${icon('flame', 12)}${esc(WELL.growLine(w.grow))}</span>` : ''}`;
-  if (!g) return `<div class="wl-gm-row">${curse}</div>`;
-  const c = g.cur, left = c ? Math.max(0, g.due - g.round) : 0;
+  if (!g) return '';
+  const c = g.cur, left = c ? Math.max(0, g.due - g.round) : 0, done = c && (c.called || c.washed);
   const steps = (g.list || []).map(x => `<li class="${x.state}">${esc(x.name)}</li>`).join('');
-  const state = c ? (c.called || c.washed ? '<b class="ok">대처함</b>' : c.now ? '<b class="bad">이번 라운드</b>' : `<b>${left}라운드 뒤</b>`) : '';
-  return `<div class="wl-gm ${g.clear ? 'clear' : c?.now ? 'due' : ''}" data-tip="${esc(WELL.guard)}">
-    <div class="wl-gm-head">${icon('eye', 13)}<b>${esc(g.kname || '파수꾼')}의 수법</b><ol class="wl-gm-steps">${steps}</ol><span class="muted">${g.round}/${g.limit}라운드</span>${curse}</div>
-    ${g.clear ? `<p class="wl-gm-tell ok">수법을 모두 풀었습니다 — 이제 쓰러뜨릴 수 있습니다.</p>`
-      : `<p class="wl-gm-tell"><b>${esc(c.name)}</b> ${state}${c.tgt ? ` · ${c.tgt_me ? '<b class="bad">나</b>' : esc(c.tgt)}` : ''}<br>${esc(c.tell || '')}</p>
-        ${c.solve ? `<p class="wl-gm-solve small">${icon('check', 12)} ${esc(c.solve)} <span class="muted" data-tip="${esc(`놓치면 · ${c.miss || ''}`)}">· 놓치면 ${esc(c.miss || '')}</span></p>` : `<p class="small muted">${esc(g.hold || '')}</p>`}`}
+  const who = c?.tgt ? `<span class="wl-gm-tgt">${c.tgt_me ? '<b class="bad">나</b>' : esc(c.tgt)}</span>` : '';
+  const body = g.clear ? `<p class="wl-gm-do ok">${icon('check', 16)}<b>${esc(WELL.gmClear)}</b></p>`
+    : done ? `<p class="wl-gm-do ok"><span class="wl-gm-when ok">${esc(WELL.gmDone)}</span><b>${esc(c.name)}</b></p>`
+    : c.do ? `<p class="wl-gm-do" data-tip="${esc(c.solve || '')}"><span class="wl-gm-when ${c.now ? 'now' : ''}">${esc(WELL.gmWhen(c.when, left, c.now))}</span><b>${esc(c.do)}</b>${who}</p>
+      ${c.miss ? `<p class="wl-gm-miss">${esc(WELL.gmMiss(c.miss))}</p>` : ''}`
+    : `<p class="wl-gm-do"><span class="wl-gm-when">${esc(WELL.gmWhen(null, left, c.now))}</span><b>${esc(WELL.gmHidden)}</b></p>`;
+  return `<div class="wl-gm ${g.clear ? 'clear' : done ? 'done' : c?.now ? 'due' : ''}">
+    <div class="wl-gm-head" data-tip="${esc(WELL.guard)}"><b>${esc(WELL.gmOf(g.kname))}</b><ol class="wl-gm-steps">${steps}</ol><span class="wl-gm-rd">${g.round}/${g.limit}라운드</span></div>
+    ${body}
+    ${!g.clear && c?.tell ? `<p class="wl-gm-tell" data-tip="${esc(c.tell)}">${esc(c.tell)}</p>` : ''}
   </div>`;
 }
 

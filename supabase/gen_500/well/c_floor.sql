@@ -54,7 +54,7 @@ begin
         'why', case when nm is not null then public.world_josa(nm, '이', '가') || ' 함께하면 쓸 수 없습니다.' end));
     end loop;
     return jsonb_build_object('mine', r.well ->> 'stance', 'opts', lines,
-      'can_change', r.run_id is null or (r.status not in ('fight', 'end') and coalesce(r.well ->> 'phase', '') <> 'end'));
+      'can_change', r.run_id is null);
   end if;
   perform set_config('yh.well', '1', true);
   select * into r from public.world_bijang_runs where run_id = p_run;
@@ -220,7 +220,7 @@ begin
     select character_name into nm from public.world_characters where owner_id = lead;
     insert into public.world_pfights(party_id, region_id, leader_id, monster_id, monster_name, rank, mlevel, base_hp, max_hp, hp, intent, fx, gather_ends, log)
     values (r.party_id, ru ->> 'region', lead, mon.monster_id, mon.monster_name, rk, lv, hp, round(hp * (1 + (ru -> 'guard' ->> 'join')::numeric * (cnt - 1))), greatest(1, round(hp * mul)), v_intent, '{}'::jsonb, now(),
-      jsonb_build_array(coalesce(w ->> 'floor', '?') || '층 · ' || mon.monster_name || '이(가) 길을 막았다.' || case when w ? 'gm' then ' ' || (ru ->> 'gm_hold') else '' end))
+      jsonb_build_array(coalesce(w ->> 'floor', '?') || '층 · ' || mon.monster_name || '이(가) 길을 막았다.' || case when w ? 'gm' then ' ' || replace(ru ->> 'gm_hold', '{who}', public.world_josa(gkc ->> 'name', '이', '가')) else '' end))
     returning fight_id into fid;
     foreach u in array mates loop
       insert into public.world_active_encounters(owner_id, region_id, monster_id, current_hp, max_hp, defeated, fled, started_at, updated_at,

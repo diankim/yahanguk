@@ -213,7 +213,7 @@ function pzObjs(s, ui) {
       o.push(obj(`wr-plate ${cur === need ? 'ok' : ''} ${ids[me.id] === i + 1 ? 'mine' : ''}`, b, `${ART.plate}<text x="20" y="28" class="wr-num">${cur}/${need}</text>`,
         `data-wr="plate" data-n="${i + 1}" data-tip="${esc(`${i + 1}번 발판 · 무게 ${cur}/${need}${who ? `\n선 사람 · ${who}` : ''}`)}"`));
     });
-    o.push(obj('wr-press', [330, 140, 40, 56], ART.press, `data-wr="press" ${stuck ? 'disabled' : ''} data-tip="단추 누르기 · 무게가 틀리면 서 있던 사람이 작아짐"`));
+    o.push(obj('wr-press', [348, 124, 40, 56], ART.press, `data-wr="press" ${stuck ? 'disabled' : ''} data-tip="단추 누르기 · 무게가 틀리면 서 있던 사람이 작아짐"`));
   }
   if (z.k === 'bridge') {
     const d = z.done || {};
@@ -223,13 +223,13 @@ function pzObjs(s, ui) {
     const info = z.info || {}, pulled = z.pulled || [];
     for (let i = 1; i <= (z.n || 5); i++) {
       const v = info[i], done = pulled.includes(i);
-      o.push(obj(`wr-lever ${v || ''} ${done ? 'done' : ''}`, [128 + (i - 1) * 29, 92, 26, 44], `${ART.lever}<text x="20" y="40" class="wr-num">${v === 'trap' ? '!' : v === 'right' ? '★' : v === 'safe' ? '○' : i}</text>`,
+      o.push(obj(`wr-lever ${v || ''} ${done ? 'done' : ''}`, [52 + (i - 1) * 62, 178, 48, 60], `${ART.lever}<text x="20" y="40" class="wr-num">${v === 'trap' ? '!' : v === 'right' ? '★' : v === 'safe' ? '○' : ''}</text>`,
         `data-wr="lever" data-n="${i}" ${done ? 'disabled' : ''} data-tip="${esc(`${i}번 손잡이${v === 'trap' ? ' · 덫' : v === 'right' ? ' · 문을 여는 손잡이' : v === 'safe' ? ' · 덫은 아님' : ''}${done ? ' · 당겼음' : ''}`)}"`));
     }
   }
   if (z.k === 'mirror') {
     const shown = (z.shown || []).map((d, i) => `<tspan class="${i < z.step ? 'done' : ''}">${dirText(d)}</tspan>`).join(' ');
-    o.push(obj('wr-mirror', [110, 178, 180, 64], `${ART.pool}<text x="20" y="27" class="wr-num wr-dirs">${shown}</text>`,
+    o.push(obj('wr-mirror', [130, 176, 140, 66], `${ART.pool}<text x="20" y="27" class="wr-num wr-dirs">${shown}</text>`,
       `data-wr="mirror" data-tip="${esc(`물거울 속 그림자의 걸음 · ${(z.shown || []).map(dirText).join(' ')}\n좌우를 바꿔 디딥니다${z.ans ? `\n바른 걸음 · ${z.ans.map(dirText).join(' ')}` : ''}\n${z.step}/${(z.shown || []).length}걸음`)}"`));
   }
   return o;
