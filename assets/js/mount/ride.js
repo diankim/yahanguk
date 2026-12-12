@@ -10,12 +10,13 @@ import { BIRD_KIN, birdKinFn } from './birdkin.js';
 import { BIG_KIN, bigKinFn } from './bigkin.js';
 import { CART_KIN, cartKinFn } from './cartkin.js';
 import { BOAT_KIN, boatKinFn } from './boatkin.js';
+import { CRAB_KIN, crabKinFn } from './crabkin.js';
 import { avatarPixels, fixLook, AW, AH } from '../housing/avatarsprite.js';
 import { scrollScene } from './scroll.js';
 
 const KH = 5, KR = 3, TOP = 24, STEP_MS = 140;
 const BASE = { pack_mule: mule, night_horse: horse2, hn_reed_buffalo: buffalo, rb_mount_nunmaru: yak };
-const KINS = [[HORSE_KIN, kinFn], [MULE_KIN, muleKinFn], [OX_KIN, oxKinFn], [BEAST_KIN, beastKinFn], [BIRD_KIN, birdKinFn], [BIG_KIN, bigKinFn], [CART_KIN, cartKinFn], [BOAT_KIN, boatKinFn]];
+const KINS = [[HORSE_KIN, kinFn], [MULE_KIN, muleKinFn], [OX_KIN, oxKinFn], [BEAST_KIN, beastKinFn], [BIRD_KIN, birdKinFn], [BIG_KIN, bigKinFn], [CART_KIN, cartKinFn], [BOAT_KIN, boatKinFn], [CRAB_KIN, crabKinFn]];
 const TONE = { dawn: [.9, .98, 1.12, 10], day: null, dusk: [1.02, .8, .84, 0], night: [.58, .64, .9, 6] };
 const toneCache = new Map();
 const tone = (hex, t) => {
