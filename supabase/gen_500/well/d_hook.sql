@@ -50,7 +50,7 @@ begin
         'can_call', ('blur' = any(mon) and not coalesce((w ->> 'called')::boolean, false))
           or (g is not null and not coalesce((g ->> 'clear')::boolean, false) and gk2 = 'name' and see and coalesce((g ->> 'called')::int, 0) < (g ->> 'at')::int),
         'at', w -> 'at', 'gm', gmv, 'grow', coalesce((w ->> 'grow')::int, 0),
-        'cursed', (select count(*) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z where b.run_id = rid and b.entered and b.well ->> 'out' is null),
+        'cursed', (select count(distinct z) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z where b.run_id = rid and b.entered and b.well ->> 'out' is null),
         'curse_cap', (ru -> 'curse_cap' ->> 'n')::int));
   end if;
   select * into f from public.world_pfights where fight_id = p_fight;

@@ -185,7 +185,7 @@ begin
       w := w || jsonb_build_object('gm', jsonb_build_object('kind', gk, 'list', gl, 'i', 0, 'at', 1, 'due', 2, 'limit', (gkc ->> 'limit')::int, 'done', 0, 'acts', '{}'::jsonb,
         'tgt', case when gl ->> 0 = 'wash' then mates[1 + floor(random() * array_length(mates, 1))::int] end));
     end if;
-    if gk = 'gate' or coalesce((p_arg ->> 'fail')::boolean, false) then w := w || '{"failed": true}'::jsonb; end if;
+    if coalesce((p_arg ->> 'fail')::boolean, false) then w := w || '{"failed": true}'::jsonb; end if;
     n := coalesce((w ->> 'floor')::int, 1);
     select * into mon from public.world_region_monsters x where x.region_id in (select jsonb_array_elements_text(ru -> 'mon_regions'))
        and case when p_arg ? 'mon' then x.monster_id = p_arg ->> 'mon' when rk = 'guardian' then x.role = 'guardian' else x.role in ('common', 'main') end
@@ -303,7 +303,7 @@ begin
   end if;
 
   if p_step = 'cursed' then
-    cnt := (select count(*) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z
+    cnt := (select count(distinct z) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z
       where b.run_id = p_run and b.entered and b.well ->> 'out' is null and ru -> 'curses' ? z);
     return jsonb_build_object('n', cnt, 'cap', (ru -> 'curse_cap' ->> 'n')::int, 'over', cnt >= (ru -> 'curse_cap' ->> 'n')::int);
   end if;

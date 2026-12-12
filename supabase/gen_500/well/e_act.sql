@@ -72,7 +72,7 @@ begin
     'bottom', (ru ->> 'bottom')::int, 'boss', coalesce((w ->> 'boss')::boolean, false), 'rest', coalesce((w ->> 'rest')::boolean, false), 'hard', coalesce((w ->> 'hard')::boolean, false),
     'ends', w -> 'ends', 'leader_id', r.leader_id, 'now', now(), 'week', wkj, 'size', (w ->> 'size')::int,
     'grow', coalesce((w ->> 'grow')::int, 0), 'grow_max', (ru -> 'grow' ->> 'max')::int, 'more', coalesce((w ->> 'more')::int, 0), 'curse_cap', (ru -> 'curse_cap' ->> 'n')::int,
-    'cursed', (select count(*) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z where b.run_id = r.run_id and b.entered and b.well ->> 'out' is null),
+    'cursed', (select count(distinct z) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z where b.run_id = r.run_id and b.entered and b.well ->> 'out' is null),
     'mechs', (select coalesce(jsonb_agg(jsonb_build_object('k', case when shown or x = 'fog' then x end, 'name', case when shown or x = 'fog' then mechs -> x ->> 'name' else '???' end,
         'desc', case when shown or x = 'fog' then mechs -> x ->> 'desc' end, 'solve', case when shown or x = 'fog' then mechs -> x ->> 'solve' end,
         'off', coalesce(w -> 'off', '[]'::jsonb) ? x, 'week', coalesce(w -> 'week', '[]'::jsonb) ? x)), '[]'::jsonb) from jsonb_array_elements_text(coalesce(w -> 'mechs', '[]'::jsonb)) x),
