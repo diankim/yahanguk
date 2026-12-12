@@ -224,7 +224,7 @@ export const WELL = {
   guard: `층을 지키는 파수꾼·문지기·미믹은 약하지만 저마다 수법을 씁니다. 수법을 풀기 전에는 쓰러지지 않고, 알린 다음 라운드까지 정해진 대처를 하지 못하면 대가를 치르며 다시 겁니다. 시한(파수꾼 ${WL.gk?.elite?.limit ?? 4}라운드·우두머리 ${WL.gk?.boss?.limit ?? 6}라운드) 안에 다 풀지 못하면 물이 모두를 삼킵니다.`,
   gmKinds: () => Object.entries(WL.gk || {}).map(([k, v]) => ({ k, ...v })),
   gm: k => WL.gm?.[k] || { name: k },
-  tapHint: '방 안에 붉은 테를 두른 것을 눌러 고릅니다',
+  tapHint: { touch: '방 안에 핀이 뜬 것을 눌러 고릅니다', mouse: '방 안에서 마우스를 올려 금빛 테가 뜨는 것을 눌러 고릅니다' },
   gmOf: n => `${n || '파수꾼'}의 수법`,
   gmWhen: (when, left, now) => now ? '이번 라운드' : when === 'by' ? (left > 1 ? `${left}라운드 안에` : '다음 라운드까지') : left > 1 ? `${left}라운드 뒤` : '다음 라운드에',
   gmMiss: m => `놓치면 · ${m}`,

@@ -1,4 +1,5 @@
 /* 야행국 디자인 시스템 — 현대적인 다크 판타지. 모든 색은 테마 토큰에서 파생한다. */
+:root { --hot-pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M12 31C12 31 2.5 19 2.5 11.5a9.5 9.5 0 0 1 19 0C21.5 19 12 31 12 31z' fill='%23ffffff' fill-opacity='.38' stroke='%23ffffff' stroke-opacity='.9' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='11.5' r='3.6' fill='none' stroke='%23ffffff' stroke-opacity='.95' stroke-width='1.6'/%3E%3C/svg%3E"); }
 :root {
   --bg: #0c0a0e; --surface: #16131a; --surface-2: #1e1a23; --line: #2e2733; --text: #efe7da; --muted: #a39889;
   --accent: #c8432d; --accent-ink: #fff4ea; --gold: #d1a65a; --glow: #c8432d;
@@ -4300,17 +4301,15 @@ b.dried { color: #c98a2b; }
 .wr-pot { fill: color-mix(in srgb, var(--wr-wood) 55%, #8a4a30); stroke: var(--wr-ink); stroke-width: 1.2; }
 .wr-gap { fill: color-mix(in srgb, var(--bg) 55%, #000); stroke: var(--wr-ink); stroke-width: 1; }
 .wr-rock { fill: var(--wr-rock); stroke: var(--wr-ink); stroke-width: 1.2; }
-.wr-search:not(:disabled)::after { content: ''; position: absolute; inset: -3px; border: 2px solid var(--accent); border-radius: 8px; animation: tel-zone 2s ease-in-out infinite; }
 .wr-search.done > svg { opacity: .4; transform: rotate(-8deg) translateY(3px); }
 .wr-search.done::before { content: ''; position: absolute; right: 8%; top: 4%; width: 10px; height: 5px; border: solid var(--ok); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
 .wr-digging > svg { animation: wr-dig .18s linear infinite; }
 @keyframes wr-dig { 25% { transform: translateX(-2px) rotate(-3deg); } 75% { transform: translateX(2px) rotate(3deg); } }
 .wr-step .wr-top { fill: color-mix(in srgb, var(--wr-rock) 70%, var(--text)); }
 .wr-num { fill: var(--wr-ink); font-size: 11px; font-weight: 800; text-anchor: middle; font-family: var(--font-serif); }
-.wr-step.mine .wr-top { fill: color-mix(in srgb, var(--accent) 50%, var(--wr-rock)); } .wr-step.mine .wr-num { fill: var(--accent-ink); }
+.wr-step.mine .wr-top { fill: color-mix(in srgb, var(--gold) 50%, var(--wr-rock)); } .wr-step.mine .wr-num { fill: var(--text); }
 .wr-step.wr-step-on > svg { transform: translateY(3px); }
 .wr-hcrack { fill: none; stroke: color-mix(in srgb, var(--bad) 55%, var(--wr-ink)); stroke-width: 1.3; stroke-dasharray: 2 1.5; animation: tel-zone 1.6s ease-in-out infinite; }
-.wr-step:not(:disabled):not(.mine) .wr-top { stroke: var(--accent); stroke-width: 2; animation: wr-live 2s ease-in-out infinite; }
 .wr-step.wr-gone > svg { opacity: 0; }
 .wr-step.wr-gone::before, .wr-step.wr-fall::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: 14%; height: 34%; border-radius: 50%; background: color-mix(in srgb, var(--bg) 50%, #000); opacity: 0; animation: wr-holein .5s ease-out .35s forwards; }
 .wr-step.wr-gone::before { opacity: 1; animation: none; }
@@ -4365,7 +4364,7 @@ b.dried { color: #c98a2b; }
 .wr-pop p { margin: 0; font-size: calc(12px * var(--fz, 1)); color: var(--muted); }
 .wr-pop-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .wr-pop-row.scroll { flex-wrap: nowrap; justify-content: flex-start; max-width: 100%; overflow-x: auto; }
-.wr-menu { position: absolute; z-index: 90; display: grid; gap: 4px; padding: 6px; background: var(--surface); border: 2px solid var(--accent); border-radius: var(--r-sm); }
+.wr-menu { position: absolute; z-index: 90; display: grid; gap: 4px; padding: 6px; background: var(--surface); border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); }
 .wr-menu p { margin: 0 2px 2px; font-size: calc(11.5px * var(--fz, 1)); color: var(--muted); }
 .wr-menu .btn { justify-content: flex-start; gap: 6px; min-height: 38px; }
 .wr-tool { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 64px; padding: 6px 4px 5px; background: var(--surface-2); border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); color: var(--text); cursor: pointer; }
@@ -4391,15 +4390,26 @@ b.dried { color: #c98a2b; }
 .wr-stats > span { display: inline-flex; align-items: center; gap: 4px; cursor: help; } .wr-stats > span .ico { color: var(--muted); } .wr-stats small { color: var(--muted); }
 .wr-exit { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 2px 10px; background: none; border: var(--bw, 1px) solid color-mix(in srgb, var(--bad) 50%, var(--line)); border-radius: 999px; color: var(--muted); cursor: pointer; font-size: calc(12px * var(--fz, 1)); }
 .wr-cap { margin: 0; text-align: center; font-size: calc(13px * var(--fz, 1)); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 6px; }
-.wr-tool.wr-due { border: 2px solid var(--accent); color: var(--accent); }
-.wr-tap { flex-basis: 100%; color: var(--accent); font-size: calc(12px * var(--fz, 1)); font-weight: 600; }
-.wr-room :is(.wr-gate, .wr-tablet, .wr-plate, .wr-press, .wr-bridge, .wr-lever, .wr-mirror, .wr-chest.mimic):not(:disabled):not(.done) { outline: 2px solid var(--accent); outline-offset: 3px; background: color-mix(in srgb, var(--accent) 7%, transparent); animation: wr-pick 1.6s ease-in-out infinite; }
-.wr-room :is(.wr-gate, .wr-plate, .wr-lever)[data-n]::before { content: attr(data-n); position: absolute; left: -6px; top: -8px; z-index: 1; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 9px; background: var(--accent); color: var(--surface); font-size: 11px; font-weight: 800; line-height: 1; }
-.wr-room :is(.wr-gate, .wr-lever, .wr-bridge).done::before { background: var(--muted); }
-.wr-room .wr-plate.mine, .wr-room .wr-bridge.done { outline: 3px solid var(--gold); outline-offset: 3px; animation: none; }
-.wr-room .wr-plate.mine::after { content: '나'; position: absolute; right: -6px; top: -8px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: var(--gold); color: var(--surface); font-size: 11px; font-weight: 800; }
+.wr-tool.wr-due { border: 2px solid var(--gold); color: var(--gold); }
+.wr-tap { flex-basis: 100%; color: var(--muted); font-size: calc(12px * var(--fz, 1)); }
+.wr-tap.m { display: none; }
+@media (hover: hover) and (pointer: fine) { .wr-tap.t { display: none; } .wr-tap.m { display: inline; } }
+.wr-room :is(.wr-gate, .wr-plate, .wr-lever, .wr-search, .wr-step, .wr-tablet, .wr-press, .wr-mirror, .wr-chest, .wr-bridge) { container-type: size; --art-top: calc(100% - min(100cqh, 100cqw * var(--ar, 1)) * (1 - var(--in, 0))); }
+.wr-room .wr-step { --ar: .7; } .wr-room .wr-mirror { --in: .3; } .wr-room .wr-bridge { --in: .55; } .wr-room .wr-plate { --in: .4; } .wr-room .wr-press { --in: .35; } .wr-room .wr-lever { --in: .15; }
+.wr-hot { position: absolute; left: 50%; top: var(--art-top, 0); z-index: 3; width: 14px; height: 19px; margin: -18px 0 0 -7px; background: var(--hot-pin) center / contain no-repeat; opacity: .85; pointer-events: none; }
+.wr-chest .wr-hot { left: 78%; }
+.wr-o:disabled .wr-hot, .wr-o.done .wr-hot, .wr-plate.mine .wr-hot { display: none; }
+.wr-n { position: absolute; left: 50%; top: var(--art-top, 0); z-index: 3; min-width: 16px; margin: -16px 0 0 -26px; padding: 0 4px; border-radius: 8px; background: rgba(20, 14, 10, .62); color: #f6ead2; font-size: 10.5px; font-weight: 700; line-height: 16px; text-align: center; pointer-events: none; }
+.wr-o.done .wr-n, .wr-o:disabled .wr-n { opacity: .5; }
+.wr-room .wr-plate.mine > svg, .wr-room .wr-bridge.done > svg { filter: drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)); }
+.wr-room .wr-plate.mine::after { content: '나'; position: absolute; right: -6px; top: var(--art-top, 0); margin-top: -8px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: var(--gold); color: var(--surface); font-size: 11px; font-weight: 800; }
 .wr-room .wr-plate .wr-num { fill: var(--text); } .wr-room .wr-plate .wr-top { fill: color-mix(in srgb, var(--wr-rock) 70%, var(--text)); } .wr-room .wr-plate.ok .wr-top { fill: color-mix(in srgb, var(--ok) 45%, var(--wr-rock)); }
-@keyframes wr-pick { 50% { outline-offset: 6px; outline-color: color-mix(in srgb, var(--accent) 45%, transparent); } }
+@media (hover: hover) and (pointer: fine) {
+  .wr-hot { display: none; }
+  .wr-room :is(.wr-gate, .wr-tablet, .wr-plate, .wr-press, .wr-bridge, .wr-lever, .wr-mirror, .wr-chest.mimic, .wr-search, .wr-step):not(:disabled):not(.done):not(.mine) > svg { filter: drop-shadow(1.5px 0 0 color-mix(in srgb, var(--gold) 38%, transparent)) drop-shadow(-1.5px 0 0 color-mix(in srgb, var(--gold) 38%, transparent)) drop-shadow(0 1.5px 0 color-mix(in srgb, var(--gold) 38%, transparent)) drop-shadow(0 -1.5px 0 color-mix(in srgb, var(--gold) 38%, transparent)); transition: transform .15s, filter .15s; }
+  .wr-room :is(.wr-gate, .wr-tablet, .wr-plate, .wr-press, .wr-bridge, .wr-lever, .wr-mirror, .wr-chest.mimic, .wr-search, .wr-step):not(:disabled):not(.done):is(:hover, :focus-visible) > svg { filter: drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)); }
+  .wr-room :is(.wr-gate, .wr-tablet, .wr-plate, .wr-press, .wr-bridge, .wr-lever, .wr-mirror, .wr-chest.mimic, .wr-search, .wr-step):focus-visible { outline: none; }
+}
 .wr-cap small { color: var(--muted); } .wr-cap .wr-sec { color: var(--warn); font-variant-numeric: tabular-nums; } .wr-cap .bad { color: var(--bad); }
 .wr-endstats { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 6px; font-size: calc(12.5px * var(--fz, 1)); } .wr-endstats span { display: inline-flex; align-items: center; gap: 4px; }
 .wr-mem li { display: grid; gap: 2px; } .wr-mstat { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--muted); } .wr-mstat span { display: inline-flex; align-items: center; gap: 3px; } .wr-mstat .bad { color: var(--bad); }
@@ -5255,7 +5265,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 @media (hover: hover) and (pointer: fine) { .bs-hot::before, .bs-hot::after { display: none; } }
 .bs-bub.say { white-space: normal; max-width: 34%; width: max-content; font-size: calc(11px * var(--fz, 1)); line-height: 1.35; }
 .bs-bub.say::after { content: ''; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: rgba(250, 244, 230, .94); }
-.bs-hot::before { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 19px; margin: -18px 0 0 -7px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M12 31C12 31 2.5 19 2.5 11.5a9.5 9.5 0 0 1 19 0C21.5 19 12 31 12 31z' fill='%23ffffff' fill-opacity='.38' stroke='%23ffffff' stroke-opacity='.9' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='11.5' r='3.6' fill='none' stroke='%23ffffff' stroke-opacity='.95' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat; z-index: 1; }
+.bs-hot::before { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 19px; margin: -18px 0 0 -7px; background: var(--hot-pin) center / contain no-repeat; z-index: 1; }
 .bs-hot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 4px; margin: -2px 0 0 -6px; border-radius: 50%; background: rgba(255, 255, 255, .35); }
 @media (max-width: 640px) { .bs-hot { width: 11%; height: 11%; } .bs-hot::before { width: 11px; height: 15px; margin: -14px 0 0 -5.5px; } .bs-hot::after { width: 9px; height: 3px; margin: -1.5px 0 0 -4.5px; } .bs-hot span { font-size: 10px; } .bs-bub.say { max-width: 40%; } }
 .vg-art { display: block; width: 100%; height: 100%; }
@@ -5366,7 +5376,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .wr-gate.hint .wr-rock, .wr-lever.safe .wr-rock, .wr-plate.ok .wr-rock { stroke: var(--gold); stroke-width: 2; }
 .wr-gate.done > svg, .wr-lever.done > svg { opacity: .45; }
 .wr-lever.trap .wr-num { fill: var(--bad); } .wr-lever.right .wr-num { fill: var(--gold); }
-.wr-plate.mine .wr-top { fill: color-mix(in srgb, var(--accent) 50%, var(--wr-rock)); }
+.wr-plate.mine .wr-top { fill: color-mix(in srgb, var(--gold) 50%, var(--wr-rock)); }
 .wr-level { position: absolute; z-index: 1; background: color-mix(in srgb, var(--wr-water) 45%, transparent); pointer-events: none; transition: top .4s, height .4s; }
 .wr-dirs tspan.done { opacity: .4; }
 .wr-mirror .wr-shine { fill: color-mix(in srgb, var(--wr-water) 50%, var(--surface)); } .wr-mirror .wr-num { fill: var(--text); font-size: 8px; }

@@ -45,8 +45,9 @@ export function handHtml(me, s, opts = {}) {
 
 const P = (x, y, w, h) => `left:${x / 4}%;top:${y / 2.5}%;width:${w / 4}%;height:${h / 2.5}%`;
 const live = attrs => /\bdisabled\b/.test(attrs) || /tabindex="-1"/.test(attrs) ? attrs : attrs.replace(/data-tip=/g, 'title=');
-const obj = (cls, [x, y, w, h], inner, attrs = '', vb = '0 0 40 40') =>
-  `<button type="button" class="wr-o ${cls}" style="${P(x, y, w, h)}" ${live(attrs)}><svg viewBox="${vb}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${inner}</svg></button>`;
+const obj = (cls, [x, y, w, h], inner, attrs = '', vb = '0 0 40 40', extra = '') =>
+  `<button type="button" class="wr-o ${cls}" style="${P(x, y, w, h)}" ${live(attrs)}><svg viewBox="${vb}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${inner}</svg>${extra}</button>`;
+const hot = n => `<i class="wr-hot" aria-hidden="true"></i>${n ? `<b class="wr-n" aria-hidden="true">${n}</b>` : ''}`;
 
 const ROOM = `<polygon class="wr-ceil" points="0,0 400,0 275,55 125,55"/>
   <polygon class="wr-wall" points="0,0 125,55 125,165 0,250"/>
@@ -155,19 +156,19 @@ export function roomHtml(s, ui) {
       const x = 40 + (i - 1) * w, isLit = lit.includes(i), mine = t.mine === i, hint = t.hint === i;
       objs.push(obj(`wr-step ${mine ? 'mine' : ''} ${isLit ? 'trap' : ''} ${hint ? 'hint' : ''}`, [x + 2, 196, w - 4, 46],
         `${ART.stone}${hint ? '<path class="wr-hcrack" d="M12 22l6 3 4-4 7 4"/>' : ''}<text x="20" y="27" class="wr-num">${i}</text>`,
-        `data-cell="${i}" ${!on || t.mine || isLit ? 'disabled' : ''} data-tip="${esc(isLit ? `${i}번 돌 · 덫이었다` : hint ? `${i}번 돌 · 아래가 비어 있는 듯하다` : mine ? `${i}번 돌을 딛었다` : `${i}번 돌 딛기`)}"`, '0 12 40 28'));
+        `data-cell="${i}" ${!on || t.mine || isLit ? 'disabled' : ''} data-tip="${esc(isLit ? `${i}번 돌 · 덫이었다` : hint ? `${i}번 돌 · 아래가 비어 있는 듯하다` : mine ? `${i}번 돌을 딛었다` : `${i}번 돌 딛기`)}"`, '0 12 40 28', hot()));
     }
   }
   if (ph === 'lock') {
     const l = s.lock || {}, tries = l.tries || 0, max = l.max || 6;
     const spots = [['jar', [20, 160, 54, 76]], ['crack', [36, 68, 50, 54]], ['pebbles', [92, 196, 54, 48]], ['slab', [176, 202, 50, 44]], ['niche', [312, 70, 50, 54]], ['bucket', [318, 168, 56, 70]]].slice(0, max);
-    spots.forEach(([a, box], i) => objs.push(obj(`wr-search ${i < tries ? 'done' : ''}`, box, ART[a], `data-wr="key" ${tries >= max || i < tries ? 'disabled' : ''} data-tip="${esc(i < tries ? '이미 뒤졌다' : `뒤져 열쇠 조각 찾기 · 헛짚으면 체력 −${R.num?.key_dmg ?? 10}`)}"`)));
+    spots.forEach(([a, box], i) => objs.push(obj(`wr-search ${i < tries ? 'done' : ''}`, box, ART[a], `data-wr="key" ${tries >= max || i < tries ? 'disabled' : ''} data-tip="${esc(i < tries ? '이미 뒤졌다' : `뒤져 열쇠 조각 찾기 · 헛짚으면 체력 −${R.num?.key_dmg ?? 10}`)}"`, undefined, hot())));
   }
   if (s.pz && ph === s.pz.k) objs.push(...pzObjs(s, ui));
   if (ph === 'mimic') {
     const m = s.mimic || {};
     objs.push(obj(`wr-chest mimic ${m.known === true ? 'bad' : m.known === false ? 'safe' : 'odd'}`, [280, 168, 86, 72], m.known === true ? ART.mimic : ART.chest,
-      `data-wr="mimic" data-tip="${esc(m.known === true ? '미믹이다!' : m.known === false ? '그냥 상자다' : '수상한 상자')}"`));
+      `data-wr="mimic" data-tip="${esc(m.known === true ? '미믹이다!' : m.known === false ? '그냥 상자다' : '수상한 상자')}"`, undefined, hot()));
   }
   if (ph === 'chest' && me.offer) {
     const opened = ui.open;
@@ -200,37 +201,37 @@ function pzObjs(s, ui) {
     boxes.forEach((b, i) => {
       const n = i + 1, ord = z.order ? z.order.indexOf(n) + 1 : 0, heard = z.heard === n;
       o.push(obj(`wr-gate ${heard ? 'hint' : ''} ${ord && ord <= z.step ? 'done' : ''}`, b, `${ART.gate}${ord ? `<text x="20" y="27" class="wr-num">${ord}</text>` : heard ? '<text x="20" y="27" class="wr-num">?</text>' : ''}`,
-        `data-wr="sluice" data-n="${n}" data-tip="${esc(`${n}번 수문${heard ? ' · 이 뒤에서 물이 운다' : ''}${ord ? ` · ${ord}째` : ''}`)}"`));
+        `data-wr="sluice" data-n="${n}" data-tip="${esc(`${n}번 수문${heard ? ' · 이 뒤에서 물이 운다' : ''}${ord ? ` · ${ord}째` : ''}`)}"`, undefined, hot(n)));
     });
     o.push(`<span class="wr-level" style="${P(0, 250 - (z.rise || 0) * 22, 400, (z.rise || 0) * 22)}"></span>`);
   }
-  if (z.k === 'tablet') o.push(obj('wr-tablet', [40, 100, 80, 110], ART.tablet, `data-wr="tablet" data-tip="${esc(`이름 새긴 돌판\n${(z.names || []).map((n, i) => `${(z.gone || []).includes(i + 1) ? '×' : '·'} ${n}`).join('  ')}`)}"`));
+  if (z.k === 'tablet') o.push(obj('wr-tablet', [40, 100, 80, 110], ART.tablet, `data-wr="tablet" data-tip="${esc(`이름 새긴 돌판\n${(z.names || []).map((n, i) => `${(z.gone || []).includes(i + 1) ? '×' : '·'} ${n}`).join('  ')}`)}"`, undefined, hot()));
   if (z.k === 'plates') {
     const w = [0, 0], ids = z.on || {}, mem = s.members || [];
     for (const m of mem) { const p = ids[m.id]; if (p) w[p - 1] += (m.cur || []).some(c => c.k === 'heavy') ? 2 : 1; }
     [[60, 192, 100, 44], [240, 192, 100, 44]].forEach((b, i) => {
       const cur = w[i] + (z.lay?.[i] || 0), need = z.need?.[i] || 0, who = mem.filter(m => ids[m.id] === i + 1).map(m => m.name).join('·');
       o.push(obj(`wr-plate ${cur === need ? 'ok' : ''} ${ids[me.id] === i + 1 ? 'mine' : ''}`, b, `${ART.plate}<text x="20" y="28" class="wr-num">${cur}/${need}</text>`,
-        `data-wr="plate" data-n="${i + 1}" data-tip="${esc(`${i + 1}번 발판 · 무게 ${cur}/${need}${who ? `\n선 사람 · ${who}` : ''}`)}"`));
+        `data-wr="plate" data-n="${i + 1}" data-tip="${esc(`${i + 1}번 발판 · 무게 ${cur}/${need}${who ? `\n선 사람 · ${who}` : ''}`)}"`, undefined, hot(i + 1)));
     });
-    o.push(obj('wr-press', [348, 124, 40, 56], ART.press, `data-wr="press" ${stuck ? 'disabled' : ''} data-tip="단추 누르기 · 무게가 틀리면 서 있던 사람이 작아짐"`));
+    o.push(obj('wr-press', [348, 124, 40, 56], ART.press, `data-wr="press" ${stuck ? 'disabled' : ''} data-tip="단추 누르기 · 무게가 틀리면 서 있던 사람이 작아짐"`, undefined, hot()));
   }
   if (z.k === 'bridge') {
     const d = z.done || {};
-    o.push(obj(`wr-bridge ${d[me.id] ? 'done' : ''}`, [70, 180, 260, 64], ART.bridge, `data-wr="bridge" data-tip="${esc(`흐르는 다리 · 건넌 사람 ${Object.keys(d).length}/${(s.members || []).filter(m => m.entered && !m.out).length}${z.lit ? '\n길 찾는 실이 이어져 있다' : ''}${z.tied ? '\n서로 줄로 묶었다' : ''}`)}"`, '0 0 40 40'));
+    o.push(obj(`wr-bridge ${d[me.id] ? 'done' : ''}`, [70, 180, 260, 64], ART.bridge, `data-wr="bridge" data-tip="${esc(`흐르는 다리 · 건넌 사람 ${Object.keys(d).length}/${(s.members || []).filter(m => m.entered && !m.out).length}${z.lit ? '\n길 찾는 실이 이어져 있다' : ''}${z.tied ? '\n서로 줄로 묶었다' : ''}`)}"`, '0 0 40 40', hot()));
   }
   if (z.k === 'dark') {
     const info = z.info || {}, pulled = z.pulled || [];
     for (let i = 1; i <= (z.n || 5); i++) {
       const v = info[i], done = pulled.includes(i);
       o.push(obj(`wr-lever ${v || ''} ${done ? 'done' : ''}`, [52 + (i - 1) * 62, 178, 48, 60], `${ART.lever}<text x="20" y="40" class="wr-num">${v === 'trap' ? '!' : v === 'right' ? '★' : v === 'safe' ? '○' : ''}</text>`,
-        `data-wr="lever" data-n="${i}" ${done ? 'disabled' : ''} data-tip="${esc(`${i}번 손잡이${v === 'trap' ? ' · 덫' : v === 'right' ? ' · 문을 여는 손잡이' : v === 'safe' ? ' · 덫은 아님' : ''}${done ? ' · 당겼음' : ''}`)}"`));
+        `data-wr="lever" data-n="${i}" ${done ? 'disabled' : ''} data-tip="${esc(`${i}번 손잡이${v === 'trap' ? ' · 덫' : v === 'right' ? ' · 문을 여는 손잡이' : v === 'safe' ? ' · 덫은 아님' : ''}${done ? ' · 당겼음' : ''}`)}"`, undefined, hot(i)));
     }
   }
   if (z.k === 'mirror') {
     const shown = (z.shown || []).map((d, i) => `<tspan class="${i < z.step ? 'done' : ''}">${dirText(d)}</tspan>`).join(' ');
     o.push(obj('wr-mirror', [130, 176, 140, 66], `${ART.pool}<text x="20" y="27" class="wr-num wr-dirs">${shown}</text>`,
-      `data-wr="mirror" data-tip="${esc(`물거울 속 그림자의 걸음 · ${(z.shown || []).map(dirText).join(' ')}\n좌우를 바꿔 디딥니다${z.ans ? `\n바른 걸음 · ${z.ans.map(dirText).join(' ')}` : ''}\n${z.step}/${(z.shown || []).length}걸음`)}"`));
+      `data-wr="mirror" data-tip="${esc(`물거울 속 그림자의 걸음 · ${(z.shown || []).map(dirText).join(' ')}\n좌우를 바꿔 디딥니다${z.ans ? `\n바른 걸음 · ${z.ans.map(dirText).join(' ')}` : ''}\n${z.step}/${(z.shown || []).length}걸음`)}"`, undefined, hot()));
   }
   return o;
 }
