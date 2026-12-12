@@ -64,6 +64,9 @@ CAST = [
     ('neoseol', '너설', 'hwq_1'),
     ('bokman', '복만 영감', 'hwq_1'),
     ('damgeum', '담금', 'hwq_7'),
+    ('algeum', '알금', 'nrq_4'),
+    ('mulbora', '물보라', 'nrq_12'),
+    ('bawison', '바위손', 'nrq_13'),
 ]
 W, H = 24, 32
 ILL_W, ILL_H = 768, 1024

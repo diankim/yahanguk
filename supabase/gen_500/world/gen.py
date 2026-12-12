@@ -286,6 +286,7 @@ import gen_gear
 out += gen_gear.SQL
 import gen_skill
 out += gen_skill.SQL
+w(open(os.path.join(HERE, '..', '..', 'gen_portrait', 'items.sql'), encoding='utf-8').read())
 if errors:
     print('\n'.join('오류: ' + e for e in errors))
     sys.exit(1)
