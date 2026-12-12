@@ -136,7 +136,7 @@ export function roomHtml(s, ui) {
     if (blur) objs.push(obj('wr-call', [dr[0] + dr[2] + 26, 92, 52, 52], ART.call, 'id="wl-call" data-tip="이름 부르기"'));
   } else {
     const locked = ph === 'lock', open = canDown;
-    const tip = ph === 'gather' ? (lead ? '지금 내려가기' : tipLead) : locked ? '잠긴 문 · 누르면 부수기(문지기와 싸움)' : open ? '내려가기' : (ph === 'chest' || ph === 'rest') ? tipLead : '이 층을 넘기면 열립니다';
+    const tip = ph === 'gather' ? (lead ? '지금 내려가기' : tipLead) : locked ? `잠긴 문 · 누르면 부수기(문지기와 싸움 · 문지기 공격 +${R.num?.gate_atk ?? 20}%)` : open ? '내려가기' : (ph === 'chest' || ph === 'rest') ? tipLead : '이 층을 넘기면 열립니다';
     const act = ph === 'gather' ? (lead ? 'go' : '') : locked ? 'force' : open ? 'down' : '';
     objs.push(obj(`wr-door ${big ? 'boss' : ''} ${act ? 'live' : ''}`, dr, doorSvg(false, locked ? LOCK : ''), `${act ? `data-wr="${act}"` : 'disabled'} data-tip="${esc(tip)}"`));
   }
@@ -152,7 +152,7 @@ export function roomHtml(s, ui) {
   if (ph === 'lock') {
     const l = s.lock || {}, tries = l.tries || 0, max = l.max || 6;
     const spots = [['jar', [20, 160, 54, 76]], ['crack', [36, 68, 50, 54]], ['pebbles', [92, 196, 54, 48]], ['slab', [176, 202, 50, 44]], ['niche', [312, 70, 50, 54]], ['bucket', [318, 168, 56, 70]]].slice(0, max);
-    spots.forEach(([a, box], i) => objs.push(obj(`wr-search ${i < tries ? 'done' : ''}`, box, ART[a], `data-wr="key" ${tries >= max || i < tries ? 'disabled' : ''} data-tip="${esc(i < tries ? '이미 뒤졌다' : '뒤져 열쇠 조각 찾기')}"`)));
+    spots.forEach(([a, box], i) => objs.push(obj(`wr-search ${i < tries ? 'done' : ''}`, box, ART[a], `data-wr="key" ${tries >= max || i < tries ? 'disabled' : ''} data-tip="${esc(i < tries ? '이미 뒤졌다' : `뒤져 열쇠 조각 찾기 · 헛짚으면 체력 −${R.num?.key_dmg ?? 10}`)}"`)));
   }
   if (ph === 'mimic') {
     const m = s.mimic || {};

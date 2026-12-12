@@ -321,7 +321,7 @@ begin
   select (select coalesce(max((b.well ->> 'deep')::int), 0) from public.world_bijang_members b where b.run_id = rid) into tries;
   lastlog := (select jsonb_agg(x) from (select x from jsonb_array_elements(coalesce((select log from public.world_bijang_runs where run_id = rid), '[]'::jsonb)) with ordinality t(x, o) order by o desc limit 8) z);
   res := coalesce(res, '{}') || jsonb_build_object('run', rid, 'start', start_floor, 'deep', tries, 'result', coalesce(r.result, ended), 'turns', turns, 'floors', floors, 'secs', secs,
-    'tokens', tok1 - tok0, 'items', inv0 - inv1, 'deaths', deaths, 'cnt', cnt, 'stone', (select (lap ->> 'stone')::int from public.world_well_state where owner_id = p_ids[1]));
+    'tokens', tok1 - tok0, 'items', inv0 - inv1, 'deaths', deaths, 'cnt', cnt, 'lastlog', lastlog, 'stone', (select (lap ->> 'stone')::int from public.world_well_state where owner_id = p_ids[1]));
   insert into public.yh_w_runs(tag, jobs, policy, seed, start_floor, reached, result, turns, floors, secs, tokens, items_used, deaths, info)
   values (p_tag, array(select job_key from public.world_characters c join unnest(p_ids) with ordinality z(x, o) on c.owner_id = z.x order by z.o), p_pol, p_seed, start_floor, tries,
     coalesce(r.result, ended), turns, floors, secs, tok1 - tok0, inv0 - inv1, deaths, res - 'deaths');

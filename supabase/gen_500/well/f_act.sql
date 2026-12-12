@@ -31,7 +31,7 @@ begin
     if w ->> 'phase' = 'trap' and now() >= (w -> 'trap' ->> 'ends')::timestamptz then perform public.world_well_act_in(p_run, p_uid, 'trap_go', '{}'::jsonb); end if;
     if w ->> 'phase' = 'lock' and w -> 'lock' ->> 'ends' is not null and now() >= (w -> 'lock' ->> 'ends')::timestamptz then
       perform public.world_bijang_say(p_run, jsonb_build_array('숨이 막혀 더는 열쇠를 찾을 수 없다 — 문지기가 깨어났다.'));
-      perform public.world_well_floor(p_run, 'spawn', '{}'::jsonb);
+      perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('atk_pct', (num ->> 'gate_atk')::int));
     end if;
     return;
   end if;
@@ -88,7 +88,11 @@ begin
       select * into st from public.world_well_state where owner_id = m.owner_id for update;
       aura := least((ru -> 'aura' ->> 'max')::int, coalesce((m.well ->> 'aura')::int, 0) + st.aura_next);
       update public.world_well_state set aura_next = 0, lap = lap || jsonb_build_object('stone', stone, 'hand', coalesce(m.well -> 'hand', '[]'::jsonb), 'aura', aura), updated_at = now() where owner_id = m.owner_id;
-      update public.world_bijang_members set well = well || jsonb_build_object('aura', aura, 'aura0', aura = 0) where run_id = p_run and owner_id = m.owner_id;
+      update public.world_bijang_members set well = well || jsonb_build_object('aura', aura, 'aura0', aura = 0,
+          'snap', (select jsonb_build_object('hp', c.health, 'mn', c.mental, 'sp', c.spiritual_power, 'er', c.erosion, 'down', c.downed_at,
+            'st', (select coalesce(jsonb_agg(to_jsonb(x)), '[]'::jsonb) from public.world_character_statuses x where x.owner_id = c.owner_id))
+            from public.world_characters c where c.owner_id = m.owner_id))
+       where run_id = p_run and owner_id = m.owner_id;
     end loop;
     w := (w - 'ends') || jsonb_build_object('start', stone + 1, 'size', cnt);
     update public.world_bijang_runs set well = w where run_id = p_run;
@@ -112,14 +116,21 @@ begin
         lines := lines || jsonb_build_array(m.name || ' · 밀물에 밀려 ' || cell || '번 칸으로 미끄러졌다.');
       end if;
       if (w -> 'trap' -> 'cells') @> to_jsonb(cell) then
-        update public.world_characters set health = greatest(1, health - (num ->> 'trap_dmg')::int), updated_at = now() where owner_id = m.owner_id and health > 0;
-        lines := lines || jsonb_build_array(m.name || ' · ' || cell || '번 칸 · 덫이 튀어 올랐다(체력 −' || (num ->> 'trap_dmg') || ').');
+        lines := lines || jsonb_build_array(m.name || ' · ' || cell || '번 칸 · 덫이 튀어 올랐다(체력 −' || (num ->> 'trap_dmg') || ', 이 층 싸움에서 받는 피해 +' || (num ->> 'trap_taken') || '%).');
+        perform public.world_bijang_say(p_run, lines); lines := '[]'::jsonb;
+        if (public.world_well_floor(p_run, 'hurt', jsonb_build_object('uid', m.owner_id, 'dmg', (num ->> 'trap_dmg')::int)) ->> 'alive')::boolean then
+          update public.world_bijang_members set well = well || '{"trapped": true}'::jsonb where run_id = p_run and owner_id = m.owner_id;
+        end if;
       else
         lines := lines || jsonb_build_array(m.name || ' · ' || cell || '번 칸 · 무사히 건넜다.');
       end if;
     end loop;
     update public.world_bijang_runs set well = jsonb_set(well, '{phase}', '"done"') where run_id = p_run;
     perform public.world_bijang_say(p_run, lines || jsonb_build_array('덫 칸은 ' || (select string_agg(x, '·') from jsonb_array_elements_text(w -> 'trap' -> 'cells') x) || '번이었다.'));
+    if not exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null) then
+      perform public.world_well_floor(p_run, 'end', jsonb_build_object('result', 'lost', 'line', (w ->> 'floor') || '층의 덫에 모두 쓰러져 우물을 빠져나왔다.'));
+      return;
+    end if;
     perform public.world_well_floor(p_run, 'clear');
     return;
   end if;
@@ -145,7 +156,15 @@ begin
     w := jsonb_set(w, '{lock,tries}', to_jsonb((w -> 'lock' ->> 'tries')::int + 1));
     if ok then w := jsonb_set(w, '{lock,found}', to_jsonb((w -> 'lock' ->> 'found')::int + 1)); end if;
     update public.world_bijang_runs set well = w where run_id = p_run;
-    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || case when ok then ' · 벽 틈에서 열쇠 조각을 찾았다(' || (w -> 'lock' ->> 'found') || '/' || (num ->> 'keys') || ').' else ' · 더듬어 보았지만 아무것도 없었다.' end));
+    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || case when ok then ' · 벽 틈에서 열쇠 조각을 찾았다(' || (w -> 'lock' ->> 'found') || '/' || (num ->> 'keys') || ').'
+      else ' · 더듬던 벽 틈에서 날 선 돌이 튀었다(체력 −' || (num ->> 'key_dmg') || ').' end));
+    if not ok then
+      perform public.world_well_floor(p_run, 'hurt', jsonb_build_object('uid', p_uid, 'dmg', (num ->> 'key_dmg')::int));
+      if not exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null) then
+        perform public.world_well_floor(p_run, 'end', jsonb_build_object('result', 'lost', 'line', (w ->> 'floor') || '층 잠긴 문 앞에서 모두 쓰러져 우물을 빠져나왔다.'));
+      end if;
+      return;
+    end if;
     if (w -> 'lock' ->> 'found')::int >= (num ->> 'keys')::int then
       perform public.world_bijang_say(p_run, jsonb_build_array('조각을 맞추자 돌문이 열렸다.'));
       perform public.world_well_floor(p_run, 'clear');
@@ -155,8 +174,8 @@ begin
 
   if p_act = 'force' then
     if w ->> 'phase' <> 'lock' then raise exception '지금은 문을 부술 때가 아닙니다.'; end if;
-    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) 돌문을 두드리자 문지기가 깨어났다.'));
-    perform public.world_well_floor(p_run, 'spawn', '{}'::jsonb);
+    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) 돌문을 두드리자 문지기가 성나 깨어났다.'));
+    perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('atk_pct', (num ->> 'gate_atk')::int));
     return;
   end if;
 
@@ -183,7 +202,7 @@ begin
       perform public.world_well_floor(p_run, 'clear');
     elsif (w -> 'mimic' ->> 'is')::boolean then
       perform public.world_bijang_say(p_run, jsonb_build_array('상자가 입을 쩍 벌렸다 — 미믹이다!'));
-      perform public.world_well_floor(p_run, 'spawn', '{}'::jsonb);
+      perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('mult', num ->> 'mimic_guard'));
     else
       perform public.world_bijang_say(p_run, jsonb_build_array('상자 안에 우물 도구가 들어 있었다.'));
       perform public.world_well_floor(p_run, 'clear');
@@ -276,8 +295,9 @@ begin
     end if;
     if k = 'rope' then update public.world_pfights set mon_done = true, updated_at = now() where fight_id = r.fight_id; end if;
     if k = 'cake' then
-      update public.world_characters set health = case when 'reverse' = any(mon) then greatest(1, health - (num ->> 'cake')::int) else least(100, health + (num ->> 'cake')::int) end,
+      update public.world_characters set health = case when 'reverse' = any(mon) then health else least(100, health + (num ->> 'cake')::int) end,
         spiritual_power = least(100, spiritual_power + (num ->> 'cake')::int), updated_at = now() where owner_id = p_uid and health > 0;
+      if 'reverse' = any(mon) then perform public.world_well_floor(p_run, 'hurt', jsonb_build_object('uid', p_uid, 'dmg', (num ->> 'cake')::int)); end if;
     end if;
     select well into mw from public.world_bijang_members where run_id = p_run and owner_id = p_uid;
     if k <> 'double' and coalesce((mw -> 'arm' ->> 'double')::boolean, false) then

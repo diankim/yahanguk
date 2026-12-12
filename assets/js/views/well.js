@@ -56,7 +56,7 @@ function lobbyHtml(s) {
   const sizes = Object.keys(board).sort();
   const stat = (ic, label, v, tip) => `<div ${tip ? `data-tip="${esc(tip)}"` : ''}>${icon(ic, 14)}<dt>${label}</dt><dd>${v}</dd></div>`;
   return `<div class="wl-wrap">
-    <section class="panel wl-main"><header class="panel-head"><h2>${icon('compass', 16)} 마른 우물 어귀 ${helpQ([WELL.rule, WELL.floor, WELL.tools, WELL.save].join('\n\n'), '깊은 우물')}</h2></header><div class="panel-body">
+    <section class="panel wl-main"><header class="panel-head"><h2>${icon('compass', 16)} 마른 우물 어귀 ${helpQ([WELL.rule, WELL.floor, WELL.depth, WELL.danger, WELL.tools, WELL.save, WELL.restore].join('\n\n'), '깊은 우물')}</h2></header><div class="panel-body">
       <div class="wr-lobby">
         <div class="wr-lobby-art">${WELL_TOP}</div>
         <div class="wr-lobby-side">
@@ -127,7 +127,7 @@ function endHtml(s) {
   const mark = me.down_floor && !me.marked;
   const mid = s.status !== 'end';
   const title = mid ? (me.out === 'exit' ? WELL.result.exit : `우물 길에서 빠졌습니다 · ${WELL.out[me.out] || me.out}`) : WELL.result[s.result] || '우물 길이 끝났습니다';
-  return `${resultBox(!mid && (s.result === 'bottom' || s.result === 'exit'), esc(title), `<div class="wr-endstats"><span>${icon('down', 14)} ${me.down_floor || s.floor}층</span><span>${icon('token', 14)} 징표 +${me.tk || 0}</span>${mid ? '<span class="muted">함께 간 이들은 계속 내려가는 중</span>' : ''}</div><a class="btn small" href="#/well">우물 어귀로</a> <a class="btn small" href="#/home">현장으로</a>`)}
+  return `${resultBox(!mid && (s.result === 'bottom' || s.result === 'exit'), esc(title), `<div class="wr-endstats"><span>${icon('down', 14)} ${me.down_floor || s.floor}층</span><span>${icon('token', 14)} 징표 +${me.tk || 0}</span>${mid ? '<span class="muted">함께 간 이들은 계속 내려가는 중</span>' : ''}</div>${me.out ? `<p class="small ${me.out === 'down' ? 'warn' : 'muted'}">${esc(me.out === 'down' ? WELL.downEnd : WELL.backEnd)}</p>` : ''}<a class="btn small" href="#/well">우물 어귀로</a> <a class="btn small" href="#/home">현장으로</a>`)}
     ${mark ? `<div class="wl-markform"><p class="small">${icon('scroll', 14)} ${me.down_floor}층에 한마디 ${helpQ(WELL.mark, '한마디 남기기')}</p>
       <select id="wl-lead">${(R.words || []).map(w => `<option>${esc(w)}</option>`).join('')}</select>
       <select id="wl-mmech"><option value="">수법 없음</option>${Object.entries(R.mechs || {}).map(([k, m]) => `<option value="${k}">${esc(m.name)}</option>`).join('')}</select>
