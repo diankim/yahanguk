@@ -27,6 +27,7 @@ begin
     'depth', jsonb_build_object('gim_from', 50, 'gim_w', 1,
       'gim_types', jsonb_build_array('charge', 'grapple', 'drain', 'heal', 'shield', 'mirror', 'evade', 'thorns', 'summon')),
     'rest', jsonb_build_object('every', 10, 'at', 5, 'hp', 50, 'sp', 50),
+    'boss_max', 4,
     'count', jsonb_build_array(jsonb_build_array(1, 1), jsonb_build_array(10, 2), jsonb_build_array(50, 3), jsonb_build_array(120, 4)),
     'fight_pct', 50, 'offer', 3, 'week_n', 3, 'week_w', 3,
     'hard', jsonb_build_object('free_below', 50, 'from', 150, 'pct', 10),

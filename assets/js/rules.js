@@ -218,7 +218,7 @@ export const WELL = {
   stanceFx: st => [st.dmg ? `주는 피해 ${sgn(st.dmg)}` : '', st.guard ? `받는 피해 ${sgn(st.guard, true)}` : '', st.presence ? `이목 +${st.presence}` : ''].filter(Boolean).join(' · '),
   stanceRule: jn => WL.stance ? `파티에 따라 우물 싸움의 태세를 고를 수 있습니다. ${Object.values(HD.stances || {}).map(st => `「${st.name}」 ${WELL.stanceFx(st)} — ${(st.no || []).map(g => `${HD_GROUP[g] || g}(${(HD[g] || []).map(jn).join('·')})`).join('나 ')} 직업이 함께하면 고를 수 없습니다.`).join(' ')} 어귀에 모일 때나 방·계단에서 누구든 고르고, 그 바퀴 동안 모두에게 이어집니다. 싸우는 중에는 바꿀 수 없습니다.` : '',
   stanceLine: st => st ? `태세 · ${st.name}` : '',
-  grow: `방에서 실패하거나 억지로 지나가면(수문이 가득 참·헤엄쳐 건넘·돌판 지나치기·문 부수기·물거울 틀림·돌아가기) 그 바퀴 동안 물살이 불어나 층마다 걸리는 수법이 하나씩 늘어 쌓입니다(${WL.grow?.max ?? 4}개까지). 쉬는 방에 들 때마다 ${WL.grow?.rest ?? 1}개씩 가라앉습니다.`,
+  grow: `방에서 실패하거나 억지로 지나가면(수문이 가득 참·헤엄쳐 건넘·돌판 지나치기·물거울 틀림·돌아가기) 그 바퀴 동안 물살이 불어나 층마다 걸리는 수법이 하나씩 늘어 쌓입니다(${WL.grow?.max ?? 3}개까지). 쉬는 방에 들 때마다 ${WL.grow?.rest ?? 1}개씩 가라앉습니다. 우두머리 방에는 물살이 붙지 않고, 걸리는 수법은 많아야 ${WL.boss_max ?? 4}개입니다.`,
   growLine: n => `물살 +${n}`,
   guard: `층을 지키는 파수꾼·문지기·미믹은 약하지만 저마다 수법을 씁니다. 수법을 풀기 전에는 쓰러지지 않고, 알린 다음 라운드까지 정해진 대처를 하지 못하면 대가를 치르며 다시 겁니다. 시한(파수꾼 ${WL.gk?.elite?.limit ?? 4}라운드·우두머리 ${WL.gk?.boss?.limit ?? 6}라운드) 안에 다 풀지 못하면 물이 모두를 삼킵니다.`,
   gmKinds: () => Object.entries(WL.gk || {}).map(([k, v]) => ({ k, ...v })),

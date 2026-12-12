@@ -65,7 +65,8 @@ begin
   if p_step = 'gen' then
     n := (p_arg ->> 'floor')::int;
     select (c ->> 1)::int into k from jsonb_array_elements(ru -> 'count') c where (c ->> 0)::int <= n order by (c ->> 0)::int desc limit 1;
-    k := k + coalesce((w ->> 'more')::int, 0) + least((ru -> 'grow' ->> 'max')::int, coalesce((w ->> 'grow')::int, 0));
+    k := k + coalesce((w ->> 'more')::int, 0) + case when n % 10 = 0 then 0 else least((ru -> 'grow' ->> 'max')::int, coalesce((w ->> 'grow')::int, 0)) end;
+    if n % 10 = 0 then k := least(k, (ru ->> 'boss_max')::int); end if;
     if n % (ru -> 'rest' ->> 'every')::int = (ru -> 'rest' ->> 'at')::int then
       return jsonb_build_object('floor', n, 'mechs', '[]'::jsonb, 'rest', true);
     end if;
