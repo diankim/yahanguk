@@ -208,6 +208,14 @@ ND = "(" + J({str(k): v for k, v in NODE_DESC.items()}) + " ->> x.hierarchy_leve
 bulk('world_exploration_nodes', sorted(nrows, key=lambda x: x['hierarchy_level']), [('node_id', 'text'), ('region_id', 'text'), ('parent_node_id', 'text'), ('hierarchy_level', 'smallint'),
      ('node_name', 'text'), ('description', 'text'), ('min_level', 'int'), ('sort_order', 'int')], 'node_id', ['node_name', 'parent_node_id', 'min_level'],
      {'node_id': 'md5(x.node_id)::uuid', 'parent_node_id': 'md5(x.parent_node_id)::uuid', 'description': ND})
+QUEST_GATHER = {('rb_spring', 'fd_hw_flat_wheat')}
+for _rid, _it in QUEST_GATHER:
+    _node_reg = {n['node_id']: n.get('region_id') for n in nrows}
+    _mine = [s for s in srows if _node_reg.get(s['node_id']) == _rid]
+    if _mine and not any(_it in s['loot_items'] for s in _mine):
+        _cand = [s for s in _mine if _it in L.SPOT_POOL[_rid].get(s['category'], [])]
+        if not _cand: errors.append(f'퀘스트 채집 재료를 둘 채집터가 없음: {_rid} {_it}')
+        else: _cand[0]['loot_items'] = _cand[0]['loot_items'] + [_it]
 bulk('world_gathering_spots', srows, [('spot_id', 'text'), ('node_id', 'text'), ('spot_name', 'text'), ('category', 'text'), ('loot_items', 'jsonb'), ('min_level', 'int'),
      ('yield_min', 'int'), ('yield_max', 'int'), ('difficulty', 'int'), ('active', 'boolean')], 'spot_id', ['spot_name', 'loot_items', 'min_level'],
      {'spot_id': 'md5(x.spot_id)::uuid', 'node_id': 'md5(x.node_id)::uuid', 'loot_items': TA('loot_items'), 'active': 'true'})
