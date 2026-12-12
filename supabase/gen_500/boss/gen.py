@@ -139,7 +139,7 @@ def boss(key, extra):
     return r
 
 CX = boss('cheonhyeong', {
-    "raw_n": [0.6, 0.85, 0.8, 0.85],
+    "raw_n": [0.6, 0.85, 0.8, 0.85], "hp_n": [1, 1.5, 1, 1],
     "name": "천형수", "who": "천형수", "fight": "갈무리 터", "place": "갈무리 터", "arc": "수결전", "region": "rb_vault", "ev": "cx_win",
     "quest": "nrq_5", "quest_name": "본편 5장", "story_gate": "nrq_6:2", "hard_quest": "nrq_6", "hard_quest_name": "본편 6장",
     "modes": {"story": "이야기판", "hard": "깊은 보관실"},
@@ -170,7 +170,7 @@ CX = boss('cheonhyeong', {
              "이름 지운 표식: 표식이 붙은 두 사람은 한 사람은 몸 위쪽, 한 사람은 몸 아래쪽으로 갈라 서야 한다. 못 하면 엉김이 쌓이고, 세 겹이면 한 라운드 옮겨 서지 못한다.",
              "숨 멎음(마지막 구간): 들숨이 세 라운드 이어진다. 옆구리 두 칸 모두에서 숨을 틔워야 돌아온다."],
     "board": dict(CX_BOARD, mechs=cx_mechs(), seq=CX_SEQ),
-    "story": {"phases": ["들숨", "굳은 옆구리", "숨 멎음"], "min": 30, "round_s": 60, "hp_min": 2600, "hp_k": 8, "raw": [12, 2], "first": {"gil": 1300},
+    "story": {"phases": ["들숨", "굳은 옆구리", "숨 멎음"], "min": 30, "round_s": 60, "hp_min": 13000, "hp_k": 40, "raw": [12, 2], "first": {"gil": 1300},
               "board": {"mech_mul": 1, "fall_hp": 40, "sides": {"a": [], "b": [], "mul": 1}, "stack": False, "mechs": cx_mechs(True), "seq": CX_STORY_SEQ, "aoe_every": 0}},
     "first": {"gil": 3000, "xp": 0.5, "furniture_name": "갈무리 보관함"},
     "both": {"with": "sugyeja", "name_style": "ns:1050", "name_style_name": "숨결"},
@@ -207,7 +207,7 @@ SG = boss('sugyeja', {
              "끌려온 것: 한 줄을 쓸고 지나가며 잡은 손을 풀고 한 칸 민다. 「버티기」로 받으면 그 자리에 걸려 다음 쓸림 한 번을 막아 준다.",
              "무너지는 벽(마지막 구간): 벽 앞 줄이 무너지고 라운드마다 쓸린다. 빛줄기 넷(먼저 벽 너머 뒷면 둘이 붙은 칸에, 그다음 앞면 둘)을 번호 순으로 한 라운드에 하나씩 끊어야 멈춘다."],
     "board": dict(SG_BOARD, mechs=sg_mechs(), seq=SG_SEQ),
-    "story": {"phases": ["당김", "손 바꿔 대기", "팽팽한 빛줄기"], "min": 30, "round_s": 60, "hp_min": 2800, "hp_k": 8, "raw": [12, 2], "first": {"gil": 1500},
+    "story": {"phases": ["당김", "손 바꿔 대기", "팽팽한 빛줄기"], "min": 30, "round_s": 60, "hp_min": 14000, "hp_k": 40, "raw": [12, 2], "first": {"gil": 1500},
               "board": {"mech_mul": 1, "fall_hp": 40, "heave": False, "mechs": sg_mechs(True), "seq": SG_STORY_SEQ, "aoe_every": 0}},
     "first": {"gil": 3000, "xp": 0.5, "furniture_name": "바위손 받침돌"},
     "both": {"with": "cheonhyeong", "name_style": "ns:1050", "name_style_name": "숨결"},
