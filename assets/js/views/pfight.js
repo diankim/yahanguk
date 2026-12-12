@@ -9,6 +9,7 @@ import { clearFightNotes } from '../settings.js';
 import { fightFx } from '../inkfx.js';
 import { helpLine } from '../tips.js';
 import { WELL } from '../rules.js';
+import { toolCard } from './wellroom.js';
 
 const OUT = { won: '이김', down: '쓰러짐', fled: '달아남', gone: '빠짐', done: '끝' };
 const trayIds = () => trayList({}, Infinity).map(([k]) => k);
@@ -165,11 +166,10 @@ function resultHtml(s) {
 }
 
 function wellBand(w) {
-  return `<div class="wl-band"><p class="small">${icon('compass', 14)} 깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''} · 우물 기운 ${w.aura}겹 <a href="#/well/${esc(w.run)}">우물 보기</a></p>
-    ${(w.mechs || []).length ? `<div class="wl-mechs">${w.mechs.map(m => `<span class="wl-mech ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}${m.off ? ' · 꺼짐' : ''}</span>`).join('')}</div>` : ''}
-    ${(w.tangles || []).map(t => `<p class="wl-tangle small"><b>얽힘 · ${esc(t.name)}</b> ${esc(t.desc)}</p>`).join('')}
-    <div class="wl-tools">${(w.hand || []).map(t => `<button type="button" class="wl-tool ${t.used ? 'used' : ''}" data-wlu="${esc(t.k)}" title="${esc(t.desc || '')}" ${t.used ? 'disabled' : ''}><b>${esc(t.name)}<i class="wl-ti" data-tip="${esc(t.desc || '')}">?</i></b><small>${t.use === 'floor' ? '층마다' : '한 번'}${w.arm?.[t.k] ? ' · 준비됨' : ''}</small></button>`).join('')}
-      ${w.can_call ? '<button type="button" class="btn small" id="wl-call">이름 부르기</button>' : ''}</div></div>`;
+  return `<div class="wl-band"><div class="wl-bhead">${icon('compass', 14)}<span>깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''}</span><span title="우물 기운">${icon('spark', 12)}${w.aura}</span><a href="#/well/${esc(w.run)}">우물 보기</a></div>
+    ${(w.mechs || []).length || (w.tangles || []).length ? `<div class="wr-chips static">${(w.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}</span>`).join('')}${(w.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`).join('')}</div>` : ''}
+    <div class="wr-hand-row">${(w.hand || []).map(t => toolCard(t, 'wlu', { off: t.used, tag: w.arm?.[t.k] ? '준비됨' : '' })).join('')}
+      ${w.can_call ? `<button type="button" class="wr-tool" id="wl-call">${icon('chat', 22)}<b>이름 부르기</b></button>` : ''}</div></div>`;
 }
 
 function bind() {
