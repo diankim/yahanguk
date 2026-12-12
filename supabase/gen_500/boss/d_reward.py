@@ -26,8 +26,8 @@ UG_OUTFITS = [('top:ug_breath_coat', '숨결 두른 대상 겉옷', 26), ('botto
 UG_COSM = [('fr_ug_cheonhyeong', 'frame', '무용담 · 숨결', 22), ('sl_ug_heup', 'seal', '낙관 「吸」', 18)]
 UG_NAME = [('ns:1051', '이름 색 「들숨」', 32)]
 UG_ITEMS = [('furn_pattern', '가구 그리기 도안', 8)]
-UG_SKINS = [('ug_breath_toad', 'little_toad', '숨결 두꺼비', 45), ('ug_wall_turtle', 'baby_turtle', '방벽 거북', 40),
-            ('ug_anchor_crab', 'baby_crab', '빛줄기 집게', 36), ('ug_sand_lizard', 'bj_rainbow_lizard', '모래 도마뱀', 32)]
+UG_SKINS = [('ug_breath_toad', 'little_toad', '숨결 두꺼비', 45), ('ug_wall_haetae', 'baby_haetae', '방벽 해태', 40),
+            ('ug_light_silkmoth', 'bj_silkmoth', '빛줄기 누에나방', 36), ('ug_sand_hare', 'hare', '모래 산토끼', 32)]
 UG_TITLES = [('ug_cheonhyeong_1', '무용담 속 보관실을 건넌 이', 1, '무용담 · 천형수를 깬다'), ('ug_cheonhyeong_10', '숨과 당김을 다스린 이', 10, '무용담 · 천형수를 10번 깬다')]
 
 BOSS_FIRST = {'cheonhyeong': ('cx_first', 'hf_cx_vault_shelf', '갈무리 보관함', 'cx_vault_shelf', '천형수 첫 진정', 'floor', 1, 1, '장치',
