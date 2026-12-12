@@ -15,7 +15,7 @@ TA = lambda c: f"array(select jsonb_array_elements_text(x.{c}))"
 out = []
 w = out.append
 CAP = 55
-MON_CAP = 56
+MON_CAP = L.MON_CAP
 RARITY = {1: 'common', 2: 'uncommon', 3: 'rare', 4: 'epic'}
 MECH_DESC = {
     'tide': '물살로 끌어당겨 발을 묶는다. 거리를 두고 싸우거나 묶이기 전에 끊어라.', 'aerial': '하늘에서 내리꽂는다. 원거리 사격이 잘 듣는다.',

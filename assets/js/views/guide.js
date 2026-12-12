@@ -2632,11 +2632,11 @@ const S = [
       <li>처음 잠재우면 칭호 「땅울음을 잠재운 이」와 테두리 「땅울림」을 받습니다. 도해수도 깊은 판에서 돌려보내면 칭호 「도해록의 끝」과 이름 색 「${esc(B.both?.name_style_name || '물때')}」.</li>
       <li>지면 장착 장비 내구도 −${x.dur ?? 10}% · 침식 +${x.er ?? 10}, 바로 다시 도전할 수 있습니다. 처치 인정·보상은 하루 한 번이고, 그 뒤로는 보상 없이 다시 설 수 있습니다.</li>
     </ul>`; })()}`],
-  ['cxboss', '천형수 · 「수결전」 5장', `${(() => { const B = GD.boss?.cheonhyeong || {}, b = B.board || {}, f = B.first || {}, g = B.again || {}, x = B.fail || {}, st = B.story || {}, nm = B.mech_names || {}, fl = b.fall?.inside || {}; return `
-    <p>「${esc(B.arc || '수결전')}」 5장에서 ${esc(B.place || '갈무리 터')}의 「${esc(B.name || '천형수')}」와 싸웁니다(Lv${B.lv ?? 55}부터, 현장의 「${esc(B.name || '천형수')}」 칸). 한 몸에 붙은 여러 발로 아파 몸부림치는 천형수의 숨을 틔워 가라앉히는 싸움입니다. 판은 둘입니다.</p>
+  ['cxboss', '천형수 · 「수결전」 6장', `${(() => { const B = GD.boss?.cheonhyeong || {}, b = B.board || {}, f = B.first || {}, g = B.again || {}, x = B.fail || {}, st = B.story || {}, nm = B.mech_names || {}, fl = b.fall?.inside || {}; return `
+    <p>「${esc(B.arc || '수결전')}」 6장에서 ${esc(B.place || '갈무리 터')}의 「${esc(B.name || '천형수')}」와 싸웁니다(Lv${B.lv ?? 55}부터, 현장의 「${esc(B.name || '천형수')}」 칸). 한 몸에 붙은 여러 발로 아파 몸부림치는 천형수의 숨을 틔워 가라앉히는 싸움입니다. 판은 둘입니다.</p>
     <table class="guide-table"><tr><th>판</th><th>여는 조건과 규칙</th></tr>
-      <tr><td>${esc(B.modes?.story || '이야기판')}</td><td>5장의 싸움으로, 혼자서도 깰 수 있는 쉬운 판입니다. 혼자면 마감이 없고(여럿이면 ${st.round_s ?? 60}초), 입장 물품이 필요 없으며 회복품도 마음껏 씁니다. 몸에 엉겨 붙어도 빠지지 않고 체력 ${st.board?.fall_hp ?? 40}을 잃은 채 옆구리로 돌아옵니다. 처음 가라앉히면 ${(st.first?.gil || 0).toLocaleString()}전.</td></tr>
-      <tr><td>${esc(B.modes?.hard || '깊은 보관실')}</td><td>${esc(B.hard_quest_name || '수결전 6장')}을 마치면 열립니다. 같은 곳의 파티원 ${B.hard_min ?? 2}명에서 4명까지 함께 섭니다(혼자라면 동료 봇과, 입장 물품은 필요 없음). ${B.min ?? 18}분 안에 가라앉혀야 합니다.</td></tr></table>
+      <tr><td>${esc(B.modes?.story || '이야기판')}</td><td>6장의 싸움으로, 혼자서도 깰 수 있는 쉬운 판입니다. 혼자면 마감이 없고(여럿이면 ${st.round_s ?? 60}초), 입장 물품이 필요 없으며 회복품도 마음껏 씁니다. 몸에 엉겨 붙어도 빠지지 않고 체력 ${st.board?.fall_hp ?? 40}을 잃은 채 옆구리로 돌아옵니다. 처음 가라앉히면 ${(st.first?.gil || 0).toLocaleString()}전.</td></tr>
+      <tr><td>${esc(B.modes?.hard || '깊은 보관실')}</td><td>${esc(B.hard_quest_name || '「수결전」 6장')}을 마치면 열립니다. 같은 곳의 파티원 ${B.hard_min ?? 2}명에서 4명까지 함께 섭니다(혼자라면 동료 봇과, 입장 물품은 필요 없음). ${B.min ?? 18}분 안에 가라앉혀야 합니다.</td></tr></table>
     <h4>보관실</h4>
     <ul>
       <li>다섯 칸 다섯 줄 보관실입니다. 네 모서리는 벽, 가운데 세 칸이 천형수의 몸, 그 위아래 빛나는 두 칸이 옆구리입니다. 라운드마다 가로·세로 바로 옆 칸으로 한 칸 옮겨 섭니다(행동과 따로, 맵을 눌러서).</li>
@@ -2659,11 +2659,11 @@ const S = [
       <li>처음 가라앉히면 칭호 「숨을 돌려준 이」, 10번 가라앉히면 낙관 「息」. 수계자도 깊은 판에서 이기면 칭호 「${esc(B.arc || '수결전')}의 끝」과 이름 색 「${esc(B.both?.name_style_name || '숨결')}」.</li>
       <li>지면 장착 장비 내구도 −${x.dur ?? 10}% · 침식 +${x.er ?? 10}, 바로 다시 도전할 수 있습니다. 처치 인정·보상은 하루 한 번이고, 그 뒤로는 보상 없이 다시 설 수 있습니다.</li>
     </ul>`; })()}`],
-  ['sgboss', '수계자 · 「수결전」 13장', `${(() => { const B = GD.boss?.sugyeja || {}, b = B.board || {}, f = B.first || {}, g = B.again || {}, x = B.fail || {}, st = B.story || {}, nm = B.mech_names || {}, fl = b.fall?.beyond || {}; return `
-    <p>「${esc(B.arc || '수결전')}」 13장에서 ${esc(B.place || '방벽 안')}의 「${esc(B.name || '수계자')}」와 싸웁니다(Lv${B.lv ?? 55}부터, 현장의 「${esc(B.name || '수계자')}」 칸). 바위손은 치지 않습니다 — 벽이 그 몸을 빌려 당기는 빛줄기를 끊어 당김을 꺾는 싸움이고, 게이지도 「${esc(B.gauge || '당김')}」입니다. 판은 둘입니다.</p>
+  ['sgboss', '수계자 · 「수결전」 14장', `${(() => { const B = GD.boss?.sugyeja || {}, b = B.board || {}, f = B.first || {}, g = B.again || {}, x = B.fail || {}, st = B.story || {}, nm = B.mech_names || {}, fl = b.fall?.beyond || {}; return `
+    <p>「${esc(B.arc || '수결전')}」 14장에서 ${esc(B.place || '방벽 안')}의 「${esc(B.name || '수계자')}」와 싸웁니다(Lv${B.lv ?? 55}부터, 현장의 「${esc(B.name || '수계자')}」 칸). 바위손은 치지 않습니다 — 벽이 그 몸을 빌려 당기는 빛줄기를 끊어 당김을 꺾는 싸움이고, 게이지도 「${esc(B.gauge || '당김')}」입니다. 판은 둘입니다.</p>
     <table class="guide-table"><tr><th>판</th><th>여는 조건과 규칙</th></tr>
-      <tr><td>${esc(B.modes?.story || '이야기판')}</td><td>13장의 싸움으로, 혼자서도 깰 수 있는 쉬운 판입니다. 혼자면 마감이 없고(여럿이면 ${st.round_s ?? 60}초), 입장 물품이 필요 없으며 회복품도 마음껏 씁니다. 벽 너머로 넘어가도 빠지지 않고 체력 ${st.board?.fall_hp ?? 40}을 잃은 채 마른 턱으로 돌아옵니다. 처음 끊으면 ${(st.first?.gil || 0).toLocaleString()}전.</td></tr>
-      <tr><td>${esc(B.modes?.hard || '깊은 방벽')}</td><td>${esc(B.hard_quest_name || '수결전 14장')}을 마치면 열립니다. 같은 곳의 파티원 ${B.hard_min ?? 2}명에서 4명까지 함께 섭니다(혼자라면 동료 봇과, 입장 물품은 필요 없음). ${B.min ?? 18}분 안에 당김을 꺾어야 합니다.</td></tr></table>
+      <tr><td>${esc(B.modes?.story || '이야기판')}</td><td>14장의 싸움으로, 혼자서도 깰 수 있는 쉬운 판입니다. 혼자면 마감이 없고(여럿이면 ${st.round_s ?? 60}초), 입장 물품이 필요 없으며 회복품도 마음껏 씁니다. 벽 너머로 넘어가도 빠지지 않고 체력 ${st.board?.fall_hp ?? 40}을 잃은 채 마른 턱으로 돌아옵니다. 처음 끊으면 ${(st.first?.gil || 0).toLocaleString()}전.</td></tr>
+      <tr><td>${esc(B.modes?.hard || '깊은 방벽')}</td><td>${esc(B.hard_quest_name || '「수결전」 14장')}을 마치면 열립니다. 같은 곳의 파티원 ${B.hard_min ?? 2}명에서 4명까지 함께 섭니다(혼자라면 동료 봇과, 입장 물품은 필요 없음). ${B.min ?? 18}분 안에 당김을 꺾어야 합니다.</td></tr></table>
     <h4>방벽 앞</h4>
     <ul>
       <li>여섯 칸 네 줄 방벽 앞 바닥과, 그 아래에 그린 벽 너머 네 칸 두 줄. 오른쪽 끝 줄이 벽, 왼쪽 끝 줄이 마른 턱입니다. 라운드마다 가로·세로 바로 옆 칸으로 한 칸 옮겨 섭니다(행동과 따로, 맵을 눌러서).</li>

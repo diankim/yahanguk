@@ -141,7 +141,7 @@ def boss(key, extra):
 CX = boss('cheonhyeong', {
     "raw_n": [0.6, 0.85, 0.8, 0.85], "hp_n": [1, 1.5, 1, 1],
     "name": "천형수", "who": "천형수", "fight": "갈무리 터", "place": "갈무리 터", "arc": "수결전", "region": "rb_vault", "ev": "cx_win",
-    "quest": "nrq_5", "quest_name": "본편 5장", "story_gate": "nrq_6:2", "hard_quest": "nrq_6", "hard_quest_name": "본편 6장",
+    "quest": "nrq_5", "quest_name": "본편 「수결전」 5장", "story_gate": "nrq_6:2", "hard_quest": "nrq_6", "hard_quest_name": "본편 「수결전」 6장",
     "modes": {"story": "이야기판", "hard": "깊은 보관실"},
     "phases": ["들숨", "지운 이름", "삼키는 숨", "엉긴 몸", "가쁜 숨", "숨 멎음"],
     "mech_names": {"breath4": "들숨·날숨", "breath3": "들숨·날숨", "breath2": "들숨·날숨", "exhale": "날숨", "feet": "엉킨 발", "breathe": "숨 틔우기", "mark": "이름 지운 표식",
@@ -178,7 +178,7 @@ CX = boss('cheonhyeong', {
 
 SG = boss('sugyeja', {
     "name": "수계자", "who": "수계자", "fight": "방벽 안", "place": "방벽 안", "arc": "수결전", "region": "nk_wall", "ev": "sg_win",
-    "quest": "nrq_13", "quest_name": "본편 13장", "story_gate": "nrq_14:3", "hard_quest": "nrq_14", "hard_quest_name": "본편 14장",
+    "quest": "nrq_13", "quest_name": "본편 「수결전」 13장", "story_gate": "nrq_14:3", "hard_quest": "nrq_14", "hard_quest_name": "본편 「수결전」 14장",
     "modes": {"story": "이야기판", "hard": "깊은 방벽"},
     "gauge": "당김", "hp_n": [1, 1.5, 1, 1],
     "phases": ["당김", "들썩이는 돌", "끌려온 것", "손 바꿔 대기", "팽팽한 빛줄기", "무너지는 벽"],
