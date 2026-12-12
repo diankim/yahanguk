@@ -189,13 +189,13 @@ export const FIGHT_KINDS = {
   well: { route: 'well', label: '깊은 우물' },
 };
 export const onFightRoute = (h = location.hash) => Object.values(FIGHT_KINDS).some(k => h.startsWith(`#/${k.route}`));
-const WL = GD.well || { lv: 55, entry_day: 3, bottom: 200, stone: 10, slots: 5, carry: 2, party_max: 4, aura: { max: 5, dealt: 2, taken: 2, burn: 3 }, mechs: {}, tools: {}, tangles: [], words: [], relics: [], tokens: { floor: 1, boss: 3, week: 1 }, shop: [], dye: { price: 25, colors: [], pieces: [] }, yard: { steps: [0] }, first: [], num: {} };
+const WL = GD.well || { lv: 55, bottom: 200, stone: 10, slots: 5, carry: 2, party_max: 4, aura: { max: 5, dealt: 2, taken: 2, burn: 3 }, mechs: {}, tools: {}, tangles: [], words: [], relics: [], tokens: { floor: 1, boss: 3, week: 1 }, shop: [], dye: { price: 25, colors: [], pieces: [] }, yard: { steps: [0] }, first: [], num: {} };
 export const WELL = {
   rules: WL,
   mech: k => WL.mechs?.[k] || { name: k },
   tool: k => WL.tools?.[k] || { name: k },
   relic: k => (WL.relics || []).find(r => r.k === k) || { name: k },
-  rule: `Lv.${WL.lv}·도해록 15장을 마친 조사원이 밤울림골 마른 우물로 혼자 또는 파티원 ${WL.party_max}명까지 내려갑니다. 들어가기는 한국 시각 하루 ${WL.entry_day}번(비장고와 따로 셈), 한 번 들어가면 나오거나 모두 쓰러질 때까지 시간 제한 없이 이어서 내려갑니다.`,
+  rule: `Lv.${WL.lv}·도해록 15장을 마친 조사원이 밤울림골 마른 우물로 혼자 또는 파티원 ${WL.party_max}명까지 내려갑니다. 들어가기 횟수 제한은 없고, 한 번 들어가면 나오거나 모두 쓰러질 때까지 시간 제한 없이 이어서 내려갑니다.`,
   floor: `층마다 수법이 걸립니다(1~9층 하나, 10층부터 둘, 50층부터 셋, 120층부터 넷). 수법 둘이 겹치면 새 규칙(얽힘)이 생깁니다. 10층마다 우두머리 방과 쉼돌, 끝자리가 5인 층은 쉬는 방입니다. 바닥은 ${WL.bottom}층.`,
   tools: `우물 도구는 우물 안에서만 씁니다(가방에 안 들어감). 손에 ${WL.slots}칸까지, 새 바퀴를 시작할 때 도구함에서 ${WL.carry}개를 골라 들고 갑니다. 층을 넘길 때마다 상자에서 셋 가운데 하나를 고릅니다.`,
   save: `쓰러지거나 나와도 쉼돌·손에 든 도구·우물 기운은 저장되고, 다음에는 닿은 쉼돌 다음 층부터 시작합니다(파티는 모두가 닿은 가장 얕은 쉼돌). 「새로 시작」을 고르면 저장을 지우고 1층부터. 바닥에 닿으면 저장·도구함·쉼돌이 모두 처음으로 돌아가고, 바퀴 수·기록·칭호만 남습니다.`,

@@ -1,11 +1,3 @@
-create or replace function public.world_well_entries_left(p_uid uuid)
- returns integer language plpgsql stable security definer set search_path to 'pg_catalog', 'public' as $f$
-#variable_conflict use_column
-begin
-  return (select * from (select greatest(0, (public.world_well_rules() ->> 'entry_day')::int - count(*)::int) from public.world_bijang_members m
-    join public.world_bijang_runs r on r.run_id = m.run_id
-    where m.owner_id = p_uid and m.entered and r.kind = 'well' and m.day = (now() at time zone 'Asia/Seoul')::date) yhq limit 1);
-end $f$;
 
 create or replace function public.world_well_rule_count(p_owner uuid, p_rule jsonb)
  returns numeric language plpgsql stable security definer set search_path to 'pg_catalog', 'public' as $f$
@@ -47,10 +39,9 @@ begin
   select * into c from public.world_characters where owner_id = uid;
   why := case when c.level < (ru ->> 'lv')::int then 'Lv.' || (ru ->> 'lv') || '부터 들어갈 수 있습니다.'
     when not public.world_quest_done(uid, ru ->> 'quest') then '도해록 15장을 마친 뒤 들어갈 수 있습니다.'
-    when not public.world_bijang_here(uid, ru ->> 'region') then (select region_name from public.world_map_regions where region_id = ru ->> 'region') || '에 있어야 들어갈 수 있습니다.'
-    when public.world_well_entries_left(uid) <= 0 then '오늘은 더 들어갈 수 없습니다(하루 ' || (ru ->> 'entry_day') || '번).' end;
+    when not public.world_bijang_here(uid, ru ->> 'region') then (select region_name from public.world_map_regions where region_id = ru ->> 'region') || '에 있어야 들어갈 수 있습니다.' end;
   if r.run_id is null then
-    return jsonb_build_object('lobby', true, 'now', now(), 'week', wkj, 'entries_left', public.world_well_entries_left(uid), 'entry_day', (ru ->> 'entry_day')::int,
+    return jsonb_build_object('lobby', true, 'now', now(), 'week', wkj,
       'can_enter', why is null, 'why', why,
       'state', jsonb_build_object('stone', coalesce((st.lap ->> 'stone')::int, 0), 'hand', coalesce(st.lap -> 'hand', '[]'::jsonb), 'aura', coalesce((st.lap ->> 'aura')::int, 0),
         'saved', st.lap is not null and st.lap <> '{}'::jsonb, 'box', coalesce(st.box, '[]'::jsonb), 'laps', coalesce(st.laps, 0), 'deep', coalesce(st.deep, 0), 'best', coalesce(st.best, '{}'::jsonb),
@@ -104,8 +95,7 @@ begin
        'aura', coalesce((me.well ->> 'aura')::int, 0), 'arm', coalesce(me.well -> 'arm', '{}'::jsonb), 'tk', coalesce((me.well ->> 'tk')::int, 0), 'paid', (me.well ->> 'paid')::int,
        'down_floor', (me.well ->> 'down_floor')::int, 'marked', coalesce((me.well ->> 'marked')::boolean, false), 'swapped', coalesce((me.well ->> 'swapped')::boolean, false),
        'box', coalesce(st.box, '[]'::jsonb), 'can_burn', coalesce((me.well ->> 'aura')::int, 0) >= (ru -> 'aura' ->> 'burn')::int and not coalesce((w ->> 'boss')::boolean, false)
-         and coalesce((w ->> 'burn_seg')::int, -1) <> coalesce((w ->> 'floor')::int, 0) / 10 and w ->> 'phase' not in ('end', 'gather', 'rest'),
-       'entries_left', public.world_well_entries_left(uid)),
+         and coalesce((w ->> 'burn_seg')::int, -1) <> coalesce((w ->> 'floor')::int, 0) / 10 and w ->> 'phase' not in ('end', 'gather', 'rest')),
     'members', (select coalesce(jsonb_agg(jsonb_build_object('id', m.owner_id, 'name', m.name, 'job', ch.job_key, 'hp', ch.health, 'sp', ch.spiritual_power, 'leader', m.owner_id = r.leader_id,
         'entered', m.entered, 'out', m.well ->> 'out', 'aura', coalesce((m.well ->> 'aura')::int, 0), 'tools', jsonb_array_length(coalesce(m.well -> 'hand', '[]'::jsonb)),
         'picked', jsonb_typeof(m.well -> 'offer') is distinct from 'array', 'here', public.world_bijang_here(m.owner_id, r.region_id)) order by m.joined_at), '[]'::jsonb)

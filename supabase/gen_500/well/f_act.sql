@@ -52,7 +52,6 @@ begin
     if (select level from public.world_characters where owner_id = p_uid) < (ru ->> 'lv')::int then raise exception 'Lv.%부터 우물에 들어갈 수 있습니다.', ru ->> 'lv'; end if;
     if not public.world_quest_done(p_uid, ru ->> 'quest') then raise exception '도해록 15장을 마친 뒤 우물에 들어갈 수 있습니다.'; end if;
     if not public.world_pfight_ready(p_uid, ru ->> 'region') then raise exception '우물 어귀(%)에 있어야 하고, 싸움·원정·이동·자율 중이거나 쓰러져 있으면 안 됩니다.', (select region_name from public.world_map_regions where region_id = ru ->> 'region'); end if;
-    if public.world_well_entries_left(p_uid) <= 0 then raise exception '오늘은 더 들어갈 수 없습니다(하루 %번).', ru ->> 'entry_day'; end if;
     if exists (select 1 from public.world_bijang_members b join public.world_bijang_runs x on x.run_id = b.run_id
        where b.owner_id = p_uid and x.kind = 'well' and x.status <> 'end' and b.well ->> 'out' is null and x.run_id is distinct from p_run) then raise exception '이미 우물 길에 있습니다.'; end if;
     return;

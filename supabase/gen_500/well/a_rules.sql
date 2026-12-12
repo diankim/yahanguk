@@ -3,7 +3,7 @@ create or replace function public.world_well_rules()
 begin
   return (select jsonb_build_object(
     'region', 'bu_town', 'mon_regions', jsonb_build_array('bu_bend', 'bu_lab', 'bu_ledge'),
-    'lv', 55, 'quest', 'hwq_15', 'party_max', 4, 'entry_day', 3, 'bottom', 200, 'stone', 10, 'slots', 5, 'carry', 2, 'gather_s', 60,
+    'lv', 55, 'quest', 'hwq_15', 'party_max', 4, 'bottom', 200, 'stone', 10, 'slots', 5, 'carry', 2, 'gather_s', 60,
     'mlv', 55, 'guard', jsonb_build_object('elite', jsonb_build_array(1.6, 1.25), 'boss', jsonb_build_array(2.6, 1.4), 'join', 0.7),
     'rest', jsonb_build_object('every', 10, 'at', 5, 'hp', 50, 'sp', 50),
     'count', jsonb_build_array(jsonb_build_array(1, 1), jsonb_build_array(10, 2), jsonb_build_array(50, 3), jsonb_build_array(120, 4)),
