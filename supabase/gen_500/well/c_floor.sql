@@ -282,8 +282,13 @@ begin
     w := w || jsonb_build_object('phase', 'chest', 'slid', true, 'floor', n - 1, 'grow', gr);
     update public.world_bijang_runs set well = w, status = 'room', fight_id = null, updated_at = now() where run_id = p_run;
     update public.world_bijang_members set well = well - 'offer' - 'extra' where run_id = p_run and entered and well ->> 'out' is null;
+    gl := public.world_well_floor(p_run, 'cursed', '{"free": true}'::jsonb);
     perform public.world_bijang_say(p_run, jsonb_build_array('물길을 잘못 들어 길을 잃었다. 같은 깊이(' || n || '층)를 한 번 더 지나야 한다.',
-      '헤맨 물살이 불어난다 — 이 바퀴 동안 층마다 수법이 ' || gr || '개 더 걸린다.'));
+      '헤맨 물살이 불어난다 — 이 바퀴 동안 층마다 수법이 ' || gr || '개 더 걸린다.') || (gl -> 'lines'));
+    if (gl ->> 'over')::boolean then
+      perform public.world_well_floor(p_run, 'end', gl -> 'end');
+      return null;
+    end if;
     perform public.world_well_floor(p_run, 'stairs');
     return null;
   end if;
@@ -313,16 +318,25 @@ begin
     end if;
     if p_arg ->> 'k' in ('more', 'lose_aura') and not coalesce((p_arg ->> 'nofail')::boolean, false) then update public.world_bijang_runs set well = well || '{"failed": true}'::jsonb where run_id = p_run; end if;
     if jsonb_array_length(lines) > 0 then perform public.world_bijang_say(p_run, lines); end if;
-    if ru -> 'curses' ? (p_arg ->> 'k') and public.world_well_floor(p_run, 'cursed') ->> 'over' = 'true' then
-      perform public.world_well_floor(p_run, 'end', jsonb_build_object('result', 'lost', 'line', '우물 상태가 ' || (ru -> 'curse_cap' ->> 'n') || '겹 쌓여 이름이 흐려졌다. 모두 우물 밖으로 떠밀려 나왔다.'));
-    end if;
     return null;
   end if;
 
   if p_step = 'cursed' then
+    if coalesce((p_arg ->> 'free')::boolean, false) then
+      for i in 1 .. coalesce((ru -> 'curse_cap' ->> 'clear_floor')::int, 0) loop
+        select z.key into x from public.world_bijang_members b, jsonb_each_text(coalesce(b.well -> 'cur', '{}'::jsonb)) z
+         where b.run_id = p_run and b.entered and b.well ->> 'out' is null and ru -> 'curses' ? z.key
+         group by z.key order by min(z.value::int), random() limit 1;
+        exit when not found;
+        update public.world_bijang_members set well = well || jsonb_build_object('cur', (well -> 'cur') - x)
+         where run_id = p_run and entered and well ->> 'out' is null and coalesce(well -> 'cur', '{}'::jsonb) ? x;
+        lines := lines || jsonb_build_array('가장 오래 걸려 있던 「' || (ru -> 'curses' -> x ->> 'name') || '」이(가) 풀렸다.');
+      end loop;
+    end if;
     cnt := (select count(distinct z) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z
       where b.run_id = p_run and b.entered and b.well ->> 'out' is null and ru -> 'curses' ? z);
-    return jsonb_build_object('n', cnt, 'cap', (ru -> 'curse_cap' ->> 'n')::int, 'over', cnt >= (ru -> 'curse_cap' ->> 'n')::int);
+    return jsonb_build_object('n', cnt, 'cap', (ru -> 'curse_cap' ->> 'n')::int, 'over', cnt >= (ru -> 'curse_cap' ->> 'n')::int, 'lines', lines,
+      'end', jsonb_build_object('result', 'lost', 'line', '우물 상태가 ' || (ru -> 'curse_cap' ->> 'n') || '겹 쌓여 이름이 흐려졌다. 모두 우물 밖으로 떠밀려 나왔다.'));
   end if;
 
   if p_step = 'clear' then
@@ -333,15 +347,8 @@ begin
       w := w || jsonb_build_object('grow', gr);
       lines := lines || jsonb_build_array('실수로 흐트러진 물살이 불어난다 — 이 바퀴 동안 층마다 수법이 ' || gr || '개 더 걸린다(쉬는 방에서 가라앉음).');
     end if;
-    for i in 1 .. coalesce((ru -> 'curse_cap' ->> 'clear_floor')::int, 0) loop
-      select z.key into x from public.world_bijang_members b, jsonb_each_text(coalesce(b.well -> 'cur', '{}'::jsonb)) z
-       where b.run_id = p_run and b.entered and b.well ->> 'out' is null and ru -> 'curses' ? z.key
-       group by z.key order by min(z.value::int), random() limit 1;
-      exit when not found;
-      update public.world_bijang_members set well = well || jsonb_build_object('cur', (well -> 'cur') - x)
-       where run_id = p_run and entered and well ->> 'out' is null and coalesce(well -> 'cur', '{}'::jsonb) ? x;
-      lines := lines || jsonb_build_array('층을 넘기며 가장 오래 걸려 있던 「' || (ru -> 'curses' -> x ->> 'name') || '」이(가) 풀렸다.');
-    end loop;
+    gl := public.world_well_floor(p_run, 'cursed', '{"free": true}'::jsonb);
+    lines := lines || (gl -> 'lines');
     for m in select b.* from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null loop
       t := m.well;
       tk := public.world_well_got(m.owner_id, n, coalesce((w ->> 'boss')::boolean, false), jsonb_array_length(coalesce(w -> 'week', '[]'::jsonb)) > 0);
@@ -367,6 +374,10 @@ begin
     perform public.world_title_award_check(b.owner_id, 'well'), public.world_well_award(b.owner_id) from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null;
     if n >= (ru ->> 'bottom')::int then
       perform public.world_well_floor(p_run, 'end', jsonb_build_object('result', 'bottom', 'line', '우물 바닥에 닿았다!'));
+      return null;
+    end if;
+    if (gl ->> 'over')::boolean then
+      perform public.world_well_floor(p_run, 'end', gl -> 'end');
       return null;
     end if;
     w := w || jsonb_build_object('phase', 'chest', 'slid', false);

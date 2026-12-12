@@ -34,7 +34,10 @@ begin
         else select (h.value ->> 'gate')::int into g from jsonb_each(pz -> 'heard') h where (h.value ->> 'step')::int = (pz ->> 'step')::int and h.value ->> 'gate' is not null and not (h.value ->> 'gate')::int = any(wrong) limit 1; end if;
         if g is null then select x into g from generate_series(1, 3) x where not x = any(wrong) order by random() limit 1; end if;
       else g := 1 + floor(random() * 3)::int; end if;
-      if u is null then err := public.yh_w_try(lead, 'pz', jsonb_build_object('run', p_run, 'do', 'force')); return 'force'; end if;
+      if u is null or (best and not coalesce((pz ->> 'lit')::boolean, false) and (pz ->> 'rise')::int >= (ru -> 'num' ->> 'rise_max')::int - 1
+          and not exists (select 1 from jsonb_each(pz -> 'heard') h where (h.value ->> 'step')::int = (pz ->> 'step')::int and h.value ->> 'gate' is not null and not (h.value ->> 'gate')::int = any(wrong))
+          and (select count(*) from generate_series(1, (ru -> 'num' ->> 'gates')::int) x where not x = any(wrong)) > 1) then
+        err := public.yh_w_try(lead, 'pz', jsonb_build_object('run', p_run, 'do', 'force')); return 'force'; end if;
       a := (pz ->> 'step')::int;
       err := public.yh_w_try(u, 'pz', jsonb_build_object('run', p_run, 'do', 'pull', 'n', g));
       select (r.well -> 'pz' ->> 'step')::int into b from public.world_bijang_runs r where r.run_id = p_run;
@@ -111,7 +114,9 @@ begin
         select x into g from generate_series(1, (pz ->> 'n')::int) x where not (pz -> 'pulled') @> to_jsonb(x)
           order by case pz -> 'info' ->> x::text when 'right' then 0 when 'safe' then 1 when 'trap' then 3 else 2 end, random() limit 1;
       else select x into g from generate_series(1, (pz ->> 'n')::int) x where not (pz -> 'pulled') @> to_jsonb(x) order by random() limit 1; end if;
-      if u is null then err := public.yh_w_try(lead, 'pz', jsonb_build_object('run', p_run, 'do', 'force')); return 'force'; end if;
+      if u is null or (best and coalesce(pz -> 'info' ->> g::text, '') not in ('right', 'safe')
+          and exists (select 1 from jsonb_array_elements(pz -> 'pulled') pl where (pz -> 'sec' -> 'traps') @> pl)) then
+        err := public.yh_w_try(lead, 'pz', jsonb_build_object('run', p_run, 'do', 'force')); return 'force'; end if;
       err := public.yh_w_try(u, 'pz', jsonb_build_object('run', p_run, 'do', 'pull', 'n', g));
     elsif k = 'mirror' then
       select b.owner_id into u from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null
