@@ -38,7 +38,7 @@ select pg_temp.yh_fix('world_my_fight(uuid)', array[
       where x.kind = 'bijang' and x.status <> 'end' and (x.leader_id = p_uid$a$,
   $a$      order by x.created_at desc limit 1)));$a$,
   $a$      order by x.created_at desc limit 1),
-    (select jsonb_build_object('kind', 'well', 'id', x.run_id, 'name', '깊은 우물 ' || coalesce(x.well ->> 'floor', '') || '층', 'status', x.status)
+    (select jsonb_build_object('kind', 'well', 'id', x.run_id, 'name', coalesce((x.well ->> 'floor') || '층', '어귀'), 'status', x.status)
        from public.world_bijang_runs x join public.world_bijang_members m on m.run_id = x.run_id and m.owner_id = p_uid
       where x.kind = 'well' and x.status <> 'end' and m.well ->> 'out' is null order by x.created_at desc limit 1)));$a$]);
 

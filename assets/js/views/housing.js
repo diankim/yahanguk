@@ -120,7 +120,7 @@ const STAIR = HR.stair;
 const roomsOf = () => snap?.rooms || [{ room: 0, name: '안채', open: true, size: snap?.size, cap: snap?.cap, paper: snap?.paper, ground: snap?.ground, next: snap?.next }];
 const curRoom = () => roomsOf()[cur] || roomsOf()[0];
 const inRoom = x => (x?.m || 0) === cur;
-const capOfSize = n => HR.cap?.[n] || 0;
+const capOfSize = (n, i = 0) => HR.rooms?.[i]?.cap?.[n] || HR.cap?.[n] || 0;
 const roomMul = () => (cur ? (snap?.kind_caps?.[0] || 4) / 4 : 1);
 const haveAll = id => (snap.bag?.[id] || 0) + (snap.store?.[id] || 0) + (orig[id] || 0);
 const left = id => haveAll(id) - (counts(state)[id] || 0);
@@ -209,7 +209,7 @@ function openRoomInfo(i) {
   const c = store.character || {}, lvOk = (c.level || 0) >= nx.level, mul = (snap?.kind_caps?.[0] || 4) / 4;
   const mats = Object.entries(nx.items || {}).map(([id, n]) => `${esc(nameOf(id))} ×${n}`).join(' · ');
   const why = nx.why || (!lvOk ? `Lv${nx.level}부터 열 수 있습니다.` : '') || snap.edit_block || '';
-  openModal({ title: `${r.name} 열기`, body: `<p><b>${esc(r.name)}</b> ${nx.size}×${nx.size} · 놓을 수 있는 가구 ${capOfSize(nx.size) * mul} · 곳간 +${HR.store?.per_room || 0}칸</p>
+  openModal({ title: `${r.name} 열기`, body: `<p><b>${esc(r.name)}</b> ${nx.size}×${nx.size} · 놓을 수 있는 가구 ${capOfSize(nx.size, i) * mul} · 곳간 +${HR.store?.per_room || 0}칸</p>
     <p class="muted small">Lv${nx.level} · ${nx.gil.toLocaleString()}전 · ${mats}</p>
     ${r.yard ? `<p class="muted small">${esc(YARD.help)}</p>` : ''}
     ${HR.rooms?.[i]?.stair ? `<p class="muted small">${esc(`열면 「${FUR[STAIR]?.name || ''}」이(가) 곳간에 들어옵니다.`)} ${esc(roomsOf()[0]?.name || '')} 바닥에 놓아야 ${esc(r.name)}에 오를 수 있습니다.</p>` : ''}
@@ -374,7 +374,7 @@ function ownerPanel() {
   const nm = r => esc(rs[r || 0]?.name || '안채');
   return `<div class="grid-2">${panel('대문', `<div class="chips">${GATE.map(([k, l, d]) => `<button class="chip-btn ${snap.gate === k ? 'on' : ''}" data-gate="${k}" title="${esc(d)}">${esc(l)}</button>`).join('')}</div>
       <p class="muted small">닫아 두면 나(와 혼례를 올린 정인)만 들어옵니다. 차단한 사람은 늘 들어오지 못합니다.</p>`, { ico: 'home' })}
-    ${panel(`넓히기 · ${esc(cr.name || '안채')}`, nx ? `<p>${cr.size}×${cr.size} → <b>${nx.size}×${nx.size}</b> · 놓을 수 있는 가구 ${cr.cap} → ${cr.cap + (capOfSize(nx.size) - capOfSize(cr.size)) * roomMul()} · 곳간 +${HR.store?.per_size || 0}칸</p>
+    ${panel(`넓히기 · ${esc(cr.name || '안채')}`, nx ? `<p>${cr.size}×${cr.size} → <b>${nx.size}×${nx.size}</b> · 놓을 수 있는 가구 ${cr.cap} → ${cr.cap + (capOfSize(nx.size, cur) - capOfSize(cr.size, cur)) * roomMul()} · 곳간 +${HR.store?.per_size || 0}칸</p>
       <p class="muted small">Lv${nx.level} · ${nx.gil.toLocaleString()}전 · ${Object.entries(nx.items).map(([i, n]) => `${esc(nameOf(i))} ×${n}`).join(' · ')}</p><button class="btn small" id="hs-expand">넓히기</button>`
       : `<p class="muted small">가장 넓은 9×9 ${esc(cr.name || '안채')}입니다.</p>`, { ico: 'up' })}
     ${many ? panel('방 쓰임', `<p class="muted small">내 모습은 ${nm(snap.look_room)}에 머뭅니다. 별채 동무는 동무마다 머무는 방이 따로이고, 다른 방에 있는 동무 칸의 「이 방으로」로 데려옵니다.</p>

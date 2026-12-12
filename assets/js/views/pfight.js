@@ -167,7 +167,7 @@ function wellBand(w) {
   return `<div class="wl-band"><p class="small">${icon('compass', 14)} 깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''} · 우물 기운 ${w.aura}겹 <a href="#/well/${esc(w.run)}">우물 보기</a></p>
     ${(w.mechs || []).length ? `<div class="wl-mechs">${w.mechs.map(m => `<span class="wl-mech ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}${m.off ? ' · 꺼짐' : ''}</span>`).join('')}</div>` : ''}
     ${(w.tangles || []).map(t => `<p class="wl-tangle small"><b>얽힘 · ${esc(t.name)}</b> ${esc(t.desc)}</p>`).join('')}
-    <div class="wl-tools">${(w.hand || []).map(t => `<button type="button" class="wl-tool ${t.used ? 'used' : ''}" data-wlu="${esc(t.k)}" data-tip="${esc(t.desc || '')}" ${t.used ? 'disabled' : ''}><b>${esc(t.name)}</b><small>${t.use === 'floor' ? '층마다' : '한 번'}${w.arm?.[t.k] ? ' · 준비됨' : ''}</small></button>`).join('')}
+    <div class="wl-tools">${(w.hand || []).map(t => `<button type="button" class="wl-tool ${t.used ? 'used' : ''}" data-wlu="${esc(t.k)}" title="${esc(t.desc || '')}" ${t.used ? 'disabled' : ''}><b>${esc(t.name)}<i class="wl-ti" data-tip="${esc(t.desc || '')}">?</i></b><small>${t.use === 'floor' ? '층마다' : '한 번'}${w.arm?.[t.k] ? ' · 준비됨' : ''}</small></button>`).join('')}
       ${w.can_call ? '<button type="button" class="btn small" id="wl-call">이름 부르기</button>' : ''}</div></div>`;
 }
 
