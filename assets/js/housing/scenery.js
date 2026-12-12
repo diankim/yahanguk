@@ -401,7 +401,7 @@ export function sceneLights(d, W, H, pts, phase, weather, extra = []) {
   for (let i = 0; i < W * H; i++) { const v = I[i] * wk; if (v < .02) continue; const t = Math.min(1, v + (bay(i % W, (i / W) | 0) - .5) * .12), j = i * 4; for (let c = 0; c < 3; c++) d[j + c] = Math.min(255, d[j + c] * (1 + [.75, .45, .12][c] * t) + [46, 20, 0][c] * t); }
 }
 
-export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false, img = null, oy: oyIn = null } = {}) {
+export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false, img = null, oy: oyIn = null, bare = false } = {}) {
   const cv = makeCanvas(w, h), L = lookFor(phase, weather), hz = 150;
   drawSky(cv, L, hz);
   if (phase === 'night' && !L.W.cover && !L.W.fog) drawStars(cv, L, hz, rng(seed + 1));
@@ -422,9 +422,9 @@ export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'g
   if (img) { const lt = sceneTint(phase, weather);
     const [ix, iy] = iso(N / 2, N / 2), x0 = Math.round(ix - img.cx), y0 = Math.round(iy - img.cy);
     for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { const i = (y * img.w + x) * 4; if (img.d[i + 3] < 128) continue; put(cv, x0 + x, y0 + y, lt([img.d[i], img.d[i + 1], img.d[i + 2]])); } }
-  if (!beast) yardGround(cv, L, iso, N, ground);
-  drawFence(cv, L, iso, N, fence, gate);
-  if (gate) drawGate(cv, L, iso, N);
+  if (!beast && !bare) yardGround(cv, L, iso, N, ground);
+  if (!bare) drawFence(cv, L, iso, N, fence, gate);
+  if (gate && !bare) drawGate(cv, L, iso, N);
   if (phase === 'night' && !L.W.rain && !L.W.snow) { const fr = rng(seed + 9); for (let k = 0; k < 18; k++) { const x = fr() * w, y = 150 + fr() * 140; put(cv, x, y, [252, 244, 150]); put(cv, x + 1, y, [190, 180, 90], .6); put(cv, x - 1, y, [190, 180, 90], .6); put(cv, x, y - 1, [190, 180, 90], .6); } }
   const r = rng(seed + 5);
   if (L.W.rain) for (let k = 0; k < 520 * L.W.rain; k++) { const x = r() * w, y = r() * h, c = mixc(L.horizon, [236, 240, 252], .55); for (let t = 0; t < 5; t++) put(cv, x - t * .4, y + t, c, .5); }
