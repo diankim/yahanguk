@@ -65,10 +65,10 @@ NAMES = {
 }
 
 SLOTS = [
-    ('m1', 'mat', 100), ('m2', 'mat', 100), ('m3', 'mat', 100),
+    ('m1', 'mat', 70), ('m2', 'mat', 70), ('m3', 'mat', 70),
     ('c1', 'cook', 25), ('c2', 'job', 25),
     ('h1', 'area', 320), ('h2', 'kind', 320),
-    ('s1', 'ship', 150),
+    ('s1', 'ship', 400),
 ]
 SLOT_GROUP = {'mat': 'mat', 'cook': 'home', 'job': 'home', 'area': 'hand', 'kind': 'hand', 'ship': 'ship'}
 GROUP_NAME = {'mat': '집 재료', 'home': '살림', 'hand': '손 보태기', 'ship': '뱃짐'}

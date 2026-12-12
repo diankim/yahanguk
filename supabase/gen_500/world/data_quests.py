@@ -64,8 +64,23 @@ MON.update({'갯바위 게 떼': 'hw_coast_1'})
 FIELD = {'단조': 'smithing', '목공': 'carpentry', '법구 공예': 'artifice', '봉인 공예': 'sealing', '직조': 'weaving', '가죽 공예': 'leatherwork', '연금': 'alchemy', '요리': 'cooking'}
 BOSS = {'천형수와 싸우기(이야기판)': 'cx', '수계자 쓰러뜨리기(이야기판)': 'sg'}
 
-REWARD = {c: ({'sp_gureum_1': 2} if c in (2, 3) else {'sp_pulbaram_1': 2} if 4 <= c <= 7 else {'sp_bamul_1': 2} if 8 <= c <= 10
-              else {'sp_neoul_1': 2} if c >= 11 else {'hw_lotus_porridge': 3}) | {'flow_essence': 3 if c == 15 else 2} for c in range(1, 16)}
+REWARD = {
+    1: {'sp_haeoreum_1': 2, 'travel_ration': 3},
+    2: {'sp_gureum_1': 2, 'hw_butter_tea': 2},
+    3: {'sp_gureum_2': 1, 'hw_highland_dumpling': 2},
+    4: {'sp_pulbaram_1': 2, 'hw_flatbread': 3},
+    5: {'hw_spice_milk_tea': 2, 'hw_turmeric_broth': 2},
+    6: {'sp_pulbaram_2': 1, 'repair_kit': 2},
+    7: {'dish_great_table': 1, 'sp_pulbaram_1': 1},
+    8: {'sp_bamul_1': 2, 'hw_rice_cookie': 2},
+    9: {'dish_ginger_tea': 2, 'ward_talisman': 3},
+    10: {'sp_bamul_2': 1, 'hw_lantern_skewer': 2},
+    11: {'sp_neoul_1': 2, 'hw_goby_crisp': 2},
+    12: {'hw_rice_noodle': 2, 'pd_tide_charm': 1},
+    13: {'sp_neoul_2': 1, 'hw_coconut_fish': 2},
+    14: {'hw_leaf_rice': 2, 'repair_kit': 2},
+    15: {'hw_tuna_feast': 1, 'hw_lotus_porridge': 3},
+}
 
 errors = []
 
