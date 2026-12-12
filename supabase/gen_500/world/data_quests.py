@@ -123,6 +123,16 @@ def task(piece, ch, sc):
     if m:
         if m.group(1) not in FIELD: errors.append(f'{at} 제작 분야 모름: {m.group(1)}')
         return {'t': 'craft', 'field': FIELD.get(m.group(1), m.group(1)), 'n': int(m.group(2))}
+    m = re.match(r'^자율 활동 「(수련|조사|정비|휴식)」 끝까지 마치기$', p)
+    if m: return {'t': 'idle', 'k': IDLE[m.group(1)], 'n': 1}
+    m = re.match(r'^(.+?)에서 (\d+)전 보태기$', p)
+    if m: return {'gil': int(m.group(2)), '_r': place(m.group(1))}
+    m = re.match(r'^(.+?)에서 등불 편지 (\d+) 띄우기$', p)
+    if m: return {'t': 'lantern', 'r': [place(m.group(1))], 'n': int(m.group(2))}
+    m = re.match(r'^(.+?) 잔칫상에 요리 (\d+) 올리기$', p)
+    if m:
+        if int(m.group(2)) > 3: errors.append(f'{at} 잔칫상 한 사람 셋까지: {p}')
+        return {'t': 'hfeast', 'r': [place(m.group(1))], 'n': int(m.group(2))}
     m = re.match(r'^(.+?)에서 (.+)$', p)
     if m and m.group(2) in BOSS:
         return {'t': BOSS[m.group(2)], 'mode': 'story', 'n': 1, '_r': place(m.group(1))}
@@ -131,6 +141,7 @@ def task(piece, ch, sc):
 
 
 NPCS = {}
+IDLE = {'수련': 'training', '조사': 'research', '정비': 'maintenance', '휴식': 'rest'}
 
 
 def speaker(sp):
@@ -232,6 +243,10 @@ def need_of(at, text, ch, sc):
     for piece in text.split(' · '):
         t = task(piece, ch, sc)
         if t is None:
+            continue
+        if 'gil' in t:
+            if t['_r'] != at: errors.append(f'{ch}장 장면 {sc} 전은 보고하는 곳에서만: {piece}')
+            need['gil'] = need.get('gil', 0) + t['gil']
             continue
         if 'give' in t:
             for k, v in t['give'].items(): give[k] = give.get(k, 0) + v
