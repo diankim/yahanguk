@@ -7,6 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..', '..')
 PARTS = os.path.join(ROOT, 'supabase', 'gen_avatar', 'parts.json')
 HOUSING = os.path.join(ROOT, 'assets', 'js', 'housing')
+MOUNT_ART = os.path.join(ROOT, 'assets', 'js', 'mount')
 
 ARC = '수결전'
 BOARD = 'cheonhyeong'
@@ -43,9 +44,10 @@ TITLES = [
 COSM = [('sl_sik', 'seal', 'legend', '낙관 「息」', '깊은 보관실에서 천형수의 숨을 10번 돌려준다', {'n': 10, 'ev': 'cx_win'}, 1150),
         ('fr_bangbyeok', 'frame', 'legend', '방벽', '깊은 방벽에서 수계자의 당김을 끊는다', {'ev': 'sg_win'}, 1151)]
 
-PENDING = [
-    '수계자 탈것 하나(plan_boss.md 4절, 속도는 지금 최고와 같게) — 이동 모습 몸틀(assets/js/mount)이 keep/5.0에 아직 없음(keep-ride-5.0 가지), 합친 뒤 그 몸틀에서 넓혀 그림',
-]
+BOSS_MOUNT = ('sg_coral_crab', '산호석 소라게', 'dh_wave_skiff', 55,
+              '수계자의 당김을 끊은 조사원을 태우는 큰 소라게. 방벽 너머에서 흰 산호석 한 덩이를 등딱지 삼아 지고 돌아왔고, 끊어진 빛줄기가 그 돌에 금빛으로 감겨 있다. 바위손을 닮은 돌 집게로 앞을 더듬으며 물 빠진 턱도 곧장 걸어 넘는다. 운임은 구간당 노정패 1.')
+
+PENDING = []
 
 
 def T(s):
@@ -63,6 +65,32 @@ def furn_art(hk):
 def skin_art(k):
     p = os.path.join(HOUSING, 'pets.js')
     return os.path.exists(p) and re.search(r'["\']?' + re.escape(k) + r'["\']?\s*:', open(p, encoding='utf-8').read()) is not None
+
+
+def mount_art(mid):
+    pat = re.compile(r'(^|[\s{,])' + re.escape(mid) + r'\s*:', re.M)
+    return any(f.endswith('kin.js') and pat.search(open(os.path.join(MOUNT_ART, f), encoding='utf-8').read()) for f in os.listdir(MOUNT_ART))
+
+
+def boss_mount(J, SG, warn):
+    mid, nm, like, lv, desc = BOSS_MOUNT
+    if not mount_art(mid):
+        warn.append(f'수계자 탈것 {mid} 「{nm}」: 그림 대기(assets/js/mount) — 주지 않음')
+        return ''
+    SG['first'].update({'mount': mid, 'mount_name': nm})
+    return f"""do $m$
+begin
+  if exists (select 1 from public.world_mount_catalog where mount_name = {T(nm)} and mount_id <> {T(mid)}) then raise exception '탈것 이름 겹침: {nm}'; end if;
+  if not exists (select 1 from public.world_mount_catalog where mount_id = {T(like)}) then
+    raise exception '수계자 탈것: 본보기 탈것이 없음'; end if;
+end $m$;
+insert into public.world_mount_catalog(mount_id, mount_name, speed_multiplier, unlock_level, unlock_reputation, unlock_faction, unlock_region, unlock_item, price, description, tier, passenger_capacity, fare_tokens, fare_free, acquire_method)
+select {T(mid)}, {T(nm)}, m.speed_multiplier, {lv}, m.unlock_reputation, m.unlock_faction, m.unlock_region, m.unlock_item, m.price, {T(desc)}, m.tier, m.passenger_capacity, m.fare_tokens, m.fare_free, m.acquire_method
+  from public.world_mount_catalog m where m.mount_id = {T(like)}
+on conflict (mount_id) do update set mount_name = excluded.mount_name, speed_multiplier = excluded.speed_multiplier, unlock_level = excluded.unlock_level, description = excluded.description,
+  tier = excluded.tier, passenger_capacity = excluded.passenger_capacity, fare_tokens = excluded.fare_tokens, fare_free = excluded.fare_free, acquire_method = excluded.acquire_method;
+select pg_temp.yh_cx_setjson('public.world_mount_realm_rules()'::regprocedure, jsonb_set(public.world_mount_realm_rules(), '{{mounts}}',
+  (public.world_mount_realm_rules() -> 'mounts') || jsonb_build_object({T(mid)}, public.world_region_realm({T(SG['region'])}))));"""
 
 
 def ug_shop(warn):
@@ -103,6 +131,7 @@ def ug_shop(warn):
 def emit(J, CX, SG, warn):
     out = []
     shop, rows, outfits, masks = ug_shop(warn)
+    mount_sql = boss_mount(J, SG, warn)
     if rows:
         out.append(f"""insert into public.world_item_catalog(item_id, item_name, category, tier, description, stackable, required_stats, minimum_level, equipment_traits, tradeable, reference_price, stack_size, quality_grade, market_only)
 select x.item_id, x.item_name, 'furniture', x.tier, x.description, false, '{{}}'::jsonb, 1, x.equipment_traits, false, x.reference_price, 1, 0, false
@@ -115,6 +144,8 @@ begin
   execute replace(src, body, case when (select l.lanname from pg_proc f join pg_language l on l.oid = f.prolang where f.oid = p_fn) = 'plpgsql'
     then ' begin return ' || quote_literal(p_j::text) || '::jsonb; end ' else ' select ' || quote_literal(p_j::text) || '::jsonb ' end);
 end $f$;""")
+    if mount_sql:
+        out.append(mount_sql)
     skins = {k: {'pet': pet, 'name': nm, 'how': 'earn', 'by': 'shop', 'src': SRC} for k, pet, nm, _ in UG_SKINS if skin_art(k)}
     sk, spet, snm, sboss, srev, ssrc = BOSS_SKIN
     if skin_art(sk):

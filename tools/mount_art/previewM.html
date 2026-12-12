@@ -15,6 +15,7 @@ import { BIRD_KIN, birdKinFn } from '../../assets/js/mount/birdkin.js';
 import { BIG_KIN, bigKinFn } from '../../assets/js/mount/bigkin.js';
 import { CART_KIN, cartKinFn } from '../../assets/js/mount/cartkin.js';
 import { BOAT_KIN, boatKinFn } from '../../assets/js/mount/boatkin.js';
+import { CRAB_KIN, crabKinFn } from '../../assets/js/mount/crabkin.js';
 import { avatarPixels, defaultLook, AW, AH } from '../../assets/js/housing/avatarsprite.js';
 import { scrollScene } from '../../assets/js/mount/scroll.js';
 const LOOKS = [
@@ -26,6 +27,7 @@ const LOOKS = [
 const MOUNTS = { mule: [mule, '짐노새 · 1인'], horse: [horse2, '야행마 · 2인'], buffalo: [buffalo, '억새 물소 · 3인'], yak: [yak, '방울 털소 · 4인'] };
 for (const [id, [n, c]] of Object.entries(HORSE_KIN)) MOUNTS[id] = [kinFn(id), `${n} · ${c}인`];
 for (const [id, [n, c]] of Object.entries(BOAT_KIN)) MOUNTS[id] = [boatKinFn(id), `${n} · ${c}인`];
+for (const [id, [n, c]] of Object.entries(CRAB_KIN)) MOUNTS[id] = [crabKinFn(id), `${n} · ${c}인`];
 for (const [id, [n, c]] of Object.entries(CART_KIN)) MOUNTS[id] = [cartKinFn(id), `${n} · ${c}인`];
 for (const [id, [n, c]] of Object.entries(BIG_KIN)) MOUNTS[id] = [bigKinFn(id), `${n} · ${c}인`];
 for (const [id, [n, c]] of Object.entries(BIRD_KIN)) MOUNTS[id] = [birdKinFn(id), `${n} · ${c}인`];
