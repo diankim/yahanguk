@@ -1,11 +1,12 @@
 import { cardName } from './views/card.js';
-import { brokenName, NAMELESS } from './rules.js';
+import { brokenName, NAMELESS, DICE } from './rules.js';
 import { isGM, db, store, on, rpc, act, esc, fmt, icon, $, $$, h, toast, friendlyError, loadCharacter } from './core.js';
 import { onWhisper, openWhisperWindow, whisperFeed, whisperOut } from './whisper.js';
 import { loadCircles, circles } from './circles.js';
 import { growInput, keepKeyboard } from './grow.js';
 import { playAlarm } from './sound.js';
 import { face } from './people.js';
+import { helpQ } from './tips.js';
 import { bgroup, bclear } from './rtb.js';
 import { load as loadSnap } from './views/common.js';
 import { hit } from './changes.js';
@@ -44,6 +45,7 @@ export function mountChat(colEl, fabEl) {
     <div class="chat-list-wrap"><ol class="chat-list" id="chat-list" aria-live="polite"></ol>
       <button class="chat-jump" id="chat-jump" type="button" hidden>${icon('chevron', 14)}<span>새 메시지 · 맨 아래로</span></button></div>
     <form class="chat-form" id="chat-form">
+      <p class="chat-cmd" id="chat-cmd" hidden></p>
       <div class="chat-row"><textarea name="text" rows="1" maxlength="500" placeholder="메시지 입력" aria-label="메시지"></textarea>
       <button class="chat-send" type="submit" aria-label="전송">${icon('chevron', 16)}</button></div>
     </form>
@@ -75,6 +77,8 @@ export function mountChat(colEl, fabEl) {
   try { form.text.value = sessionStorage.getItem('yh-chat-draft') || ''; } catch {}
   form._fit?.();
   form.text.addEventListener('input', () => { try { sessionStorage.setItem('yh-chat-draft', form.text.value); } catch {} });
+  form.text.addEventListener('input', () => cmdHint(form));
+  $('#chat-cmd', panel)?.addEventListener('pointerdown', e => e.preventDefault());
   switchTab(tab);
   subscribe();
   loadBlocks();
@@ -440,17 +444,20 @@ export function richText(t) {
   return esc(t).replace(/#패치노트(?::([0-9][0-9.-]{2,11}))?/g, (_, id) => `<a class="patch-link" href="#/patch${id ? `/${id}` : ''}">${icon('scroll', 12)}패치노트${id ? ` ${id}` : ''}</a>`);
 }
 const hasMark = (r, k) => String(r.mark || '').split(' ').includes(k);
+const diceOf = text => { const m = /^\/주사위(?:\s+(\S+))?\s*$/.exec(text); if (!m) return null; if (m[1] == null) return { n: null }; const n = Number(m[1].replace(/면$/, '').replace(/^[\[(<「]|[\])>」]$/g, '')); return Number.isInteger(n) && n >= DICE.min && n <= DICE.max ? { n } : { bad: true }; };
+function cmdHint(form) { const el = $('#chat-cmd', panel); if (!el) return; const v = form.text.value; const show = v.startsWith('/') && !v.includes('\n') && '/주사위'.startsWith(v.split(/\s/)[0]); el.hidden = !show; if (show) el.innerHTML = `${icon('dice', 12)}<span>/주사위</span>${helpQ(DICE.hint(), '주사위 쓰는 법')}`; }
+const msgText = r => hasMark(r, 'dice') ? `<p class="dice-roll">${icon('dice', 14)}<span>${esc(String(r.text || '').replace(/\s*\d+$/, ''))}</span><b>${esc((/(\d+)$/.exec(r.text || '') || [])[1] || '')}</b></p>` : `<p>${richText(r.text)}</p>`;
 const YOHWA_MARK = '<em class="yohwa-mark" title="요괴화 — 요괴의 힘이 몸을 차지한 채 한 시간을 버티는 중입니다">요괴화</em>';
 function msgRow(r, prev) {
   if (r.sys) return `<li class="chat-notice sys${r.up ? ' up' : r.sys.cls ? ' ' + r.sys.cls : ''}">${icon(r.up ? 'check' : r.sys.icon, 12)}<span>${richText(r.text)}</span><time>${r.at ? fmt.time(r.at) : ''}</time></li>`;
   const cont = prev && !prev.sys && prev.sid === r.sid && r.at && prev.at && new Date(r.at) - new Date(prev.at) < 300000;
   const cls = ['msg', r.mine ? 'mine' : '', r.gm ? 'gm' : '', cont ? 'cont' : ''].filter(Boolean).join(' ');
-  if (cont) return `<li class="${cls}"><p>${richText(r.text)}</p></li>`;
+  if (cont) return `<li class="${cls}">${msgText(r)}</li>`;
   const fc = faces.get(r.sid);
   if (!faces.has(r.sid)) wantFace(r.sid);
   const av = face(r.sid, fc, 28, r.who);
   const ns = nameStyle(r.color, r.sid);
-  return `<li class="${cls}${ns.cls}" style="--hu:${ns.hu}">${av}<div class="meta">${r.gm ? `<b><button type="button" class="name-link" data-card="${esc(r.sid)}" title="운영진(GM)"><span class="gm-badge">GM</span></button></b>` : `<b${hasMark(r, 'nameless') ? ` class="name-broken" title="${esc(NAMELESS.other)}"` : ''}>${cardName(r.sid, hasMark(r, 'nameless') ? brokenName(r.who) : r.who)}</b>`}${hasMark(r, 'frenzy') ? YOHWA_MARK : ''}${r.title ? `<em class="c-title">${esc(r.title)}</em>` : ''}<time>${r.at ? fmt.time(r.at) : ''}</time></div><p>${richText(r.text)}</p></li>`;
+  return `<li class="${cls}${ns.cls}" style="--hu:${ns.hu}">${av}<div class="meta">${r.gm ? `<b><button type="button" class="name-link" data-card="${esc(r.sid)}" title="운영진(GM)"><span class="gm-badge">GM</span></button></b>` : `<b${hasMark(r, 'nameless') ? ` class="name-broken" title="${esc(NAMELESS.other)}"` : ''}>${cardName(r.sid, hasMark(r, 'nameless') ? brokenName(r.who) : r.who)}</b>`}${hasMark(r, 'frenzy') ? YOHWA_MARK : ''}${r.title ? `<em class="c-title">${esc(r.title)}</em>` : ''}<time>${r.at ? fmt.time(r.at) : ''}</time></div>${msgText(r)}</li>`;
 }
 function drawError(msg) { const list = $('#chat-list', panel); if (list) list.innerHTML = `<li class="chat-empty">${esc(msg)}</li>`; }
 function scrollEnd() {
@@ -501,16 +508,22 @@ async function send(e) {
   const form = e.target, text = form.text.value.trim();
   if (!text) return;
   const btn = form.querySelector('button[type=submit]'); if (btn.disabled) return;
+  const dice = diceOf(text);
+  if (dice && dice.bad) { toast(DICE.bad(), 'error'); return; }
   btn.disabled = true; forceEnd = true;
   try {
-    if (tab === 'party') { await act('world_party_chat_send', { p_content: text }); await loadParty(); }
+    if (dice) {
+      if (tab === 'circle' && !circleId) throw new Error('모임을 골라 주세요.');
+      await rpc('world_chat_dice', { p_channel: tab, p_sides: dice.n, p_circle: tab === 'circle' ? circleId : null });
+      if (tab === 'party') await loadParty(); else if (tab === 'circle') await loadCircleNew(); else await (live && msgs.length ? loadNew(true) : load());
+    } else if (tab === 'party') { await act('world_party_chat_send', { p_content: text }); await loadParty(); }
     else if (tab === 'circle') { if (!circleId) throw new Error('모임을 골라 주세요.'); await rpc('world_circle_send', { p_circle: circleId, p_content: text }); await loadCircleNew(); }
     else {
       const r = await rpc('world_chat_send', { p_channel: tabType(), p_content: text, p_recipient_name: null });
       if (tabType() === 'beast') { if (r?.id) addMsg({ id: r.id, channel_type: 'beast', sender_id: store.user?.id, sender_name: r.sender_name, content: r.content, created_at: r.created_at }); window.dispatchEvent(new CustomEvent('yh-beast-say', { detail: { who: store.user?.id, content: text } })); }
       else await (live && msgs.length ? loadNew(true) : load());
     }
-    form.text.value = ''; try { sessionStorage.removeItem('yh-chat-draft'); } catch {} form._fit?.();
+    form.text.value = ''; try { sessionStorage.removeItem('yh-chat-draft'); } catch {} form._fit?.(); cmdHint(form);
   } catch (err) { toast(friendlyError(err), 'error'); }
   finally { btn.disabled = false; }
 }

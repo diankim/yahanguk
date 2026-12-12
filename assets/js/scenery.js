@@ -306,4 +306,3 @@ export function sceneArt(theme, phase, weather, deco, realm = store.env?.territo
     ${decoArt(deco)}
   </svg>`;
 }
-export const sceneParts = (theme, phase, weather, realm) => ({ L: (REALM[realm]?.[theme] || LAND[theme] || LAND.default)(), sk: sky(phase, weather), TILE_X, TILE_W, SPAN });

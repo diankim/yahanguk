@@ -97,6 +97,7 @@ def build(dsn):
     d['travel'] = q(dsn, "select world_travel_rules()")
     d['survival'] = q(dsn, "select world_survival_rules()")
     d['rate'] = q(dsn, "select world_rate_rules()")
+    d['dice'] = q(dsn, "select world_dice_rules()")
     d['weakSafe'] = q(dsn, "select world_weak_safe_rules()")
     d['weakSafeNames'] = q(dsn, "select jsonb_agg(g.region_name order by w.o) from jsonb_array_elements_text(world_weak_safe_rules()) with ordinality w(id, o) join world_map_regions g on g.region_id = w.id")
     d['petSlot'] = q(dsn, "select world_pet_slot_rules()")
@@ -150,6 +151,7 @@ def build(dsn):
     arc_n = sum(int(v) for v in sr['arcs'].values())
     st_max = (sr['base'] + sr['step'] * len(sr['prices']) + sr['story'] * late + arc_n + sr['faction']['cells'] * len(sr['faction']['steps'])
               + sr['survey']['cells'] * sr['survey']['max'] + sr['jobs']['cells'] * sr['jobs']['max'] + sr['regular']['cells'] * reg_n)
+    st_max = min(st_max, sr.get('max', st_max))
     d['storage'] = {'base': sr['base'], 'max': st_max, 'step': sr['step'], 'prices': sr['prices'], 'arc': len(sr['arcs']), 'arc_n': arc_n,
                     'story': sr['story'], 'faction': sr['faction'], 'survey': sr['survey'], 'jobs': sr['jobs'], 'regular': dict(sr['regular'], n=reg_n)}
     # 칭호 수

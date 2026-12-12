@@ -358,6 +358,7 @@ const ICONS = {
   coin: 'M12 21a9 9 0 100-18 9 9 0 000 18zM9 12h6M12 9v6',
   token: 'M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7z',
   pin: 'M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12zM12 11a2 2 0 100-4 2 2 0 000 4z',
+  dice: 'M6 3h12a3 3 0 013 3v12a3 3 0 01-3 3H6a3 3 0 01-3-3V6a3 3 0 013-3zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01',
   plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', fish: 'M3 12c3-5 9-6 13-2l4-3v10l-4-3c-4 4-10 3-13-2zM8 11h.01', compass: 'M12 21a9 9 0 100-18 9 9 0 000 18zM15 9l-2 4-4 2 2-4z', target: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01',
   crown: 'M4 18h16M5 18L3.5 8l5 4L12 5l3.5 7 5-4L19 18',
   close: 'M6 6l12 12M18 6L6 18', check: 'M5 12l5 5L20 7', chevron: 'M9 6l6 6-6 6', back: 'M15 6l-6 6 6 6',
@@ -389,6 +390,7 @@ const ICONS = {
   chain: 'M10 14l4-4M10.5 6.5l1.5-1.5a3.5 3.5 0 015 5L15.5 11.5M8.5 12.5L7 14a3.5 3.5 0 005 5l1.5-1.5', star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
   spiral: 'M12 12a1.5 1.5 0 102 2 3.5 3.5 0 01-4.5 3A5.5 5.5 0 016.5 10 7.5 7.5 0 0120 13', needle: 'M4 20l9-9M13 11l3-7 4 4-7 3M7 14l3 3', drop: 'M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z',
   up: 'M6 14l6-6 6 6',
+  dright: 'M6 6l6 6-6 6M12 6l6 6-6 6',
   down: 'M6 10l6 6 6-6',
   lantern: 'M9 3h6M12 3v2M7 7a5 5 0 0110 0v8a5 5 0 01-10 0zM7 11h10M12 20v2',
   bowl: 'M3 11h18a9 7 0 01-18 0zM9 21h6M12 18v3M9 7c0-1.5 1-2 1-3.5M14 7c0-1.5 1-2 1-3.5',
@@ -492,6 +494,10 @@ function staticFile(name, ok) {
   return staticPs.get(name);
 }
 export const staticCatalog = () => staticFile('catalog', d => Array.isArray(d.catalog) && d.catalog.length && d.st);
+export async function pricesSnapshot() {
+  const st = await staticFile('prices', d => Array.isArray(d.prices) && d.prices.length);
+  return st ? st.prices : rpc('world_economy_price_snapshot');
+}
 export async function titleSnapshot() {
   const st = await staticFile('titles', d => Array.isArray(d.titles) && d.titles.length);
   if (!st) return rpc('world_title_snapshot');
@@ -563,13 +569,17 @@ let userScrollAt = 0;
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
 for (const k of ['touchmove', 'wheel']) window.addEventListener(k, () => { userScrollAt = Date.now(); }, { passive: true });
 window.addEventListener('keydown', e => { if (SCROLL_KEYS.has(e.key) && !e.target?.closest?.('input, textarea, select, [contenteditable]')) userScrollAt = Date.now(); }, { passive: true });
+let userTapAt = 0;
+window.addEventListener('pointerdown', () => { userTapAt = Date.now(); }, { passive: true, capture: true });
 export const userScrolledSince = t => userScrollAt >= t;
+let restoreGen = 0;
+export function cancelScrollRestore() { restoreGen++; modalY = null; }
 function unlockPage() {
   document.body.classList.remove('has-modal');
   fitModalKeyboard();
-  const y = modalY, t0 = Date.now(); modalY = null;
+  const y = modalY, t0 = Date.now(), g = restoreGen; modalY = null;
   if (y == null || location.hash !== modalHash) return;
-  const fix = () => { if (userScrollAt < t0 && location.hash === modalHash && Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); };
+  const fix = () => { if (g === restoreGen && userScrollAt < t0 && userTapAt < t0 && location.hash === modalHash && Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); };
   requestAnimationFrame(fix); setTimeout(fix, 250); setTimeout(fix, 700);
 }
 export function scrollAfterModal(y, force = false) { if (modalY != null) modalY = y; if (window.scrollY < y - 2 || (force && Math.abs(window.scrollY - y) > 2)) window.scrollTo(0, y); }

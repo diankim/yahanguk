@@ -541,7 +541,7 @@ function drawDetail() {
   else if (traveling) reason = '이미 이동 중입니다. 도착하거나 취소한 뒤 출발할 수 있습니다.';
   else if (travelCdLeft() > 0) reason = 'cd';
   else if (r.level_locked) reason = `Lv.${r.min_level} 이상부터 들어갈 수 있습니다.`;
-  else if (!route) reason = '지금 갈 수 있는 길이 없습니다. 레벨이 모자란 지역이 길을 막고 있습니다.';
+  else if (!route) reason = '지금 갈 수 있는 길이 없습니다. 레벨이 모자라거나 아직 열리지 않은 지역이 길을 막고 있습니다.';
   const members = (partyData?.members || []).filter(m => m.owner_id !== c.owner_id && m.location === c.location && !m.in_combat && !m.downed);
   const monsters = (r.monsters || []).slice(0, 4);
   box.innerHTML = `

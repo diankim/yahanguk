@@ -119,7 +119,9 @@ const pc = v => Math.round(Number(v) * 100);
 const allAt = n => Math.round(100 * Math.min(1, Math.pow(CR.all_full / n, CR.all_pow)));
 export const CONTRIB = {
   weights: `공격 약 ${pc(CB.deal)}% · 버팀 약 ${pc(CB.hold)}% · 치유 약 ${pc(CB.heal)}% · 북돋움 약 ${pc(CB.boost)}%`,
+  act: CB.act ? `합동 토벌은 여기에 싸움 동안 한 행동 수의 몫(성실 몫)을 ${pc(CB.act)}% 무게로 섞습니다` : '',
   guard: ((CB.guard_mul || {}).formation || 1) !== 1 ? `진법가가 막아 준 피해는 버팀 갈래에서 ${(CB.guard_mul || {}).formation}배로 셉니다(방패처럼 도발로 맞지 않고 보호막·결계로 미리 막기 때문)` : '',
+  hit1: CB.hit1_mul && CB.hit1_mul !== 1 ? `버팀 갈래에서 나를 노린 공격을 직접 받아 낸 피해는 ${CB.hit1_mul}배로 셉니다(막아 준 피해보다 수치가 작게 잡혀서)` : '',
   deal: `공격 갈래 안에서 실제로 깎은 피해는 약 ${pc(CB.result)}%, 내 공격력에 비해 얼마나 꾸준히 쳤나는 약 ${pc(1 - CB.result)}%로 셉니다`,
 };
 export const SHADOW = {
@@ -348,6 +350,8 @@ export const UG_RESULT = {
 };
 const BROKEN = '▒▣▤▥▦▧▨▩◈■';
 export const brokenName = name => [...String(name || '')].map((ch, i) => ch === ' ' ? ' ' : BROKEN[(ch.codePointAt(0) + i) % BROKEN.length]).join('');
+const DC = GD.dice || { min: 2, max: 100, def: 100, gap_s: 5 };
+export const DICE = { ...DC, hint: () => `「/주사위」 → 1~${DC.def} 중 하나. 「/주사위 20」처럼 숫자를 붙이면 1~20 중 하나(숫자는 ${DC.min}~${DC.max}). 전체·지역·세력·파티·모임 채팅에서, 한 사람 ${DC.gap_s}초에 한 번 굴릴 수 있습니다.`, bad: () => `주사위 면 수는 ${DC.min}~${DC.max} 사이로 적어 주세요. 예: /주사위 20` };
 export const NAMELESS = { mine: '이름을 잃었습니다 — 묵적 봉쇄령의 침식을 낮추면 돌아옵니다', other: '이름이 지워져 읽을 수 없습니다' };
 export const domainFxOf = territory => GD.domains?.[territory]?.fx || null;
 export const gwWhen = (until, warnH = GW.warn_h) => {
@@ -437,7 +441,7 @@ export const TRADE = {
   },
   bonusTip: k => { const b = TD.bonus?.[k] || {}, m = TD.bonus?.max_mates || 3;
     return k === 'time' ? `함께 탄 동료 한 명마다 뱃길 시간 −${b.per}%(${m}명까지)` : k === 'guard' ? `습격에 졌을 때 잃는 짐이 동료 한 명마다 −${b.per}%(${m}명까지)` : `닿은 항구에서 팔 때 값이 동료 한 명마다 +${b.per}%(${m}명까지)`; },
-  boardTip: `같은 항구에 있는 파티원에게 함께 타자고 합니다. ${TD.sail?.board_s ?? 60}초 안에 답한 사람만 태우고 떠납니다. 태울 수 있는 사람 수는 내 배 크기를 따릅니다. 함께 탄 동료의 배는 짐칸만 끌배로 따라옵니다.`,
+  boardTip: `같은 항구에 있는 파티원에게 함께 타자고 합니다. ${TD.sail?.board_s ?? 60}초 안에 답한 사람만 태우고 떠납니다. 태울 수 있는 사람 수는 내 배 크기를 따릅니다. 함께 탄 동료의 배는 짐칸만 끌배로 따라오는데, 그 동료의 배도 같은 항구에 대 있고 부서지지 않았을 때만입니다. 아니면 동료는 짐 없이 사람만 탑니다.`,
   leftText: ms => ms > 0 ? `${tLeft(ms)} 뒤 닿음` : '닿는 중…',
   inviteText: ms => ms > 0 ? `${tLeft(ms)} 안에 답하세요` : '마감',
   boardText: ms => ms > 0 ? `${tLeft(ms)} 뒤 떠남 · 동료의 답을 기다리는 중` : '떠나는 중…',
@@ -785,6 +789,7 @@ export const MOUNT_REALM = {
 };
 
 export const FINDS = { noSpot: '찾은 채집터가 없습니다', noFish: '아직 여기서 낚은 물고기가 없습니다', drops: p => `답사도 70%부터 보임 · 지금 ${p}%` };
+export const SRC_SHUT = { line: n => `아직 열리지 않은 곳 ${n}곳`, tip: '이야기를 진행해 그 지역이 열리면 이름이 보입니다.' };
 export const SPOT_SRC = { label: '찾은 채집터', count: n => `${n}곳`, more: n => `외 ${n}곳`, cut: (r, n) => `가까운 지역 ${r}곳까지 보입니다 · 더 먼 곳의 채집터 ${n}곳은 줄였습니다` };
 export const GEAR_KINDS = [['all', '전체'], ['weapon', '무기'], ['armor', '방어구'], ['acc', '장신구'], ['gather', '채집 도구'], ['craft', '제작 공구'], ['field', '탐사·낚시']];
 export const gearKindOf = it => { const c = it?.category; if (c === 'weapon' || c === 'armor') return c; if (c !== 'tool') return 'acc'; const ls = it?.equipment_traits?.life_slot; return ls === 'craft' ? 'craft' : ls === 'explore' || ls === 'fishing' ? 'field' : 'gather'; };
@@ -794,7 +799,7 @@ export const GEAR_POCKET = {
   setTag: ns => `세트 ${ns.join('·')}`,
   setTip: ns => `장비 세트 ${ns.join('·')}번에 들어 있습니다`,
 };
-export const MAT_KINDS = [['all', '전체'], ['fish', '어류'], ['food', '식재료'], ['gather', '채집'], ['loot', '전리품'], ['etc', '기타']];
+export const MAT_KINDS = [['all', '전체'], ['fish', '어류'], ['food', '식재료'], ['gather', '채집'], ['loot', '전리품'], ['quest', '퀘스트'], ['etc', '기타']];
 export const BUFF_KINDS = [
   ['fight', '전투', ['combat_damage_pct', 'incoming_damage_pct', 'crit_pct', 'evade_pct', 'melee_damage_pct', 'ranged_damage_pct', 'magic_damage_pct', 'defense', 'flee_pct']],
   ['find', '발견', ['gather_qty_pct', 'rare_loot_pct', 'clue_bonus_pct', 'fish_bite_pct', 'fish_rare_pct', 'fish_size_pct', 'encounter_pct', 'mz_next']],

@@ -1,7 +1,7 @@
 import { store, act, esc, icon, guard, $, $$, nameOf, toast, ask, RAID_ON, on, midBattle } from './core.js';
 import { load, invalidate, chip, knownRecipes } from './views/common.js';
 import { playDialogue } from './factionquest.js';
-import { itemSources, sourcePlaces, sourceTotal, regionBtn, sourcesMore, regionsMore, shopNow, shopNowHtml, nearAny, nearH } from './sources.js';
+import { itemSources, sourcePlaces, sourceTotal, regionBtn, sourcesMore, regionsMore, shopNow, shopNowHtml, nearAny, nearH, shutHtml } from './sources.js';
 import { TASK_ACTS, CHANGES, hit } from './changes.js';
 import { baseOf } from './hq.js';
 import { askPartySize, partyHere } from './views/fightui.js';
@@ -33,7 +33,8 @@ function noteTasks(b) {
 
 const mapBtns = (regs, n = 3) => (regs || []).slice(0, n).map(r => `<button type="button" class="q-link" data-q-map="${esc(r)}" title="지도에서 보기">${icon('map', 12)}<span>${esc(nameOf(r))}</span></button>`).join('');
 const craftBtn = id => `<button type="button" class="q-link" data-q-craft="${esc(nameOf(id))}" title="제작법 찾기">${icon('hammer', 12)}<span>제작법</span></button>`;
-const srcSlot = id => `<span class="q-src" data-q-src="${esc(id)}"></span>`;
+const srcMemo = new Map();
+const srcSlot = id => `<span class="q-src" data-q-src="${esc(id)}">${srcMemo.get(id) || ''}</span>`;
 const itemsOf = t => Array.isArray(t.items) ? t.items : Object.keys(t.items || {});
 export const taskLine = t => { const done = t.cur >= t.n, items = t.t === 'craft' ? itemsOf(t) : [];
   const src = !done && t.t === 'gather' && !(t.regions || []).length ? itemsOf(t).slice(0, 1).map(srcSlot).join('') : '';
@@ -50,7 +51,8 @@ async function fillSrc(root = document) {
       const sh = s.shop ? shopNowHtml(await shopNow(id).catch(() => null), t => `<small class="muted">${t}</small>`) : '';
       if (!el.isConnected) continue;
       el.innerHTML = (places.length ? `<small class="muted">얻는 곳</small>${places.slice(0, 5).map(r => regionBtn(r, true, nearH(nearAny(s), r))).join('')}${sourcesMore(id, total - Math.min(5, places.length))}`
-        : s.smithy ? '<small class="muted">안전지대 대장간에서 삽니다</small>' : s.shop && !sh ? '<small class="muted">안전지대 상점에서 삽니다</small>' : '') + (sh ? `<span class="q-shop">${sh}</span>` : '');
+        : s.smithy ? '<small class="muted">안전지대 대장간에서 삽니다</small>' : s.shop && !sh ? '<small class="muted">안전지대 상점에서 삽니다</small>' : '') + (sh ? `<span class="q-shop">${sh}</span>` : '') + shutHtml(s);
+      srcMemo.set(id, el.innerHTML);
     } catch {}
   }
 }
@@ -248,11 +250,12 @@ function progress(w, name, data) {
 }
 on('changed', ev => {
   const name = ev?.name || '';
-  if (midBattle(ev) || !qbWatch) return;
+  if (midBattle(ev)) return;
+  if (!qbWatch) { if (hit('journal', name)) invalidate('world_quest_journal'); return; }
   const w = qbWatch;
   const p = progress(w, name, ev?.data);
   if (hit('board', name) || (store.character && w.level != null && store.character.level !== w.level)
-    || p === 'now' || (p === 'soon' && Date.now() - qbAt > 60000) || gains(w, name, ev?.data, ev?.args)) invalidate('world_quest_board');
+    || p === 'now' || (p === 'soon' && Date.now() - qbAt > 60000) || gains(w, name, ev?.data, ev?.args)) { invalidate('world_quest_board'); invalidate('world_quest_journal'); }
 });
 window.addEventListener('yahang:arrived', () => invalidate('world_quest_board'));
 
