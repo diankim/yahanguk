@@ -1,0 +1,127 @@
+YARD = [
+    ('y_log_stool', '통나무 걸상', '앉고 쉬는 것', 1, 1, None, 'carpentry', 1, {'wood': 3}, 'main', 'shop', '상점(안전지대)'),
+    ('y_pyeongsang', '들마루 평상', '앉고 쉬는 것', 2, 2, None, 'carpentry', 12, {'lumber': 4, 'river_reed': 2}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_toetdol', '툇돌 걸터앉기', '앉고 쉬는 것', 2, 1, None, 'smithing', 6, {'ore': 3, 'inkstone': 1}, 'main', 'shop', '상점'),
+    ('y_stone_table', '돌 탁자와 돌 걸상', '앉고 쉬는 것', 2, 2, None, 'smithing', 28, {'ore': 4, 'inkstone': 2, 'lacquer': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_swing', '끈 그네', '앉고 쉬는 것', 2, 1, 'toy', 'weaving', 24, {'lumber': 2, 'silk': 2}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_hammock', '나무 사이 그물 침상', '앉고 쉬는 것', 2, 1, 'bed', 'weaving', 36, {'spirit_thread': 2, 'lumber': 2}, 'main', 'drop_guardian', '떨굼 우두머리·원정'),
+    ('y_rocker', '흔들 걸상', '앉고 쉬는 것', 1, 1, None, 'leatherwork', 44, {'meokbi_ebony': 2, 'beast_hide': 1}, 'main', 'drop_guardian', '떨굼 우두머리·원정'),
+    ('y_awning_deck', '차양 친 들마루', '앉고 쉬는 것', 2, 2, None, 'weaving', 32, {'lumber': 3, 'cloud_cotton': 3, 'river_reed': 2}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_wondumak', '원두막', '앉고 쉬는 것', 3, 3, 'perch', 'carpentry', 40, {'reinforced_lumber': 3, 'river_reed': 6, 'beast_hide': 2}, 'main', 'drop_guardian', '떨굼 우두머리·원정'),
+    ('y_bal_shade', '대발 드리운 그늘막', '앉고 쉬는 것', 2, 2, None, 'weaving', 47, {'bamboo_shoot_husk': 4, 'silk': 2, 'lumber': 2}, 'mix', 'drop_guardian', '떨굼 우두머리·원정'),
+    ('y_pavilion', '단청 정자', '앉고 쉬는 것', 3, 3, 'perch', 'carpentry', 50, {'lumber': 6, 'red_shrine_lacquer': 2, 'dawn_scale': 2}, 'mix', 'drop_guardian', '마을 되살리기 마지막 단계 상'),
+    ('y_bonfire', '화톳불', '불과 빛', 1, 1, None, 'smithing', 4, {'wood': 2, 'charcoal': 2}, 'main', 'shop', '상점'),
+    ('y_torch_post', '횃불 기둥', '불과 빛', 1, 1, None, 'smithing', 10, {'iron_ingot': 1, 'resin': 2}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_stonelamp', '마당 석등', '불과 빛', 1, 1, None, 'smithing', 16, {'ore': 3, 'lantern_oil': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_pole_lantern', '장대 초롱', '불과 빛', 1, 1, None, 'weaving', 22, {'seal_paper': 2, 'silk': 1, 'lantern_oil': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_lotus_string', '마당 연등 줄', '불과 빛', 2, 1, None, 'sealing', 34, {'fine_paper': 3, 'cinnabar': 1, 'lantern_oil': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_firefly_jar', '반딧불 유리병', '불과 빛', 1, 1, None, 'alchemy', 42, {'spirit_glass': 2, 'moon_moss': 2}, 'main', 'drop_guardian', '떨굼 우두머리·원정'),
+    ('y_out_stove', '바깥 아궁이', '불과 빛', 2, 1, None, 'smithing', 48, {'steel_ingot': 2, 'ember_crystal': 1, 'inkstone': 2}, 'main', 'drop_guardian', '떨굼 우두머리·원정'),
+    ('y_obsidian_brazier', '화산 유리 화로', '불과 빛', 1, 1, None, 'smithing', 50, {'volcanic_glass': 3, 'cold_ember_filings': 2}, 'hanul', 'shop_hanul', '상점(건넛누리 안전지대)'),
+    ('y_pool_lamp', '물빛 고임등', '불과 빛', 1, 1, None, 'artifice', 50, {'pooled_light_shard': 3, 'blue_salt': 1, 'iron_ingot': 1}, 'mix', 'drop_normal', '떨굼 일반'),
+    ('y_salt_lamp', '소금 눈등', '불과 빛', 1, 1, None, 'alchemy', 50, {'ice_salt': 3, 'pooled_light_shard': 1}, 'hanul', 'shop_hanul', '상점(건넛누리 안전지대)'),
+    ('y_stepstone', '디딤돌', '물과 돌', 1, 1, None, 'smithing', 2, {'ore': 1}, 'main', 'shop', '상점'),
+    ('y_gravel', '자갈 깐 길', '물과 돌', 1, 1, None, 'smithing', 6, {'ore': 1, 'inkstone': 1}, 'main', 'shop', '상점'),
+    ('y_dolhwak', '돌확 물받이', '물과 돌', 1, 1, None, 'smithing', 8, {'ore': 2}, 'main', 'shop', '상점'),
+    ('y_well', '두레박 우물', '물과 돌', 2, 2, None, 'smithing', 18, {'ore': 4, 'wood': 3, 'river_reed': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_pond', '마당 작은 못', '물과 돌', 2, 2, None, 'artifice', 26, {'spirit_glass': 1, 'moon_moss': 2, 'ore': 3}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_shishi', '대통 물받이', '물과 돌', 2, 1, None, 'carpentry', 30, {'lumber': 2, 'river_reed': 3, 'carp_glue': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_rainbow_bridge', '무지개 돌다리', '물과 돌', 3, 1, None, 'smithing', 38, {'ore': 6, 'iron_ingot': 2, 'jade_shard': 1}, 'main', 'drop_guardian', '떨굼 우두머리·원정'),
+    ('y_rock_garden', '괴석 뜰', '물과 돌', 2, 2, None, 'artifice', 46, {'jade_shard': 2, 'inkstone': 3, 'moon_moss': 2}, 'main', 'drop_guardian', '떨굼 우두머리·원정'),
+    ('y_spring_box', '샘물 돌함', '물과 돌', 2, 2, None, 'smithing', 50, {'volcanic_glass': 3, 'blue_salt': 2, 'iron_ingot': 2}, 'mix', 'drop_guardian', '떨굼 우두머리·원정'),
+    ('y_waterwheel', '연밥 둑 물레방아', '물과 돌', 2, 2, None, 'carpentry', 49, {'lumber': 4, 'lotus_seed': 2, 'kelp_scale_shell': 2}, 'mix', 'drop_guardian', '떨굼 우두머리·원정'),
+    ('y_neol_basin', '너울 수반', '물과 돌', 2, 2, None, 'artifice', 50, {'flow_essence': 2, 'kelp_scale_shell': 3, 'blue_salt': 2}, 'hanul', 'drop_guardian', '마을 되살리기 상'),
+    ('y_flower_shelf', '꽃 선반', '나무와 꽃', 2, 1, None, 'carpentry', 3, {'wood': 2, 'herb': 2}, 'main', 'shop', '상점'),
+    ('y_sunflower', '해바라기 두둑', '나무와 꽃', 2, 1, None, 'carpentry', 12, {'herb': 3, 'wood': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_flowerbed', '꽃밭 두둑', '나무와 꽃', 2, 1, None, 'carpentry', 14, {'wood': 2, 'herb': 3, 'moon_moss': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_bamboo', '대숲 한 무더기', '나무와 꽃', 2, 1, None, 'carpentry', 16, {'river_reed': 4, 'wood': 2}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_lotus_jar', '연꽃 큰 독', '나무와 꽃', 1, 1, None, 'smithing', 24, {'ore': 2, 'moon_moss': 2, 'inkstone': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_pine', '늙은 소나무', '나무와 꽃', 2, 2, None, 'carpentry', 28, {'wood': 5, 'resin': 3}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_mum_row', '국화 화분 줄', '나무와 꽃', 2, 1, None, 'carpentry', 30, {'herb': 4, 'resin': 1, 'lacquer': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_plum', '매화나무', '나무와 꽃', 2, 2, None, 'carpentry', 35, {'spirit_bark': 1, 'wood': 3, 'cinnabar': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_persimmon', '감나무', '나무와 꽃', 2, 2, None, 'carpentry', 38, {'spirit_bark': 2, 'lumber': 2, 'fd_chili': 1}, 'main', 'drop_guardian', '마을 되살리기 상'),
+    ('y_wisteria', '등나무 시렁', '나무와 꽃', 3, 2, 'perch', 'carpentry', 40, {'reinforced_lumber': 2, 'spirit_bark': 1, 'carp_glue': 1}, 'main', 'drop_guardian', '떨굼 우두머리·원정'),
+    ('y_cherry', '왕벚나무', '나무와 꽃', 2, 2, None, 'artifice', 44, {'spirit_bark': 2, 'silk': 2, 'cinnabar': 1}, 'main', 'drop_guardian', '떨굼 우두머리·원정'),
+    ('y_spice_bed', '붉은 향신 꽃밭', '나무와 꽃', 2, 1, None, 'alchemy', 47, {'red_spice_pod': 2, 'turmeric_root': 2, 'lotus_seed': 1}, 'hanul', 'drop_normal', '떨굼 일반'),
+    ('y_palm', '야자 그늘 나무', '나무와 꽃', 2, 2, None, 'carpentry', 50, {'coconut_fiber': 3, 'palm_sugar': 1, 'lumber': 2}, 'mix', 'drop_normal', '떨굼 일반'),
+    ('y_woodpile', '장작더미', '살림과 풍속', 1, 1, None, 'carpentry', 5, {'wood': 3}, 'main', 'shop', '상점'),
+    ('y_mat', '곡식 말리는 멍석', '살림과 풍속', 2, 2, None, 'weaving', 8, {'river_reed': 4, 'fd_rice': 2}, 'main', 'shop', '상점'),
+    ('y_mailbox', '마당 서신함', '살림과 풍속', 1, 1, None, 'carpentry', 10, {'wood': 2, 'iron_ingot': 1}, 'main', 'shop', '상점'),
+    ('y_millstone', '맷돌', '살림과 풍속', 1, 1, None, 'smithing', 14, {'ore': 3, 'inkstone': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_sotdae', '솟대', '살림과 풍속', 1, 1, None, 'sealing', 18, {'wood': 2, 'lacquer': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_iron_pot', '바깥 무쇠솥', '살림과 풍속', 1, 1, None, 'cooking', 20, {'iron_ingot': 2, 'charcoal': 1, 'fd_potato': 2}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_jars', '큰 장독대', '살림과 풍속', 2, 2, None, 'alchemy', 22, {'ore': 3, 'charcoal': 2, 'frost_salt': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_pepper_rack', '고추 말리는 평상', '살림과 풍속', 2, 1, None, 'cooking', 26, {'river_reed': 2, 'fd_chili': 3}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_bamboo_spout', '대나무 물대롱', '살림과 풍속', 2, 1, None, 'carpentry', 32, {'lumber': 3, 'river_reed': 2, 'ore': 2}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_jangseung', '풍류 장승 한 쌍', '살림과 풍속', 2, 1, None, 'sealing', 34, {'lumber': 3, 'cinnabar': 2, 'inkstone': 1}, 'main', 'drop_guardian', '마을 되살리기 상'),
+    ('y_handcart', '짐 싣는 손수레', '살림과 풍속', 2, 1, None, 'leatherwork', 36, {'lumber': 3, 'iron_ingot': 2, 'beast_hide': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_log_shed', '먹비 껍질 장작 헛간', '살림과 풍속', 2, 1, None, 'carpentry', 48, {'inkrain_bark': 3, 'lumber': 3}, 'mix', 'drop_normal', '떨굼 일반'),
+    ('y_kite_pole', '바람자루 장대', '바람·하늘·별', 1, 1, None, 'weaving', 26, {'seal_paper': 2, 'silk': 1, 'wood': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_windbell', '바람 방울 기둥', '바람·하늘·별', 1, 1, None, 'smithing', 38, {'frost_bell_iron': 1, 'iron_ingot': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_sundial', '앙부 해시계', '바람·하늘·별', 1, 1, None, 'smithing', 46, {'star_record_plate': 1, 'steel_ingot': 1, 'inkstone': 1}, 'main', 'drop_guardian', '떨굼 우두머리·원정'),
+    ('y_armillary', '별바라기 혼천대', '바람·하늘·별', 2, 2, None, 'artifice', 48, {'star_sand': 2, 'steel_ingot': 2, 'spirit_glass': 1}, 'main', 'drop_guardian', '떨굼 우두머리·원정'),
+    ('y_vane', '첫볕 풍향계', '바람·하늘·별', 1, 1, None, 'smithing', 50, {'dawn_scale': 2, 'iron_ingot': 1}, 'mix', 'drop_normal', '떨굼 일반'),
+    ('y_doghouse', '짚 지붕 개집', '동무를 위한 것', 2, 2, 'bed', 'carpentry', 10, {'wood': 4, 'river_reed': 2}, 'main', 'shop', '상점'),
+    ('y_straw_nest', '짚더미 숨숨집', '동무를 위한 것', 1, 1, 'bed', 'weaving', 8, {'river_reed': 3}, 'main', 'shop', '상점'),
+    ('y_bird_pole', '장대 새집', '동무를 위한 것', 1, 1, 'perch', 'carpentry', 16, {'wood': 2, 'resin': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_play_tub', '물놀이 함지', '동무를 위한 것', 1, 1, 'toy', 'smithing', 30, {'iron_ingot': 2, 'river_reed': 1}, 'main', 'drop_normal', '떨굼 일반'),
+    ('y_yak_bed', '털소 털 쉼자리', '동무를 위한 것', 1, 1, 'bed', 'leatherwork', 50, {'yak_wool': 3, 'coconut_fiber': 2}, 'hanul', 'shop_hanul', '상점(건넛누리 안전지대)'),
+]
+
+BOTH = ['stone_lamp', 'garden_suban', 'hw_lotus_pond', 'bonsai_pine', 'bonsai_yeonri', 'pot_bamboo', 'pot_orchid',
+        'hw_part_stone', 'hw_part_rail', 'hw_part_planter', 'hw_part_bamboo', 'hw_part_rattan', 'hw_kit_jars', 'hw_kit_waterjar',
+        'hw_wash_line', 'hw_wash_quiltrack', 'hw_wash_bucket', 'hw_wash_basket', 'hw_wash_broom', 'hw_wash_dadeumi', 'rug_straw']
+
+FENCES = [
+    ('yd_stone', '기와 얹은 돌담', 'stone', 'smithing', 40, {'ore': 20, 'inkstone': 10, 'lacquer': 4}),
+    ('yd_brush', '싸리 울타리', 'brush', 'carpentry', 40, {'wood': 20, 'river_reed': 20}),
+    ('yd_earth', '기와 얹은 흙담', 'earth', 'smithing', 40, {'ore': 10, 'charcoal': 10, 'lumber': 6}),
+    ('yd_bamboo', '대나무 울', 'bamboo', 'carpentry', 40, {'river_reed': 30, 'lumber': 6}),
+]
+GROUNDS = [
+    ('yd_grass', '잔디 마당', 'grass', 'alchemy', 40, {'herb': 20, 'moon_moss': 4}),
+    ('yd_dirt', '다진 흙 마당', 'dirt', 'smithing', 40, {'ore': 10, 'charcoal': 10}),
+    ('yd_gravel', '자갈 마당', 'gravel', 'smithing', 40, {'ore': 20, 'inkstone': 6}),
+    ('yd_flag', '박석 마당', 'flag', 'smithing', 40, {'ore': 30, 'inkstone': 10}),
+]
+
+MAIN_SHOPS = ['capital_market', 'astral_market', 'frontier_market', 'night_office_store', 'north_market', 'river_market', 'south_market', 'underworld_market']
+HANUL_SHOPS = ['pd_city_shop', 'bs_town_shop', 'jb_village_shop', 'nm_village_shop', 'dm_city_shop', 'ho_city_shop']
+
+RULES = {
+    "names": ["안채", "옆방", "2층", "마당", "2층 둘째 방"],
+    "cap": {"6": 15, "7": 20, "8": 26, "9": 32},
+    "store": {"base": 100, "per_size": 20, "per_room": 40},
+    "stair": "numaru_stair",
+    "rooms": [
+        {"steps": {
+            "7": {"gil": 2500, "level": 15, "items": {"lumber": 10}},
+            "8": {"gil": 6000, "level": 20, "items": {"reinforced_lumber": 4, "lacquer": 6}},
+            "9": {"gil": 15000, "level": 25, "items": {"reinforced_lumber": 6, "spirit_bark": 4, "jade_shard": 2}}}},
+        {"after": {"room": 0, "size": 9}, "steps": {
+            "6": {"gil": 18000, "level": 28, "items": {"reinforced_lumber": 16, "spirit_bark": 12, "lacquer": 20}},
+            "7": {"gil": 21000, "level": 28, "items": {"reinforced_lumber": 20, "spirit_bark": 16, "jade_shard": 6}},
+            "8": {"gil": 24000, "level": 28, "items": {"steel_ingot": 12, "moonless_silk": 8, "jade_shard": 8}},
+            "9": {"gil": 28000, "level": 28, "items": {"gwiheo_iron": 12, "moonless_silk": 12, "mz_wood": 4}}}},
+        {"after": {"room": 1}, "stair": True, "steps": {
+            "6": {"gil": 32000, "level": 32, "items": {"reinforced_lumber": 24, "gwiheo_iron": 12, "lacquer": 30}},
+            "7": {"gil": 36000, "level": 32, "items": {"gwiheo_iron": 16, "yoin_blood": 8, "moonless_silk": 12}},
+            "8": {"gil": 40000, "level": 32, "items": {"gwiheo_pearl": 6, "yoin_blood": 12, "mz_stone": 4}},
+            "9": {"gil": 45000, "level": 32, "items": {"gwiheo_pearl": 10, "mz_wood": 6, "mz_stone": 6, "mz_herb": 6}}}},
+        {"after": {"room": 0, "size": 9}, "yard": True, "sizes": [8, 10, 12], "cap": {"8": 24, "10": 32, "12": 40}, "steps": {
+            "8": {"gil": 12000, "level": 50, "items": {"lumber": 20, "volcanic_glass": 10, "lacquer": 10}},
+            "10": {"gil": 80000, "level": 50, "items": {"reinforced_lumber": 20, "bamboo_shoot_husk": 30, "dawn_scale": 20, "kelp_scale_shell": 40, "coconut_fiber": 30, "flow_essence": 30}},
+            "12": {"gil": 150000, "level": 50, "items": {"flow_essence": 60, "pooled_light_shard": 60, "cold_ember_filings": 40, "volcanic_glass": 40, "inkrain_bark": 40, "yak_wool": 40}}}},
+        {"after": {"room": 2}, "stair": True, "steps": {
+            "6": {"gil": 60000, "level": 50, "items": {"lacquer": 40, "gwiheo_iron": 20, "coconut_fiber": 20, "lotus_seed": 20, "flow_essence": 10}},
+            "7": {"gil": 75000, "level": 50, "items": {"inkrain_bark": 30, "bamboo_shoot_husk": 30, "yak_wool": 40, "flow_essence": 20}},
+            "8": {"gil": 90000, "level": 50, "items": {"volcanic_glass": 30, "pooled_light_shard": 50, "gwiheo_pearl": 10, "flow_essence": 30}},
+            "9": {"gil": 120000, "level": 50, "items": {"flow_essence": 70, "gwiheo_pearl": 20, "cold_ember_filings": 50, "dawn_scale": 40, "pooled_light_shard": 60}}}},
+    ],
+    "yard": {"room": 3, "territory": "capital", "fence": "yd_stone", "ground": "yd_grass", "first_view": True},
+}
+
+TITLES = [
+    dict(k='hs_yard', n='마당이 있는 집', i='home', d='대문을 열면 하늘이 먼저 들어온다.', c='별채 마당을 연다', r={'home': 'yard', 'n': 8}, s=4101, g=2),
+    dict(k='hs_yard12', n='열두 칸 마당', i='home', d='담장 안이 한 마을만큼 넓어졌다.', c='별채 마당을 12×12로 넓힌다', r={'home': 'yard', 'n': 12}, s=4102, g=4),
+]

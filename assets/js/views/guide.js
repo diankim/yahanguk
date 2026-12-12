@@ -6,7 +6,7 @@ import { MAJOR_FACTIONS } from './common.js';
 import { bindSearch } from './itempick.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
-import { HFEAST, NEOL, GEAR_POCKET } from '../rules.js';
+import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD } from '../rules.js';
 import { FOCUS, QUEST_CAP, WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, BOT, MERIT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
@@ -19,7 +19,7 @@ const RAR_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 const baitRange = () => { const r = (GD.fish.bait_rar || []).map(x => RAR_ORDER.indexOf(x)).filter(i => i >= 0).sort((a, b) => a - b); return r.length ? `${nameOf(RAR_ORDER[r[0]])}~${nameOf(RAR_ORDER[r[r.length - 1]])}` : ''; };
 const baitCount = () => { const n = (GD.fish.named_list || []).map(x => x.baits); const lo = Math.min(...n), hi = Math.max(...n); return lo === hi ? `${lo}` : `${lo}~${hi}`; };
 const hrCost = s => [`${s.level ? `Lv${s.level} · ` : ''}${s.gil.toLocaleString()}전`, ...Object.entries(s.items || {}).map(([id, n]) => `${HR.item_names?.[id] || nameOf(id)} ${n}`)].join(' · ');
-const houseRoomsHtml = () => `<table class="guide-table"><tr><th>방</th><th>크기</th><th>놓는 가구</th><th>여는·넓히는 값</th></tr>${(HR.rooms || []).map((r, i) => [6, 7, 8, 9].map(n => `<tr><td>${n === 6 ? hrN(i) : ''}</td><td>${n}×${n}</td><td>${HR.cap?.[n] ?? ''}</td><td>${r.steps?.[n] ? `${n === 6 ? '열기 · ' : ''}${hrCost(r.steps[n])}` : '처음 크기'}</td></tr>`).join('')).join('')}</table>`;
+const houseRoomsHtml = () => `<table class="guide-table"><tr><th>방</th><th>크기</th><th>놓는 가구</th><th>여는·넓히는 값</th></tr>${(HR.rooms || []).map((r, i) => { const ns = r.sizes || [6, 7, 8, 9]; return ns.map((n, j) => `<tr><td>${j === 0 ? hrN(i) : ''}</td><td>${n}×${n}</td><td>${r.cap?.[n] ?? HR.cap?.[n] ?? ''}</td><td>${r.steps?.[n] ? `${j === 0 ? '열기 · ' : ''}${hrCost(r.steps[n])}` : '처음 크기'}</td></tr>`).join(''); }).join('')}</table>`;
 
 const STAT_KO = { strength: '근력', agility: '민첩', vitality: '체질', perception: '감각', willpower: '의지', spirit_affinity: '영성' };
 const pctTxt = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}%`;
@@ -2287,6 +2287,23 @@ const S = [
       <li>${esc(CABIN.viewTip)}</li>
     </ul>
   `],
+  ['yard', '별채 마당', `
+    <p>${esc(YARD.help)}</p>
+    <ul>
+      <li><b>열기</b>: ${josa(`${hrN(0)}을(를)`)} 9×9로 넓힌 뒤 Lv${HR.rooms?.[3]?.steps?.[8]?.level ?? 50}부터 엽니다. 처음 8×8이고 10×10·12×12로 넓힙니다. 값은 위 「별채」 표에 있습니다.</li>
+      <li><b>놓는 것</b>: 마당 가구(앉고 쉬는 것·불과 빛·물과 돌·나무와 꽃·살림과 풍속·바람·하늘·별·동무를 위한 것), 동무 가구, 밖에 둘 수 있는 일부 가구(석등·화분·칸막이 몇 가지·빨래 가구 등). 방 안 가구 대부분은 마당에 못 놓고, 마당 가구는 방 안에 못 놓습니다.</li>
+      <li><b>담장·마당 땅</b>: 벽지·바닥재 대신 담장과 마당 땅을 고릅니다. 처음에는 돌담·잔디 마당이 깔려 있습니다.</li>
+      <li>마당 가구는 백등 야시장·건넛누리 달맞이성에서 만들고, 일부는 상점·토벌·원정에서 얻습니다.</li>
+      <li>마당이 있는 별채를 구경하러 오면 마당부터 보입니다.</li>
+      <li><b>${hrN(4)}</b>: ${josa(`${hrN(2)}을(를)`)} 연 뒤 Lv${HR.rooms?.[4]?.steps?.[6]?.level ?? 50}부터 여는 방입니다. ${hrN(2)}과 같은 누마루 계단으로 오릅니다.</li>
+    </ul>`],
+  ['masil', '동무 마실', `
+    <p>${esc(MASIL.help)}</p>
+    <ul>
+      <li>꼬마 동무 창 「동무 마실」에서 별채에 둔 동무를 골라 보냅니다. 돌아올 때는 무엇을 하고 왔는지 한 줄로 남습니다.</li>
+      <li>${esc(MASIL.hostTip)}</li>
+      <li>다녀온 마당 수로 칭호를 얻습니다.</li>
+    </ul>`],
   ['garden', '뒤뜰 밭', `
     <p>별채 뒤뜰의 밭에 가진 식재료를 심어 키웁니다. 별채가 있으면 별채 머리의 「뒤뜰 밭」 단추로 들어갑니다. 수확은 채집 숙련·퀘스트 셈에 들지 않습니다.</p>
     <h4>심기와 물 주기</h4>
@@ -2620,7 +2637,7 @@ const GROUPS = [
   ['world', '세계·이동', 'map', ['world', 'gwiheo', 'mukjeok', 'deungdo', 'geonneo', 'mount', 'safe', 'weather']],
   ['battle', '탐색·전투', 'sword', ['combat', 'monsters', 'fights', 'pfight', 'bijang', 'raid', 'mkboss', 'ggboss', 'byboss', 'dhboss', 'duboss', 'ugboss', 'gear', 'gearset', 'durability', 'survival']],
   ['life', '생활', 'leaf', ['gather', 'meisho', 'lifeskill', 'lifeslot', 'fishing', 'cooking', 'craft']],
-  ['home', '별채', 'home', ['house', 'garden', 'cabin', 'furn', 'portrait', 'pets', 'look', 'outfit']],
+  ['home', '별채', 'home', ['house', 'yard', 'masil', 'garden', 'cabin', 'furn', 'portrait', 'pets', 'look', 'outfit']],
   ['exp', '원정', 'flame', ['expedition', 'expskill', 'idle']],
   ['growth', '성장', 'target', ['growth', 'titles', 'lore-jobs', 'jobs', 'lore-affil', 'affil']],
   ['faction', '세력', 'flag', ['lore-factions', 'factions', 'contest', 'feast', 'fproject', 'realmbond']],

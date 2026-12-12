@@ -1,0 +1,24 @@
+import { drawScene, sceneTint, sceneLights } from './scenery.js';
+import { TW, PAD, WALLH } from './render.js';
+
+const PH = { noon: 'day', day: 'day', dawn: 'dawn', dusk: 'dusk', night: 'night' };
+const WX = { bloodmist: 'blood', blood: 'blood', clear: 'clear', cloudy: 'cloudy', rain: 'rain', drizzle: 'drizzle', fog: 'fog', snow: 'snow', wind: 'wind' };
+export const yardDefs = N => ({ topPad: Math.max(0, 200 - (WALLH + PAD + 4)), padX: Math.max(0, Math.ceil((440 - N * TW - PAD * 2) / 2)) });
+export const yardEnv = env => ({ phase: PH[env?.phase] || 'day', wx: WX[env?.weather] || 'clear' });
+let bgKey = '', bg = null, bareKey = '', bare = null;
+export function paintYard(room, renderA, renderBare, { phase, wx, fence, ground, glows = [] }) {
+  const W = room.W, H = room.H, key = [W, H, room.N, phase, wx, fence, ground].join('|');
+  if (key !== bgKey) { bg = drawScene(phase, wx, { w: W, h: H, N: room.N, fence, ground, oy: room.O.y }).d; bgKey = key; }
+  const bk = [W, H, room.N, fence, ground].join('|');
+  if (bk !== bareKey) { bare = renderBare().data; bareKey = bk; }
+  const A = renderA().data, out = new Uint8ClampedArray(bg), tint = sceneTint(phase, wx, true), glow = [];
+  for (let i = 0; i < A.length; i += 4) {
+    if (A[i] === bare[i] && A[i + 1] === bare[i + 1] && A[i + 2] === bare[i + 2]) continue;
+    const oc = [A[i], A[i + 1], A[i + 2]], tc = tint(oc);
+    if (tc === oc) { const p = i >> 2; glow.push([p % W, (p / W) | 0]); }
+    out[i] = tc[0]; out[i + 1] = tc[1]; out[i + 2] = tc[2]; out[i + 3] = 255;
+  }
+  for (const [x, y] of glows) for (let n = 0; n < 4; n++) glow.push([x, y]);
+  sceneLights(out, W, H, glow, phase, wx);
+  return new ImageData(out, W, H);
+}

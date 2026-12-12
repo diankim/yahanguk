@@ -3,12 +3,12 @@
 <canvas id="cv"></canvas><div class="lg" id="lg"></div>
 <script type="module">
 import { makeRoom } from '../../assets/js/housing/render.js';
-import { drawScene, sceneTint, sceneLights } from '../yard_art/scenery.mjs';
+import { drawScene, sceneTint, sceneLights } from '../../assets/js/housing/scenery.js';
 import { drawAvatar, defaultLook, AH } from '../../assets/js/housing/avatarsprite.js';
 import { SHELTER } from './shelter.js';
 import { drawPet } from '../../assets/js/housing/petsprite.js';
-import { YARD as G2 } from '../yard_art/furn_g2.js';
-import { YARD as G7 } from '../yard_art/furn_g7.js';
+import { YARD as G2 } from '../../assets/js/housing/yard/g2.js';
+import { YARD as G7 } from '../../assets/js/housing/yard/g7.js';
 const q = new URLSearchParams(location.search), phase = q.get('p') || 'dusk', wx = q.get('w') || 'clear', N = 16;
 const DEF = { ...SHELTER, y_bonfire: G2.y_bonfire, y_play_tub: G7.y_play_tub, y_straw_nest: G7.y_straw_nest, y_yak_bed: G7.y_yak_bed };
 const FUR = {}; for (const [k, v] of Object.entries(DEF)) FUR[k] = { grade: 3, layer: 'floor', cat: '쉼터', ...v };

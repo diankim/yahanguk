@@ -1,4 +1,4 @@
-import { drawScene } from './scenery.mjs';
+import { drawScene } from '../../assets/js/housing/scenery.js';
 import { deflateSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 

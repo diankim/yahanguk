@@ -192,7 +192,7 @@ function noteActs(n) {
   if (go) return `<button class="btn primary small" data-goto="${esc(n.id)}" data-to="${esc(go)}">보러 가기</button>`;
   return '';
 }
-const GO_KIND = { garden_shoo: 'garden', bond_emote: 'house', title: 'char/titles', cosmetic: 'settings', reward: 'bag/items', bag_full: 'bag/items', trade_result: 'bag/items', skill_rerank: 'char/skills',
+const GO_KIND = { garden_shoo: 'garden', bond_emote: 'house', masil_arrive: 'house', title: 'char/titles', cosmetic: 'settings', reward: 'bag/items', bag_full: 'bag/items', trade_result: 'bag/items', skill_rerank: 'char/skills',
   yohwa: 'char/status', notice: 'patch', friend_accepted: 'party', party_leave: 'party', party_join: 'party', party_kick: 'party', party_leader: 'party', party_disband: 'party', party_exp_departed: 'home', tourney_partner: 'tourney',
   drawing_gift: 'house', drawing_removed: 'house', ucomm_done: 'log/commission', ucomm_note_removed: 'log/commission', outfit_gift: 'char/look', outfit_removed: 'char/look', outfit_got: 'char/look', project_stage: 'home', regular_stage: 'log/side',
   trade_arrive: 'port', trade_sail: 'port', trade_cancel: 'port', trade_board_reply: 'port', trade_raid: 'port', mentor_gift: 'bag/items', mentor_gift_sent: 'party' };

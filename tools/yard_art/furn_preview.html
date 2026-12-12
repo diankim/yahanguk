@@ -4,8 +4,8 @@
 <h2>마당에 놓아 본 모습 (한낮 · 맑음)</h2><canvas id="cv"></canvas><h2>하나씩</h2><div class="g" id="g"></div>
 <script type="module">
 import { makeRoom } from '../../assets/js/housing/render.js';
-import { drawScene } from './scenery.mjs';
-import { YARD } from './furn_draft.js';
+import { drawScene } from '../../assets/js/housing/scenery.js';
+import { YARD } from '../../assets/js/housing/yard/draft.js';
 const FUR = {}; for (const [k, v] of Object.entries(YARD)) FUR[k] = { grade: 3, layer: 'floor', cat: '마당', ...v };
 const PAPER = { p: { name: 'p', c: '#888', l: '#999' } }, GROUND = { g: { name: 'g', a: '#7cb258', b: '#70a650' } };
 const N = 8, room = makeRoom(N, { FUR, WALL: {}, PAPER, GROUND });

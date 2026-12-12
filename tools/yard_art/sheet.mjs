@@ -1,4 +1,4 @@
-import { drawScene } from './scenery.mjs';
+import { drawScene } from '../../assets/js/housing/scenery.js';
 import { deflateSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 const crcT = new Int32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });

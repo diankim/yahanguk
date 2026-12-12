@@ -5,6 +5,7 @@ import { NL_FUR, NL_WALL } from './neol_furn.js';
 import { HW_FUR, HW_WALL } from './hw_furn.js';
 import { DH_FUR, DH_WALL, DH_PAPER, DH_GROUND } from './boss40_furn.js';
 import { MORE_PAPER, MORE_GROUND } from './decor_more.js';
+import { YARD_FUR, YARD_PAPER, YARD_GROUND, YARD_BOTH } from './yard_furn.js';
 const C = {
   wood: '#8a5a32', dark: '#553420', deep: '#3e2616', pine: '#a8784a', lac: '#9a3326', lacD: '#6e2219', gold: '#d8b25a', brass: '#b08a40',
   paper: '#f1e8d4', paper2: '#e2d6bb', ink: '#2a2a2e', ind: '#33467a', ind2: '#4b63a0', red: '#b84a3a', jade: '#5f9a82', jade2: '#7fb59c',
@@ -1641,6 +1642,9 @@ Object.assign(FUR, HW_FUR); Object.assign(WALL, HW_WALL);
 Object.assign(FUR, DH_FUR); Object.assign(WALL, DH_WALL); Object.assign(PAPER, DH_PAPER); Object.assign(GROUND, DH_GROUND);
 
 Object.assign(PAPER, MORE_PAPER); Object.assign(GROUND, MORE_GROUND);
+Object.assign(FUR, YARD_FUR); Object.assign(PAPER, YARD_PAPER); Object.assign(GROUND, YARD_GROUND);
+for (const k of YARD_BOTH) if (FUR[k]) FUR[k] = { ...FUR[k], yard: true };
+for (const [k, d] of Object.entries(FUR)) if (d.cat === '동무 가구' && !d.yard) FUR[k] = { ...d, yard: true };
 export const DEFAULT_SET = {
   paper: 'dancheong', ground: 'maru',
   items: [

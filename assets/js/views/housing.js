@@ -18,7 +18,8 @@ import { kinLook, kinFace, kinTalk, kinGreet, kinWear, kinRoom, kinGift } from '
 import { KIN } from '../rules.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { loadBond } from '../bond.js';
-import { BOND_EMOTE, PET_SKIN, CABIN } from '../rules.js';
+import { BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD } from '../rules.js';
+import { yardDefs, yardEnv, paintYard } from '../housing/yardscene.js';
 
 const DEFS = { FUR, WALL, PAPER, GROUND };
 on('env', () => { if (cv?.isConnected) paint(); });
@@ -29,6 +30,8 @@ const kindCap = g => snap?.kind_caps?.[g - 1] ?? KIND_CAP[g];
 const GATE = [['open', '활짝 엶', '누구나 구경'], ['friends', '벗에게만', '친구만 구경'], ['closed', '닫음', '나만 구경']];
 const FOODS = ['pet_food', 'treat_fish', 'treat_rice', 'treat_honey', 'treat_herb', 'treat_meat', 'treat_box'];
 const PAL_TABS = [['floor', '바닥'], ['wall', '벽'], ['paper', '벽지'], ['ground', '바닥재']];
+const YARD_TABS = [['floor', '가구'], ['paper', YARD.fence], ['ground', YARD.ground]];
+const palTabs = () => (isYard() ? YARD_TABS : PAL_TABS);
 const gradeOf = id => (id.startsWith('hp_') ? PAPER[id.slice(3)] : id.startsWith('hg_') ? GROUND[id.slice(3)] : FUR[id.slice(3)] || WALL[id.slice(3)])?.grade || 1;
 const furName = id => (id.startsWith('hp_') ? PAPER[id.slice(3)] : id.startsWith('hg_') ? GROUND[id.slice(3)] : FUR[id.slice(3)] || WALL[id.slice(3)])?.name || nameOf(id);
 
@@ -44,9 +47,12 @@ const findKin = o => houseKin().find(k => k.owner === o);
 
 const HEAD_ICO = () => cabin ? 'ship' : 'home';
 const HEAD_NAME = () => cabin ? (CABIN.name || '객실') : '별채';
-const placeOk = id => { const t = catItem(id)?.equipment_traits; return cabin ? !!t?.cabin : !t?.ship_only; };
+const isYard = () => !cabin && !!curRoom()?.yard;
+const placeOk = id => { const t = catItem(id)?.equipment_traits; if (cabin) return !!t?.cabin; if (t?.ship_only) return false; return isYard() ? !!t?.yard : t?.yard !== 'only'; };
+const guests = () => (isYard() ? snap?.guests || [] : []).filter(g => PETS[g.id]);
+let firstLoad = true;
 export async function render(root, sub) {
-  cabin = /^cabin/.test(sub || ''); el = root; ownerArg = (cabin ? (sub || '').slice(6) : sub) || null; cur = 0; editing = false; pick = null; sel = null; dirty = false; pets = []; fx = [];
+  cabin = /^cabin/.test(sub || ''); el = root; ownerArg = (cabin ? (sub || '').slice(6) : sub) || null; cur = 0; firstLoad = true; editing = false; pick = null; sel = null; dirty = false; pets = []; fx = [];
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon(HEAD_ICO(), 14)} ${HEAD_NAME()}</p><h1>${HEAD_NAME()}</h1></div></div>${loading()}`;
   await reload();
 }
@@ -61,6 +67,8 @@ async function reload() {
     if (!cabin && (!ownerArg || snap.role === 'owner')) rememberHome(snap);
     if (!el) return;
     if (!snap.open) return cabin ? drawCabinClosed() : drawClosed();
+    if (firstLoad && snap.first_room != null) cur = snap.first_room;
+    firstLoad = false;
     resetState(); draw();
   } catch (e) { if (el) el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon(HEAD_ICO(), 14)} ${HEAD_NAME()}</p><h1>${HEAD_NAME()}</h1></div></div>${errorBox(e.message)}${cabin ? `<p class="muted small">${esc(CABIN.viewTip || '')}</p><a class="btn small" href="#/port">${icon('ship', 14)} 항구로</a>` : ''}`; }
 }
@@ -72,7 +80,7 @@ function resetState() {
   state = { items: cl(snap.items).filter(inRoom).map(it => it.f ? { ...it } : it), wall: cl(snap.wall).filter(inRoom), paper: cr.paper, ground: cr.ground };
   orig = counts(state); dirty = false; sel = null; pick = null;
   if (!cabin && snap.role === 'owner') rememberHome(snap);
-  room = makeRoom(cr.size || snap.size, DEFS);
+  room = makeRoom(cr.size || snap.size, isYard() ? { ...DEFS, ...yardDefs(cr.size) } : DEFS);
   setupPet();
   setupFolks();
 }
@@ -131,6 +139,7 @@ function validate(st) {
     }
   }
   for (const it of st.items) if (FUR[it.k].layer === 'surface' && !tops.has(`${it.x},${it.y}`)) return '소품은 탁자·서안·서가처럼 윗면이 있는 가구 위에만 올릴 수 있습니다.';
+  if (isYard() && st.wall.length) return YARD.noWall;
   const ws = [];
   for (const w of st.wall) {
     const d = WALL[w.k]; if (!d) return '알 수 없는 장식이 있습니다.';
@@ -140,7 +149,7 @@ function validate(st) {
   }
   if (st.items.length + st.wall.length > cap) return `이 방에는 가구를 ${cap}개까지 놓을 수 있습니다.`;
   const c = counts(st);
-  for (const id of Object.keys(c)) if (!placeOk(id)) return `${furName(id)}은(는) ${cabin ? '배 객실에 놓을 수 없습니다.' : '배 객실에만 놓을 수 있습니다.'}`;
+  for (const id of Object.keys(c)) if (!placeOk(id)) return cabin ? `${furName(id)}은(는) 배 객실에 놓을 수 없습니다.` : catItem(id)?.equipment_traits?.ship_only ? `${furName(id)}은(는) 배 객실에만 놓을 수 있습니다.` : isYard() ? YARD.notYard(furName(id)) : YARD.onlyYard(furName(id));
   for (const [id, n] of Object.entries(c)) {
     if (id.startsWith('hf_') && n > kindCap(gradeOf(id))) return `${furName(id)}은(는) 한 방에 ${kindCap(gradeOf(id))}개까지 놓을 수 있습니다.`;
     if (n > haveAll(id)) return `${furName(id)}이(가) 모자랍니다.`;
@@ -202,6 +211,7 @@ function openRoomInfo(i) {
   const why = nx.why || (!lvOk ? `Lv${nx.level}부터 열 수 있습니다.` : '') || snap.edit_block || '';
   openModal({ title: `${r.name} 열기`, body: `<p><b>${esc(r.name)}</b> ${nx.size}×${nx.size} · 놓을 수 있는 가구 ${capOfSize(nx.size) * mul} · 곳간 +${HR.store?.per_room || 0}칸</p>
     <p class="muted small">Lv${nx.level} · ${nx.gil.toLocaleString()}전 · ${mats}</p>
+    ${r.yard ? `<p class="muted small">${esc(YARD.help)}</p>` : ''}
     ${HR.rooms?.[i]?.stair ? `<p class="muted small">${esc(`열면 「${FUR[STAIR]?.name || ''}」이(가) 곳간에 들어옵니다.`)} ${esc(roomsOf()[0]?.name || '')} 바닥에 놓아야 ${esc(r.name)}에 오를 수 있습니다.</p>` : ''}
     <p class="muted small">재료는 가방에서 먼저, 모자라면 창고에서 씁니다. 놓을 수 있는 가구 수·같은 가구 한도는 방마다 따로입니다.</p>
     ${why ? `<p class="bad-text small">${esc(why)}</p>` : ''}
@@ -235,8 +245,15 @@ function paint() {
   if (!cv || !room) return;
   const drawn = pets.map(pt => ({ x: pt.x, y: pt.y, draw: c => drawPetIn(c, pt) })).concat(folks.map(f => ({ x: f.x, y: f.y, draw: c => drawFolk(c, f) })), poops.map(([x, y]) => ({ x, y, draw: c => { const [px, py] = c.iso(x + .5, y + .5, 0); drawEffect(c.put, 'poop', px, py + 3); } })));
   const bg = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#1b1d24';
-  const img = room.render(state, { sel, bad: false, bg: /^#[0-9a-f]{6}$/i.test(bg) ? bg : '#1b1d24', pets: drawn, drawings: snap.drawings || {}, env: store.env ? { phase: store.env.phase?.key, weather: store.env.weather?.key } : null });
-  const g = cv.getContext('2d'); g.putImageData(img, 0, 0);
+  const g = cv.getContext('2d');
+  if (isYard()) {
+    const ye = snap.yard_env || { phase: store.env?.phase?.key, weather: store.env?.weather?.key }, { phase, wx } = yardEnv(ye), env = { phase: ye.phase, weather: ye.weather };
+    const fence = PAPER[state.paper]?.scene || 'stone', ground = GROUND[state.ground]?.scene || 'grass';
+    g.putImageData(paintYard(room, () => room.render(state, { sel, bad: false, bg: '#000000', pets: drawn, env, sway: performance.now(), glow: phase !== 'day' }), () => room.render({ paper: state.paper, ground: state.ground, items: [], wall: [] }, { bg: '#000000' }), { phase, wx, fence, ground }), 0, 0);
+  } else {
+    const img = room.render(state, { sel, bad: false, bg: /^#[0-9a-f]{6}$/i.test(bg) ? bg : '#1b1d24', pets: drawn, drawings: snap.drawings || {}, env: store.env ? { phase: store.env.phase?.key, weather: store.env.weather?.key } : null });
+    g.putImageData(img, 0, 0);
+  }
   if (pick && hover) ghost(g);
 }
 let hover = null;
@@ -252,7 +269,7 @@ function loop() {
   const step = t => {
     if (!el || !cv) return;
     raf = requestAnimationFrame(step);
-    if (!pets.length && !fx.length && !folks.length && !state?.items?.some(x => x.f?.length && FUR[x.k]?.tank)) return;
+    if (!pets.length && !fx.length && !folks.length && !state?.items?.some(x => (x.f?.length && FUR[x.k]?.tank) || (isYard() && FUR[x.k]?.sway))) return;
     if (t - lastDraw < 125 || document.hidden) return;
     lastDraw = t; pets.forEach(tickPet); folks.forEach(tickFolk); fx = fx.filter(f => f.until > Date.now()); paint();
   };
@@ -270,6 +287,7 @@ function toolbar() {
     <p class="muted small hs-hint">${pick ? `「${esc(pick.type === 'wall' ? WALL[pick.k].name : FUR[pick.k].name)}」 · ${pick.type === 'wall' ? '벽을 눌러 거세요' : '바닥 칸을 눌러 놓으세요'}` : sel ? '빈 칸을 누르면 그리로 옮깁니다' : '아래에서 가구를 고르거나, 놓인 가구를 눌러 고르세요'}</p>`;
 }
 function palette() {
+  if (!palTabs().some(([k]) => k === palTab)) palTab = 'floor';
   const list = palTab === 'paper' ? Object.entries(PAPER).map(([k, v]) => ['paper', k, v]) : palTab === 'ground' ? Object.entries(GROUND).map(([k, v]) => ['ground', k, v])
     : palTab === 'wall' ? Object.entries(WALL).map(([k, v]) => ['wall', k, v]) : Object.entries(FUR).map(([k, v]) => ['fur', k, v]);
   const rows = list.map(([type, k, v]) => {
@@ -280,11 +298,16 @@ function palette() {
     const pic = type === 'paper' ? `<span class="hs-sw" style="--a:${v.c};--b:${v.l}"></span>` : type === 'ground' ? `<span class="hs-sw" style="--a:${v.a};--b:${v.b}"></span>` : `<img src="${room.thumb(k)}" alt="">`;
     return `<button class="hs-pal-it g${v.grade} ${on ? 'on' : ''}" data-pal="${type}:${esc(k)}" title="${esc(v.name)} · ${GRADE[v.grade]}">${pic}<b>${esc(v.name)}</b><small>${type === 'paper' || type === 'ground' ? (on ? '바름' : `${n}장`) : `남은 ${n}`}</small></button>`;
   }).join('');
-  return `<div class="hs-pal"><div class="chips">${PAL_TABS.map(([k, l]) => `<button class="chip-btn ${palTab === k ? 'on' : ''}" data-paltab="${k}">${l}</button>`).join('')}</div>
+  return `<div class="hs-pal"><div class="chips">${palTabs().map(([k, l]) => `<button class="chip-btn ${palTab === k ? 'on' : ''}" data-paltab="${k}">${l}</button>`).join('')}</div>
     <div class="hs-pal-grid">${rows || `<p class="muted small">${cabin ? esc(CABIN.editTip || '') : '놓을 수 있는 것이 없습니다. 가구는 상점·제작·토벌·원정·칭호 보상으로 얻습니다.'}</p>`}</div></div>`;
 }
+function guestBar(g) {
+  const host = snap.role === 'owner', k = esc(`${g.owner}:${g.id}`);
+  return `<div class="hs-petbar"><img src="${petImage(g.id, g.adult, { scale: 2, skin: g.skin })}" alt=""><b><small class="muted">${esc(MASIL.guest(g.owner_name || ''))}</small> ${esc(g.nick || g.name)}</b>
+    ${host ? `<span class="hs-petbtn"><button class="btn small" data-masil="pat" data-mk="${k}" ${g.pat ? 'disabled' : ''}>쓰다듬기</button><button class="btn small" data-masil="feed" data-mk="${k}" ${g.fed ? 'disabled' : ''}>먹이 주기</button></span>` : ''}</div>`;
+}
 function rowsHtml() {
-  const ps = housePets().map(petBar).join(''), ks = houseKin().map(kinBar).join('');
+  const ps = housePets().map(petBar).join('') + guests().map(guestBar).join(''), ks = houseKin().map(kinBar).join('');
   if (!ks || !ps) return ps + ks;
   return `<div class="hs-rows"><div class="hs-col">${ps}</div><div class="hs-col">${ks}</div></div>`;
 }
@@ -312,6 +335,12 @@ function refreshRows() {
 function rowsOrDraw() { if (!refreshRows()) draw(); }
 function bindRows(scope) {
   $$('[data-pet]', scope).forEach(b => b.addEventListener('click', () => petAct(b, b.dataset.pet, b.dataset.pk)));
+  $$('[data-masil]', scope).forEach(b => b.addEventListener('click', () => guard(b, async () => {
+    const g = guests().find(x => `${x.owner}:${x.id}` === b.dataset.mk); if (!g) return;
+    const r = await act('world_pet_masil', { p_act: b.dataset.masil, p_pet: g.id, p_owner: g.owner });
+    if (b.dataset.masil === 'pat') g.pat = true; else g.fed = true;
+    fx.push({ key: 'heart', pk: `${g.owner}:${g.id}`, until: Date.now() + 1500 }); refreshRows(); paint(); return r;
+  })));
   $$('[data-kin]', scope).forEach(b => b.addEventListener('click', () => kinAct(b, b.dataset.kin, b.dataset.ko)));
   $$('[data-kinroom]', scope).forEach(b => b.addEventListener('click', () => guard(b, async () => {
     const k = findKin(b.dataset.kinroom); if (!k) return;
@@ -647,8 +676,11 @@ const petHow = (h = '') => {
 };
 const PET_CATS = [['all', '전체'], ['mine', '가진 동무'], ['locked', '아직 못 만남']];
 async function openPets(keepY = 0) {
-  let ps;
-  try { ps = await rpc('world_pet_snapshot'); } catch (e) { return toast(e.message, 'error'); }
+  let ps, backed = false;
+  try {
+    ps = await rpc('world_pet_snapshot');
+    if (ps.masil?.out?.some(o => o.back)) { await rpc('world_pet_masil', { p_act: 'view' }); ps = await rpc('world_pet_snapshot'); backed = true; }
+  } catch (e) { return toast(e.message, 'error'); }
   const meId = store.character?.owner_id;
   let mine, prof, room_, book, placed, sl, nx, cost, houseSync = false, houseLoad = false;
   const derive = () => {
@@ -659,6 +691,7 @@ async function openPets(keepY = 0) {
     cost = nx ? [nx.gil ? `${Number(nx.gil).toLocaleString()}전` : '', ...Object.entries(nx.items || {}).map(([id, n]) => `${nameOf(id)} ×${n}`)].filter(Boolean).join(' · ') : '';
   };
   derive();
+  if (backed) { houseSync = true; houseLoad = true; }
   const skinsOf = id => book.filter(b => b.pet === id);
   const nm = id => mine.get(id)?.nick || PETS[id]?.name || '';
   const pic = id => id ? `<img src="${petImage(id, mine.get(id)?.adult, { scale: 2, skin: mine.get(id)?.skin })}" alt="">` : '<span class="ps-empty"></span>';
@@ -691,10 +724,19 @@ async function openPets(keepY = 0) {
   const cardHtml = s => { const m = mine.get(s.id), kind = KINDS[PETS[s.id]?.kind] || ''; return `<div class="pet-card g${s.grade} ${m ? '' : 'locked'}" data-psc="${esc(s.id)}" data-mk-cat="${m ? 'mine' : 'locked'}" data-mk-name="${esc(findOf(s))}">
       <span class="pet-face" data-tip="${esc(`${s.name}${kind ? ` · ${kind}` : ''} — ${PETS[s.id]?.desc || ''}`)}"><img src="${petImage(s.id, m?.adult, { dark: !m, scale: 3, skin: m?.skin })}" alt=""><b>${esc(m?.nick || s.name)}</b></span><small>${kind ? `<i class="pet-kind">${esc(kind)}</i>` : ''}${GRADE[s.grade]}${m ? ` · 친밀도 ${m.affinity}` : ''}</small>
       ${m ? `<span class="pet-btns">${acts(s, m)}</span>` : `<small class="muted pet-how" title="${esc(s.how || '')}">${esc(petHow(s.how))}</small>`}</div>`; };
-  const parts = () => ({ help: helpHtml(), slots: slotsHtml(), bag: bagHtml(), head: headHtml() });
+  const tm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+  const masilHtml = () => {
+    const m = ps.masil; if (!m || !ps.house) return '';
+    const out = (m.out || []).map(o => `<li><span>${pic(o.pet)}<b>${esc(nm(o.pet))}</b> <small class="muted">${esc(o.back ? MASIL.back(o.home || '') : MASIL.out(o.home || '', tm(o.until)))}</small></span></li>`).join('');
+    const send = placed.map(id => `<li><span>${pic(id)}<b>${esc(nm(id))}</b></span><button class="btn small" data-masil-send="${esc(id)}" data-here="마실 보내기" ${m.left > 0 ? '' : 'disabled'}>마실 보내기</button></li>`).join('');
+    const notes = (m.notes || []).map(n => `<li><span>${pic(n.pet)}<span><b>${esc(nm(n.pet))}</b> <small class="muted">${esc(tm(n.at))}</small><br><small>${esc(n.note || '')}</small></span></span></li>`).join('');
+    return `<h4>${esc(MASIL.title)} ${helpQ(MASIL.help, MASIL.title)} <small class="muted">${esc(MASIL.left(m.left))} · ${esc(MASIL.book(m.book))}</small></h4>
+      ${out ? `<ul class="hs-list">${out}</ul>` : ''}${send ? `<ul class="hs-list">${send}</ul>` : ''}${notes ? `<ul class="hs-list masil-notes">${notes}</ul>` : ''}`;
+  };
+  const parts = () => ({ help: helpHtml(), slots: slotsHtml(), masil: masilHtml(), bag: bagHtml(), head: headHtml() });
   const pf = { cat: 'all', q: '' };
   const last = parts(), lastCard = new Map((ps.species || []).map(s => [s.id, cardHtml(s)]));
-  const body = `<div data-ps="help">${last.help}</div><div data-ps="slots">${last.slots}</div><div data-ps="bag">${last.bag}</div>
+  const body = `<div data-ps="help">${last.help}</div><div data-ps="slots">${last.slots}</div><div data-ps="masil">${last.masil}</div><div data-ps="bag">${last.bag}</div>
     <h4 data-ps="head">${last.head}</h4>
     ${listFilterHtml(pf, { cats: PET_CATS, label: '동무 찾기', cls: 'pet-find' })}
     <div class="pet-codex">${[...lastCard.values()].join('')}</div><p class="muted small pet-none" hidden>찾는 동무가 없습니다.</p>`;
@@ -725,7 +767,8 @@ async function openPets(keepY = 0) {
   const t0 = Date.now();
   back(); setTimeout(() => { if (!userScrolledSince(t0)) back(); }, 40);
   root.addEventListener('click', async e => {
-    const b = e.target.closest('[data-adopt],[data-place],[data-prof],[data-nick],[data-token],[data-look],[data-carry],[data-unplace],[data-slotbuy],[data-skins],[data-skinbook]'); if (!b) return;
+    const b = e.target.closest('[data-adopt],[data-place],[data-prof],[data-nick],[data-token],[data-look],[data-carry],[data-unplace],[data-slotbuy],[data-skins],[data-skinbook],[data-masil-send]'); if (!b) return;
+    if (b.dataset.masilSend && !(await ask(MASIL.sendAsk(nm(b.dataset.masilSend)), { title: MASIL.title, ok: '보내기' }))) return;
     if (b.dataset.skins) { const id = b.dataset.skins; openSkins(mine.get(id), skinsOf(id), r => setSkin(id, r)); return; }
     if (b.dataset.skinbook != null) { openSkinBook(book, mine, setSkin); return; }
     if (b.dataset.carry != null) { openCarry(mine.get(prof), ps); return; }
@@ -749,6 +792,7 @@ async function openPets(keepY = 0) {
       else if (b.dataset.token != null) { r = await act('world_pet_token_trade'); fetch = true; }
       else if (b.dataset.slotbuy != null) { r = await act('world_pet_slot_buy'); if (r?.slots) ps.slots = r.slots; else fetch = true; }
       else if (b.dataset.unplace) { const id = b.dataset.unplace; r = await rpc('world_pet_unplace', { p_pet: id }); ps.placed = placed.filter(x => x !== id); }
+      else if (b.dataset.masilSend) { r = await act('world_pet_masil', { p_act: 'send', p_pet: b.dataset.masilSend }); fetch = true; r = { ...r, content: r?.content || `${nm(b.dataset.masilSend)}을(를) ${r?.home || ''}님 마당으로 마실 보냈습니다.` }; }
       else if (b.dataset.prof !== undefined) { const id = b.dataset.prof || null; r = await rpc('world_pet_profile_set', { p_pet: id }); ps.profile = id; if (id) ps.placed = placed.filter(x => x !== id); }
       else {
         const id = b.dataset.place || null; r = await rpc('world_pet_place', { p_pet: id });
@@ -879,7 +923,7 @@ function walkable(kind) {
 }
 function setupPet() {
   pets = []; poops = [];
-  const list = housePets().filter(p => !p.out && (p.room || 0) === cur); if (!list.length || !state) return;
+  const list = housePets().filter(p => !p.out && (p.room || 0) === cur).concat(guests().map(g => ({ ...g, keeper: g.owner, guest: true }))); if (!list.length || !state) return;
   const w = walkable(), taken = [];
   for (const p of list) {
     const free = freeTiles(w, taken); if (!free.length) break;

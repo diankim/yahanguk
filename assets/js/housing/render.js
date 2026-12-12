@@ -152,9 +152,10 @@ function viewCloud(u, v, X, Y, tw, th, e) {
 const VIEWS = { window: viewPix, sea: viewSea, cloud: viewCloud };
 
 export function makeRoom(N, defs) {
-  const O = { x: N * TW / 2 + PAD, y: WALLH + PAD + 4 + (defs.topPad || 0) };
-  const W = N * TW + PAD * 2, H = O.y + N * TH + 12;
-  const iso = (gx, gy, z = 0) => [O.x + (gx - gy) * TW / 2, O.y + (gx + gy) * TH / 2 - z];
+  const PX = PAD + (defs.padX || 0), O = { x: N * TW / 2 + PX, y: WALLH + PAD + 4 + (defs.topPad || 0) };
+  const W = N * TW + PX * 2, H = O.y + N * TH + 12;
+  let shx = 0, swayT = null;
+  const iso = (gx, gy, z = 0) => [O.x + (gx - gy) * TW / 2 + shx, O.y + (gx + gy) * TH / 2 - z];
   const main = new Uint32Array(W * H), ids = new Int16Array(W * H), layer = new Uint32Array(W * H);
   let bb;
   const { FUR, WALL, PAPER, GROUND } = defs;
@@ -251,11 +252,14 @@ export function makeRoom(N, defs) {
     const z0 = (it.z0 || 0) * ZU;
     if (FUR[it.k].spr) return drawSpr(it, FUR[it.k]);
     const fd = FUR[it.k].tank && !it.demo ? { ...FUR[it.k], parts: [...FUR[it.k].parts.filter(p => p.o !== -15), ...tankFish(FUR[it.k], it.f || [])] } : FUR[it.k];
+    const sw = swayT != null && FUR[it.k].sway, ph = sw ? (it.x * 7 + it.y * 13) % 10 : 0, amp = sw ? (env?.weather === 'wind' ? 1.6 : 1) : 0;
     for (const p of rotParts(fd, it.r || 0)) {
+      shx = sw && p.z >= sw.from && (sw.to == null || p.z <= sw.to) ? Math.round(amp * (p.z - sw.from >= .6 ? 2 : 1) * Math.sin(swayT / 3000 * 2 * Math.PI + ph)) : 0;
       if (p.t === 'spr') { drawFish(it, p, z0); continue; }
       if (p.t === 'ell') { const [cx, cy] = iso(it.x + p.x, it.y + p.y, p.z * ZU + z0); if (p.dith) fillEllDith(layer, cx, cy, p.rx, p.ry, P(p.c), p.dith); else fillEll(layer, cx, cy, p.rx, p.ry, P(p.c)); if (!p.flat && !p.dith) fillEll(layer, cx - p.rx * .3, cy - p.ry * .35, Math.max(1, p.rx * .35), Math.max(1, p.ry * .3), sh(p.c, 1.14)); }
       else { alphaK = p.a || 0; drawBox(it.x, it.y, p, z0); alphaK = 0; if (p.view) drawView(it.x, it.y, p, z0); }
     }
+    shx = 0;
   }
   function drawView(gx, gy, p, z0) {
     const x = gx + p.x, y = gy + p.y, z = p.z * ZU + z0, rows = Math.max(1, Math.round(p.h * ZU)), along = p.w >= p.d, cols = Math.max(1, Math.round((along ? p.w : p.d) * TW / 2));
@@ -381,7 +385,7 @@ export function makeRoom(N, defs) {
 
   let drawn = [];
   function render(st, opts = {}) {
-    background(st, opts.bg); drawn = []; pics = opts.drawings || {}; env = opts.env || null;
+    background(st, opts.bg); drawn = []; pics = opts.drawings || {}; env = opts.env || null; swayT = opts.sway ?? null;
     for (const it of st.wall || []) {
       begin(); drawWallItem(it); drawn.push(it); commit(drawn.length - 1);
       if (opts.sel === it) { const d = WALL[it.k]; const p = wallPoly(it.side, it.t, it.z, d.w, d.h); const col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, p[k], p[(k + 1) % 4], col, true); }
@@ -389,7 +393,7 @@ export function makeRoom(N, defs) {
     const items = (st.items || []).filter(i => FUR[i.k]);
     for (const s of items) if (FUR[s.k].layer === 'surface') { s.host = hostOf(items, s); s.z0 = s.host ? FUR[s.host.k].top : 0; }
     const order = depthOrder(items, (opts.pets || []).filter(p => p.draw));
-    for (const it of order) if (!it.draw && FUR[it.k].glow) glow(it);
+    if (opts.glow !== false) for (const it of order) if (!it.draw && FUR[it.k].glow) glow(it);
     const ctx = { put: (x, y, c) => put(main, x, y, c), iso, main, W, H };
     for (const it of order) {
       if (it.draw) { it.draw(ctx); continue; }
@@ -403,11 +407,11 @@ export function makeRoom(N, defs) {
   const thumbs = {};
   function thumb(k) {
     if (thumbs[k]) return thumbs[k];
-    const keep = main.slice(), keepIds = ids.slice(), keepEnv = env; main.fill(0); env = null;
+    const keep = main.slice(), keepIds = ids.slice(), keepEnv = env, keepSw = swayT; main.fill(0); env = null; swayT = null;
     begin(); if (FUR[k]) drawItem({ k, x: 1, y: 1, r: 0, demo: 1 }); else drawWallItem({ k, side: 'R', t: 2, z: 20 }); commit(0);
     const box = bb.slice(), w = box[2] - box[0] + 1, h = box[3] - box[1] + 1, c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h);
     const img = new ImageData(c.width, c.height); const v = new Uint32Array(img.data.buffer); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) v[y * w + x] = main[(y + box[1]) * W + x + box[0]];
-    c.getContext('2d').putImageData(img, 0, 0); main.set(keep); ids.set(keepIds); env = keepEnv;
+    c.getContext('2d').putImageData(img, 0, 0); main.set(keep); ids.set(keepIds); env = keepEnv; swayT = keepSw;
     return thumbs[k] = c.toDataURL();
   }
   return { N, W, H, O, iso, dims, render, hit, toGrid, thumb, wallPoly };
