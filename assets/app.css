@@ -3268,6 +3268,11 @@ b.sealed { color: var(--bad); }
 .hs-stage { position: relative; display: grid; justify-items: center; gap: 8px; padding: 10px; border: var(--bw, 1px) solid var(--line); border-radius: var(--r); background: var(--surface); }
 .hs-stage > .frame-c { position: absolute; inset: 0; pointer-events: none; }
 .hs-stage canvas { image-rendering: pixelated; image-rendering: crisp-edges; max-width: 100%; touch-action: manipulation; cursor: pointer; }
+.hs-yv { position: relative; overflow: hidden; max-width: 100%; touch-action: none; overscroll-behavior: contain; }
+.hs-yv canvas { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; }
+.hs-zoom { position: absolute; right: 6px; bottom: 6px; z-index: 1; display: flex; gap: 4px; }
+.hs-zoom .icon-btn { width: 30px; height: 30px; color: var(--text); background: var(--surface); border: var(--bw, 1px) solid var(--line); }
+.hs-zoom .icon-btn:disabled { opacity: .45; }
 .hs-tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
 .hs-hint { margin: 0; text-align: center; }
 .hs-pal { display: grid; gap: 8px; padding: 10px; border: var(--bw, 1px) solid var(--line); border-radius: var(--r); background: var(--surface); max-height: 70vh; overflow: auto; }

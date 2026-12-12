@@ -1,7 +1,7 @@
 import { rpc, act, store, on, esc, icon, $, $$, toast, guard, ask, openModal, openLayer, closeModal, nameOf, GRADES, userScrolledSince } from '../core.js';
 import { loading, errorBox, panel, catItem } from './common.js';
 import { listFilterHtml, bindListFilter } from './itempick.js';
-import { makeRoom, TW, TH, WALLH, ZU, fishIcon } from '../housing/render.js';
+import { makeRoom, TW, TH, WALLH, ZU, PAD, fishIcon } from '../housing/render.js';
 import { FUR, WALL, PAPER, GROUND } from '../housing/furniture.js';
 import { PETS, PET_SKINS, drawPet, drawEffect, petImage } from '../housing/petsprite.js';
 import { drawAvatar, registerDesigns } from '../housing/avatarsprite.js';
@@ -38,7 +38,7 @@ const furName = id => (id.startsWith('hp_') ? PAPER[id.slice(3)] : id.startsWith
 let cabin = false, el = null, ownerArg = null, snap = null, room = null, cv = null, raf = null, lastDraw = 0, cur = 0;
 let state = null, orig = null, editing = false, pick = null, sel = null, palTab = 'floor', dirty = false;
 let pets = [], fx = [], poops = [], folks = [];
-let bondP = null, emoteLeft = 0, emoteBusy = false;
+let bondP = null, emoteLeft = 0, emoteBusy = false, yv = null;
 const housePets = () => (snap?.pets || (snap?.pet ? [snap.pet] : [])).filter(p => PETS[p.id]);
 const petKey = p => `${p.keeper || ''}:${p.id}`;
 const findPet = k => housePets().find(p => petKey(p) === k);
@@ -175,7 +175,7 @@ function draw() {
     ${roomBar()}`}
     ${can && edBlock && !editing ? `<p class="muted small hs-why">${esc(edBlock)}</p>` : ''}
     <div class="hs-wrap ${editing ? 'editing' : ''}">
-      <div class="hs-stage"><div class="frame-c"><i></i><i></i><i></i><i></i></div><canvas id="hs-cv" aria-label="${esc(snap.owner_name)}의 별채"></canvas>${editing ? toolbar() : ''}${editing || !designRows().length ? '' : reportFlag('data-hrep', '도안 제보')}</div>
+      <div class="hs-stage"><div class="frame-c"><i></i><i></i><i></i><i></i></div>${isYard() ? `<div class="hs-yv" id="hs-yv"><canvas id="hs-cv" aria-label="${esc(snap.owner_name)}의 마당"></canvas><div class="hs-zoom"><button type="button" class="icon-btn" data-yz="in" aria-label="크게" title="크게">${icon('plus', 16)}</button><button type="button" class="icon-btn" data-yz="out" aria-label="작게" title="작게">${icon('minus', 16)}</button><button type="button" class="icon-btn" data-yz="fit" aria-label="처음 배율" title="처음 배율">${icon('refresh', 16)}</button></div></div>` : `<canvas id="hs-cv" aria-label="${esc(snap.owner_name)}의 별채"></canvas>`}${editing ? toolbar() : ''}${editing || !designRows().length ? '' : reportFlag('data-hrep', '도안 제보')}</div>
       ${editing ? palette() : ''}
       ${!editing ? `<div data-hs-rows style="display:contents">${rowsHtml()}</div>` : ''}
     </div>
@@ -236,10 +236,74 @@ function designRows() {
 function fit() {
   if (!cv || !room) return;
   cv.width = room.W; cv.height = room.H;
-  const box = cv.parentElement.getBoundingClientRect().width || room.W * 2;
-  const raw = Math.min((box - 4) / room.W, (window.innerHeight * 0.72) / room.H);
+  const stage = cv.closest('.hs-stage'), cs = stage && getComputedStyle(stage);
+  const box = (stage ? stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : 0) || room.W * 2;
+  if (isYard()) return fitYard(box);
+  const raw = Math.min(box / room.W, (window.innerHeight * 0.72) / room.H);
   const s = raw >= 2 ? Math.min(4, Math.floor(raw)) : Math.max(1, raw);
   cv.style.width = `${room.W * s}px`; cv.style.height = `${room.H * s}px`;
+}
+const YARD_HEAD = 84, YARD_REF = 9;
+function fitYard(box) {
+  const Wi = YARD_REF * TW + PAD * 2, Hi = WALLH + PAD + 4 + YARD_REF * TH + 12;
+  const raw = Math.min(box / Wi, (window.innerHeight * 0.72) / Hi), s = raw >= 2 ? Math.min(4, Math.floor(raw)) : raw;
+  const vw = Math.floor(Math.min(box, Wi * s)), vh = Math.floor(vw * Hi / Wi);
+  const N = room.N, O = room.O, base = O.y + N * TH + 8, cw = Math.min(room.W, N * TW + 32), ch = base - Math.max(0, O.y - YARD_HEAD);
+  let z0 = Math.min(vw / cw, vh / ch); if (z0 >= 2) z0 = Math.floor(z0);
+  const key = [cur, N, room.W, room.H, vw, vh].join('|'), view = cv.parentElement;
+  view.style.width = `${vw}px`; view.style.height = `${vh}px`;
+  if (!yv || yv.key !== key) yv = { key, vw, vh, z0, zmin: Math.min(z0, vw / room.W, vh / room.H), zmax: Math.min(4, Math.max(2.5, z0 * 2.5)), z: z0, tx: vw / 2 - O.x * z0, ty: vh - base * z0 };
+  yardApply();
+}
+function yardApply() {
+  const v = yv, w = room.W * v.z, h = room.H * v.z;
+  v.tx = w <= v.vw ? (v.vw - w) / 2 : Math.min(0, Math.max(v.vw - w, v.tx));
+  v.ty = h <= v.vh ? (v.vh - h) / 2 : Math.min(0, Math.max(v.vh - h, v.ty));
+  cv.style.width = `${w}px`; cv.style.height = `${h}px`; cv.style.transform = `translate(${v.tx}px, ${v.ty}px)`;
+  const zb = cv.parentElement.querySelectorAll('[data-yz]');
+  zb.forEach(b => { b.disabled = b.dataset.yz === 'in' ? v.z >= v.zmax - 1e-6 : b.dataset.yz === 'out' ? v.z <= v.zmin + 1e-6 : Math.abs(v.z - v.z0) < 1e-6 && Math.abs(v.tx - (v.vw / 2 - room.O.x * v.z0)) < 1; });
+}
+function yardZoom(k, cx, cy) {
+  const v = yv, z = Math.min(v.zmax, Math.max(v.zmin, v.z * k));
+  if (Math.abs(z - v.z) < 1e-6) return false;
+  v.tx = cx - (cx - v.tx) * z / v.z; v.ty = cy - (cy - v.ty) * z / v.z; v.z = z; yardApply(); return true;
+}
+function bindYardView(view) {
+  const pts = new Map(); let moved = 0, gest = null, swallow = 0;
+  const local = e => { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const reset = () => { const pr = [...pts.values()]; gest = pr.length > 1 ? { d: Math.hypot(pr[0][0] - pr[1][0], pr[0][1] - pr[1][1]) || 1, m: [(pr[0][0] + pr[1][0]) / 2, (pr[0][1] + pr[1][1]) / 2] } : pr.length ? { m: pr[0] } : null; };
+  const move = e => {
+    if (!pts.has(e.pointerId) || !yv) return;
+    pts.set(e.pointerId, local(e)); const pr = [...pts.values()];
+    if (pr.length > 1) {
+      const d = Math.hypot(pr[0][0] - pr[1][0], pr[0][1] - pr[1][1]) || 1, m = [(pr[0][0] + pr[1][0]) / 2, (pr[0][1] + pr[1][1]) / 2];
+      yv.tx += m[0] - gest.m[0]; yv.ty += m[1] - gest.m[1]; if (!yardZoom(d / gest.d, m[0], m[1])) yardApply();
+      gest = { d, m }; moved = 99; return;
+    }
+    const [x, y] = pr[0], dx = x - gest.m[0], dy = y - gest.m[1];
+    if (moved < 6) { moved += Math.abs(dx) + Math.abs(dy); if (moved < 6) return; }
+    const ty0 = yv.ty + dy; yv.tx += dx; yv.ty = ty0; yardApply();
+    if (e.pointerType === 'touch' && Math.abs(ty0 - yv.ty) > .5) window.scrollBy(0, yv.ty - ty0);
+    gest = { m: local(e) };
+  };
+  const up = e => {
+    if (!pts.delete(e.pointerId)) return;
+    if (moved >= 6) swallow = performance.now() + 400;
+    reset();
+    if (!pts.size) { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); }
+  };
+  view.addEventListener('pointerdown', e => {
+    if (e.button > 0 || e.target.closest('.hs-zoom')) { swallow = 0; return; }
+    if (!pts.size) { moved = 0; swallow = 0; window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); }
+    pts.set(e.pointerId, local(e)); if (pts.size > 1) moved = 99; reset();
+  });
+  view.addEventListener('click', e => { if (swallow > performance.now()) { swallow = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+  view.addEventListener('wheel', e => { if (!yv) return; const [x, y] = local(e); if (yardZoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015)), x, y)) e.preventDefault(); }, { passive: false });
+  view.querySelectorAll('[data-yz]').forEach(b => b.addEventListener('click', () => {
+    if (!yv) return; const k = b.dataset.yz;
+    if (k === 'fit') { yv.key = ''; fit(); return; }
+    yardZoom(k === 'in' ? 1.25 : 0.8, yv.vw / 2, yv.vh / 2);
+  }));
 }
 function paint() {
   if (!cv || !room) return;
@@ -482,6 +546,7 @@ function bind() {
     await rpc('world_housing_guest_delete', { p_id: Number(b.dataset.gbdel) }); snap.guestbook = snap.guestbook.filter(x => String(x.id) !== b.dataset.gbdel); draw(); return { content: '지웠습니다.' };
   })));
   if (cv) {
+    if (isYard()) bindYardView(cv.parentElement);
     cv.addEventListener('click', onCanvas);
     cv.addEventListener('mousemove', e => { if (!pick || pick.type !== 'fur') return; const [gx, gy] = gridFor(...bufXY(e), pick.k); const h = { x: Math.floor(gx), y: Math.floor(gy) }; if (!hover || h.x !== hover.x || h.y !== hover.y) { hover = h; paint(); } });
     cv.addEventListener('mouseleave', () => { hover = null; paint(); });
