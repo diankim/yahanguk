@@ -137,7 +137,7 @@ begin
     lead := case when r.leader_id = any(mates) then r.leader_id else mates[1] end;
     rk := case when coalesce((p_arg ->> 'boss')::boolean, false) then 'guardian' else 'elite' end;
     select * into mon from public.world_region_monsters x where x.region_id in (select jsonb_array_elements_text(ru -> 'mon_regions'))
-       and case when rk = 'guardian' then x.role = 'guardian' else x.role in ('common', 'main') end order by random() limit 1;
+       and case when p_arg ? 'mon' then x.monster_id = p_arg ->> 'mon' when rk = 'guardian' then x.role = 'guardian' else x.role in ('common', 'main') end order by random() limit 1;
     lv := (ru ->> 'mlv')::int;
     t := ru -> 'guard' -> case when rk = 'guardian' then 'boss' else 'elite' end;
     hp := round((70 + lv * 14) * (t ->> 0)::numeric);
@@ -190,7 +190,7 @@ begin
       w := w || jsonb_build_object('revived', true);
       update public.world_bijang_runs set well = w where run_id = p_run;
       perform public.world_bijang_say(p_run, jsonb_build_array(f.monster_name || '이(가) 물속에서 다시 일어섰다! 마지막에 몰아치지 못했다.'));
-      perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('boss', (w ->> 'boss')::boolean,
+      perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('boss', (w ->> 'boss')::boolean, 'mon', f.monster_id,
         'hp_pct', case when 'drought' = any(ms) then (num ->> 'revive_dry_hp')::int else (num ->> 'revive_hp')::int end));
       return null;
     end if;

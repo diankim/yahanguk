@@ -6,6 +6,7 @@ import { WELL } from '../rules.js';
 
 const R = WELL.rules;
 let el = null, rid = null, snap = null, timer = null, sending = false, pickTools = [];
+const openSets = new Set();
 
 export async function render(root, sub) {
   el = root; rid = sub || null; snap = null; pickTools = [];
@@ -83,10 +84,10 @@ function lobbyHtml(s) {
 }
 
 function relicHtml(st) {
-  const got = new Set(st.relics || []);
+  const got = new Set((st.relics || []).map(x => x?.k ?? x));
   return `<section class="panel"><header class="panel-head"><h2>${icon('chest', 16)} 유물첩 ${got.size} / ${(R.relics || []).length} ${helpQ(WELL.relicBook, '유물첩')}</h2></header><div class="panel-body">
     <ul class="wl-relics">${(R.relics || []).map(r => `<li class="${got.has(r.k) ? 'on' : ''}">${got.has(r.k) ? esc(r.name) : '?'}</li>`).join('')}</ul>
-    <p class="muted small">${(R.first || []).map(f => esc(WELL.firstLine(f))).join(' · ')}</p></div></section>`;
+    <p class="muted small">${WELL.firsts().map(f => esc(WELL.firstLine(f))).join(' · ')}</p></div></section>`;
 }
 
 function shopHtml(s) {
@@ -100,13 +101,15 @@ function shopHtml(s) {
   const shopName = k => WELL.shopItem(k)?.name || k;
   return `<section class="panel wl-shop"><header class="panel-head"><h2>${icon('star', 16)} 우물 징표 교환 ${helpQ(WELL.shopRule, '우물 징표 교환')}</h2></header><div class="panel-body">
     <p class="small">가진 징표 <b>${fmt.num(tk)}</b>${s.shop_here ? '' : ' · <span class="muted">밤울림골에 있을 때 바꿀 수 있습니다</span>'}</p>
-    ${sets.map(g => `<details class="wl-set"><summary>${esc(g.name)} <small class="muted">${g.list.filter(x => bought.has(x.k) || owned.has(x.k)).length} / ${g.list.length}</small></summary><ul class="wl-shoplist">${g.list.map(row).join('')}</ul></details>`).join('')}
+    ${sets.map(g => `<details class="wl-set" data-set="${esc(g.name)}" ${openSets.has(g.name) ? 'open' : ''}><summary>${esc(g.name)} <small class="muted">${g.list.filter(x => bought.has(x.k) || owned.has(x.k)).length} / ${g.list.length}</small></summary><ul class="wl-shoplist">${g.list.map(row).join('')}</ul></details>`).join('')}
     <div class="wl-dye"><p class="small">${icon('flame', 14)} 물빛 들이기 · 징표 ${fmt.num(R.dye?.price || 0)}개</p>
       ${dyeBase.length ? `<select id="wl-dye-k">${dyeBase.map(k => `<option value="${esc(k)}">${esc(shopName(k))}</option>`).join('')}</select>
-      <select id="wl-dye-c">${(R.dye?.colors || []).map(c => `<option value="${esc(c.k)}">${esc(c.name)}</option>`).join('')}</select>
+      <select id="wl-dye-c">${dyeOpts(dyeBase[0], owned)}</select>
       <button class="btn small" id="wl-dye" data-here="우물 징표 교환" ${s.shop_here && tk >= (R.dye?.price || 0) ? '' : 'disabled'}>들이기</button>`
         : '<span class="muted small">우물 옷을 하나 바꾸면 물빛을 들일 수 있습니다.</span>'}</div></div></section>`;
 }
+
+const dyeOpts = (k, owned) => { const cs = R.dye?.colors || [], has = c => owned.has(`${k}_dy_${c.k}`), first = cs.find(c => !has(c)); return cs.map(c => `<option value="${esc(c.k)}" ${has(c) ? 'disabled' : ''} ${c === first ? 'selected' : ''}>${esc(c.name)}${has(c) ? ' · 들임' : ''}</option>`).join(''); };
 
 function phaseHtml(s) {
   const me = s.me || {}, lead = me.id === s.leader_id, ph = s.phase;
@@ -154,7 +157,7 @@ function endHtml(s) {
   const mark = me.down_floor && !me.marked;
   const mid = s.status !== 'end';
   const title = mid ? (me.out === 'exit' ? WELL.result.exit : `우물 길에서 빠졌습니다 · ${WELL.out[me.out] || me.out}`) : WELL.result[s.result] || '우물 길이 끝났습니다';
-  return `${resultBox(!mid && s.result === 'bottom', esc(title), `<p class="small">닿은 층 ${me.down_floor || s.floor} · 이번 길에서 받은 징표 ${me.tk || 0}${mid ? ' · 함께 간 이들은 계속 내려가는 중입니다' : ''}</p><a class="btn small" href="#/well">우물 어귀로</a> <a class="btn small" href="#/home">현장으로</a>`)}
+  return `${resultBox(!mid && (s.result === 'bottom' || s.result === 'exit'), esc(title), `<p class="small">닿은 층 ${me.down_floor || s.floor} · 이번 길에서 받은 징표 ${me.tk || 0}${mid ? ' · 함께 간 이들은 계속 내려가는 중입니다' : ''}</p><a class="btn small" href="#/well">우물 어귀로</a> <a class="btn small" href="#/home">현장으로</a>`)}
     ${mark ? `<div class="wl-markform"><p class="small">${me.down_floor}층에 한마디를 남깁니다.</p>
       <select id="wl-lead">${(R.words || []).map(w => `<option>${esc(w)}</option>`).join('')}</select>
       <select id="wl-mmech"><option value="">수법 없음</option>${Object.entries(R.mechs || {}).map(([k, m]) => `<option value="${k}">${esc(m.name)}</option>`).join('')}</select>
@@ -211,7 +214,9 @@ function bind() {
     on('#wl-solo', b => run(b, () => act('world_well_act', { p_act: 'enter', p_arg: { ...base(), solo: true } })));
     on('#wl-join', b => run(b, () => act('world_well_act', { p_act: 'join', p_arg: { run: snap.party_run.run_id, tools: pickTools } })));
     $$('[data-wbuy]', el).forEach(b => b.onclick = async () => { const x = WELL.shopItem(b.dataset.wbuy); if (x && await ask(`${x.name}을(를) 우물 징표 ${fmt.num(x.price)}개로 바꿉니다. 같은 것은 한 번만 바꿀 수 있습니다.`, { title: '우물 징표 교환', ok: '바꾸기' })) run(b, () => act('world_well_act', { p_act: 'buy', p_arg: { k: x.k } })); });
-    on('#wl-dye', async b => { const k = $('#wl-dye-k', el).value, c = $('#wl-dye-c', el).value; if (await ask(`${WELL.shopItem(k)?.name || k}에 ${WELL.dyeName(c)}을(를) 들인 옷을 한 벌 더 받습니다. 징표 ${fmt.num(R.dye?.price || 0)}개.`, { title: '물빛 들이기', ok: '들이기' })) run(b, () => act('world_well_act', { p_act: 'dye', p_arg: { k, color: c } })); });
+    $$('details.wl-set', el).forEach(d => d.ontoggle = () => { if (d.open) openSets.add(d.dataset.set); else openSets.delete(d.dataset.set); });
+    const dk = $('#wl-dye-k', el); if (dk) dk.onchange = () => { $('#wl-dye-c', el).innerHTML = dyeOpts(dk.value, new Set(snap.state?.owned || [])); };
+    on('#wl-dye', async b => { const k = $('#wl-dye-k', el).value, c = $('#wl-dye-c', el).value; if (!c || $('#wl-dye-c', el).selectedOptions[0]?.disabled) return; if (await ask(`${WELL.shopItem(k)?.name || k}에 ${WELL.dyeName(c)}을(를) 들인 옷을 한 벌 더 받습니다. 징표 ${fmt.num(R.dye?.price || 0)}개.`, { title: '물빛 들이기', ok: '들이기' })) run(b, () => act('world_well_act', { p_act: 'dye', p_arg: { k, color: c } })); });
     on('#wl-reset', async b => { if (await ask('저장된 쉼돌·손에 든 도구·우물 기운을 지우고 다음에 1층부터 시작합니다. 되돌릴 수 없습니다.', { title: '새로 시작', ok: '지우기', danger: true })) run(b, () => act('world_well_act', { p_act: 'reset' })); });
     return;
   }
