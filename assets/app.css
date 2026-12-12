@@ -1,5 +1,5 @@
 /* 야행국 디자인 시스템 — 현대적인 다크 판타지. 모든 색은 테마 토큰에서 파생한다. */
-:root { --hot-pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M12 31C12 31 2.5 19 2.5 11.5a9.5 9.5 0 0 1 19 0C21.5 19 12 31 12 31z' fill='%23ffffff' fill-opacity='.38' stroke='%23ffffff' stroke-opacity='.9' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='11.5' r='3.6' fill='none' stroke='%23ffffff' stroke-opacity='.95' stroke-width='1.6'/%3E%3C/svg%3E"); }
+:root { --hot-gold: #ffd76a; --hot-pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M12 31C12 31 2.5 19 2.5 11.5a9.5 9.5 0 0 1 19 0C21.5 19 12 31 12 31z' fill='%23ffffff' fill-opacity='.38' stroke='%23ffffff' stroke-opacity='.9' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='11.5' r='3.6' fill='none' stroke='%23ffffff' stroke-opacity='.95' stroke-width='1.6'/%3E%3C/svg%3E"); }
 :root {
   --bg: #0c0a0e; --surface: #16131a; --surface-2: #1e1a23; --line: #2e2733; --text: #efe7da; --muted: #a39889;
   --accent: #c8432d; --accent-ink: #fff4ea; --gold: #d1a65a; --glow: #c8432d;
@@ -4257,7 +4257,7 @@ b.dried { color: #c98a2b; }
 .wr-o { position: absolute; z-index: 2; display: block; padding: 0; margin: 0; background: none; border: 0; border-radius: 6px; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .wr-o > svg { display: block; width: 100%; height: 100%; overflow: visible; transition: transform .15s; }
 .wr-o:not(:disabled):hover > svg, .wr-o:not(:disabled):focus-visible > svg { transform: translateY(-2px); }
-.wr-o:focus { outline: none; } .wr-o:focus-visible { outline: 2px dashed var(--gold); outline-offset: 2px; }
+.wr-o:focus { outline: none; } .wr-o:focus-visible { outline: 2px dashed var(--hot-gold); outline-offset: 2px; }
 .wr-o:disabled { cursor: default; }
 .wr-line { fill: none; stroke: var(--wr-ink); stroke-width: 1.4; stroke-linecap: round; }
 .wr-arch { fill: var(--wr-wall); stroke: color-mix(in srgb, var(--wr-lit) 30%, var(--wr-ink)); stroke-width: 1.6; }
@@ -4399,13 +4399,13 @@ b.dried { color: #c98a2b; }
 .wr-hot { position: absolute; left: 50%; top: var(--art-top, 0); z-index: 3; width: 14px; height: 19px; margin: -24px 0 0 -7px; background: var(--hot-pin) center / contain no-repeat; opacity: .85; pointer-events: none; }
 .wr-chest .wr-hot { left: 78%; }
 .wr-o:disabled .wr-hot, .wr-o.done .wr-hot, .wr-plate.mine .wr-hot { display: none; }
-.wr-room .wr-plate.mine > svg, .wr-room .wr-bridge.done > svg { filter: drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)); }
-.wr-room .wr-plate.mine::after { content: '나'; position: absolute; right: -6px; top: var(--art-top, 0); margin-top: -8px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: var(--gold); color: var(--surface); font-size: 11px; font-weight: 800; }
+.wr-room .wr-plate.mine > svg, .wr-room .wr-bridge.done > svg { filter: drop-shadow(2px 0 0 var(--hot-gold)) drop-shadow(-2px 0 0 var(--hot-gold)) drop-shadow(0 2px 0 var(--hot-gold)) drop-shadow(0 -2px 0 var(--hot-gold)); }
+.wr-room .wr-plate.mine::after { content: '나'; position: absolute; right: -6px; top: var(--art-top, 0); margin-top: -8px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: var(--hot-gold); color: #3a2a10; font-size: 11px; font-weight: 800; }
 .wr-room .wr-plate .wr-num { fill: var(--text); } .wr-room .wr-plate .wr-top { fill: color-mix(in srgb, var(--wr-rock) 70%, var(--text)); } .wr-room .wr-plate.ok .wr-top { fill: color-mix(in srgb, var(--ok) 45%, var(--wr-rock)); }
 @media (hover: hover) and (pointer: fine) {
   .wr-hot { display: none; }
-  .wr-room :is(.wr-gate, .wr-tablet, .wr-plate, .wr-press, .wr-bridge, .wr-lever, .wr-mirror, .wr-chest.mimic, .wr-search, .wr-step):not(:disabled):not(.done):not(.mine) > svg { filter: drop-shadow(1.5px 0 0 color-mix(in srgb, var(--gold) 38%, transparent)) drop-shadow(-1.5px 0 0 color-mix(in srgb, var(--gold) 38%, transparent)) drop-shadow(0 1.5px 0 color-mix(in srgb, var(--gold) 38%, transparent)) drop-shadow(0 -1.5px 0 color-mix(in srgb, var(--gold) 38%, transparent)); transition: transform .15s, filter .15s; }
-  .wr-room :is(.wr-gate, .wr-tablet, .wr-plate, .wr-press, .wr-bridge, .wr-lever, .wr-mirror, .wr-chest.mimic, .wr-search, .wr-step):not(:disabled):not(.done):is(:hover, :focus-visible) > svg { filter: drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)); }
+  .wr-room :is(.wr-gate, .wr-tablet, .wr-plate, .wr-press, .wr-bridge, .wr-lever, .wr-mirror, .wr-chest.mimic, .wr-search, .wr-step):not(:disabled):not(.done):not(.mine) > svg { filter: drop-shadow(1.5px 0 0 color-mix(in srgb, var(--hot-gold) 38%, transparent)) drop-shadow(-1.5px 0 0 color-mix(in srgb, var(--hot-gold) 38%, transparent)) drop-shadow(0 1.5px 0 color-mix(in srgb, var(--hot-gold) 38%, transparent)) drop-shadow(0 -1.5px 0 color-mix(in srgb, var(--hot-gold) 38%, transparent)); transition: transform .15s, filter .15s; }
+  .wr-room :is(.wr-gate, .wr-tablet, .wr-plate, .wr-press, .wr-bridge, .wr-lever, .wr-mirror, .wr-chest.mimic, .wr-search, .wr-step):not(:disabled):not(.done):is(:hover, :focus-visible) > svg { filter: drop-shadow(2px 0 0 var(--hot-gold)) drop-shadow(-2px 0 0 var(--hot-gold)) drop-shadow(0 2px 0 var(--hot-gold)) drop-shadow(0 -2px 0 var(--hot-gold)); }
   .wr-room :is(.wr-gate, .wr-tablet, .wr-plate, .wr-press, .wr-bridge, .wr-lever, .wr-mirror, .wr-chest.mimic, .wr-search, .wr-step):focus-visible { outline: none; }
 }
 .wr-cap small { color: var(--muted); } .wr-cap .wr-sec { color: var(--warn); font-variant-numeric: tabular-nums; } .wr-cap .bad { color: var(--bad); }
