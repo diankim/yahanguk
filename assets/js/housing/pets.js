@@ -3041,99 +3041,99 @@ export const PET_SKINS = {
       sleep: [".....kkkk..........", "...kkagmakk........", "..kaabbbbaak.......", ".kabbacaabbak......", "kabaabbbbaabak.....", "kabakkaakkabak.....", "kabpaaacaapbak.....", ".kabbaacabbak......", "..kaabbbbaak.......", "...kkkkkkkk........"]
     }
   },
-  ug_breath_toad: {
+  ug_breath_frog: {
     pet: "little_toad",
-    name: "숨결 두꺼비",
-    desc: "볼을 한껏 부풀려 숨을 참았다가 후 하고 내쉬는 사막 두꺼비입니다. 등에는 대상 깔개 같은 마름모 무늬가 앉았고, 내쉰 숨은 작은 구름 방울이 되어 한참 동안 입가에 떠 있습니다.",
+    name: "숨 부푼 맹꽁이",
+    desc: "두꺼비 사촌인 동글동글한 맹꽁이입니다. 숨을 한껏 들이쉬면 턱밑과 배가 풍선처럼 빵빵하게 부풀어 데굴 굴러갈 것 같고, 후 내쉬면서 맹, 꽁 하고 웁니다. 붉은바람벌 모래 웅덩이 가에서 비 오기만 기다립니다.",
     baby: {
-      pal: { a: "#d8a04a", b: "#9a3a2a", c: "#f6e4bc", m: "#8a5a2a", e: "#2a1a14", i: "#8a8a60", p: "#f3a0a0", k: "#1a120e" },
-      idle: ["......kkk.kkk.", ".....kccckccck", "...kkkciekciek", "..kaabceeaceek", ".kabaaabaaaapk", ".kaaabaammmmak", "kaabaaaaccccak", ".kbaaaaccccck.", ".kaakakkkakaak", "..kk.k...k.kk."],
-      blink: ["......kkk.kkk.", ".....kccckccck", "...kkkcaakcaak", "..kaabckkackk.", ".kabaaabaaaapk", ".kaaabaammmmak", "kaabaaaaccccak", ".kbaaaaccccck.", ".kaakakkkakaak", "..kk.k...k.kk."],
-      step: ["......kkk.kkk.", ".....kccckccck", "...kkkciekciek", "..kaabceeaceek", ".kabaaabaaaapk", ".kaaabaammmmak", "kaabaaaaccccak", ".kaaaaaccccck.", "kaakkkkkkakaak", ".kk......k.kk."],
-      sleep: ["......kkk.kkk.", "...kkkccckccck", "..kbaackkackk.", ".kababaaaaaapk", ".kaaababmmmmak", "kaabaaaaccccak", "kaaaaaacccccck", ".kkkkkkkkkkkk."]
+      pal: { a: "#a8a04a", b: "#7a7430", c: "#f2e4a8", y: "#fbf4d4", e: "#2a1a14", i: "#ffffff", p: "#f3a0a0", k: "#1a120e" },
+      idle: ["......kkkkk...", "....kkaaaaak..", "...kaaaaaaaak.", "..kaaaaieaiek.", ".kbaaaaeeaeek.", ".kaabaapcccpk.", "kaaaaaacyyyck.", ".kabaaacyyyck.", "..kaakakkaak..", "...kk.k..kk..."],
+      blink: ["......kkkkk...", "....kkaaaaak..", "...kaaaaaaaak.", "..kaaaaaaaaak.", ".kbaaaakkakk..", ".kaabaapcccpk.", "kaaaaaacyyyck.", ".kabaaacyyyck.", "..kaakakkaak..", "...kk.k..kk..."],
+      step: ["......kkkkk...", "....kkaaaaak..", "...kaaaaaaaak.", "..kaaaaieaiek.", ".kbaaaaeeaeek.", ".kaabaapcccpk.", "kaaaaaacyyyck.", ".kabaaacyyyck.", "..kkaakakaak..", "....kk.k.kk..."],
+      sleep: ["......kkkkk...", "....kkaaaaak..", "...kaaaaaaaak.", "..kaaaaakkakk.", ".kbaaaapcccpk.", "kaaaaaacyyyck.", ".kabbaacyyycck", "..kkkkkkkkkkk."]
     },
     adult: {
-      pal: { a: "#d8a04a", b: "#9a3a2a", c: "#f6e4bc", m: "#8a5a2a", y: "#f8f4ea", h: "#bfe8f0", g: "#f0c870", e: "#2a1a14", i: "#8a8a60", p: "#f3a0a0", k: "#1a120e" },
-      idle: ["........kkk.kkk..", ".......kccckccck.", "....kkkkciekciek.", "...kabaaceeaceek.", "..kabaagaaaaaapk.", ".kaagaaaaaammyyyk", "kaabaabaaaaamyhyk", "kabaaagacccccyyyk", ".kaababacccccckk.", ".kaaakkkakkkakak.", "kaaaakkaakkaakaak", ".kkkk..kk..kk.kk."],
-      blink: ["........kkk.kkk..", ".......kccckccck.", "....kkkkcaakcaak.", "...kabaackkackk..", "..kabaagaaaaaapk.", ".kaagaaaaaammyyyk", "kaabaabaaaaamyhyk", "kabaaagacccccyyyk", ".kaababacccccckk.", ".kaaakkkakkkakak.", "kaaaakkaakkaakaak", ".kkkk..kk..kk.kk."],
-      step: ["........kkk.kkk..", ".......kccckccck.", "....kkkkciekciek.", "...kabaaceeaceek.", "..kabaagaaaaaapk.", ".kaagaaaaaammyyyk", "kaabaabaaaaamyhyk", "kabaaagacccccyyyk", ".kaababacccccckk.", ".kaaakkkkkkkkkkak", "kaabak.....kaakak", ".kkkk.......kk.k."],
-      sleep: ["........kkk.kkk..", "....kkkkccckccck.", "...kaaaackkackk..", "..kabbagaaaaaapk.", ".kaagaabaaammyyyk", "kaabaabaaaaamyhyk", "kabaaagacccccyyyk", "kabaaabaccccccck.", ".kkkkkkkkkkkkkk.."]
+      pal: { a: "#a8a04a", b: "#7a7430", c: "#f2e4a8", y: "#fbf4d4", e: "#2a1a14", i: "#ffffff", p: "#f3a0a0", k: "#1a120e" },
+      idle: ["........kkkkkk...", "......kkaaaaaak..", ".....kaaaaaaaaak.", "....kaaaaaieaaiek", "...kbaaaaaeeaaeek", "..kaabaaaapccccpk", ".kaaaaabaacyyyyck", "kaabaaaaaacyyyyck", ".kaaabaaaacyyyyck", "..kaaaaaaaacccck.", "..kaaakaakkaakaak", "...kkk.kk..kk.kk."],
+      blink: ["........kkkkkk...", "......kkaaaaaak..", ".....kaaaaaaaaak.", "....kaaaaaaaaaaak", "...kbaaaaakkaakk.", "..kaabaaaapccccpk", ".kaaaaabaacyyyyck", "kaabaaaaaacyyyyck", ".kaaabaaaacyyyyck", "..kaaaaaaaacccck.", "..kaaakaakkaakaak", "...kkk.kk..kk.kk."],
+      step: ["........kkkkkk...", "......kkaaaaaak..", ".....kaaaaaaaaak.", "....kaaaaaieaaiek", "...kbaaaaaeeaaeek", "..kaabaaaapccccpk", ".kaaaaabaacyyyyck", "kaabaaaaaacyyyyck", ".kaaabaaaacyyyyck", "..kaaaaaaaacccck.", "..kaakaakkkaakaak", "...kk.kk...kk.kk."],
+      sleep: ["........kkkkkk...", "......kkaaaaaak..", ".....kaaaaaaaaak.", "...kkaaaaakkaakk.", "..kaabaaaapccccpk", ".kaaaaabaacyyyyck", "kaabaaaaaacyyyyck", ".kaaabaaaacyyyyck", ".kaaaaaaaaaccccck", "..kkkkkkkkkkkkkk."]
     }
   },
-  ug_wall_haetae: {
+  ug_wall_stonelion: {
     pet: "baby_haetae",
-    name: "방벽 해태",
-    desc: "온몸이 흰 산호석을 차곡차곡 쌓은 담장처럼 된 아기 해태입니다. 갈기는 석호 빛 돌이고, 목에 단 매듭이 빛줄기처럼 환하게 빛납니다. 누가 문 앞을 지나가면 꼭 한 번 막아서서 이름을 물어봅니다.",
+    name: "성문 아기 돌사자",
+    desc: "해태와 닮았지만 뿔 대신 돌을 깎은 곱슬 갈기를 인 아기 돌사자입니다. 성문과 담장 앞에 앉아 앞발로 돌 공을 꼭 누르고 지키는 것이 일이라, 공을 빼앗으려 하면 갈기를 부풀리며 볼을 붉힙니다. 목에는 붉은 끈을 맸습니다.",
     baby: {
-      pal: { a: "#ece4d4", b: "#b8aa90", m: "#2a7a86", n: "#7ef0e2", h: "#faf6ec", y: "#e8fffa", q: "#3a2a20", e: "#2a1a14", i: "#ffffff", p: "#f3a0a0", k: "#1a120e" },
-      idle: ["........k.....", ".....kkkhkkk..", "....kmnmhmnmk.", "...kmaaaaaaamk", "..kkmaieaieamk", ".kmkmaeeaeeamk", "kmnmkpaaqaapmk", ".kmkkmmyymmmk.", ".kmbbabbabaak.", "..kaabaabaabk.", "..kabkakkakaak", "...kk.k..k.kk."],
-      blink: ["........k.....", ".....kkkhkkk..", "....kmnmhmnmk.", "...kmaaaaaaamk", "..kkmaaaaaaamk", ".kmkmakkakkamk", "kmnmkpaaqaapmk", ".kmkkmmyymmmk.", ".kmbbabbabaak.", "..kaabaabaabk.", "..kabkakkakaak", "...kk.k..k.kk."],
-      step: ["........k.....", ".....kkkhkkk..", "....kmnmhmnmk.", "...kmaaaaaaamk", "..kkmaieaieamk", ".kmkmaeeaeeamk", "kmnmkpaaqaapmk", ".kmkkmmyymmmk.", ".kmbbabbabaak.", "..kaabaabaabk.", "...kaakakakak.", "....kk.k.k.k.."],
-      sleep: ["........k.....", ".....kkkhkkk..", "....kmnmhmnmk.", "..kkmaaaaaaamk", ".kmkmakkakkamk", "kmnmkpaaqaapmk", ".kmabmmyymmmmk", ".kaaaaaaaaaaak", "..kkkkkkkkkkk."]
+      pal: { a: "#bcb4a4", b: "#8e877a", m: "#6e6a62", n: "#a49c8c", r: "#c0392b", y: "#e2dccc", q: "#3a2a20", e: "#2a1a14", i: "#ffffff", p: "#f3a0a0", k: "#1a120e" },
+      idle: [".....kk.kk....", "....knmkmnkk..", "...knmnmnmnmk.", "...kmaaaaaaamk", "..knmaieaieank", ".knkmaeeaeeamk", "knmnkpaaqaapmk", ".knkkmrrrrmnk.", ".knabaabaayyk.", "..kaaaaaaayyyk", "..kaakakkakaak", "...kk.k..k.kk."],
+      blink: [".....kk.kk....", "....knmkmnkk..", "...knmnmnmnmk.", "...kmaaaaaaamk", "..knmaaaaaaank", ".knkmakkakkamk", "knmnkpaaqaapmk", ".knkkmrrrrmnk.", ".knabaabaayyk.", "..kaaaaaaayyyk", "..kaakakkakaak", "...kk.k..k.kk."],
+      step: [".....kk.kk....", "....knmkmnkk..", "...knmnmnmnmk.", "...kmaaaaaaamk", "..knmaieaieank", ".knkmaeeaeeamk", "knmnkpaaqaapmk", ".knkkmrrrrmnk.", ".knabaabaayyk.", "..kaaaaaaayyyk", "...kaakakakak.", "....kk.k.k.k.."],
+      sleep: [".....kk.kk....", "....knmkmnkk..", "...knmnmnmnmk.", "..kkmaaaaaaamk", ".knkmakkakkamk", "knmnkpaaqaapmk", ".knabmmrrmmyyk", ".kaaaaaaaaayyk", "..kkkkkkkkkkk."]
     },
     adult: {
-      pal: { a: "#ece4d4", b: "#b8aa90", m: "#2a7a86", n: "#7ef0e2", h: "#faf6ec", y: "#e8fffa", q: "#3a2a20", c: "#faf6ec", e: "#2a1a14", i: "#ffffff", p: "#f3a0a0", k: "#1a120e" },
-      idle: ["..........k......", ".......kkkhkkk...", "......kmnmhmnmk..", ".....kmnmhhhmnmk.", "....kmmaaaaaaammk", "..k.kmaaieaieaamk", ".kmkkmaaeeaeeaamk", "kmnmkmnpaaqaapnmk", "kmkmkkmmmyymmmmk.", "kmnkkmabaabaabcmk", ".kmmaabaabaabcck.", "..kabbabbabbacck.", "..kabaabaabaabak.", "..kbakbakkkabkabk", "..kbbkbbk.kbbkbbk", "...kk.kk...kk.kk."],
-      blink: ["..........k......", ".......kkkhkkk...", "......kmnmhmnmk..", ".....kmnmhhhmnmk.", "....kmmaaaaaaammk", "..k.kmaaaaaaaaamk", ".kmkkmaakkakkaamk", "kmnmkmnpaaqaapnmk", "kmkmkkmmmyymmmmk.", "kmnkkmabaabaabcmk", ".kmmaabaabaabcck.", "..kabbabbabbacck.", "..kabaabaabaabak.", "..kbakbakkkabkabk", "..kbbkbbk.kbbkbbk", "...kk.kk...kk.kk."],
-      step: ["..........k......", ".......kkkhkkk...", "......kmnmhmnmk..", ".....kmnmhhhmnmk.", "....kmmaaaaaaammk", "..k.kmaaieaieaamk", ".kmkkmaaeeaeeaamk", "kmnmkmnpaaqaapnmk", "kmkmkkmmmyymmmmk.", "kmnkkmabaabaabcmk", ".kmmaabaabaabcck.", "..kabbabbabbacck.", "..kabaabaabaabak.", "...kaakaakaakaak.", "...kbbkbbkbbkbbk.", "....kk.kk.kk.kk.."],
-      sleep: ["..........k......", ".......kkkhkkk...", "......kmnmhmnmk..", ".....kmnmhhhmnmk.", "..k.kmmaaaaaaammk", ".kmkkmaakkakkaamk", "kmnmkmnpaaqaapnmk", "kmkmkmmmmyymmmmmk", "kmnaabaabaabaccmk", "kbaabaabaabaabak.", ".kkkkkkkkkkkkkk.."]
+      pal: { a: "#bcb4a4", b: "#8e877a", m: "#6e6a62", n: "#a49c8c", r: "#c0392b", y: "#e2dccc", q: "#3a2a20", e: "#2a1a14", i: "#ffffff", p: "#f3a0a0", k: "#1a120e" },
+      idle: [".......kk.kk.....", "......knmkmnkk...", ".....knmnmnmnmk..", "....knmnmnmnmnmk.", "....kmmaaaaaaammk", "..kknmaaieaieaamk", ".knkkmaaeeaeeamnk", "knmnkmnpaaqaapnmk", "knknkkmmrrrrmmmk.", "knmkkmabaabaaayyk", ".knmaaaaaaaaayyyk", "..kabaaaaaaaayyk.", "..kaaaaaaaaaaaak.", "..kaakaakkkaakaak", "..kbbkbbk.kbbkbbk", "...kk.kk...kk.kk."],
+      blink: [".......kk.kk.....", "......knmkmnkk...", ".....knmnmnmnmk..", "....knmnmnmnmnmk.", "....kmmaaaaaaammk", "..kknmaaaaaaaaamk", ".knkkmaakkakkamnk", "knmnkmnpaaqaapnmk", "knknkkmmrrrrmmmk.", "knmkkmabaabaaayyk", ".knmaaaaaaaaayyyk", "..kabaaaaaaaayyk.", "..kaaaaaaaaaaaak.", "..kaakaakkkaakaak", "..kbbkbbk.kbbkbbk", "...kk.kk...kk.kk."],
+      step: [".......kk.kk.....", "......knmkmnkk...", ".....knmnmnmnmk..", "....knmnmnmnmnmk.", "....kmmaaaaaaammk", "..kknmaaieaieaamk", ".knkkmaaeeaeeamnk", "knmnkmnpaaqaapnmk", "knknkkmmrrrrmmmk.", "knmkkmabaabaaayyk", ".knmaaaaaaaaayyyk", "..kabaaaaaaaayyk.", "..kaaaaaaaaaaaak.", "...kaakaakaakaak.", "...kbbkbbkbbkbbk.", "....kk.kk.kk.kk.."],
+      sleep: [".......kk.kk.....", "......knmkmnkk...", ".....knmnmnmnmk..", "....knmnmnmnmnmk.", "..k.kmmaaaaaaammk", ".knkkmaakkakkaamk", "knmnkmnpaaqaapnmk", "knknkmmmmrrmmmyyk", "knmaabaabaabaayyk", "kaaaaaaaaaaaaaak.", ".kkkkkkkkkkkkkk.."]
     }
   },
-  ug_light_silkmoth: {
+  ug_light_firefly: {
     pet: "bj_silkmoth",
-    name: "빛줄기 누에나방",
-    desc: "고치를 빛줄기로 지은 누에에서 나온 아기 나방입니다. 날개에 가는 빛 무늬가 비치고, 더듬이 끝이 실 한 가닥처럼 환합니다. 앉은 자리마다 반짝이는 실을 조금씩 남겨 두어서, 어디를 다녀갔는지 금방 알 수 있습니다.",
+    name: "빛꽁지 아기 반딧불이",
+    desc: "누에나방과 몸집이 꼭 같은 아기 반딧불이입니다. 주황 모자를 쓴 것 같은 머리에 꽁무니가 동그랗게 빛나서, 어두운 방에서는 빛 한 줄을 그으며 종종 걸어 다닙니다. 쓰다듬으면 꽁무니 빛이 두어 번 깜빡여 대답합니다.",
     baby: {
-      pal: { a: "#fbf8f0", b: "#c8eee8", w: "#d8f6f2", l: "#5fd8cc", n: "#7ef0e2", g: "#e8fffa", e: "#1e1410", i: "#8a7a74", p: "#f3a0a0", k: "#1a120e" },
-      idle: ["...kk..........kk...", "..kgnk........kngk..", "...kgnk......kngk...", "....kknkkkkkknkk....", "..kk..kaaaaaak..kk..", ".kwwkkaaaaaaaakkwwk.", "kwwwwkaieaaieakwwwwk", "kwllwkaeeaaeeakwllwk", "kwwwwkpaaaaaapkwwwwk", "kwwwwkaaaaaaaakwwwwk", ".kwwkkaabbbbaakkwwk.", "..kk..knknknknk.kk..", ".......k.k.k.k......"],
-      blink: ["...kk..........kk...", "..kgnk........kngk..", "...kgnk......kngk...", "....kknkkkkkknkk....", "..kk..kaaaaaak..kk..", ".kwwkkaaaaaaaakkwwk.", "kwwwwkaaaaaaaakwwwwk", "kwllwkakkaakkakwllwk", "kwwwwkpaaaaaapkwwwwk", "kwwwwkaaaaaaaakwwwwk", ".kwwkkaabbbbaakkwwk.", "..kk..knknknknk.kk..", ".......k.k.k.k......"],
-      step: ["...kk..........kk...", "..kgnk........kngk..", "...kgnk......kngk...", "....kknkkkkkknkk....", ".kkkk.kaaaaaak.kkkk.", "kwwwwkaaaaaaaakwwwwk", "kwllwkaieaaieakwllwk", "kwwwwkaeeaaeeakwwwwk", ".kwwkkpaaaaaapkkwwk.", "..kk.kaaaaaaaak.kk..", ".....kaabbbbaak.....", ".....knknknknk......", "......k.k.k.k......."],
-      sleep: ["...kk..........kk...", "..kgnk........kngk..", "...kgnk......kngk...", "....kknkkkkkknkk....", "..kk..kaaaaaak..kk..", ".kwwkkaaaaaaaakkwwk.", "kwwwwkaaaaaaaakwwwwk", "kwllwkakkaakkakwllwk", "kwwwwkpaaaaaapkwwwwk", ".kwwkkaabbbbaakkwwk.", "..kk..kkkkkkkk..kk.."]
+      pal: { o: "#e8783a", c: "#f6ead6", a: "#4a4058", w: "#dfe4f0", l: "#b0b8d0", n: "#4a4058", g: "#e8f870", h: "#fffcd0", e: "#2a1a14", i: "#ffffff", p: "#f3a0a0", k: "#1a120e" },
+      idle: ["...k............k...", "..knk..........knk..", "...knk........knk...", "....knkkkkkkkknk....", "..kk.kkooooookk.kk..", ".kwwkkooooooookkwwk.", "kwwwwkcieccieckwwwwk", "kwllwkceecceeckwllwk", "kwwwwkpccccccpkwwwwk", "kwwwwkaaaaaaaakwwwwk", ".kwwkkaaggggaakkwwk.", "..kk..kgghhggk..kk..", ".......kggggk.......", "........kkkk........"],
+      blink: ["...k............k...", "..knk..........knk..", "...knk........knk...", "....knkkkkkkkknk....", "..kk.kkooooookk.kk..", ".kwwkkooooooookkwwk.", "kwwwwkcccccccckwwwwk", "kwllwkckkcckkckwllwk", "kwwwwkpccccccpkwwwwk", "kwwwwkaaaaaaaakwwwwk", ".kwwkkaaggggaakkwwk.", "..kk..kgghhggk..kk..", ".......kggggk.......", "........kkkk........"],
+      step: ["...k............k...", "..knk..........knk..", "...knk........knk...", "....knkkkkkkkknk....", ".kkkkkkooooookkkkkk.", "kwwwwkooooooookwwwwk", "kwllwkcieccieckwllwk", "kwwwwkceecceeckwwwwk", ".kwwkkpccccccpkkwwk.", "..kk.kaaaaaaaak.kk..", ".....kaaggggaak.....", "......kgghhggk......", ".......kggggk.......", "........kkkk........"],
+      sleep: ["...k............k...", "..knk..........knk..", "...knk........knk...", "....knkkkkkkkknk....", "..kk.kkooooookk.kk..", ".kwwkkooooooookkwwk.", "kwwwwkcccccccckwwwwk", "kwllwkckkcckkckwllwk", "kwwwwkpccccccpkwwwwk", ".kwwkkaaggggaakkwwk.", "..kk..kgghhggk..kk..", ".......kkkkkk......."]
     },
     adult: {
-      pal: { a: "#fbf8f0", b: "#c8eee8", w: "#d8f6f2", l: "#5fd8cc", n: "#7ef0e2", g: "#e8fffa", e: "#1e1410", i: "#8a7a74", p: "#f3a0a0", k: "#1a120e" },
-      idle: ["...kk..............kk...", "..kgnk............kngk..", "...kgnk..........kngk...", "....kgnk........kngk....", ".....kknkkkkkkkknkk.....", "..kkk..kaaaaaaaak..kkk..", ".kwwwkkaaaaaaaaaakkwwwk.", "kwwwwwkaaieaaieaakwwwwwk", "kwllwwkaaeeaaeeaakwwllwk", "kwwwwwkapaaaaaapakwwwwwk", "kwwwwwkaaaaaaaaaakwwwwwk", ".kwwwkkaaaaaaaaaakkwwwk.", "..kkk.kaabbaabbaak.kkk..", ".......knknkknknk.......", "........k.k..k.k........"],
-      blink: ["...kk..............kk...", "..kgnk............kngk..", "...kgnk..........kngk...", "....kgnk........kngk....", ".....kknkkkkkkkknkk.....", "..kkk..kaaaaaaaak..kkk..", ".kwwwkkaaaaaaaaaakkwwwk.", "kwwwwwkaaaaaaaaaakwwwwwk", "kwllwwkaakkaakkaakwwllwk", "kwwwwwkapaaaaaapakwwwwwk", "kwwwwwkaaaaaaaaaakwwwwwk", ".kwwwkkaaaaaaaaaakkwwwk.", "..kkk.kaabbaabbaak.kkk..", ".......knknkknknk.......", "........k.k..k.k........"],
-      step: ["...kk..............kk...", "..kgnk............kngk..", "...kgnk..........kngk...", "....kgnk........kngk....", ".....kknkkkkkkkknkk.....", ".kkkkk.kaaaaaaaak.kkkkk.", "kwwwwwkaaaaaaaaaakwwwwwk", "kwllwwkaaieaaieaakwwllwk", "kwwwwwkaaeeaaeeaakwwwwwk", "kwwwwwkapaaaaaapakwwwwwk", ".kwwwkkaaaaaaaaaakkwwwk.", "..kkk.kaaaaaaaaaak.kkk..", "......kaabbaabbaak......", "......knknkknknkk.......", ".......k.k..k.k........."],
-      sleep: ["...kk..............kk...", "..kgnk............kngk..", "...kgnk..........kngk...", "....kgnk........kngk....", ".....kknkkkkkkkknkk.....", "..kkk..kaaaaaaaak..kkk..", ".kwwwkkaaaaaaaaaakkwwwk.", "kwwwwwkaaaaaaaaaakwwwwwk", "kwllwwkaakkaakkaakwwllwk", "kwwwwwkapaaaaaapakwwwwwk", ".kwwwkkaabbaabbaakkwwwk.", "..kkk..kkkkkkkkkk..kkk.."]
+      pal: { o: "#e8783a", c: "#f6ead6", a: "#4a4058", w: "#dfe4f0", l: "#b0b8d0", n: "#4a4058", g: "#e8f870", h: "#fffcd0", e: "#2a1a14", i: "#ffffff", p: "#f3a0a0", k: "#1a120e" },
+      idle: ["...kk..............kk...", "..knnk............knnk..", "...kknk..........knkk...", ".....knk........knk.....", "......knkkkkkkkknk......", "..kkk..kooooooook..kkk..", ".kwwwkkooooooooookkwwwk.", "kwwwwwkcciecciecckwwwwwk", "kwllwwkcceecceecckwwllwk", "kwwwwwkcpccccccpckwwwwwk", "kwwwwwkaaaaaaaaaakwwwwwk", ".kwwwkkaaaaaaaaaakkwwwk.", "..kkk.kaaggggggaak.kkk..", "......kgggghhggggk......", ".......kgghhhhggk.......", "........kggggggk........", ".........kkkkkk........."],
+      blink: ["...kk..............kk...", "..knnk............knnk..", "...kknk..........knkk...", ".....knk........knk.....", "......knkkkkkkkknk......", "..kkk..kooooooook..kkk..", ".kwwwkkooooooooookkwwwk.", "kwwwwwkcccccccccckwwwwwk", "kwllwwkcckkcckkcckwwllwk", "kwwwwwkcpccccccpckwwwwwk", "kwwwwwkaaaaaaaaaakwwwwwk", ".kwwwkkaaaaaaaaaakkwwwk.", "..kkk.kaaggggggaak.kkk..", "......kgggghhggggk......", ".......kgghhhhggk.......", "........kggggggk........", ".........kkkkkk........."],
+      step: ["...kk..............kk...", "..knnk............knnk..", "...kknk..........knkk...", ".....knk........knk.....", "......knkkkkkkkknk......", ".kkkkk.kooooooook.kkkkk.", "kwwwwwkooooooooookwwwwwk", "kwllwwkcciecciecckwwllwk", "kwwwwwkcceecceecckwwwwwk", "kwwwwwkcpccccccpckwwwwwk", ".kwwwkkaaaaaaaaaakkwwwk.", "..kkk.kaaaaaaaaaak.kkk..", "......kaaggggggaak......", "......kgggghhggggk......", ".......kgghhhhggk.......", "........kggggggk........", ".........kkkkkk........."],
+      sleep: ["...kk..............kk...", "..knnk............knnk..", "...kknk..........knkk...", ".....knk........knk.....", "......knkkkkkkkknk......", "..kkk..kooooooook..kkk..", ".kwwwkkooooooooookkwwwk.", "kwwwwwkcccccccccckwwwwwk", "kwllwwkcckkcckkcckwwllwk", "kwwwwwkcpccccccpckwwwwwk", ".kwwwkkaaggggggaakkwwwk.", "..kkk.kgggghhggggk.kkk..", ".......kggggggggk.......", "........kkkkkkkk........"]
     }
   },
-  ug_sand_hare: {
+  ug_sand_fennec: {
     pet: "hare",
-    name: "모래 산토끼",
-    desc: "붉은바람벌 모래 언덕에서 내려온 산토끼입니다. 털빛이 바람에 쓸린 모래 같고, 등에는 모래물결 같은 줄이 앉았습니다. 귀 끝만 붉은 모래에 물든 것처럼 붉어서, 모래밭에 엎드리면 귀만 보입니다.",
+    name: "모래바람 아기 사막여우",
+    desc: "산토끼처럼 귀가 크지만, 귀가 옆으로 활짝 펼쳐진 아기 사막여우입니다. 모래빛 털에 꼬리 끝만 까맣고, 큰 귀로 모래 밑에서 바스락거리는 소리까지 다 듣습니다. 바람이 불면 귀를 납작 접고 눈만 깜빡입니다.",
     baby: {
-      pal: { a: "#d8b07a", x: "#9a3a2a", c: "#f6ead0", p: "#f0b8a0", n: "#8a4a30", e: "#2a1a14", i: "#ffffff", b: "#c0844e", k: "#1a120e" },
-      idle: ["......kk.kk...", ".....kxxkxxk..", ".....kpakpak..", ".....kpakpak..", "....kaaaaaaak.", "....kaieaieak.", "..kkkaeeaeeak.", ".kcckpaanaapk.", "kccaaaabaaaak.", ".kcaabaaaabak.", ".kabakkkbkaak.", "..kkk...k.kk.."],
-      blink: ["......kk.kk...", ".....kxxkxxk..", ".....kpakpak..", ".....kpakpak..", "....kaaaaaaak.", "....kaaaaaaak.", "..kkkakkakkak.", ".kcckpaanaapk.", "kccaaaabaaaak.", ".kcaabaaaabak.", ".kabakkkbkaak.", "..kkk...k.kk.."],
-      step: ["......kk.kk...", ".....kxxkxxk..", ".....kpakpak..", ".....kpakpak..", "....kaaaaaaak.", "....kaieaieak.", "..kkkaeeaeeak.", ".kcckpaanaapk.", "kccaaaabaaaak.", ".kkcaaaaaaaak.", "kaaakkkkkaak..", ".kkk.....kk..."],
-      sleep: ["...kkkk.......", "..kxaaakkkkk..", "...kappaaaaak.", "..kkkakkakkak.", ".kcckpaanaapk.", "kccaaaaaaaaaak", ".kcaaaaaaaaak.", "..kkkkkkkkkk.."]
+      pal: { a: "#e8c48a", p: "#f4b0a0", c: "#fbf2dc", n: "#3a2418", t: "#4a3424", e: "#2a1a14", i: "#ffffff", k: "#1a120e" },
+      idle: ["....k......k..", "...kak....kak.", "...kaak..kaak.", "...kapakkapak.", "...kapaaaapak.", "....kaaaaaaak.", "....kaieaieak.", "..k.kaeeaeeak.", ".ktkkpaanaapk.", "kttakacccaaak.", ".ktaaaaaaaaak.", ".kaakkkakkaak.", "..kk...k..kk.."],
+      blink: ["....k......k..", "...kak....kak.", "...kaak..kaak.", "...kapakkapak.", "...kapaaaapak.", "....kaaaaaaak.", "....kaaaaaaak.", "..k.kakkakkak.", ".ktkkpaanaapk.", "kttakacccaaak.", ".ktaaaaaaaaak.", ".kaakkkakkaak.", "..kk...k..kk.."],
+      step: ["....k......k..", "...kak....kak.", "...kaak..kaak.", "...kapakkapak.", "...kapaaaapak.", "....kaaaaaaak.", "....kaieaieak.", "..k.kaeeaeeak.", ".ktkkpaanaapk.", "kttakacccaaak.", ".ktaaaaaaaaak.", "..kaakkaakak..", "...kk..kk.k..."],
+      sleep: ["....k......k..", "...kak....kak.", "...kaak..kaak.", "...kapakkapak.", "....kaaaaaaak.", "..k.kakkakkak.", ".ktkkpaanaapk.", "kttaaacccaaaak", ".ktaaaaaaaaak.", "..kkkkkkkkkk.."]
     },
     adult: {
-      pal: { a: "#d8b07a", x: "#9a3a2a", c: "#f6ead0", p: "#f0b8a0", n: "#8a4a30", e: "#2a1a14", i: "#ffffff", b: "#c0844e", k: "#1a120e" },
-      idle: ["........kk..kk..", ".......kxxkkxxk.", ".......kpakpak..", ".......kpakpak..", ".......kpakpak..", "......kaaaaaaak.", "......kaieaieak.", "..kk..kaeeaeeak.", ".kcckkkpaanabpk.", "kcccabaaaabaak..", ".kcbaaaabaaaabk.", "..kaaabaaaabaak.", ".kaabakkkkaakak.", "..kkkk....kk.k.."],
-      blink: ["........kk..kk..", ".......kxxkkxxk.", ".......kpakpak..", ".......kpakpak..", ".......kpakpak..", "......kaaaaaaak.", "......kaaaaaaak.", "..kk..kakkakkak.", ".kcckkkpaanabpk.", "kcccabaaaabaak..", ".kcbaaaabaaaabk.", "..kaaabaaaabaak.", ".kaabakkkkaakak.", "..kkkk....kk.k.."],
-      step: ["........kk..kk..", ".......kxxkkxxk.", ".......kpakpak..", ".......kpakpak..", ".......kpakpak..", "......kaaaaaaak.", "......kaieaieak.", "..kk..kaeeaeeak.", ".kcckkkpaanabpk.", "kcccabaaaabaak..", ".kcbaaaabaaaabk.", ".kkcaaaaaaaaak..", "kaaaakkkkkkaak..", ".kkkk......kk..."],
-      sleep: ["....kkkkk.......", "...kxaaaakkkkk..", "....kapppaaaaak.", "..kk.kkakkakkak.", ".kcckkkpaanaapk.", "kcccaaaaaaaaaaak", ".kcaaaaaaaaaaak.", "..kaaaaaaaaaaak.", "...kkkkkkkkkkk.."]
+      pal: { a: "#e8c48a", p: "#f4b0a0", c: "#fbf2dc", n: "#3a2418", t: "#4a3424", e: "#2a1a14", i: "#ffffff", k: "#1a120e" },
+      idle: ["......k......k..", ".....kak....kak.", ".....kaak..kaak.", ".....kapakkapak.", ".....kappaappak.", "......kaaaaaaak.", "......kaieaieak.", "..kk..kaeeaeeak.", ".kttk.kpaanaapk.", "kttaakkacccaak..", ".ktaaaaacccaaak.", "..kaaaaaaaaaaak.", ".kaaaakkkkaakak.", "..kkkk....kk.k.."],
+      blink: ["......k......k..", ".....kak....kak.", ".....kaak..kaak.", ".....kapakkapak.", ".....kappaappak.", "......kaaaaaaak.", "......kaaaaaaak.", "..kk..kakkakkak.", ".kttk.kpaanaapk.", "kttaakkacccaak..", ".ktaaaaacccaaak.", "..kaaaaaaaaaaak.", ".kaaaakkkkaakak.", "..kkkk....kk.k.."],
+      step: ["......k......k..", ".....kak....kak.", ".....kaak..kaak.", ".....kapakkapak.", ".....kappaappak.", "......kaaaaaaak.", "......kaieaieak.", "..kk..kaeeaeeak.", ".kttk.kpaanaapk.", "kttaakkacccaak..", ".ktaaaaacccaaak.", "..kaaaaaaaaaaak.", ".kaakaakkaakak..", "..kk.kk..kk.k..."],
+      sleep: ["......k......k..", ".....kak....kak.", ".....kaak..kaak.", ".....kapakkapak.", "......kaaaaaaak.", "..kk..kakkakkak.", ".kttkkkpaanaapk.", "kttaaaaacccaaaak", ".ktaaaaaaaaaaak.", "..kaaaaaaaaaaak.", "...kkkkkkkkkkk.."]
     }
   },
-  cx_gold_jar: {
+  cx_grain_chest: {
     pet: "cracked_jar",
-    name: "금줄 갈무리 단지",
-    desc: "갈무리 터 보관실 선반 맨 끝에 있던 단지에 깃든 정령입니다. 금 간 자리를 금줄로 이어 붙여서, 깨졌던 곳이 오히려 가장 반짝입니다. 숨을 쉴 때마다 놋쇠 뚜껑이 들썩들썩 들렸다 내려앉습니다.",
+    name: "갈무리 뒤주 정령",
+    desc: "장독 대신 곡식을 갈무리하던 작은 뒤주에 깃든 정령입니다. 쇠 장식 박은 네모난 몸에 짧은 다리가 달려 아장아장 걷고, 뚜껑 틈으로 두 눈과 쌀알 몇 톨이 빼꼼 내다봅니다. 배가 부르면 뚜껑을 꼭 닫고 잠이 듭니다.",
     baby: {
-      pal: { a: "#2a7a86", b: "#1c5860", c: "#3fb0b0", l: "#d8a84a", m: "#9a7230", y: "#f2c860", d: "#140c08", e: "#ffd070", i: "#ffffff", w: "#e6dcc4", k: "#1a120e" },
-      idle: [".....kk.....", "...kkllkk...", "..kllllllk..", ".kmmmmmmmmk.", ".kddieiedddk", ".kaaaaaaaak.", "kwaacawayaak", "kaacwaayawak", "kawcaaawyaak", ".kaaawaaaak.", "..kbbbbbbk..", "...kkkkkk..."],
-      blink: [".....kk.....", "...kkllkk...", "..kllllllk..", ".kmmmmmmmmk.", ".kddkkkkdddk", ".kaaaaaaaak.", "kwaacawayaak", "kaacwaayawak", "kawcaaawyaak", ".kaaawaaaak.", "..kbbbbbbk..", "...kkkkkk..."],
-      step: [".....kk.....", "...kkllkk...", "..kllllllk..", ".kmmmmmmmmk.", ".kddieiedddk", ".kaaaaaaaak.", "kwaacawayaak", "kaacwaayawak", "kawcaaawyaak", ".kaaawaaaak.", "..kkbbbbbbk.", "....kkkkkk.."],
-      sleep: [".....kk.....", "...kkllkk...", "..kllllllk..", ".kmmmmmmmmk.", ".kddddddddk.", ".kaaaaaaaak.", "kwacaawyaaak", "kaacwaaaywak", ".kbbbbbbbbk.", "..kkkkkkkk.."]
+      pal: { l: "#b07a46", m: "#7a4e2c", h: "#d8a84a", d: "#140c08", a: "#c08a54", b: "#9a6a3c", f: "#3a3a40", g: "#7a4e2c", r: "#f8f4ea", e: "#ffe08a", i: "#ffffff", p: "#f3a0a0", k: "#1a120e" },
+      idle: [".....kk.....", "..kkkhhkkk..", ".kllllllllk.", "kmmmmmmmmmmk", ".krdieiedrk.", "kfpaaaaaapfk", ".kaabbbbaak.", ".kaaaaaaaak.", ".kabbbbbbak.", "kfaaaaaaaafk", ".kgkkkkkkgk.", "..k......k.."],
+      blink: [".....kk.....", "..kkkhhkkk..", ".kllllllllk.", "kmmmmmmmmmmk", ".krdkkkkdrk.", "kfpaaaaaapfk", ".kaabbbbaak.", ".kaaaaaaaak.", ".kabbbbbbak.", "kfaaaaaaaafk", ".kgkkkkkkgk.", "..k......k.."],
+      step: [".....kk.....", "..kkkhhkkk..", ".kllllllllk.", "kmmmmmmmmmmk", ".krdieiedrk.", "kfpaaaaaapfk", ".kaabbbbaak.", ".kaaaaaaaak.", ".kabbbbbbak.", "kfaaaaaaaafk", ".kkgkkkkgkk.", "...k....k..."],
+      sleep: [".....kk.....", "..kkkhhkkk..", ".kllllllllk.", "kmmmmmmmmmmk", ".krddddddrk.", "kfpaaaaaapfk", ".kaabbbbaak.", ".kaaaaaaaak.", "kfgaaaaaagfk", ".kkkkkkkkkk."]
     },
     adult: {
-      pal: { a: "#2a7a86", b: "#1c5860", c: "#3fb0b0", l: "#d8a84a", m: "#9a7230", y: "#f2c860", d: "#140c08", e: "#ffd070", i: "#ffffff", w: "#e6dcc4", k: "#1a120e" },
-      idle: [".......kkk......", "....kkklllkk....", "...kllllllllk...", "..kllllllllllk..", ".kmmmmmmmmmmmmk.", ".kdddieddiedddk.", ".kaaaawaaaawaak.", "kaaacaaaawyaaawk", "kawcaaawaayawaak", "kaacawaaaawyaaak", "kaacaaaawyyaawak", ".kaaaawaaaawaak.", "..kawaaaawaaak..", "...kbbbbbbbbk...", "....kkkkkkkk...."],
-      blink: [".......kkk......", "....kkklllkk....", "...kllllllllk...", "..kllllllllllk..", ".kmmmmmmmmmmmmk.", ".kdddkkddkkdddk.", ".kaaaawaaaawaak.", "kaaacaaaawyaaawk", "kawcaaawaayawaak", "kaacawaaaawyaaak", "kaacaaaawyyaawak", ".kaaaawaaaawaak.", "..kawaaaawaaak..", "...kbbbbbbbbk...", "....kkkkkkkk...."],
-      step: [".......kkk......", "....kkklllkk....", "...kllllllllk...", "..kllllllllllk..", ".kmmmmmmmmmmmmk.", ".kdddieddiedddk.", ".kaaaawaaaawaak.", "kaaacaaaawyaaawk", "kawcaaawaayawaak", "kaacawaaaawyaaak", "kaacaaaawyyaawak", ".kaaaawaaaawaak.", "..kawaaaawaaak..", "...kkbbbbbbbbk..", ".....kkkkkkkk..."],
-      sleep: [".......kkk......", "....kkklllkk....", "...kllllllllk...", "..kllllllllllk..", ".kmmmmmmmmmmmmk.", ".kddddddddddddk.", ".kaaaawaaaawaak.", "kaacwaaaawyaaawk", "kawcaaawaaaywaak", ".kaaawaaaawaaak.", "..kbbbbbbbbbbk..", "...kkkkkkkkkk..."]
+      pal: { l: "#b07a46", m: "#7a4e2c", h: "#d8a84a", d: "#140c08", a: "#c08a54", b: "#9a6a3c", f: "#3a3a40", g: "#7a4e2c", r: "#f8f4ea", e: "#ffe08a", i: "#ffffff", p: "#f3a0a0", k: "#1a120e" },
+      idle: [".......kk.......", "...kkkkhhkkkk...", "..kllllllllllk..", ".kllllllllllllk.", "kmmmmmmmmmmmmmmk", ".krddieddieddrk.", "kfpaaaaaaaaaapfk", "kfaabbbbbbbbaafk", ".kaaaaaaaaaaaak.", ".kaabbbbbbbbaak.", ".kaaaaaaaaaaaak.", "kfaabbbbbbbbaafk", "kfaaaaaaaaaaaafk", ".kggkkkkkkkkggk.", "..kk........kk.."],
+      blink: [".......kk.......", "...kkkkhhkkkk...", "..kllllllllllk..", ".kllllllllllllk.", "kmmmmmmmmmmmmmmk", ".krddkkddkkddrk.", "kfpaaaaaaaaaapfk", "kfaabbbbbbbbaafk", ".kaaaaaaaaaaaak.", ".kaabbbbbbbbaak.", ".kaaaaaaaaaaaak.", "kfaabbbbbbbbaafk", "kfaaaaaaaaaaaafk", ".kggkkkkkkkkggk.", "..kk........kk.."],
+      step: [".......kk.......", "...kkkkhhkkkk...", "..kllllllllllk..", ".kllllllllllllk.", "kmmmmmmmmmmmmmmk", ".krddieddieddrk.", "kfpaaaaaaaaaapfk", "kfaabbbbbbbbaafk", ".kaaaaaaaaaaaak.", ".kaabbbbbbbbaak.", ".kaaaaaaaaaaaak.", "kfaabbbbbbbbaafk", "kfaaaaaaaaaaaafk", ".kkggkkkkkkggkk.", "...kk......kk..."],
+      sleep: [".......kk.......", "...kkkkhhkkkk...", "..kllllllllllk..", ".kllllllllllllk.", "kmmmmmmmmmmmmmmk", ".krddddddddddrk.", "kfpaaaaaaaaaapfk", "kfaabbbbbbbbaafk", ".kaaaaaaaaaaaak.", ".kaabbbbbbbbaak.", ".kaaaaaaaaaaaak.", "kfaabbbbbbbbaafk", "kfgaaaaaaaaaagfk", ".kkkkkkkkkkkkkk."]
     }
   }
 };

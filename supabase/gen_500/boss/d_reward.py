@@ -26,15 +26,15 @@ UG_OUTFITS = [('top:ug_breath_coat', '숨결 두른 대상 겉옷', 26), ('botto
 UG_COSM = [('fr_ug_cheonhyeong', 'frame', '무용담 · 숨결', 22), ('sl_ug_heup', 'seal', '낙관 「吸」', 18)]
 UG_NAME = [('ns:1051', '이름 색 「들숨」', 32)]
 UG_ITEMS = [('furn_pattern', '가구 그리기 도안', 8)]
-UG_SKINS = [('ug_breath_toad', 'little_toad', '숨결 두꺼비', 45), ('ug_wall_haetae', 'baby_haetae', '방벽 해태', 40),
-            ('ug_light_silkmoth', 'bj_silkmoth', '빛줄기 누에나방', 36), ('ug_sand_hare', 'hare', '모래 산토끼', 32)]
+UG_SKINS = [('ug_breath_frog', 'little_toad', '숨 부푼 맹꽁이', 45), ('ug_wall_stonelion', 'baby_haetae', '성문 아기 돌사자', 40),
+            ('ug_light_firefly', 'bj_silkmoth', '빛꽁지 아기 반딧불이', 36), ('ug_sand_fennec', 'hare', '모래바람 아기 사막여우', 32)]
 UG_TITLES = [('ug_cheonhyeong_1', '무용담 속 보관실을 건넌 이', 1, '무용담 · 천형수를 깬다'), ('ug_cheonhyeong_10', '숨과 당김을 다스린 이', 10, '무용담 · 천형수를 10번 깬다')]
 
 BOSS_FIRST = {'cheonhyeong': ('cx_first', 'hf_cx_vault_shelf', '갈무리 보관함', 'cx_vault_shelf', '천형수 첫 진정', 'floor', 1, 1, '장치',
                               '깊은 보관실에서 천형수의 숨을 처음 돌려준 이에게 남는 보관함입니다.'),
               'sugyeja': ('sg_first', 'hf_sg_hand_stone', '바위손 받침돌', 'sg_hand_stone', '수계자 첫 진정', 'floor', 1, 1, '벽 너머',
                           '깊은 방벽에서 수계자의 당김을 처음 끊은 이에게 남는 받침돌입니다.')}
-BOSS_SKIN = ('cx_gold_jar', 'cracked_jar', '금줄 갈무리 단지', 'cheonhyeong', 'nrq_6', '천형수 「깊은 보관실」을 처음 진정시키기')
+BOSS_SKIN = ('cx_grain_chest', 'cracked_jar', '갈무리 뒤주 정령', 'cheonhyeong', 'nrq_6', '천형수 「깊은 보관실」을 처음 진정시키기')
 TITLES = [
     ('cx_kill1', '숨을 돌려준 이', '깊은 보관실에서 천형수의 숨을 돌려주었다.', '깊은 보관실에서 천형수의 숨을 돌려준다', {'presence': 6, 'erosion_pct': -6, 'combat_damage_pct': 3}, {'n': 1, 'ev': 'cx_win'}, 3301),
     ('sg_kill1', '당김을 끊은 이', '깊은 방벽에서 수계자의 당김을 끊었다.', '깊은 방벽에서 수계자의 당김을 끊는다', {'presence': 6, 'erosion_pct': -6, 'combat_damage_pct': 3}, {'n': 1, 'ev': 'sg_win'}, 3302),
