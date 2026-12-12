@@ -64,7 +64,12 @@ REWARD = {
 }
 
 
+ALIAS = {'단비': 'red_moon_cult:danbi', '여운비': 'north_league:yeo', '여섯째': 'black_lotus:six', '구슬': 'black_lotus:guseul', '수련생': 'q:sx_ep_trainee'}
+
+
 def npc_key(qid, name):
+    if name in ALIAS:
+        return ALIAS[name]
     if name in Q.KNOWN and Q.KNOWN[name]:
         return Q.KNOWN[name]
     if name in Q.NEW_NPCS:
@@ -187,6 +192,7 @@ def build():
                     if isinstance(ln['s'], tuple):
                         sp = ln['s'][1]
                         if sp in names: ln['s'] = names[sp]
+                        elif sp in ALIAS: ln['s'] = ALIAS[sp]
                         elif sp in Q.KNOWN and Q.KNOWN[sp]: ln['s'] = Q.KNOWN[sp]
                         elif sp in Q.NEW_NPCS: ln['s'] = Q.NEW_NPCS[sp][0]
                         elif sp in REF['npcs']: ln['s'] = REF['npcs'][sp]
