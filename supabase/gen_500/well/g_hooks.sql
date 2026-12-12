@@ -1,6 +1,8 @@
 select pg_temp.yh_fix('world_pfight_resolve(uuid)', array[
   $a$won boolean := false; before int; act text;$a$,
   $a$won boolean := false; before int; act text; wx jsonb; wxl jsonb := '[]'::jsonb;$a$,
+  $a$        lines := lines || jsonb_build_array(mm.name || ' · ' || sqlerrm || ' — 대신 방어했다.');$a$,
+  $a$        lines := lines || jsonb_build_array(mm.name || ' · ' || sqlerrm || ' — 대신 방어했다.'); act := 'guard';$a$,
   $a$        begin
         r := public.world_battle_action(act, mm.item);$a$,
   $a$        wx := public.world_well_hook(p_fight, mm.owner_id, 'pre', jsonb_build_object('act', act));
@@ -63,6 +65,23 @@ select pg_temp.yh_fix('world_guard_action_context', array[
   $a$AND k IN ('encounter', 'combat') AND NOT public.world_trade_raid_on(new.actor_id) THEN$a$,
   $a$AND k IN ('encounter', 'combat') AND NOT public.world_trade_raid_on(new.actor_id) AND coalesce(current_setting('yh.well', true), '') <> '1' THEN$a$]);
 
+select pg_temp.yh_fix('world_notify_downed', array[
+  $a$declare rec record; n integer:=0;
+begin$a$,
+  $a$declare rec record; n integer:=0;
+begin
+ if coalesce(current_setting('yh.well', true), '') = '1' then return new; end if;$a$]);
+
+select pg_temp.yh_fix('world_yohwa_onset()', array[
+  $a$declare hit boolean := false;
+begin$a$,
+  $a$declare hit boolean := false;
+begin
+  if coalesce(current_setting('yh.well', true), '') = '1' then return null; end if;$a$]);
+select pg_temp.yh_fix('world_yohwa_overflow(uuid,numeric)', array[
+  $a$  if p_uid is null or coalesce(p_over, 0) <= 0 then return false; end if;$a$,
+  $a$  if p_uid is null or coalesce(p_over, 0) <= 0 or coalesce(current_setting('yh.well', true), '') = '1' then return false; end if;$a$]);
+
 select pg_temp.yh_fix('world_character_purge(uuid)', array[
   $a$  delete from public.world_beast_rides where owner_id = p_uid;$a$,
   $a$  delete from public.world_beast_rides where owner_id = p_uid;
@@ -89,6 +108,10 @@ select pg_temp.yh_fix('world_title_award_check', array[
 select pg_temp.yh_fix('world_battle_action(text,text)', array[
   $a$mt := CASE WHEN coalesce((a.pfx ->> 'borrowed')::boolean, false) THEN$a$,
   $a$mt := CASE WHEN coalesce((a.pfx ->> 'borrowed')::boolean, false) OR coalesce((a.pfx ->> 'well')::boolean, false) OR coalesce(current_setting('yh.well', true), '') = '1' THEN$a$,
+  $a$IF coalesce((inv ->> 'revival_charm')::int, 0) > 0 AND NOT coalesce((v_pfx ->> 'revived')::boolean, false) THEN$a$,
+  $a$IF coalesce((inv ->> 'revival_charm')::int, 0) > 0 AND NOT coalesce((v_pfx ->> 'revived')::boolean, false) AND NOT coalesce((a.pfx ->> 'well')::boolean, false) THEN$a$,
+  $a$    VALUES (uid, c.character_name, 'battle_lost', m.monster_name || '에게 쓰러졌습니다.', jsonb_build_object('region_id', a.region_id, 'monster_id', m.monster_id));$a$,
+  $a$    SELECT uid, c.character_name, 'battle_lost', m.monster_name || '에게 쓰러졌습니다.', jsonb_build_object('region_id', a.region_id, 'monster_id', m.monster_id) WHERE NOT coalesce((a.pfx ->> 'well')::boolean, false);$a$,
   $a$sig := public.world_gear_roll(m.mechanic_key, a.mlevel, a.rank, rare);$a$,
   $a$sig := CASE WHEN coalesce((a.pfx ->> 'well')::boolean, false) OR coalesce(current_setting('yh.well', true), '') = '1' THEN NULL ELSE public.world_gear_roll(m.mechanic_key, a.mlevel, a.rank, rare) END;$a$,
   $a$lines := lines || jsonb_build_array('이야기를 따라 흘러든 요괴라 거둘 것이 남지 않았다.');$a$,

@@ -7,7 +7,7 @@ import queue
 DBS = sys.argv[1].split(',')
 PLAN = sys.argv[2]
 OUT = sys.argv[3]
-MAX_ENTRIES = 12
+MAX_ENTRIES = 1 if PLAN == 'v2' else 12
 
 COMPS = {
     'main': [
@@ -22,9 +22,11 @@ COMPS = {
     'best2': [('solo_tank', [1]), ('solo_heal', [2]), ('solo_spear', [6]), ('solo_tamer', [10]), ('solo_form', [8])],
     'real': [(f'real{i}', [i]) for i in range(1, 10)],
     'real34': [('real3', [3]), ('real4', [4])],
+    'v2': [('quad_tank', [1, 2, 3, 4]), ('duo_tank_dps', [1, 3]), ('solo_exo', [3]), ('quad_tank', [1, 2, 3, 4]), ('solo_exo', [3])],
 }
-SEEDS = {'real34': [0.31], 'best2': [0.31, 0.47, 0.63], 'main': [0.31, 0.47, 0.63], 'weak': [0.31, 0.47], 'real': [0.31]}
-POLS = {'real34': ['best', 'none'], 'best2': ['best', 'half'], 'main': ['best', 'half', 'none'], 'weak': ['best', 'none'], 'real': ['best', 'none']}
+V2_POL = ['best', 'best', 'best', 'none', 'none']
+SEEDS = {'v2': [0.31, 0.47], 'real34': [0.31], 'best2': [0.31, 0.47, 0.63], 'main': [0.31, 0.47, 0.63], 'weak': [0.31, 0.47], 'real': [0.31]}
+POLS = {'v2': [], 'real34': ['best', 'none'], 'best2': ['best', 'half'], 'main': ['best', 'half', 'none'], 'weak': ['best', 'none'], 'real': ['best', 'none']}
 
 
 def psql(db, sql):
@@ -67,8 +69,8 @@ def main():
     seeds = SEEDS[PLAN]
     pols = POLS[PLAN]
     for s in seeds:
-        for name, idx in COMPS[PLAN]:
-            for p in pols:
+        for i, (name, idx) in enumerate(COMPS[PLAN]):
+            for p in ([V2_POL[i]] if PLAN == 'v2' else pols):
                 if (name, p, s) not in done:
                     q.put((name, idx, p, s))
     lock = threading.Lock()

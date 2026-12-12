@@ -20,8 +20,8 @@ begin
     return (p_ctx - 'bijang') || case when shown then '{}'::jsonb else jsonb_build_object('intent', null,
         'battle', case when p_ctx -> 'battle' is null or jsonb_typeof(p_ctx -> 'battle') = 'null' then p_ctx -> 'battle' else (p_ctx -> 'battle') || jsonb_build_object('intent', null, 'gimmick', null) end) end
       || jsonb_build_object('well', jsonb_build_object('run', rid, 'floor', (w ->> 'floor')::int, 'boss', coalesce((w ->> 'boss')::boolean, false),
-        'mechs', (select coalesce(jsonb_agg(jsonb_build_object('k', case when shown or x = 'fog' or coalesce((w -> 'off') ? 'echo', false) then x end, 'name', case when shown or x = 'fog' or coalesce((w -> 'off') ? 'echo', false) then ru -> 'mechs' -> x ->> 'name' else '???' end,
-            'desc', case when shown or x = 'fog' then ru -> 'mechs' -> x ->> 'desc' end, 'off', coalesce(w -> 'off', '[]'::jsonb) ? x)), '[]'::jsonb) from jsonb_array_elements_text(coalesce(w -> 'mechs', '[]'::jsonb)) x),
+        'mechs', (select coalesce(jsonb_agg(jsonb_build_object('k', case when shown or x = 'fog' or coalesce((w ->> 'reveal')::boolean, false) then x end, 'name', case when shown or x = 'fog' or coalesce((w ->> 'reveal')::boolean, false) then ru -> 'mechs' -> x ->> 'name' else '???' end,
+            'desc', case when shown or x = 'fog' or coalesce((w ->> 'reveal')::boolean, false) then ru -> 'mechs' -> x ->> 'desc' end, 'off', coalesce(w -> 'off', '[]'::jsonb) ? x)), '[]'::jsonb) from jsonb_array_elements_text(coalesce(w -> 'mechs', '[]'::jsonb)) x),
         'tangles', (select coalesce(jsonb_agg(jsonb_build_object('k', g ->> 'k', 'name', g ->> 'name', 'desc', g ->> 'desc')), '[]'::jsonb) from jsonb_array_elements(ru -> 'tangles') g where g ->> 'k' = any(tg_on) and shown),
         'hand', (select coalesce(jsonb_agg(jsonb_build_object('k', h, 'name', tools -> h ->> 'name', 'use', tools -> h ->> 'use', 'desc', tools -> h ->> 'desc',
             'used', coalesce(mw -> 'used', '[]'::jsonb) ? h)), '[]'::jsonb) from jsonb_array_elements_text(coalesce(mw -> 'hand', '[]'::jsonb)) h),
@@ -68,6 +68,11 @@ begin
       update public.world_bijang_members set well = jsonb_set(well, '{arm}', arm - 'feather') where run_id = rid and owner_id = p_uid;
       return jsonb_build_object('r', rr - 'ended', 'lines', jsonb_build_array(nm || ' · 되살림 깃이 타올라 다시 일어섰다.'));
     end if;
+    if rr ->> 'ended' = 'defeat' then
+      perform public.world_well_floor(rid, 'out', jsonb_build_object('uid', p_uid, 'why', 'down'));
+      perform set_config('yh.pf_hb', (hb + coalesce((select health from public.world_characters where owner_id = p_uid), 0))::text, true);
+      return jsonb_build_object('r', rr, 'lines', lines);
+    end if;
     if rr ->> 'ended' is not null or rr is null or jsonb_typeof(rr) = 'null' then return jsonb_build_object('r', rr, 'lines', lines); end if;
     dm := greatest(0, mb - mh);
     if dm > 0 and 'shadow' = any(mon) and a in ('attack', 'skill') and random() * 100 < (case when 'shadow_blur' = any(tg_on) then (num ->> 'shadow_blur')::numeric else (num ->> 'shadow')::numeric end) then
@@ -83,6 +88,7 @@ begin
          and (a <> 'guard' or (push = p_uid and 'stagnant_tide' = any(tg_on))) then
         xd := xd + round(d * (num ->> 'stagnant')::numeric / 100);
       end if;
+      if coalesce((mw ->> 'trapped')::boolean, false) then xd := xd + round(d * (num ->> 'trap_taken')::numeric / 100); end if;
       if aura > 0 then hp := hp + round(d * aura * (ru -> 'aura' ->> 'taken')::numeric / 100); end if;
     elsif hp > hb and 'reverse' = any(mon) then
       hp := hb - (hp - hb); lines := lines || jsonb_build_array(nm || ' · 거꾸로 선 물에 채운 체력이 도리어 깎였다.');
@@ -104,7 +110,19 @@ begin
     end if;
     if 'suffocate' = any(mon) and now() > (w ->> 'at')::timestamptz + make_interval(secs => (num ->> 'suffocate_s')::int) then xd := xd + (num ->> 'suffocate')::int; end if;
     if xd > 0 then hp := hp - xd; lines := lines || jsonb_build_array(nm || ' · 우물의 수법에 체력 −' || xd); end if;
-    hp := greatest(least(hp, 100), 1);
+    hp := least(hp, 100);
+    if hp <= 0 and coalesce((arm ->> 'feather')::boolean, false) then
+      hp := (num ->> 'feather')::int;
+      update public.world_bijang_members set well = jsonb_set(well, '{arm}', arm - 'feather') where run_id = rid and owner_id = p_uid;
+      lines := lines || jsonb_build_array(nm || ' · 되살림 깃이 타올라 다시 일어섰다.');
+    elsif hp <= 0 then
+      if mh is distinct from (select current_hp from public.world_active_encounters where owner_id = p_uid) then
+        update public.world_active_encounters set current_hp = mh where owner_id = p_uid;
+      end if;
+      perform public.world_well_floor(rid, 'out', jsonb_build_object('uid', p_uid, 'why', 'down'));
+      perform set_config('yh.pf_hb', (hb + coalesce((select health from public.world_characters where owner_id = p_uid), 0))::text, true);
+      return jsonb_build_object('r', rr || jsonb_build_object('ended', 'defeat'), 'lines', lines || jsonb_build_array(nm || ' · 우물의 수법을 견디지 못하고 쓰러졌다.'));
+    end if;
     update public.world_characters set health = hp, spiritual_power = sp, updated_at = now()
      where owner_id = p_uid and (health is distinct from hp or spiritual_power is distinct from sp) and health > 0;
     if mh is distinct from (select current_hp from public.world_active_encounters where owner_id = p_uid) then
