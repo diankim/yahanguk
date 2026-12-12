@@ -5,3 +5,4 @@ __pycache__/
 
 # 화면 점검 스크린샷
 shots/
+supabase/gen_500/out/
