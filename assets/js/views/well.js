@@ -46,7 +46,7 @@ const left = t => t ? Math.max(0, Math.ceil((new Date(t) - Date.now()) / 1000)) 
 
 function toolChips(list, opts = {}) {
   return (list || []).map(t => `<button type="button" class="wl-tool ${opts.pick?.includes(t.k ?? t) ? 'on' : ''} ${t.used ? 'used' : ''}" data-${opts.key || 'tool'}="${esc(t.k ?? t)}" ${opts.off ? 'disabled' : ''}
-      data-tip="${esc(WELL.tool(t.k ?? t).desc || '')}"><b>${esc(WELL.tool(t.k ?? t).name)}</b><small>${WELL.tool(t.k ?? t).use === 'floor' ? (t.used ? '이 층에 씀' : '층마다') : '한 번'}</small></button>`).join('');
+      title="${esc(WELL.tool(t.k ?? t).desc || '')}"><b>${esc(WELL.tool(t.k ?? t).name)}<i class="wl-ti" data-tip="${esc(WELL.tool(t.k ?? t).desc || '')}">?</i></b><small>${WELL.tool(t.k ?? t).use === 'floor' ? (t.used ? '이 층에 씀' : '층마다') : '한 번'}</small></button>`).join('');
 }
 const mechChip = m => `<span class="wl-mech ${m.off ? 'off' : ''} ${m.week ? 'week' : ''}" data-tip="${esc([m.desc, m.solve ? `대처 · ${m.solve}` : ''].filter(Boolean).join('\n'))}">${esc(m.name)}${m.off ? ' · 꺼짐' : ''}${m.week ? ' · 이번 주' : ''}</span>`;
 
@@ -126,7 +126,9 @@ function phaseHtml(s) {
 function endHtml(s) {
   const me = s.me || {};
   const mark = me.down_floor && !me.marked;
-  return `${resultBox(s.result === 'bottom', esc(WELL.result[s.result] || '우물 길이 끝났습니다'), `<p class="small">닿은 층 ${s.floor} · 이번 길에서 받은 징표 ${me.tk || 0}</p><a class="btn small" href="#/well">우물 어귀로</a> <a class="btn small" href="#/home">현장으로</a>`)}
+  const mid = s.status !== 'end';
+  const title = mid ? (me.out === 'exit' ? WELL.result.exit : `우물 길에서 빠졌습니다 · ${WELL.out[me.out] || me.out}`) : WELL.result[s.result] || '우물 길이 끝났습니다';
+  return `${resultBox(!mid && s.result === 'bottom', esc(title), `<p class="small">닿은 층 ${me.down_floor || s.floor} · 이번 길에서 받은 징표 ${me.tk || 0}${mid ? ' · 함께 간 이들은 계속 내려가는 중입니다' : ''}</p><a class="btn small" href="#/well">우물 어귀로</a> <a class="btn small" href="#/home">현장으로</a>`)}
     ${mark ? `<div class="wl-markform"><p class="small">${me.down_floor}층에 한마디를 남깁니다.</p>
       <select id="wl-lead">${(R.words || []).map(w => `<option>${esc(w)}</option>`).join('')}</select>
       <select id="wl-mmech"><option value="">수법 없음</option>${Object.entries(R.mechs || {}).map(([k, m]) => `<option value="${k}">${esc(m.name)}</option>`).join('')}</select>
@@ -141,10 +143,10 @@ function draw() {
   const me = s.me || {}, ended = s.status === 'end', active = me.entered && !me.out && !ended;
   el.innerHTML = `${head(s)}<div class="wl-wrap">
     <section class="panel wl-main"><div class="panel-body">
-      <p class="wl-depth">${icon('compass', 14)} ${s.start}층에서 내려와 ${s.floor}층 / 바닥 ${s.bottom}층 · 쉼돌 ${s.state?.stone || 0}층 · 징표 ${fmt.num(s.state?.tokens || 0)}</p>
+      <p class="wl-depth">${icon('compass', 14)} ${s.floor ? `${s.start || 1}층에서 내려와 ${s.floor}층 / ` : ''}바닥 ${s.bottom}층 · 쉼돌 ${s.state?.stone || 0}층 · 징표 ${fmt.num(s.state?.tokens || 0)}</p>
       ${(s.mechs || []).length ? `<div class="wl-mechs">${s.mechs.map(mechChip).join('')}</div>` : s.phase !== 'gather' && !ended ? '<p class="muted small">이 층에는 걸린 수법이 없습니다.</p>' : ''}
       ${(s.tangles || []).map(t => `<p class="wl-tangle small"><b>얽힘 · ${esc(t.name)}</b> ${esc(t.desc)}</p>`).join('')}
-      ${ended ? endHtml(s) : phaseHtml(s)}
+      ${ended || me.out ? endHtml(s) : phaseHtml(s)}
       ${active && s.phase !== 'gather' ? `<div class="wl-hand"><p class="small">${icon('bag', 14)} 손에 든 도구 ${(me.hand || []).length} / ${R.slots} · 우물 기운 ${me.aura}겹 ${helpQ(WELL.aura, '우물 기운')}</p>
         <div class="wl-tools">${toolChips(me.hand, { key: 'use' }) || '<span class="muted small">빈손</span>'}</div>
         ${me.can_burn && (s.mechs || []).some(m => !m.off && m.name !== '???') ? `<label class="small">기운 ${R.aura.burn}겹 태워 끄기 <select id="wl-burn-k">${s.mechs.filter(m => !m.off && m.name !== '???').map(m => `<option value="${esc(m.k)}">${esc(m.name)}</option>`).join('')}</select></label> <button class="btn small" id="wl-burn">태우기</button>` : ''}</div>` : ''}

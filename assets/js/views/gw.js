@@ -12,7 +12,7 @@ import { GW_HEAL } from './item.js';
 import { baseOf } from '../hq.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { hexOn, hexBoard, hexGim } from './gw_hex.js';
-import { seaOn, seaBoard, seaGim, seaMemTag, seaState, seaFell, seaDue, seaMoves } from './gw_sea.js';
+import { seaOn, seaBoard, seaGim, seaMemTag, seaState, seaFell, seaDue, seaMoves, mbOn } from './gw_sea.js';
 import { mkugCells, mkugMimic, mkugMemTag, mkugGim, mkugCue } from './gw_mkug.js';
 import { telSnap, telPlay } from './telfx.js';
 import { jobIcon } from '../jobicon.js';
@@ -161,7 +161,9 @@ function countdown() {
 }
 
 const nameOfMember = (s, id) => (s.members || []).find(m => m.id === id)?.name || '';
-const ladder = ph => `<ol class="gw-ladder">${[1, 2, 3, 4].map(p => `<li class="${p === ph ? 'now' : p < ph ? 'done' : ''}" title="${PHASE_AT[p]}"><b>${p}</b><span>${p === 4 && !story() && !hexOn(snap) && !ult() ? bossOf().last : PHASE[p]}</span></li>`).join('')}</ol>`;
+const mbStory = () => { const sp = story() && mbOn(snap) ? storyRules().phases || [] : []; return sp.length && sp.length !== 4 ? { list: sp, i: Math.max(0, sp.indexOf(snap.board?.phase_name)) + 1 } : null; };
+const ladder = ph => { const ms = mbStory(); return ms ? `<ol class="gw-ladder" style="grid-template-columns: repeat(${ms.list.length}, minmax(0, 1fr))">${ms.list.map((n, i) => `<li class="${i + 1 === ms.i ? 'now' : i + 1 < ms.i ? 'done' : ''}"><b>${i + 1}</b><span>${esc(n)}</span></li>`).join('')}</ol>` : ladder4(ph); };
+const ladder4 = ph => `<ol class="gw-ladder">${[1, 2, 3, 4].map(p => `<li class="${p === ph ? 'now' : p < ph ? 'done' : ''}" title="${PHASE_AT[p]}"><b>${p}</b><span>${p === 4 && !story() && !hexOn(snap) && !ult() ? bossOf().last : PHASE[p]}</span></li>`).join('')}</ol>`;
 const tellSize = t => { const n = String(t || '').length; return n > 110 ? 'xxl' : n > 80 ? 'xl' : n > 55 ? 'l' : ''; };
 
 function roundBand(s) {
@@ -204,7 +206,7 @@ function draw() {
   const top = mobileLog() && !done, restoreLog = keepLogScroll(el, top);
   const B = bossOf(), mk = s.boss === 'mukjeok', gg = s.boss === 'gapgwi', by = s.boss === 'baekya', mapped = mk || gg || by || hexOn(s) || seaOn(s);
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('flag', 14)} ${ult() ? `${esc(GD.ultimate?.mode_name || '무용담')}${ugPlace() ? ` · ${esc(ugPlace())}` : ''}` : `${B.arc} · ${B.place}`}</p>
-      <h1>${ult() ? esc(s.board?.ug?.board_name || B.name) : B.name} ${chip(ult() ? (GD.boss?.gwiheo?.modes?.ultimate || '무용담') : modeName(), story() ? 'ok' : 'bad')} <small>${f.status === 'wait' ? '모이는 중' : fight ? `${f.phase}단계 · ${esc(PHASE[f.phase] || '')}` : f.status === 'won' ? B.wonTag || '쓰러뜨림' : B.lostTag || '물러남'}</small></h1></div>
+      <h1>${ult() ? esc(s.board?.ug?.board_name || B.name) : B.name} ${chip(ult() ? (GD.boss?.gwiheo?.modes?.ultimate || '무용담') : modeName(), story() ? 'ok' : 'bad')} <small>${f.status === 'wait' ? '모이는 중' : fight ? (mbStory() ? `${mbStory().i}단계 · ${esc(mbStory().list[mbStory().i - 1])}` : `${f.phase}단계 · ${esc(PHASE[f.phase] || '')}`) : f.status === 'won' ? B.wonTag || '쓰러뜨림' : B.lostTag || '물러남'}</small></h1></div>
       <div class="head-actions">${mk && s.board && f.status !== 'wait' ? chip(`빛나는 칸 ${(s.board.lit || []).length}/8 · 이름 획 ${s.board.strokes}/${s.board.max}`, s.board.strokes <= 3 ? 'bad' : 'good') : ''}${f.enrage ? chip(`분노 ${f.enrage}`, 'bad') : ''}${fight ? `<span class="muted small">전체 남은 시간 <span data-until="${esc(f.ends_at)}">…</span></span>` : ''}${s.joined && (fight || f.status === 'wait') ? `<button class="btn small danger keep-label" id="gw-forfeit">${icon('back', 15)}<span>포기</span></button>` : ''}</div></div>
     ${!done ? forfeitVoteHtml(s.vote) : ''}
     ${done ? resultHtml(f, s) : ''}
@@ -314,7 +316,7 @@ function resultHtml(f, s) {
   const mine = (s.members || []).find(m => m.id === s.me);
   const won = f.status === 'won';
   const B = bossOf(), fail = BOSS_RULES()?.fail || { dur: 10, er: 10 };
-  return `<section class="panel raid-result-panel"><div class="panel-body">${resultBox(won, ult() ? ugTitle(won, s) : won ? B.win : B.lose, `<p class="small">${f.round}라운드 · ${ult() ? esc(s.board?.ug?.act_name || '') : PHASE[f.phase] || ''}${won ? '' : `까지 · ${esc(B.hpName || '주인')} 체력 ${fmt.num(f.hp)} / ${fmt.num(f.max_hp)} 남음`}${mine ? ` · 준 피해 ${fmt.num(mine.dmg)} · ${seaFell(s, mine.id) ? esc(SEA_BOSS.common.fellRes) : `물러난 횟수 ${(s.members || []).length === 1 && s.falls_cap ? Math.min(mine.falls || 0, s.falls_cap) : mine.falls || 0}`}` : ''}</p>
+  return `<section class="panel raid-result-panel"><div class="panel-body">${resultBox(won, ult() ? ugTitle(won, s) : won ? B.win : B.lose, `<p class="small">${f.round}라운드 · ${ult() ? esc(s.board?.ug?.act_name || '') : mbStory() ? esc(mbStory().list[mbStory().i - 1]) : PHASE[f.phase] || ''}${won ? '' : `까지 · ${esc(B.hpName || '주인')} 체력 ${fmt.num(f.hp)} / ${fmt.num(f.max_hp)} 남음`}${mine ? ` · 준 피해 ${fmt.num(mine.dmg)} · ${seaFell(s, mine.id) ? esc(SEA_BOSS.common.fellRes) : `물러난 횟수 ${(s.members || []).length === 1 && s.falls_cap ? Math.min(mine.falls || 0, s.falls_cap) : mine.falls || 0}`}` : ''}</p>
     <p class="small">${ult() ? ugResult(won, s) : story() ? (won ? '보상은 알림으로 보냈습니다(처음 이겼을 때만 전을 받습니다).' : '이야기판은 밀려나도 잃는 것이 없습니다. 숨을 고르고 다시 서세요.') : won ? '보상은 알림으로 보냈습니다(처치 인정·보상은 하루 한 번, 그 뒤로는 보상 없이 다시 설 수 있습니다).' : `장착 장비가 ${fail.dur}% 닳고 침식이 ${fail.er} 올랐습니다. 바로 다시 도전할 수 있습니다.`} 아래 전투 기록에서 라운드마다 무엇이 있었는지 되짚어 볼 수 있습니다.</p>
     <a class="btn small" href="#/gw${s.boss && s.boss !== 'gwiheo' ? `/${s.boss}` : ''}">처음으로</a>`, ult() ? '' : esc(B.after?.[won ? 'won' : 'lost'] || ''))}</div></section>`;
 }
