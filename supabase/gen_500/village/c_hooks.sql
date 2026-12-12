@@ -30,6 +30,9 @@ select pg_temp.yh_fix('world_field_snapshot', array[
 select pg_temp.yh_fix('world_map_me', array[
   $a$'care',care,$a$,
   $a$'care',care,'village',public.world_village_where(),$a$]);
+select pg_temp.yh_fix('world_map_snapshot', array[
+  $a$'current_region_id',current_region,$a$,
+  $a$'current_region_id',current_region,'village',public.world_village_where(),$a$]);
 
 select pg_temp.yh_fix('world_title_rule_ok', array[
   $a$ELSIF p_rule ? 'mentor' THEN RETURN public.world_mentor_rule_count(p_owner, p_rule) >= n;$a$,

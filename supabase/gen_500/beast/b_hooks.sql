@@ -117,6 +117,9 @@ grant execute on function public.world_beast_where() to authenticated;
 select pg_temp.yh_fix('world_map_me', array[
   $a$'care',care,$a$,
   $a$'care',care,'beast',public.world_beast_where(),$a$]);
+select pg_temp.yh_fix('world_map_snapshot', array[
+  $a$'current_region_id',current_region);$a$,
+  $a$'current_region_id',current_region,'beast',public.world_beast_where());$a$]);
 
 
 select pg_temp.yh_fix('world_hud_snapshot', array[
