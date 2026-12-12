@@ -278,6 +278,7 @@ function town(s, roster) {
     ['board', 'scroll', '의뢰 게시판', '사건과 상시 의뢰'],
     ['focus', 'eye', FOCUS.name, store.hud?.focus?.l > 0 ? FOCUS.left(store.hud.focus) : '채집·낚시에서 노릴 재료 고르기'],
     ['tourney', 'sword', '비무 방', '야행 비무회 신청·대진표·관람'],
+    r.region_id === GAMEDATA.well?.region ? ['well', 'compass', '깊은 우물', `Lv.${GAMEDATA.well.lv} · 도해록 15장 뒤 · 끝없이 내려가는 층`] : null,
     LANTERN.isPort(r.region_id) ? ['lantern', 'lantern', '등불 편지', LANTERN.tile] : null,
     HFEAST.isPort(r.region_id) ? ['hfeast', 'bowl', '나눔 잔칫상', HFEAST.tile] : null,
     realmTile(r.region_id),
@@ -327,7 +328,7 @@ function staminaBox(st) {
         </div>`;
 }
 
-const fightBack = () => { const f = store.hud?.fight, k = f && FIGHT_KINDS[f.kind]; return k ? `<a class="tile danger" href="#/${k.route}/${esc(f.id)}" title="${esc(`${k.label}${f.name ? ` · ${f.name}` : ''}`)}">${icon(f.kind === 'bijang' ? 'chest' : 'sword', 22)}<span>${f.kind === 'bijang' ? '비장고로' : '싸움으로'}</span></a>` : ''; };
+const fightBack = () => { const f = store.hud?.fight, k = f && FIGHT_KINDS[f.kind]; return k ? `<a class="tile danger" href="#/${k.route}/${esc(f.id)}" title="${esc(`${k.label}${f.name ? ` · ${f.name}` : ''}`)}">${icon(f.kind === 'bijang' ? 'chest' : f.kind === 'well' ? 'compass' : 'sword', 22)}<span>${f.kind === 'bijang' ? '비장고로' : f.kind === 'well' ? '우물로' : '싸움으로'}</span></a>` : ''; };
 const bjHere = s => (store.hud?.bijang?.maps || []).find(m => m.status === 'open' && m.region_id === s.region?.region_id);
 async function digBijang(b, s) {
   const m = bjHere(s); if (!m) return;
@@ -676,6 +677,7 @@ function openFacility(k, s) {
   if (k === 'board') return window.yahangGo('log', 'commission');
   if (k === 'faction') return window.yahangGo('char', 'faction');
   if (k === 'tourney') return window.yahangGo('tourney');
+  if (k === 'well') return window.yahangGo('well');
   if (k === 'port') return window.yahangGo('port');
   if (k === 'records') return import('./legacy.js').then(x => x.openLegacyRecords());
   if (k === 'inn') return openRest(s.region);

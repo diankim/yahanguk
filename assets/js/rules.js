@@ -184,8 +184,26 @@ export const FIGHT_KINDS = {
   gw: { route: 'gw', label: '우두머리와 싸우는 중' },
   pfight: { route: 'pfight', label: '파티 토벌' },
   bijang: { route: 'bijang', label: '비장고' },
+  well: { route: 'well', label: '깊은 우물' },
 };
 export const onFightRoute = (h = location.hash) => Object.values(FIGHT_KINDS).some(k => h.startsWith(`#/${k.route}`));
+const WL = GD.well || { lv: 55, entry_day: 3, bottom: 200, stone: 10, slots: 5, carry: 2, party_max: 4, aura: { max: 5, dealt: 2, taken: 2, burn: 3 }, mechs: {}, tools: {}, tangles: [], words: [], relics: [], tokens: { per: 10 }, num: {} };
+export const WELL = {
+  rules: WL,
+  mech: k => WL.mechs?.[k] || { name: k },
+  tool: k => WL.tools?.[k] || { name: k },
+  relic: k => (WL.relics || []).find(r => r.k === k) || { name: k },
+  rule: `Lv.${WL.lv}·도해록 15장을 마친 조사원이 밤울림골 마른 우물로 혼자 또는 파티원 ${WL.party_max}명까지 내려갑니다. 들어가기는 한국 시각 하루 ${WL.entry_day}번(비장고와 따로 셈), 한 번 들어가면 나오거나 모두 쓰러질 때까지 시간 제한 없이 이어서 내려갑니다.`,
+  floor: `층마다 수법이 걸립니다(1~9층 하나, 10층부터 둘, 50층부터 셋, 120층부터 넷). 수법 둘이 겹치면 새 규칙(얽힘)이 생깁니다. 10층마다 우두머리 방과 쉼돌, 끝자리가 5인 층은 쉬는 방입니다. 바닥은 ${WL.bottom}층.`,
+  tools: `우물 도구는 우물 안에서만 씁니다(가방에 안 들어감). 손에 ${WL.slots}칸까지, 새 바퀴를 시작할 때 도구함에서 ${WL.carry}개를 골라 들고 갑니다. 층을 넘길 때마다 상자에서 셋 가운데 하나를 고릅니다.`,
+  save: `쓰러지거나 나와도 쉼돌·손에 든 도구·우물 기운은 저장되고, 다음에는 닿은 쉼돌 다음 층부터 시작합니다(파티는 모두가 닿은 가장 얕은 쉼돌). 「새로 시작」을 고르면 저장을 지우고 1층부터. 바닥에 닿으면 저장·도구함·쉼돌이 모두 처음으로 돌아가고, 바퀴 수·기록·칭호만 남습니다.`,
+  aura: `우물 기운은 그 바퀴 안에서만 쌓입니다(${WL.aura.max}겹까지, 겹마다 주는 피해 +${WL.aura.dealt}%·받는 피해 −${WL.aura.taken}%). 우두머리를 쓰러뜨리거나 갈림길의 어려운 길을 넘기면 한 겹. ${WL.aura.burn}겹을 태우면 그 층 수법 하나를 끕니다(우두머리 방 빼고, 쉼돌 구간마다 한 번).`,
+  token: `우물 징표는 나올 때 내려간 ${WL.tokens?.per ?? 10}층마다 하나, 그 바퀴에서 처음 쓰러뜨린 우두머리마다 하나, 「이번 주 물살」 수법이 걸린 층을 넘길 때마다 하나씩 쌓입니다. 가방에 들어가지 않고 수만 쌓입니다.`,
+  mark: '우물에서 쓰러지면 그 층에 낱말을 이은 한마디를 남길 수 있습니다. 그 층을 지나는 다른 조사원이 「도움이 됐다」를 누르면 남긴 사람이 다음 도전에 우물 기운 한 겹을 안고 들어갑니다(한 표시에 하루 한 번).',
+  result: { bottom: '우물 바닥에 닿았습니다', lost: '모두 쓰러지거나 물러났습니다', exit: '우물을 나섰습니다', away: '자리를 비워 우물 길이 닫혔습니다', none: '들어간 사람이 없었습니다' },
+  out: { down: '쓰러져 빠짐', fled: '물러나 빠짐', gone: '자리를 비워 빠짐', exit: '나섬', bottom: '바닥에 닿음', none: '들지 못함' },
+  phase: { gather: '어귀에 모이는 중', fight: '파수꾼과 싸우는 중', trap: '숨은 덫', lock: '잠긴 문', mimic: '수상한 상자', chest: '상자와 계단', rest: '쉬는 방', done: '정리하는 중', end: '끝남' },
+};
 const BJ = GD.bijang || { entry_day: 3, rooms: 5, party_max: 4, hold: 1, maps: [] };
 export const BIJANG = {
   rule: `비장도 한 장으로 함께 선 이(${BJ.party_max}명까지) 모두가 상자를 굴립니다. 비장고 들어가기는 한 사람이 한국 시각 하루 ${BJ.entry_day}번까지(내 지도·남의 지도·혼자 모두 합쳐)이고, 다 쓴 사람은 숨은 문이 열려도 들지 못합니다(파수꾼 싸움·첫 상자는 받음).`,

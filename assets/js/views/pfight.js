@@ -109,6 +109,7 @@ function draw() {
         <div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div>
         ${fight ? `<div class="pf-turn ${s.my_turn ? 'mine' : ''}">${s.my_turn ? `${icon('sword', 15)}<b>내 차례입니다</b><span>행동을 고르면 바로 풀립니다</span>` : `${icon('hourglass', 15)}<b>${esc(cur?.name || '…')}의 차례</b><span>고르기를 기다리는 중</span>`}</div>${turnLine}
           <div class="intent lvl-${intent[2]}">${icon(intent[2] >= 2 ? 'flame' : 'eye', 18)}<div><b>다음 행동 · ${esc(intent[0])}</b><span>${esc(intent[1])}${tgt ? ` · 노리는 사람: <b>${esc(tgt.name)}</b>${s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)'}` : ''}</span></div></div>` : ''}
+        ${s.well && !ended() ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
       </div></section>
       ${playing ? actHtml(s, b, c) : ''}`)}
@@ -159,10 +160,21 @@ function fillItems(box) {
 function resultHtml(s) {
   const ok = s.status === 'won';
   return resultBox(ok, ok ? `${esc((s.monster || '요괴') + "을(를)")} 함께 쓰러뜨렸습니다` : s.status === 'cancelled' ? '합류한 동료가 없어 혼자 싸웁니다' : '싸움이 끝났습니다',
-    `<p class="small">${ok ? '보상은 각자 받았습니다(기록에 적힘).' : ''}</p>${s.bijang ? `<a class="btn small primary" href="#/bijang/${esc(s.bijang)}">${icon('chest', 14)}<span>비장고로</span></a> ` : ''}<a class="btn small" href="#/home">현장으로</a>`);
+    `<p class="small">${ok ? '보상은 각자 받았습니다(기록에 적힘).' : ''}</p>${s.bijang ? `<a class="btn small primary" href="#/bijang/${esc(s.bijang)}">${icon('chest', 14)}<span>비장고로</span></a> ` : ''}${s.well ? `<a class="btn small primary" href="#/well/${esc(s.well.run)}">${icon('compass', 14)}<span>우물로</span></a> ` : ''}<a class="btn small" href="#/home">현장으로</a>`);
+}
+
+function wellBand(w) {
+  return `<div class="wl-band"><p class="small">${icon('compass', 14)} 깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''} · 우물 기운 ${w.aura}겹 <a href="#/well/${esc(w.run)}">우물 보기</a></p>
+    ${(w.mechs || []).length ? `<div class="wl-mechs">${w.mechs.map(m => `<span class="wl-mech ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}${m.off ? ' · 꺼짐' : ''}</span>`).join('')}</div>` : ''}
+    ${(w.tangles || []).map(t => `<p class="wl-tangle small"><b>얽힘 · ${esc(t.name)}</b> ${esc(t.desc)}</p>`).join('')}
+    <div class="wl-tools">${(w.hand || []).map(t => `<button type="button" class="wl-tool ${t.used ? 'used' : ''}" data-wlu="${esc(t.k)}" data-tip="${esc(t.desc || '')}" ${t.used ? 'disabled' : ''}><b>${esc(t.name)}</b><small>${t.use === 'floor' ? '층마다' : '한 번'}${w.arm?.[t.k] ? ' · 준비됨' : ''}</small></button>`).join('')}
+      ${w.can_call ? '<button type="button" class="btn small" id="wl-call">이름 부르기</button>' : ''}</div></div>`;
 }
 
 function bind() {
+  const wl = (k, arg = {}) => async () => { await rpc('world_well_act', { p_act: k, p_arg: { run: snap.well.run, ...arg } }); return rpc('world_pfight_snapshot', { p_fight: fid }); };
+  $$('[data-wlu]', el).forEach(x => x.onclick = () => run(x, wl('use', { tool: x.dataset.wlu })));
+  const wc = $('#wl-call', el); if (wc) wc.onclick = () => run(wc, wl('call'));
   const b = $('#pf-begin', el); if (b) b.onclick = () => run(b, () => rpc('world_pfight_begin', { p_fight: fid }));
   const j = $('#pf-join', el); if (j) j.onclick = () => run(j, async () => { const { staminaRetry } = await import('./item.js'); await staminaRetry(() => rpc('world_pfight_join', { p_fight: fid })); return rpc('world_pfight_snapshot', { p_fight: fid }); });
   $$('[data-pf]', el).forEach(x => x.onclick = () => run(x, () => rpc('world_pfight_act', { p_fight: fid, p_action: x.dataset.pf, p_item: null })));

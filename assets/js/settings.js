@@ -63,7 +63,7 @@ export function bindCrop(root, onReady) {
 let notes = [], bell, notesLive = false;
 const selfSoon = throttle(() => loadCharacter({ hud: true }).catch(() => {}).then(() => emit('changed', { name: 'world_notice' })), 5000);
 const shown = new Set();
-const POP_KINDS = new Set(['ride_request', 'party_exp_offer', 'party_expedition', 'party_invite', 'expedition_done', 'bag_overflow', 'trade_offer', 'friend_request', 'circle_invite', 'bond_request', 'bond_broken', 'bond_accepted', 'spar_request', 'spar_result', 'tourney_start', 'raid_invite', 'raid_vote', 'gw_vote', 'gw_invite', 'pfight_invite', 'tourney_partner', 'bond_wedding_ask', 'wedding_invite', 'yohwa', 'guide', 'trade_board', 'trade_raid']);
+const POP_KINDS = new Set(['ride_request', 'well', 'party_exp_offer', 'party_expedition', 'party_invite', 'expedition_done', 'bag_overflow', 'trade_offer', 'friend_request', 'circle_invite', 'bond_request', 'bond_broken', 'bond_accepted', 'spar_request', 'spar_result', 'tourney_start', 'raid_invite', 'raid_vote', 'gw_vote', 'gw_invite', 'pfight_invite', 'tourney_partner', 'bond_wedding_ask', 'wedding_invite', 'yohwa', 'guide', 'trade_board', 'trade_raid']);
 export function mountNotifications(btn) {
   bell = btn;
   bell.onclick = openNotifications;
@@ -187,6 +187,7 @@ function noteActs(n) {
   if (n.kind === 'yohwa' || n.kind === 'erosion_warn') return `<a class="btn primary small" href="#/char" data-pop-close>상태 보기</a>`;
   if (n.kind === 'expedition_done') return `<a class="btn primary small" href="#/home" data-go-exp="${esc(n.id)}">결과 보기</a>`;
   if (n.kind === 'pet_skin') return `<button class="btn primary small" data-goto="${esc(n.id)}" data-to="house">동무 보기</button>`;
+  if (n.kind === 'well') return `<button class="btn primary small" data-goto="${esc(n.id)}" data-to="well${n.payload?.run_id ? `/${esc(n.payload.run_id)}` : ''}">${n.payload?.join ? '우물 길 보기' : '우물 보기'}</button>`;
   if (n.kind === 'bijang' && n.payload?.run_id) return `<button class="btn primary small" data-goto="${esc(n.id)}" data-to="bijang/${esc(n.payload.run_id)}">비장고 보기</button>`;
   const go = GO_KIND[n.kind] || (/^bond_/.test(n.kind) ? 'party' : /^faction/.test(n.kind) ? 'char/faction' : /^(housing_|pet_)/.test(n.kind) ? 'house' : '');
   if (go) return `<button class="btn primary small" data-goto="${esc(n.id)}" data-to="${esc(go)}">보러 가기</button>`;

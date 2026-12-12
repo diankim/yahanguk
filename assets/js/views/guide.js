@@ -6,7 +6,7 @@ import { MAJOR_FACTIONS } from './common.js';
 import { bindSearch } from './itempick.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
-import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE } from '../rules.js';
+import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE, WELL } from '../rules.js';
 import { FOCUS, QUEST_CAP, WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, BOT, MERIT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
@@ -1739,6 +1739,13 @@ const S = [
       <li><b>보상</b>: 이기면 각자 혼자 토벌과 같은 보상을 받고, 전리품은 저마다 굴립니다. 경험치는 함께한 사람 한 명마다 +10%, 3명까지입니다.</li>
       <li>피해 기록판에 각자 준 피해·받은 피해·회복이 보입니다.</li>
     </ul>`],
+  ['well', '깊은 우물', `${(() => { const W = WELL.rules || {}, m = Object.values(W.mechs || {}), t = Object.values(W.tools || {}), g = W.tangles || []; return `
+    <p>밤울림골 마을 한가운데 마른 우물 밑으로 끝없이 내려가는 층이 있습니다. 층마다 물의 수법이 걸리고, 우물 안에서만 쓰는 도구로 그 수법을 풉니다.</p>
+    <ul><li>${esc(WELL.rule)}</li><li>${esc(WELL.floor)}</li><li>${esc(WELL.tools)}</li><li>${esc(WELL.save)}</li><li>${esc(WELL.aura)}</li><li>${esc(WELL.token)}</li><li>${esc(WELL.mark)}</li>
+      <li>층을 지키는 파수꾼과는 파티 토벌과 같은 차례 싸움을 합니다(혼자여도 됩니다). 싸움 화면에서 우물 도구를 쓸 수 있습니다.</li></ul>
+    <table class="guide-table"><thead><tr><th>수법</th><th>하는 일</th><th>대처</th></tr></thead><tbody>${m.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.desc || '')}</td><td>${esc(x.solve || '')}</td></tr>`).join('')}</tbody></table>
+    <table class="guide-table"><thead><tr><th>도구</th><th>쓰임</th><th>효과</th></tr></thead><tbody>${t.map(x => `<tr><td>${esc(x.name)}</td><td>${x.use === 'floor' ? '층마다 한 번' : '한 번 쓰면 사라짐'}</td><td>${esc(x.desc || '')}</td></tr>`).join('')}</tbody></table>
+    <table class="guide-table"><thead><tr><th>얽힘</th><th>겹친 수법</th><th>새 규칙</th></tr></thead><tbody>${g.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(WELL.mech(x.a).name)} + ${esc(WELL.mech(x.b).name)}${x.hard ? ' · 깊은 층' : ''}</td><td>${esc(x.desc || '')}</td></tr>`).join('')}</tbody></table>`; })()}`],
   ['bijang', '비장도와 비장고', `${(() => { const B = GD.bijang || {}, maps = B.maps || [], f = B.final || {}, t = B.titles || [1, 5, 20]; return `
     <p>명부 정리 전에 사람들이 이름을 지키려 재물과 함께 흙에 묻은 곳간을 비장고(祕藏庫), 그 자리를 그린 옛 그림을 비장도(祕藏圖)라 합니다.</p>
     <ul>
@@ -2657,7 +2664,7 @@ const S = [
 const GROUPS = [
   ['basic', '처음', 'spark', ['lore-world', 'start', 'screen', 'quests', 'growth-note', 'notify']],
   ['world', '세계·이동', 'map', ['world', 'gwiheo', 'mukjeok', 'deungdo', 'geonneo', 'village', 'mount', 'safe', 'weather']],
-  ['battle', '탐색·전투', 'sword', ['combat', 'monsters', 'fights', 'pfight', 'bijang', 'raid', 'mkboss', 'ggboss', 'byboss', 'dhboss', 'duboss', 'ugboss', 'gear', 'gearset', 'durability', 'survival']],
+  ['battle', '탐색·전투', 'sword', ['combat', 'monsters', 'fights', 'pfight', 'bijang', 'well', 'raid', 'mkboss', 'ggboss', 'byboss', 'dhboss', 'duboss', 'ugboss', 'gear', 'gearset', 'durability', 'survival']],
   ['life', '생활', 'leaf', ['gather', 'meisho', 'lifeskill', 'lifeslot', 'fishing', 'cooking', 'craft']],
   ['home', '별채', 'home', ['house', 'yard', 'masil', 'garden', 'cabin', 'furn', 'portrait', 'pets', 'look', 'outfit']],
   ['exp', '원정', 'flame', ['expedition', 'expskill', 'idle']],

@@ -125,6 +125,7 @@ def build(dsn):
     d['bot'] = q(dsn, "select world_bot_rules()")
     d['ultimate'] = q(dsn, "select world_ultimate_rules() || jsonb_build_object('boards', (select jsonb_object_agg(k, v || jsonb_build_object('place', (select r.region_name from world_map_regions r where r.region_id = v ->> 'region'))) from jsonb_each(world_ultimate_rules() -> 'boards') e(k, v)))")
     d['bijang'] = q(dsn, "select world_bijang_rules()")
+    d['well'] = q(dsn, "select world_well_rules()")
     d['jobSkills'] = q(dsn, "select jsonb_object_agg(k, jsonb_build_object('name', v ->> 'name', 'desc', v ->> 'desc')) from jsonb_each(world_job_skill_rules()) e(k, v)")
     # 대세력: 가입 받는 곳·세력 안전지대·관계 기준값
     d['factionJoin'] = q(dsn, f"select json_object_agg(f, world_faction_join_regions(f)) from unnest({jarr(FACTION_KEYS)}) f")
