@@ -2571,7 +2571,8 @@ b.contest { color: var(--warn); font-weight: 600; }
 .pf-order li.foe { display: inline-flex; gap: 2px; align-items: center; border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); color: var(--bad); }
 .raid-act.my-turn { border-color: var(--accent); }
 .raid-wrap .raid-buttons.pf-btns { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.raid-wrap .raid-buttons.pf-btns .btn { padding-inline: 4px; }
+.raid-wrap .raid-buttons.pf-btns .btn { padding-inline: 4px; flex-direction: column; gap: 2px; height: auto; min-height: 46px; }
+.raid-wrap .raid-buttons.pf-btns .btn span { word-break: keep-all; }
 /* 귀허의 주인: 같은 칸 배치, 단추 넷, 고른 대상(물품·정화)은 포인트색 테두리 */
 .raid-mem.pf-mem li.pick .mem-pick { outline: 2px solid var(--accent); outline-offset: -1px; }
 .gw-wrap .raid-mem.pf-mem .mem-pick:not(:disabled) { cursor: pointer; }
