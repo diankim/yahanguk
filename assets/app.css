@@ -4557,6 +4557,8 @@ b.dried { color: #c98a2b; }
   .gw-wrap.map.playing .mk-duo :is(.gg-wrap, .gg-map) { width: clamp(220px, min(100cqi - 170px, 250px + 100vh - 610px), 340px); }
   .gw-wrap.map.playing .mk-duo :is(.by-wrap, .by-map) { width: clamp(150px, min(100cqi - 170px, 100vh - 390px), 400px); }
   .gw-wrap.map.playing .mk-duo :is(.hx-wrap, .hx-info, .hx-map, .sea-wrap, .sea-map) { width: clamp(150px, min(100cqi - 170px, 100vh - 420px), 400px); }
+  .gw-wrap.map.playing .mk-duo :is(.mb-wrap, .mb-map) { width: clamp(150px, min(100cqi - 170px, (100vh - 420px) * 0.92), 380px); }
+  .gw-wrap.map.playing .mk-duo :is(.mb-wrap:has(.mb-map.sugyeja), .mb-map.sugyeja) { width: clamp(150px, min(100cqi - 170px, (100vh - 420px) * 0.8), 360px); }
   .gw-wrap.map.playing .coop-btn small { display: none; }
   .gw-wrap.map.playing .gw-gim { margin-top: 4px; padding: 3px 6px; }
   .gw-wrap.map.playing .gw-gim .btn { min-height: 32px; }
