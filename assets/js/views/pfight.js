@@ -8,6 +8,7 @@ import { mountMeter } from './meter.js';
 import { clearFightNotes } from '../settings.js';
 import { fightFx } from '../inkfx.js';
 import { helpLine } from '../tips.js';
+import { WELL } from '../rules.js';
 
 const OUT = { won: '이김', down: '쓰러짐', fled: '달아남', gone: '빠짐', done: '끝' };
 const trayIds = () => trayList({}, Infinity).map(([k]) => k);
@@ -160,7 +161,7 @@ function fillItems(box) {
 function resultHtml(s) {
   const ok = s.status === 'won';
   return resultBox(ok, ok ? `${esc((s.monster || '요괴') + "을(를)")} 함께 쓰러뜨렸습니다` : s.status === 'cancelled' ? '합류한 동료가 없어 혼자 싸웁니다' : '싸움이 끝났습니다',
-    `<p class="small">${ok ? '보상은 각자 받았습니다(기록에 적힘).' : ''}</p>${s.bijang ? `<a class="btn small primary" href="#/bijang/${esc(s.bijang)}">${icon('chest', 14)}<span>비장고로</span></a> ` : ''}${s.well ? `<a class="btn small primary" href="#/well/${esc(s.well.run)}">${icon('compass', 14)}<span>우물로</span></a> ` : ''}<a class="btn small" href="#/home">현장으로</a>`);
+    `<p class="small">${s.well ? esc(WELL.noLoot) : ok ? '보상은 각자 받았습니다(기록에 적힘).' : ''}</p>${s.bijang ? `<a class="btn small primary" href="#/bijang/${esc(s.bijang)}">${icon('chest', 14)}<span>비장고로</span></a> ` : ''}${s.well ? `<a class="btn small primary" href="#/well/${esc(s.well.run)}">${icon('compass', 14)}<span>우물로</span></a> ` : ''}<a class="btn small" href="#/home">현장으로</a>`);
 }
 
 function wellBand(w) {

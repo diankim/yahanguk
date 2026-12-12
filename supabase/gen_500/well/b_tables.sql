@@ -16,7 +16,11 @@ create table if not exists public.world_well_state (
   tokens int not null default 0,
   aura_next int not null default 0,
   marks jsonb not null default '[]'::jsonb,
+  got jsonb not null default '{}'::jsonb,
+  bought jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now());
+alter table public.world_well_state add column if not exists got jsonb not null default '{}'::jsonb;
+alter table public.world_well_state add column if not exists bought jsonb not null default '[]'::jsonb;
 create table if not exists public.world_well_records (
   week date not null, owner_id uuid not null, size smallint not null, floor int not null, at timestamptz not null default now(),
   primary key (week, owner_id, size));

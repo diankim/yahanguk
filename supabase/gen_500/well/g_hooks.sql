@@ -85,3 +85,41 @@ select pg_temp.yh_fix('world_title_award_check', array[
   $a$    IF r ? 'beast' AND p_event_type IS NOT NULL AND p_event_type <> 'beast' THEN CONTINUE; END IF;$a$,
   $a$    IF r ? 'beast' AND p_event_type IS NOT NULL AND p_event_type <> 'beast' THEN CONTINUE; END IF;
     IF r ? 'well' AND p_event_type IS NOT NULL AND p_event_type <> 'well' THEN CONTINUE; END IF;$a$]);
+
+select pg_temp.yh_fix('world_battle_action(text,text)', array[
+  $a$mt := CASE WHEN coalesce((a.pfx ->> 'borrowed')::boolean, false) THEN$a$,
+  $a$mt := CASE WHEN coalesce((a.pfx ->> 'borrowed')::boolean, false) OR coalesce((a.pfx ->> 'well')::boolean, false) OR coalesce(current_setting('yh.well', true), '') = '1' THEN$a$,
+  $a$sig := public.world_gear_roll(m.mechanic_key, a.mlevel, a.rank, rare);$a$,
+  $a$sig := CASE WHEN coalesce((a.pfx ->> 'well')::boolean, false) OR coalesce(current_setting('yh.well', true), '') = '1' THEN NULL ELSE public.world_gear_roll(m.mechanic_key, a.mlevel, a.rank, rare) END;$a$,
+  $a$lines := lines || jsonb_build_array('이야기를 따라 흘러든 요괴라 거둘 것이 남지 않았다.');$a$,
+  $a$lines := lines || jsonb_build_array('이야기를 따라 흘러든 요괴라 거둘 것이 남지 않았다.');
+    ELSIF coalesce((a.pfx ->> 'well')::boolean, false) OR coalesce(current_setting('yh.well', true), '') = '1' THEN
+      loot := '{}'::jsonb; xp := -12; gil_gain := 0;
+      lines := lines || jsonb_build_array('우물 속 파수꾼은 물에 풀려 거둘 것이 남지 않았다.');$a$,
+  $a$'first_aid', coalesce((v_pfx ->> 'u_fa')::int, 0))));$a$,
+  $a$'first_aid', coalesce((v_pfx ->> 'u_fa')::int, 0))) || CASE WHEN coalesce((a.pfx ->> 'well')::boolean, false) OR coalesce(current_setting('yh.well', true), '') = '1' THEN '{"well": true}'::jsonb ELSE '{}'::jsonb END);$a$]);
+
+select pg_temp.yh_fix('world_event_char_apply', array[
+  $a$when 'supply' then 3 when 'craft_refine' then 18 when 'rest' then 2 else 0 end;$a$,
+  $a$when 'supply' then 3 when 'craft_refine' then 18 when 'rest' then 2 else 0 end;
+  if k = 'combat' and coalesce((p ->> 'well')::boolean, false) then award := 0; end if;$a$]);
+select pg_temp.yh_fix('world_housing_event_trg', array[
+  $a$if new.actor_id is null or coalesce((p ->> 'borrowed')::boolean, false) then return new; end if;$a$,
+  $a$if new.actor_id is null or coalesce((p ->> 'borrowed')::boolean, false) or coalesce((p ->> 'well')::boolean, false) then return new; end if;$a$]);
+select pg_temp.yh_fix('world_gwiryeong_roll', array[
+  $a$if new.actor_id is null or coalesce((new.payload ->> 'borrowed')::boolean, false) then return new; end if;$a$,
+  $a$if new.actor_id is null or coalesce((new.payload ->> 'borrowed')::boolean, false) or coalesce((new.payload ->> 'well')::boolean, false) then return new; end if;$a$]);
+
+select pg_temp.yh_fix('world_pet_skin_prog', array[
+  $a$  elsif by_ = 'craft' then$a$,
+  $a$  elsif by_ = 'well' then
+    select coalesce(max(s.laps), 0) into v from public.world_well_state s where s.owner_id = p_uid;
+  elsif by_ = 'craft' then$a$]);
+
+select pg_temp.yh_fix('world_housing_snapshot', array[
+  $a$'drawings', public.world_drawing_room(uid, h.wall),$a$,
+  $a$'drawings', public.world_drawing_room(uid, h.wall), 'well', (select jsonb_build_object('deep', s.deep, 'relics', (select coalesce(jsonb_agg(r ->> 'k'), '[]'::jsonb) from jsonb_array_elements(s.relics) r)) from public.world_well_state s where s.owner_id = own),$a$]);
+
+select pg_temp.yh_fix('world_hud_snapshot', array[
+  $a$'bijang', public.world_bijang_brief(uid),$a$,
+  $a$'bijang', public.world_bijang_brief(uid), 'pouch', (select jsonb_build_object('well', s.tokens, 'relics', jsonb_array_length(s.relics)) from public.world_well_state s where s.owner_id = uid),$a$]);

@@ -1143,3 +1143,12 @@ def acc_grid(key):
             if ch != '.':
                 g.set(ox + x, oy + y, ch)
     return name, pal, g
+
+
+import well_draft as _WD
+import acc_draft as _AD
+
+TOPS.update(_WD.TOPS)
+BOTTOMS.update(_WD.BOTTOMS)
+ACC.update(_WD.ACC)
+ACC.update(_AD.ACC)

@@ -8,7 +8,7 @@ import { SLOTS, USABLE, openItemInfo, weaponRank } from './item.js';
 import { factionColor } from '../geo.js';
 import { loadBond, bindTokenRow } from '../bond.js';
 import { hit } from '../changes.js';
-import { idleGain, idleXp, IDLE_MINUTES, RESCUE, FACTION_PERK, CARE, SURVIVAL, WHITE_NIGHT, PROJECT, WEAPON_RANK, IDENTITY_NOTE } from '../rules.js';
+import { idleGain, idleXp, IDLE_MINUTES, RESCUE, FACTION_PERK, CARE, SURVIVAL, WHITE_NIGHT, PROJECT, WEAPON_RANK, IDENTITY_NOTE, WELL } from '../rules.js';
 const GROUND_NOTE = `본부에서 · ${SURVIVAL.ground} · ${SURVIVAL.groundEvery}분마다`;
 import { fqPops, fqPopHtml, bindFaction, FQ_PATCHED } from '../factionquest.js';
 import { showLetter } from '../lore.js';
@@ -191,6 +191,17 @@ function openQuickslots(cur, inv, catalog) {
   });
 }
 let lastChange = '';
+function pouchHtml(hud, inv) {
+  const st = store.snaps?.['world_storage_snapshotnull']?.items || null;
+  const stored = id => st ? st.reduce((a, i) => a + (i.item_id === id ? Number(i.qty) || 0 : 0), 0) : 0;
+  const row = (name, n, sub) => `<li><span>${esc(name)}${sub ? ` <small class="muted">${esc(sub)}</small>` : ''}</span><b>${fmt.num(n)}</b></li>`;
+  const pw = hud?.pouch;
+  const rows = [pw ? row('우물 징표', pw.well || 0, `유물 ${pw.relics || 0}점`) : '',
+    ...WELL.pouchTokens().map(t => { const b = Number(inv[t.id] || 0), s = stored(t.id); return b + s ? row(t.name, b + s, s ? `${t.board} · 창고 ${fmt.num(s)}` : t.board) : ''; }),
+    row('노정패', store.character?.mount_tokens || 0, '')].filter(Boolean);
+  return panel('징표 주머니', `<ul class="pouch-list">${rows.join('')}</ul>${helpLine(WELL.pouch, '징표 주머니')}`, { ico: 'token' });
+}
+
 async function status(body) {
   const ch = lastChange; lastChange = '';
   const [sv, hud, prof, inv, , rs, , qsSnap] = await Promise.all([null, load('world_hud_snapshot', undefined, { maxAge: 2000 }).catch(() => null),
@@ -245,7 +256,8 @@ async function status(body) {
           <button class="st-open" data-st="${i}"><b>${esc(x.name)}${x.stacks > 1 ? ` ×${x.stacks}` : ''}</b><small>${esc(x.description || '')}</small></button>
           <span class="muted small" data-left="${new Date(x.expires_at).getTime()}">${fmt.remain(new Date(x.expires_at) - Date.now())}</span></li>`).join('')}</ul>
           <p class="muted small">상태를 누르면 자세한 효과와 치료 방법을 볼 수 있습니다.</p>` : `<p class="muted small">걸린 상태가 없습니다.</p>`}
-      </div></div>`, { ico: 'heart', extra: `<a class="btn small ghost" href="#/bag/equip">장비 손질</a>` })}`;
+      </div></div>`, { ico: 'heart', extra: `<a class="btn small ghost" href="#/bag/equip">장비 손질</a>` })}
+    ${pouchHtml(hud, invItems)}`;
   $$('[data-surv]', body).forEach(b => b.onclick = () => guard(b, () => act('world_survival_action', { p_action: b.dataset.surv })));
   $$('[data-use]', body).forEach(b => b.onclick = async () => {
     const k = b.dataset.use, d = qsDesc(k);

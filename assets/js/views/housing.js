@@ -18,7 +18,7 @@ import { kinLook, kinFace, kinTalk, kinGreet, kinWear, kinRoom, kinGift } from '
 import { KIN } from '../rules.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { loadBond } from '../bond.js';
-import { BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD } from '../rules.js';
+import { BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL } from '../rules.js';
 import { yardDefs, yardEnv, paintYard } from '../housing/yardscene.js';
 
 const DEFS = { FUR, WALL, PAPER, GROUND };
@@ -47,6 +47,7 @@ const findKin = o => houseKin().find(k => k.owner === o);
 
 const HEAD_ICO = () => cabin ? 'ship' : 'home';
 const HEAD_NAME = () => cabin ? (CABIN.name || '객실') : '별채';
+const wellOf = () => snap?.well ? { relics: snap.well.relics || [], stage: WELL.wellStage(snap.well.deep) } : null;
 const isYard = () => !cabin && !!curRoom()?.yard;
 const placeOk = id => { const t = catItem(id)?.equipment_traits; if (cabin) return !!t?.cabin; if (t?.ship_only) return false; return isYard() ? !!t?.yard : t?.yard !== 'only'; };
 const guests = () => (isYard() ? snap?.guests || [] : []).filter(g => PETS[g.id]);
@@ -249,9 +250,9 @@ function paint() {
   if (isYard()) {
     const ye = snap.yard_env || { phase: store.env?.phase?.key, weather: store.env?.weather?.key }, { phase, wx } = yardEnv(ye), env = { phase: ye.phase, weather: ye.weather };
     const fence = PAPER[state.paper]?.scene || 'stone', ground = GROUND[state.ground]?.scene || 'grass';
-    g.putImageData(paintYard(room, () => room.render(state, { sel, bad: false, bg: '#000000', pets: drawn, env, sway: performance.now(), anim: performance.now(), glow: phase !== 'day' }), () => room.render({ paper: state.paper, ground: state.ground, items: [], wall: [] }, { bg: '#000000' }), { phase, wx, fence, ground }), 0, 0);
+    g.putImageData(paintYard(room, () => room.render(state, { sel, bad: false, bg: '#000000', pets: drawn, env, well: wellOf(), sway: performance.now(), anim: performance.now(), glow: phase !== 'day' }), () => room.render({ paper: state.paper, ground: state.ground, items: [], wall: [] }, { bg: '#000000' }), { phase, wx, fence, ground }), 0, 0);
   } else {
-    const img = room.render(state, { sel, bad: false, bg: /^#[0-9a-f]{6}$/i.test(bg) ? bg : '#1b1d24', pets: drawn, drawings: snap.drawings || {}, env: store.env ? { phase: store.env.phase?.key, weather: store.env.weather?.key } : null, anim: performance.now() });
+    const img = room.render(state, { sel, bad: false, bg: /^#[0-9a-f]{6}$/i.test(bg) ? bg : '#1b1d24', pets: drawn, drawings: snap.drawings || {}, well: wellOf(), env: store.env ? { phase: store.env.phase?.key, weather: store.env.weather?.key } : null, anim: performance.now() });
     g.putImageData(img, 0, 0);
   }
   if (pick && hover) ghost(g);

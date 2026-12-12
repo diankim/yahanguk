@@ -189,7 +189,7 @@ export const FIGHT_KINDS = {
   well: { route: 'well', label: '깊은 우물' },
 };
 export const onFightRoute = (h = location.hash) => Object.values(FIGHT_KINDS).some(k => h.startsWith(`#/${k.route}`));
-const WL = GD.well || { lv: 55, entry_day: 3, bottom: 200, stone: 10, slots: 5, carry: 2, party_max: 4, aura: { max: 5, dealt: 2, taken: 2, burn: 3 }, mechs: {}, tools: {}, tangles: [], words: [], relics: [], tokens: { per: 10 }, num: {} };
+const WL = GD.well || { lv: 55, entry_day: 3, bottom: 200, stone: 10, slots: 5, carry: 2, party_max: 4, aura: { max: 5, dealt: 2, taken: 2, burn: 3 }, mechs: {}, tools: {}, tangles: [], words: [], relics: [], tokens: { floor: 1, boss: 3, week: 1 }, shop: [], dye: { price: 25, colors: [], pieces: [] }, yard: { steps: [0] }, first: [], num: {} };
 export const WELL = {
   rules: WL,
   mech: k => WL.mechs?.[k] || { name: k },
@@ -200,7 +200,16 @@ export const WELL = {
   tools: `우물 도구는 우물 안에서만 씁니다(가방에 안 들어감). 손에 ${WL.slots}칸까지, 새 바퀴를 시작할 때 도구함에서 ${WL.carry}개를 골라 들고 갑니다. 층을 넘길 때마다 상자에서 셋 가운데 하나를 고릅니다.`,
   save: `쓰러지거나 나와도 쉼돌·손에 든 도구·우물 기운은 저장되고, 다음에는 닿은 쉼돌 다음 층부터 시작합니다(파티는 모두가 닿은 가장 얕은 쉼돌). 「새로 시작」을 고르면 저장을 지우고 1층부터. 바닥에 닿으면 저장·도구함·쉼돌이 모두 처음으로 돌아가고, 바퀴 수·기록·칭호만 남습니다.`,
   aura: `우물 기운은 그 바퀴 안에서만 쌓입니다(${WL.aura.max}겹까지, 겹마다 주는 피해 +${WL.aura.dealt}%·받는 피해 −${WL.aura.taken}%). 우두머리를 쓰러뜨리거나 갈림길의 어려운 길을 넘기면 한 겹. ${WL.aura.burn}겹을 태우면 그 층 수법 하나를 끕니다(우두머리 방 빼고, 쉼돌 구간마다 한 번).`,
-  token: `우물 징표는 나올 때 내려간 ${WL.tokens?.per ?? 10}층마다 하나, 그 바퀴에서 처음 쓰러뜨린 우두머리마다 하나, 「이번 주 물살」 수법이 걸린 층을 넘길 때마다 하나씩 쌓입니다. 가방에 들어가지 않고 수만 쌓입니다.`,
+  token: `우물 징표는 한 바퀴 안에서 처음 닿는 층마다 ${WL.tokens?.floor ?? 1}개, 우두머리 층이면 ${WL.tokens?.boss ?? 3}개 더, 「이번 주 물살」 수법이 걸린 층이면 ${WL.tokens?.week ?? 1}개 더 받습니다(나올 때 한꺼번에). 쉼돌에서 다시 내려가거나 「새로 시작」으로 같은 층을 또 지나면 받지 않고, 바닥을 찍어 새 바퀴가 되면 다시 받습니다. 가방에 들어가지 않고 수만 쌓이며, 밤울림골 우물 어귀 교환에서만 씁니다.`,
+  noLoot: '우물 속 싸움에서는 전리품·경험치·전이 나오지 않습니다. 층을 넘기면 우물 징표가 쌓입니다.',
+  shopRule: `우물 징표로 옷·장신구·마당 가구를 바꿉니다(같은 것은 한 번만, 밤울림골에서만). 「바닥의 옷」과 바닥 탈은 우물 바닥을 본 조사원만 바꿉니다. 가진 우물 옷 하나에 징표 ${WL.dye?.price ?? 25}개로 물빛(${(WL.dye?.colors || []).map(c => c.name).join('·')}) 가운데 하나를 들여 색이 다른 옷을 한 벌 더 받습니다.`,
+  firstLine: f => f.kind === 'skin' ? `${f.laps}바퀴 · 동무 무늬 「${f.name}」` : `${f.deep}층 · ${f.kind === 'frame' ? '테두리' : f.kind === 'seal' ? '낙관' : '이름 색'} 「${f.name.replace(/^낙관 「|」$/g, '')}」`,
+  shopItem: k => (WL.shop || []).find(x => x.k === k),
+  dyeName: k => (WL.dye?.colors || []).find(c => c.k === k)?.name || k,
+  wellStage: d => Math.max(0, (WL.yard?.steps || [0]).filter(s => (d || 0) >= s).length - 1),
+  relicBook: '우물 바닥(200층)에 닿을 때마다 아직 없는 유물 하나를 건져 기록에 남깁니다. 가방·창고를 차지하지 않고, 마당 가구 「우물 유물 진열장」을 놓으면 저절로 진열되며 열두 점을 다 모으면 진열장이 빛납니다.',
+  pouchTokens: () => Object.values(GD.ultimate?.boards || {}).filter(b => b.token).map(b => ({ id: b.token, name: b.token_name || b.token, board: b.name })),
+  pouch: '우물 징표와 무용담 교환 토큰을 한곳에서 봅니다. 무용담 토큰은 지금처럼 가방·창고에 들어 있고, 수만 모아 보여 줍니다.',
   mark: '우물에서 쓰러지면 그 층에 낱말을 이은 한마디를 남길 수 있습니다. 그 층을 지나는 다른 조사원이 「도움이 됐다」를 누르면 남긴 사람이 다음 도전에 우물 기운 한 겹을 안고 들어갑니다(한 표시에 하루 한 번).',
   result: { bottom: '우물 바닥에 닿았습니다', lost: '모두 쓰러지거나 물러났습니다', exit: '우물을 나섰습니다', away: '자리를 비워 우물 길이 닫혔습니다', none: '들어간 사람이 없었습니다' },
   out: { down: '쓰러져 빠짐', fled: '물러나 빠짐', gone: '자리를 비워 빠짐', exit: '나섬', bottom: '바닥에 닿음', none: '들지 못함' },
