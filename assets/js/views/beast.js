@@ -144,7 +144,7 @@ function openPop(key) {
 
 function draw() {
   if (!el) return;
-  if (!snap.open) { el.innerHTML = head() + `<div class="panel"><p class="muted">${esc(BEAST.closed)}</p></div>`; return; }
+  if (!snap.open) { el.innerHTML = head() + `<section class="panel"><div class="panel-body"><p class="muted">${esc(BEAST.closed)}</p></div></section>`; return; }
   const r = snap.rules || {}, me = snap.me || {}, care = snap.care || {}, st = Math.max(0, care.stage || 0);
   const rd = snap.ride, main = rd?.side === 'main', rHere = main ? snap.mirror_name : snap.region_name, rPrev = main ? rd?.mirror_name : rd?.from_name;
   const ride = rd ? (rd.used ? `<span class="muted small">${esc(BEAST.rideUsed)}</span>` : `<button class="btn small" data-bs="ride" ${rd.at ? '' : 'disabled'} data-here="지름길 타기" title="${esc(BEAST.rideLine(rHere, rPrev))}">${esc(BEAST.ride(rd.at === 'here' ? rPrev : rHere))}</button>`) : '';

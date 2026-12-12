@@ -657,8 +657,8 @@ const S = [
       <li>매운탕·찜·조림·탕·죽 같은 기존 요리에도 식재료가 들어갑니다.</li>
     </ul>
     <h4>세력·권역 특선 음식</h4>
-    <table class="guide-table"><tr><th>세력·권역</th><th>거점</th><th>특선 음식</th><th>기운</th></tr>${(FOOD.specials || []).slice().sort((x, y) => (MAJOR_FACTIONS[x.faction] ? 0 : 1) - (MAJOR_FACTIONS[y.faction] ? 0 : 1)).map(f => `<tr><td>${esc(MAJOR_FACTIONS[f.faction]?.name || REALM_BOND.realmName(f.faction) || f.faction)}</td><td>${esc(f.hub)}</td><td>${(f.items || []).map(i => `${esc(i.name)} Lv${i.lv}`).join(' · ')}</td><td>${esc(f.items?.[0]?.buff || '')}</td></tr>`).join('')}</table>
-    <ul><li>거점 상점이 늘 팝니다(사람마다 품목별 하루 ${FOOD.cap}개). 제작법으로도 만들 수 있고, 그 거점에서 만들면 품질이 오릅니다. 건넛누리 여섯 권역은 그 권역 안전지대 상점이 팝니다.</li></ul>
+    <table class="guide-table"><tr><th>세력·권역</th><th>거점</th><th>특선 음식</th><th>기운</th></tr>${(FOOD.specials || []).slice().sort((x, y) => (MAJOR_FACTIONS[x.faction] ? 0 : 1) - (MAJOR_FACTIONS[y.faction] ? 0 : 1)).map(f => `<tr><td>${esc(MAJOR_FACTIONS[f.faction]?.name || REALM_BOND.realmName(f.faction) || GD.domains?.[f.faction]?.name || f.hub)}</td><td>${esc(f.hub)}</td><td>${(f.items || []).map(i => `${esc(i.name)} Lv${i.lv}`).join(' · ')}</td><td>${esc(f.items?.[0]?.buff || '')}</td></tr>`).join('')}</table>
+    <ul><li>거점 상점이 늘 팝니다(사람마다 품목별 하루 ${FOOD.cap}개). 제작법으로도 만들 수 있고, 그 거점에서 만들면 품질이 오릅니다. 건넛누리는 그 권역 안전지대 상점이 팝니다.</li></ul>
     <h4>새 음식 기운</h4>
     <table class="guide-table"><tr><th>기운</th><th>효과</th><th>지속</th></tr>${(FOOD.status || []).map(t => `<tr><td>${esc(t.name)}</td><td>${esc(effectText(t.effects).join(' · '))}</td><td>${t.min >= 60 ? `${Math.floor(t.min / 60)}시간${t.min % 60 ? ` ${t.min % 60}분` : ''}` : `${t.min}분`}</td></tr>`).join('')}</table>
     <h4>음식 기운</h4>
@@ -999,7 +999,7 @@ const S = [
       <li>바깥 지역마다 답사 지점·채집터(들머리 「어귀의 …」 포함)·원정지·조사 지점이 있고, 새 요괴가 나옵니다. 요괴 레벨 상한은 본토 Lv${GD.level.mon_cap ?? 50}, 건넛누리 Lv${GD.level.cap}입니다.</li>
       <li>건넛누리 어디서나 공용 재료 「흐름 맺힌 정」이 나고, 지역마다 그 고장 재료(야자 껍질 섬유·푸른 소금 결정·화산 유리·강황 뿌리·털소 털 뭉치·연밥 등)가 납니다.</li>
       <li>최고 레벨은 ${GD.level.cap}, 쌓아 둘 수 있는 능력치 포인트는 ${GD.level.stat_points_cap}점까지입니다.</li>
-      <li>9단계 장비는 장착 Lv${(GD.weaponRank?.steps || []).at(-1)?.[0] ?? 53}이고, 9단계 무기·방어구는 지금 직업 전투 기술 ${(GD.weaponRank?.steps || []).at(-1)?.[1] ?? 44}단계부터 낍니다. 건넛누리 재료와 흐름 맺힌 정으로 만들고 달맞이성에서 만들면 품질이 오릅니다. Lv51부터 요괴에게서도 나옵니다. 9단계 생활 도구도 있습니다.</li>
+      <li>9단계 장비는 장착 Lv53이고, 9단계 무기·방어구는 지금 직업 전투 기술 ${(GD.weaponRank?.steps || []).find(x => x[0] === 53)?.[1] ?? 44}단계부터 낍니다. 건넛누리 재료와 흐름 맺힌 정으로 만들고 달맞이성에서 만들면 품질이 오릅니다. Lv51부터 요괴에게서도 나옵니다. 9단계 생활 도구도 있습니다.</li>
       <li>탈것은 제 땅에서만 탑니다(「탈것과 노정패」). 배는 탈것과 따로라 어느 땅에서나 씁니다(「교역선」).</li>
       <li>함께 보기: 「도해수 · 「도해록」 5장」 · 「땅울이 · 「도해록」 13장」 · 「권역 인연」 · 「합동 토벌 · 결전 · 협동 기술」(엉긴 너울) · 「나눔 잔칫상」 · 「등불 편지」.</li>
     </ul>
