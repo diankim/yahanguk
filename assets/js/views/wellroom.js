@@ -1,0 +1,221 @@
+import { esc } from '../core.js';
+import { WELL } from '../rules.js';
+
+const R = WELL.rules;
+
+export const TOOL_ICON = {
+  fan: 'M12 20L4 8a10 10 0 0116 0zM12 20V9M12 20L8 8.5M12 20l4-11.5',
+  bell: 'M7 16v-5a5 5 0 0110 0v5l2 2H5zM10 20a2 2 0 004 0M12 4v2',
+  cake: 'M4 13h16v6H4zM6 13c0-3 2.5-5 6-5s6 2 6 5M8 16h.01M12 16h.01M16 16h.01',
+  echo: 'M8 17a4 4 0 110-8 4 4 0 010 8zM14 8a6 6 0 010 10M17.5 5a10 10 0 010 16',
+  lamp: 'M5 19h14c-1-4-4-6-7-6s-6 2-7 6zM12 10V5M8 10.5l-2-2M16 10.5l2-2',
+  rope: 'M12 6a6 6 0 100 12 6 6 0 000-12zM12 9.5a2.5 2.5 0 100 5M18 12h3l-1 3',
+  morph: 'M6 9c0 6 3 11 6 11s6-5 6-11c-4-2-8-2-12 0zM6 9L4 4l5 3M18 9l2-5-5 3M9 13h2M13 13h2',
+  stake: 'M12 3v13M12 16l-2 5h4zM8 7h8M9 3h6',
+  water: 'M9 3s5 5.5 5 9a5 5 0 01-10 0c0-3.5 5-9 5-9zM15 16h6M18.5 16v3M20.5 16v2',
+  breath: 'M4 10h9a3 3 0 10-3-3M4 14h12a3 3 0 11-3 3M4 18h5',
+  double: 'M9 3h9v14H9zM6 6v15h9M12 8h3M12 12h3',
+  mirror: 'M12 3a5 6 0 100 12 5 6 0 000-12zM12 15v4M8 21h8M10 7l3-1.5',
+  thread: 'M5 5a2 2 0 104 0 2 2 0 00-4 0zM7 7c0 6 10 2 10 8s-8 4-8 6M17 15h.01',
+  channel: 'M3 8c3-3 6 3 9 0s6-3 9 0M3 14c3-3 6 3 9 0M16 12l4 4-4 4',
+  feather: 'M20 4C10 4 5 10 5 19M5 19l-2 2M20 4c0 8-6 12-12 12M10 13l4-4',
+  incense: 'M12 21v-9M9 21h6M12 9c-2-2 2-3 0-6M15.5 9c-1-1 1-2 0-4',
+};
+export const toolIcon = (k, size = 22) => `<svg class="ico wr-ti" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TOOL_ICON[k] || 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'}"/></svg>`;
+
+const useTag = t => WELL.tool(t.k ?? t).use === 'floor' ? (t.used ? '이 층에 씀' : '층마다') : '한 번';
+const toolTip = t => { const d = WELL.tool(t.k ?? t); return `${d.name}\n${d.desc || ''}\n${d.use === 'floor' ? '층마다 한 번 씁니다' : '한 번 쓰면 사라집니다'}`; };
+
+export function toolCard(t, key, opts = {}) {
+  const k = t.k ?? t, d = WELL.tool(k);
+  return `<button type="button" class="wr-tool ${opts.on ? 'on' : ''} ${t.used ? 'used' : ''}" data-${key}="${esc(k)}" ${opts.off ? 'disabled' : ''} title="${esc(toolTip(t))}" aria-label="${esc(d.name)}">
+    ${toolIcon(k)}<b>${esc(d.name)}</b>${opts.noUse ? '' : `<small>${opts.tag || useTag(t)}</small>`}<i class="wr-tq" data-tip="${esc(toolTip(t))}">?</i></button>`;
+}
+
+export function handHtml(me, s, opts = {}) {
+  const hand = me.hand || [], slots = R.slots || 5, aura = me.aura || 0, max = R.aura?.max || 5;
+  const burnable = (s.mechs || []).filter(m => !m.off && m.name !== '???');
+  const cells = [];
+  for (let i = 0; i < slots; i++) cells.push(hand[i] ? toolCard(hand[i], 'use') : '<span class="wr-tool empty" aria-hidden="true"></span>');
+  return `<div class="wr-hand">
+    <div class="wr-hand-row">${cells.join('')}</div>
+    <div class="wr-aura"><span class="wr-aura-l" data-tip="${esc(`우물 기운 ${aura}겹\n${WELL.aura}`)}">${opts.flame}</span><span class="wr-pips" data-tip="${esc(`우물 기운 ${aura}겹\n${WELL.aura}`)}">${Array.from({ length: max }, (_, i) => `<i class="${i < aura ? 'on' : ''} ${i < (R.aura?.burn || 3) ? 'burn' : ''}"></i>`).join('')}</span><b>${aura}</b>
+      ${me.can_burn && burnable.length ? `<button type="button" class="wr-burn" id="wl-burn" title="${esc(`기운 ${R.aura.burn}겹을 태워 이 층 수법 하나를 끕니다`)}">${opts.flame}<span>태우기</span></button>` : ''}</div></div>`;
+}
+
+const P = (x, y, w, h) => `left:${x / 4}%;top:${y / 2.5}%;width:${w / 4}%;height:${h / 2.5}%`;
+const live = attrs => /\bdisabled\b/.test(attrs) || /tabindex="-1"/.test(attrs) ? attrs : attrs.replace(/data-tip=/g, 'title=');
+const obj = (cls, [x, y, w, h], inner, attrs = '', vb = '0 0 40 40') =>
+  `<button type="button" class="wr-o ${cls}" style="${P(x, y, w, h)}" ${live(attrs)}><svg viewBox="${vb}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${inner}</svg></button>`;
+
+const ROOM = `<polygon class="wr-ceil" points="0,0 400,0 275,55 125,55"/>
+  <polygon class="wr-wall" points="0,0 125,55 125,165 0,250"/>
+  <polygon class="wr-wall" points="400,0 275,55 275,165 400,250"/>
+  <polygon class="wr-back" points="125,55 275,55 275,165 125,165"/>
+  <polygon class="wr-floor" points="0,250 400,250 275,165 125,165"/>
+  <g class="wr-seam"><path d="M125 85h150M125 115h150M125 140h150M160 55v30M215 55v30M245 85v30M180 85v30M150 115v25M230 115v25M200 140v25"/>
+  <path d="M0 60L125 95M0 130L125 125M0 195L125 150M400 60L275 95M400 130L275 125M400 195L275 150"/>
+  <path d="M60 250L170 165M140 250L190 165M260 250L210 165M340 250L230 165M40 222h320M80 196h240M105 178h190"/></g>
+  <path class="wr-edge" d="M0 0L125 55M400 0L275 55M0 250L125 165M400 250L275 165"/>
+  <ellipse class="wr-hole" cx="200" cy="14" rx="44" ry="9"/>`;
+
+const DOOR = {
+  closed: '<path class="wr-arch" d="M4 40V16a16 16 0 0132 0v24z"/><path class="wr-dark" d="M8 40V17a12 12 0 0124 0v23z"/><path class="wr-stair" d="M11 37h18M13 33h14M15 29h10"/><g class="wr-leaf l"><path d="M8 40V17a12 12 0 0112-12v35z"/><path class="wr-studs" d="M14 22h.01M14 30h.01"/></g><g class="wr-leaf r"><path d="M32 40V17a12 12 0 00-12-12v35z"/><path class="wr-studs" d="M26 22h.01M26 30h.01"/></g>',
+  open: '<path class="wr-arch" d="M4 40V16a16 16 0 0132 0v24z"/><path class="wr-dark" d="M8 40V17a12 12 0 0124 0v23z"/><path class="wr-stair" d="M10 36h20M12 32h16M14 28h12"/>',
+};
+const doorSvg = (open, extra = '') => `<g class="wr-door-in ${open ? 'is-open' : ''}">${DOOR.closed}${extra}</g>`;
+const LOCK = '<g class="wr-lock"><rect x="15" y="21" width="10" height="9" rx="1.5"/><path d="M17 21v-3a3 3 0 016 0v3"/></g>';
+
+const ART = {
+  jar: '<path class="wr-pot" d="M13 6h14l-2 5c6 3 8 9 7 16-1 7-6 11-12 11S9 34 8 27c-1-7 1-13 7-16z"/><path class="wr-line" d="M14 11h12M10 24h20"/>',
+  crack: '<path class="wr-gap" d="M20 4l-4 10 6 6-5 9 3 7"/><path class="wr-line" d="M16 14l-7 2M22 20l8-3"/>',
+  pebbles: '<ellipse class="wr-rock" cx="13" cy="33" rx="9" ry="5"/><ellipse class="wr-rock" cx="27" cy="34" rx="8" ry="4.5"/><ellipse class="wr-rock" cx="20" cy="26" rx="7" ry="4.5"/>',
+  slab: '<path class="wr-rock" d="M6 34l4-10h20l4 10z"/><path class="wr-line" d="M12 28h16"/>',
+  niche: '<path class="wr-gap" d="M10 34V18a10 10 0 0120 0v16z"/><ellipse class="wr-rock" cx="20" cy="31" rx="6" ry="3"/>',
+  bucket: '<path class="wr-pot" d="M9 16h22l-3 20H12z"/><path class="wr-line" d="M9 16c0-9 22-9 22 0M10 23h20M11 30h18"/>',
+  chest: '<g class="wr-chest-body"><rect class="wr-wood" x="4" y="18" width="32" height="18" rx="1.5"/><path class="wr-line" d="M4 26h32M18 18v18M22 18v18"/><rect class="wr-latch" x="17.5" y="22" width="5" height="6" rx="1"/></g><g class="wr-lid"><path class="wr-wood" d="M4 18v-5a6 6 0 016-6h20a6 6 0 016 6v5z"/><path class="wr-line" d="M18 7v11M22 7v11"/></g>',
+  mimic: '<g class="wr-chest-body"><rect class="wr-wood" x="4" y="18" width="32" height="18" rx="1.5"/><path class="wr-teeth" d="M5 18l3 5 3-5 3 5 3-5 3 5 3-5 3 5 3-5 3 5 3-5"/></g><g class="wr-lid"><path class="wr-wood" d="M4 18v-5a6 6 0 016-6h20a6 6 0 016 6v5z"/><circle class="wr-eye" cx="14" cy="12" r="2.4"/><circle class="wr-eye" cx="26" cy="12" r="2.4"/></g>',
+  restone: '<path class="wr-glow" d="M5 37c2-10 7-20 15-20s13 10 15 20z"/><path class="wr-rock" d="M9 37c1-8 5-16 11-16s10 8 11 16z"/><path class="wr-line" d="M15 30l4-3 4 3 3-2"/>',
+  stone: '<ellipse class="wr-rock" cx="20" cy="27" rx="19" ry="11"/><ellipse class="wr-top" cx="20" cy="23" rx="17" ry="9"/>',
+  whirl: '<ellipse class="wr-pool" cx="20" cy="22" rx="19" ry="10"/><g class="wr-spin"><path d="M20 22a3 2 0 113-1.5 7 4.5 0 01-9 2.5 11 7 0 0118-3"/></g>',
+  monster: '<path class="wr-mon" d="M8 40c0-12 3-20 6-24-2-3-2-7 0-9 2 2 3 4 4 5h4c1-1 2-3 4-5 2 2 2 6 0 9 3 4 6 12 6 24z"/><circle class="wr-meye" cx="17" cy="19" r="1.5"/><circle class="wr-meye" cx="23" cy="19" r="1.5"/>',
+  call: '<path class="wr-bub" d="M6 8h28v18H16l-7 6v-6H6z"/><path class="wr-line" d="M12 15h16M12 20h10"/>',
+};
+
+function mechDeco(s) {
+  const on = new Map((s.mechs || []).map(m => [m.k, m]));
+  const g = (k, inner, front) => on.has(k) && (!!front === (k === 'fog')) ? `<g class="wr-m wr-m-${k} ${on.get(k).off ? 'off' : ''}">${inner}</g>` : '';
+  const back = [
+    g('drought', '<path d="M60 240l30-18 10 10 25-20M300 238l-25-14-12 9-20-17M170 205l15 8 12-6 18 9"/>'),
+    g('collapse', '<path class="wr-cr" d="M150 0l10 18-6 12 10 14M250 0l-8 14 9 10-5 18"/><g class="wr-fall"><rect x="160" y="20" width="7" height="6"/><rect x="232" y="10" width="6" height="5"/><rect x="198" y="30" width="5" height="5"/></g>'),
+    g('shadow', '<path d="M40 210c0-40 10-75 22-90-6-10-4-22 4-26 8 4 10 16 4 26 12 15 22 50 22 90z"/>'),
+    g('stagnant', '<ellipse cx="110" cy="208" rx="52" ry="14"/><path class="wr-shine" d="M80 204h18M120 212h22"/>'),
+    g('tide', '<path d="M0 250V222c25-6 45 6 70 0s45 6 70 0 45 6 70 0 45 6 70 0 45 6 70 0 45 6 50 0V250z"/>'),
+    g('fast', '<g class="wr-wave"><path d="M120 188q15-8 30 0t30 0t30 0t30 0t30 0"/><path d="M70 214q18-9 36 0t36 0t36 0t36 0t36 0t36 0"/><path d="M30 238q20-10 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0"/></g>'),
+    g('poison', '<g class="wr-puff"><circle cx="90" cy="210" r="10"/><circle cx="300" cy="215" r="12"/><circle cx="200" cy="200" r="8"/><circle cx="150" cy="225" r="9"/></g>'),
+    g('suffocate', '<g class="wr-bubs"><circle cx="110" cy="230" r="4"/><circle cx="200" cy="236" r="3"/><circle cx="290" cy="228" r="5"/><circle cx="160" cy="240" r="3.5"/><circle cx="250" cy="242" r="3"/></g>'),
+    g('echo', '<g class="wr-echo"><circle cx="250" cy="100" r="10"/><circle cx="250" cy="100" r="10"/><circle cx="250" cy="100" r="10"/></g>'),
+    g('revive', '<path d="M320 226l30-6M326 214l18 14M312 232h26M335 222a4 3 0 108 0 4 3 0 00-8 0M300 236q8-10 16 0"/>'),
+    g('reverse', '<g class="wr-rise"><path d="M140 200q-4 6 0 9t0-9"/><path d="M260 210q-4 6 0 9t0-9"/><path d="M200 225q-4 6 0 9t0-9"/></g>'),
+  ].join('');
+  const front = g('fog', '<g class="wr-mist"><rect x="-60" y="120" width="300" height="34" rx="17"/><rect x="160" y="160" width="320" height="40" rx="20"/><rect x="-20" y="196" width="280" height="38" rx="19"/></g>', true);
+  return { back, front };
+}
+
+function nextTag(nx) {
+  if (!nx) return '';
+  const kind = nx.boss ? '우두머리 방' : nx.rest ? '쉬는 방' : '';
+  const ms = (nx.mechs || []).join(' · ');
+  const full = `다음 ${nx.floor}층${kind ? ` · ${kind}` : ''}\n수법 · ${ms || '없음'}${nx.alt ? `\n어려운 길 · ${nx.alt.join(' · ')}` : ''}`;
+  return `<span class="wr-next" data-tip="${esc(full)}">${nx.floor}층${kind ? ` · ${kind}` : ''}${ms ? ` · ${esc(ms)}` : ''}</span>`;
+}
+
+export function roomKey(s, ui) {
+  const me = s.me || {};
+  return JSON.stringify([s.run_id, s.floor, s.phase, s.boss, s.rest, s.mechs, s.tangles, s.next, s.trap && { ...s.trap, ends: 0, picked: 0 }, s.lock && { ...s.lock, ends: 0 }, s.mimic,
+    s.fight && [s.fight.id, s.fight.hp, s.fight.max_hp, s.fight.mine, s.fight.monster], me.offer, me.swapped, (me.box || []).length, ui.lead, ui.open, ui.menu]);
+}
+
+export function roomHtml(s, ui) {
+  const me = s.me || {}, ph = s.phase, lead = ui.lead, nx = s.next;
+  const deco = mechDeco(s);
+  const objs = [];
+  const tipLead = '길잡이가 이끕니다';
+  const big = s.boss, dr = big ? [160, 66, 80, 99] : [174, 84, 52, 81];
+  const canDown = (ph === 'chest' || ph === 'rest') && lead;
+  if (nx?.alt && (ph === 'chest' || ph === 'rest')) {
+    objs.push(obj('wr-door easy', [134, 84, 52, 81], doorSvg(false), `data-wr="down" ${lead ? '' : 'disabled'} data-tip="${esc(`쉬운 길 · ${(nx.mechs || []).join(' · ') || '수법 없음'}${lead ? '' : `\n${tipLead}`}`)}"`));
+    objs.push(obj('wr-door hard', [214, 84, 52, 81], doorSvg(false), `data-wr="hard" ${lead ? '' : 'disabled'} data-tip="${esc(`어려운 길 · ${nx.alt.join(' · ')}\n넘기면 우물 기운 한 겹${lead ? '' : `\n${tipLead}`}`)}"`));
+  } else if (ph === 'fight') {
+    const f = s.fight || {}, blur = (s.mechs || []).some(m => m.k === 'blur' && !m.off);
+    objs.push(`<span class="wr-door-bg" style="${P(...dr)}"><svg viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true">${DOOR.open}</svg></span>`);
+    objs.push(obj('wr-mon-o', [dr[0] - 22, dr[1] - 4, dr[2] + 44, dr[3] + 4], ART.monster, `data-wr="fight" ${f.mine ? '' : 'disabled'} data-tip="${esc(`${blur ? '???' : f.monster || '파수꾼'}${f.mine ? '\n누르면 싸움으로' : '\n함께 내려간 이들이 싸우는 중'}`)}"`));
+    const pct = f.max_hp ? Math.max(0, Math.min(100, f.hp / f.max_hp * 100)) : 100;
+    objs.push(`<span class="wr-hp" style="${P(dr[0] - 10, dr[1] + dr[3] + 3, dr[2] + 20, 9)}"><i style="width:${pct}%"></i></span>`);
+    objs.push(`<span class="wr-mname ${blur ? 'blur' : ''}" style="${P(dr[0] - 60, dr[1] - 22, dr[2] + 120, 16)}">${esc(blur ? '???' : f.monster || '파수꾼')}</span>`);
+    if (blur) objs.push(obj('wr-call', [dr[0] + dr[2] + 26, 92, 52, 52], ART.call, 'id="wl-call" data-tip="이름 부르기"'));
+  } else {
+    const locked = ph === 'lock', open = canDown;
+    const tip = ph === 'gather' ? (lead ? '지금 내려가기' : tipLead) : locked ? '잠긴 문 · 누르면 부수기(문지기와 싸움)' : open ? '내려가기' : (ph === 'chest' || ph === 'rest') ? tipLead : '이 층을 넘기면 열립니다';
+    const act = ph === 'gather' ? (lead ? 'go' : '') : locked ? 'force' : open ? 'down' : '';
+    objs.push(obj(`wr-door ${big ? 'boss' : ''} ${act ? 'live' : ''}`, dr, doorSvg(false, locked ? LOCK : ''), `${act ? `data-wr="${act}"` : 'disabled'} data-tip="${esc(tip)}"`));
+  }
+  if (s.trap && (ph === 'trap' || ph === 'chest')) {
+    const t = s.trap || {}, n = t.n || R.num?.trap_cells || 5, lit = t.lit || [], w = 240 / n, on = ph === 'trap';
+    for (let i = 1; i <= n; i++) {
+      const x = 40 + (i - 1) * w, isLit = lit.includes(i), mine = t.mine === i, hint = t.hint === i;
+      objs.push(obj(`wr-step ${mine ? 'mine' : ''} ${isLit ? 'trap' : ''} ${hint ? 'hint' : ''}`, [x + 2, 196, w - 4, 46],
+        `${ART.stone}${hint ? '<path class="wr-hcrack" d="M12 22l6 3 4-4 7 4"/>' : ''}<text x="20" y="27" class="wr-num">${i}</text>`,
+        `data-cell="${i}" ${!on || t.mine || isLit ? 'disabled' : ''} data-tip="${esc(isLit ? `${i}번 돌 · 덫이었다` : hint ? `${i}번 돌 · 아래가 비어 있는 듯하다` : mine ? `${i}번 돌을 딛었다` : `${i}번 돌 딛기`)}"`, '0 12 40 28'));
+    }
+  }
+  if (ph === 'lock') {
+    const l = s.lock || {}, tries = l.tries || 0, max = l.max || 6;
+    const spots = [['jar', [20, 160, 54, 76]], ['crack', [36, 68, 50, 54]], ['pebbles', [92, 196, 54, 48]], ['slab', [176, 202, 50, 44]], ['niche', [312, 70, 50, 54]], ['bucket', [318, 168, 56, 70]]].slice(0, max);
+    spots.forEach(([a, box], i) => objs.push(obj(`wr-search ${i < tries ? 'done' : ''}`, box, ART[a], `data-wr="key" ${tries >= max || i < tries ? 'disabled' : ''} data-tip="${esc(i < tries ? '이미 뒤졌다' : '뒤져 열쇠 조각 찾기')}"`)));
+  }
+  if (ph === 'mimic') {
+    const m = s.mimic || {};
+    objs.push(obj(`wr-chest mimic ${m.known === true ? 'bad' : m.known === false ? 'safe' : 'odd'}`, [280, 168, 86, 72], m.known === true ? ART.mimic : ART.chest,
+      `data-wr="mimic" data-tip="${esc(m.known === true ? '미믹이다!' : m.known === false ? '그냥 상자다' : '수상한 상자')}"`));
+  }
+  if (ph === 'chest' && me.offer) {
+    const opened = ui.open;
+    objs.push(obj(`wr-chest ${opened ? 'open' : 'glow'}`, [280, 168, 86, 72], ART.chest, `data-wr="chest" data-tip="${esc(opened ? '상자' : '상자 열기')}"`));
+  }
+  if (ph === 'rest') {
+    objs.push(obj('wr-rest', [34, 164, 74, 76], ART.restone, 'data-tip="쉼돌 · 숨을 고르는 곳" tabindex="-1"'));
+    if (!me.swapped && (me.box || []).length) objs.push(obj(`wr-chest box ${ui.open ? 'open' : 'glow'}`, [280, 168, 86, 72], ART.chest, `data-wr="box" data-tip="도구함 · 손의 도구 하나와 바꾸기"`));
+  }
+  if (nx?.slide && (ph === 'chest' || ph === 'rest')) objs.push(obj('wr-whirl', [150, 192, 100, 50], ART.whirl, `data-wr="slide" ${lead ? '' : 'disabled'} data-tip="${esc(`물결 타고 한 층 더${lead ? '' : `\n${tipLead}`}`)}"`));
+  const chips = [...(s.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''} ${m.week ? 'week' : ''}" data-tip="${esc([m.desc, m.solve ? `대처 · ${m.solve}` : '', m.off ? '꺼짐' : '', m.week ? '이번 주 물살 · 징표 +1' : ''].filter(Boolean).join('\n'))}">${esc(m.name)}</span>`),
+    ...(s.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`)].join('');
+  const pop = popHtml(s, ui);
+  return `<div class="wr-room ${big ? 'boss' : ''} ${s.rest ? 'rest' : ''} ph-${esc(ph || '')}">
+    <svg class="wr-bg" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true">${ROOM}${deco.back}</svg>
+    ${objs.join('')}
+    ${deco.front ? `<svg class="wr-fg" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true">${deco.front}</svg>` : ''}
+    <div class="wr-chips">${chips}</div>
+    ${(ph === 'chest' || ph === 'rest') && nx ? `<div class="wr-plaque">${nextTag(nx)}</div>` : ''}
+    ${pop}${ui.menu || ''}</div>`;
+}
+
+function popHtml(s, ui) {
+  const me = s.me || {};
+  if (!ui.open) return '';
+  if (s.phase === 'chest' && me.offer) {
+    const full = (me.hand || []).length >= R.slots;
+    return `<div class="wr-pop"><p>하나 고르기${full ? ' · 손이 차면 하나를 버림' : ''}</p><div class="wr-pop-row">${me.offer.map(t => toolCard(t, 'offer')).join('')}</div>
+      <button type="button" class="btn small" id="wl-pass">고르지 않기</button></div>`;
+  }
+  if (s.phase === 'rest' && !me.swapped && (me.box || []).length) {
+    return `<div class="wr-pop"><p>도구함에서 바꿀 것 고르기</p><div class="wr-pop-row scroll">${me.box.map(t => toolCard(t, 'take', { noUse: true })).join('')}</div>
+      <button type="button" class="btn small" id="wl-shut">닫기</button></div>`;
+  }
+  return '';
+}
+
+export function menuHtml(anchorBox, items) {
+  return `<div class="wr-menu" style="left:${anchorBox.x}%;top:${anchorBox.y}%">${items.map(it => `<button type="button" class="btn small ${it.primary ? 'primary' : ''}" data-wrm="${esc(it.k)}" ${it.off ? 'disabled' : ''} ${it.tip ? `data-tip="${esc(it.tip)}"` : ''}>${it.label}</button>`).join('')}</div>`;
+}
+
+export const WELL_TOP = `<svg class="wr-top" viewBox="0 0 200 150" aria-hidden="true">
+  <ellipse class="wr-rim-out" cx="100" cy="92" rx="80" ry="44"/><ellipse class="wr-rim" cx="100" cy="88" rx="70" ry="38"/>
+  <ellipse class="wr-pit" cx="100" cy="88" rx="50" ry="26"/><g class="wr-ripple"><ellipse cx="100" cy="92" rx="12" ry="5"/><ellipse cx="100" cy="92" rx="12" ry="5"/></g>
+  <path class="wr-seam" d="M32 80l12 4M56 58l6 8M100 50v10M144 58l-6 8M168 80l-12 4M40 112l14-6M160 112l-14-6M100 126v-10"/>
+  <path class="wr-post" d="M44 92V20M156 92V20M38 22h124"/><path class="wr-ropeline" d="M100 22v50"/>
+  <g class="wr-bucket"><path d="M88 70h24l-3 16H91z"/><path d="M88 70c0-8 24-8 24 0"/></g></svg>`;
+
+const seenKey = id => `yh-wl-seen:${id}`;
+export function seen(id, k) { try { return JSON.parse(sessionStorage.getItem(seenKey(id)) || '[]').includes(k); } catch { return false; } }
+export function markSeen(id, k) { try { const a = JSON.parse(sessionStorage.getItem(seenKey(id)) || '[]'); if (!a.includes(k)) { a.push(k); sessionStorage.setItem(seenKey(id), JSON.stringify(a.slice(-80))); } } catch { } }
+
+export function crumbleStone(b) {
+  const box = document.createElement('span'); box.className = 'wr-rubble';
+  for (let i = 0; i < 7; i++) {
+    const p = document.createElement('i');
+    p.style.cssText = `--x:${10 + Math.random() * 80}%;--dx:${(Math.random() - .5) * 30}px;--dy:${40 + Math.random() * 40}px;--r:${(Math.random() - .5) * 220}deg;--d:${Math.random() * 180}ms`;
+    box.append(p);
+  }
+  b.append(box); b.classList.add('wr-fall');
+}
