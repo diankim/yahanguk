@@ -249,21 +249,23 @@ const YARD_HEAD = 84, YARD_REF = 9;
 function fitYard(box) {
   const Wi = YARD_REF * TW + PAD * 2, Hi = WALLH + PAD + 4 + YARD_REF * TH + 12;
   const raw = Math.min(box / Wi, (window.innerHeight * 0.72) / Hi), s = raw >= 2 ? Math.min(4, Math.floor(raw)) : raw;
-  const vw = Math.floor(Math.min(box, Wi * s)), vh = Math.floor(vw * Hi / Wi);
+  const v0 = Math.floor(Math.min(box, Wi * s)), vw = Math.floor(box), vh = Math.floor(v0 * Hi / Wi);
   const N = room.N, O = room.O, base = O.y + N * TH + 8, cw = Math.min(room.W, N * TW + 32), ch = base - Math.max(0, O.y - YARD_HEAD);
-  let z0 = Math.min(vw / cw, vh / ch); if (z0 >= 2) z0 = Math.floor(z0);
+  let z0 = Math.min(v0 / cw, vh / ch); if (z0 >= 2) z0 = Math.floor(z0);
+  const zmin = Math.min(z0, vh / room.H);
+  ex = Math.max(0, Math.ceil((vw / zmin - room.W) / 2) + 1); cv.width = room.W + ex * 2;
   const key = [cur, N, room.W, room.H, vw, vh].join('|'), view = cv.parentElement;
   view.style.width = `${vw}px`; view.style.height = `${vh}px`;
-  if (!yv || yv.key !== key) yv = { key, vw, vh, z0, zmin: Math.min(z0, vw / room.W, vh / room.H), zmax: Math.min(4, Math.max(2.5, z0 * 2.5)), z: z0, tx: vw / 2 - O.x * z0, ty: vh - base * z0 };
+  if (!yv || yv.key !== key) yv = { key, vw, vh, z0, zmin, zmax: Math.min(4, Math.max(2.5, z0 * 2.5)), z: z0, tx: vw / 2 - (O.x + ex) * z0, ty: vh - base * z0 };
   yardApply();
 }
 function yardApply() {
-  const v = yv, w = room.W * v.z, h = room.H * v.z;
+  const v = yv, w = cv.width * v.z, h = room.H * v.z;
   v.tx = w <= v.vw ? (v.vw - w) / 2 : Math.min(0, Math.max(v.vw - w, v.tx));
   v.ty = h <= v.vh ? (v.vh - h) / 2 : Math.min(0, Math.max(v.vh - h, v.ty));
   cv.style.width = `${w}px`; cv.style.height = `${h}px`; cv.style.transform = `translate(${v.tx}px, ${v.ty}px)`;
   const zb = cv.parentElement.querySelectorAll('[data-yz]');
-  zb.forEach(b => { b.disabled = b.dataset.yz === 'in' ? v.z >= v.zmax - 1e-6 : b.dataset.yz === 'out' ? v.z <= v.zmin + 1e-6 : Math.abs(v.z - v.z0) < 1e-6 && Math.abs(v.tx - (v.vw / 2 - room.O.x * v.z0)) < 1; });
+  zb.forEach(b => { b.disabled = b.dataset.yz === 'in' ? v.z >= v.zmax - 1e-6 : b.dataset.yz === 'out' ? v.z <= v.zmin + 1e-6 : Math.abs(v.z - v.z0) < 1e-6 && Math.abs(v.tx - (v.vw / 2 - (room.O.x + ex) * v.z0)) < 1; });
 }
 function yardZoom(k, cx, cy) {
   const v = yv, z = Math.min(v.zmax, Math.max(v.zmin, v.z * k));
@@ -315,7 +317,7 @@ function paint() {
   if (isYard()) {
     const ye = snap.yard_env || { phase: store.env?.phase?.key, weather: store.env?.weather?.key }, { phase, wx } = yardEnv(ye), env = { phase: ye.phase, weather: ye.weather };
     const fence = PAPER[state.paper]?.scene || 'stone', ground = GROUND[state.ground]?.scene || 'grass';
-    g.putImageData(paintYard(room, () => room.render(state, { sel, bad: false, bg: '#000000', pets: drawn, env, well: wellOf(), sway: performance.now(), anim: performance.now(), glow: phase !== 'day' }), () => room.render({ paper: state.paper, ground: state.ground, items: [], wall: [] }, { bg: '#000000' }), { phase, wx, fence, ground }), 0, 0);
+    g.putImageData(paintYard(room, () => room.render(state, { sel, bad: false, bg: '#000000', pets: drawn, env, well: wellOf(), sway: performance.now(), anim: performance.now(), glow: phase !== 'day' }), () => room.render({ paper: state.paper, ground: state.ground, items: [], wall: [] }, { bg: '#000000' }), { phase, wx, fence, ground, ex }), 0, 0);
   } else {
     const env = store.env ? { phase: store.env.phase?.key, weather: store.env.weather?.key } : null;
     if (cabin) {
