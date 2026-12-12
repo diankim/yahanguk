@@ -153,3 +153,12 @@ select pg_temp.yh_fix('world_housing_snapshot', array[
 select pg_temp.yh_fix('world_hud_snapshot', array[
   $a$'bijang', public.world_bijang_brief(uid),$a$,
   $a$'bijang', public.world_bijang_brief(uid), 'pouch', (select jsonb_build_object('well', s.tokens, 'relics', jsonb_array_length(s.relics)) from public.world_well_state s where s.owner_id = uid),$a$]);
+
+select pg_temp.yh_fix('world_battle_action(text,text)', array[
+  $a$  defv := (st ->> 'defense')::numeric; inc := (st ->> 'incoming_pct')::numeric;$a$,
+  $a$  defv := (st ->> 'defense')::numeric; inc := (st ->> 'incoming_pct')::numeric;
+  IF coalesce((a.pfx ->> 'well')::boolean, false) AND coalesce(current_setting('yh.well_guard', true), '') <> '' THEN inc := greatest(-60, inc - current_setting('yh.well_guard', true)::numeric); END IF;$a$]);
+
+select pg_temp.yh_fix('world_pfight_round(uuid,integer)', array[
+  $a$   order by public.world_cb_pick_key((public.world_combat_stats(pm.owner_id) ->> 'presence')::numeric) limit 1;$a$,
+  $a$   order by public.world_cb_pick_key((public.world_combat_stats(pm.owner_id) ->> 'presence')::numeric + coalesce((public.world_well_hook(p_fight, pm.owner_id, 'pres', null) ->> 'p')::numeric, 0)) limit 1;$a$]);

@@ -269,7 +269,9 @@ begin
   select coalesce(sum(tokens), 0) into tok0 from public.world_well_state where owner_id = any(p_ids);
   select coalesce(sum(coalesce((inventory ->> 'banyo_salve')::int, 0) + coalesce((inventory ->> 'grand_pill')::int, 0) + coalesce((inventory ->> 'rejuv_pill')::int, 0)), 0) into inv0 from public.world_characters where owner_id = any(p_ids);
   hand := array(select k2 from public.world_well_state s, jsonb_array_elements_text(s.box) k2 where s.owner_id = p_ids[1] order by public.yh_w_toolrank(k2) limit 2);
-  err := public.yh_w_try(p_ids[1], 'enter', jsonb_build_object('solo', n = 1, 'fresh', p_fresh, 'tools', to_jsonb(coalesce(hand, '{}'))));
+  err := public.yh_w_try(p_ids[1], 'enter', jsonb_build_object('solo', n = 1, 'fresh', p_fresh, 'tools', to_jsonb(coalesce(hand, '{}')))
+    || case when not exists (select 1 from public.world_characters c, jsonb_array_elements_text((public.world_hold_rules() -> 'shields') || (public.world_hold_rules() -> 'healers')) j
+      where c.owner_id = any(p_ids) and c.job_key = j) then '{"stance": "hold"}'::jsonb else '{}'::jsonb end);
   if err is not null then res := jsonb_build_object('error', 'enter: ' || err); return; end if;
   select x.run_id into rid from public.world_bijang_runs x join public.world_bijang_members b on b.run_id = x.run_id and b.owner_id = p_ids[1] where x.kind = 'well' order by x.created_at desc limit 1;
   if n > 1 then
@@ -482,7 +484,7 @@ begin
     'gm_miss', (select count(*) from public.world_pfights pf0 join public.world_bijang_fights bf on bf.fight_id = pf0.fight_id, jsonb_array_elements_text(pf0.log) xl where bf.run_id = rid and xl like '「%」 · %' and xl not like '%풀었%' and xl not like '%받아 냈%' and xl not like '%되찾았%' and xl not like '%깨졌다%' and xl not like '%씻어 냈%'),
     'gm_ok', (select count(*) from public.world_pfights pf0 join public.world_bijang_fights bf on bf.fight_id = pf0.fight_id, jsonb_array_elements_text(pf0.log) xl where bf.run_id = rid and xl like '「%」 · %' and (xl like '%받아 냈%' or xl like '%되찾았%' or xl like '%깨졌다%' or xl like '%씻어 냈%')));
   lastlog := (select jsonb_agg(x) from (select x from jsonb_array_elements(coalesce((select log from public.world_bijang_runs where run_id = rid), '[]'::jsonb)) with ordinality t(x, o) order by o desc limit 8) z);
-  res := coalesce(res, '{}') || jsonb_build_object('run', rid, 'start', start_floor, 'deep', tries, 'result', coalesce(r.result, ended), 'turns', turns, 'floors', floors, 'secs', secs,
+  res := coalesce(res, '{}') || jsonb_build_object('stance', (select x.well ->> 'stance' from public.world_bijang_runs x where x.run_id = rid), 'run', rid, 'start', start_floor, 'deep', tries, 'result', coalesce(r.result, ended), 'turns', turns, 'floors', floors, 'secs', secs,
     'tokens', tok1 - tok0, 'items', inv0 - inv1, 'deaths', deaths, 'cnt', cnt, 'lastlog', lastlog, 'stone', (select (lap ->> 'stone')::int from public.world_well_state where owner_id = p_ids[1]));
   insert into public.yh_w_runs(tag, jobs, policy, seed, start_floor, reached, result, turns, floors, secs, tokens, items_used, deaths, info)
   values (p_tag, array(select job_key from public.world_characters c join unnest(p_ids) with ordinality z(x, o) on c.owner_id = z.x order by z.o), p_pol, p_seed, start_floor, tries,

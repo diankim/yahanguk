@@ -4409,6 +4409,7 @@ b.dried { color: #c98a2b; }
 .wr-top .wr-bucket path:last-child { fill: none; }
 .wr-top .wr-bucket { animation: wr-bob 2.6s ease-in-out infinite; }
 .wr-carry { display: grid; gap: 4px; } .wr-carry p { margin: 0; }
+.wl-stance { display: grid; gap: 4px; margin: 6px 0; } .wl-stance p { margin: 0; } .wl-stance .btn small { margin-left: 4px; opacity: .85; }
 .wr-go { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .wr-go .btn.big { min-height: 46px; padding-inline: 18px; font-size: calc(15px * var(--fz, 1)); gap: 6px; }
 @media (max-width: 640px) {

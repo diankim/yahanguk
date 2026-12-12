@@ -39,6 +39,23 @@ declare ru jsonb := public.world_well_rules(); r public.world_bijang_runs%rowtyp
   st public.world_well_state%rowtype; rel jsonb; ok boolean; i int; psize int; num jsonb := ru -> 'num'; dep jsonb := ru -> 'depth'; sn jsonb; ch public.world_characters%rowtype; tg_on text[];
   gk text; gkc jsonb; gl jsonb; gr int;
 begin
+  if p_step = 'stance' then
+    select * into r from public.world_bijang_runs where run_id = p_run;
+    if not coalesce((ru ->> 'stance')::boolean, false) or (r.run_id is null and p_arg ->> 'uid' is null) then return null; end if;
+    t := public.world_hold_rules(); lines := '{}'::jsonb;
+    for x in select jsonb_object_keys(t -> 'stances') loop
+      select string_agg(distinct public.world_job_name(c.job_key), '·') into nm
+        from public.world_characters c
+       where (case when r.run_id is null then c.owner_id = (p_arg ->> 'uid')::uuid
+           else exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.owner_id = c.owner_id
+             and (b.entered or r.well ->> 'phase' = 'gather') and coalesce(b.well ->> 'out', '') <> 'none') end)
+         and exists (select 1 from jsonb_array_elements_text(t -> 'stances' -> x -> 'no') g where t -> g ? c.job_key);
+      lines := lines || jsonb_build_object(x, ((t -> 'stances' -> x) - 'no') || jsonb_build_object('can', nm is null,
+        'why', case when nm is not null then public.world_josa(nm, '이', '가') || ' 함께하면 쓸 수 없습니다.' end));
+    end loop;
+    return jsonb_build_object('mine', r.well ->> 'stance', 'opts', lines,
+      'can_change', r.run_id is null or (r.status not in ('fight', 'end') and coalesce(r.well ->> 'phase', '') <> 'end'));
+  end if;
   perform set_config('yh.well', '1', true);
   select * into r from public.world_bijang_runs where run_id = p_run;
   if r.status = 'end' and p_step not in ('out', 'end', 'gen') then return null; end if;
@@ -316,6 +333,15 @@ begin
       w := w || jsonb_build_object('grow', gr);
       lines := lines || jsonb_build_array('실수로 흐트러진 물살이 불어난다 — 이 바퀴 동안 층마다 수법이 ' || gr || '개 더 걸린다(쉬는 방에서 가라앉음).');
     end if;
+    for i in 1 .. coalesce((ru -> 'curse_cap' ->> 'clear_floor')::int, 0) loop
+      select z.key into x from public.world_bijang_members b, jsonb_each_text(coalesce(b.well -> 'cur', '{}'::jsonb)) z
+       where b.run_id = p_run and b.entered and b.well ->> 'out' is null and ru -> 'curses' ? z.key
+       group by z.key order by min(z.value::int), random() limit 1;
+      exit when not found;
+      update public.world_bijang_members set well = well || jsonb_build_object('cur', (well -> 'cur') - x)
+       where run_id = p_run and entered and well ->> 'out' is null and coalesce(well -> 'cur', '{}'::jsonb) ? x;
+      lines := lines || jsonb_build_array('층을 넘기며 가장 오래 걸려 있던 「' || (ru -> 'curses' -> x ->> 'name') || '」이(가) 풀렸다.');
+    end loop;
     for m in select b.* from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null loop
       t := m.well;
       tk := public.world_well_got(m.owner_id, n, coalesce((w ->> 'boss')::boolean, false), jsonb_array_length(coalesce(w -> 'week', '[]'::jsonb)) > 0);

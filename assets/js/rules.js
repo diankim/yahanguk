@@ -189,6 +189,9 @@ export const FIGHT_KINDS = {
   well: { route: 'well', label: '깊은 우물' },
 };
 export const onFightRoute = (h = location.hash) => Object.values(FIGHT_KINDS).some(k => h.startsWith(`#/${k.route}`));
+const HD = GD.hold || { stances: { hold: { name: '버팀 태세', guard: 35, dmg: -15, presence: 40, no: ['shields', 'healers'] }, rush: { name: '몰아치기 태세', guard: -10, dmg: 20, presence: 0, no: ['shields'] } }, shields: ['artificer', 'bloodknight'], healers: ['medic', 'formation'] };
+const HD_GROUP = { shields: '방패', healers: '치유' };
+const sgn = (v, inv) => { const x = inv ? -v : v; return `${x > 0 ? '+' : '−'}${Math.abs(x)}%`; };
 const WL = GD.well || { lv: 55, bottom: 200, stone: 10, slots: 5, carry: 2, party_max: 4, aura: { max: 5, dealt: 2, taken: 2, burn: 3 }, mechs: {}, tools: {}, tangles: [], words: [], relics: [], tokens: { floor: 1, boss: 3, week: 1 }, shop: [], dye: { price: 25, colors: [], pieces: [] }, yard: { steps: [0] }, first: [], num: {} };
 export const WELL = {
   rules: WL,
@@ -210,6 +213,11 @@ export const WELL = {
   noLoot: '우물 속 싸움에서는 전리품·경험치·전이 나오지 않습니다. 층을 넘기면 우물 징표가 쌓입니다.',
   curseCap: `함께 내려간 이들에게 서로 다른 우물 상태가 동시에 ${WL.curse_cap?.n ?? 2}가지 걸리면(같은 상태는 여럿이 걸려도 한 가지) 이름이 흐려져 그 바퀴가 끝납니다(모두 쓰러진 것과 같아 저장이 흩어집니다). 걸린 상태는 되도록 바로 풀어 두세요.`,
   curseLine: (n, cap) => `우물 상태 ${n}/${cap}`,
+  curseClear: WL.curse_cap?.clear_floor ? `층을 하나 넘길 때마다 함께 내려간 이들에게 걸린 우물 상태 가운데 가장 오래된 것(남은 층이 가장 적은 것) ${WL.curse_cap.clear_floor}가지가 모두에게서 풀립니다.` : '',
+  stances: () => Object.entries(HD.stances || {}).map(([k, v]) => ({ k, ...v })),
+  stanceFx: st => [st.dmg ? `주는 피해 ${sgn(st.dmg)}` : '', st.guard ? `받는 피해 ${sgn(st.guard, true)}` : '', st.presence ? `이목 +${st.presence}` : ''].filter(Boolean).join(' · '),
+  stanceRule: jn => WL.stance ? `파티에 따라 우물 싸움의 태세를 고를 수 있습니다. ${Object.values(HD.stances || {}).map(st => `「${st.name}」 ${WELL.stanceFx(st)} — ${(st.no || []).map(g => `${HD_GROUP[g] || g}(${(HD[g] || []).map(jn).join('·')})`).join('나 ')} 직업이 함께하면 고를 수 없습니다.`).join(' ')} 어귀에 모일 때나 방·계단에서 누구든 고르고, 그 바퀴 동안 모두에게 이어집니다. 싸우는 중에는 바꿀 수 없습니다.` : '',
+  stanceLine: st => st ? `태세 · ${st.name}` : '',
   grow: `방에서 실패하거나 억지로 지나가면(수문이 가득 참·헤엄쳐 건넘·돌판 지나치기·문 부수기·물거울 틀림·돌아가기) 그 바퀴 동안 물살이 불어나 층마다 걸리는 수법이 하나씩 늘어 쌓입니다(${WL.grow?.max ?? 4}개까지). 쉬는 방에 들 때마다 ${WL.grow?.rest ?? 1}개씩 가라앉습니다.`,
   growLine: n => `물살 +${n}`,
   guard: `층을 지키는 파수꾼·문지기·미믹은 약하지만 저마다 수법을 씁니다. 수법을 풀기 전에는 쓰러지지 않고, 알린 다음 라운드까지 정해진 대처를 하지 못하면 대가를 치르며 다시 겁니다. 시한(파수꾼 ${WL.gk?.elite?.limit ?? 4}라운드·우두머리 ${WL.gk?.boss?.limit ?? 6}라운드) 안에 다 풀지 못하면 물이 모두를 삼킵니다.`,

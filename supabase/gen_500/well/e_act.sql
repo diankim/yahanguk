@@ -41,7 +41,7 @@ begin
     when not public.world_quest_done(uid, ru ->> 'quest') then '도해록 15장을 마친 뒤 들어갈 수 있습니다.'
     when not public.world_bijang_here(uid, ru ->> 'region') then (select region_name from public.world_map_regions where region_id = ru ->> 'region') || '에 있어야 들어갈 수 있습니다.' end;
   if r.run_id is null then
-    return jsonb_build_object('lobby', true, 'now', now(), 'week', wkj,
+    return jsonb_build_object('lobby', true, 'now', now(), 'week', wkj, 'stance', public.world_well_floor(null, 'stance', jsonb_build_object('uid', uid)),
       'can_enter', why is null, 'why', why,
       'state', jsonb_build_object('stone', coalesce((st.lap ->> 'stone')::int, 0), 'hand', coalesce(st.lap -> 'hand', '[]'::jsonb), 'aura', coalesce((st.lap ->> 'aura')::int, 0),
         'saved', st.lap is not null and st.lap <> '{}'::jsonb, 'box', coalesce(st.box, '[]'::jsonb), 'laps', coalesce(st.laps, 0), 'deep', coalesce(st.deep, 0), 'best', coalesce(st.best, '{}'::jsonb),
@@ -71,6 +71,7 @@ begin
   return jsonb_build_object('run_id', r.run_id, 'status', r.status, 'result', r.result, 'phase', w ->> 'phase', 'floor', (w ->> 'floor')::int, 'start', (w ->> 'start')::int,
     'bottom', (ru ->> 'bottom')::int, 'boss', coalesce((w ->> 'boss')::boolean, false), 'rest', coalesce((w ->> 'rest')::boolean, false), 'hard', coalesce((w ->> 'hard')::boolean, false),
     'ends', w -> 'ends', 'leader_id', r.leader_id, 'now', now(), 'week', wkj, 'size', (w ->> 'size')::int,
+    'stance', public.world_well_floor(r.run_id, 'stance'),
     'grow', coalesce((w ->> 'grow')::int, 0), 'grow_max', (ru -> 'grow' ->> 'max')::int, 'more', coalesce((w ->> 'more')::int, 0), 'curse_cap', (ru -> 'curse_cap' ->> 'n')::int,
     'cursed', (select count(distinct z) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z where b.run_id = r.run_id and b.entered and b.well ->> 'out' is null),
     'mechs', (select coalesce(jsonb_agg(jsonb_build_object('k', case when shown or x = 'fog' then x end, 'name', case when shown or x = 'fog' then mechs -> x ->> 'name' else '???' end,

@@ -166,7 +166,7 @@ function resultHtml(s) {
 }
 
 function wellBand(w) {
-  return `<div class="wl-band"><div class="wl-bhead">${icon('compass', 14)}<span>깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''}</span><span title="우물 기운">${icon('spark', 12)}${w.aura}</span><a href="#/well/${esc(w.run)}">우물 보기</a></div>
+  return `<div class="wl-band"><div class="wl-bhead">${icon('compass', 14)}<span>깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''}</span><span title="우물 기운">${icon('spark', 12)}${w.aura}</span>${w.stance ? `<span data-tip="${esc(`${w.stance.name} · ${WELL.stanceFx(w.stance)}\n태세는 싸우는 중에는 바꿀 수 없습니다.`)}">${icon('shield', 12)}${esc(w.stance.name)}</span>` : ''}<a href="#/well/${esc(w.run)}">우물 보기</a></div>
     ${(w.mechs || []).length || (w.tangles || []).length || (w.cur || []).length ? `<div class="wr-chips static">${(w.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}</span>`).join('')}${(w.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`).join('')}${(w.cur || []).map(c => `<span class="wr-chip curse" data-tip="${esc(`${c.name} · ${c.left}층 남음\n${c.desc || ''}`)}">${esc(c.name)} ${c.left}</span>`).join('')}</div>` : ''}
     ${gmHtml(w)}
     <div class="wr-hand-row">${(w.hand || []).map(t => toolCard(t, 'wlu', { off: t.used, tag: w.arm?.[t.k] ? '준비됨' : '' })).join('')}
@@ -176,7 +176,7 @@ function wellBand(w) {
 function gmHtml(w) {
   const g = w.gm;
   const cap = w.curse_cap || 3, cn = w.cursed || 0;
-  const curse = `<span class="wl-gm-cap ${cn >= cap - 1 ? 'bad' : ''}" data-tip="${esc(WELL.curseCap)}">${icon('bolt', 12)}${esc(WELL.curseLine(cn, cap))}</span>${w.grow ? `<span class="wl-gm-cap bad" data-tip="${esc(WELL.grow)}">${icon('flame', 12)}${esc(WELL.growLine(w.grow))}</span>` : ''}`;
+  const curse = `<span class="wl-gm-cap ${cn >= cap - 1 ? 'bad' : ''}" data-tip="${esc(`${WELL.curseCap}\n${WELL.curseClear}`)}">${icon('bolt', 12)}${esc(WELL.curseLine(cn, cap))}</span>${w.grow ? `<span class="wl-gm-cap bad" data-tip="${esc(WELL.grow)}">${icon('flame', 12)}${esc(WELL.growLine(w.grow))}</span>` : ''}`;
   if (!g) return `<div class="wl-gm-row">${curse}</div>`;
   const c = g.cur, left = c ? Math.max(0, g.due - g.round) : 0;
   const steps = (g.list || []).map(x => `<li class="${x.state}">${esc(x.name)}</li>`).join('');

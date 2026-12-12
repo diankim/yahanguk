@@ -3,7 +3,7 @@ create or replace function public.world_well_hook(p_fight uuid, p_uid uuid, p_st
 declare rid uuid; w jsonb; mw jsonb; ru jsonb; num jsonb; mon text[]; a text; lines jsonb := '[]'::jsonb; nm text; f public.world_pfights%rowtype;
   rr jsonb; hb int; sb int; hp int; sp int; mh int; mb int; dm int; tk int; aura int; job text; push uuid; arm jsonb; d int; tg jsonb; tools jsonb; shown boolean;
   tg_on text[]; xd int := 0; cur jsonb; ps int; sf int; st jsonb; sx int; atk int; tgt uuid;
-  g jsonb; gk2 text; gp jsonb; gacts jsonb; gok boolean; gd int; ga int; gself int := 0; gdm int; glast uuid; jr jsonb; gmv jsonb; see boolean; pm2 record; gfog boolean; gh boolean := false;
+  g jsonb; gk2 text; gp jsonb; gacts jsonb; gok boolean; gd int; ga int; gself int := 0; gdm int; glast uuid; jr jsonb; gmv jsonb; see boolean; pm2 record; gfog boolean; gh boolean := false; hs jsonb;
 begin
   select b.run_id into rid from public.world_bijang_fights b join public.world_bijang_runs r on r.run_id = b.run_id where b.fight_id = p_fight and r.kind = 'well';
   if rid is null then return case when p_stage = 'view' then p_ctx end; end if;
@@ -13,6 +13,8 @@ begin
   tg_on := array(select x ->> 'k' from jsonb_array_elements(ru -> 'tangles') x where x ->> 'a' = any(mon) and x ->> 'b' = any(mon));
   g := case when jsonb_typeof(w -> 'gm') = 'object' then w -> 'gm' end;
   gfog := 'fog' = any(mon) and not coalesce((w ->> 'shown')::boolean, false) and not coalesce((w ->> 'reveal')::boolean, false);
+  hs := case when w ? 'stance' then public.world_hold_rules() -> 'stances' -> (w ->> 'stance') end;
+  if p_stage = 'pres' then return jsonb_build_object('p', coalesce((hs ->> 'presence')::int, 0)); end if;
   if p_stage = 'secs' then
     return jsonb_build_object('s', case when 'fog_fast' = any(tg_on) then (num ->> 'fog_fast_s')::int when 'fast' = any(mon) then (num ->> 'fast_s')::int else (num ->> 'turn_s')::int end);
   end if;
@@ -49,7 +51,7 @@ begin
           from jsonb_each_text(coalesce(mw -> 'cur', '{}'::jsonb)) cz),
         'can_call', ('blur' = any(mon) and not coalesce((w ->> 'called')::boolean, false))
           or (g is not null and not coalesce((g ->> 'clear')::boolean, false) and gk2 = 'name' and see and coalesce((g ->> 'called')::int, 0) < (g ->> 'at')::int),
-        'at', w -> 'at', 'gm', gmv, 'grow', coalesce((w ->> 'grow')::int, 0),
+        'at', w -> 'at', 'gm', gmv, 'grow', coalesce((w ->> 'grow')::int, 0), 'stance', case when hs is not null then (hs - 'no') || jsonb_build_object('k', w ->> 'stance') end,
         'cursed', (select count(distinct z) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z where b.run_id = rid and b.entered and b.well ->> 'out' is null),
         'curse_cap', (ru -> 'curse_cap' ->> 'n')::int));
   end if;
@@ -115,6 +117,7 @@ begin
     perform set_config('yh.well', '1', true);
     perform set_config('yh.well_sb', coalesce((select spiritual_power from public.world_characters where owner_id = p_uid), 0)::text, true);
     perform set_config('yh.well_hold', '', true); perform set_config('yh.well_wipe', '', true);
+    perform set_config('yh.well_guard', coalesce(hs ->> 'guard', ''), true);
     a := p_ctx ->> 'act';
     if g is not null and not coalesce((g ->> 'clear')::boolean, false) and (g ->> 'due')::int < f.round and coalesce((g ->> 'judged')::int, 0) < (g ->> 'due')::int then
       jr := public.world_well_hook(p_fight, p_uid, 'judge', '{}'::jsonb);
@@ -164,6 +167,7 @@ begin
   end if;
   if p_stage = 'post' then
     rr := p_ctx -> 'r';
+    perform set_config('yh.well_guard', '', true);
     if current_setting('yh.well_hold', true) = '1' then
       perform set_config('yh.well_hold', '', true); gh := true;
       if coalesce((p_ctx ->> 'mb')::int, 0) > 1 and (select current_hp from public.world_active_encounters where owner_id = p_uid) = 1 then
@@ -195,8 +199,9 @@ begin
       lines := lines || jsonb_build_array(nm || ' · 작아진 몸이라 힘이 반밖에 안 들었다.');
     end if;
     if dm > 0 then
-      d := round(dm * aura * (ru -> 'aura' ->> 'dealt')::numeric / 100) + case when coalesce((arm ->> 'morph')::boolean, false) then round(dm * (num ->> 'morph')::numeric / 100) else 0 end;
-      if d > 0 then mh := greatest(case when gh then 1 else 0 end, mh - d); end if;
+      d := round(dm * aura * (ru -> 'aura' ->> 'dealt')::numeric / 100) + case when coalesce((arm ->> 'morph')::boolean, false) then round(dm * (num ->> 'morph')::numeric / 100) else 0 end
+        + round(dm * coalesce((hs ->> 'dmg')::numeric, 0) / 100);
+      if d <> 0 then mh := greatest(case when gh then 1 else 0 end, least(mb, mh - d)); end if;
     end if;
     if hb > hp then
       d := hb - hp;
@@ -230,7 +235,7 @@ begin
       if tgt = p_uid then
         select e.atk into atk from public.world_active_encounters e where e.owner_id = p_uid;
         st := public.world_combat_stats(p_uid);
-        sx := round(coalesce(atk, 0) * (0.9 + random() * 0.2) * 100.0 / (100 + coalesce((st ->> 'defense')::numeric, 0) * 3) * (1 + coalesce((st ->> 'incoming_pct')::numeric, 0) / 100.0)
+        sx := round(coalesce(atk, 0) * (0.9 + random() * 0.2) * 100.0 / (100 + coalesce((st ->> 'defense')::numeric, 0) * 3) * (1 + greatest(-60, coalesce((st ->> 'incoming_pct')::numeric, 0) - coalesce((hs ->> 'guard')::numeric, 0)) / 100.0)
           * case when a = 'guard' then 0.35 else 1 end);
         hp := hp - sx; lines := lines || jsonb_build_array(nm || ' · 물그림자가 덤벼들었다(체력 −' || sx || ').');
       end if;

@@ -6,7 +6,7 @@ import { WELL } from '../rules.js';
 import { roomHtml, roomKey, handHtml, toolCard, WELL_TOP, seen, markSeen, crumbleStone, toolIcon, dirText } from './wellroom.js';
 
 const R = WELL.rules;
-let el = null, rid = null, snap = null, timer = null, sending = false, pickTools = [];
+let el = null, rid = null, snap = null, timer = null, sending = false, pickTools = [], pickStance = null;
 const openSets = new Set();
 
 export async function render(root, sub) {
@@ -69,6 +69,7 @@ function lobbyHtml(s) {
         <div class="wr-hand-row">${saved ? ((st.hand || []).map(k => toolCard(k, 'held', { noUse: true, off: true })).join('') || '<span class="muted small">빈손</span>')
           : box.length ? box.map(t => toolCard(t, 'pick', { on: pickTools.includes(t.k ?? t), noUse: true })).join('') : '<span class="wr-tool empty wide" data-tip="상자에서 고른 도구는 나올 때 도구함에 넣어 둡니다">도구함이 비어 있음</span>'}</div></div>
       ${stones.length > 1 ? `<label class="wl-from">${icon('flag', 14)} 시작할 층 <select id="wl-from">${stones.map(f => `<option value="${f}" ${f === st.stone ? 'selected' : ''}>${f + 1}층${f ? ` (${f}층 쉼돌)` : ''}</option>`).join('')}</select></label>` : ''}
+      ${stanceHtml(s.stance, pickStance, 'lstance')}
       ${s.why ? `<p class="hint warn small">${esc(s.why)}</p>` : ''}
       <div class="wr-go">
         ${s.party_run ? `<button class="btn primary big" id="wl-join" data-here="우물 길에 함께하기" ${s.can_enter ? '' : 'disabled'}>${icon('users', 18)}<span>${esc(s.party_run.leader)}의 길에 함께</span></button>` : ''}
@@ -80,6 +81,16 @@ function lobbyHtml(s) {
       ${sizes.length ? sizes.map(k => `<p class="small"><b>${k}명</b> · ${board[k].slice(0, 5).map(x => `<span class="${x.me ? 'accent' : ''}">${esc(x.name)} ${x.floor}층</span>`).join(' · ')}</p>`).join('') : '<p class="muted small">아직 기록이 없습니다.</p>'}
       ${(s.marks || []).length ? `<p class="small muted">내가 남긴 표시</p><ul class="wl-marks">${s.marks.map(m => `<li>${m.floor}층 · ${esc(m.words)} <small class="muted">도움 ${m.votes}</small></li>`).join('')}</ul>` : ''}</div></section>
     ${relicHtml(st)}${shopHtml(s)}</div>`;
+}
+
+function stanceHtml(st, sel, key) {
+  const list = WELL.stances().filter(x => st?.opts?.[x.k]);
+  if (!list.length) return '';
+  const why = list.filter(x => !st.opts[x.k].can && st.opts[x.k].why).map(x => `「${x.name}」 ${st.opts[x.k].why}`);
+  return `<div class="wl-stance"><p class="small">${icon('shield', 14)} 태세 ${helpQ(WELL.stanceRule(jobName), '태세')}${st.can_change ? '' : ' <span class="muted">싸우는 중에는 바꿀 수 없습니다</span>'}</p>
+    <div class="btn-row">${list.map(x => { const o = st.opts[x.k], on = sel === x.k, off = !st.can_change || (!o.can && !on);
+      return `<button type="button" class="btn small ${on ? 'primary' : ''}" data-${key}="${esc(x.k)}" ${off ? 'disabled' : ''} title="${esc(on ? '다시 누르면 풉니다' : o.why || '')}"><b>${esc(x.name)}</b> <small>${esc(WELL.stanceFx(x))}</small></button>`; }).join('')}</div>
+    ${why.length ? `<p class="small muted">${why.map(esc).join('<br>')}</p>` : ''}</div>`;
 }
 
 function relicHtml(st) {
@@ -165,9 +176,10 @@ function draw() {
   const stat = (ic, txt, tip) => `<span ${tip ? `data-tip="${esc(tip)}"` : ''}>${icon(ic, 13)}${txt}</span>`;
   el.innerHTML = `${head(s)}<div class="wl-wrap">
     <section class="panel wl-main"><div class="panel-body">
-      <div class="wr-stats">${stat('down', `${s.floor || 0}<small>/${s.bottom}층</small>`, `${s.start || 1}층에서 내려옴 · 바닥 ${s.bottom}층\n${WELL.floor}`)}${stat('flag', `쉼돌 ${s.state?.stone || 0}`, WELL.save)}${stat('token', fmt.num(s.state?.tokens || 0), WELL.token)}${active ? `<span class="${s.cursed >= (s.curse_cap || 3) - 1 ? 'bad' : ''}" data-tip="${esc(WELL.curseCap)}">${icon('bolt', 13)}${esc(WELL.curseLine(s.cursed || 0, s.curse_cap || 3))}</span>` : ''}${active && s.grow ? `<span class="bad" data-tip="${esc(WELL.grow)}">${icon('flame', 13)}${esc(WELL.growLine(s.grow))}</span>` : ''}
+      <div class="wr-stats">${stat('down', `${s.floor || 0}<small>/${s.bottom}층</small>`, `${s.start || 1}층에서 내려옴 · 바닥 ${s.bottom}층\n${WELL.floor}`)}${stat('flag', `쉼돌 ${s.state?.stone || 0}`, WELL.save)}${stat('token', fmt.num(s.state?.tokens || 0), WELL.token)}${active ? `<span class="${s.cursed >= (s.curse_cap || 3) - 1 ? 'bad' : ''}" data-tip="${esc(`${WELL.curseCap}\n${WELL.curseClear}`)}">${icon('bolt', 13)}${esc(WELL.curseLine(s.cursed || 0, s.curse_cap || 3))}</span>` : ''}${active && s.grow ? `<span class="bad" data-tip="${esc(WELL.grow)}">${icon('flame', 13)}${esc(WELL.growLine(s.grow))}</span>` : ''}${s.stance?.mine ? `<span data-tip="${esc(WELL.stanceFx(WELL.stances().find(x => x.k === s.stance.mine) || {}))}">${icon('shield', 13)}${esc(WELL.stanceLine(WELL.stances().find(x => x.k === s.stance.mine)))}</span>` : ''}
         ${active ? `<button type="button" class="wr-exit" id="wl-exit" title="우물을 나서기 · 쉼돌·도구·기운은 저장">${icon('logout', 14)}<span>나서기</span></button>` : ''}</div>
       ${showRoom ? `<div id="wr-slot"></div><p class="wr-cap">${capHtml(s)}</p>` : endHtml(s)}
+      ${showRoom && me.member && (active || s.phase === 'gather') ? stanceHtml(s.stance, s.stance?.mine, 'wstance') : ''}
       ${active && s.phase !== 'gather' ? handHtml(me, s, { flame: icon('flame', 14) }) : ''}
       ${(s.marks || []).length ? `<div class="wl-floor-marks"><p class="small muted">${icon('scroll', 13)} 이 층에 남은 표시 ${helpQ(WELL.mark, '남은 표시')}</p><ul class="wl-marks">${s.marks.map(m => `<li><span>${esc(m.words)}</span> <small class="muted">${esc(m.name)} · ${icon('heart', 11)}${m.votes}</small>
         ${m.mine || m.voted ? '' : `<button class="btn small" data-vote="${m.id}" title="도움이 됐다">${icon('heart', 13)}</button>`}</li>`).join('')}</ul></div>` : ''}
@@ -230,7 +242,8 @@ function bind() {
       pickTools = pickTools.includes(k) ? pickTools.filter(x => x !== k) : pickTools.length < R.carry ? [...pickTools, k] : pickTools;
       draw();
     });
-    const base = () => ({ tools: pickTools, from: $('#wl-from', el) ? Number($('#wl-from', el).value) : undefined });
+    const base = () => ({ tools: pickTools, from: $('#wl-from', el) ? Number($('#wl-from', el).value) : undefined, stance: pickStance || undefined });
+    $$('[data-lstance]', el).forEach(b => b.onclick = () => { pickStance = pickStance === b.dataset.lstance ? null : b.dataset.lstance; draw(); });
     on('#wl-enter', b => run(b, () => act('world_well_act', { p_act: 'enter', p_arg: base() })));
     on('#wl-solo', b => run(b, () => act('world_well_act', { p_act: 'enter', p_arg: { ...base(), solo: true } })));
     on('#wl-join', b => run(b, () => act('world_well_act', { p_act: 'join', p_arg: { run: snap.party_run.run_id, tools: pickTools } })));
@@ -301,6 +314,7 @@ function bind() {
     },
   };
   $$('[data-wr]', el).forEach(b => b.onclick = () => W[b.dataset.wr]?.(b));
+  $$('[data-wstance]', el).forEach(b => b.onclick = () => run(b, () => a('stance', { k: snap.stance?.mine === b.dataset.wstance ? null : b.dataset.wstance })));
   on('#wl-call', b => run(b, () => a('call')));
   on('#wl-pass', b => run(b, () => a('pass')));
   on('#wl-shut', () => { try { const k = `yh-wl-seen:${rid}`, x = JSON.parse(sessionStorage.getItem(k) || '[]').filter(v => v !== `open:${snap.floor}:${snap.phase}`); sessionStorage.setItem(k, JSON.stringify(x)); } catch { } draw(); });

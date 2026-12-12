@@ -1742,7 +1742,7 @@ const S = [
     </ul>`],
   ['well', '깊은 우물', `${(() => { const W = WELL.rules || {}, m = Object.values(W.mechs || {}), t = Object.values(W.tools || {}), g = W.tangles || []; return `
     <p>밤울림골 마을 한가운데 마른 우물 밑으로 끝없이 내려가는 층이 있습니다. 층마다 물의 수법이 걸리고, 우물 안에서만 쓰는 도구로 그 수법을 풉니다.</p>
-    <ul><li>${esc(WELL.rule)}</li><li>${esc(WELL.floor)}</li><li>${esc(WELL.tools)}</li><li>${esc(WELL.depth)}</li><li>${esc(WELL.danger)}</li><li>${esc(WELL.save)}</li><li>${esc(WELL.restore)}</li><li>${esc(WELL.aura)}</li><li>${esc(WELL.rooms)}</li><li>${esc(WELL.curses)}</li><li>${esc(WELL.curseCap)}</li><li>${esc(WELL.grow)}</li><li>${esc(WELL.mark)}</li>
+    <ul><li>${esc(WELL.rule)}</li><li>${esc(WELL.floor)}</li><li>${esc(WELL.tools)}</li><li>${esc(WELL.depth)}</li><li>${esc(WELL.danger)}</li><li>${esc(WELL.save)}</li><li>${esc(WELL.restore)}</li><li>${esc(WELL.aura)}</li><li>${esc(WELL.rooms)}</li><li>${esc(WELL.curses)}</li><li>${esc(WELL.curseCap)}</li>${WELL.curseClear ? `<li>${esc(WELL.curseClear)}</li>` : ''}${WELL.stanceRule(k => JOBS[k]?.name || k) ? `<li>${esc(WELL.stanceRule(k => JOBS[k]?.name || k))}</li>` : ''}<li>${esc(WELL.grow)}</li><li>${esc(WELL.mark)}</li>
       <li>층을 지키는 파수꾼과는 파티 토벌과 같은 차례 싸움을 합니다(혼자여도 됩니다). 싸움 화면에서 우물 도구를 쓸 수 있습니다. ${esc(WELL.noLoot)}</li><li>${esc(WELL.guard)} 물안개가 짙으면 수법은 터지는 라운드에야 보입니다.</li></ul>
     <h4>우물 징표와 교환</h4>
     <ul><li><b>징표 얻기</b>: ${esc(WELL.token)}</li><li><b>교환</b>: ${esc(WELL.shopRule)} 교환은 우물 어귀 「우물 징표 교환」 칸에서 묶음(세트)마다 펼쳐 고르고, 바꾸기 전에 한 번 묻습니다.</li>

@@ -96,8 +96,28 @@ begin
     end loop;
     w := (w - 'ends') || jsonb_build_object('start', stone + 1, 'size', cnt);
     update public.world_bijang_runs set well = w where run_id = p_run;
+    if w ? 'stance' and not coalesce((public.world_well_floor(p_run, 'stance') -> 'opts' -> (w ->> 'stance') ->> 'can')::boolean, false) then
+      w := w - 'stance';
+      update public.world_bijang_runs set well = w where run_id = p_run;
+      perform public.world_bijang_say(p_run, jsonb_build_array('함께 내려가는 직업으로는 고른 태세를 쓸 수 없어 풀었다.'));
+    end if;
     perform public.world_bijang_say(p_run, jsonb_build_array(cnt || '명이 ' || (stone + 1) || '층부터 우물로 내려간다.'));
     perform public.world_well_floor(p_run, 'enter', public.world_well_floor(p_run, 'gen', jsonb_build_object('floor', stone + 1)));
+    return;
+  end if;
+
+  if p_act = 'stance' then
+    if mw ->> 'out' is not null or (not me.entered and w ->> 'phase' <> 'gather') then raise exception '이 우물 길에서 이미 빠졌습니다.'; end if;
+    t := public.world_well_floor(p_run, 'stance');
+    if t is null then raise exception '우물에서는 태세를 고를 수 없습니다.'; end if;
+    if not (t ->> 'can_change')::boolean then raise exception '싸우는 중에는 태세를 바꿀 수 없습니다. 싸움이 끝난 뒤 방이나 계단에서 고르세요.'; end if;
+    k := nullif(p_arg ->> 'k', '');
+    if k is not null and t -> 'opts' -> k is null then raise exception '알 수 없는 태세입니다.'; end if;
+    if k is not null and not (t -> 'opts' -> k ->> 'can')::boolean then raise exception '%', t -> 'opts' -> k ->> 'why'; end if;
+    if k is not distinct from w ->> 'stance' then return; end if;
+    update public.world_bijang_runs set well = case when k is null then well - 'stance' else well || jsonb_build_object('stance', k) end where run_id = p_run;
+    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || case when k is null then ' · 태세를 풀었다.'
+      else ' · 「' || (t -> 'opts' -> k ->> 'name') || '」을(를) 골랐다 — 이 바퀴 동안 모두에게 이어진다.' end));
     return;
   end if;
 
@@ -631,7 +651,8 @@ begin
       raise exception '파티원이 이미 우물 길을 모으고 있습니다. 그 길에 함께하세요.'; end if;
     insert into public.world_bijang_runs(map_id, leader_id, party_id, tier, region_id, status, kind, well)
     values (null, uid, coalesce(pid, uid), 0, ru ->> 'region', 'room', 'well',
-      jsonb_build_object('phase', 'gather', 'from', (p_arg ->> 'from')::int, 'ends', now() + make_interval(secs => (ru ->> 'gather_s')::int))) returning run_id into rid;
+      jsonb_build_object('phase', 'gather', 'from', (p_arg ->> 'from')::int, 'ends', now() + make_interval(secs => (ru ->> 'gather_s')::int))
+      || case when public.world_hold_rules() -> 'stances' ? (p_arg ->> 'stance') then jsonb_build_object('stance', p_arg ->> 'stance') else '{}'::jsonb end) returning run_id into rid;
     insert into public.world_bijang_members(run_id, owner_id, name, is_owner, well)
     select rid, uid, c.character_name, true, public.world_well_act_hand(uid, p_arg) from public.world_characters c where c.owner_id = uid;
     select character_name into nm from public.world_characters where owner_id = uid;
