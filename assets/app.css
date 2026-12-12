@@ -2807,6 +2807,8 @@ b.contest { color: var(--warn); font-weight: 600; }
 .tel-ovl { position: absolute; pointer-events: none; z-index: 3; }
 .tel-ovl > div { position: absolute; transform: translate(-50%, -50%); }
 .tel-ovl > .tel-burst { transform: translate(-50%, -50%); }
+.tel-ovl > .tel-clip { inset: 0; transform: none; overflow: hidden; }
+.tel-clip > div { position: absolute; transform: translate(-50%, -50%); }
 .tel-burst svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .tel-burst .o { fill: var(--hp); }
 .tel-burst .i { fill: #fff6e0; }

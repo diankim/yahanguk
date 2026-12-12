@@ -52,11 +52,12 @@ function overlay(b) {
 
 function piece(ov, cls, x, y, html, rot) {
   const d = document.createElement('div');
+  const host = ov.querySelector(':scope > .tel-clip') || ov.appendChild(Object.assign(document.createElement('div'), { className: 'tel-clip' }));
   d.className = cls;
   d.style.left = `${x}px`; d.style.top = `${y}px`;
   if (rot != null) d.style.setProperty('--rot', `${rot}deg`);
   d.innerHTML = html || '';
-  ov.appendChild(d);
+  host.appendChild(d);
 }
 
 const WAVES = '<svg viewBox="-30 -15 60 30"><path d="M-12 -15 q3 2.5 0 5 t0 5 t0 5 t0 5 t0 5 t0 5"/><path d="M0 -15 q3 2.5 0 5 t0 5 t0 5 t0 5 t0 5 t0 5"/><path d="M12 -15 q3 2.5 0 5 t0 5 t0 5 t0 5 t0 5 t0 5"/></svg>';
