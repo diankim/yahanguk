@@ -298,10 +298,14 @@ function mbBoard(s, live, moveTo) {
     b.ob != null && Number(b.ob) < 1 ? `<span data-tip="${esc(gm.ob || '')}">${esc((gm.ob || '').split(' · ')[0])} ×${Number(b.ob)}</span>` : '',
     mim.length ? esc(`${gm.mimic || '흉내'} ${mim.map(([k, v]) => `${k} ${v.length}`).join(', ')}`) : '',
     b.wipe && b.wipe !== 'done' && gm.wipe ? `<b class="wm-name">「${esc(gm.wipe)}」</b>` : ''];
-  const inner = `${TEL_DEFS}${split ? '' : top}${cells}${marks}${mm.trails.map(t => trailSvg(t, G.at)).join('')}${toks}${tags}${destMark}`;
+  const beyond = split && here != null && Number(here) > G.base;
+  const inner = `${TEL_DEFS}${split && !beyond ? '' : top}${cells}${marks}${mm.trails.map(t => trailSvg(t, G.at)).join('')}${toks}${tags}${destMark}`;
   if (split) {
     const sx = G.subX - MB_SIDE, sy = G.subY - 22, sw2 = Number(G.sub.w) * G.S - MB_P + MB_SIDE + 4, sh = Number(G.sub.h) * G.S - MB_P + 26;
-    return `<div class="sea-wrap mb-wrap side split"><div class="mb-split">${sw ? `<b class="mb-sweep ${due(sw) ? 'due' : ''}">${esc(b.mech_names?.[sw.key] || TB.hz?.[sw.key] || '')} ${num(sw)}</b>` : ''}<svg class="sea-map mb-map mb-main ${s.boss} side" style="flex-grow:${fx(mainW)}" viewBox="0 ${MB_Y - 4} ${fx(mainW)} ${fx(G.H - MB_Y + 4)}" role="img" aria-label="${esc(TB.boss.place)}">${inner}</svg><svg class="sea-map mb-map mb-sub ${s.boss} side" style="flex-grow:${fx(sw2 * MB_SUBK)}" viewBox="${fx(sx)} ${fx(sy)} ${fx(sw2)} ${fx(sh)}" role="img" aria-label="${esc(C1.beyond || '')}">${inner}</svg></div>
+    const mainSvg = `<svg class="sea-map mb-map mb-main ${s.boss} side${beyond ? ' small' : ''}" style="flex-grow:${fx(mainW * (beyond ? MB_SUBK : 1))}" viewBox="0 ${beyond ? 0 : MB_Y - 4} ${fx(mainW)} ${fx(beyond ? G.H : G.H - MB_Y + 4)}" role="img" aria-label="${esc(TB.boss.place)}">${inner}</svg>`;
+    const subSvg = `<svg class="sea-map mb-map mb-sub ${s.boss} side${beyond ? ' big' : ''}" style="flex-grow:${fx(sw2 * (beyond ? 1 : MB_SUBK))}" viewBox="${fx(sx)} ${fx(sy)} ${fx(sw2)} ${fx(sh)}" role="img" aria-label="${esc(C1.beyond || '')}">${inner}</svg>`;
+    const sweep = sw && !beyond ? `<b class="mb-sweep ${due(sw) ? 'due' : ''}">${esc(b.mech_names?.[sw.key] || TB.hz?.[sw.key] || '')} ${num(sw)}</b>` : '';
+    return `<div class="sea-wrap mb-wrap side split${beyond ? ' beyond' : ''}"><div class="mb-split">${sweep}${beyond ? subSvg + mainSvg : mainSvg + subSvg}</div>
     ${hint(s, live, moveTo, lines)}</div>`;
   }
   return `<div class="sea-wrap mb-wrap${G.side ? ' side' : ''}"><svg class="sea-map mb-map ${s.boss}${G.side ? ' side' : ''}" viewBox="0 0 ${fx(G.W)} ${fx(G.H)}" role="img" aria-label="${esc(TB.boss.place)}">${inner}</svg>
