@@ -5,7 +5,8 @@ import { USABLE, fxHtml } from './item.js';
 import { baseOf, isHq, haveOf } from '../hq.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { weakNote } from './battle.js';
-import { SEA_BOSS, BOT, LV_SYNC, NEOL, PARTY_ORDER } from '../rules.js';
+import { SEA_BOSS, BOT, LV_SYNC, NEOL } from '../rules.js';
+import { partyOrder } from '../partyorder.js';
 const SURE = GD.coopRules?.sure_crit || 2;
 const SP_MAX = GD.spear?.max ?? 5, SP_NAME = GD.spear?.name || '창끝 기세';
 export const isSpear = () => store.character?.job_key === 'spearman';
@@ -63,8 +64,8 @@ export function drawLater(fn) {
   return true;
 }
 const MEM_MARK = { brand: '낙인', grip: '손아귀', nw: '무게', dry: '마름' };
-const jobRank = j => { const i = PARTY_ORDER.indexOf(j); return i < 0 ? PARTY_ORDER.length : i; };
-export const byRole = list => (list || []).map((m, i) => [m, i]).sort(([a, i], [b, k]) => jobRank(a.job) - jobRank(b.job) || i - k).map(([m]) => m);
+export const byRole = list => { const o = partyOrder(), r = j => { const i = o.indexOf(j); return i < 0 ? o.length : i; };
+  return (list || []).map((m, i) => [m, i]).sort(([a, i], [b, k]) => r(a.job) - r(b.job) || i - k).map(([m]) => m); };
 export function memberLi(m, o = {}) {
   const mk = Object.keys(MEM_MARK).filter(k => (o.fx || []).includes(k));
   return `<li class="jb-${esc(m.job || '')} ${o.cls || ''} ${o.me ? 'me' : ''} ${o.tgt ? 'tgt' : ''} ${o.sel ? 'sel' : ''} ${o.out ? 'out' : ''} ${o.turn ? 'turn' : ''} ${mk.map(k => `mk-${k}`).join(' ')}">

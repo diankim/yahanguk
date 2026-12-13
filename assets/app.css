@@ -3186,6 +3186,10 @@ b.sealed { color: var(--bad); }
 .al-foot .preview:empty { display: none; }
 .al-foot .preview b { color: var(--ok); }
 .al-foot .row-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.po-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; max-width: 360px; }
+.po-list li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; gap: 6px; align-items: center; padding: 3px 6px; border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); }
+.po-list li b { color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; }
+.po-list li .btn { min-height: 30px; padding: 0 8px; }
 .fz-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .fz-row .btn { display: grid; justify-items: center; gap: 0; padding: 6px 4px; min-height: 52px; }
 .fz-row .btn small { font-size: 11px; color: inherit; opacity: .85; }
