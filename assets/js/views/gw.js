@@ -228,8 +228,7 @@ ${f.status === 'wait' ? '' : '<div class="dm-host" id="gw-meter"></div>'}</div><
     ${tipsHtml(s.tips)}`;
   el.classList.toggle('mk-live', mapped && fight && !!s.joined);
   document.body.classList.toggle('fight-wide', mapped && fight && !!s.joined); if (!document.body.classList.contains('fight-wide')) document.body.classList.remove('hud-peek');
-  mountMeter($('#gw-meter', el), (s.members || []).map(m => ({ ...m, me: m.id === s.me })));
-  memDetail(s); tray.redraw();
+  mountMeter($('#gw-meter', el), (s.members || []).map(m => ({ ...m, me: m.id === s.me })), 0, memDetail(s)); tray.redraw();
   if (!done) { fitFight(el); restoreLog(); }
   bind(); countdown();
   inkFight(s, me);
@@ -263,7 +262,7 @@ function logHtml(s, me, done) {
 }
 
 function memDetail(s) {
-  showSelected(el && $('#gw-memdetail', el), s.members, sel, m => ({
+  return showSelected(el && $('#gw-memdetail', el), s.members, sel, m => ({
     state: seaState(s, m) || (ended() ? (m.out || m.resting ? '쓰러짐' : '끝까지 버팀') : m.out ? `물러남 · ${m.out}라운드` : m.resting ? '쉬는 중' : m.nameless ? '이름 잃음' : s.fight?.status === 'fight' ? '싸우는 중' : ''),
     nums: [['기여', `${m.share ?? 0}%`], ...fightNums(m), ['물러남', `${(s.members || []).length === 1 && s.falls_cap ? Math.min(m.falls || 0, s.falls_cap) : m.falls || 0}번`]],
     fx: m.fx }), () => { sel = null; draw(); });

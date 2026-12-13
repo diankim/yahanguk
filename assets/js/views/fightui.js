@@ -85,17 +85,12 @@ export function showMemDetail(box, m, o, onClose) {
   box.hidden = false; box.className = `mem-detail jb-${m.job || ''}`;
   box.innerHTML = memDetailHtml(m, o);
   const x = box.querySelector('[data-md-close]'); if (x) x.onclick = onClose;
-  placeMemDetail(box);
-}
-export function placeMemDetail(box) {
-  if (!box || box.hidden) return;
-  if (getComputedStyle(box).position !== 'absolute') { box.style.removeProperty('top'); return; }
-  const ul = box.parentElement?.querySelector(':scope > .raid-mem');
-  if (ul) box.style.top = (ul.offsetTop + ul.offsetHeight + 6) + 'px';
 }
 export function showSelected(box, list, sel, opts, onClose) {
   const m = (list || []).find(x => x.id === sel);
-  showMemDetail(box, m, m && opts(m), onClose);
+  const o = m && opts(m);
+  showMemDetail(box, m, o, onClose);
+  return m ? { sel: m.id, m, html: memDetailHtml(m, o), onClose } : null;
 }
 export const fightNums = m => [['준 피해', fmt.num(m.dmg || 0)], ['받은 피해', fmt.num(m.taken || 0)], ['회복', fmt.num(m.heal || 0)]];
 
@@ -192,7 +187,6 @@ let fitRoot = null, fitRO = null, fitT = null;
 function fitNow() {
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
   if (!wrap) return;
-  wrap.querySelectorAll('.mem-detail').forEach(placeMemDetail);
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
   const top = wrap.getBoundingClientRect().top + window.scrollY;
   wrap.style.setProperty('--fit-h', Math.max(360, Math.floor(window.innerHeight - top - 12)) + 'px');

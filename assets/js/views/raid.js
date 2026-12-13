@@ -164,8 +164,7 @@ function patch() {
   }
   const mc = $('#raid-mcount', el); if (mc) mc.textContent = `${members.length}명`;
   const ml = $('#raid-mem', el); if (ml) ml.innerHTML = membersHtml(members);
-  memDetail(members);
-  mountMeter($('#raid-meter', el), members);
+  mountMeter($('#raid-meter', el), members, 0, memDetail(members));
   patchActions(me, members);
   const log = $('#raid-log', el);
   if (log) {
@@ -338,7 +337,7 @@ function membersHtml(list) {
     sub: `${esc(jobName(m.job))} · 기여 ${m.share}%${fxKeys(m.buffs).length ? ` · ${fxKeys(m.buffs).map(k => FX_NAME[k]).join('·')}` : ''}` })).join('');
 }
 function memDetail(list) {
-  showSelected(el && $('#raid-memdetail', el), list, sel, m => ({
+  return showSelected(el && $('#raid-memdetail', el), list, sel, m => ({
     state: settled(snap) ? '' : m.left ? '퇴장(기여 남음)' : m.away ? '자리 비움' : m.out ? `물러남 · ${m.out}초` : m.resting ? '쉬는 중' : snap.raid.status === 'fight' ? '싸우는 중' : '',
     nums: [['기여', `${m.share}%`], ...fightNums(m)],
     fx: m.buffs, extra: creditLine(m.credits) }), () => { sel = null; patch(); });

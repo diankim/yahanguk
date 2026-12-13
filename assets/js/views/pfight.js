@@ -74,7 +74,7 @@ function stateOf(m) {
   return m.out ? (OUT[m.out] || m.out) : s.status !== 'fight' ? '' : m.id === s.turn_id ? '차례' : oi >= 0 && oi < curIdx ? '행동함' : '기다림';
 }
 function memDetail() {
-  showSelected(el && $('#pf-memdetail', el), (snap?.members || []).map(m => ({ ...m, hp: m.health })), sel, m => ({
+  return showSelected(el && $('#pf-memdetail', el), (snap?.members || []).map(m => ({ ...m, hp: m.health })), sel, m => ({
     state: stateOf(m) || '', nums: [['정신', m.mental], ['영력·기력', m.sp], ['속도', m.spd ?? '-'], ...fightNums(m)] }),
     () => { sel = null; draw(); });
 }
@@ -123,8 +123,9 @@ function draw() {
       <section class="panel raid-log-box"><header class="panel-head"><h2>${icon('scroll', 16)} 전투 기록</h2></header><div class="panel-body">
         <ol class="raid-log">${newestFirst(lg, top).map(l => logRow(`no-time${/^—/.test(l) ? ' k-round' : ''}${l.startsWith(`${c.character_name} · `) ? ' mine' : ''}`, esc(l))).join('') || '<li class="muted">아직 기록이 없습니다.</li>'}</ol></div></section>`)}
     </div>`;
-  if (s.status !== 'gather') mountMeter($('#pf-meter', el), members.map(m => ({ ...m, me: m.id === c.owner_id })));
-  memDetail(); tray.redraw();
+  const det = memDetail();
+  if (s.status !== 'gather') mountMeter($('#pf-meter', el), members.map(m => ({ ...m, me: m.id === c.owner_id })), 0, det);
+  tray.redraw();
   fitFight(el); restoreLog();
   bind(); countdown();
 }
