@@ -9,7 +9,7 @@ out = []
 w = out.append
 PLACE = 'bu_town'
 TIER = 10
-STEPS = [1, 3, 5, 7, 10, 13, 16, 19, 22, 26, 30]
+STEPS = [1, 1, 5, 10, 15, 25, 33, 38, 44, 50, 50]
 RARITY = 'legendary'
 
 

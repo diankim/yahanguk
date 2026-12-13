@@ -191,7 +191,7 @@ export const GAMEDATA = {
   },
   "toolRank": {
     "lines": {"rod":"fishing"},
-    "steps": [1,3,5,7,10,13,16,19,22,26,30]
+    "steps": [1,1,5,10,15,25,33,38,44,50,50]
   },
   "names": {
     "idle": {"rest":"휴식","research":"자료 조사","training":"자율 수련","maintenance":"장비 정비"},
