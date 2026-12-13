@@ -198,7 +198,7 @@ function duBoard(s, live, moveTo) {
 
 const MB_G = 46, MB_P = 4, MB_X = 8, MB_Y = 26, MB_SIDE = 18;
 const MBT = s => T[s.board?.ug?.act_boss || s.boss] || T.cheonhyeong;
-const MB_LOW = '(min-width: 900px) and (max-height: 700px), (max-width: 640px)';
+const MB_LOW = '(min-width: 900px) and (max-height: 700px), (max-width: 640px)', MB_PHONE = '(max-width: 640px)', MB_SUBK = 0.6;
 function mbGeo(s, wide) {
   const g = s.board?.grid || {}, w = Number(g.w || 5), h = Number(g.h || 5), sub = g.sub, base = Number(sub?.base || 100), S = MB_G + MB_P;
   const side = !!(wide && sub && Number(sub.h) <= h);
@@ -220,7 +220,8 @@ const mbAng = (dir, x, y, at) => {
 };
 const mbInside = s => Object.entries(s.board?.inside || {}).map(([id, v]) => ({ id, ...v, m: memOf(s, id) })).filter(x => x.m);
 function mbBoard(s, live, moveTo) {
-  const b = s.board || {}, G = mbGeo(s, live && typeof matchMedia === 'function' && matchMedia(MB_LOW).matches), g = b.grid || {}, tg = g.tags || {}, TB = MBT(s), C1 = TB.cell || {}, hz = b.hz || [], here = b.my_pos, dest = live ? moveTo : null;
+  const mq = q => live && typeof matchMedia === 'function' && matchMedia(q).matches;
+  const b = s.board || {}, G = mbGeo(s, mq(MB_LOW)), split = G.side && mq(MB_PHONE), g = b.grid || {}, tg = g.tags || {}, TB = MBT(s), C1 = TB.cell || {}, hz = b.hz || [], here = b.my_pos, dest = live ? moveTo : null;
   const set = a => new Set((a || []).map(Number));
   const block = set(g.block), body = set(tg.body), side = set(tg.side), ring = set(tg.ring), dry = set(tg.dry), wall = set(tg.wall), boss = set(tg.boss);
   const gone = set(b.gone), heave = set(b.heave), stop = set(b.stop), gates = set(b.gate), moves = new Set(live ? seaMoves(s) : []), mm = moved(s), round = Number(s.fight?.round || 0);
@@ -282,7 +283,8 @@ function mbBoard(s, live, moveTo) {
     if (Math.abs(x1 - x2) + Math.abs(y1 - y2) <= G.S + 1) marks += `<g class="mb-anch"><line x1="${fx(x1)}" y1="${fx(y1)}" x2="${fx(x2)}" y2="${fx(y2)}"/></g>`;
   }
   const sw = hz.filter(h => h.type === 'sweep').sort((a, z) => a.left - z.left)[0];
-  const top = sw ? `<text class="dh-flow ${due(sw) ? 'due' : ''}" x="${fx(G.W / 2)}" y="17">${esc(b.mech_names?.[sw.key] || TB.hz?.[sw.key] || '')} ${num(sw)}</text>` : '';
+  const mainW = MB_X * 2 + G.w * G.S - MB_P;
+  const top = sw ? `<text class="dh-flow ${due(sw) ? 'due' : ''}" x="${fx((split ? mainW : G.W) / 2)}" y="17">${esc(b.mech_names?.[sw.key] || TB.hz?.[sw.key] || '')} ${num(sw)}</text>` : '';
   const stacks = b.stacks || {}, pin = new Set(b.pin || []);
   const toks = tokens(s, G.at, (m, x, y) => {
     const n = Math.min(Number(b.stack_max || 3), Number(stacks[m.id] || 0));
@@ -296,7 +298,13 @@ function mbBoard(s, live, moveTo) {
     b.ob != null && Number(b.ob) < 1 ? `<span data-tip="${esc(gm.ob || '')}">${esc((gm.ob || '').split(' · ')[0])} ×${Number(b.ob)}</span>` : '',
     mim.length ? esc(`${gm.mimic || '흉내'} ${mim.map(([k, v]) => `${k} ${v.length}`).join(', ')}`) : '',
     b.wipe && b.wipe !== 'done' && gm.wipe ? `<b class="wm-name">「${esc(gm.wipe)}」</b>` : ''];
-  return `<div class="sea-wrap mb-wrap${G.side ? ' side' : ''}"><svg class="sea-map mb-map ${s.boss}${G.side ? ' side' : ''}" viewBox="0 0 ${fx(G.W)} ${fx(G.H)}" role="img" aria-label="${esc(TB.boss.place)}">${TEL_DEFS}${top}${cells}${marks}${mm.trails.map(t => trailSvg(t, G.at)).join('')}${toks}${tags}${destMark}</svg>
+  const inner = `${TEL_DEFS}${split ? '' : top}${cells}${marks}${mm.trails.map(t => trailSvg(t, G.at)).join('')}${toks}${tags}${destMark}`;
+  if (split) {
+    const sx = G.subX - MB_SIDE, sy = G.subY - 22, sw2 = Number(G.sub.w) * G.S - MB_P + MB_SIDE + 4, sh = Number(G.sub.h) * G.S - MB_P + 26;
+    return `<div class="sea-wrap mb-wrap side split"><div class="mb-split">${sw ? `<b class="mb-sweep ${due(sw) ? 'due' : ''}">${esc(b.mech_names?.[sw.key] || TB.hz?.[sw.key] || '')} ${num(sw)}</b>` : ''}<svg class="sea-map mb-map mb-main ${s.boss} side" style="flex-grow:${fx(mainW)}" viewBox="0 ${MB_Y - 4} ${fx(mainW)} ${fx(G.H - MB_Y + 4)}" role="img" aria-label="${esc(TB.boss.place)}">${inner}</svg><svg class="sea-map mb-map mb-sub ${s.boss} side" style="flex-grow:${fx(sw2 * MB_SUBK)}" viewBox="${fx(sx)} ${fx(sy)} ${fx(sw2)} ${fx(sh)}" role="img" aria-label="${esc(C1.beyond || '')}">${inner}</svg></div>
+    ${hint(s, live, moveTo, lines)}</div>`;
+  }
+  return `<div class="sea-wrap mb-wrap${G.side ? ' side' : ''}"><svg class="sea-map mb-map ${s.boss}${G.side ? ' side' : ''}" viewBox="0 0 ${fx(G.W)} ${fx(G.H)}" role="img" aria-label="${esc(TB.boss.place)}">${inner}</svg>
     ${hint(s, live, moveTo, lines)}</div>`;
 }
 

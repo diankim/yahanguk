@@ -5459,8 +5459,17 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   .gw-wrap.map.playing:has(.mb-wrap.side) .coop-btn small { display: none; }
   .gw-wrap.map.playing .mk-duo:has(.mb-wrap.side) .gw-band-top :is(.gw-turn, .chip) { font-size: calc(11px * var(--fz, 1)) !important; padding: 1px 6px !important; min-height: 0; }
   .gw-wrap.map.playing .mk-duo:has(.mb-wrap.side) .gw-band > div.chips .chip { font-size: calc(11px * var(--fz, 1)); padding: 1px 6px; min-height: 0; }
-  body:has(.gw-wrap.map.playing .mb-wrap.side) .view-head.raid-head { flex-wrap: nowrap; align-items: center; }
-  body:has(.gw-wrap.map.playing .mb-wrap.side) .view-head.raid-head .head-actions { flex: none; width: auto; margin: 0; }
-  body:has(.gw-wrap.map.playing .mb-wrap.side) .view-head.raid-head .head-actions > .muted.small { display: none; }
+  body:has(.gw-wrap.map.playing .mb-wrap.side) .view-head { flex-wrap: nowrap; align-items: center; }
+  body:has(.gw-wrap.map.playing .mb-wrap.side) .view-head .head-actions { flex: none; width: auto; margin: 0; }
+  body:has(.gw-wrap.map.playing .mb-wrap.side) .view-head .head-actions > .muted.small { display: none; }
   .gw-wrap.map.playing .mk-duo:has(.mb-wrap.side) .gw-band-top .chip { font-size: calc(11px * var(--fz, 1)); padding: 0 6px; }
+  .gw-wrap.map.playing .mk-duo .mb-wrap.side.split { width: 100%; }
+  .mb-split { position: relative; display: flex; align-items: flex-end; gap: 2px; width: 100%; }
+  .mb-split .mb-sweep { position: absolute; top: 0; right: 0; width: 29%; text-align: center; font-size: calc(12px * var(--fz, 1)); font-weight: 800; color: var(--mp); }
+  .mb-split .mb-sweep.due { color: var(--hp); animation: tel-due .6s steps(2, jump-none) infinite; }
+  .gw-wrap .mb-split > svg.mb-map { flex-shrink: 1; flex-basis: 0; min-width: 0; width: auto; height: auto; overflow: hidden; }
+  .gw-wrap.map.playing:has(.mb-wrap.split) .mk-duo { margin-top: 2px; gap: 2px; }
+  .gw-wrap.map.playing:has(.mb-wrap.split) .mk-duo > .gw-band { padding: 2px 6px; }
+  .gw-wrap.map.playing:has(.mb-wrap.split) :is(.raid-boss, .raid-act) .panel-body { padding-block: 4px; }
+  .gw-wrap.map.playing:has(.mb-wrap.split) .raid-act .raid-me { margin-bottom: 0; }
 }
