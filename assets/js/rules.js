@@ -737,7 +737,7 @@ function mbBoss(k, o) {
       call: n => `같은 곳의 파티원 ${n - 1}명에게 합류 알림이 갑니다(60초 안에 합류, 함께 ${n}명).`, ok: o.open, name: '도전',
     },
     act: B.btn || {},
-    cell: o.cell, hz: B.mech_names || {}, gim: o.gim,
+    cell: o.cell, subState: o.subState, hz: B.mech_names || {}, gim: o.gim,
   };
 }
 SEA_BOSS.cheonhyeong = mbBoss('cheonhyeong', {
@@ -759,6 +759,7 @@ SEA_BOSS.sugyeja = mbBoss('sugyeja', {
   storyFall: n => `벽 너머로 넘어가도 빠지지 않고 체력 ${n}을 잃은 채 마른 턱으로 돌아옵니다.`,
   hardFall: n => `벽으로 끌려 들어가면 벽 너머로 넘어갑니다 — ${n}라운드 안에 돌아오는 틈에 서지 못하면 그 싸움에서 빠집니다.`,
   two: '둘이서는 쉽지 않은 싸움입니다. 벽 너머 뒷면 닻을 누가 맡을지 미리 정해 두세요.', three: '셋이면 한결 수월합니다. 닻을 끊을 사람과 마른 턱을 지킬 사람을 나누세요.', four: '넷이 함께하는 것이 수계자에게 가장 알맞은 인원입니다.',
+  subState: { empty: '비어 있음', in: n => `넘어간 이 ${n}`, hz: (name, left) => `${name} 걸림 · ${left}` },
   cell: { block: '바위손 · 설 수 없음', dry: '마른 턱 · 쓸리지 않음(공격은 절반)', wall: '벽 · 들어가면 벽 너머로 넘어감', floor: '방벽 앞 바닥', beyond: '벽 너머', gate: '돌아오는 틈 · 서면 마른 턱으로 돌아감', gone: '무너진 칸 · 디디면 벽 너머로 떨어짐', heave: '들썩이는 돌 · 다시 밟으면 넘어짐', stop: '걸린 널판 · 다음 쓸림 한 번을 막음' },
   gim: { wipe: '손을 떼는 날', head: '방벽', press: '닻 칸에서, 빛줄기가 팽팽한 라운드(!)에 당김을 끊습니다(공격 대신). 깊은 판은 앞면과 벽 너머 뒷면을 같은 라운드에 함께 끊어야 끊어집니다.', pressOff: '빛나는 닻 칸에 서야 끊을 수 있습니다. 닻 칸으로 옮겨 서는 라운드에도 누를 수 있습니다.', hold: '이웃 칸 동료와 손을 잡아 사슬을 잇습니다(공격 대신). 사슬 한쪽 끝이 마른 턱에 닿아 있으면 쓸리지 않고, 벽 앞까지 닿으면 벽 너머에서 손을 잡은 동료가 사슬로 돌아옵니다.', inside: '벽 너머', anch: '손 잡은 사슬', stack: n => `엉김 ${n}`, pin: '넘어져 못 움직임' },
 });

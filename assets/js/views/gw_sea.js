@@ -305,7 +305,11 @@ function mbBoard(s, live, moveTo) {
     const mainSvg = `<svg class="sea-map mb-map mb-main ${s.boss} side${beyond ? ' small' : ''}" style="flex-grow:${fx(mainW * (beyond ? MB_SUBK : 1))}" viewBox="0 ${beyond ? 0 : MB_Y - 4} ${fx(mainW)} ${fx(beyond ? G.H : G.H - MB_Y + 4)}" role="img" aria-label="${esc(TB.boss.place)}">${inner}</svg>`;
     const subSvg = `<svg class="sea-map mb-map mb-sub ${s.boss} side${beyond ? ' big' : ''}" style="flex-grow:${fx(sw2 * (beyond ? 1 : MB_SUBK))}" viewBox="${fx(sx)} ${fx(sy)} ${fx(sw2)} ${fx(sh)}" role="img" aria-label="${esc(C1.beyond || '')}">${inner}</svg>`;
     const sweep = sw && !beyond ? `<b class="mb-sweep ${due(sw) ? 'due' : ''}">${esc(b.mech_names?.[sw.key] || TB.hz?.[sw.key] || '')} ${num(sw)}</b>` : '';
-    return `<div class="sea-wrap mb-wrap side split${beyond ? ' beyond' : ''}"><div class="mb-split">${sweep}${beyond ? subSvg + mainSvg : mainSvg + subSvg}</div>
+    const SS = TB.subState || {}, inN = (s.members || []).filter(m => m.pos != null && Number(m.pos) > G.base).length;
+    const subHz = hz.filter(h => (h.cells || []).some(c => Number(c) > G.base));
+    const st = [inN ? `<span class="bad">${esc(SS.in?.(inN) || '')}</span>` : '', ...subHz.map(h => `<span class="${due(h) ? 'due' : 'hz'}">${esc(SS.hz?.(b.mech_names?.[h.key] || TB.hz?.[h.key] || '', num(h)) || '')}</span>`)].filter(Boolean);
+    const subCol = `<div class="mb-subcol" style="flex-grow:${fx(sw2 * MB_SUBK)}"><p class="mb-subst">${st.length ? st.join('') : `<span>${esc(SS.empty || '')}</span>`}</p>${subSvg.replace(/ style="flex-grow:[^"]*"/, '')}</div>`;
+    return `<div class="sea-wrap mb-wrap side split${beyond ? ' beyond' : ''}"><div class="mb-split">${sweep}${beyond ? subSvg + mainSvg : mainSvg + subCol}</div>
     ${hint(s, live, moveTo, lines)}</div>`;
   }
   return `<div class="sea-wrap mb-wrap${G.side ? ' side' : ''}"><svg class="sea-map mb-map ${s.boss}${G.side ? ' side' : ''}" viewBox="0 0 ${fx(G.W)} ${fx(G.H)}" role="img" aria-label="${esc(TB.boss.place)}">${inner}</svg>

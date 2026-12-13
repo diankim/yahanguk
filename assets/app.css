@@ -5481,6 +5481,12 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   .gw-wrap.map.playing .mk-duo :is(.mb-wrap:has(.mb-map.cheonhyeong), .mb-map.cheonhyeong) { width: min(calc(100vw - 165px), 214px); }
   .gw-wrap.map.playing .mk-duo:has(.mb-map.cheonhyeong) > .gw-band { padding: 4px 6px; }
   .gw-wrap.map.playing .mk-duo:has(.mb-map.cheonhyeong) .gw-tell { font-size: calc(12px * var(--fz, 1)); line-height: 1.4; }
+  .mb-split .mb-subcol { flex-shrink: 1; flex-basis: 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-self: stretch; }
+  .gw-wrap .mb-split .mb-subcol > svg.mb-map { width: 100%; height: auto; overflow: hidden; }
+  .mb-split .mb-subst { margin: 0 0 2px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: calc(11px * var(--fz, 1)); line-height: 1.3; color: var(--muted); text-align: right; }
+  .mb-split .mb-subst .bad { color: var(--hp); font-weight: 700; }
+  .mb-split .mb-subst .hz { color: var(--mp); font-weight: 700; }
+  .mb-split .mb-subst .due { color: var(--hp); font-weight: 800; animation: tel-due .6s steps(2, jump-none) infinite; }
 }
 @media (max-width: 380px) {
   .gw-wrap.map.playing .mk-duo:has(.mb-map.cheonhyeong) .gw-tell { font-size: calc(11px * var(--fz, 1)); line-height: 1.35; }
