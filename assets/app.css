@@ -3186,6 +3186,7 @@ b.sealed { color: var(--bad); }
 .al-foot .preview:empty { display: none; }
 .al-foot .preview b { color: var(--ok); }
 .al-foot .row-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+details.po-fold > summary h2 small { font-weight: 500; margin-left: 2px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .po-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; max-width: 360px; }
 .po-list li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; gap: 6px; align-items: center; padding: 3px 6px; border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); }
 .po-list li b { color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; }
