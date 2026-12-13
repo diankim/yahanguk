@@ -160,7 +160,8 @@ function fillItems(box) {
 }
 
 function resultHtml(s) {
-  const ok = s.status === 'won';
+  const ok = s.status === 'won', again = ok && s.well?.next_fight;
+  if (again) return resultBox(false, esc(WELL.revivedTitle(s.monster || '요괴', s.well.revived)), `<p class="small">${esc(WELL.revivedText)}</p><a class="btn small primary" href="#/pfight/${esc(s.well.next_fight)}">${icon('sword', 14)}<span>다시 싸우기</span></a> <a class="btn small" href="#/well/${esc(s.well.run)}">우물 보기</a>`);
   return resultBox(ok, ok ? `${esc((s.monster || '요괴') + "을(를)")} 함께 쓰러뜨렸습니다` : s.status === 'cancelled' ? '합류한 동료가 없어 혼자 싸웁니다' : '싸움이 끝났습니다',
     `<p class="small">${s.well ? esc(WELL.noLoot) : ok ? '보상은 각자 받았습니다(기록에 적힘).' : ''}</p>${s.bijang ? `<a class="btn small primary" href="#/bijang/${esc(s.bijang)}">${icon('chest', 14)}<span>비장고로</span></a> ` : ''}${s.well ? `<a class="btn small primary" href="#/well/${esc(s.well.run)}">${icon('compass', 14)}<span>우물로</span></a> ` : ''}<a class="btn small" href="#/home">현장으로</a>`);
 }
