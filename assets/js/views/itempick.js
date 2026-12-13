@@ -101,7 +101,7 @@ export function openItemPick({ title = '물품 고르기', titleHtml, head = '',
   const box = $('.ipk', layer), list = $('.ipk-list', box); if (!list) return layer;
   const qty = r => sel.get(r.id) || 0;
   const rowHtml = r => `<li class="inv-item r-${esc(r.rarity)} ${qty(r) ? 'on' : ''} ${r.off ? 'off' : ''}" data-ipk="${esc(r.id)}">
-      <button type="button" class="ipk-row" data-ipk-pick="${esc(r.id)}" ${r.off ? 'disabled' : ''}><span class="ipk-name"><b>${esc(r.name)}</b>${rarTag(r.rarity)}${r.have != null ? `<span class="qty">×${fmt.num(r.have)}</span>` : ''}</span>
+      <button type="button" class="ipk-row" data-ipk-pick="${esc(r.id)}" ${r.off ? 'disabled' : ''}><span class="ipk-name"><b>${esc(r.name)}</b>${rarTag(r.rarity)}${r.tag ? `<span class="chip ipk-tag">${esc(r.tag)}</span>` : ''}${r.have != null ? `<span class="qty">×${fmt.num(r.have)}</span>` : ''}</span>
         <small class="muted">${r.tier ? `${r.tier}단계` : ''}${r.tier && r.sub ? ' · ' : ''}${r.sub ? esc(r.sub) : ''}</small>${r.desc ? `<small class="brief">${esc(brief(r.desc))}</small>` : ''}</button>
       ${many ? qtyHtml({ key: r.id, max: r.max ?? 999, value: qty(r), all: true, small: true, label: `${r.name} 수량` }) : ''}</li>`;
   const sum = () => {

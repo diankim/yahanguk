@@ -4558,6 +4558,7 @@ b.dried { color: #c98a2b; }
   .gw-wrap.map.playing .mk-duo :is(.gg-wrap, .gg-map) { width: clamp(280px, min(100cqi, (100vh - var(--kh, 590px)) / 0.6), 520px); }
   .gw-wrap.map.playing .mk-duo :is(.by-wrap, .by-map) { width: clamp(290px, min(100cqi, 100vh - var(--kh, 590px)), 480px); }
   .gw-wrap.map.playing .mk-duo :is(.hx-wrap, .hx-info, .hx-map, .sea-wrap, .sea-map) { width: clamp(210px, min(100cqi, 100vh - var(--kh, 590px)), 480px); }
+  .gw-wrap.map.playing .mk-duo :is(.mb-wrap:not(.side):has(.mb-map.sugyeja), .mb-map.sugyeja:not(.side)) { width: clamp(240px, min(100cqi, (100vh - var(--kh, 590px)) * 0.88), 480px); }
 }
 @media (min-width: 900px) and (max-height: 700px) {
   .gw-wrap.mk.playing .mk-board { width: clamp(150px, min(100cqi - 170px, 100vh - 420px), 300px); }
@@ -5371,6 +5372,8 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .vg-folk-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .vg-aff { display: flex; flex-direction: column; gap: 2px; }
 .vg-ask { color: var(--gold-t, var(--gold)); }
+.vg-like { margin: 0 0 8px; font-size: calc(13px * var(--fz, 1)); color: var(--gold-t, var(--gold)); display: flex; align-items: center; gap: 6px; }
+.ipk-tag { font-size: calc(11px * var(--fz, 1)); padding: 0 6px; min-height: 18px; color: var(--gold-t, var(--gold)); border-color: var(--gold-t, var(--gold)); }
 .vg-folk-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .vg-album ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .vg-album li { display: flex; gap: 8px; align-items: center; }

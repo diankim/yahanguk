@@ -3,7 +3,7 @@ import { loading, errorBox, catItem, rarRow, foldOpen } from './common.js';
 import { VILLAGE } from '../rules.js';
 import '../sources.js';
 import { helpQ } from '../tips.js';
-import { hqOf } from '../hq.js';
+import { hqOf, baseOf } from '../hq.js';
 import { openItemPick, pickRows } from './itempick.js';
 import { giveable, untradeNote } from './services.js';
 import { folkImage } from '../village/folk.js';
@@ -140,8 +140,11 @@ async function folkAct(kind, id, btn) {
   if (kind === 'gift') {
     const have = store.character?.inventory || {}, ref = new Map();
     for (const id2 of Object.keys(have)) { const c = catItem(id2); if (c) ref.set(id2, c); }
-    const rows = pickRows(giveable(have, ref, false).map(([i, n]) => ({ id: i, have: n, max: 1 })), [...ref.values()]);
-    return openItemPick({ title: `${f.name}에게 건넬 물품`, rows, note: untradeNote(have, ref, false),
+    const likes = new Set(f.likes || []);
+    const rows = pickRows(giveable(have, ref, false).map(([i, n]) => ({ id: i, have: n, max: 1, ...(likes.has(baseOf(i)) ? { tag: VILLAGE.likeTag, like: 1 } : {}) })), [...ref.values()])
+      .sort((a, b) => (b.like || 0) - (a.like || 0));
+    const head = `<p class="vg-like">${icon('heart', 14)} ${esc(VILLAGE.likeHead(f.like_name, rows.filter(r => r.like).length))}</p>`;
+    return openItemPick({ title: `${f.name}에게 건넬 물품`, head, rows, note: untradeNote(have, ref, false),
       onDone: async item => show(f, await guard(btn, () => act('world_village_act', { p_house: f.id, p_act: 'gift', p_item: item }))) });
   }
   return show(f, await guard(btn, () => act('world_village_act', { p_house: f.id, p_act: 'talk', p_item: null })));

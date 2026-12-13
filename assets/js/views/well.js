@@ -130,7 +130,7 @@ function capHtml(s) {
   if (ph === 'trap') { const tr = s.trap || {}; return `${icon('flame', 14)} 디딜 돌 고르기 ${sec(left(tr.ends))} <small>고른 사람 ${tr.picked || 0}</small>`; }
   if (ph === 'lock') { const l = s.lock || {}; return `${icon('chest', 14)} 열쇠 <b>${l.found || 0}/${l.need}</b> · 뒤진 곳 ${l.tries || 0}/${l.max} ${left(l.ends) != null ? `· 숨 막힘 ${sec(left(l.ends))}` : ''}`; }
   if (s.pz && ph === s.pz.k) return `${pzCap(s)}<span class="wr-tap t">${esc(WELL.tapHint.touch)}</span><span class="wr-tap m">${esc(WELL.tapHint.mouse)}</span>`;
-  if (ph === 'mimic') { const m = s.mimic || {}; return `${icon('chest', 14)} 수상한 상자${m.known === true ? ' · <b class="bad">미믹!</b>' : m.known === false ? ' · 그냥 상자' : ''}`; }
+  if (ph === 'mimic') { const m = s.mimic || {}; return `${icon('chest', 14)} 수상한 상자${m.known === true ? ' · <b class="bad">흉내 상자!</b>' : m.known === false ? ' · 그냥 상자' : ''}`; }
   if (ph === 'chest') return me.offer ? `${icon('chest', 14)} 상자를 열어 도구 고르기` : lead ? `${icon('down', 14)} 문을 눌러 내려가기` : `${icon('down', 14)} 길잡이를 기다리는 중`;
   if (ph === 'rest') return `${icon('heart', 14)} 쉬는 방 ${lead ? '· 문을 눌러 내려가기' : ''}`;
   return '';

@@ -168,7 +168,7 @@ export function roomHtml(s, ui) {
   if (ph === 'mimic') {
     const m = s.mimic || {};
     objs.push(obj(`wr-chest mimic ${m.known === true ? 'bad' : m.known === false ? 'safe' : 'odd'}`, [280, 168, 86, 72], m.known === true ? ART.mimic : ART.chest,
-      `data-wr="mimic" data-tip="${esc(m.known === true ? '미믹이다!' : m.known === false ? '그냥 상자다' : '수상한 상자')}"`, undefined, hot()));
+      `data-wr="mimic" data-tip="${esc(m.known === true ? '흉내 상자다!' : m.known === false ? '그냥 상자다' : '수상한 상자')}"`, undefined, hot()));
   }
   if (ph === 'chest' && me.offer) {
     const opened = ui.open;

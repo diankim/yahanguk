@@ -198,7 +198,7 @@ begin
     if ok then w := jsonb_set(w, '{mimic,lit}', 'true'); end if;
     update public.world_bijang_runs set well = w where run_id = p_run;
     perform public.world_bijang_say(p_run, jsonb_build_array(me.name || case when not ok then ' · 상자를 살폈지만 알 수 없었다.'
-      when (w -> 'mimic' ->> 'is')::boolean then ' · 상자 뚜껑 틈으로 이빨이 보인다 — 미믹이다!' else ' · 상자는 그냥 상자다.' end));
+      when (w -> 'mimic' ->> 'is')::boolean then ' · 상자 뚜껑 틈으로 이빨이 보인다 — 흉내 상자다!' else ' · 상자는 그냥 상자다.' end));
     return;
   end if;
 
@@ -210,7 +210,7 @@ begin
       perform public.world_bijang_say(p_run, jsonb_build_array('상자를 그대로 두고 지나갔다.'));
       perform public.world_well_floor(p_run, 'clear');
     elsif (w -> 'mimic' ->> 'is')::boolean then
-      perform public.world_bijang_say(p_run, jsonb_build_array('상자가 입을 쩍 벌렸다 — 미믹이다!'));
+      perform public.world_bijang_say(p_run, jsonb_build_array('상자가 입을 쩍 벌렸다 — 흉내 상자다!'));
       perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('mult', num ->> 'mimic_guard'));
     else
       perform public.world_bijang_say(p_run, jsonb_build_array('상자 안에 우물 도구가 들어 있었다.'));

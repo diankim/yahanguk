@@ -77,7 +77,7 @@ create or replace function public.world_village_letter(p_uid uuid, p_house bigin
  returns void language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
 declare ru jsonb := public.world_village_rules(); h public.world_village_houses%rowtype; v jsonb; v_mem jsonb; nm text; sc text; ks text[]; k text; x jsonb;
   parts text[] := '{}'; open_t text; close_t text; habit text; body text; title text; item text; grp text; nb public.world_village_houses%rowtype;
-  ph text := public.world_time_phase(now()); wx text; ct public.world_village_contrib%rowtype; st int;
+  ph text := public.world_time_phase(now()); wx text; ct public.world_village_contrib%rowtype; st int; lid bigint; sec text; vn text;
 begin
   select * into h from public.world_village_houses where id = p_house;
   if h.id is null then return; end if;
@@ -112,11 +112,20 @@ begin
   body := coalesce(open_t, '') || E'\n\n' || array_to_string(parts, ' ') || E'\n\n' || coalesce(close_t, '') || E'\n\n— ' || h.name || coalesce(E'\n(' || habit || ')', '');
   body := replace(replace(replace(replace(body, '{이름}', nm), '{주민}', coalesce(nb.name, h.name)), '{마을}', v ->> 'name'),
     '{물품}', coalesce((select i.item_name from public.world_item_catalog i where i.item_id = item), '보내 주신 것'));
-  title := h.name || case p_kind when 'move' then '의 이사 편지' when 'bye' then '의 작별 편지' else '의 편지' end;
-  insert into public.world_letters(recipient_id, sender_id, sender_name, title, body)
-  values (p_uid, null, h.name, title, body);
+  vn := (v ->> 'name') || ' 마을';
+  title := vn || ' 소식';
+  sec := '【' || h.name || case p_kind when 'move' then ' · 이사' when 'bye' then ' · 작별' else '' end || '】' || E'\n' || body;
+  select l.id into lid from public.world_letters l
+   where l.recipient_id = p_uid and l.sender_id is null and l.sender_name = vn and l.title = vn || ' 소식'
+     and l.created_at >= ((now() at time zone 'Asia/Seoul')::date::timestamp at time zone 'Asia/Seoul')
+   order by l.created_at desc limit 1 for update;
+  if lid is not null then
+    update public.world_letters w set body = w.body || E'\n\n· · ·\n\n' || sec, read_at = null where w.id = lid;
+  else
+    insert into public.world_letters(recipient_id, sender_id, sender_name, title, body) values (p_uid, null, vn, title, sec);
+  end if;
   insert into public.world_notifications(user_id, kind, title, content, payload)
-  values (p_uid, 'letter', title, (v ->> 'name') || ' ' || (ru -> 'kinds' -> h.kind ->> 'name') || ' 주민 ' || public.world_josa(h.name, '이', '가') || ' 편지를 보냈습니다.',
+  values (p_uid, 'letter', title, (v ->> 'name') || ' ' || (ru -> 'kinds' -> h.kind ->> 'name') || ' 주민 ' || public.world_josa(h.name, '이', '가') || case when lid is not null then ' 오늘 마을 소식에 한마디를 더했습니다.' else ' 마을 소식을 보냈습니다.' end,
     jsonb_build_object('village', h.village, 'house', h.id, 'letter', p_kind));
   if jsonb_array_length(v_mem) > (ru -> 'talk' ->> 'mem')::int then
     v_mem := (select jsonb_agg(e order by o) from jsonb_array_elements(v_mem) with ordinality q(e, o) where o > jsonb_array_length(v_mem) - (ru -> 'talk' ->> 'mem')::int);
@@ -203,13 +212,20 @@ begin
   return to_jsonb(out);
 end $f$;
 
+create or replace function public.world_village_liked(p_job text, p_item text)
+ returns boolean language sql stable as $f$
+  select exists (select 1 from public.world_crafting_recipes r where r.output_item = public.world_item_base(p_item)
+    and r.craft_field = public.world_village_rules() -> 'jobs' -> p_job ->> 'field')
+$f$;
+
 create or replace function public.world_village_view(p_village text default null)
  returns jsonb language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
 declare uid uuid := public.fn_owner_auth_uid(); ru jsonb := public.world_village_rules(); cur bigint; h public.world_village_houses%rowtype; v jsonb; rid text; here text;
-  sel text; opn boolean; at_hub boolean; at_hq boolean; me public.world_village_me%rowtype; today date := (now() at time zone 'Asia/Seoul')::date; story text; a text[];
+  sel text; opn boolean; at_hub boolean; at_hq boolean; me public.world_village_me%rowtype; today date := (now() at time zone 'Asia/Seoul')::date; story text; a text[]; inv jsonb;
 begin
   if uid is null then raise exception '로그인이 필요합니다.'; end if;
   cur := public.world_village_current();
+  select coalesce(c.inventory, '{}'::jsonb) into inv from public.world_characters c where c.owner_id = uid;
   select * into h from public.world_village_houses where id = cur;
   v := public.world_village_house_of(h.village);
   select (public.world_region_at(c.location)).region_id into rid from public.world_characters c where c.owner_id = uid;
@@ -239,7 +255,9 @@ begin
     'folks', (select coalesce(jsonb_agg(jsonb_build_object('id', y.id, 'name', y.name, 'kind', y.kind, 'nature', y.nature, 'job', y.job, 'look', y.look, 'moved_at', y.moved_at,
         'aff', coalesce(b.aff, 0), 'stage', coalesce(b.stage, 0), 'talked', b.talk_day = today, 'gifted', b.gift_day = today,
         'ask', case when b.ask is not null and coalesce(b.ask_day, '1900-01-01') <> today then b.ask || jsonb_build_object('name', (select i.item_name from public.world_item_catalog i where i.item_id = b.ask ->> 'item')) end,
-        'asked', b.ask_day = today) order by y.moved_at), '[]'::jsonb)
+        'asked', b.ask_day = today, 'like_name', public.world_name_rules() -> 'field' ->> (ru -> 'jobs' -> y.job ->> 'field'),
+        'likes', (select coalesce(jsonb_agg(distinct public.world_item_base(k.key)), '[]'::jsonb) from jsonb_each_text(inv) k
+           where k.value ~ '^[0-9]+$' and k.value::int > 0 and public.world_village_liked(y.job, k.key))) order by y.moved_at), '[]'::jsonb)
       from public.world_village_houses y left join public.world_village_bonds b on b.house_id = y.id and b.owner_id = uid
      where y.village = sel and y.moved_at is not null and y.left_at is null),
     'album', (select coalesce(jsonb_agg(jsonb_build_object('name', y.name, 'kind', y.kind, 'nature', y.nature, 'job', y.job, 'look', y.look, 'village', y.village, 'moved_at', y.moved_at, 'left_at', y.left_at) order by y.left_at desc), '[]'::jsonb)
@@ -414,7 +432,7 @@ begin
     if free_inv < 1 then raise exception '「%」을(를) 건넬 수 없습니다(가방에 없거나 장착 중·잠금·강화한 것).', nm; end if;
     perform public.world_item_lock_guard(uid, p_item, coalesce((inv ->> p_item)::int, 0), 1);
     base := public.world_item_base(p_item);
-    liked := exists (select 1 from public.world_crafting_recipes r where r.output_item = base and r.craft_field = ru -> 'jobs' -> h.job ->> 'field');
+    liked := public.world_village_liked(h.job, base);
     gain := case when liked then (a ->> 'liked')::int else (a ->> 'gift')::int end;
     inv := public.world_inv_add(inv, p_item, -1);
     perform set_config('yh.wear_leaves', 'on', true);
@@ -494,7 +512,7 @@ begin
 end $f$;
 
 do $d$ declare f text; begin
-  foreach f in array array['world_village_pick(text,jsonb)', 'world_village_house_of(text)', 'world_village_stage(text)', 'world_village_open_next()', 'world_village_current()',
+  foreach f in array array['world_village_liked(text,text)', 'world_village_pick(text,jsonb)', 'world_village_house_of(text)', 'world_village_stage(text)', 'world_village_open_next()', 'world_village_current()',
     'world_village_letter(uuid,bigint,text)', 'world_village_share(bigint,uuid)', 'world_village_movein(bigint)', 'world_village_slot_rows(uuid,bigint,boolean)',
     'world_village_talk_line(uuid,world_village_houses,world_village_bonds,jsonb)', 'world_village_brief(uuid)', 'world_village_rule_count(uuid,jsonb)', 'world_village_rules()'] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
