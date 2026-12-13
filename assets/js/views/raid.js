@@ -7,7 +7,7 @@ import { load, invalidate, loading, errorBox, chip } from './common.js';
 import { bgroup, bclear } from '../rtb.js';
 import { mountMeter } from './meter.js';
 import { spearRing, spearInner, spearTitle, spearSet, isSpear } from './fightui.js';
-import { forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, FX_NAME, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemSectionsHtml, battleItems, itemTray,
+import { byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, FX_NAME, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemSectionsHtml, battleItems, itemTray,
   resultBox, reloadCharacter, ammoHtml, ammoWarn, settleFight, untilText, tickUntil, mobileLog, newestFirst, atLogEdge, logRow, fitLog, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, drawLater } from './fightui.js';
 import { catItem } from './common.js';
 import { clearFightNotes } from '../settings.js';
@@ -331,7 +331,7 @@ function fillItems(box) {
 }
 function membersHtml(list) {
   if (!(list || []).length) return '<li class="muted small raid-mem-empty">아직 참가자가 없습니다.</li>';
-  return list.map(m => memberLi(m, { me: m.me, tgt: m.id === target, sel: m.id === sel, out: m.out || m.away || m.resting || m.left, fx: m.buffs,
+  return byRole(list).map(m => memberLi(m, { me: m.me, tgt: m.id === target, sel: m.id === sel, out: m.out || m.away || m.resting || m.left, fx: m.buffs,
     state: settled(snap) ? '' : m.left ? '퇴장' : m.away ? '자리 비움' : m.out ? `쉼 ${m.out}초` : m.resting ? '쉬는 중' : '',
     title: `${m.name} · Lv${m.level} ${jobName(m.job)} · 기여 ${m.share}%`,
     sub: `${esc(jobName(m.job))} · 기여 ${m.share}%${fxKeys(m.buffs).length ? ` · ${fxKeys(m.buffs).map(k => FX_NAME[k]).join('·')}` : ''}` })).join('');
