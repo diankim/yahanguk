@@ -18,7 +18,7 @@ export function destroy() { clearTimeout(timer); el = null; }
 document.addEventListener('visibilitychange', () => { if (el && !document.hidden) refresh(); });
 
 const head = (s = null) => `<div class="view-head"><div><p class="eyebrow">${icon('compass', 14)} 깊은 우물${s && !s.lobby ? ` · ${s.size || 1}명` : ''}</p><h1>${s && !s.lobby && s.floor ? `${s.floor}층${s.boss ? ' · 우두머리 방' : s.rest ? ' · 쉬는 방' : ''}` : '밤울림골 마른 우물'}</h1></div>
-  <div class="head-actions">${s && !s.lobby ? chip(WELL.phase[s.phase] || '', s.phase === 'fight' ? 'bad' : s.phase === 'end' ? '' : 'warn') : ''}</div></div>`;
+  <div class="head-actions">${s && !s.lobby ? chip(s.phase === 'fight' ? WELL.fightChip(s.fight?.kname, s.boss) : WELL.phase[s.phase] || '', s.phase === 'fight' ? 'bad' : s.phase === 'end' ? '' : 'warn') : ''}</div></div>`;
 
 async function refresh() {
   if (!el) return;

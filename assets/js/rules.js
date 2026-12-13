@@ -246,6 +246,7 @@ export const WELL = {
   downEnd: '쓰러져 이 바퀴 저장(쉼돌·도구·기운)이 흩어졌습니다. 다음에는 1층부터 내려갑니다. 체력·정신·영력·침식과 걸린 상태는 들어가기 전으로 돌아왔습니다.',
   backEnd: '체력·정신·영력·침식과 걸린 상태는 들어가기 전으로 돌아왔습니다.',
   out: { down: '쓰러져 빠짐', fled: '물러나 빠짐', gone: '자리를 비워 빠짐', exit: '나섬', bottom: '바닥에 닿음', none: '들지 못함' },
+  fightChip: (kname, boss) => kname ? `${kname}와(과) 싸우는 중` : boss ? '우두머리와 싸우는 중' : '파수꾼과 싸우는 중',
   phase: { gather: '어귀에 모이는 중', fight: '파수꾼과 싸우는 중', trap: '숨은 덫', lock: '잠긴 문', mimic: '수상한 상자', sluice: '차오르는 물', tablet: '이름 새긴 돌판', plates: '무게 발판', bridge: '흐르는 다리', dark: '어둠 속 손잡이', mirror: '되비치는 물거울', chest: '상자와 계단', rest: '쉬는 방', done: '정리하는 중', end: '끝남' },
 };
 const BJ = GD.bijang || { entry_day: 3, rooms: 5, party_max: 4, hold: 1, maps: [] };
