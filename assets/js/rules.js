@@ -636,6 +636,7 @@ const DHB = GD.boss?.dohaesu || {}, DUB = GD.boss?.ttangul || {}, DHb = DHB.boar
 const SEA_PH = B => Object.fromEntries((B.phases || []).map((p, i) => [i + 1, p]));
 export const TOURNEY_TEAM = '팀전은 혼자 신청하고, 경기 직전에 그날 나서는 사람끼리 무작위로 두 사람씩 짝을 짓습니다(같은 파티끼리 함께 신청하는 길은 없습니다). 사람이 홀수면 남은 한 사람은 그 회차 참가자 평균 능력의 동료 봇과 짝이 됩니다.';
 
+export const PARTY_ORDER = ['artificer', 'bloodknight', 'medic', 'formation', 'analyst', 'spearman', 'scout', 'tamer', 'exorcist', 'sealmaster'];
 export const BOT = (() => {
   const b = GD.bot || {}, roles = b.roles || {}, comp = b.comp || { tank: 1, heal: 1, dps: 2 };
   const roleOf = j => Object.keys(roles).find(r => (roles[r] || []).includes(j));

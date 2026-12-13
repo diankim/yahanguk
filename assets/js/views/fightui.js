@@ -6,6 +6,7 @@ import { baseOf, isHq, haveOf } from '../hq.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { weakNote } from './battle.js';
 import { SEA_BOSS, BOT, LV_SYNC, NEOL } from '../rules.js';
+import { partyOrder } from '../partyorder.js';
 const SURE = GD.coopRules?.sure_crit || 2;
 const SP_MAX = GD.spear?.max ?? 5, SP_NAME = GD.spear?.name || '창끝 기세';
 export const isSpear = () => store.character?.job_key === 'spearman';
@@ -63,6 +64,8 @@ export function drawLater(fn) {
   return true;
 }
 const MEM_MARK = { brand: '낙인', grip: '손아귀', nw: '무게', dry: '마름' };
+export const byRole = list => { const o = partyOrder(), r = j => { const i = o.indexOf(j); return i < 0 ? o.length : i; };
+  return (list || []).map((m, i) => [m, i]).sort(([a, i], [b, k]) => r(a.job) - r(b.job) || i - k).map(([m]) => m); };
 export function memberLi(m, o = {}) {
   const mk = Object.keys(MEM_MARK).filter(k => (o.fx || []).includes(k));
   return `<li class="jb-${esc(m.job || '')} ${o.cls || ''} ${o.me ? 'me' : ''} ${o.tgt ? 'tgt' : ''} ${o.sel ? 'sel' : ''} ${o.out ? 'out' : ''} ${o.turn ? 'turn' : ''} ${mk.map(k => `mk-${k}`).join(' ')}">
@@ -88,7 +91,9 @@ export function showMemDetail(box, m, o, onClose) {
 }
 export function showSelected(box, list, sel, opts, onClose) {
   const m = (list || []).find(x => x.id === sel);
-  showMemDetail(box, m, m && opts(m), onClose);
+  const o = m && opts(m);
+  showMemDetail(box, m, o, onClose);
+  return m ? { sel: m.id, m, html: memDetailHtml(m, o), onClose } : null;
 }
 export const fightNums = m => [['준 피해', fmt.num(m.dmg || 0)], ['받은 피해', fmt.num(m.taken || 0)], ['회복', fmt.num(m.heal || 0)]];
 
@@ -181,13 +186,32 @@ export function fitLog(log) {
 }
 
 export const fightCol = (side, html) => `<div class="fight-col fight-col-${side}">${html}</div>`;
+const LOG_KEY = 'yh-fold-fight-log', LOG_MIN = 110;
+let logAuto = false;
+const logPref = () => { try { return localStorage.getItem(LOG_KEY); } catch { return null; } };
+const logShut = () => { const v = logPref(); return v == null ? logAuto : v === '0'; };
+export const logBox = (head, body) => `<section class="panel raid-log-box ${logShut() ? 'shut' : ''}"><header class="panel-head" data-log-fold>${head}<i class="lg-chev" aria-hidden="true">${icon('chevron', 14)}</i></header><div class="panel-body">${body}</div></section>`;
+document.addEventListener('click', e => {
+  const h = e.target.closest?.('[data-log-fold]');
+  if (!h || !window.matchMedia('(min-width: 900px)').matches || !h.closest('.raid-wrap.playing')) return;
+  const sec = h.closest('.raid-log-box'), shut = !sec.classList.contains('shut');
+  sec.classList.toggle('shut', shut);
+  try { localStorage.setItem(LOG_KEY, shut ? '0' : '1'); } catch { }
+  fitSoon();
+});
 let fitRoot = null, fitRO = null, fitT = null;
 function fitNow() {
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
   if (!wrap) return;
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
-  const top = wrap.getBoundingClientRect().top + window.scrollY;
-  wrap.style.setProperty('--fit-h', Math.max(360, Math.floor(window.innerHeight - top - 12)) + 'px');
+  const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));
+  wrap.style.setProperty('--fit-h', fit + 'px');
+  const col = wrap.querySelector(':scope > .fight-col-l'), log = col?.querySelector(':scope > .raid-log-box');
+  if (!log) return;
+  const gap = parseFloat(getComputedStyle(col).rowGap) || 0;
+  const used = [...col.children].filter(x => x !== log).reduce((a, x) => a + x.getBoundingClientRect().height + gap, 0);
+  logAuto = fit - used < LOG_MIN;
+  if (logPref() == null) log.classList.toggle('shut', logAuto);
 }
 const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fitNow, 120); };
 window.addEventListener('resize', fitSoon);

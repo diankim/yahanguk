@@ -1,18 +1,22 @@
-import { ask, store, act, rpc, esc, icon, $, $$, toast, guard, emblem, profileOf, EMBLEMS, EMBLEM_COLORS, loadCharacter, nameOf, segmented, bindSegmented } from '../core.js';
+import { ask, store, act, rpc, esc, icon, $, $$, toast, guard, emblem, profileOf, EMBLEMS, EMBLEM_COLORS, loadCharacter, nameOf, segmented, bindSegmented, JOBS } from '../core.js';
 import { IDENTITY_NOTE } from '../rules.js';
 import { THEMES, themeCard, applyTheme, savedThemeId, readCustom, bindCrop, openProfile, FONT_SIZES, savedFontSize, applyFontSize } from '../settings.js';
 import { sound, setEnabled, setVolume, playSfx, SFX_SAMPLES, ALARMS, alarmOn, setAlarm, playAlarm } from '../sound.js';
-import { load, panel } from './common.js';
+import { load, panel, foldOpen } from './common.js';
 import { patternLayer, patternSwatch, sealMark } from '../cosmetics.js';
 import { hue as autoHue, NAME_STYLES } from '../chat.js';
 const CHAT_HUES = [0, 18, 36, 50, 85, 130, 160, 185, 205, 225, 255, 280, 305, 330];
 import { logout } from '../session.js';
 import { wnSoft, setWnSoft } from '../hud.js';
 import { prefMode, savePrefsDevice, savePrefsAccount, loadPrefsAccount } from '../prefs.js';
+import { partyOrder, setPartyOrder } from '../partyorder.js';
+import { PARTY_ORDER } from '../rules.js';
 import { helpLine } from '../tips.js';
 
-const PREF_NAME = { look: '테마·글자 크기', sound: '소리' };
+const PREF_NAME = { look: '테마·글자 크기·명단 순서', sound: '소리' };
 const prefText = g => prefMode(g) === 'device' ? `이 기기 전용 — 다른 기기에서 ${PREF_NAME[g]}를 바꿔도 여기는 그대로입니다.` : '계정 설정을 따릅니다 — 바꾸면 계정에도 저장되어 다른 기기에서 접속할 때 같아집니다.';
+const poRows = () => { const o = partyOrder(); return o.map((j, i) => `<li><b>${i + 1}</b><span>${esc(JOBS[j]?.name || j)}</span><button class="btn small ghost" type="button" data-po-up="${j}" ${i ? '' : 'disabled'} aria-label="위로">${icon('up', 14)}</button><button class="btn small ghost" type="button" data-po-down="${j}" ${i < o.length - 1 ? '' : 'disabled'} aria-label="아래로">${icon('down', 14)}</button></li>`).join(''); };
+const poSum = () => partyOrder().slice(0, 4).map(j => JOBS[j]?.name || j).join(' · ') + ' …';
 const prefBar = g => `<div class="pref-bar" data-pref-bar="${g}"><p class="muted small" data-pref-st="${g}">${prefText(g)}</p>
   <div class="row-btns"><button class="btn small" type="button" data-pref-dev="${g}">이 기기에 저장</button><button class="btn small" type="button" data-pref-acc="${g}">계정에 저장</button><button class="btn small ghost" type="button" data-pref-load="${g}">계정 설정 불러오기</button></div></div>`;
 const SUBS = [['profile', '프로필', 'idcard'], ['theme', '테마', 'palette'], ['sound', '소리', 'volume'], ['notify', '알림', 'bell'], ['account', '계정', 'shield']];
@@ -89,6 +93,10 @@ export async function render(root, sub) {
       ${panel('글자 크기', `<p class="muted small">바로 바뀝니다(아래 저장 단추와 상관없음).</p>
         <div class="fz-row" role="radiogroup" aria-label="글자 크기">${FONT_SIZES.map(([k, n, z]) => `<button type="button" class="btn ${savedFontSize() === k ? 'primary' : ''}" data-fz="${k}" role="radio" aria-checked="${savedFontSize() === k}"><span style="font-size:${Math.round(14 * z * 10) / 10}px">가</span><small>${n}</small></button>`).join('')}</div>
         <label class="toggle-row"><span><b>백야를 옅게</b><small>등도의 흰 하늘 덧그림을 옅게, 움직이지 않게 합니다.</small></span><input type="checkbox" data-wn-soft ${wnSoft() ? 'checked' : ''}></label>`, { ico: 'scroll' })}
+      <details class="panel fold po-fold" data-fold="set-po" ${foldOpen('set-po', false) ? 'open' : ''}><summary class="panel-head"><h2>${icon('users', 16)}싸움 명단 순서 <small class="muted" id="po-sum">${esc(poSum())}</small></h2></summary><div class="panel-body">
+        <p class="muted small">토벌·우두머리 싸움의 참가자 명단이 이 직업 순서대로 섭니다. 바로 바뀝니다(아래 저장 단추와 상관없음).</p>
+        <ol class="po-list" id="po-list">${poRows()}</ol>
+        <div class="row-btns"><button class="btn small ghost" type="button" data-po-reset>기본 순서로</button></div></div></details>
       ${panel('테마', `<p class="muted small">고르면 바로 미리 보입니다. 저장해야 다음 접속에도 남습니다.</p>
         <div class="theme-grid">${THEMES.map(t => themeCard(t, t.id === draft.theme)).join('')}</div>
         <h3 class="sub-h">직접 설정</h3>
@@ -179,6 +187,13 @@ export async function render(root, sub) {
     if (tr) playSfx(tr.dataset.try);
     const pd = e.target.closest('[data-pref-dev]'), pa = e.target.closest('[data-pref-acc]'), pl = e.target.closest('[data-pref-load]');
     if (pd || pa || pl) { prefAct(pd, pa, pl); return; }
+    const pu = e.target.closest('[data-po-up],[data-po-down]'), pr = e.target.closest('[data-po-reset]');
+    if (pu || pr) {
+      const o = partyOrder();
+      if (pr) setPartyOrder(PARTY_ORDER);
+      else { const j = pu.dataset.poUp || pu.dataset.poDown, i = o.indexOf(j), k = pu.dataset.poUp ? i - 1 : i + 1; if (k >= 0 && k < o.length) { [o[i], o[k]] = [o[k], o[i]]; setPartyOrder(o); } }
+      const ls = $('#po-list', el); if (ls) ls.innerHTML = poRows(); const sm = $('#po-sum', el); if (sm) sm.textContent = poSum(); return;
+    }
     const wn = e.target.closest('[data-wn-soft]');
     if (wn) setWnSoft(wn.checked);
     const fz = e.target.closest('[data-fz]');
@@ -208,7 +223,7 @@ export async function render(root, sub) {
     if (pa) return guard(b, async () => { if (g === 'look') commitLook(); await savePrefsAccount(g); prefSt(g); return { content: `${PREF_NAME[g]}를 계정에 저장했습니다.` }; });
     return guard(b, async () => {
       if (!(await loadPrefsAccount(g))) return { content: `계정에 저장된 ${PREF_NAME[g]}가 없습니다.` };
-      if (g === 'look') { draft.theme = savedThemeId(); Object.assign(draft.custom, readCustom()); markTheme(); $$('[data-fz]', el).forEach(x => { const on = x.dataset.fz === savedFontSize(); x.classList.toggle('primary', on); x.setAttribute('aria-checked', String(on)); }); }
+      if (g === 'look') { const ls = $('#po-list', el); if (ls) ls.innerHTML = poRows(); const sm = $('#po-sum', el); if (sm) sm.textContent = poSum(); draft.theme = savedThemeId(); Object.assign(draft.custom, readCustom()); markTheme(); $$('[data-fz]', el).forEach(x => { const on = x.dataset.fz === savedFontSize(); x.classList.toggle('primary', on); x.setAttribute('aria-checked', String(on)); }); }
       else { $$('[data-vol]', el).forEach(i => { const v = sound[i.dataset.vol]; if (v != null) { i.value = v; const o = $(`[data-vol-out="${i.dataset.vol}"]`, el); if (o) o.textContent = `${Math.round(v * 100)}%`; } }); $$('[data-sw]', el).forEach(i => { i.checked = !!sound[i.dataset.sw]; }); $$('[data-alarm]', el).forEach(i => { i.checked = alarmOn(i.dataset.alarm); }); }
       return { content: `계정의 ${PREF_NAME[g]}를 불러왔습니다.` };
     });
