@@ -268,7 +268,6 @@ function resultHtml(r, members) {
 
 function actionsShell(me) {
   return `<section class="panel raid-act"><div class="panel-body">
-    <div class="raid-out" id="raid-out" hidden><b id="raid-out-title"></b><span id="raid-out-text"></span></div>
     <div class="raid-me" id="raid-me"></div>
     <div class="raid-buttons">
       ${isSpear() ? `<button class="btn primary sp-atk" data-act="attack" title="${esc(spearTitle(me?.fx?.spch))}">${spearRing(me?.fx?.spch, spearInner('공격', me?.fx?.spch))}</button>` : `<button class="btn primary" data-act="attack">${icon('sword', 16)}<span>공격</span></button>`}
@@ -277,6 +276,7 @@ function actionsShell(me) {
       <button class="btn raid-coop-open" id="raid-coop-open" type="button">${icon('users', 16)}<span>기술</span></button>
     </div>
     <div class="raid-coopbox" id="raid-coopbox"></div>
+    <div class="raid-out" id="raid-out" hidden><b id="raid-out-title"></b><span id="raid-out-text"></span></div>
   </div></section>`;
 }
 function coopButtons(me) {

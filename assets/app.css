@@ -2485,7 +2485,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .raid-charge .ch-sec { font-variant-numeric: tabular-nums; display: inline-block; min-width: 2.6em; text-align: right; }
 .raid-says .raid-charge.urgent { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); } .raid-charge.urgent .ch-time { background: color-mix(in srgb, var(--bad) 25%, transparent); }
 .raid-bfx { display: flex; gap: 4px; overflow: hidden; flex-wrap: nowrap; }
-@media (min-width: 900px) { .gw-band .raid-bfx { flex-wrap: wrap; } }
+.gw-band .raid-bfx { min-height: 22px; overflow-x: auto; scrollbar-width: none; } .gw-band .raid-bfx::-webkit-scrollbar { display: none; } .gw-band .raid-bfx > * { flex: none; }
 .raid-act .panel-body { display: grid; gap: 8px; }
 .raid-wrap .raid-me { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 10px; align-items: center; }
 /* 내 체력·영력 막대(토벌 중에 왼쪽 상태판까지 눈이 가지 않게) */
@@ -2498,8 +2498,8 @@ b.contest { color: var(--warn); font-weight: 600; }
 /* 북돋기 칩이 붙고 빠져도 아래 행동 단추가 움직이지 않게 — 글 한 줄·칩 한 줄을 높이 고정으로 */
 .raid-mine { grid-column: 1 / -1; display: grid; grid-template-rows: auto; gap: 2px; font-size: calc(12px * var(--fz, 1)); color: var(--muted); min-width: 0; }
 .raid-mine .rm-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.5em; }
-.raid-mine .rm-fx { display: flex; flex-wrap: wrap; gap: 3px 4px; align-items: center; min-height: 22px; min-width: 0; }
-.raid-mine .rm-fx:empty { display: none; }
+.raid-mine .rm-fx { display: flex; flex-wrap: nowrap; gap: 4px; align-items: center; height: 22px; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.raid-mine .rm-fx::-webkit-scrollbar { display: none; }
 .raid-mine .rm-fx > * { flex: none; }
 .raid-mine b { color: var(--gold); font-variant-numeric: tabular-nums; }
 .raid-out.rest { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); background: color-mix(in srgb, var(--ok) 8%, var(--surface)); }
@@ -2510,6 +2510,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .raid-wrap .raid-buttons .btn { justify-content: center; }
 .raid-wrap .raid-coop-open { display: none; }
 .raid-tgt { margin: 0 0 4px; }
+.raid-act .raid-out { margin-top: 8px; }
 .raid-out { display: grid; gap: 4px; padding: 8px 10px; border-radius: var(--r-sm); border: var(--bw, 1px) solid color-mix(in srgb, var(--warn) 55%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--surface)); font-size: calc(12.5px * var(--fz, 1)); line-height: 1.5; }
 .raid-out > b { color: var(--warn); display: flex; gap: 6px; align-items: center; }
 .raid-is-out .raid-buttons [data-act] { opacity: .45; }
@@ -2968,12 +2969,19 @@ b.contest { color: var(--warn); font-weight: 600; }
   .gw-wrap.mk:not(.playing) .mk-board { width: min(100%, 240px); }
   .gw-wrap.map.playing .raid-act .panel-body { padding-block: 6px; gap: 4px; }
   .gw-wrap.map.playing .raid-me .raid-mine .rm-txt { display: none; }
-  .gw-wrap.map.playing .raid-me .raid-mine:has(.rm-fx:empty) { display: none; }
   .gw-wrap.map.playing .gw-gim { margin-top: 2px; padding: 2px 6px; }
   .gw-wrap.map.playing .gw-gim .btn { min-height: 32px; }
   .gw-wrap.map.playing .raid-act .raid-me { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px; margin-bottom: 4px; }
   .gw-wrap.map.playing .raid-act .raid-me > :not(.raid-vit) { grid-column: 1 / -1; }
   .gw-wrap.map.playing .raid-act .raid-vit { gap: 4px; }
+  .gw-wrap.map.playing .gw-band { position: relative; }
+  .gw-wrap.map.playing .gw-band .raid-bfx { position: absolute; right: 6px; top: -11px; min-height: 0; max-width: 60%; z-index: 2; gap: 2px; }
+  .gw-wrap.map.playing .raid-act { overflow: visible; }
+  .gw-wrap.map.playing .raid-act .raid-me { position: relative; }
+  .gw-wrap.map.playing .raid-act .raid-me > .raid-mine { position: absolute; right: 0; top: -15px; max-width: 70%; z-index: 2; }
+  .gw-wrap.map.playing :is(.gw-band .raid-bfx, .raid-mine .rm-fx) .fx-nm { display: none; }
+  .gw-wrap.map.playing :is(.gw-band .raid-bfx, .raid-mine .rm-fx) { height: 20px; justify-content: flex-end; }
+  .gw-wrap.map.playing :is(.gw-band .raid-bfx, .raid-mine .rm-fx) .chip { height: 18px; min-height: 0; padding: 0 4px; background: var(--surface); }
   .gw-wrap.map.playing .raid-act .raid-vit b { font-size: calc(14px * var(--fz, 1)); min-width: 1.6em; }
   .gw-wrap.map.playing { gap: 6px; row-gap: 6px; }
   .gw-wrap.map.playing .raid-boss > .panel-body { padding-bottom: 6px; }
@@ -4232,7 +4240,6 @@ b.dried { color: #c98a2b; }
   .gw-wrap.map.playing .raid-act .raid-me > .raid-ammo { grid-column: auto; }
   .gw-wrap.map.playing .raid-act .raid-me > .raid-mine { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
   .gw-wrap.map.playing .raid-act .raid-me > .raid-mine .rm-txt { display: none; }
-  .gw-wrap.map.playing .raid-act .raid-me > .raid-mine:has(.rm-fx:empty) { display: none; }
   .view-host > .gw-wrap.playing ~ details.fold { display: none; }
   .gw-wrap.map.playing .mk-duo :is(.by-wrap, .hx-wrap, .hx-info, .sea-wrap) { width: 210px; }
   .gw-wrap.map.playing .mk-duo :is(.by-map, .hx-map, .sea-map) { width: 210px; }
