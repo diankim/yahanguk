@@ -610,7 +610,7 @@ export const STORY_ARCS = ['홍인사', '요인록', '묵적록', '명등기', '
 export const STORY_OTHER = '그 밖';
 export const storyTabOf = story => (/^(.+?) \d+장$/.exec(story || '') || [])[1] || STORY_OTHER;
 
-const WRK = GD.weaponRank?.steps || [[1, 1], [10, 5], [14, 10], [20, 15], [32, 25], [42, 33], [47, 38]];
+const WRK = GD.weaponRank?.steps || [[1, 1], [5, 5], [10, 10], [15, 15], [20, 20], [32, 25], [42, 33], [47, 38], [53, 44], [55, 50]];
 export const weaponRankNeed = lv => { let n = 1; for (const [l, r] of WRK) if (Number(lv || 1) >= l) n = r; return n; };
 export const WEAPON_RANK = {
   steps: WRK,

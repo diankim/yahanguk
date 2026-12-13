@@ -130,7 +130,7 @@ export const GAMEDATA = {
   "gearPocket": {"bag":{"per":2,"base":16},"cats":["weapon","armor","hat","shoes","norigae","amulet","mask","tool"],"rank":15,"storage":{"per":3,"base":24},"max_lines":9},
   "weaponRules": {"ammo":{"dart":["쇠뇌","취관"],"arrow":["각궁","단궁"]},"forms":{"medic":[["부채","silent"],["침통","base"]],"scout":[["각궁","keen"],["쇠뇌","base"]],"tamer":[["단궁","base"],["취관","keen"]],"analyst":[["단도","keen"],["수리검","base"]],"exorcist":[["방울","base"],["법경","keen"]],"spearman":[["언월도","base"],["장창","keen"]],"artificer":[["등패와 환도","base"],["등패와 철퇴","heavy"]],"formation":[["산가지","base"],["나경","silent"]],"sealmaster":[["금강령","silent"],["사슬","base"]],"bloodknight":[["도끼","heavy"],["대검","base"]]},"kinds":{"base":"기본 — 주는 피해","keen":"예리 — 치명타","heavy":"묵직 — 이목·받는 피해 감소","silent":"소리 없음 — 회피·이목 낮춤"},"drop_job_mul":4},
   "weaponRank": {
-    "steps": [[1,1],[10,5],[14,10],[20,15],[32,25],[42,33],[47,38],[53,44],[55,50]]
+    "steps": [[1,1],[5,5],[10,10],[15,15],[20,20],[32,25],[42,33],[47,38],[53,44],[55,50]]
   },
   "armor": {"lines":{"bow":{"a":{"evasion_pct":12},"b":{"presence":-40,"encounter_pct":-10},"def":28,"jobs":["scout","tamer"],"name":"월궁·조련"},"mend":{"a":{"damage_reduction_pct":12},"b":{"healing_pct":20},"def":30,"jobs":["medic","formation"],"name":"의무·진법"},"ward":{"a":{"presence":30,"damage_reduction_pct":10},"b":{"crit_pct":6},"def":32,"jobs":["exorcist","sealmaster"],"name":"퇴마·봉인"},"blade":{"a":{"evasion_pct":8},"b":{"damage_reduction_pct":10},"def":36,"jobs":["spearman","analyst"],"name":"창객·암영"},"guard":{"a":{"presence":60,"evasion_pct":-7},"b":{"damage_reduction_pct":15},"def":60,"jobs":["artificer","bloodknight"],"name":"호위·혈기"}},"levels":[1,5,10,15,20,32,42,47,53,55],"sp_save_cap":50},
   "rescue": {"min":30,"pct":15,"low_lv":15,"per_lv":80,"xp_pct":5,"death_h":4,"per_lv_low":40},
@@ -191,7 +191,7 @@ export const GAMEDATA = {
   },
   "toolRank": {
     "lines": {"rod":"fishing"},
-    "steps": [1,1,5,10,15,25,33,38,44,50,50]
+    "steps": [1,5,10,15,20,25,33,38,44,50,50]
   },
   "names": {
     "idle": {"rest":"휴식","research":"자료 조사","training":"자율 수련","maintenance":"장비 정비"},

@@ -9,7 +9,7 @@ out = []
 w = out.append
 PLACE = 'bu_town'
 TIER = 10
-STEPS = [1, 1, 5, 10, 15, 25, 33, 38, 44, 50, 50]
+STEPS = [1, 5, 10, 15, 20, 25, 33, 38, 44, 50, 50]
 RARITY = 'legendary'
 
 
@@ -52,7 +52,7 @@ begin
 end $function$;
 create or replace function public.world_weapon_rank_rules()
  returns jsonb language sql immutable set search_path to 'pg_catalog', 'public'
-as $function$ select '{"steps":[[1,1],[10,5],[14,10],[20,15],[32,25],[42,33],[47,38],[53,44],[55,50]]}'::jsonb $function$;
+as $function$ select '{"steps":[[1,1],[5,5],[10,10],[15,15],[20,20],[32,25],[42,33],[47,38],[53,44],[55,50]]}'::jsonb $function$;
 grant execute on function public.world_weapon_rank_rules() to anon, authenticated;""")
 w(f"""create or replace function public.world_tool_rank_rules()
  returns jsonb language sql immutable set search_path to 'pg_catalog', 'public'
