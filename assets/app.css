@@ -5472,4 +5472,17 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   .gw-wrap.map.playing:has(.mb-wrap.split) .mk-duo > .gw-band { padding: 2px 6px; }
   .gw-wrap.map.playing:has(.mb-wrap.split) :is(.raid-boss, .raid-act) .panel-body { padding-block: 4px; }
   .gw-wrap.map.playing:has(.mb-wrap.split) .raid-act .raid-me { margin-bottom: 0; }
+  body:has(.gw-wrap.map.playing .mb-wrap) .view-head { flex-wrap: nowrap; align-items: center; }
+  body:has(.gw-wrap.map.playing .mb-wrap) .view-head .head-actions { flex: none; width: auto; margin: 0; }
+  body:has(.gw-wrap.map.playing .mb-wrap) .view-head .head-actions > .muted.small { display: none; }
+  .gw-wrap.map.playing:has(.mb-map.cheonhyeong) .mk-duo { margin-top: 2px; gap: 6px; }
+  .gw-wrap.map.playing:has(.mb-map.cheonhyeong) :is(.raid-boss, .raid-act) .panel-body { padding-block: 4px; }
+  .gw-wrap.map.playing:has(.mb-map.cheonhyeong) .raid-act .raid-me { margin-bottom: 0; }
+  .gw-wrap.map.playing .mk-duo :is(.mb-wrap:has(.mb-map.cheonhyeong), .mb-map.cheonhyeong) { width: min(calc(100vw - 165px), 214px); }
+  .gw-wrap.map.playing .mk-duo:has(.mb-map.cheonhyeong) > .gw-band { padding: 4px 6px; }
+  .gw-wrap.map.playing .mk-duo:has(.mb-map.cheonhyeong) .gw-tell { font-size: calc(12px * var(--fz, 1)); line-height: 1.4; }
+}
+@media (max-width: 380px) {
+  .gw-wrap.map.playing .mk-duo:has(.mb-map.cheonhyeong) .gw-tell { font-size: calc(11px * var(--fz, 1)); line-height: 1.35; }
+  .gw-wrap.map.playing .mk-duo:has(.mb-map.cheonhyeong) .gw-round b { font-size: calc(17px * var(--fz, 1)); }
 }
