@@ -154,7 +154,7 @@ export function roomHtml(s, ui) {
     const t = s.trap || {}, n = t.n || R.num?.trap_cells || 5, lit = t.lit || [], w = 360 / n, on = ph === 'trap';
     for (let i = 1; i <= n; i++) {
       const x = 20 + (i - 1) * w, isLit = lit.includes(i), mine = t.mine === i, hint = t.hint === i;
-      objs.push(obj(`wr-step ${mine ? 'mine' : ''} ${isLit ? 'trap' : ''} ${hint ? 'hint' : ''}`, [x + 3, 186, w - 6, 58],
+      objs.push(obj(`wr-step ${mine ? 'mine' : ''} ${isLit ? 'trap' : ''} ${hint ? 'hint' : ''}`, [x + (w - Math.min(w - 6, 47)) / 2, 197, Math.min(w - 6, 47), 47],
         `${ART.stone}${hint ? '<path class="wr-hcrack" d="M12 22l6 3 4-4 7 4"/>' : ''}<text x="20" y="27" class="wr-num">${i}</text>`,
         `data-cell="${i}" ${!on || t.mine || isLit ? 'disabled' : ''} data-tip="${esc(isLit ? `${i}번 돌 · 덫이었다` : hint ? `${i}번 돌 · 아래가 비어 있는 듯하다` : mine ? `${i}번 돌을 딛었다` : `${i}번 돌 딛기`)}"`, '0 12 40 28', hot()));
     }
