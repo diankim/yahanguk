@@ -53,6 +53,7 @@ export function mountMeter(box, rows, secs = 0, det = null) {
   const row = sel && box.querySelector('.dm-row.sel'), dd = row && box.querySelector('.dm-det');
   if (!row || box.scrollHeight <= box.clientHeight) return;
   const b = box.getBoundingClientRect(), top = row.getBoundingClientRect().top - b.top + box.scrollTop, bot = dd.getBoundingClientRect().bottom - b.top + box.scrollTop;
-  const want = bot - top <= box.clientHeight ? Math.max(Math.min(box.scrollTop, top), bot - box.clientHeight) : top;
+  let want = bot - top <= box.clientHeight ? Math.max(Math.min(box.scrollTop, top), bot - box.clientHeight) : top;
+  if (want > 0 && want < top) { const edge = [...box.querySelectorAll('.dm-row, .dm-head')].map(e => e.getBoundingClientRect().top - b.top + box.scrollTop).find(y => y >= want - 1); if (edge != null && edge <= top) want = edge; }
   box.scrollTop = want; scrollAt[k] = want;
 }

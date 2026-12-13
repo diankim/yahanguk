@@ -3650,22 +3650,28 @@ b.dried { color: #c98a2b; }
 .gx-line .q-link { display: inline; min-height: 0; padding: 0; font-weight: 600; }
 .gx-line .gx-f { color: var(--text); }
 .gw-wrap.ended .raid-log-box, .gw-wrap.ended .raid-members { grid-column: 1 / -1; }
-/* 싸움 화면 공용 틀(봉연·결전·파티 토벌·귀허·먹그림자): PC는 왼쪽 .fight-col-l(보스·행동)·오른쪽 .fight-col-r(참가자·기록)을 따로 쌓아 화면 한 장에, 휴대폰·끝난 화면은 .fight-col이 display: contents */
+/* 싸움 화면 공용 틀(봉연·결전·파티 토벌·귀허·먹그림자): PC는 왼쪽 .fight-col-l(보스·행동·기록)·오른쪽 .fight-col-r(참가자·피해 기록판)을 따로 쌓아 화면 한 장에, 휴대폰·끝난 화면은 .fight-col이 display: contents */
 @media (min-width: 900px) {
   .raid-wrap.playing:has(> .fight-col) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-areas: none; grid-template-rows: none; align-items: start; gap: 8px; }
   .raid-wrap.playing > .fight-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .raid-wrap.playing > .fight-col:has(> .raid-log-box) { height: var(--fit-h, auto); }
+  .raid-wrap.playing > .fight-col { min-height: var(--fit-h, auto); }
+  .raid-wrap.playing > .fight-col-r { height: var(--fit-h, auto); }
   .raid-wrap.playing > .fight-col > section { flex: none; }
-  .raid-wrap.playing > .fight-col:has(> .raid-log-box) > .raid-members { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
-  .raid-wrap.playing > .fight-col:has(> .raid-log-box) > .raid-members > .panel-body { min-height: 0; display: flex; flex-direction: column; gap: 6px; }
-  .raid-wrap.playing > .fight-col:has(> .raid-log-box) > .raid-members > .panel-body > * { flex: none; margin-top: 0; }
-  .raid-wrap.playing > .fight-col:has(> .raid-log-box) > .raid-members .raid-mem { flex: none; max-height: none; overflow: visible; }
-  .raid-wrap.playing > .fight-col:has(> .raid-log-box) > .raid-members .dm-host { flex: 0 1 auto; min-height: 56px; overflow-y: auto; }
-  .raid-wrap.playing > .fight-col:has(> .raid-log-box) > .raid-members .dm-host:has(.dm-det) { min-height: min(150px, 30vh); }
+  .raid-wrap.playing > .fight-col-r > .raid-members { flex: 1 1 0; display: flex; flex-direction: column; }
+  .raid-wrap.playing > .fight-col-r > .raid-members > .panel-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; }
+  .raid-wrap.playing > .fight-col-r > .raid-members > .panel-body > * { flex: none; margin-top: 0; }
+  .raid-wrap.playing > .fight-col-r > .raid-members .raid-mem { flex: none; max-height: none; overflow: visible; }
+  .raid-wrap.playing > .fight-col-r > .raid-members .dm-host { flex: 1 1 0; min-height: 56px; overflow-y: auto; }
+  .raid-wrap.playing > .fight-col-r > .raid-members .dm-host:has(.dm-det) { min-height: min(150px, 30vh); }
   .raid-wrap.playing > .fight-col > .raid-members > .panel-body > p.muted { display: none; }
   .raid-wrap.playing > .fight-col > .raid-log-box { flex: 1 1 0; min-height: 110px; display: flex; flex-direction: column; }
   .raid-wrap.playing > .fight-col > .raid-log-box > .panel-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   .raid-wrap.playing > .fight-col .raid-log { flex: 1 1 auto; height: auto; min-height: 60px; max-height: none; }
+  .raid-wrap.playing > .fight-col > .raid-log-box > [data-log-fold] { cursor: pointer; user-select: none; }
+  .raid-wrap.playing > .fight-col > .raid-log-box .lg-chev { display: inline-flex; margin-left: auto; color: var(--muted); transform: rotate(90deg); }
+  .raid-wrap.playing > .fight-col > .raid-log-box.shut { flex: none; min-height: 0; }
+  .raid-wrap.playing > .fight-col > .raid-log-box.shut > .panel-body { display: none; }
+  .raid-wrap.playing > .fight-col > .raid-log-box.shut .lg-chev { transform: none; }
   .view-host:has(> .raid-wrap.playing) { padding-top: 0; }
   .view-host:has(> .raid-wrap.playing) > .view-head { padding: 6px 12px; margin: 0 0 8px; }
   .view-host:has(> .raid-wrap.playing) > .view-head .eyebrow { display: none; }
@@ -4296,6 +4302,8 @@ b.dried { color: #c98a2b; }
   .gw-wrap.map .wm-seq b { padding: 0 4px; }
 }
 .fight-col { display: contents; }
+.raid-wrap > .fight-col > .raid-log-box { order: 1; }
+.lg-chev { display: none; }
 .party-wrap { display: block; }
 .party-col { min-width: 0; }
 @media (min-width: 900px) {
