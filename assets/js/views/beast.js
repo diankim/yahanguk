@@ -12,7 +12,7 @@ import { loadBeast, paintShelter, placeFolks, iso, CROP, paintHot, hotAt } from 
 
 const PH = { dawn: 'dawn', noon: 'day', dusk: 'dusk', night: 'night' };
 const WX = { clear: 'clear', cloudy: 'cloudy', rain: 'rain', drizzle: 'drizzle', fog: 'fog', snow: 'snow', wind: 'wind', bloodmist: 'blood' };
-const FX_OF = k => (k === 'sing' || k === 'solo' || k === 'dance') ? 'note' : (['hug', 'hand', 'pat', 'comfort', 'praise'].includes(k) ? 'heart' : k === 'yawn' ? 'zz' : 'star');
+const FX_OF = k => (k === 'sing' || k === 'solo' || k === 'dance') ? 'note' : (['hug', 'hand', 'pat', 'comfort', 'praise', 'thanks', 'sorry', 'shy'].includes(k) ? 'heart' : k === 'yawn' ? 'zz' : 'star');
 
 let paintT = null, paintAt = 0, leftHere = false;
 let el = null, snap = null, cv = null, spots = [], fx = [], round = 0, reloadT = null, fxT = null, busy = false, target = null;
@@ -102,7 +102,8 @@ function section(key) {
   const r = snap.rules || {}, me = snap.me || {}, care = snap.care || {}, stages = r.stages || [], st = Math.max(0, care.stage || 0);
   if (key === 'emote') {
     const others = (snap.folks?.list || []).filter(f => !f.me);
-    const emotes = Object.entries(r.emotes || {}).map(([k, e]) => `<button class="chip" data-bs-emote="${k}" ${snap.here && me.seat ? '' : 'disabled'} ${e.to && !target ? 'data-need="1"' : ''}>${esc(e.name)}</button>`).join('');
+    const ord = r.emote_order || [], rank = k => { const i = ord.indexOf(k); return i < 0 ? ord.length : i; };
+    const emotes = Object.entries(r.emotes || {}).sort(([a], [b]) => rank(a) - rank(b)).map(([k, e]) => `<button class="chip" data-bs-emote="${k}" ${snap.here && me.seat ? '' : 'disabled'} ${e.to && !target ? 'data-need="1"' : ''}>${esc(e.name)}</button>`).join('');
     return `<p class="small">${esc(BEAST.target)} <select data-bs-to><option value="">${esc(BEAST.noTarget)}</option>${others.map(f => `<option value="${f.id}" ${f.id === target ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></p><div class="chips">${emotes}</div>`;
   }
   if (key === 'seats') {
