@@ -7,6 +7,7 @@ import { GW_HEAL } from './views/item.js';
 import { catalogList, catItem } from './views/common.js';
 import { HOTBAR } from './rules.js';
 import { helpQ } from './tips.js';
+import { GAMEDATA as GD } from './gamedata.js';
 
 const potKind = id => { const f = catItem(baseOf(id))?.fx || {}; return f.hp > 0 ? 'hp' : f.sp > 0 ? 'sp' : f.er > 0 ? 'er' : f.mn > 0 ? 'mn' : (f.cures || []).length ? 'cure' : 'etc'; };
 const ORDER_KEY = 'yh-hotbar', KEYS_KEY = 'yh-keys', N = 16;
@@ -246,9 +247,9 @@ export function unmountHotbar(root) { if (!cur || cur.root === root) { cur = nul
 const TOK_NAME = { attack: '공격', guard: '방어', brace: '버티기', items: '물품 창', '': '빈칸' };
 export function tokLabel(t) {
   if (t in TOK_NAME) return TOK_NAME[t];
-  if (/^sk\d$/.test(t)) return `협동 기술 ${t.slice(2)}`;
+  if (/^sk\d$/.test(t)) { const c = (GD.coop || []).filter(x => x.job === myJob()).sort((a, b) => a.rank - b.rank)[Number(t.slice(2)) - 1]; return c ? c.name : `협동 기술 ${t.slice(2)}`; }
   if (/^g\d$/.test(t)) return HOTBAR.specialName(Number(t.slice(1)));
-  if (/^q\d$/.test(t)) return `물품 ${t.slice(1)}`;
+  if (/^q\d$/.test(t)) { const v = qs?.[Number(t.slice(1)) - 1]; return v ? nameOf(baseOf(v)) : `물품 ${t.slice(1)}`; }
   if (t.startsWith('i:')) return nameOf(t.slice(2));
   return t;
 }
@@ -269,6 +270,7 @@ export function keysPanelHtml() {
     <div class="row-btns"><button type="button" class="btn small" data-hm-reset>${icon('back', 13)}<span>휴대폰 기본 배치로</span></button>${copyBtn(true)}</div></div>`;
 }
 export function bindKeysPanel(box, redraw) {
+  if (!qs && !qsBusy) loadQs().then(() => { if (box.isConnected && qs?.some(Boolean)) redraw(); });
   $$('[data-hk]', box).forEach(b => b.onclick = () => {
     if (capturing) return;
     const s = b.dataset.hk; capturing = true;
