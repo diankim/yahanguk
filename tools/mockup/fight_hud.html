@@ -1,0 +1,120 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>싸움 화면 시안</title>
+<style>
+:root{--bg:#141016;--line:#3a2e2a;--sur:rgba(20,15,14,.82);--text:#eadfcf;--muted:#9b8c7a;--gold:#d8a64a;--hp:#d9534a;--sp:#e1b93a;--mp:#4f8fd6;--ok:#58b07a;--acc:#cf4b33}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.4 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+.top{height:44px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 14px;background:#1b1512}
+.top b{color:#fff;background:var(--acc);padding:2px 7px;border-radius:4px}.top span{color:var(--muted)}
+.stage{position:relative;height:calc(100vh - 44px);background:radial-gradient(ellipse at 50% 55%,#2b211b 0,#171211 65%);overflow:hidden}
+.board{position:absolute;left:50%;top:calc(216px + (100vh - 44px - 216px - 206px)/2);transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(5,var(--c)) calc(var(--c)*.9);gap:8px;--c:min(9vw,calc((100vh - 44px - 216px - 206px - 24px)/3))}
+.cell{width:var(--c);height:var(--c);border:2px solid #4a3a30;border-radius:8px;background:rgba(40,30,24,.7);position:relative}
+.cell b{position:absolute;right:8px;top:6px;color:var(--gold);font-size:calc(var(--c)*.17)}
+.cell.warn{border:2px dashed var(--gold)}.cell.boss{grid-row:2;grid-column:6;border-color:var(--acc);display:grid;place-items:center;color:var(--acc);font-weight:700;font-size:calc(var(--c)*.2)}
+.tok{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42%;height:42%;border-radius:50%;display:grid;place-items:center;font-weight:700;border:3px solid var(--jt);background:#241b16;color:var(--jt)}
+.tok.me{box-shadow:0 0 0 3px var(--gold)}
+.cnt{position:absolute;left:8px;bottom:6px;background:var(--acc);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:700}
+.hud{position:absolute;background:var(--sur);border:1px solid var(--line);border-radius:8px}
+.lbl{position:absolute;font-size:11px;color:#ffda7a;background:#7a1f2b;padding:1px 6px;border-radius:3px;letter-spacing:.02em}
+/* boss bar */
+.bossbar{left:50%;top:12px;transform:translateX(-50%);width:min(760px,56vw);padding:8px 12px}
+.bb-h{display:flex;justify-content:space-between;align-items:baseline}.bb-h b{font-size:16px}
+.bar{height:10px;background:#2a211c;border-radius:6px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%}
+.phase{display:flex;gap:6px;margin-top:6px;align-items:center}.phase span{flex:1;font-size:11px;padding:2px 6px;border:1px solid var(--line);border-radius:4px;color:var(--muted)}.phase span.on{border-color:var(--acc);color:#fff}
+.bfx{display:flex;gap:4px;margin-top:6px}.ic{width:24px;height:24px;border-radius:5px;background:#3b2c23;border:1px solid #6a5242;display:grid;place-items:center;font-size:11px;position:relative}.ic sub{position:absolute;right:-2px;bottom:-4px;font-size:9px}
+/* tell */
+.tell{margin-top:8px;padding:6px 10px;text-align:center;border:1px solid var(--gold);border-radius:6px;background:rgba(60,44,20,.5)}
+.tell .r{display:flex;justify-content:center;gap:10px;align-items:center;font-size:12px;color:var(--muted)}.tell .r b{font-size:20px;color:#fff}
+.tell p{margin:2px 0 0;font-size:15px}
+.timer{height:5px;background:#2a211c;border-radius:4px;margin-top:6px;overflow:hidden}.timer i{display:block;height:100%;width:62%;background:var(--gold)}
+/* party */
+.party{left:12px;top:12px;width:270px;padding:8px}
+.party h4{margin:0 0 6px;font-size:11px;color:var(--muted);letter-spacing:.08em}
+.pm{display:grid;grid-template-columns:26px 1fr;gap:6px;padding:5px 4px;border-radius:6px;margin-bottom:2px}
+.pm.me{background:rgba(216,166,74,.12)}.pm.pick{outline:1px solid var(--gold)}
+.job{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#111;background:var(--jt)}
+.pm .n{display:flex;justify-content:space-between;font-size:12.5px}.pm .n small{color:var(--muted)}
+.pm .bar{height:6px;margin-top:3px}
+.pm .fx{display:flex;gap:3px;margin-top:3px}.pm .fx .ic{width:16px;height:16px;font-size:8px}
+.pm .st{font-size:10.5px;color:var(--ok)}
+/* meter */
+.meter{right:12px;top:12px;width:260px;padding:8px}
+.tabs{display:flex;gap:4px;margin-bottom:6px}.tabs span{font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--line);color:var(--muted)}.tabs span.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.mr{position:relative;height:20px;margin-bottom:3px;border-radius:3px;overflow:hidden;background:#211915}.mr i{position:absolute;inset:0 auto 0 0;opacity:.55}.mr span{position:relative;display:flex;justify-content:space-between;padding:1px 6px;font-size:12px}
+/* duty */
+.duty{right:12px;top:200px;width:260px;padding:8px 10px;font-size:12px}
+.duty b{color:var(--gold)}.duty .t{font-size:20px;color:#fff}
+/* log */
+.log{left:12px;bottom:12px;width:min(430px,26vw);height:230px;display:flex;flex-direction:column}
+.log .tabs{padding:6px 8px 0}.log ul{list-style:none;margin:0;padding:4px 10px;overflow:hidden;flex:1;font-size:12px}
+.log li{padding:1px 0}.k-out{color:#f0c35a}.k-in{color:#e6766b}.k-sys{color:var(--muted)}.k-chat{color:#9fd2ff}
+.log .in{border-top:1px solid var(--line);padding:6px 10px;color:var(--muted);font-size:12px}
+/* me + hotbar */
+.mebar{display:flex;gap:16px;padding:2px 6px 6px;border-bottom:1px solid var(--line)}
+.mebar div{flex:1}.mebar small{color:var(--muted);font-size:11px}.mebar b{font-size:14px;margin-left:4px}
+.mefx{position:absolute;left:50%;bottom:212px;z-index:3;transform:translateX(-50%);display:flex;gap:4px}
+.hot{left:50%;bottom:12px;transform:translateX(-50%);padding:8px;display:grid;gap:6px}
+.row{display:flex;gap:6px;justify-content:center}
+.k{width:58px;height:58px;border-radius:8px;border:1px solid #6a5242;background:linear-gradient(#3a2b22,#261c17);position:relative;display:grid;place-items:center;text-align:center;font-size:11.5px;line-height:1.15;padding:2px}
+.k.main{border-color:var(--acc);background:linear-gradient(#6a2a1e,#3a1a14);color:#fff;font-weight:700}
+.k.on{box-shadow:0 0 0 2px var(--gold)}
+.k .key{position:absolute;left:3px;top:1px;font-size:9.5px;color:var(--muted)}
+.k .n{position:absolute;right:3px;bottom:1px;font-size:11px;font-weight:700;color:#fff}
+.k .cd{position:absolute;inset:0;border-radius:8px;background:rgba(0,0,0,.6);display:grid;place-items:center;font-size:16px;font-weight:700;color:#fff}
+.k.item{border-color:#4e6b57}.k.empty{border-style:dashed;opacity:.45}
+.sep{width:10px}
+.rowlbl{font-size:10px;color:var(--muted);align-self:center;width:34px;text-align:right}
+.note{position:absolute;right:12px;bottom:12px;width:250px;padding:8px 10px;font-size:11.5px;color:var(--muted)}
+</style></head><body>
+<div class="top"><b>夜</b><span>현장</span><span>지도</span><span>캐릭터</span><span>가방</span><span>일지</span><span style="margin-left:auto">싸움 중 · 상태판·채팅은 접힘(누르면 펼침)</span></div>
+<div class="stage">
+  <div class="board">
+    <div class="cell warn"><b>9섬</b></div><div class="cell"><b>3섬</b></div><div class="cell"><b>6섬</b></div><div class="cell"><b>1섬</b></div><div class="cell"><b>6섬</b></div>
+    <div class="cell warn" style="grid-row:2;grid-column:1"><b>0섬</b><div class="tok me" style="--jt:#5fb0e0">조</div><div class="cnt">!</div></div>
+    <div class="cell warn" style="grid-row:2;grid-column:2"><div class="tok" style="--jt:#d9534a">호</div></div>
+    <div class="cell" style="grid-row:2;grid-column:3"><div class="tok" style="--jt:#58b07a">의</div><div class="cnt">2</div></div>
+    <div class="cell" style="grid-row:2;grid-column:4"><div class="tok" style="--jt:#e0a040">월</div></div>
+    <div class="cell" style="grid-row:2;grid-column:5"></div>
+    <div class="cell boss">값귀</div>
+    <div class="cell warn" style="grid-row:3;grid-column:1"><b>7섬</b></div><div class="cell" style="grid-row:3;grid-column:2"><b>2섬</b></div><div class="cell" style="grid-row:3;grid-column:3"><b>4섬</b></div><div class="cell" style="grid-row:3;grid-column:4"><b>0섬</b></div><div class="cell" style="grid-row:3;grid-column:5"><b>0섬</b></div>
+  </div>
+
+  <div class="hud bossbar"><div class="bb-h"><b>값귀 <small style="color:var(--muted);font-weight:400;font-size:12px">깊은 장부 · 2단계 값표 맞추기</small></b><span>12,840 / 15,432 · 남은 14:21</span></div>
+    <div class="bar"><i style="width:83%;background:var(--hp)"></i></div>
+    <div class="phase"><span>1 떨이 바구니</span><span class="on">2 값표 맞추기</span><span>3 떨이와 값표</span><span>4 마감 흥정</span><div class="ic">약<sub>2</sub></div><div class="ic">막</div></div><div class="tell"><div class="r"><b>7</b>라운드 · 낌새 <span>· 3 / 4명 골랐음</span></div><p>장부가 펼쳐진다. 흰 좌판에 선 사람들 값의 합이 <b style="color:var(--gold)">9섬</b>이 되어야 한다.</p><div class="timer"><i></i></div></div></div>
+
+  
+
+  <div class="hud party"><h4>함께 선 이 4</h4>
+    <div class="pm"><div class="job" style="--jt:#d9534a">호</div><div><div class="n"><span>호연</span><small>골랐음</small></div><div class="bar"><i style="width:72%;background:var(--hp)"></i></div><div class="fx"><div class="ic">철</div></div></div></div>
+    <div class="pm"><div class="job" style="--jt:#58b07a">의</div><div><div class="n"><span>달제</span><small>골랐음</small></div><div class="bar"><i style="width:90%;background:var(--hp)"></i></div><div class="fx"><div class="ic">막</div><div class="ic">회</div></div></div></div>
+    <div class="pm pick"><div class="job" style="--jt:#e0a040">월</div><div><div class="n"><span>황지호</span><small style="color:var(--gold)">고르는 중</small></div><div class="bar"><i style="width:41%;background:var(--hp)"></i></div><div class="fx"><div class="ic" style="border-color:#c33">독</div></div></div></div>
+    <div class="pm me"><div class="job" style="--jt:#5fb0e0">조</div><div><div class="n"><span>리우 웨이 (나)</span><small style="color:var(--gold)">고르는 중</small></div><div class="bar"><i style="width:88%;background:var(--hp)"></i></div><div class="fx"><div class="ic">힘<sub>2</sub></div><div class="ic">치</div></div></div></div>
+  </div>
+
+  <div class="hud meter"><div class="tabs"><span class="on">준 피해</span><span>받은 피해</span><span>회복</span><span>기여</span></div>
+    <div class="mr"><i style="width:100%;background:#d9534a"></i><span><b>호연</b>2,863</span></div>
+    <div class="mr"><i style="width:97%;background:#58b07a"></i><span><b>달제</b>2,774</span></div>
+    <div class="mr"><i style="width:71%;background:#e0a040"></i><span><b>황지호</b>2,047</span></div>
+    <div class="mr"><i style="width:40%;background:#5fb0e0"></i><span><b>리우 웨이</b>1,150</span></div></div>
+  <div class="hud duty"><b>싸움 정보</b><div class="t">14:21</div>다음 컷 75% · 2라운드 뒤 수법 「장부 맞추기」<br><span style="color:var(--muted)">회복품 남은 수 2 / 5 · 쓰러짐 0</span></div>
+
+  <div class="hud log"><div class="tabs"><span class="on">전투</span><span>채팅</span><span>전체</span></div>
+    <ul><li class="k-sys">6라운드</li><li class="k-out">호연 → 값귀 412 피해</li><li class="k-out">리우 웨이 → 값귀 388 피해 (동무 +96)</li><li class="k-in">값귀 → 황지호 −22 맞음</li><li class="k-sys">값귀가 주판알을 튕긴다. 「장부를 맞춰 보지.」</li><li class="k-chat">[파티] 달제: 오른쪽 흰 좌판 갈게요</li><li class="k-sys">7라운드 — 장부가 펼쳐진다</li></ul>
+    <div class="in">말하기… (Enter)</div></div>
+
+  <div class="mefx"><div class="ic">힘<sub>2</sub></div><div class="ic">치</div><div class="ic">흥</div></div>
+  
+
+  <div class="hud hot"><div class="mebar"><div><small>체력</small><b>88</b><div class="bar"><i style="width:88%;background:var(--hp)"></i></div></div><div><small>탄약</small><b>100</b><div class="bar"><i style="width:100%;background:var(--sp)"></i></div></div><div><small>정신</small><b>100</b><div class="bar"><i style="width:100%;background:var(--mp)"></i></div></div><div><small>내 값</small><b>0섬</b></div></div>
+    <div class="row"><span class="rowlbl">행동</span>
+      <div class="k main on"><span class="key">1</span>공격</div><div class="k"><span class="key">2</span>방어</div><div class="k"><span class="key">3</span>버티기</div>
+      <div class="sep"></div>
+      <div class="k"><span class="key">Q</span>물어 와<span class="n">4</span></div><div class="k"><span class="key">W</span>곁 지키기<div class="cd">2</div></div><div class="k"><span class="key">E</span>몰이<span class="n">9</span></div><div class="k"><span class="key">R</span>한 몸 사냥<span class="n">14</span></div>
+      <div class="sep"></div>
+      <div class="k" style="border-color:var(--gold)"><span class="key">A</span>흥정</div><div class="k" style="border-color:var(--gold)"><span class="key">S</span>값 매기기</div>
+    </div>
+    <div class="row"><span class="rowlbl">물품</span>
+      <div class="k item"><span class="key">F1</span>대환단<span class="n">12</span></div><div class="k item"><span class="key">F2</span>대환단(우)<span class="n">3</span></div><div class="k item"><span class="key">F3</span>회춘단<span class="n">5</span></div><div class="k item"><span class="key">F4</span>청심환<span class="n">28</span></div><div class="k item"><span class="key">F5</span>천령 감로<span class="n">9</span></div><div class="k item"><span class="key">F6</span>정화 부적<span class="n">30</span></div><div class="k empty"><span class="key">F7</span>+</div><div class="k empty"><span class="key">F8</span>+</div>
+    </div>
+  </div>
+  <div class="hud note">대상 고르기: 왼쪽 명단에서 이름을 누르거나 판의 말을 누름 → 기술·물품 대상</div>
+</div></body></html>
