@@ -5822,3 +5822,26 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .gw-wrap.map.playing .gw-band .gw-mine { display: none; }
   .gw-wrap.map.playing .gw-band { overflow: hidden; }
 }
+.rr-zone.wb > path, .rr-svg.rd .rr-zone.wb > path { fill: color-mix(in srgb, #e0a92a 40%, var(--surface-2)); animation: rr-pulse 1s ease-in-out infinite; }
+.rr-tg.wb { border-color: color-mix(in srgb, #e0a92a 70%, var(--line)); }
+.rr-fx.w.back .tel-wave path { stroke: #f2bd3a; stroke-width: 2.4; }
+.rr-fx.w.back .tel-wave.due path { stroke: #ffe08a; }
+.hb-cell.hb-item > b { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.hb-cell.hb-item .ico { stroke-width: 2; }
+.hb-cell.pot-hp .ico { color: #3fb45c !important; } .hb-cell.pot-sp .ico { color: #a463e0 !important; } .hb-cell.pot-mn .ico { color: #4a8fe0 !important; }
+.hb-cell.pot-er .ico { color: #2fb3a8 !important; } .hb-cell.pot-cure .ico { color: #d9a52a !important; } .hb-cell.pot-etc .ico { color: var(--muted) !important; }
+.hb-grid > .hb-cell .ico { width: 22px !important; height: 22px !important; stroke-width: 2; }
+.raid-wrap.playing .hb-grid > .hb-cell .ico { width: 26px !important; height: 26px !important; }
+@media (max-width: 1099px) {
+  .hb-grid > .hb-cell .ico, .raid-wrap.playing .hb-grid > .hb-cell .ico { width: 22px !important; height: 22px !important; }
+  .hb-cell:not(.hb-item):has(svg), .hb-cell:not(.hb-item):has(svg) > b { gap: 3px !important; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .hb-grid > .hb-cell .ico, .raid-wrap.playing .hb-grid > .hb-cell .ico { width: 20px !important; height: 20px !important; }
+}
+@media (min-width: 1100px) and (hover: hover) {
+  .raid-wrap.playing .hb-grid > .hb-cell { height: 70px !important; min-height: 70px !important; max-height: 70px !important; padding: 6px 3px 3px !important; gap: 1px !important; line-height: 1.2; }
+  .raid-wrap.playing .hb-grid > .hb-cell > b { gap: 2px !important; }
+  .raid-wrap.playing .hb-grid > .hb-cell .ico { width: 24px !important; height: 24px !important; }
+  .raid-wrap.playing .hb-grid > .hb-cell small { line-height: 1.1; }
+}

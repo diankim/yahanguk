@@ -4,10 +4,11 @@ import { baseOf, hqOf } from './hq.js';
 import { openItemPick, pickRows } from './views/itempick.js';
 import { battleItems } from './views/fightui.js';
 import { GW_HEAL } from './views/item.js';
-import { catalogList } from './views/common.js';
+import { catalogList, catItem } from './views/common.js';
 import { HOTBAR } from './rules.js';
 import { helpQ } from './tips.js';
 
+const potKind = id => { const f = catItem(baseOf(id))?.fx || {}; return f.hp > 0 ? 'hp' : f.sp > 0 ? 'sp' : f.er > 0 ? 'er' : f.mn > 0 ? 'mn' : (f.cures || []).length ? 'cure' : 'etc'; };
 const ORDER_KEY = 'yh-hotbar', KEYS_KEY = 'yh-keys', N = 16;
 export const KEY_DEFAULT = Object.fromEntries(['1', '2', '3', '4', '5', '6', '7', '8', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].map((k, i) => [`k${i + 1}`, k]));
 export const LAYOUT_DEFAULT = ['attack', 'guard', 'brace', 'sk1', 'sk2', 'sk3', 'sk4', 'g1', 'g2', 'g3', 'g4', 'q1', 'q2', 'q3', 'q4', 'q5'];
@@ -126,7 +127,7 @@ function apply() {
       el = document.createElement('button'); el.type = 'button';
       el.className = `hb-cell hb-item ${c.why ? 'off' : ''}`;
       el.title = `${nameOf(c.id)}${c.why ? ` · ${c.why}` : ''}`;
-      el.innerHTML = `<b>${esc(nameOf(c.id))}</b><small>×${c.n}</small>`;
+      el.innerHTML = `<b>${icon('potion', 20)}<span>${esc(nameOf(c.id))}</span></b><small>×${c.n}</small>`; el.classList.add(`pot-${potKind(c.id)}`);
       el._item = c.id; el._why = c.why;
     } else {
       el = document.createElement('div');

@@ -37,8 +37,8 @@ export function ringSvg(map, members, playing, bossName = RAID_MAP.boss, shape =
     const first = map.tide.s === 'tell', due = map.tide.secs <= 1.5;
     pair(map.tide.z, 1).forEach(z => { cls[z].push(first ? 'w1' : 'w0'); if (first) { tag[z].push(RAID_MAP.wave1(map.tide.secs)); setSec(z, map.tide.secs);
       fxs[z] += `<g class="rr-fx w">${[-14, 14].map(d => big(...mid(z, d), telWave(0, 0, rad(CENTER[z] + 90), due), 2.1)).join('')}</g>`; } });
-    pair(map.tide.z, 2).forEach(z => { cls[z].push(first ? 'w2' : 'w1'); tag[z].push(RAID_MAP.wave2(first ? null : map.tide.secs)); if (!first) { setSec(z, map.tide.secs);
-      fxs[z] += `<g class="rr-fx w">${[-14, 14].map(d => big(...mid(z, d), telWave(0, 0, rad(CENTER[z] - 90), due), 2.1)).join('')}</g>`; } });
+    pair(map.tide.z, 2).forEach(z => { cls[z].push(first ? 'w2' : 'wb'); tag[z].push(RAID_MAP.wave2(first ? null : map.tide.secs)); if (!first) { setSec(z, map.tide.secs);
+      fxs[z] += `<g class="rr-fx w back">${[-14, 14].map(d => big(...mid(z, d), telWave(0, 0, rad(CENTER[z] - 90), due), 2.1)).join('')}</g>`; } });
   }
   if (map.weight) { const z = map.weight.z; cls[z].push('wt'); tag[z].push(RAID_MAP.weight);
     fxs[z] += `<g class="rr-fx wt">${big(...tan(z, -26), telChev(0, 0, rad(CENTER[z] + 90), false), 1.4)}${big(...tan(z, 26), telChev(0, 0, rad(CENTER[z] - 90), false), 1.4)}</g>`; }
