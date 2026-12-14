@@ -170,8 +170,8 @@ export const askForfeitVote = (what, v) => ask(`${v.by}이(가) ${what}을(를) 
 export const newestFirst = (list, top) => top ? [...list].reverse() : list;
 export const atLogEdge = (log, top) => top ? log.scrollTop < 24 : log.scrollHeight - log.scrollTop - log.clientHeight < 24;
 export function keepLogScroll(root, top) {
-  const old = $('.raid-log', root), edge = !old || atLogEdge(old, top), y = old?.scrollTop || 0;
-  return () => { const log = $('.raid-log', root); if (log) log.scrollTop = edge ? (top ? 0 : log.scrollHeight) : y; };
+  const find = () => $('.raid-log', root) || $('#chat-col .raid-log'), old = find(), edge = !old || atLogEdge(old, top), y = old?.scrollTop || 0;
+  return () => { const log = find(); if (log) log.scrollTop = edge ? (top ? 0 : log.scrollHeight) : y; };
 }
 export const logRow = (cls, body, pre = '') => `<li class="${cls}">${pre}<span>${body}</span></li>`;
 export function fitLog(log) {
@@ -199,18 +199,39 @@ function hudFitMap(wrap) {
   const w = Math.floor(Math.max(180, Math.min(duo.clientWidth - across - 4, (box - others - rest - 12) / ratio, 980)));
   duo.style.setProperty('--hudw', w + 'px');
 }
+export function hudClear() { document.querySelectorAll('#chat-col > .raid-log-box').forEach(x => x.remove()); document.getElementById('chat-col')?.classList.remove('has-flog'); }
 export function hudMeter(root, on) {
   const wrap = root?.querySelector?.('.raid-wrap'); if (!wrap) return;
-  const host = wrap.querySelector('.dm-host'), wide = !!on && window.matchMedia('(min-width: 1100px)').matches;
-  let sec = wrap.querySelector(':scope > .hud-meter');
-  if (wide && host) {
-    if (!sec) { sec = document.createElement('section'); sec.className = 'panel hud-meter'; sec.innerHTML = `<header class="panel-head"><h2>${icon('scroll', 16)} 피해 기록판</h2></header><div class="panel-body"></div>`; wrap.append(sec); }
+  const host = wrap.querySelector('.dm-host'), mq = q => window.matchMedia(q).matches;
+  const wide = !!on && !!host && mq('(min-width: 1100px)'), right = wide && mq('(min-width: 1500px)');
+  const chatCol = document.getElementById('chat-col'), inChat = wide && !right && !!chatCol && getComputedStyle(chatCol).display !== 'none' && !document.body.classList.contains('chat-out');
+  let log = wrap.querySelector('.raid-log-box');
+  const stray = [...document.querySelectorAll('#chat-col > .raid-log-box')];
+  if (!log && stray.length) log = stray.pop();
+  stray.forEach(x => { if (x !== log) x.remove(); });
+  let sec = wrap.querySelector('.hud-meter'), rcol = wrap.querySelector(':scope > .hud-right');
+  if (wide) {
+    if (!sec) { sec = document.createElement('section'); sec.className = 'panel hud-meter'; sec.innerHTML = `<header class="panel-head"><h2>${icon('scroll', 16)} 피해 기록판</h2></header><div class="panel-body"></div>`; }
     const b = sec.querySelector('.panel-body'); if (host.parentElement !== b) b.append(host);
-  } else if (sec) {
-    const back = wrap.querySelector('.raid-members > .panel-body'); if (back && host) back.append(host);
-    sec.remove();
+    if (right) {
+      if (!rcol) { rcol = document.createElement('div'); rcol.className = 'hud-right'; wrap.append(rcol); }
+      if (sec.parentElement !== rcol) rcol.prepend(sec);
+      if (log && log.parentElement !== rcol) rcol.append(log);
+    } else {
+      if (sec.parentElement !== wrap) wrap.append(sec);
+      rcol?.remove();
+      const home = wrap.querySelector('.fight-col-l');
+      if (log) { if (inChat) { if (log.parentElement !== chatCol) chatCol.prepend(log); } else if (home && log.parentElement !== home) home.append(log); }
+    }
+  } else {
+    const back = wrap.querySelector('.raid-members > .panel-body'); if (back && host && host.parentElement !== back) back.append(host);
+    sec?.remove(); rcol?.remove();
+    const home = wrap.querySelector('.fight-col-l'); if (log && home && log.parentElement !== home) home.append(log);
   }
-  wrap.classList.toggle('hud', wide && !!host);
+  chatCol?.classList.toggle('has-flog', !!chatCol?.querySelector(':scope > .raid-log-box'));
+  wrap.classList.toggle('hud', wide);
+  wrap.classList.toggle('hud-r', right);
+  wrap.classList.toggle('hud-c', wide && !right && inChat);
 }
 export const fightCol = (side, html) => `<div class="fight-col fight-col-${side}">${html}</div>`;
 const LOG_KEY = 'yh-fold-fight-log', LOG_MIN = 110;
@@ -220,7 +241,7 @@ const logShut = () => { const v = logPref(); return v == null ? logAuto : v === 
 export const logBox = (head, body) => `<section class="panel raid-log-box ${logShut() ? 'shut' : ''}"><header class="panel-head" data-log-fold>${head}<i class="lg-chev" aria-hidden="true">${icon('chevron', 14)}</i></header><div class="panel-body">${body}</div></section>`;
 document.addEventListener('click', e => {
   const h = e.target.closest?.('[data-log-fold]');
-  if (!h || !window.matchMedia('(min-width: 900px)').matches || !h.closest('.raid-wrap.playing')) return;
+  if (!h || !window.matchMedia('(min-width: 900px)').matches || !(h.closest('.raid-wrap.playing') || h.closest('#chat-col'))) return;
   const sec = h.closest('.raid-log-box'), shut = !sec.classList.contains('shut');
   sec.classList.toggle('shut', shut);
   try { localStorage.setItem(LOG_KEY, shut ? '0' : '1'); } catch { }
@@ -234,10 +255,10 @@ function fitNow() {
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));
   wrap.style.setProperty('--fit-h', fit + 'px');
+  if (wrap.classList.contains('hud')) { hudFitMap(wrap); const lg = wrap.querySelector('.raid-log-box') || document.querySelector('#chat-col > .raid-log-box'); if (lg && logPref() == null) lg.classList.remove('shut'); return; }
   const col = wrap.querySelector(':scope > .fight-col-l'), log = col?.querySelector(':scope > .raid-log-box');
   if (!log) return;
-  if (wrap.classList.contains('hud')) hudFitMap(wrap);
-  if (wrap.classList.contains('hud') || getComputedStyle(log).position === 'fixed') { if (logPref() == null) log.classList.remove('shut'); return; }
+  if (getComputedStyle(log).position === 'fixed') { if (logPref() == null) log.classList.remove('shut'); return; }
   const gap = parseFloat(getComputedStyle(col).rowGap) || 0;
   const used = [...col.children].filter(x => x !== log).reduce((a, x) => a + x.getBoundingClientRect().height + gap, 0);
   logAuto = fit - used < LOG_MIN;

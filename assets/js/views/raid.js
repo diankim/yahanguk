@@ -7,7 +7,7 @@ import { load, invalidate, loading, errorBox, chip } from './common.js';
 import { bgroup, bclear } from '../rtb.js';
 import { mountMeter } from './meter.js';
 import { spearRing, spearInner, spearTitle, spearSet, isSpear } from './fightui.js';
-import { hudMeter, byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, FX_NAME, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemSectionsHtml, battleItems, itemTray,
+import { hudMeter, hudClear, byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, FX_NAME, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemSectionsHtml, battleItems, itemTray,
   resultBox, reloadCharacter, ammoHtml, ammoWarn, settleFight, untilText, tickUntil, mobileLog, newestFirst, atLogEdge, logRow, fitLog, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, drawLater } from './fightui.js';
 import { catItem } from './common.js';
 import { mountHotbar, unmountHotbar } from '../hotbar.js';
@@ -36,7 +36,7 @@ export async function render(root, sub) {
   subscribe();
   clearInterval(tick); tick = setInterval(countdown, 1000);
 }
-export function destroy() { unmountHotbar(el); document.body.classList.remove('fight-wide', 'hud-peek'); scene?.stop(); scene = null; unfitFight(); hideTip(); clearTimeout(chargeT); clearTimeout(nlT); bclear('raid'); clearInterval(tick); clearTimeout(timer); el = null; tray.close(); }
+export function destroy() { hudClear(); unmountHotbar(el); document.body.classList.remove('fight-wide', 'hud-peek'); scene?.stop(); scene = null; unfitFight(); hideTip(); clearTimeout(chargeT); clearTimeout(nlT); bclear('raid'); clearInterval(tick); clearTimeout(timer); el = null; tray.close(); }
 
 let scene = null;
 async function refresh() {
@@ -170,7 +170,7 @@ function patch() {
   patchActions(me, members);
   if (me.joined && !me.left && r.status === 'fight') mountHotbar(el, hbOpts); else unmountHotbar(el);
   hudMeter(el, !!(me.joined && !me.left && r.status === 'fight'));
-  const log = $('#raid-log', el);
+  const log = $('#raid-log', el) || document.getElementById('raid-log');
   if (log) {
     const all = s.log || [], top = mobileLog(), myName = members.find(m => m.me)?.name || '';
     const lastId = all.length ? all[all.length - 1].id : 0, fresh = all.filter(l => l.id > logCount);
