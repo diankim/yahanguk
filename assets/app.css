@@ -5439,3 +5439,13 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   body:has(.raid-wrap.playing) .view-host > .view-head .head-actions > .chip { display: none; }
 }
 .nl-tide > span { white-space: nowrap; flex: none; }
+
+.rr-fx { pointer-events: none; }
+.rr-fx.wt .tel-chev path { stroke: var(--gold); }
+.rr-fx.w .tel-wave path { stroke: #4aa3ea; stroke-width: 2.2; }
+.rr-fx.w .tel-wave.due path { stroke: #7cc4ff; }
+.rr-fx.br .rip { fill: none; stroke: #9a6ad8; stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; animation: tel-out 1.6s ease-out infinite; }
+.rr-fx.br .rip.r2 { animation-delay: -.8s; }
+.rr-fx.br.due .rip { stroke: var(--hp); animation-duration: .7s; }
+.rr-sec { font-size: 15px; font-weight: 800; fill: var(--text); text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; font-variant-numeric: tabular-nums; }
+.rr-sec.due { fill: var(--hp); animation: tel-due .5s steps(2, jump-none) infinite; }
