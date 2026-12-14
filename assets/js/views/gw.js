@@ -1,8 +1,8 @@
 import { rpc, store, esc, icon, fmt, $, $$, toast, nameOf, spOf, myWeaponStyle, openLayer, JOB_ORDER } from '../core.js';
 import { fightFx } from '../inkfx.js';
-import { GW_DAILY, UG_RESULT, SEA_BOSS, BOT, BAD_TIP } from '../rules.js';
+import { GW_DAILY, UG_RESULT, SEA_BOSS, BOT, BAD_TIP, MEM_ORDER } from '../rules.js';
 import { loading, errorBox, chip } from './common.js';
-import { spearRing, spearInner, spearTitle, isSpear, memTok, TOP_BAND, weakIcon, badIcon } from './fightui.js';
+import { spearRing, spearInner, spearTitle, isSpear, memTok, TOP_BAND, weakIcon, badIcon, openMemberOrder } from './fightui.js';
 import { hudMeter, hudClear, byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemListHtml, itemGroups, itemTray, resultBox,
   reloadCharacter, ammoHtml, ammoWarn, settleFight, tickUntil, serverClock, mobileLog, newestFirst, keepLogScroll, logRow, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, askPartySize, partyHere, drawLater } from './fightui.js';
 import { clearFightNotes } from '../settings.js';
@@ -390,6 +390,7 @@ function drawLobby(s) {
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('flag', 14)} ${B.arc} · ${B.place}</p><h1>${B.name}</h1></div></div>
     <section class="panel"><div class="panel-body">
       <p class="desc">${B.desc}</p>
+      <div class="gw-mo-row"><button type="button" class="btn small ghost" id="gw-mo">${icon('gear', 14)}<span>${esc(MEM_ORDER.lobby)}</span></button></div>
       ${s.invite ? `<button class="btn primary" id="gw-join-inv">${icon('flag', 16)}<span>파티원의 도전에 합류</span></button>` : ''}
       ${s.story ? `<div class="gw-mode"><p class="small">${esc(B.story)}</p><p class="small muted">${B.killed || '쓰러뜨린 횟수'} ${s.story.kills}번</p>
         ${s.story.can_open ? `<button class="btn primary" id="gw-open-story">${icon('sword', 16)}<span>${esc(modeName('story'))}에 서기</span></button>` : `<p class="hint">${icon('pin', 14)} ${esc(s.story.why || '지금은 설 수 없습니다.')}</p>`}</div>` : ''}
@@ -406,6 +407,7 @@ function drawLobby(s) {
     </div></section>${tipsHtml(s.tips)}`;
   const o = $('#gw-open', el); if (o) o.onclick = async () => { const n = await partyHere(), hm = Number(BOSS_RULES()?.hard_min || 1); if (n < hm) { toast(SEA_BOSS.common.solo(hm), 'warn'); return; } if (!(await askPartySize(B.ask, n))) return; run(o, () => rpc('world_gw_open', s.boss && s.boss !== 'gwiheo' ? { p_boss: s.boss } : {})); };
   const bo = $('#gw-open-bot', el); if (bo) bo.onclick = () => pickBots(s.boss || 'gwiheo', bo);
+  const mo = $('#gw-mo', el); if (mo) mo.onclick = async () => { if (!(await openMemberOrder())) toast(MEM_ORDER.noParty, 'warn'); };
   const so = $('#gw-open-story', el); if (so) so.onclick = () => run(so, () => rpc('world_gw_open', { p_boss: s.boss, p_mode: 'story' }));
   const uo = $('#gw-open-ult', el); if (uo) uo.onclick = async () => { if (!(await askPartySize('ug', await partyHere()))) return; run(uo, () => rpc('world_gw_open', { p_boss: s.boss || 'gwiheo', p_mode: 'ultimate' })); };
   const j = $('#gw-join-inv', el); if (j) j.onclick = () => run(j, () => rpc('world_gw_join', { p_fight: s.invite }));

@@ -6,8 +6,8 @@ import { USABLE, fxHtml } from './item.js';
 import { baseOf, isHq, haveOf } from '../hq.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { weakNote } from './battle.js';
-import { SEA_BOSS, BOT, LV_SYNC, NEOL, ROTATE, LOG_JUMP, COL_TIP, SWAP_TIP, EDGE_TIP } from '../rules.js';
-import { partyOrder } from '../partyorder.js';
+import { SEA_BOSS, BOT, LV_SYNC, NEOL, ROTATE, LOG_JUMP, COL_TIP, SWAP_TIP, EDGE_TIP, MEM_ORDER } from '../rules.js';
+import { partyOrder, memberOrder, setMemberOrder } from '../partyorder.js';
 const SURE = GD.coopRules?.sure_crit || 2;
 const SP_MAX = GD.spear?.max ?? 5, SP_NAME = GD.spear?.name || '창끝 기세';
 export const isSpear = () => store.character?.job_key === 'spearman';
@@ -71,8 +71,38 @@ export function drawLater(fn) {
   return true;
 }
 const MEM_MARK = { brand: '낙인', grip: '손아귀', nw: '무게', dry: '마름' };
-export const byRole = (list, meId) => { const o = partyOrder(), r = j => { const i = o.indexOf(j); return i < 0 ? o.length : i; }, mine = m => (m.me || (meId && m.id === meId)) ? 0 : 1;
-  return (list || []).map((m, i) => [m, i]).sort(([a, i], [b, k]) => mine(a) - mine(b) || r(a.job) - r(b.job) || i - k).map(([m]) => m); };
+export const byRole = (list, meId) => { const o = partyOrder(), mo = memberOrder(), r = m => { const k = mo.indexOf(m.id); if (k >= 0) return k; const i = o.indexOf(m.job); return 1000 + (i < 0 ? o.length : i); }, mine = m => (m.me || (meId && m.id === meId)) ? 0 : 1;
+  return (list || []).map((m, i) => [m, i]).sort(([a, i], [b, k]) => mine(a) - mine(b) || r(a) - r(b) || i - k).map(([m]) => m); };
+function memOrderPop(list, meId, onDone) {
+  const me = list.find(m => m.me || (meId && m.id === meId)), rest = byRole(list, meId).filter(m => m !== me);
+  const rows = () => `${me ? `<li class="mo-row me jb-${esc(me.job || '')}"><span class="mo-n"><b>1</b>${esc(me.name)}<small class="muted">${esc(MEM_ORDER.meFixed)}</small></span></li>` : ''}${rest.map((m, i) => `<li class="mo-row jb-${esc(m.job || '')}"><span class="mo-n"><b>${i + (me ? 2 : 1)}</b>${esc(m.name)}<small class="muted">${esc(jobName(m.job))}</small></span><span class="mo-btns"><button type="button" class="btn small ghost" data-mo-up="${i}" ${i ? '' : 'disabled'} aria-label="위로">${icon('up', 14)}</button><button type="button" class="btn small ghost" data-mo-dn="${i}" ${i < rest.length - 1 ? '' : 'disabled'} aria-label="아래로">${icon('down', 14)}</button></span></li>`).join('')}`;
+  const layer = openLayer({ title: MEM_ORDER.title, body: `<p class="muted small">${esc(MEM_ORDER.note)}</p><ol class="mo-list">${rows()}</ol><div class="row-btns"><button type="button" class="btn small ghost" data-mo-reset>${esc(MEM_ORDER.reset)}</button></div>` });
+  const redraw = () => { const ol = layer.querySelector('.mo-list'); if (ol) ol.innerHTML = rows(); onDone?.(); };
+  layer.addEventListener('click', e => {
+    const u = e.target.closest('[data-mo-up]'), d = e.target.closest('[data-mo-dn]'), z = e.target.closest('[data-mo-reset]');
+    if (u) { const i = +u.dataset.moUp; [rest[i - 1], rest[i]] = [rest[i], rest[i - 1]]; setMemberOrder(rest.map(m => m.id)); redraw(); }
+    else if (d) { const i = +d.dataset.moDn; [rest[i + 1], rest[i]] = [rest[i], rest[i + 1]]; setMemberOrder(rest.map(m => m.id)); redraw(); }
+    else if (z) { setMemberOrder([], rest.map(m => m.id)); const o = partyOrder(), jr = m => { const k = o.indexOf(m.job); return k < 0 ? o.length : k; }; rest.sort((a, b) => jr(a) - jr(b)); redraw(); }
+  });
+  return layer;
+}
+const memName = b => { const nm = b?.querySelector('.mem-top b'); if (!nm) return ''; const t = [...nm.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(); return t || nm.textContent.trim(); };
+const domMembers = root => $$('.raid-mem > li', root).map(li => { const b = li.querySelector('.mem-pick'); return b && { id: b.dataset.pick, name: memName(b), job: ([...li.classList].find(c => c.startsWith('jb-')) || '').slice(3), me: li.classList.contains('me'), li }; }).filter(Boolean);
+function reorderDom(root) {
+  const ul = root.querySelector('.raid-mem'); if (!ul) return;
+  byRole(domMembers(root)).forEach(m => ul.append(m.li));
+}
+function orderGear(root) {
+  const body = root?.querySelector('.raid-members > .panel-body'); if (!body || body.querySelector(':scope > .mo-gear')) return;
+  body.insertAdjacentHTML('beforeend', `<button type="button" class="mo-gear" title="${esc(MEM_ORDER.title)}" aria-label="${esc(MEM_ORDER.title)}">${icon('gear', 15)}</button>`);
+  body.querySelector(':scope > .mo-gear').onclick = () => { const list = domMembers(root); if (list.length) memOrderPop(list, null, () => reorderDom(root)); };
+}
+export async function openMemberOrder() {
+  const p = await load('world_party_overview', undefined, { maxAge: 30000 }).catch(() => null), me = store.character?.owner_id;
+  const list = (p?.members || []).map(m => ({ id: m.owner_id, name: m.character_name, job: m.job_key || m.job || '', me: m.owner_id === me }));
+  if (list.length < 2) return false;
+  memOrderPop(list, me); return true;
+}
 const stateMark = st => !st ? '<span class="mem-st"></span>' : /^(골랐음|행동함|내 차례 끝)$/.test(st) ? `<span class="mem-st ok" title="${esc(st)}">${icon('check', 13)}</span>` : /^(고르는 중|기다림|차례 기다림)$/.test(st) ? `<span class="mem-st wait" title="${esc(st)}">${icon('hourglass', 12)}</span>` : `<span class="mem-st txt" title="${esc(st)}">${esc(st)}</span>`;
 const BAD_SVG = {
   weak: '<path class="wk-g" d="M10 4.2c2.6 0 4.4 1.9 4.4 4.3v5.2l-1.5-1-1.4 1.1-1.5-1.1-1.5 1.1-1.4-1.1-1.5 1V8.5c0-2.4 1.8-4.3 4.4-4.3z"/><path class="wk-e" d="M7.6 9.2l1.4.6M12.4 9.2l-1.4.6"/><path class="wk-d" d="M3.5 15.5l13-11"/>',
@@ -403,6 +433,7 @@ export function logStick(root) {
   }
 }
 function fitNow() {
+  if (fitRoot?.isConnected) orderGear(fitRoot);
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
   if (!wrap) return;
   hudMeter(fitRoot, true);

@@ -5849,3 +5849,20 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .fin-map .gwb-fx.vortex .rip { stroke: #ff9a3c; stroke-width: 2.5; }
 .fin-map .gwb-fx.vortex.due .rip { stroke: #ff5a3c; stroke-width: 3.5; }
 .fin-map .gwb-fx.sw .tel-chev path { stroke: var(--hp); }
+.raid-members > .panel-body { position: relative; }
+.mo-gear { position: absolute; right: 4px; bottom: 4px; z-index: 3; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; opacity: .8; }
+.mo-gear:hover { opacity: 1; color: var(--text); }
+.raid-members > .panel-body:has(> .mo-gear) > .raid-mem { padding-bottom: 32px; }
+.mo-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+.mo-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border: 1px solid var(--line); border-left: 3px solid var(--jb, var(--line)); border-radius: 6px; }
+.mo-row.me { opacity: .8; }
+.mo-n { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.mo-n b { min-width: 16px; color: var(--muted); }
+.mo-n small { white-space: nowrap; }
+.mo-btns { display: flex; gap: 4px; flex: none; }
+.gw-mo-row { display: flex; justify-content: flex-end; }
+@media (max-width: 1099px) {
+  .raid-members > .panel-body:has(> .mo-gear) > .raid-mem { padding-bottom: 0; padding-right: 26px; }
+  .mo-gear { width: 22px; height: 22px; right: 2px; bottom: 2px; }
+  .mo-gear .ico { width: 13px; height: 13px; }
+}

@@ -800,3 +800,5 @@ export const LOG_JUMP = '최신 기록으로';
 export const COL_TIP = '끌어서 칸 너비 바꾸기';
 export const SWAP_TIP = '파티 칸과 피해 기록판 자리 바꾸기';
 export const EDGE_TIP = '끌어서 위·아래 여백 바꾸기 (두 번 누르면 처음대로)';
+
+export const MEM_ORDER = { title: '함께 선 이 순서', note: '나는 늘 맨 위입니다. 위·아래로 옮기면 싸움 화면 명단과 파티원 고르기 키(F1~F8) 차례가 그대로 바뀝니다. 이 기기에 저장됩니다.', meFixed: '나 · 늘 맨 위', reset: '직업 순서대로', noParty: '함께 있는 파티원이 없습니다. 파티를 맺은 뒤 정할 수 있습니다.', lobby: '명단 순서' };
