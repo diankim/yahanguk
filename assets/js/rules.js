@@ -796,3 +796,4 @@ export const BAD_TIP = {
 };
 export const ROTATE = { tip: '화면 가로·세로 바꾸기', fail: '이 기기에서는 게임이 화면을 돌릴 수 없습니다. 화면 회전 잠금을 풀고 폰을 돌려 주세요.' };
 export const LOG_JUMP = '최신 기록으로';
+export const COL_TIP = '끌어서 칸 너비 바꾸기';

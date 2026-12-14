@@ -6,7 +6,7 @@ import { USABLE, fxHtml } from './item.js';
 import { baseOf, isHq, haveOf } from '../hq.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { weakNote } from './battle.js';
-import { SEA_BOSS, BOT, LV_SYNC, NEOL, ROTATE, LOG_JUMP } from '../rules.js';
+import { SEA_BOSS, BOT, LV_SYNC, NEOL, ROTATE, LOG_JUMP, COL_TIP } from '../rules.js';
 import { partyOrder } from '../partyorder.js';
 const SURE = GD.coopRules?.sure_crit || 2;
 const SP_MAX = GD.spear?.max ?? 5, SP_NAME = GD.spear?.name || '창끝 기세';
@@ -298,6 +298,33 @@ document.addEventListener('click', e => {
   fitSoon();
 });
 let fitRoot = null, fitRO = null, fitT = null;
+const COL_KEY = 'yh-fight-cols';
+function colLoad() { try { const v = JSON.parse(localStorage.getItem(COL_KEY) || '{}'); for (const k of ['pc', 'rc']) if (v[k]) document.body.style.setProperty(`--${k}`, v[k] + 'px'); } catch { } }
+function colSave(k, px) { try { const v = JSON.parse(localStorage.getItem(COL_KEY) || '{}'); v[k] = px; localStorage.setItem(COL_KEY, JSON.stringify(v)); } catch { } }
+let colLoaded = false;
+function colDrag(wrap) {
+  if (!colLoaded) { colLoaded = true; colLoad(); }
+  const on = document.body.classList.contains('fight-full') && window.matchMedia('(min-width: 1100px) and (hover: hover)').matches;
+  const mid = wrap.querySelector('.raid-boss');
+  for (const k of ['pc', 'rc']) {
+    let h = document.querySelector(`.col-drag[data-col="${k}"]`);
+    if (!on || !mid) { h?.remove(); continue; }
+    if (!h) {
+      h = document.createElement('div'); h.className = 'col-drag'; h.dataset.col = k; h.title = COL_TIP;
+      h.addEventListener('pointerdown', e => {
+        e.preventDefault(); h.setPointerCapture(e.pointerId);
+        const x0 = e.clientX, m = mid.getBoundingClientRect(), w = wrap.getBoundingClientRect(), start = k === 'pc' ? m.left - w.left - 12 : w.right - m.right - 12;
+        const move = ev => { const px = Math.max(180, Math.min(560, Math.round(k === 'pc' ? start + (ev.clientX - x0) : start - (ev.clientX - x0)))); document.body.style.setProperty(`--${k}`, px + 'px'); h.dataset.w = px; };
+        const up = () => { h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); if (h.dataset.w) colSave(k, +h.dataset.w); fitFight(fitRoot); };
+        h.addEventListener('pointermove', move); h.addEventListener('pointerup', up);
+      });
+      document.body.appendChild(h);
+    }
+    const r = mid.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+    h.style.left = Math.round(k === 'pc' ? r.left - 7 : r.right + 1) + 'px';
+    h.style.top = Math.round(wr.top) + 'px'; h.style.height = Math.round(wr.height) + 'px';
+  }
+}
 let logUp = false;
 export function logStick(root) {
   if (mobileLog()) return;
@@ -324,7 +351,7 @@ function fitNow() {
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
   if (!wrap) return;
   hudMeter(fitRoot, true);
-  placeHandles(); rotBtn(); bindRot(); bandFit(fitRoot); tokFit(fitRoot); logStick(fitRoot);
+  placeHandles(); rotBtn(); bindRot(); colDrag(wrap); bandFit(fitRoot); tokFit(fitRoot); logStick(fitRoot);
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
   document.body.style.setProperty('--ft', Math.max(0, Math.round(wrap.getBoundingClientRect().top)) + 'px');
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));
@@ -360,9 +387,11 @@ export function bandFit(root) {
   }
 }
 export function tokFit(root) {
-  const want = window.matchMedia('(min-width: 900px)').matches ? 26 : 20;
+  const pc = window.matchMedia('(min-width: 900px)').matches;
+  for (const b of (root || document).querySelectorAll('.mk-board')) { const w = b.getBoundingClientRect().width; b.style.setProperty('--mkw', (pc ? Math.max(26, Math.min(38, Math.round(w / 20))) : 20) + 'px'); }
   for (const svg of (root || document).querySelectorAll('svg.by-map, svg.gg-map, svg.hx-map, svg.sea-map, svg.rr-svg, svg.gw-map')) {
     const c = svg.querySelector(`:is(${TOK_SEL}) circle`); if (!c) continue;
+    const bw = Math.min(svg.getBoundingClientRect().width, svg.getBoundingClientRect().height * 1.2), want = pc ? Math.max(26, Math.min(38, Math.round(bw / 20))) : 20;
     svg.style.setProperty('--tks', '1');
     const w = c.getBoundingClientRect().width; if (!w) continue;
     svg.style.setProperty('--tks', (want / w).toFixed(3));
@@ -382,7 +411,7 @@ export function fitFight(root) {
   fitRO = new ResizeObserver(fitSoon);
   for (const e of root.querySelectorAll('.raid-wrap.playing > .fight-col > section:not(.raid-log-box), :scope > .view-head')) fitRO.observe(e);
 }
-export function unfitFight() { document.body.style.removeProperty('--hdx'); document.body.style.removeProperty('--ft'); fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
+export function unfitFight() { document.querySelectorAll('.col-drag').forEach(x => x.remove()); document.body.style.removeProperty('--hdx'); document.body.style.removeProperty('--ft'); fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
 
 const BOSS_ASK = {
   dh: SEA_BOSS.dohaesu.ask,
