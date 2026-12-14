@@ -2627,7 +2627,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .gg-tok.me circle { stroke: var(--gold); stroke-width: 4; }
 .gg-tok.me text.v { fill: var(--gold); }
 .gg-scale { fill: #120f14; stroke: var(--hp); stroke-width: 2; }
-.gg-scale-t { fill: var(--hp); font-size: 13px; font-weight: 800; text-anchor: middle; }
+.gg-scale-t { fill: var(--hp); font-size: 11px; font-weight: 800; text-anchor: middle; }
 .gg-gim .btn[disabled] { opacity: .45; }
 .gw-mine { margin: 0; font-size: calc(12px * var(--fz, 1)); color: var(--muted); display: flex; gap: 4px; align-items: center; }
 .gw-mine b { color: var(--accent); }
@@ -5364,3 +5364,37 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .raid-wrap .mem-pick > .mem-mark { position: absolute; right: 4px; top: -7px; display: inline-flex; gap: 2px; white-space: nowrap; z-index: 1; }
 .raid-wrap .mem-pick > .mem-st { grid-column: 3; }
 .raid-wrap .mem-pick > .mem-mark { flex-direction: row; flex-wrap: nowrap; } .raid-wrap .mem-pick > .mem-mark em { display: inline-block; position: static; white-space: nowrap; }
+.rr-oni { color: var(--bad); }
+.rr-svg.rd .rr-oni { color: #8fc2ee; }
+.rr-bname { font-size: 12px; }
+.raid-wrap .mem-pick { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 0; padding: 2px 6px 4px; position: relative; overflow: visible; }
+.raid-wrap .mem-pick > .mem-top { grid-column: 1; grid-row: 1; justify-self: start; position: relative; z-index: 1; max-width: calc(100% - 22px); margin: 0 0 -5px 3px; padding: 0 5px; line-height: 15px; border-radius: 4px; background: var(--surface); }
+.raid-wrap .mem-pick > .mem-top b { font-size: calc(11.5px * var(--fz, 1)); }
+.raid-wrap .mem-pick > .bar.mem-hp { grid-column: 1; grid-row: 2; width: 100%; height: 15px; }
+.raid-wrap .mem-pick > .bar.mem-hp em { padding-left: 6px; line-height: 15px; }
+.raid-wrap .mem-pick > .mem-st { position: absolute; grid-column: auto; grid-row: auto; top: 1px; right: 5px; min-width: 0; z-index: 1; font-size: calc(9.5px * var(--fz, 1)); }
+.raid-wrap .mem-pick > .mem-st .ico { width: 12px; height: 12px; }
+.raid-wrap .mem-pick > .mem-mark { top: auto; bottom: -4px; right: 3px; }
+.raid-wrap .mem-pick > .mem-mark em { font-size: calc(8px * var(--fz, 1)); line-height: 11px; padding: 0 2px; border-radius: 3px; }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) { .raid-wrap.playing .mem-pick { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 1100px) {
+  body.fight-full { --rc: clamp(240px, 22vw, 340px); }
+  body.fight-full .raid-wrap.playing.hud:has(> .fight-col) { grid-template-columns: var(--pc) minmax(0, 1fr) var(--rc) !important; grid-template-rows: auto minmax(0, 1fr) auto !important; grid-template-areas: "party boss chat" "meter boss chat" "meter act chat" !important; }
+  body.fight-full .raid-wrap.hud > .fight-col-r > .raid-members { max-height: calc(var(--fit-h, 80vh) * .5) !important; }
+  body.fight-full .raid-wrap.hud > .hud-meter { grid-area: meter; display: flex; flex-direction: column; min-height: 0; margin: 0; }
+  body.fight-full .raid-wrap.hud > .hud-meter > .panel-head { display: none; }
+  body.fight-full .raid-wrap.hud > .hud-meter > .panel-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  body.fight-full:not(.chat-out) .chat-col { left: auto; right: 12px; top: var(--ft, 120px); bottom: 12px; width: var(--rc); height: auto; }
+}
+@media (max-width: 899px) {
+  body:has(.raid-wrap.playing) .dmeter { position: fixed; left: var(--hdx, 50%); right: auto; top: calc(var(--hdy, 20px) - 14px); bottom: auto; flex-direction: column; align-items: flex-start; }
+  body:has(.raid-wrap.playing) .dm-handle { writing-mode: horizontal-tb; flex-direction: row; gap: 3px; padding: 4px 7px; border: var(--bw, 1px) solid var(--line); border-radius: 6px; height: 28px; box-sizing: border-box; }
+  body:has(.raid-wrap.playing) .dm-box { border-right: var(--bw, 1px) solid var(--line); border-radius: 6px; background: var(--surface); }
+  body:has(.raid-wrap.playing) .chat-fab { left: calc(var(--hdx, 50%) + 58px); right: auto; top: calc(var(--hdy, 20px) - 14px); bottom: auto; width: 34px; height: 28px; border-radius: 6px; border: var(--bw, 1px) solid var(--line); }
+}
+.raid-wrap .mem-pick > .bar.mem-hp em { justify-content: flex-end; padding: 0 7px 0 0; }
+@media (max-width: 899px) {
+  .view-host:has(> .raid-wrap.playing) > .view-head .head-actions > .muted { font-size: 0; }
+  .view-host:has(> .raid-wrap.playing) > .view-head .head-actions > .muted [data-until] { font-size: calc(11px * var(--fz, 1)); }
+}
+.boss-oni { color: var(--bad); }

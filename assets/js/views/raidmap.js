@@ -1,4 +1,4 @@
-import { esc } from '../core.js';
+import { esc, icon } from '../core.js';
 import { JOB_PATHS } from '../jobicon.js';
 import { RAID_MAP } from '../rules.js';
 
@@ -60,6 +60,6 @@ export function ringSvg(map, members, playing, bossName = RAID_MAP.boss, shape =
   return `<svg class="rr-svg ${sq ? 'sq' : 'rd'}" viewBox="-4 -4 308 308" role="img" aria-label="${esc(RAID_MAP.label)}">
     ${[1, 2, 3, 4].map(zoneEl).join('')}
     ${boss}
-    <text class="rr-bname" x="${C}" y="${C + 4}">${esc(bossName)}</text>
+    ${icon('oni', 34).replace('<svg ', `<svg x="${C - 17}" y="${C - 28}" `).replace('class="ico"', 'class="ico rr-oni"')}<text class="rr-bname" x="${C}" y="${C + 22}">${esc(bossName)}</text>
     ${tokens}</svg>${legend ? `<p class="rr-tags">${legend}</p>` : playing ? `<p class="rr-hint muted small">${esc(RAID_MAP.hint)}</p>` : ''}`;
 }

@@ -205,7 +205,7 @@ export function hudClear() { document.body.classList.remove('fight-full'); setFi
 export function hudMeter(root, on) {
   const wrap = root?.querySelector?.('.raid-wrap'); if (!wrap) return;
   const host = wrap.querySelector('.dm-host'), mq = q => window.matchMedia(q).matches;
-  const wide = !!on && !!host && mq('(min-width: 1100px)'), right = wide;
+  const wide = !!on && !!host && mq('(min-width: 1100px)'), right = false;
   document.body.classList.toggle('fight-full', wide);
   const chatCol = document.getElementById('chat-col'), inChat = wide && !!chatCol && getComputedStyle(chatCol).display !== 'none' && !document.body.classList.contains('chat-out');
   let log = wrap.querySelector('.raid-log-box');
@@ -255,7 +255,9 @@ function fitNow() {
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
   if (!wrap) return;
   hudMeter(fitRoot, true);
+  placeHandles();
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
+  document.body.style.setProperty('--ft', Math.max(0, Math.round(wrap.getBoundingClientRect().top)) + 'px');
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));
   wrap.style.setProperty('--fit-h', fit + 'px');
   if (wrap.classList.contains('hud')) { hudFitMap(wrap); const lg = wrap.querySelector('.raid-log-box') || document.querySelector('#chat-col .raid-log-box'); if (lg && logPref() == null) lg.classList.remove('shut'); return; }
@@ -269,6 +271,13 @@ function fitNow() {
 }
 const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fitNow, 120); };
 window.addEventListener('resize', fitSoon);
+function placeHandles() {
+  const h = document.querySelector('.view-host > .view-head h1'); if (!h) return;
+  const r = document.createRange(); r.selectNodeContents(h);
+  const hr = h.getBoundingClientRect(), x = Math.min(r.getBoundingClientRect().right, hr.right) + 8;
+  document.body.style.setProperty('--hdx', Math.round(x) + 'px');
+  document.body.style.setProperty('--hdy', Math.round(hr.top + hr.height / 2) + 'px');
+}
 export function fitFight(root) {
   fitRoot = root; fitNow();
   fitRO?.disconnect(); fitRO = null;
@@ -276,7 +285,7 @@ export function fitFight(root) {
   fitRO = new ResizeObserver(fitSoon);
   for (const e of root.querySelectorAll('.raid-wrap.playing > .fight-col > section:not(.raid-log-box), :scope > .view-head')) fitRO.observe(e);
 }
-export function unfitFight() { fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
+export function unfitFight() { document.body.style.removeProperty('--hdx'); document.body.style.removeProperty('--ft'); fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
 
 const BOSS_ASK = {
   dh: SEA_BOSS.dohaesu.ask,
