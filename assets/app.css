@@ -5918,3 +5918,8 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .hk-pc > .hk-what { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .hk-pc > .hk-what > span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 @media (max-width: 1099px) { .raid-wrap.playing .raid-act { overflow: visible; } }
+@media (max-width: 899px) {
+  body:has(.raid-wrap.playing) .dmeter.open .dm-handle { display: inline-flex; }
+  body:has(.raid-wrap.playing) .dm-box { width: min(290px, calc(100vw - var(--hdx, 50%) - 8px)); margin-top: 4px; }
+  body:has(.raid-wrap.playing):has(.dmeter.open) .chat-fab { display: grid; }
+}
