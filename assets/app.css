@@ -5398,3 +5398,24 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   .view-host:has(> .raid-wrap.playing) > .view-head .head-actions > .muted [data-until] { font-size: calc(11px * var(--fz, 1)); }
 }
 .boss-oni { color: var(--bad); }
+.raid-wrap .mem-pick > .mem-top { background: transparent; padding: 0 2px; margin: 0 0 -6px 4px; }
+.raid-wrap .mem-pick > .mem-top b { color: #fff; -webkit-text-stroke: 2.4px #000; paint-order: stroke fill; font-weight: 700; }
+.raid-wrap .mem-pick > .mem-top b .fx-icons { -webkit-text-stroke: 0; }
+.raid-wrap .mem-pick > .bar.mem-hp em { color: #fff; -webkit-text-stroke: 2.4px #000; paint-order: stroke fill; }
+@media (max-width: 1099px) {
+  .hb-grid > .hb-cell.hb-gone { display: none !important; }
+  .hb-grid .hb-k { display: none; }
+  .hb-edit .hb-grid > .hb-empty { display: flex !important; }
+  .hb-edit .hb-grid > .hb-cell { grid-row: var(--hr, auto) !important; grid-column: var(--hc, auto) !important; }
+}
+.hk-h { margin: 6px 0 2px; font-size: calc(13px * var(--fz, 1)); }
+.hk-slot { gap: 2px; }
+.hk-slot > span { font-size: calc(10px * var(--fz, 1)); color: var(--muted); line-height: 1.15; word-break: keep-all; text-align: center; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.hm-wrap { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.hm-grid { display: grid; grid-template-columns: repeat(4, 64px); gap: 4px; padding: 8px; border: var(--bw, 1px) dashed var(--line); border-radius: 12px; background: var(--surface-2); }
+.hm-wrap > p { flex: 1 1 200px; margin: 0; }
+.hm-slot { min-height: 52px; }
+.hm-slot > span { color: var(--text); font-size: calc(11px * var(--fz, 1)); }
+.hm-slot.atk { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.hk-slot.wait { border-color: var(--gold); }
+@media (max-width: 1099px) { .hb-edit .hb-grid > .hb-cell.hb-item.off { display: flex !important; } }

@@ -590,6 +590,7 @@ export const HOTBAR = {
   pressKey: '키를 누르세요',
   blocked: k => `「${k}」는 브라우저나 게임이 쓰는 키라 지정할 수 없습니다.`,
   swapAsk: (k, a, b) => `「${k}」 키는 이미 ${a}에 쓰고 있습니다.\n${b}과(와) 서로 키를 바꿀까요?`,
+  mobileNote: '휴대폰에서 싸울 때 보이는 모양 그대로입니다. 오른쪽 아래가 엄지에 가장 가까운 칸입니다. 칸 둘을 차례로 누르면 서로 바뀝니다. 지금 직업 기준이며, 싸움 화면 톱니바퀴에서도 바꿀 수 있습니다.',
   resetKeysAsk: '모든 단축키를 처음 키(1~8, Q~I)로 돌립니다.',
 };
 export const PARTY_ORDER = ['artificer', 'bloodknight', 'medic', 'formation', 'analyst', 'spearman', 'scout', 'tamer', 'exorcist', 'sealmaster'];

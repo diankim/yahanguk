@@ -1,4 +1,4 @@
-import { esc, toast, ask, nameOf, $, $$, icon, openLayer } from './core.js';
+import { esc, toast, ask, nameOf, $, $$, icon, openLayer, store } from './core.js';
 import { load } from './views/common.js';
 import { baseOf, hqOf } from './hq.js';
 import { openItemPick } from './views/itempick.js';
@@ -7,6 +7,9 @@ import { HOTBAR } from './rules.js';
 const ORDER_KEY = 'yh-hotbar', KEYS_KEY = 'yh-keys', N = 16;
 export const KEY_DEFAULT = Object.fromEntries(['1', '2', '3', '4', '5', '6', '7', '8', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].map((k, i) => [`k${i + 1}`, k]));
 export const LAYOUT_DEFAULT = ['attack', 'guard', 'brace', 'sk1', 'sk2', 'sk3', 'sk4', 'g1', 'g2', 'g3', 'g4', 'q1', 'q2', 'q3', 'q4', 'q5'];
+export const LAYOUT_DEFAULT_M = ['attack', 'guard', 'brace', 'sk1', 'sk2', 'sk3', 'sk4', 'q1', 'q2', 'q3', 'q4', 'q5', 'g1', 'g2', 'g3', 'g4'];
+const mobile = () => matchMedia('(max-width: 1099px)').matches;
+const defOf = m => (m ? LAYOUT_DEFAULT_M : LAYOUT_DEFAULT);
 const SPECIAL = { Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', Backquote: '`', Space: 'Space', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Insert: 'Insert', Delete: 'Delete', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown' };
 const BLOCKED = new Set(['F5', 'F11', 'F12', 'Ctrl+W', 'Ctrl+T', 'Ctrl+N', 'Ctrl+R', 'Ctrl+Shift+W', 'Ctrl+Shift+T', 'Ctrl+Shift+N', 'Ctrl+Shift+R', 'Ctrl+Shift+I', 'Ctrl+Shift+J', 'Ctrl+Shift+C', 'Alt+F4', 'Ctrl+F5', 'Shift+F5', 'Ctrl+Tab', 'Ctrl+L', 'Ctrl+P', 'Ctrl+F']);
 const BLOCKED_CODE = new Set(['Escape', 'Enter', 'NumpadEnter', 'Tab', 'CapsLock', 'ContextMenu', 'MetaLeft', 'MetaRight', 'OSLeft', 'OSRight']);
@@ -35,7 +38,7 @@ export const hotbarSaved = () => read(ORDER_KEY);
 export const keysSaved = () => read(KEYS_KEY);
 export function setHotbar(v, save = true) {
   const out = {};
-  if (v && typeof v === 'object') for (const [j, a] of Object.entries(v)) if (/^[a-z_-]{1,24}$/.test(j) && Array.isArray(a) && a.length === N && a.every(TOKEN_OK)) out[j] = a;
+  if (v && typeof v === 'object') for (const [j, a] of Object.entries(v)) if (/^[a-z_-]{1,24}(@m)?$/.test(j) && Array.isArray(a) && a.length === N && a.every(TOKEN_OK)) out[j] = a;
   write(ORDER_KEY, out, save); repaint();
 }
 export function setKeys(v, save = true) {
@@ -45,8 +48,9 @@ export function setKeys(v, save = true) {
 }
 export function keyMap() { const s = keysSaved() || {}; return Object.fromEntries(Object.keys(KEY_DEFAULT).map(k => [k, k in s ? s[k] : KEY_DEFAULT[k]])); }
 export const keyLabel = c => c ? c.replace(/^Num/, '숫자판 ').replace('Space', '스페이스') : '';
-const layoutOf = job => { const a = (hotbarSaved() || {})[job || '-']; return Array.isArray(a) && a.length === N ? a.slice() : LAYOUT_DEFAULT.slice(); };
-function saveLayout(job, a) { const all = { ...(hotbarSaved() || {}) }; if (a.join() === LAYOUT_DEFAULT.join()) delete all[job || '-']; else all[job || '-'] = a; setHotbar(all); }
+const slotKey = (job, m) => `${job || '-'}${m ? '@m' : ''}`;
+const layoutOf = (job, m = mobile()) => { const a = (hotbarSaved() || {})[slotKey(job, m)]; return Array.isArray(a) && a.length === N ? a.slice() : defOf(m).slice(); };
+function saveLayout(job, a, m = mobile()) { const all = { ...(hotbarSaved() || {}) }; if (a.join() === defOf(m).join()) delete all[slotKey(job, m)]; else all[slotKey(job, m)] = a; setHotbar(all); }
 
 let cur = null, editing = false, picked = null, qs = null, qsBusy = false, capturing = false;
 async function loadQs() {
@@ -130,11 +134,17 @@ function apply() {
     el.insertAdjacentHTML('afterbegin', kb);
     return el;
   }));
-  const vis = editing ? [] : [...grid.children].filter(x => !x.classList.contains('hb-empty') && !(x.classList.contains('hb-item') && x.classList.contains('off')));
-  const cols = Math.max(1, (getComputedStyle(grid).gridTemplateColumns || '').split(' ').filter(Boolean).length);
-  const rows = Math.ceil(vis.length / cols), base = rows ? Math.floor(vis.length / rows) : 0, more = rows ? vis.length % rows : 0;
-  if (matchMedia('(max-width: 1099px)').matches) vis.forEach((x, k) => { x.style.setProperty('--hr', rows - Math.floor(k / cols)); x.style.setProperty('--hc', cols - (k % cols)); });
-  else for (let r = 0, k = 0; r < rows; r++) { const n = base + (r < more ? 1 : 0); for (let j = 0; j < n; j++, k++) { vis[k].style.setProperty('--hr', r + 1); vis[k].style.setProperty('--hc', cols - n + 1 + j); } }
+  const cols = Math.max(1, (getComputedStyle(grid).gridTemplateColumns || '').split(' ').filter(Boolean).length), kids = [...grid.children];
+  if (mobile()) {
+    const shown = x => !x.classList.contains('hb-empty') && !(x.classList.contains('hb-item') && x.classList.contains('off'));
+    let last = editing ? N - 1 : -1; if (!editing) kids.forEach((x, i) => { if (shown(x)) last = i; });
+    const rows = Math.ceil((last + 1) / cols);
+    kids.forEach((x, i) => { x.classList.toggle('hb-gone', i > last); x.style.setProperty('--hr', rows - Math.floor(i / cols)); x.style.setProperty('--hc', cols - (i % cols)); });
+  } else {
+    const vis = editing ? [] : kids.filter(x => !x.classList.contains('hb-empty') && !(x.classList.contains('hb-item') && x.classList.contains('off')));
+    const rows = Math.ceil(vis.length / cols), base = rows ? Math.floor(vis.length / rows) : 0, more = rows ? vis.length % rows : 0;
+    for (let r = 0, k = 0; r < rows; r++) { const n = base + (r < more ? 1 : 0); for (let j = 0; j < n; j++, k++) { vis[k].style.setProperty('--hr', r + 1); vis[k].style.setProperty('--hc', cols - n + 1 + j); } }
+  }
   let gear = panel.querySelector(':scope > .hb-gear');
   if (!gear) { gear = document.createElement('button'); gear.type = 'button'; gear.className = 'hb-gear'; panel.appendChild(gear); }
   gear.innerHTML = icon(editing ? 'check' : 'gear', 15); gear.title = editing ? '배치 바꾸기 마치기' : HOTBAR.editTitle; gear.classList.toggle('on', editing);
@@ -153,7 +163,7 @@ function onPanelClick(e) {
   if (t) {
     e.preventDefault(); e.stopPropagation();
     if (t.dataset.hb === 'done') editing = false;
-    if (t.dataset.hb === 'reset') saveLayout(o.job, LAYOUT_DEFAULT.slice());
+    if (t.dataset.hb === 'reset') saveLayout(o.job, defOf(mobile()).slice());
     picked = null; apply(); return;
   }
   const c = e.target.closest('[data-hb-i]'); if (!c) return;
@@ -219,11 +229,27 @@ export function mountHotbar(root, o) {
 }
 export function unmountHotbar(root) { if (!cur || cur.root === root) { cur = null; editing = false; picked = null; } }
 
+const TOK_NAME = { attack: '공격', guard: '방어', brace: '버티기', items: '물품 창', '': '빈칸' };
+export function tokLabel(t) {
+  if (t in TOK_NAME) return TOK_NAME[t];
+  if (/^sk\d$/.test(t)) return `협동 기술 ${t.slice(2)}`;
+  if (/^g\d$/.test(t)) return HOTBAR.specialName(Number(t.slice(1)));
+  if (/^q\d$/.test(t)) return `물품 ${t.slice(1)}`;
+  if (t.startsWith('i:')) return nameOf(t.slice(2));
+  return t;
+}
+const myJob = () => store.character?.job_key || '-';
 export function keysPanelHtml() {
-  const keys = keyMap();
-  return `<div class="hk-panel"><div class="hk-grid">${Array.from({ length: N }, (_, i) => `<button type="button" class="hk-slot" data-hk="k${i + 1}"><span>${i + 1}</span><kbd>${keys[`k${i + 1}`] ? esc(keyLabel(keys[`k${i + 1}`])) : '없음'}</kbd></button>`).join('')}</div>
+  const keys = keyMap(), pc = layoutOf(myJob(), false), mo = layoutOf(myJob(), true);
+  const mCell = i => `<button type="button" class="hk-slot hm-slot ${mo[i] === 'attack' ? 'atk' : ''}" data-hm="${i}"><span>${esc(tokLabel(mo[i]))}</span></button>`;
+  const mRows = [3, 2, 1, 0].map(r => [3, 2, 1, 0].map(c => mCell(r * 4 + c)).join('')).join('');
+  return `<div class="hk-panel"><h4 class="hk-h">PC · 키와 칸</h4>
+    <div class="hk-grid">${Array.from({ length: N }, (_, i) => `<button type="button" class="hk-slot" data-hk="k${i + 1}"><kbd>${keys[`k${i + 1}`] ? esc(keyLabel(keys[`k${i + 1}`])) : '없음'}</kbd><span>${esc(tokLabel(pc[i]))}</span></button>`).join('')}</div>
     <p class="muted small">${esc(HOTBAR.keysNote)}</p>
-    <div class="row-btns"><button type="button" class="btn small" data-hk-reset>${icon('back', 13)}<span>기본 키로</span></button></div></div>`;
+    <div class="row-btns"><button type="button" class="btn small" data-hk-reset>${icon('back', 13)}<span>기본 키로</span></button></div>
+    <h4 class="hk-h">휴대폰 · 칸 배치</h4>
+    <div class="hm-wrap"><div class="hm-grid">${mRows}</div><p class="muted small">${esc(HOTBAR.mobileNote)}</p></div>
+    <div class="row-btns"><button type="button" class="btn small" data-hm-reset>${icon('back', 13)}<span>휴대폰 기본 배치로</span></button></div></div>`;
 }
 export function bindKeysPanel(box, redraw) {
   $$('[data-hk]', box).forEach(b => b.onclick = () => {
@@ -249,5 +275,13 @@ export function bindKeysPanel(box, redraw) {
     };
     document.addEventListener('keydown', grab, true);
   });
+  let hp = null;
+  $$('[data-hm]', box).forEach(b => b.onclick = () => {
+    const i = Number(b.dataset.hm);
+    if (hp == null) { hp = i; b.classList.add('wait'); return; }
+    if (hp !== i) { const lay = layoutOf(myJob(), true); [lay[hp], lay[i]] = [lay[i], lay[hp]]; saveLayout(myJob(), lay, true); }
+    hp = null; redraw();
+  });
+  const mr = $('[data-hm-reset]', box); if (mr) mr.onclick = () => { saveLayout(myJob(), LAYOUT_DEFAULT_M.slice(), true); redraw(); };
   const r = $('[data-hk-reset]', box); if (r) r.onclick = async () => { if (await ask(HOTBAR.resetKeysAsk, { title: '기본 키로', ok: '기본 키로' })) { setKeys(null); redraw(); } };
 }
