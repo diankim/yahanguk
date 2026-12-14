@@ -5700,3 +5700,25 @@ body:has(.raid-wrap.playing) .main { padding-top: 6px; }
 }
 .gw-wrap.map.playing .mk-duo.top .gw-band > .gw-tell { min-height: 0 !important; height: auto !important; }
 .gw-wrap.map.playing .mk-duo.top > .gw-side > .gw-band { align-content: start; }
+.gw-wrap.map.playing .mk-duo.top > .gw-side { align-items: stretch !important; justify-self: stretch !important; width: 100% !important; }
+.gw-wrap.map.playing .mk-duo.top > .gw-side > .gw-band { width: 100% !important; box-sizing: border-box; }
+@media (min-width: 900px) {
+  .raid-wrap.hud.gw-wrap.map.playing .raid-boss > .panel-body > .mk-duo.top > .gw-side { display: flex !important; flex-direction: column !important; grid-template-columns: none !important; }
+  .raid-wrap.hud.gw-wrap.map.playing .raid-boss > .panel-body > .mk-duo.top > .gw-side > .gw-band { grid-column: auto !important; width: 100% !important; }
+}
+.log-stick-box { position: relative; }
+.log-jump { position: absolute; right: 12px; bottom: 10px; z-index: 3; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 22%, var(--surface)); color: var(--text); font: inherit; font-size: calc(12px * var(--fz, 1)); font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+.log-jump[hidden] { display: none; }
+.log-jump .ico { width: 14px; height: 14px; }
+@media (min-width: 900px) and (max-height: 760px) {
+  .raid-wrap.playing > .fight-col-l { gap: 0 !important; }
+  .raid-wrap.playing > .fight-col-l > .raid-boss { border-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; margin-bottom: 0 !important; }
+  .raid-wrap.playing > .fight-col-l > .raid-act { border-top: 0 !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; margin-top: 0 !important; }
+  .raid-wrap.playing > .fight-col-l > .raid-boss > .panel-body { padding-bottom: 2px !important; }
+  .raid-wrap.playing > .fight-col-l > .raid-act > .panel-body { padding-top: 4px !important; padding-bottom: 6px !important; }
+}
+#chat-col:has(> .chat.fight-on) { display: flex !important; flex-direction: column !important; }
+#chat-col > .chat.fight-on { flex: 1 1 0 !important; min-height: 0 !important; max-height: 100%; display: flex !important; flex-direction: column !important; overflow: hidden; }
+.chat.fight-on > .raid-log-box.chat-fight { flex: 1 1 0 !important; }
+.chat.fight-on > .raid-log-box.chat-fight > .panel-body { flex: 1 1 0 !important; position: relative; }
+.chat.fight-on > .raid-log-box.chat-fight .raid-log { flex: 1 1 0 !important; }

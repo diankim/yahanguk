@@ -6,7 +6,7 @@ import { USABLE, fxHtml } from './item.js';
 import { baseOf, isHq, haveOf } from '../hq.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { weakNote } from './battle.js';
-import { SEA_BOSS, BOT, LV_SYNC, NEOL, ROTATE } from '../rules.js';
+import { SEA_BOSS, BOT, LV_SYNC, NEOL, ROTATE, LOG_JUMP } from '../rules.js';
 import { partyOrder } from '../partyorder.js';
 const SURE = GD.coopRules?.sure_crit || 2;
 const SP_MAX = GD.spear?.max ?? 5, SP_NAME = GD.spear?.name || '창끝 기세';
@@ -298,11 +298,33 @@ document.addEventListener('click', e => {
   fitSoon();
 });
 let fitRoot = null, fitRO = null, fitT = null;
+let logUp = false;
+export function logStick(root) {
+  if (mobileLog()) return;
+  const logs = [...(root || document).querySelectorAll('.raid-log'), ...document.querySelectorAll('#chat-col .raid-log')];
+  for (const log of logs) {
+    if (log.dataset.stick) continue;
+    log.dataset.stick = '1';
+    const box = log.parentElement; if (!box) continue;
+    box.classList.add('log-stick-box');
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'log-jump'; btn.hidden = true;
+    btn.innerHTML = `${icon('down', 14)}<span>${LOG_JUMP}</span>`;
+    box.appendChild(btn);
+    let stuck = !logUp;
+    const show = () => { btn.hidden = stuck; };
+    btn.addEventListener('click', () => { log.scrollTop = log.scrollHeight; stuck = true; logUp = false; show(); });
+    log.addEventListener('scroll', () => { stuck = atLogEdge(log, false); logUp = !stuck; show(); }, { passive: true });
+    new MutationObserver(() => { if (stuck) log.scrollTop = log.scrollHeight; else btn.hidden = false; }).observe(log, { childList: true, subtree: true });
+    if (stuck) requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+    show();
+  }
+}
 function fitNow() {
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
   if (!wrap) return;
   hudMeter(fitRoot, true);
-  placeHandles(); rotBtn(); bindRot(); bandFit(fitRoot); tokFit(fitRoot);
+  placeHandles(); rotBtn(); bindRot(); bandFit(fitRoot); tokFit(fitRoot); logStick(fitRoot);
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
   document.body.style.setProperty('--ft', Math.max(0, Math.round(wrap.getBoundingClientRect().top)) + 'px');
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));

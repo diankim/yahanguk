@@ -795,3 +795,4 @@ export const BAD_TIP = {
   chain: '사슬에 감김 — 누구든 「사슬 끊기」로 풀어 줘야 합니다.'
 };
 export const ROTATE = { tip: '화면 가로·세로 바꾸기', fail: '이 기기에서는 게임이 화면을 돌릴 수 없습니다. 화면 회전 잠금을 풀고 폰을 돌려 주세요.' };
+export const LOG_JUMP = '최신 기록으로';
