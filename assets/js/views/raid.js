@@ -7,9 +7,10 @@ import { load, invalidate, loading, errorBox, chip } from './common.js';
 import { bgroup, bclear } from '../rtb.js';
 import { mountMeter } from './meter.js';
 import { spearRing, spearInner, spearTitle, spearSet, isSpear } from './fightui.js';
-import { byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, FX_NAME, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemSectionsHtml, battleItems, itemTray,
+import { hudMeter, byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, FX_NAME, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemSectionsHtml, battleItems, itemTray,
   resultBox, reloadCharacter, ammoHtml, ammoWarn, settleFight, untilText, tickUntil, mobileLog, newestFirst, atLogEdge, logRow, fitLog, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, drawLater } from './fightui.js';
 import { catItem } from './common.js';
+import { mountHotbar, unmountHotbar } from '../hotbar.js';
 import { clearFightNotes } from '../settings.js';
 import { baseOf } from '../hq.js';
 const CREDIT = [['dmg', '피해'], ['guard', '막아 줌'], ['shield', '그중 보호막'], ['hit1', '받아 냄'], ['heal', '회복'], ['heal_self', '자기 회복'], ['boost', '북돋움']];
@@ -35,7 +36,7 @@ export async function render(root, sub) {
   subscribe();
   clearInterval(tick); tick = setInterval(countdown, 1000);
 }
-export function destroy() { document.body.classList.remove('fight-wide', 'hud-peek'); scene?.stop(); scene = null; unfitFight(); hideTip(); clearTimeout(chargeT); clearTimeout(nlT); bclear('raid'); clearInterval(tick); clearTimeout(timer); el = null; tray.close(); }
+export function destroy() { unmountHotbar(el); document.body.classList.remove('fight-wide', 'hud-peek'); scene?.stop(); scene = null; unfitFight(); hideTip(); clearTimeout(chargeT); clearTimeout(nlT); bclear('raid'); clearInterval(tick); clearTimeout(timer); el = null; tray.close(); }
 
 let scene = null;
 async function refresh() {
@@ -167,6 +168,8 @@ function patch() {
   const ml = $('#raid-mem', el); if (ml) ml.innerHTML = membersHtml(members);
   mountMeter($('#raid-meter', el), members, 0, memDetail(members));
   patchActions(me, members);
+  if (me.joined && !me.left && r.status === 'fight') mountHotbar(el, hbOpts); else unmountHotbar(el);
+  hudMeter(el, !!(me.joined && !me.left && r.status === 'fight'));
   const log = $('#raid-log', el);
   if (log) {
     const all = s.log || [], top = mobileLog(), myName = members.find(m => m.me)?.name || '';
@@ -316,6 +319,16 @@ function outBox(me = snap?.me || {}) {
     : outNow ? `체력이 1이 되어 물러났습니다. 1분 동안 숨을 고른 뒤에도 <b>저절로 돌아가지 않으니</b>, 그사이 <b>「물품」·가방·퀵슬롯</b>으로 회복하거나 거점에 가서 쉬고 오세요(자리를 비운 동안도 물러난 것으로 셉니다).`
     : `요괴가 나를 노리지 않습니다. 가방·퀵슬롯으로 마저 회복하고, 준비가 되면 <b>공격·방어·기술</b>을 눌러 돌아가세요(「물품」 창의 물품도 쉬는 동안은 행동이 되지 않습니다). 돌아가면 먼저 <b>방어</b>가 안전합니다.`;
 }
+const hbOpts = {
+  get job() { return store.character?.job_key; },
+  inv: () => store.character?.inventory || {},
+  items: () => { const fin = snap?.raid?.kind === 'final', left = snap?.me?.items_left; return battleItems().filter(k => !(fin && !left && catItem(baseOf(k))?.fx?.hp > 0)); },
+  useItem: k => {
+    const b = document.createElement('button'); b.dataset.use = k;
+    if (snap?.raid?.kind !== 'final' && (outUntil > Date.now() || away || resting)) run(b, async () => { await act('world_use_item', { p_item_id: k }); return rpc('world_raid_snapshot', { p_raid: snap.raid.id }); }, false);
+    else run(b, () => rpc('world_raid_action', { p_raid: snap.raid.id, p_action: 'item', p_item: k }), true);
+  },
+};
 const tray = itemTray({ title: '토벌에서 쓸 물품', bodyId: 'raid-items-body', fill: fillItems });
 function fillItems(box) {
   const inv = store.character?.inventory || {}, out = outUntil > Date.now() || away || resting;

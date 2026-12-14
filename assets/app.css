@@ -4974,11 +4974,6 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 @media (min-width: 1280px) {
   body.fight-wide:not(.chat-out) .layout { grid-template-columns: 36px minmax(0, 1fr) 340px; }
 }
-@media (min-width: 1500px) {
-  body.fight-wide .main { padding-left: 292px; }
-  body.fight-wide .raid-wrap.playing > .fight-col-l > .raid-log-box { position: fixed; left: 36px; top: var(--top-h); bottom: 0; width: 268px; min-height: 0; margin: 0; z-index: 30; border-radius: 0; border-width: 0 var(--bw, 1px) 0 0; }
-  body.fight-wide .raid-wrap.playing > .fight-col-l > .raid-log-box.shut { bottom: auto; }
-}
 @media (min-width: 1500px) and (min-height: 701px) and (max-height: 999px) {
   body.fight-wide .gw-wrap.mk.playing .mk-board { width: clamp(186px, min(100cqi - 170px, 100vh - 330px), 400px); }
   body.fight-wide .gw-wrap.mk.playing .mk-hint { max-width: clamp(186px, min(100cqi - 170px, 100vh - 330px), 400px); }
@@ -5001,3 +4996,116 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   .gw-wrap.map.playing .mk-duo .gw-tell.l { font-size: calc(14px * var(--fz, 1)); }
   .gw-wrap.map.playing .mk-duo .gw-tell:is(.xl, .xxl) { font-size: calc(13px * var(--fz, 1)); line-height: 1.45; }
 }
+
+/* 게임식 싸움 화면(4.1.6d): PC 1100px↑ 판 가운데·왼쪽 위 함께 선 이·왼쪽 아래 전투 기록·오른쪽 피해 기록판·아래 단축 막대(hotbar.js) */
+@media (min-width: 1100px) {
+  .raid-wrap.playing.hud:has(> .fight-col) { display: grid; grid-template-columns: minmax(190px, 240px) minmax(0, 1fr) minmax(210px, 280px); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "party boss meter" "log act meter"; height: var(--fit-h, auto); align-items: stretch; gap: 8px; }
+  .raid-wrap.playing.hud > .fight-col { display: contents; }
+  .raid-wrap.hud > .fight-col-l > .raid-boss { grid-area: boss; min-height: 0; overflow-y: auto; }
+  .raid-wrap.hud > .fight-col-l > .raid-act { grid-area: act; min-width: 0; }
+  .raid-wrap.hud > .fight-col-l > .raid-log-box { grid-area: log; order: 0; min-height: 0; contain: size; }
+  .raid-wrap.hud > .fight-col-l > .raid-log-box.shut { contain: none; align-self: end; }
+  .raid-wrap.hud > .fight-col-r > .raid-members { grid-area: party; min-height: 0; overflow-y: auto; display: block; }
+  .raid-wrap.hud > .fight-col-r > .raid-members > .panel-body { display: block; }
+  .raid-wrap.hud > .fight-col-r > .raid-members .raid-mem { grid-template-columns: 1fr; }
+  .raid-wrap.hud > .hud-meter { grid-area: meter; min-height: 0; display: flex; flex-direction: column; margin: 0; }
+  .raid-wrap.hud > .hud-meter > .panel-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  .raid-wrap.hud > .hud-meter .dm-host { margin: 0; padding: 0; border: 0; }
+  body.fight-wide #view:has(.raid-wrap.hud) { max-width: none; }
+  .raid-wrap.hud > .fight-col-l > .raid-boss > .panel-body { display: flex; flex-direction: column; min-height: 100%; }
+  .raid-wrap.hud .raid-boss .mk-duo { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+  .raid-wrap.hud .raid-boss .mk-duo > .gw-band { order: -1; align-self: stretch; width: auto; max-width: none; margin-top: 0; }
+  .raid-wrap.hud .raid-boss .mk-duo[style*="--hudw"] :is(.gg-wrap, .gg-map, .by-wrap, .by-map, .hx-wrap, .hx-info, .hx-map, .sea-wrap, .sea-map, .mk-board) { width: var(--hudw) !important; max-width: none; }
+  .raid-wrap.hud .raid-boss .mk-duo[style*="--hudw"] .mk-hint { max-width: var(--hudw) !important; }
+  .raid-wrap.hud .raid-act .panel-body.hb > .raid-me { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); margin-bottom: 0; }
+  .raid-wrap.hud .raid-act .panel-body.hb > .raid-me > .raid-mine { grid-column: auto; align-self: center; }
+}
+@media (min-width: 1100px) {
+  .raid-wrap.playing.hud:not(.gw-wrap):has(> .fight-col) { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "party boss meter" "party log meter" "party act meter"; }
+}
+@media (min-width: 1100px) and (max-width: 1499px) {
+  .raid-wrap.playing.hud:not(.gw-wrap):has(> .fight-col) { grid-template-columns: minmax(170px, 210px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "party boss" "party log" "meter act"; }
+  .raid-wrap.playing.hud:has(> .fight-col) { grid-template-columns: minmax(170px, 210px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "party boss" "meter boss" "log act"; }
+  .raid-wrap.hud.gw-wrap > .fight-col-r > .raid-members { max-height: 46vh; }
+  .raid-wrap.hud > .hud-meter > .panel-head { display: none; }
+}
+@media (min-width: 1100px) and (max-height: 860px) {
+  .raid-wrap.hud .raid-boss .mk-duo { flex-direction: row; align-items: flex-start; justify-content: center; }
+  .raid-wrap.hud .raid-boss .mk-duo > .gw-band { flex: 0 0 min(240px, 34%); align-self: stretch; }
+  .raid-wrap.hud .gw-ladder li small { display: none; }
+  .raid-wrap.hud .raid-act .panel-body.hb [data-hb-slot^="a"] { flex-basis: 64px; }
+  .raid-wrap.hud .raid-act .panel-body.hb .coop-btn small { display: none; }
+  .raid-wrap.hud > .fight-col-r > .raid-members .mem-sub { display: none; }
+  .raid-wrap.hud > .fight-col-r > .raid-members .mem-pick { padding-block: 4px; gap: 2px; }
+}
+.raid-act .panel-body.hb { display: flex; flex-wrap: wrap; align-items: stretch; gap: 5px; }
+.raid-act .panel-body.hb > * { flex: 1 1 100%; min-width: 0; margin-top: 0; margin-bottom: 0; }
+.raid-act .panel-body.hb > .raid-me { order: 0; }
+.raid-act .panel-body.hb > .raid-buttons, .raid-act .panel-body.hb > .raid-coopbox, .raid-act .panel-body.hb .coop-grid { display: contents; }
+.raid-act .panel-body.hb .raid-tgt { flex: 1 1 100%; order: 5; margin: 0; }
+.raid-act .panel-body.hb [data-hb-slot^="a"] { flex: 1 1 86px; min-width: 0; position: relative; }
+.raid-act .panel-body.hb > .gw-gim { order: 100; }
+.raid-act .panel-body.hb > .hb-items { order: 200; flex: 1 1 calc(100% - 100px); display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.raid-act .panel-body.hb > .hb-tools:not(:has(.hb-tip)) { flex: 0 0 auto; }
+.raid-act .panel-body.hb > .hb-tools { order: 250; display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.raid-act .panel-body.hb > .raid-out { order: 300; }
+.raid-act .panel-body.hb [data-hb-slot] { position: relative; }
+.hb-k { position: absolute; top: 1px; left: 2px; z-index: 1; padding: 0 3px; border-radius: 3px; background: var(--surface-2); color: var(--muted); font: 600 calc(9.5px * var(--fz, 1)) / 1.35 var(--font-sheet, sans-serif); pointer-events: none; white-space: nowrap; }
+.hb-item { position: relative; display: grid; align-content: center; justify-items: center; gap: 0; min-height: 40px; padding: 10px 2px 3px; border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--text); cursor: pointer; font: inherit; min-width: 0; }
+.hb-item b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(11px * var(--fz, 1)); font-weight: 600; }
+.hb-item small { font-size: calc(10px * var(--fz, 1)); color: var(--muted); font-variant-numeric: tabular-nums; }
+.hb-item.empty b { color: var(--muted); font-weight: 400; }
+.hb-item.off { opacity: .45; }
+.hb-item:hover:not(.off) { border-color: var(--accent); }
+.hb-hit { outline: 2px solid var(--gold); outline-offset: 1px; }
+.hb-tools .hb-tip { margin-right: auto; font-size: calc(11.5px * var(--fz, 1)); color: var(--gold); }
+.hb-tools .btn.small { min-height: 26px; padding: 0 8px; }
+.hb-edit [data-hb-slot^="a"], .hb-edit .hb-item { outline: 1px dashed var(--gold); outline-offset: -2px; }
+.hb-edit [data-hb-slot^="g"] { opacity: .5; }
+.hb-edit .hb-pick { outline: 2px solid var(--gold); outline-offset: 1px; background: color-mix(in srgb, var(--gold) 18%, var(--surface)); }
+.hb-edit [data-hb-slot][disabled] { pointer-events: auto; }
+@media (hover: none) { .hb-k { display: none; } .hb-item { padding-top: 3px; } }
+@media (max-width: 640px) {
+  .raid-act .panel-body.hb { gap: 4px; }
+  .raid-act .panel-body.hb [data-hb-slot^="a"] { flex: 0 0 calc(25% - 3px); }
+  .raid-act .panel-body.hb .coop-btn small { display: none; }
+  .raid-act .panel-body.hb > .hb-items { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; flex-basis: calc(100% - 44px); }
+  .hb-item { min-height: 30px; padding: 2px 1px; }
+  .hb-item b { font-size: calc(10px * var(--fz, 1)); }
+  .hb-item small { font-size: calc(9px * var(--fz, 1)); }
+  .hb-tools .hb-edit-btn span { display: none; }
+  .hb-tools .hb-tip { flex-basis: 100%; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  body:has(.raid-wrap.playing) .topbar, body:has(.raid-wrap.playing) .hud, body:has(.raid-wrap.playing) .tabbar { display: none; }
+  body:has(.raid-wrap.playing) .main { padding: 4px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left)); }
+  .view-host:has(> .raid-wrap.playing) { padding-top: 0; }
+  .view-host:has(> .raid-wrap.playing) > .view-head { padding: 2px 8px; margin: 0 0 4px; min-height: 0; }
+  .view-host:has(> .raid-wrap.playing) > .view-head .eyebrow { display: none; }
+  .view-host:has(> .raid-wrap.playing) > .view-head h1 { font-size: calc(15px * var(--fz, 1)); margin: 0; }
+  .view-host:has(> .raid-wrap.playing) > .view-head .head-actions .btn { min-height: 28px; padding: 0 8px; }
+  .raid-wrap.playing:has(> .fight-col) { display: grid; grid-template-columns: minmax(120px, 150px) minmax(0, 1fr) minmax(230px, 290px); grid-template-rows: minmax(0, 1fr); grid-template-areas: "party boss act"; height: calc(100svh - 56px); align-items: stretch; gap: 6px; }
+  .raid-wrap.playing > .fight-col { display: contents; }
+  .raid-wrap.playing > .fight-col-l > .raid-boss { grid-area: boss; min-height: 0; overflow-y: auto; margin: 0; }
+  .raid-wrap.playing > .fight-col-l > .raid-act { grid-area: act; min-height: 0; overflow-y: auto; margin: 0; }
+  .raid-wrap.playing > .fight-col-l > .raid-log-box { display: none; }
+  .raid-wrap.playing > .fight-col-r > .raid-members { grid-area: party; min-height: 0; overflow-y: auto; margin: 0; }
+  .raid-wrap.playing > .fight-col-r > .raid-members .raid-mem { grid-template-columns: 1fr; }
+  .raid-wrap.playing > .fight-col-r > .raid-members .mem-sub, .raid-wrap.playing > .fight-col-r > .raid-members .panel-head small { display: none; }
+  .raid-wrap.playing .panel-body { padding: 6px 8px; }
+  .gw-wrap.map.playing .mk-duo { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .gw-wrap.map.playing .mk-duo :is(.gg-wrap, .gg-map, .by-wrap, .by-map, .hx-wrap, .hx-info, .hx-map, .sea-wrap, .sea-map, .mk-board) { width: min(100%, calc((100svh - 120px) * var(--mk-ar, 1))) !important; max-width: none; }
+  .gw-wrap.map.playing .mk-duo:has(.gg-wrap) { --mk-ar: 1.6; }
+  .gw-wrap.map.playing .mk-duo > .gw-band { order: 2; align-self: stretch; }
+  .gw-wrap.playing .gw-ladder { display: none; }
+  .raid-act .panel-body.hb > .hb-items { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .raid-act .panel-body.hb [data-hb-slot^="a"] { flex-basis: 70px; }
+}
+}
+.hk-panel { display: grid; gap: 10px; }
+.hk-group h4 { margin: 0 0 4px; font-size: calc(12.5px * var(--fz, 1)); color: var(--muted); font-weight: 600; }
+.hk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; }
+.hk-slot { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 32px; padding: 2px 8px; border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--muted); font: inherit; font-size: calc(12px * var(--fz, 1)); cursor: pointer; }
+.hk-slot kbd { color: var(--text); font: 600 calc(12px * var(--fz, 1)) var(--font-sheet, sans-serif); }
+.hk-slot.wait { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface)); }
+.hk-slot.wait kbd { color: var(--gold); }

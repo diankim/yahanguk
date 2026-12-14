@@ -566,6 +566,21 @@ const DHB = GD.boss?.dohaesu || {}, DUB = GD.boss?.ttangul || {}, DHb = DHB.boar
 const SEA_PH = B => Object.fromEntries((B.phases || []).map((p, i) => [i + 1, p]));
 export const TOURNEY_TEAM = '팀전은 혼자 신청하고, 경기 직전에 그날 나서는 사람끼리 무작위로 두 사람씩 짝을 짓습니다(같은 파티끼리 함께 신청하는 길은 없습니다). 사람이 홀수면 남은 한 사람은 그 회차 참가자 평균 능력의 동료 봇과 짝이 됩니다.';
 
+export const HOTBAR = {
+  emptySlot: '빈 칸 · 「배치」를 눌러 물품을 고르세요',
+  notHere: '이 싸움에서는 쓸 수 없는 물품',
+  noneLeft: '가진 것이 없습니다',
+  editTitle: '행동·기술 칸 순서와 물품 칸을 바꿉니다',
+  editTip: '바꿀 칸 둘을 차례로 누르면 자리가 바뀝니다 · 물품 칸을 누르면 물품을 고릅니다 · 판 전용 칸은 고정',
+  gimFixed: '판 전용 칸은 그 판의 수법을 따라 자리가 정해져 있습니다.',
+  pickNote: '고른 물품은 상태판 단축 칸에도 같이 바뀝니다. 체력·정신·영력 회복품만 싸움에서 쓸 수 있습니다(귀허류 싸움은 체력 회복품만).',
+  resetItemsAsk: '행동·기술 칸은 처음 배치로 돌렸습니다.\n물품 여덟 칸도 처음 물품으로 돌릴까요? 상태판 단축 칸도 함께 바뀝니다.',
+  keysNote: '칸을 누른 뒤 쓸 키를 누르세요. Shift·Ctrl·Alt와 함께 눌러도 됩니다. Esc는 그만두기, Backspace는 키 지우기. 글자를 치는 칸에 있을 때는 단축키가 듣지 않습니다. Esc·Enter·Tab·F5·F11·F12·Ctrl+W/T/N/R 같은 브라우저 키는 쓸 수 없습니다.',
+  pressKey: '키를 누르세요',
+  blocked: k => `「${k}」는 브라우저나 게임이 쓰는 키라 지정할 수 없습니다.`,
+  swapAsk: (k, a, b) => `「${k}」 키는 이미 ${a}에 쓰고 있습니다.\n${b}과(와) 서로 키를 바꿀까요?`,
+  resetKeysAsk: '모든 단축키를 처음 키로 돌립니다.',
+};
 export const PARTY_ORDER = ['artificer', 'bloodknight', 'medic', 'formation', 'analyst', 'spearman', 'scout', 'tamer', 'exorcist', 'sealmaster'];
 export const BOT = (() => {
   const b = GD.bot || {}, roles = b.roles || {}, comp = b.comp || { tank: 1, heal: 1, dps: 2 };

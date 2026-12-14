@@ -55,7 +55,20 @@ begin
   return res;
 end $function$;
 
-update public.world_patch_notes set body = body || E'\n## 12월 14일 업데이트\n- [기여도] 혈기사가 피흡으로 채운 체력을 기여도의 버팀 갈래에 셉니다. 맞고 피흡으로 버티는 혈기사의 방패 몫이 제대로 잡힙니다.\n'
+create or replace function public.world_ui_prefs_set(p_prefs jsonb) returns jsonb
+language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
+declare uid uuid := public.fn_owner_auth_uid(); p jsonb; t timestamptz := now();
+begin
+  if uid is null then raise exception '로그인이 필요합니다.'; end if;
+  if p_prefs is null or jsonb_typeof(p_prefs) <> 'object' then raise exception '설정 형식이 맞지 않습니다.'; end if;
+  select coalesce(jsonb_object_agg(k, v), '{}'::jsonb) into p from jsonb_each(p_prefs) e(k, v) where k in ('theme', 'custom', 'fz', 'sound', 'party', 'hotbar', 'keys');
+  if octet_length(p::text) > 8000 then raise exception '설정이 너무 큽니다.'; end if;
+  insert into public.world_ui_prefs (owner_id, prefs, updated_at) values (uid, p, t)
+  on conflict (owner_id) do update set prefs = excluded.prefs, updated_at = t;
+  return jsonb_build_object('ok', true, 'at', t);
+end $f$;
+
+update public.world_patch_notes set body = body || E'\n## 12월 14일 업데이트\n- [기여도] 혈기사가 피흡으로 채운 체력을 기여도의 버팀 갈래에 셉니다. 맞고 피흡으로 버티는 혈기사의 방패 몫이 제대로 잡힙니다.\n- [싸움 화면] 싸움 화면을 게임처럼 바꿨습니다. 판을 가운데 크게 두고, 왼쪽에 함께 선 이·전투 기록, 오른쪽에 피해 기록판, 아래에 단축 막대(행동·기술·판 전용·물품 여덟 칸)를 둡니다.\n- [싸움 화면] 단축 막대의 「배치」로 행동·기술 칸 순서(직업마다)와 물품 칸을 싸움 화면에서 바로 바꿉니다. 물품 칸은 누르면 바로 씁니다.\n- [설정] 설정 › 테마에 「싸움 단축키」를 더했습니다. 칸마다 키를 마음대로 정하고(Shift·Ctrl·Alt 함께 누르기도 됨), 이미 쓰는 키면 서로 바꿉니다. 배치와 단축키는 계정에 저장됩니다.\n'
   where note_id = '4.0.0';
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261214000000', now())

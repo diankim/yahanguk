@@ -2,10 +2,11 @@ import { rpc } from './core.js';
 import { applyTheme, savedThemeId, readCustom, savedFontSize, applyFontSize } from './theme.js';
 import { sound, saveSound, applyVolumes } from './sound.js';
 import { partyOrderSaved, setPartyOrder } from './partyorder.js';
+import { hotbarSaved, keysSaved, setHotbar, setKeys } from './hotbar.js';
 
 const STAMP = 'yh-ui-at', MODE = 'yh-ui-mode';
 const SOUND_KEYS = ['vol', 'bgm', 'sfx', 'amb', 'bgmOn', 'sfxOn', 'ambOn', 'alarm'];
-export const PREF_GROUPS = { look: ['theme', 'custom', 'fz', 'party'], sound: ['sound'] };
+export const PREF_GROUPS = { look: ['theme', 'custom', 'fz', 'party', 'hotbar', 'keys'], sound: ['sound'] };
 let timer = null, ready = false, applying = false, acct = {};
 
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -18,7 +19,7 @@ const follows = g => prefMode(g) === 'account';
 function local() {
   const s = {}; SOUND_KEYS.forEach(k => { if (sound[k] !== undefined) s[k] = sound[k]; });
   const theme = savedThemeId();
-  return { theme, custom: theme === 'custom' ? readCustom() : null, fz: savedFontSize(), party: partyOrderSaved(), sound: s };
+  return { theme, custom: theme === 'custom' ? readCustom() : null, fz: savedFontSize(), party: partyOrderSaved(), hotbar: hotbarSaved(), keys: keysSaved(), sound: s };
 }
 function collect() {
   const mine = local(), out = {};
@@ -33,6 +34,8 @@ function apply(p, groups = Object.keys(PREF_GROUPS)) {
       if (p.theme) applyTheme(p.theme, true, p.theme === 'custom' ? p.custom || undefined : undefined);
       if (p.fz) applyFontSize(p.fz, true);
       if ('party' in p) setPartyOrder(p.party, false);
+      if ('hotbar' in p) setHotbar(p.hotbar, false);
+      if ('keys' in p) setKeys(p.keys, false);
     }
     if (groups.includes('sound') && p.sound && typeof p.sound === 'object') {
       SOUND_KEYS.forEach(k => { if (p.sound[k] !== undefined) sound[k] = p.sound[k]; });

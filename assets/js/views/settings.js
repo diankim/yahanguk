@@ -12,6 +12,7 @@ import { prefMode, savePrefsDevice, savePrefsAccount, loadPrefsAccount } from '.
 import { partyOrder, setPartyOrder } from '../partyorder.js';
 import { PARTY_ORDER } from '../rules.js';
 import { helpLine } from '../tips.js';
+import { keysPanelHtml, bindKeysPanel } from '../hotbar.js';
 
 const PREF_NAME = { look: '테마·글자 크기·명단 순서', sound: '소리' };
 const prefText = g => prefMode(g) === 'device' ? `이 기기 전용 — 다른 기기에서 ${PREF_NAME[g]}를 바꿔도 여기는 그대로입니다.` : '계정 설정을 따릅니다 — 바꾸면 계정에도 저장되어 다른 기기에서 접속할 때 같아집니다.';
@@ -97,6 +98,7 @@ export async function render(root, sub) {
         <p class="muted small">토벌·우두머리 싸움의 참가자 명단이 이 직업 순서대로 섭니다. 바로 바뀝니다(아래 저장 단추와 상관없음).</p>
         <ol class="po-list" id="po-list">${poRows()}</ol>
         <div class="row-btns"><button class="btn small ghost" type="button" data-po-reset>기본 순서로</button></div></div></details>
+      <details class="panel fold hk-fold" data-fold="set-hk" ${foldOpen('set-hk', false) ? 'open' : ''}><summary class="panel-head"><h2>${icon('flag', 16)}싸움 단축키 <small class="muted">칸마다 키 지정</small></h2></summary><div class="panel-body" id="hk-box">${keysPanelHtml()}</div></details>
       ${panel('테마', `<p class="muted small">고르면 바로 미리 보입니다. 저장해야 다음 접속에도 남습니다.</p>
         <div class="theme-grid">${THEMES.map(t => themeCard(t, t.id === draft.theme)).join('')}</div>
         <h3 class="sub-h">직접 설정</h3>
@@ -175,6 +177,7 @@ export async function render(root, sub) {
     pv.className = `hue-preview muted${sp ? ` ns-${draft.chatHue}` : ''}`; pv.style.setProperty('--hu', sp || draft.chatHue == null ? autoHue(c.owner_id) : draft.chatHue);
     pv.innerHTML = `<b>${esc(c.character_name)}</b> 채팅에 이렇게 보입니다.${draft.chatHue == null ? ' (자동: 이름마다 정해진 색)' : ''} 저장한 뒤 보내는 말부터 바뀝니다.`;
   };
+  const hkb = $('#hk-box', el); if (hkb) { const redraw = () => { hkb.innerHTML = keysPanelHtml(); bindKeysPanel(hkb, redraw); }; bindKeysPanel(hkb, redraw); }
   if (onClick) el.removeEventListener('click', onClick);
   el.addEventListener('click', onClick = e => {
     const em = e.target.closest('[data-em]'), col = e.target.closest('[data-col]'), th = e.target.closest('[data-theme-id]'), tr = e.target.closest('[data-try]'), cs = e.target.closest('[data-cos-kind]');

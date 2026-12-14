@@ -185,6 +185,33 @@ export function fitLog(log) {
   if (over > 0 && window.scrollY < 4) log.style.height = Math.max(92, log.offsetHeight - over) + 'px';
 }
 
+function hudFitMap(wrap) {
+  const body = wrap.querySelector('.raid-boss > .panel-body'), duo = body?.querySelector('.mk-duo'); if (!duo) return;
+  const map = duo.querySelector('.gg-map, .by-map, .hx-map, .sea-map, .mk-board'); const mr = map?.getBoundingClientRect(); if (!mr?.width) return;
+  const ratio = mr.height / mr.width || 1, cs = getComputedStyle(body);
+  const box = body.parentElement.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const ds = getComputedStyle(duo), side = ds.display === 'flex' && ds.flexDirection === 'row', gap = parseFloat(side ? ds.columnGap : ds.rowGap) || 0;
+  const peers = [...duo.children].filter(x => !x.contains(map) && getComputedStyle(x).position !== 'absolute');
+  const others = [...body.children].filter(x => x !== duo && !x.contains(duo)).reduce((a, x) => a + x.getBoundingClientRect().height, 0)
+    + (side ? 0 : peers.reduce((a, x) => a + x.getBoundingClientRect().height + gap, 0));
+  const across = side ? peers.reduce((a, x) => a + x.getBoundingClientRect().width + gap, 0) : 0;
+  const rest = map.parentElement === duo ? 0 : [...map.parentElement.children].filter(x => x !== map).reduce((a, x) => a + x.getBoundingClientRect().height, 0);
+  const w = Math.floor(Math.max(180, Math.min(duo.clientWidth - across - 4, (box - others - rest - 12) / ratio, 980)));
+  duo.style.setProperty('--hudw', w + 'px');
+}
+export function hudMeter(root, on) {
+  const wrap = root?.querySelector?.('.raid-wrap'); if (!wrap) return;
+  const host = wrap.querySelector('.dm-host'), wide = !!on && window.matchMedia('(min-width: 1100px)').matches;
+  let sec = wrap.querySelector(':scope > .hud-meter');
+  if (wide && host) {
+    if (!sec) { sec = document.createElement('section'); sec.className = 'panel hud-meter'; sec.innerHTML = `<header class="panel-head"><h2>${icon('scroll', 16)} 피해 기록판</h2></header><div class="panel-body"></div>`; wrap.append(sec); }
+    const b = sec.querySelector('.panel-body'); if (host.parentElement !== b) b.append(host);
+  } else if (sec) {
+    const back = wrap.querySelector('.raid-members > .panel-body'); if (back && host) back.append(host);
+    sec.remove();
+  }
+  wrap.classList.toggle('hud', wide && !!host);
+}
 export const fightCol = (side, html) => `<div class="fight-col fight-col-${side}">${html}</div>`;
 const LOG_KEY = 'yh-fold-fight-log', LOG_MIN = 110;
 let logAuto = false;
@@ -203,12 +230,14 @@ let fitRoot = null, fitRO = null, fitT = null;
 function fitNow() {
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
   if (!wrap) return;
+  hudMeter(fitRoot, true);
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));
   wrap.style.setProperty('--fit-h', fit + 'px');
   const col = wrap.querySelector(':scope > .fight-col-l'), log = col?.querySelector(':scope > .raid-log-box');
   if (!log) return;
-  if (getComputedStyle(log).position === 'fixed') { if (logPref() == null) log.classList.remove('shut'); return; }
+  if (wrap.classList.contains('hud')) hudFitMap(wrap);
+  if (wrap.classList.contains('hud') || getComputedStyle(log).position === 'fixed') { if (logPref() == null) log.classList.remove('shut'); return; }
   const gap = parseFloat(getComputedStyle(col).rowGap) || 0;
   const used = [...col.children].filter(x => x !== log).reduce((a, x) => a + x.getBoundingClientRect().height + gap, 0);
   logAuto = fit - used < LOG_MIN;

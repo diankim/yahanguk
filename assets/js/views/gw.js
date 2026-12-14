@@ -3,7 +3,7 @@ import { fightFx } from '../inkfx.js';
 import { GW_DAILY, UG_RESULT, SEA_BOSS, BOT } from '../rules.js';
 import { loading, errorBox, chip } from './common.js';
 import { spearRing, spearInner, spearTitle, isSpear, memTok } from './fightui.js';
-import { byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemListHtml, itemGroups, itemTray, resultBox,
+import { hudMeter, byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemListHtml, itemGroups, itemTray, resultBox,
   reloadCharacter, ammoHtml, ammoWarn, settleFight, tickUntil, serverClock, mobileLog, newestFirst, keepLogScroll, logRow, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, askPartySize, partyHere, drawLater } from './fightui.js';
 import { clearFightNotes } from '../settings.js';
 import { bgroup, bclear } from '../rtb.js';
@@ -17,6 +17,7 @@ import { mkugCells, mkugMimic, mkugMemTag, mkugGim, mkugCue } from './gw_mkug.js
 import { telSnap, telPlay } from './telfx.js';
 import { jobIcon } from '../jobicon.js';
 import { portraitImg } from '../portrait_book.js';
+import { mountHotbar, unmountHotbar } from '../hotbar.js';
 
 const BOSS = {
   gwiheo: { name: '귀허의 주인', arc: '본편 · 요인록', place: '귀허', PHASE: { 1: '두 얼굴', 2: '사슬 넷', 3: '이름 빼앗기', 4: '귀허의 소용돌이' }, last: '소용돌이', mechs: ['chain', 'name', 'vortex'],
@@ -84,7 +85,7 @@ export async function render(root, sub) {
   clearInterval(tick); tick = setInterval(countdown, 250);
   await refresh();
 }
-export function destroy() { el?.classList.remove('mk-live'); document.body.classList.remove('fight-wide', 'hud-peek'); rtWatch(true); clearTimeout(timer); clearInterval(tick); unfitFight(); hideTip(); tray.close(); el = null; }
+export function destroy() { unmountHotbar(el); el?.classList.remove('mk-live'); document.body.classList.remove('fight-wide', 'hud-peek'); rtWatch(true); clearTimeout(timer); clearInterval(tick); unfitFight(); hideTip(); tray.close(); el = null; }
 const HEAL_ITEMS = GW_HEAL;
 window.addEventListener('yh-battle-item', e => {
   const f = snap?.fight;
@@ -230,6 +231,8 @@ ${f.status === 'wait' ? '' : '<div class="dm-host" id="gw-meter"></div>'}</div><
   mountMeter($('#gw-meter', el), (s.members || []).map(m => ({ ...m, me: m.id === s.me })), 0, memDetail(s)); tray.redraw();
   if (!done) { fitFight(el); restoreLog(); }
   bind(); countdown();
+  if (fight && s.joined) mountHotbar(el, hbOpts); else unmountHotbar(el);
+  hudMeter(el, fight && s.joined);
   inkFight(s, me);
   if (f.round !== telRound) { if (telRound != null && f.round > telRound && f.id === telFight) telPlay(el, telBefore); telRound = f.round; telFight = f.id; }
   const was = shownStatus; shownStatus = f.status;
@@ -295,6 +298,13 @@ function actHtml(s, me) {
     ${outBox}
   </div></section>`;
 }
+const hbOpts = {
+  get job() { return store.character?.job_key; },
+  inv: () => snap?.items || {},
+  items: () => HEAL_ITEMS,
+  off: () => snap?.items_left != null && Number(snap.items_left) <= 0,
+  useItem: id => { const b = document.createElement('button'); b.dataset.use = id; run(b, () => act({ p_action: 'item', p_target: target || snap.me, p_item: id })); },
+};
 const tray = itemTray({ title: () => bossOf().tray, bodyId: 'gw-items-body', fill: fillItems });
 function fillItems(box) {
   if (!snap?.fight) return;
