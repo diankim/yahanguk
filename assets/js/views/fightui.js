@@ -146,9 +146,9 @@ export function soloAidHtml(dmg, guard, falls) {
   if (Number(dmg)) parts.push(`주는 피해 ${pct(Number(dmg))}`);
   if (Number(guard)) parts.push(`받는 피해 ${pct(-Number(guard))}`);
   if (Number(falls)) parts.push(`쓰러짐 ${Number(falls) > 0 ? '+' : '−'}${Math.abs(Number(falls))}`);
-  return parts.length ? `<p class="solo-aid" title="혼자 도전할 때만 붙는 직업 보정">혼자 도전 보정 · ${parts.join(' · ')}</p>` : '';
+  return parts.length ? `<span class="chip solo-aid hd-chip" data-tip="${esc(`혼자 도전할 때만 붙는 직업 보정 · ${parts.join(' · ')}`)}">혼자 보정</span>` : '';
 }
-export const syncHtml = lv => lv ? `<p class="solo-aid" title="${esc(LV_SYNC.tip(lv))}">${esc(LV_SYNC.line(lv))}</p>` : '';
+export const syncHtml = lv => lv ? `<span class="chip solo-aid hd-chip" data-tip="${esc(LV_SYNC.tip(lv))}">${esc(LV_SYNC.line(lv))}</span>` : '';
 export async function reloadCharacter() { try { await loadCharacter(); } catch {} }
 export async function settleFight(name, before) { await reloadCharacter(); before?.(); emit('changed', { name }); }
 

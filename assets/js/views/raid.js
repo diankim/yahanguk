@@ -121,7 +121,7 @@ function build() {
   const playing = me.joined && !me.left && fight;
   document.body.classList.toggle('fight-wide', !!playing); if (!playing) document.body.classList.remove('hud-peek');
   el.innerHTML = `<div class="view-head raid-head"><div><p class="eyebrow">${icon('flag', 14)} ${r.kind === 'final' ? '10장 최종 결전' : '서버 토벌'}${r.region ? ` · ${esc(r.region)}` : ''}</p>
-      <h1>${esc(r.boss)} <small>${esc((r.boss_key === 'neol' && NL_STATUS[r.status]) || STATUS[r.status] || '')}</small></h1></div>
+      <h1>${esc(r.boss)}${me.solo ? soloAidHtml(me.solo.final_dmg ?? me.solo.solo_dmg, me.solo.final_guard ?? 0, me.solo.solo_falls) : ''}${syncHtml(me.sync)} <small>${esc((r.boss_key === 'neol' && NL_STATUS[r.status]) || STATUS[r.status] || '')}</small></h1></div>
       <div class="head-actions">${me.joined ? '' : chip('관전 중')}${me.joined && r.kind === 'final' && (fight || r.status === 'signup') ? `<button class="btn small danger raid-forfeit keep-label" id="raid-forfeit">${icon('back', 15)}<span>포기</span></button>` : ''}${me.joined && !me.left && r.kind === 'world' && (fight || r.status === 'signup') ? `<button class="btn small keep-label" id="raid-leave" title="${fight ? '토벌에서 나가기(기여도는 남음)' : '참가 신청 거두기'}" aria-label="${fight ? '토벌에서 퇴장' : '신청 거두기'}">${icon('back', 15)}<span>${fight ? '퇴장' : '신청 거두기'}</span></button>` : ''}${r.kind === 'world' ? `<a class="btn small ghost" href="#/guide">${icon('help', 15)}<span>도움말</span></a>` : ''}</div></div>
     <div class="raid-wrap ${playing ? 'playing' : ''}">
       ${fightCol('l', `<section class="panel raid-boss"><div class="panel-body">
@@ -298,7 +298,7 @@ function patchActions(me, members) {
   const tName = members.find(m => m.id === tgt)?.name || '나';
   const mine = members.find(m => m.me), spName = spOf()[0];
   const so = me.solo;
-  box.innerHTML = `${vitHtml('체력', me.hp, 'hp', me.hp < 35)}${vitHtml(spName, me.sp, spOf()[1])}${ammoHtml(me.ammo)}${so ? soloAidHtml(so.final_dmg ?? so.solo_dmg, so.final_guard ?? 0, so.solo_falls) : ''}${syncHtml(me.sync)}
+  box.innerHTML = `${vitHtml('체력', me.hp, 'hp', me.hp < 35)}${vitHtml(spName, me.sp, spOf()[1])}${ammoHtml(me.ammo)}
     <div class="raid-mine"><span class="rm-txt">${mine ? `내 피해 <b>${fmt.num(mine.dmg || 0)}</b> · 기여 <b>${mine.share}%</b>${creditLine(mine.credits)}` : ''}</span><span class="rm-fx">${fxChips(Object.keys(me.fx || {}))}</span></div>`;
   outBox(me);
   const cb = $('#raid-coopbox', el);

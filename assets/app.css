@@ -5339,7 +5339,8 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   .raid-wrap.playing > .fight-col-l > :not(.raid-boss, .raid-act), .raid-wrap.playing > .fight-col-r > :not(.raid-members) { order: 9; }
   .raid-wrap.playing .raid-mem { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-height: 78px; overflow-y: auto; }
   .raid-wrap.playing .raid-boss > .panel-body, .raid-wrap.playing .raid-act > .panel-body { padding: 6px 8px; }
-  .gw-wrap.map.playing .mk-duo :is(.by-wrap, .by-map, .hx-wrap, .hx-info, .hx-map, .sea-wrap, .sea-map, .mk-board) { width: min(100%, calc(100svh - 480px)) !important; max-width: none; margin-inline: auto; }
+  .gw-wrap.map.playing .mk-duo { container-type: inline-size; }
+  .gw-wrap.map.playing .mk-duo :is(.by-wrap, .by-map, .hx-wrap, .hx-info, .hx-map, .sea-wrap, .sea-map, .mk-board) { width: min(100cqi - 132px, calc(100svh - 480px)) !important; max-width: none; margin-inline: auto; }
   .gw-wrap.map.playing .mk-duo :is(.gg-wrap, .gg-map) { width: min(100%, calc((100svh - 480px) / 0.62)) !important; max-width: none; margin-inline: auto; }
   .raid-wrap.playing:not(.gw-wrap) .raid-ring .rr-svg { --ring-room: 545px; }
 }
@@ -5449,3 +5450,11 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .rr-fx.br.due .rip { stroke: var(--hp); animation-duration: .7s; }
 .rr-sec { font-size: 15px; font-weight: 800; fill: var(--text); text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; font-variant-numeric: tabular-nums; }
 .rr-sec.due { fill: var(--hp); animation: tel-due .5s steps(2, jump-none) infinite; }
+
+.view-head h1 .hd-chip { margin: 0 0 0 6px; font-size: calc(11px * var(--fz, 1)); font-weight: 600; vertical-align: middle; cursor: help; padding: 0 7px; min-height: 0; line-height: 1.6; }
+@media (max-width: 899px) { body:has(.raid-wrap.playing) .view-head h1 .hd-chip { display: none; } }
+@media (min-width: 900px) {
+  .raid-wrap.hud .raid-act .panel-body.hb > .raid-me { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.4fr); }
+  .raid-wrap.hud .raid-act .panel-body.hb > .raid-me > .raid-mine { grid-column: 3 !important; grid-row: 1; align-self: center; }
+  .raid-wrap.hud .raid-act .panel-body.hb > .raid-me > .raid-ammo { grid-column: 1 / 3; }
+}
