@@ -18,7 +18,7 @@ function trap(z) {
 }
 const sqAt = (z, u, d) => rot(z, u, -SQ.o + d);
 const adjacent = (a, b) => [1, 3].includes((b - a + 4) % 4);
-const pair = (z, wave) => [1, 2, 3, 4].filter(x => (wave === 1) === [z, z % 4 + 1].includes(x));
+export const pair = (z, wave) => [1, 2, 3, 4].filter(x => (wave === 1) === [z, z % 4 + 1].includes(x));
 
 export function ringSvg(map, members, playing, bossName = RAID_MAP.boss, shape = 'ring') {
   const sq = shape === 'square';
@@ -32,6 +32,7 @@ export function ringSvg(map, members, playing, bossName = RAID_MAP.boss, shape =
     pair(map.tide.z, 2).forEach(z => { cls[z].push(first ? 'w2' : 'w1'); tag[z].push(RAID_MAP.wave2(first ? null : map.tide.secs)); });
   }
   if (map.weight) { cls[map.weight.z].push('wt'); tag[map.weight.z].push(RAID_MAP.weight); }
+  if (map.brand) { cls[map.brand.z].push('br'); tag[map.brand.z].push(RAID_MAP.brand(map.brand.secs)); }
   const by = { 1: [], 2: [], 3: [], 4: [] };
   for (const m of members || []) { const z = zones[m.id]; if (z && !m.left) by[z].push(m); }
   let tokens = '';
@@ -54,7 +55,7 @@ export function ringSvg(map, members, playing, bossName = RAID_MAP.boss, shape =
   };
   const lines = new Map();
   for (const z of [1, 2, 3, 4]) for (const t of tag[z]) lines.set(t, [...(lines.get(t) || []), z]);
-  const kind = t => t.startsWith(RAID_MAP.weight) ? 'wt' : cls[lines.get(t)[0]].find(c => c !== 'wt') || 'sw';
+  const kind = t => t.startsWith(RAID_MAP.weight) ? 'wt' : t.startsWith(RAID_MAP.brand('').split(' ')[0]) ? 'br' : cls[lines.get(t)[0]].find(c => c !== 'wt' && c !== 'br') || 'sw';
   const legend = [...lines].map(([t, zs]) => `<span class="rr-tg ${kind(t)}"><b>${esc(zs.map(z => names[z - 1]).join('·'))}</b> ${esc(t)}</span>`).join('');
   const boss = sq ? `<rect class="rr-boss" x="${C - 48}" y="${C - 48}" width="96" height="96" rx="6"></rect>${[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => `<path class="rr-chain" d="M${C + a * 48} ${C + b * 48} L${C + a * 142} ${C + b * 142}"></path>`).join('')}` : `<circle class="rr-wave" cx="${C}" cy="${C}" r="${R1 + 4}"></circle><circle class="rr-boss" cx="${C}" cy="${C}" r="${R0 - 8}"></circle>`;
   return `<svg class="rr-svg ${sq ? 'sq' : 'rd'}" viewBox="-4 -4 308 308" role="img" aria-label="${esc(RAID_MAP.label)}">

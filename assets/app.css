@@ -5432,3 +5432,10 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .mk-cell.center .mk-oni { display: block; color: var(--bad); line-height: 0; margin-bottom: 2px; }
 .mk-cell.center .mk-oni .ico { width: 18px; height: 18px; }
 .hk-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 6px; }
+
+.rr-zone.br path { stroke: #8a5cc8; stroke-width: 3; stroke-dasharray: 6 4; }
+.rr-tg.br { border-color: #8a5cc8; }
+@media (max-width: 899px) {
+  body:has(.raid-wrap.playing) .view-host > .view-head .head-actions > .chip { display: none; }
+}
+.nl-tide > span { white-space: nowrap; flex: none; }

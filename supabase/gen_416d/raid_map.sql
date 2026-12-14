@@ -53,6 +53,10 @@ begin
       out := out || jsonb_build_object('swing', jsonb_build_object('z', public.world_raid_swing_zone(p_raid, nb), 'secs', round(lft, 1), 'mul', r -> 'swing' -> 'mul'));
     end if;
   end if;
+  if rd.fx ? 'brand' then
+    out := out || coalesce((select jsonb_build_object('brand', jsonb_build_object('z', public.world_raid_zone_of(p_raid, x.owner_id), 'tgt', x.owner_id, 'secs', round(greatest(0, (rd.fx -> 'brand' ->> 'at')::numeric - extract(epoch from now())), 1)))
+      from public.world_raid_members x where x.raid_id = p_raid and x.fx ? 'brand' limit 1), '{}'::jsonb);
+  end if;
   if rd.boss_key = 'neol' then
     nt := rd.fx -> 'nt';
     if nt is not null and nt ? 'z' then out := out || jsonb_build_object('tide', jsonb_build_object('s', nt ->> 's', 'z', (nt ->> 'z')::int, 'secs', round(greatest(0, (nt ->> 'at')::numeric - extract(epoch from now())), 1))); end if;

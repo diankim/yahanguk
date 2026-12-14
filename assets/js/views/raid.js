@@ -2,7 +2,7 @@ import { rpc, act, store, emit, esc, icon, fmt, $, $$, toast, ask, openModal, na
 import { fightFx } from '../inkfx.js';
 import { sceneHtml, mountScene } from '../scene.js';
 import { feastBandRow, bindFeastBand } from '../feast.js';
-import { SPAR_WATCH, NEOL, FINAL_PACE } from '../rules.js';
+import { SPAR_WATCH, NEOL, FINAL_PACE, RAID_MAP } from '../rules.js';
 import { load, invalidate, loading, errorBox, chip } from './common.js';
 import { bgroup, bclear } from '../rtb.js';
 import { mountMeter } from './meter.js';
@@ -11,7 +11,7 @@ import { hudMeter, hudClear, byRole, forfeitVoteHtml, askForfeit, askForfeitVote
   resultBox, reloadCharacter, ammoHtml, ammoWarn, settleFight, untilText, tickUntil, mobileLog, newestFirst, atLogEdge, logRow, fitLog, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, drawLater } from './fightui.js';
 import { catItem } from './common.js';
 import { mountHotbar, unmountHotbar } from '../hotbar.js';
-import { ringSvg } from './raidmap.js';
+import { ringSvg, pair } from './raidmap.js';
 import { clearFightNotes } from '../settings.js';
 import { baseOf } from '../hq.js';
 const CREDIT = [['dmg', '피해'], ['guard', '막아 줌'], ['shield', '그중 보호막'], ['hit1', '받아 냄'], ['heal', '회복'], ['heal_self', '자기 회복'], ['boost', '북돋움']];
@@ -160,7 +160,7 @@ function patch() {
     const fx = fxChips((r.boss_fx || []).filter(k => BOSS_FX.includes(k)));
     sy.innerHTML = `<p class="raid-intent ${r.intent ? 'on' : ''}">${icon('flame', 14)}<span>${r.intent ? esc(r.intent) : '요괴가 숨을 고르는 중'}</span></p>
       <div class="raid-charge ${r.charge ? 'on' : ''} ${r.charge?.secs != null ? 'timed' : ''}">${r.charge ? `${r.charge.secs != null ? '<i class="ch-time"></i>' : ''}<span title="${fmt.num(r.charge.need)} 넘게 몰아치면 끊깁니다">${icon('flame', 14)} 기운 모으기 ${r.charge.secs != null ? '<span class="ch-left"><b class="ch-sec"></b>초 남음</span>' : `${r.charge.left}번 남음`} · 끊기까지 ${fmt.num(Math.max(0, r.charge.need - (r.charge.got || 0)))}</span><div class="bar"><span style="width:${Math.min(100, (r.charge.got || 0) / Math.max(1, r.charge.need) * 100)}%"></span></div>` : ''}</div>
-      ${r.neol ? neolBand(r.neol, members) : ''}
+      ${r.neol ? neolBand(r.neol, members, s.map) : ''}
       <div class="chips raid-bfx">${fx}</div>`;
     sy.classList.toggle('nl', !!r.neol);
     chargeEnd = r.charge?.secs != null ? Date.now() + r.charge.secs * 1000 : 0; chargeDur = (r.charge?.dur || 8) * 1000;
@@ -210,13 +210,14 @@ function chargeTick() {
   box.classList.toggle('urgent', ms < 3000);
   if (ms > 0) chargeT = setTimeout(chargeTick, 100);
 }
-function neolBand(n, members) {
+function neolBand(n, members, map) {
+  const names = map?.names || ['북', '동', '남', '서'], zn = (z, w) => pair(z, w).map(x => names[x - 1]).join('·');
   const t0 = Date.now(), end = x => t0 + (Number(x?.secs) || 0) * 1000;
   const sec = x => `<b class="nl-sec" data-end="${end(x)}" data-dur="${(Number(x?.dur) || 1) * 1000}">${(Number(x?.secs) || 0).toFixed(1)}</b>`;
   const who = id => members.find(m => m.id === id)?.name || '누군가';
   const rows = [];
-  if (n.tide) rows.push(`<div class="nl-tide ${esc(n.tide.stage)}" title="${esc(NEOL.tide)}"><i class="nl-time"></i>${icon('wind', 16)}<strong>${n.tide.stage === 'tell' ? '첫 물 · 방어!' : '되밀린 물 · 방어 풀기!'}</strong><span>${sec(n.tide)}초</span></div>`);
-  if (n.weight) rows.push(`<div class="nl-row nl-weight" title="${esc(NEOL.weight)}">${icon('target', 14)}<span>고임 무게 · <b>${esc(who(n.weight.tgt))}</b> · ${sec(n.weight)}초 · 지금 방어 <b>${n.weight.guarding}</b>명</span></div>`);
+  if (n.tide) rows.push(`<div class="nl-tide ${esc(n.tide.stage)}" title="${esc(NEOL.tide)}"><i class="nl-time"></i>${icon('wind', 16)}<strong>${map?.tide?.z ? esc(n.tide.stage === 'tell' ? RAID_MAP.tide1(zn(map.tide.z, 1)) : RAID_MAP.tide2(zn(map.tide.z, 2))) : (n.tide.stage === 'tell' ? '첫 물' : '되밀린 물')}</strong><span>${sec(n.tide)}초</span></div>`);
+  if (n.weight) rows.push(`<div class="nl-row nl-weight" title="${esc(NEOL.weight)}">${icon('target', 14)}<span>고임 무게 · <b>${esc(who(n.weight.tgt))}</b> · ${sec(n.weight)}초${map?.weight ? ` · 같은 구역 <b>${Object.values(map.zones || {}).filter(z => z === map.weight.z).length}</b>명` : ''}</span></div>`);
   if (n.core) rows.push(`<div class="nl-row nl-core" title="${esc(NEOL.core)}">${icon('spiral', 14)}<span>고임 심 · 친 사람 <b>${n.core.hit_n}/${n.hits}</b> · ${fmt.num(Math.round(n.core.got))}/${fmt.num(Math.round(n.core.need))} · ${sec(n.core)}초</span><div class="bar"><span style="width:${Math.min(100, n.core.got / Math.max(1, n.core.need) * 100)}%"></span></div></div>`);
   if (n.open) rows.push(`<div class="nl-row nl-open">${icon('spiral', 14)}<span>물길 트임 · 받는 피해 +${n.open.pct}% · ${sec(n.open)}초</span></div>`);
   return rows.length ? `<div class="nl-band">${rows.join('')}</div>` : '';
