@@ -38,10 +38,15 @@ export const SKILL_ICON = { art_mend: 'vital', art_supply: 'crosshair', art_shie
   tm_fetch: 'heart', tm_guard: 'hand', tm_herd: 'spiral', tm_pack: 'bolt' };
 
 const BAD = new Set(['bound', 'brand', 'grip', 'ink', 'nw', 'dry', 'stiff']);
+const FX_KIND = { ward: 'gd', guard: 'gd', gward: 'gd', taunt: 'gd', cover: 'gd', break: 'gd', evade: 'gd', smoke: 'gd', block: 'gd',
+  shield: 'hl', pet_fetch: 'hl',
+  might: 'at', crit: 'at', crit_next: 'at', critnext: 'at', expose: 'at', pet_x2: 'at', nopen: 'at', stagger: 'at',
+  brand: 'db', grip: 'db', ink: 'db', dry: 'db', nw: 'db', weight: 'db', ebb: 'db', bound: 'cs', stiff: 'cs' };
+const kindOf = k => `fxk-${FX_KIND[k] || 'nt'}`;
 const tipOf = k => `${FX_NAME[k]} — ${FX_TIP[k] || ''}`;
 export const fxKeys = keys => (keys || []).filter(k => FX_NAME[k]);
-export const fxIcons = keys => fxKeys(keys).map(k => `<i class="fx-i ${BAD.has(k) ? 'bad' : ''}" data-tip="${esc(tipOf(k))}" aria-label="${esc(FX_NAME[k])}">${icon(FX_ICON[k] || 'spark', 12)}</i>`).join('');
-export const fxChip = (k, kind = 'ok') => `<span class="chip fx-chip ${BAD.has(k) ? 'bad' : kind}" data-tip="${esc(tipOf(k))}">${icon(FX_ICON[k] || 'spark', 12)}<span class="fx-nm">${esc(FX_NAME[k])}</span></span>`;
+export const fxIcons = keys => fxKeys(keys).map(k => `<i class="fx-i ${kindOf(k)} ${BAD.has(k) ? 'bad' : ''}" data-tip="${esc(tipOf(k))}" aria-label="${esc(FX_NAME[k])}">${icon(FX_ICON[k] || 'spark', 12)}</i>`).join('');
+export const fxChip = (k, kind = 'ok') => `<span class="chip fx-chip ${kindOf(k)} ${BAD.has(k) ? 'bad' : kind}" data-tip="${esc(tipOf(k))}">${icon(FX_ICON[k] || 'spark', 12)}<span class="fx-nm">${esc(FX_NAME[k])}</span></span>`;
 export const fxChips = (keys, kind) => fxKeys(keys).sort((a, b) => BAD.has(b) - BAD.has(a)).map(k => fxChip(k, kind)).join('');
 
 export { bindTips, hideTip } from '../tips.js';
