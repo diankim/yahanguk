@@ -6,7 +6,7 @@ import { USABLE, fxHtml } from './item.js';
 import { baseOf, isHq, haveOf } from '../hq.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { weakNote } from './battle.js';
-import { SEA_BOSS, BOT, LV_SYNC, NEOL, ROTATE, LOG_JUMP, COL_TIP } from '../rules.js';
+import { SEA_BOSS, BOT, LV_SYNC, NEOL, ROTATE, LOG_JUMP, COL_TIP, SWAP_TIP } from '../rules.js';
 import { partyOrder } from '../partyorder.js';
 const SURE = GD.coopRules?.sure_crit || 2;
 const SP_MAX = GD.spear?.max ?? 5, SP_NAME = GD.spear?.name || '창끝 기세';
@@ -299,7 +299,7 @@ document.addEventListener('click', e => {
 });
 let fitRoot = null, fitRO = null, fitT = null;
 const COL_KEY = 'yh-fight-cols';
-function colLoad() { try { const v = JSON.parse(localStorage.getItem(COL_KEY) || '{}'); for (const k of ['pc', 'rc', 'ph']) if (v[k]) document.body.style.setProperty(`--${k}`, v[k] + 'px'); } catch { } }
+function colLoad() { try { const v = JSON.parse(localStorage.getItem(COL_KEY) || '{}'); for (const k of ['pc', 'rc', 'ph']) if (v[k]) document.body.style.setProperty(`--${k}`, v[k] + 'px'); document.body.classList.toggle('cols-swap', !!v.swap); } catch { } }
 function colSave(k, px) { try { const v = JSON.parse(localStorage.getItem(COL_KEY) || '{}'); v[k] = px; localStorage.setItem(COL_KEY, JSON.stringify(v)); } catch { } }
 let colLoaded = false;
 function colDrag(wrap) {
@@ -327,18 +327,22 @@ function colDrag(wrap) {
   const party = wrap.querySelector('.raid-members'), meter = wrap.querySelector('.hud-meter');
   let v = document.querySelector('.row-drag');
   if (!on || !party || !meter) { v?.remove(); return; }
+  const topEl = () => { const a = wrap.querySelector('.raid-members'), b = wrap.querySelector('.hud-meter'); return document.body.classList.contains('cols-swap') ? [b, a] : [a, b]; };
   if (!v) {
     v = document.createElement('div'); v.className = 'row-drag'; v.title = COL_TIP;
+    v.innerHTML = `<button type="button" class="row-swap" title="${SWAP_TIP}" aria-label="${SWAP_TIP}">${icon('refresh', 13)}</button>`;
+    v.querySelector('.row-swap').addEventListener('pointerdown', e => e.stopPropagation());
+    v.querySelector('.row-swap').addEventListener('click', () => { const on2 = !document.body.classList.contains('cols-swap'); document.body.classList.toggle('cols-swap', on2); colSave('swap', on2 ? 1 : 0); fitFight(fitRoot); });
     v.addEventListener('pointerdown', e => {
       e.preventDefault(); v.setPointerCapture(e.pointerId);
-      const y0 = e.clientY, p = wrap.querySelector('.raid-members'), start = p ? p.getBoundingClientRect().height : 200;
-      const move = ev => { const px = Math.max(90, Math.min(window.innerHeight - 220, Math.round(start + (ev.clientY - y0)))); document.body.style.setProperty('--ph', px + 'px'); v.dataset.h = px; const q = wrap.querySelector('.raid-members'); if (q) v.style.top = Math.round(q.getBoundingClientRect().bottom + 2) + 'px'; };
+      const y0 = e.clientY, [t] = topEl(), start = t ? t.getBoundingClientRect().height : 200;
+      const move = ev => { const px = Math.max(90, Math.min(window.innerHeight - 220, Math.round(start + (ev.clientY - y0)))); document.body.style.setProperty('--ph', px + 'px'); v.dataset.h = px; const [q] = topEl(); if (q) v.style.top = Math.round(q.getBoundingClientRect().bottom + 2) + 'px'; };
       const up = () => { v.removeEventListener('pointermove', move); v.removeEventListener('pointerup', up); if (v.dataset.h) colSave('ph', +v.dataset.h); fitFight(fitRoot); };
       v.addEventListener('pointermove', move); v.addEventListener('pointerup', up);
     });
     document.body.appendChild(v);
   }
-  const pr = party.getBoundingClientRect(), mr = meter.getBoundingClientRect();
+  const [t, bt] = topEl(), pr = t.getBoundingClientRect(), mr = bt.getBoundingClientRect();
   v.style.left = Math.round(pr.left) + 'px'; v.style.width = Math.round(pr.width) + 'px'; v.style.top = Math.round((pr.bottom + mr.top) / 2 - 3) + 'px';
 }
 let logUp = false;
