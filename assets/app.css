@@ -5419,3 +5419,15 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .hm-slot.atk { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
 .hk-slot.wait { border-color: var(--gold); }
 @media (max-width: 1099px) { .hb-edit .hb-grid > .hb-cell.hb-item.off { display: flex !important; } }
+.hk-slot.hk-pc { padding: 0; gap: 0; overflow: hidden; }
+.hk-pc > button { all: unset; box-sizing: border-box; width: 100%; text-align: center; cursor: pointer; }
+.hk-pc > .hk-key { padding: 5px 2px 2px; }
+.hk-pc > .hk-key:hover kbd { color: var(--gold); }
+.hk-pc > .hk-what { padding: 2px 3px 5px; font-size: calc(10px * var(--fz, 1)); color: var(--muted); line-height: 1.15; word-break: keep-all; border-top: var(--bw, 1px) dashed var(--line); min-height: 26px; }
+.hk-pc > .hk-what:hover, .hk-pc > .hk-what.wait { color: var(--text); background: color-mix(in srgb, var(--gold) 14%, transparent); }
+.hk-pc.atk { border-color: var(--accent); }
+.hk-slot.nil > span, .hk-what.nil { opacity: .55; }
+.raid-wrap .mem-top .fx-icons .ico, .raid-wrap .mem-top .fx-icons svg { filter: drop-shadow(0 0 .6px #000) drop-shadow(0 0 .6px #000) drop-shadow(0 0 .6px #000); }
+.hx-core .hx-bn, .du-core .du-bn { font-size: 9px; }
+.mk-cell.center .mk-oni { display: block; color: var(--bad); line-height: 0; margin-bottom: 2px; }
+.mk-cell.center .mk-oni .ico { width: 18px; height: 18px; }

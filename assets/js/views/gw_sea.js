@@ -77,7 +77,7 @@ function dhBoard(s, live, moveTo) {
     const label = `${c}번 칸 · ${r ? T.dohaesu.cell.rift : c === head ? T.dohaesu.cell.head : T.dohaesu.cell.sea}${moves.has(c) ? ' · 눌러서 옮겨 서기' : ''}`;
     cells += `<rect class="${cls}" ${pushed ? 'data-push="water"' : ''} x="${fx(x - DH_G / 2)}" y="${fx(y - DH_G / 2)}" width="${DH_G}" height="${DH_G}" rx="6" ${moves.has(c) || (live && c === here) ? `data-mk-step="${c}"` : ''}><title>${esc(label)}</title></rect>`;
     if (!r) cells += `<text class="hx-no" x="${fx(x - DH_G / 2 + 8)}" y="${fx(y - DH_G / 2 + 12)}">${c}</text>`;
-    if (c === head) cells += `<text class="dh-head-t" x="${fx(x)}" y="${fx(y + DH_G / 2 - 6)}">${esc(T.dohaesu.hz.head)}</text>`;
+    if (c === head) cells += `${icon('oni', 18).replace('<svg ', `<svg x="${fx(x - 9)}" y="${fx(y - 12)}" `).replace('class="ico"', 'class="ico boss-oni"')}<text class="dh-head-t" x="${fx(x)}" y="${fx(y + DH_G / 2 - 6)}">${esc(T.dohaesu.hz.head)}</text>`;
     if (wave && wave === flow && !r) marks += telWave(x, y, DH_ANG[flow.dir] ?? 0, due(flow));
     if (wave && wave === breath && !r) { const [cx, cy] = dhAt(6); marks += telWave(x, y, Math.atan2(cy + DH_G / 2 + 2 - y, cx + DH_G / 2 + 2 - x), due(breath)); }
   }
@@ -183,7 +183,7 @@ function duBoard(s, live, moveTo) {
   const pw = b.ug?.wm?.k === 'pulls' ? b.ug.wm : null;
   for (const x of pw?.mine || []) { const [px, py] = at(Number(x.c)); marks += `<g class="wm-n"><circle cx="${fx(px + 14)}" cy="${fx(py - 14)}" r="9"/><text x="${fx(px + 14)}" y="${fx(py - 10)}">${x.n}</text></g>`; }
   const shave = hz.find(h => h.k === 'shave');
-  const core = `<g class="du-core ${tilt ? 'due' : ''}"><polygon points="${hexPts(DU_CX, DU_CY, DU_S - 2)}"/><text x="${DU_CX}" y="${DU_CY + 4}">${shave ? num(shave) : esc(T.ttangul.boss.name)}</text></g>`;
+  const core = `<g class="du-core ${tilt ? 'due' : ''}"><polygon points="${hexPts(DU_CX, DU_CY, DU_S - 2)}"/>${shave ? `<text x="${DU_CX}" y="${DU_CY + 4}">${num(shave)}</text>` : `${icon('oni', 18).replace('<svg ', `<svg x="${DU_CX - 9}" y="${DU_CY - 17}" `).replace('class="ico"', 'class="ico boss-oni"')}<text class="du-bn" x="${DU_CX}" y="${DU_CY + 12}">${esc(T.ttangul.boss.name)}</text>`}</g>`;
   const carry = b.carry || {};
   const toks = tokens(s, at, (m, x, y) => Number(carry[m.id] || 0) > 0 ? `<path class="du-carry" d="M${fx(x + 8)} ${fx(y + 10)} L${fx(x + 12.5)} ${fx(y + 2)} L${fx(x + 17)} ${fx(y + 10)}Z"/>` : '');
   let destMark = '';

@@ -57,7 +57,7 @@ export function hexBoard(s, live, moveTo) {
     }
   }
   const [cx0, cy0] = at(0), face = b.face;
-  const core = `<g class="hx-core ${vortex || sea?.vortex ? 'spin' : ''} ${(vortex && due(vortex)) || sea?.vortex ? 'due' : ''}"><circle cx="${cx0}" cy="${cy0}" r="24"/>${sea?.vortex ? `<text class="n" x="${cx0}" y="${cy0 + 6}">!</text>` : vortex ? `<text class="n" x="${cx0}" y="${cy0 + 6}">${num(vortex)}</text>` : `<text x="${cx0}" y="${cy0 + 4}">${face ? (face === 'human' ? '사람' : '요괴') : sea?.due ? '?' : s.boss === 'gwiheo' ? '주인' : '봉주'}</text>`}</g>`;
+  const core = `<g class="hx-core ${vortex || sea?.vortex ? 'spin' : ''} ${(vortex && due(vortex)) || sea?.vortex ? 'due' : ''}"><circle cx="${cx0}" cy="${cy0}" r="24"/>${sea?.vortex ? `<text class="n" x="${cx0}" y="${cy0 + 6}">!</text>` : vortex ? `<text class="n" x="${cx0}" y="${cy0 + 6}">${num(vortex)}</text>` : `${icon('oni', 18).replace('<svg ', `<svg x="${cx0 - 9}" y="${cy0 - 18}" `).replace('class="ico"', 'class="ico boss-oni"')}<text class="hx-bn" x="${cx0}" y="${cy0 + 13}">${face ? (face === 'human' ? '사람' : '요괴') : sea?.due ? '?' : s.boss === 'gwiheo' ? '주인' : '봉주'}</text>`}</g>`;
   const who = {};
   for (const m of s.members || []) if (m.pos != null && !m.out) (who[m.pos] = who[m.pos] || []).push(m);
   const named = new Map(hz.filter(h => h.k === 'name').map(h => [h.t, h]));

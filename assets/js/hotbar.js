@@ -1,7 +1,10 @@
 import { esc, toast, ask, nameOf, $, $$, icon, openLayer, store } from './core.js';
 import { load } from './views/common.js';
 import { baseOf, hqOf } from './hq.js';
-import { openItemPick } from './views/itempick.js';
+import { openItemPick, pickRows } from './views/itempick.js';
+import { battleItems } from './views/fightui.js';
+import { GW_HEAL } from './views/item.js';
+import { catalogList } from './views/common.js';
 import { HOTBAR } from './rules.js';
 
 const ORDER_KEY = 'yh-hotbar', KEYS_KEY = 'yh-keys', N = 16;
@@ -182,25 +185,28 @@ function press(c) {
   if (c._item) { if (c._why) { toast(c._why, 'warn'); return; } const inv = o.inv?.() || {}; o.useItem?.(Number(inv[c._item] || 0) > 0 ? c._item : hqOf(c._item)); }
 }
 
-function chooseFor(i) {
-  const o = cur; if (!o) return;
-  const opts = [['attack', '공격'], ['guard', '방어'], ['brace', '버티기'], ['items', '물품 창'], ['sk1', '협동 기술 1'], ['sk2', '협동 기술 2'], ['sk3', '협동 기술 3'], ['sk4', '협동 기술 4'], ['q1', '물품 1'], ['q2', '물품 2'], ['q3', '물품 3'], ['q4', '물품 4'], ['q5', '물품 5'], ['g1', HOTBAR.specialName(1)], ['g2', HOTBAR.specialName(2)], ['g3', HOTBAR.specialName(3)], ['g4', HOTBAR.specialName(4)], ['q6', '물품 6'], ['item', '물품 고르기…'], ['', '비우기']];
-  const layer = openLayer({ title: `${keyLabel(keyMap()[`k${i + 1}`]) || i + 1} 칸에 넣을 것`, body: `<p class="muted small">${esc(HOTBAR.chooseNote)}</p><div class="hb-choose">${opts.map(([k, n]) => `<button type="button" class="btn small" data-hbc="${k}">${esc(n)}</button>`).join('')}</div>` });
+const CHOICES = () => [['attack', '공격'], ['guard', '방어'], ['brace', '버티기'], ['items', '물품 창'], ['sk1', '협동 기술 1'], ['sk2', '협동 기술 2'], ['sk3', '협동 기술 3'], ['sk4', '협동 기술 4'], ['g1', HOTBAR.specialName(1)], ['g2', HOTBAR.specialName(2)], ['g3', HOTBAR.specialName(3)], ['g4', HOTBAR.specialName(4)], ['q1', '물품 1'], ['q2', '물품 2'], ['q3', '물품 3'], ['q4', '물품 4'], ['q5', '물품 5'], ['q6', '물품 6'], ['item', '가방에서 물품 고르기…'], ['', '비우기']];
+function chooseSlot(job, m, i, title, done) {
+  const layer = openLayer({ title, body: `<p class="muted small">${esc(HOTBAR.chooseNote)}</p><div class="hb-choose">${CHOICES().map(([k, n]) => `<button type="button" class="btn small ${k === 'item' ? 'primary' : ''}" data-hbc="${k}">${esc(n)}</button>`).join('')}</div>` });
   $$('[data-hbc]', layer).forEach(b => b.onclick = () => {
     const k = b.dataset.hbc; layer.close?.();
-    if (k === 'item') return pickItem(i);
-    const lay = layoutOf(o.job), j = k ? lay.indexOf(k) : -1;
+    if (k === 'item') return pickBagItem(job, m, i, done);
+    const lay = layoutOf(job, m), j = k ? lay.indexOf(k) : -1;
     if (j >= 0 && j !== i) lay[j] = lay[i];
-    lay[i] = k; saveLayout(o.job, lay);
+    lay[i] = k; saveLayout(job, lay, m); done?.();
   });
 }
-function pickItem(i) {
-  const o = cur; if (!o) return;
-  const inv = o.inv?.() || {}, ids = [...new Set((o.items?.() || []).map(baseOf))];
-  const rows = ids.map(id => ({ id, name: nameOf(id), have: Number(inv[id] || 0) + Number(inv[hqOf(id)] || 0), cat: 'all' }))
-    .sort((a, b) => (b.have > 0) - (a.have > 0) || a.name.localeCompare(b.name, 'ko'));
+function pickBagItem(job, m, i, done, inv0, list0) {
+  const inv = inv0 || store.character?.inventory || {};
+  const ids = [...new Set((list0 || [...battleItems(), ...GW_HEAL]).map(baseOf))];
+  const rows = pickRows(ids.map(id => ({ id, have: Number(inv[id] || 0) + Number(inv[hqOf(id)] || 0) })), catalogList() || [])
+    .sort((a, b) => (b.have > 0) - (a.have > 0));
   openItemPick({ title: '이 칸에 넣을 물품', rows, note: `<p class="muted small">${esc(HOTBAR.pickNote)}</p>`,
-    onDone: id => { const lay = layoutOf(o.job); lay[i] = `i:${id}`; saveLayout(o.job, lay); } });
+    onDone: id => { const lay = layoutOf(job, m); lay[i] = `i:${baseOf(id)}`; saveLayout(job, lay, m); done?.(); } });
+}
+function chooseFor(i) {
+  const o = cur; if (!o) return;
+  chooseSlot(o.job, mobile(), i, `${mobile() ? `${i + 1}번` : keyLabel(keyMap()[`k${i + 1}`]) || i + 1} 칸에 넣을 것`);
 }
 
 function typing(t) {
@@ -241,12 +247,12 @@ export function tokLabel(t) {
 const myJob = () => store.character?.job_key || '-';
 export function keysPanelHtml() {
   const keys = keyMap(), pc = layoutOf(myJob(), false), mo = layoutOf(myJob(), true);
-  const mCell = i => `<button type="button" class="hk-slot hm-slot ${mo[i] === 'attack' ? 'atk' : ''}" data-hm="${i}"><span>${esc(tokLabel(mo[i]))}</span></button>`;
+  const mCell = i => `<button type="button" class="hk-slot hm-slot ${mo[i] === 'attack' ? 'atk' : ''} ${mo[i] ? '' : 'nil'}" data-hm="${i}"><span>${esc(tokLabel(mo[i]))}</span></button>`;
   const mRows = [3, 2, 1, 0].map(r => [3, 2, 1, 0].map(c => mCell(r * 4 + c)).join('')).join('');
   return `<div class="hk-panel"><h4 class="hk-h">PC · 키와 칸</h4>
-    <div class="hk-grid">${Array.from({ length: N }, (_, i) => `<button type="button" class="hk-slot" data-hk="k${i + 1}"><kbd>${keys[`k${i + 1}`] ? esc(keyLabel(keys[`k${i + 1}`])) : '없음'}</kbd><span>${esc(tokLabel(pc[i]))}</span></button>`).join('')}</div>
-    <p class="muted small">${esc(HOTBAR.keysNote)}</p>
-    <div class="row-btns"><button type="button" class="btn small" data-hk-reset>${icon('back', 13)}<span>기본 키로</span></button></div>
+    <div class="hk-grid">${Array.from({ length: N }, (_, i) => `<div class="hk-slot hk-pc ${pc[i] === 'attack' ? 'atk' : ''}"><button type="button" class="hk-key" data-hk="k${i + 1}" title="누르고 쓸 키를 누르세요"><kbd>${keys[`k${i + 1}`] ? esc(keyLabel(keys[`k${i + 1}`])) : '없음'}</kbd></button><button type="button" class="hk-what ${pc[i] ? '' : 'nil'}" data-hp="${i}" title="이 칸에 넣을 것 바꾸기">${esc(tokLabel(pc[i]))}</button></div>`).join('')}</div>
+    <p class="muted small">${esc(HOTBAR.keysNote)} ${esc(HOTBAR.slotNote)}</p>
+    <div class="row-btns"><button type="button" class="btn small" data-hk-reset>${icon('back', 13)}<span>기본 키로</span></button><button type="button" class="btn small" data-hp-reset>${icon('back', 13)}<span>PC 기본 배치로</span></button></div>
     <h4 class="hk-h">휴대폰 · 칸 배치</h4>
     <div class="hm-wrap"><div class="hm-grid">${mRows}</div><p class="muted small">${esc(HOTBAR.mobileNote)}</p></div>
     <div class="row-btns"><button type="button" class="btn small" data-hm-reset>${icon('back', 13)}<span>휴대폰 기본 배치로</span></button></div></div>`;
@@ -275,13 +281,18 @@ export function bindKeysPanel(box, redraw) {
     };
     document.addEventListener('keydown', grab, true);
   });
-  let hp = null;
-  $$('[data-hm]', box).forEach(b => b.onclick = () => {
-    const i = Number(b.dataset.hm);
-    if (hp == null) { hp = i; b.classList.add('wait'); return; }
-    if (hp !== i) { const lay = layoutOf(myJob(), true); [lay[hp], lay[i]] = [lay[i], lay[hp]]; saveLayout(myJob(), lay, true); }
-    hp = null; redraw();
-  });
+  const pick = (attr, m) => {
+    let first = null;
+    $$(`[${attr}]`, box).forEach(b => b.onclick = () => {
+      const i = Number(b.getAttribute(attr));
+      if (first == null) { first = i; $$(`[${attr}]`, box).forEach(x => x.classList.toggle('wait', x === b)); return; }
+      const a = first; first = null;
+      if (a === i) { chooseSlot(myJob(), m, i, `${m ? '휴대폰' : 'PC'} ${i + 1}번 칸에 넣을 것`, redraw); redraw(); return; }
+      const lay = layoutOf(myJob(), m); [lay[a], lay[i]] = [lay[i], lay[a]]; saveLayout(myJob(), lay, m); redraw();
+    });
+  };
+  pick('data-hm', true); pick('data-hp', false);
   const mr = $('[data-hm-reset]', box); if (mr) mr.onclick = () => { saveLayout(myJob(), LAYOUT_DEFAULT_M.slice(), true); redraw(); };
+  const pr = $('[data-hp-reset]', box); if (pr) pr.onclick = () => { saveLayout(myJob(), LAYOUT_DEFAULT.slice(), false); redraw(); };
   const r = $('[data-hk-reset]', box); if (r) r.onclick = async () => { if (await ask(HOTBAR.resetKeysAsk, { title: '기본 키로', ok: '기본 키로' })) { setKeys(null); redraw(); } };
 }
