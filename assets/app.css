@@ -5552,3 +5552,7 @@ body:has(.raid-wrap.playing) .main { padding-top: 6px; }
 @media (min-width: 900px) and (min-height: 860px) {
   .raid-wrap.hud.gw-wrap.map.playing .mk-duo.top :is(.gg-wrap, .gg-map) { width: min(100cqw, (100cqh - var(--bh, 150px)) / 0.62, min(100cqw, 100cqh - var(--bh, 150px)) * 1.28) !important; }
 }
+@media (max-width: 899px) and (orientation: portrait) {
+  .gw-wrap.map.playing .mk-duo .mk-wrap { width: min(100cqi - 132px, calc(100svh - 480px)) !important; max-width: none; margin-inline: auto; }
+  .gw-wrap.map.playing .mk-duo .mk-wrap .mk-board { width: 100% !important; }
+}
