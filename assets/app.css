@@ -5813,3 +5813,12 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .gw-wrap.map.playing .mk-duo :is(.gg-wrap, .gg-map, .by-wrap, .by-map, .hx-wrap, .hx-info, .hx-map, .sea-wrap, .sea-map, .mk-board) { width: min(34vw, calc((var(--lh) - 40px) * var(--mk-ar, 1))) !important; }
   .gw-wrap.map.playing .mk-duo svg.gw-map { width: min(34vw, calc((var(--lh, 300px) - 40px) / 0.56)) !important; }
 }
+:root[data-tone="light"] .raid-wrap .bar[style*="--p"] > em { color: transparent !important; background: linear-gradient(90deg, #fff var(--p, 100%), #2a2219 var(--p, 100%)); -webkit-background-clip: text; background-clip: text; }
+:root[data-tone="light"] .raid-wrap .bar[style*="--p"] > em .ico { color: #2a2219; }
+:root[data-tone="light"] .raid-wrap .bar.mem-hp > em { position: absolute; inset: 0; display: flex; align-items: center; }
+:root[data-tone="light"] .raid-hp .bar.boss > .hp-in i { border-color: #fff; box-shadow: 0 0 0 1px rgba(42, 34, 25, .45); }
+.hb-cell .ico { color: inherit !important; }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .gw-wrap.map.playing .gw-band .gw-mine { display: none; }
+  .gw-wrap.map.playing .gw-band { overflow: hidden; }
+}

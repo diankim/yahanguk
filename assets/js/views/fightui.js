@@ -53,7 +53,7 @@ export const fxChips = keys => fxKeys(keys).sort((a, b) => BAD.has(b) - BAD.has(
 export { bindTips, hideTip } from '../tips.js';
 
 export const jobName = j => JOBS[j]?.name || nameOf(j);
-const hpBar = (hp, label = hp, big = false) => `<span class="bar mem-hp ${big ? 'big' : ''} ${hp < 35 ? 'low' : ''}"><span style="width:${Math.max(0, Math.min(100, Number(hp) || 0))}%"></span><em>${label}</em></span>`;
+const hpBar = (hp, label = hp, big = false) => { const p = Math.max(0, Math.min(100, Number(hp) || 0)); return `<span class="bar mem-hp ${big ? 'big' : ''} ${hp < 35 ? 'low' : ''}" style="--p:${p}%"><span style="width:${p}%"></span><em>${label}</em></span>`; };
 let pressing = false;
 const later = new Set();
 const release = () => {
@@ -370,6 +370,16 @@ function colDrag(wrap) {
     v.style.top = Math.round((ar.bottom + br.top) / 2 - 3) + 'px';
   }
 }
+const barP = sp => { const b = sp.parentElement; if (b && sp.style.width) b.style.setProperty('--p', sp.style.width); };
+let barRoot = null, barMO = null;
+function barInk(root) {
+  if (!root) return;
+  root.querySelectorAll('.bar > span[style*="width"]').forEach(barP);
+  if (barRoot === root) return;
+  barMO?.disconnect(); barRoot = root;
+  barMO = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'attributes') { if (m.target.matches?.('.bar > span')) barP(m.target); } else m.target.querySelectorAll?.('.bar > span[style*="width"]').forEach(barP); } });
+  barMO.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
+}
 let logUp = false;
 export function logStick(root) {
   if (mobileLog()) return;
@@ -396,7 +406,7 @@ function fitNow() {
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
   if (!wrap) return;
   hudMeter(fitRoot, true);
-  placeHandles(); rotBtn(); bindRot(); colDrag(wrap); bandFit(fitRoot); tokFit(fitRoot); logStick(fitRoot);
+  placeHandles(); rotBtn(); bindRot(); colDrag(wrap); bandFit(fitRoot); tokFit(fitRoot); logStick(fitRoot); barInk(fitRoot);
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
   document.body.style.setProperty('--ft', Math.max(0, Math.round(wrap.getBoundingClientRect().top)) + 'px');
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));
@@ -414,8 +424,19 @@ const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fitNow, 120); };
 window.addEventListener('resize', fitSoon);
 const TOK_SEL = '.by-tok, .gg-tok, .hx-tok, .rr-tok, .gw-tok';
 export const TOP_BAND = '(min-width: 900px) and (min-height: 860px)';
+export function tellFit(root) {
+  for (const bd of (root || document).querySelectorAll('.gw-band')) {
+    const t = bd.querySelector('.gw-tell'); if (!t) continue;
+    t.style.fontSize = '';
+    const box = [bd, bd.closest('.gw-side'), bd.closest('.panel-body')].find(x => x && x.clientHeight && x.scrollHeight > x.clientHeight + 1);
+    if (!box) continue;
+    let fs = parseFloat(getComputedStyle(t).fontSize) || 14;
+    while (box.scrollHeight > box.clientHeight + 1 && fs > 10) { fs -= 1; t.style.fontSize = fs + 'px'; t.style.lineHeight = '1.35'; }
+  }
+}
 export function bandFit(root) {
   const r = root || document;
+  tellFit(r);
   for (const d of r.querySelectorAll('.mk-duo.top')) {
     const b = d.querySelector(':scope > .gw-side'); if (b) d.style.setProperty('--bh', (b.offsetHeight + 8) + 'px');
     if (window.matchMedia('(max-width: 899px)').matches) {
@@ -458,7 +479,7 @@ export function fitFight(root) {
   fitRO = new ResizeObserver(fitSoon);
   for (const e of root.querySelectorAll('.raid-wrap.playing > .fight-col > section:not(.raid-log-box), :scope > .view-head')) fitRO.observe(e);
 }
-export function unfitFight() { document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); document.body.style.removeProperty('--hdx'); document.body.style.removeProperty('--ft'); fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
+export function unfitFight() { barMO?.disconnect(); barMO = null; barRoot = null; document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); document.body.style.removeProperty('--hdx'); document.body.style.removeProperty('--ft'); fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
 
 const BOSS_ASK = {
   dh: SEA_BOSS.dohaesu.ask,
