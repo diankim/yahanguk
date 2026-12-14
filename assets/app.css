@@ -5796,6 +5796,20 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 }
 .view-head h1 > .bn > .bn-mode { display: none; }
 @media (min-width: 900px), (orientation: landscape) and (max-height: 500px) {
-  .view-host:has(.raid-wrap.playing) > .view-head h1 > .bn > .bn-mode { display: inline; margin-left: 4px; font-size: .62em; font-weight: 600; color: var(--muted); }
+  .view-host:has(.raid-wrap.playing) > .view-head h1 > .bn { display: inline-flex; align-items: center; gap: 8px; }
+  .view-host:has(.raid-wrap.playing) > .view-head h1 > .bn > .bn-mode { display: inline-flex; font-size: 1rem; font-weight: 400; }
   .view-host:has(.raid-wrap.playing) > .view-head h1 > .bn ~ .chip { display: none; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .raid-wrap.playing:has(> .fight-col) { grid-template-columns: minmax(150px, 172px) auto minmax(0, 1fr) clamp(190px, 26vw, 230px) !important; }
+  .raid-wrap.playing:not(.gw-wrap):has(> .fight-col) { grid-template-columns: minmax(150px, 172px) minmax(0, 1fr) clamp(190px, 26vw, 230px) !important; }
+  .raid-wrap.playing:not(.gw-wrap):has(> .fight-col):has(.raid-ring) { grid-template-columns: minmax(150px, 172px) auto minmax(0, 1fr) clamp(190px, 26vw, 230px) !important; }
+  .raid-wrap.playing .raid-members { border: 0 !important; background: transparent !important; padding: 0 !important; }
+  .raid-wrap.playing .raid-members > .panel-body { padding: 0 !important; }
+  .raid-wrap.playing .raid-mem .mem-pick > .mem-top b { font-size: calc(12px * var(--fz, 1)) !important; }
+}
+.coop-list .coop-name { display: inline-flex; align-items: center; gap: 5px; } .coop-list .coop-name .ico { color: var(--gold); flex: none; }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .gw-wrap.map.playing .mk-duo :is(.gg-wrap, .gg-map, .by-wrap, .by-map, .hx-wrap, .hx-info, .hx-map, .sea-wrap, .sea-map, .mk-board) { width: min(34vw, calc((var(--lh) - 40px) * var(--mk-ar, 1))) !important; }
+  .gw-wrap.map.playing .mk-duo svg.gw-map { width: min(34vw, calc((var(--lh, 300px) - 40px) / 0.56)) !important; }
 }
