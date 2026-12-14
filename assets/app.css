@@ -5768,3 +5768,13 @@ body.fight-full.cols-swap .raid-wrap.playing.hud .raid-members .raid-mem { flex:
 .edge-drag:hover::after, .edge-drag:active::after { background: var(--gold); width: 64px; margin-left: -32px; }
 body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .raid-members, body.fight-full.cols-swap .raid-wrap.playing.hud .hud-meter { margin-top: var(--pt, 0px) !important; }
 body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-full.cols-swap .raid-wrap.playing.hud .raid-members { margin-bottom: var(--pb, 0px) !important; }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .raid-wrap.playing > .fight-col-l > .raid-act { border: 0 !important; background: transparent !important; padding: 0 !important; }
+  .raid-wrap.playing > .fight-col-l > .raid-act > .panel-body.hb { padding: 2px 0 0 !important; }
+  .raid-wrap.playing .hb-grid { gap: 3px; grid-auto-rows: minmax(34px, 1fr); }
+  .raid-wrap.playing .hb-grid > .hb-cell { min-height: 34px; }
+}
+@media (max-width: 1099px) and (orientation: portrait) {
+  .raid-wrap.playing > .fight-col-l > .raid-act { border: 0 !important; background: transparent !important; padding-inline: 0 !important; }
+  .raid-wrap.playing .hb-grid { gap: 3px; }
+}

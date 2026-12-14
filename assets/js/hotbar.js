@@ -143,8 +143,9 @@ function apply() {
   if (mobile()) {
     const shown = x => !x.classList.contains('hb-empty') && !(x.classList.contains('hb-item') && x.classList.contains('off'));
     let last = editing ? N - 1 : -1; if (!editing) kids.forEach((x, i) => { if (shown(x)) last = i; });
-    const rows = Math.ceil((last + 1) / cols);
-    kids.forEach((x, i) => { x.classList.toggle('hb-gone', i > last); x.style.setProperty('--hr', rows - Math.floor(i / cols)); x.style.setProperty('--hc', cols - (i % cols)); });
+    const rows = Math.ceil((last + 1) / cols), used = new Set(editing ? kids.map((x, i) => Math.floor(i / cols)) : kids.filter(shown).map(x => Math.floor(kids.indexOf(x) / cols)));
+    const order = [...used].sort((a, b) => a - b), at = new Map(order.map((r, k) => [r, k])), n = order.length || rows;
+    kids.forEach((x, i) => { const r = Math.floor(i / cols); x.classList.toggle('hb-gone', i > last || !at.has(r)); x.style.setProperty('--hr', n - (at.get(r) ?? 0)); x.style.setProperty('--hc', cols - (i % cols)); });
   } else {
     const vis = editing ? [] : kids.filter(x => !x.classList.contains('hb-empty') && !(x.classList.contains('hb-item') && x.classList.contains('off')));
     const rows = Math.ceil(vis.length / cols), base = rows ? Math.floor(vis.length / rows) : 0, more = rows ? vis.length % rows : 0;
