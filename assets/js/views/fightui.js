@@ -45,9 +45,10 @@ const FX_KIND = { ward: 'gd', guard: 'gd', gward: 'gd', taunt: 'gd', cover: 'gd'
 const kindOf = k => `fxk-${FX_KIND[k] || 'nt'}`;
 const tipOf = k => `${FX_NAME[k]} — ${FX_TIP[k] || ''}`;
 export const fxKeys = keys => (keys || []).filter(k => FX_NAME[k]);
-export const fxIcons = keys => fxKeys(keys).map(k => `<i class="fx-i ${kindOf(k)} ${BAD.has(k) ? 'bad' : ''}" data-tip="${esc(tipOf(k))}" aria-label="${esc(FX_NAME[k])}">${icon(FX_ICON[k] || 'spark', 12)}</i>`).join('');
+export const fxIcons = keys => fxKeys(keys).map(k => fxTile(k, 'sm')).join('');
+export const fxTile = (k, sz = '') => `<i class="fx-tile ${sz} ${kindOf(k)} ${BAD.has(k) ? 'bad' : ''}" data-tip="${esc(tipOf(k))}" aria-label="${esc(FX_NAME[k])}">${icon(FX_ICON[k] || 'spark', sz ? 11 : 14)}</i>`;
 export const fxChip = (k, kind = 'ok') => `<span class="chip fx-chip ${kindOf(k)} ${BAD.has(k) ? 'bad' : kind}" data-tip="${esc(tipOf(k))}">${icon(FX_ICON[k] || 'spark', 12)}<span class="fx-nm">${esc(FX_NAME[k])}</span></span>`;
-export const fxChips = (keys, kind) => fxKeys(keys).sort((a, b) => BAD.has(b) - BAD.has(a)).map(k => fxChip(k, kind)).join('');
+export const fxChips = keys => fxKeys(keys).sort((a, b) => BAD.has(b) - BAD.has(a)).map(k => fxTile(k)).join('');
 
 export { bindTips, hideTip } from '../tips.js';
 
@@ -317,11 +318,18 @@ function fitNow() {
 }
 const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fitNow, 120); };
 window.addEventListener('resize', fitSoon);
-const TOK_SEL = '.by-tok, .gg-tok, .hx-tok, .rr-tok';
+const TOK_SEL = '.by-tok, .gg-tok, .hx-tok, .rr-tok, .gw-tok';
 export const TOP_BAND = '(min-width: 900px) and (min-height: 860px)';
 export function bandFit(root) {
   const r = root || document;
-  for (const d of r.querySelectorAll('.mk-duo.top')) { const b = d.querySelector(':scope > .gw-side'); if (b) d.style.setProperty('--bh', (b.offsetHeight + 8) + 'px'); }
+  for (const d of r.querySelectorAll('.mk-duo.top')) {
+    const b = d.querySelector(':scope > .gw-side'); if (b) d.style.setProperty('--bh', (b.offsetHeight + 8) + 'px');
+    if (window.matchMedia('(max-width: 899px)').matches) {
+      const act = r.querySelector('.raid-act'), top = d.getBoundingClientRect().top + (b ? b.offsetHeight + 8 : 0) + window.scrollY;
+      const left = window.innerHeight - (top - window.scrollY) - (act ? act.offsetHeight : 0) - 22;
+      d.style.setProperty('--mapw', Math.max(200, Math.min(d.clientWidth, Math.round(left * 0.94))) + 'px');
+    }
+  }
   const top = window.matchMedia(TOP_BAND).matches;
   for (const pb of r.querySelectorAll('.raid-wrap.hud.playing:not(.gw-wrap) .raid-boss > .panel-body')) {
     const ring = pb.querySelector(':scope > .raid-ring'); if (!ring) continue;
@@ -331,7 +339,7 @@ export function bandFit(root) {
 }
 export function tokFit(root) {
   const want = window.matchMedia('(min-width: 900px)').matches ? 26 : 20;
-  for (const svg of (root || document).querySelectorAll('svg.by-map, svg.gg-map, svg.hx-map, svg.sea-map, svg.rr-svg')) {
+  for (const svg of (root || document).querySelectorAll('svg.by-map, svg.gg-map, svg.hx-map, svg.sea-map, svg.rr-svg, svg.gw-map')) {
     const c = svg.querySelector(`:is(${TOK_SEL}) circle`); if (!c) continue;
     svg.style.setProperty('--tks', '1');
     const w = c.getBoundingClientRect().width; if (!w) continue;

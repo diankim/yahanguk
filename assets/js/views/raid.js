@@ -121,13 +121,13 @@ function build() {
   const playing = me.joined && !me.left && fight;
   document.body.classList.toggle('fight-wide', !!playing); if (!playing) document.body.classList.remove('hud-peek');
   el.innerHTML = `<div class="view-head raid-head"><div><p class="eyebrow">${icon('flag', 14)} ${r.kind === 'final' ? '10장 최종 결전' : '서버 토벌'}${r.region ? ` · ${esc(r.region)}` : ''}</p>
-      <h1>${esc(r.boss)}${me.solo ? soloAidHtml(me.solo.final_dmg ?? me.solo.solo_dmg, me.solo.final_guard ?? 0, me.solo.solo_falls) : ''}${syncHtml(me.sync)} <small>${esc((r.boss_key === 'neol' && NL_STATUS[r.status]) || STATUS[r.status] || '')}</small></h1></div>
+      <h1><span class="bn">${esc(r.boss)}</span>${me.solo ? soloAidHtml(me.solo.final_dmg ?? me.solo.solo_dmg, me.solo.final_guard ?? 0, me.solo.solo_falls) : ''}${syncHtml(me.sync)} <small>${esc((r.boss_key === 'neol' && NL_STATUS[r.status]) || STATUS[r.status] || '')}</small></h1></div>
       <div class="head-actions">${me.joined ? '' : chip('관전 중')}${me.joined && r.kind === 'final' && (fight || r.status === 'signup') ? `<button class="btn small danger raid-forfeit keep-label" id="raid-forfeit">${icon('back', 15)}<span>포기</span></button>` : ''}${me.joined && !me.left && r.kind === 'world' && (fight || r.status === 'signup') ? `<button class="btn small keep-label" id="raid-leave" title="${fight ? '토벌에서 나가기(기여도는 남음)' : '참가 신청 거두기'}" aria-label="${fight ? '토벌에서 퇴장' : '신청 거두기'}">${icon('back', 15)}<span>${fight ? '퇴장' : '신청 거두기'}</span></button>` : ''}${r.kind === 'world' ? `<a class="btn small ghost" href="#/guide">${icon('help', 15)}<span>도움말</span></a>` : ''}</div></div>
     <div class="raid-wrap ${playing ? 'playing' : ''}">
       ${fightCol('l', `<section class="panel raid-boss"><div class="panel-body">
         <p class="raid-time">${timeLine}</p>
         ${r.status === 'signup' && r.kind === 'world' ? sceneHtml() : ''}
-        ${r.status === 'announced' ? '' : `<div class="raid-hp"><div class="bar boss"><span id="raid-hpbar"></span></div><b id="raid-hpnum"></b><span id="raid-phase"></span></div>`}
+        ${r.status === 'announced' ? '' : `<div class="boss-title">${esc(r.boss)}</div><div class="raid-hp"><div class="bar boss"><span id="raid-hpbar"></span><em class="hp-in"><b id="raid-hpnum"></b><i id="raid-phase"></i></em></div></div>`}
         ${r.status === 'announced' || ended ? '' : '<div class="raid-says" id="raid-says" aria-live="polite"></div>'}
         ${fight && r.kind === 'world' ? '<div class="raid-ring" id="raid-ring"></div>' : ''}
         ${forfeitVoteHtml(s.vote)}
@@ -154,7 +154,7 @@ function patch() {
   const hb = $('#raid-hpbar', el); if (hb) hb.style.width = pct + '%';
   const hn = $('#raid-hpnum', el); if (hn) hn.textContent = r.max_hp ? `${fmt.num(r.hp)} / ${fmt.num(r.max_hp)}` : '모이는 중';
   $('.raid-hp .bar', el)?.toggleAttribute('hidden', !r.max_hp);
-  const ph = $('#raid-phase', el); if (ph) ph.innerHTML = r.phase > 1 ? chip(`${r.phase}단계`, 'bad') : '';
+  const ph = $('#raid-phase', el); if (ph) ph.textContent = r.phase > 1 ? `${r.phase}단계` : '';
   const sy = $('#raid-says', el);
   if (sy) {
     const fx = fxChips((r.boss_fx || []).filter(k => BOSS_FX.includes(k)));

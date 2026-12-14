@@ -14,7 +14,7 @@ import { GAMEDATA as GD } from '../gamedata.js';
 import { hexOn, hexBoard, hexGim } from './gw_hex.js';
 import { seaOn, seaBoard, seaGim, seaMemTag, seaState, seaFell, seaDue, seaMoves } from './gw_sea.js';
 import { mkugCells, mkugMimic, mkugMemTag, mkugGim, mkugCue } from './gw_mkug.js';
-import { telSnap, telPlay } from './telfx.js';
+import { telSnap, telPlay, TEL_DEFS, telWave } from './telfx.js';
 import { jobIcon } from '../jobicon.js';
 import { portraitImg } from '../portrait_book.js';
 import { mountHotbar, unmountHotbar } from '../hotbar.js';
@@ -168,12 +168,11 @@ function roundBand(s) {
   const chosen = (s.members || []).filter(m => !m.out && !m.resting && m.acted).length, alive = (s.members || []).filter(m => !m.out && !m.resting).length;
   const myAct = s.my_act ? actName(s, s.my_act) : null;
   const me = (s.members || []).find(m => m.id === s.me), fresh = Date.now() < freshUntil;
-  const turn = !s.joined || !me || me.out || mech.k === 'rest' ? '' : s.my_act ? `<span class="gw-turn done">${icon('check', 13)}<span>${esc(myAct)}</span></span>` : '<span class="gw-turn todo">내 행동 고르기</span>';
+  const turn = !s.joined || !me || me.out || mech.k === 'rest' ? '' : s.my_act ? `<span class="gw-turn done" title="${esc(myAct)}">${icon('check', 13)}<span>${esc(myAct)}</span></span>` : `<span class="gw-turn todo" title="내 행동을 아직 고르지 않았습니다">${icon('hourglass', 13)}</span>`;
   return `<div class="gw-band ${gim ? 'gim' : ''} ${mech.aoe ? 'aoe' : ''} ${fresh ? 'fresh' : ''}">
     <div class="gw-band-top"><span class="gw-round"><b>${f.round}</b>라운드</span>${fresh ? chip('새 라운드', 'warn') : ''}${turn}${gim ? chip('수법', 'bad') : mech.aoe ? chip('기를 모음', 'warn') : ''}${mech.mimic ? chip(mech.stuck ? `${MIMIC[mech.mimic]} · 멈추지 않는 붓` : MIMIC[mech.mimic], mech.mimic === 'hesit' ? 'good' : 'warn') : ''}
-      ${story() ? '' : `<span class="gw-band-time">${icon('hourglass', 13)}<b data-until="${esc(f.round_ends_at)}" data-sec="1">…</b></span>`}
       <span class="gw-chosen muted small">고른 사람 ${chosen}/${alive}</span></div>
-    ${story() ? `<p class="muted small gw-calm">${alive > 1 ? '모두 고르면 다음 라운드로 넘어갑니다 · 1분 안에 안 고르면 방어' : '고르면 다음 라운드로 넘어갑니다 · 마감 없음'}</p>` : '<div class="bar gw-round-bar"><span></span></div>'}
+    ${story() ? `<p class="muted small gw-calm">${alive > 1 ? '모두 고르면 다음 라운드로 넘어갑니다 · 1분 안에 안 고르면 방어' : '고르면 다음 라운드로 넘어갑니다 · 마감 없음'}</p>` : `<div class="bar gw-round-bar"><span></span><em class="bar-time">${icon('hourglass', 12)}<b data-until="${esc(f.round_ends_at)}" data-sec="1">…</b></em></div>`}
     ${s.board?.ugmk ? mkugCue(s) || `<p class="gw-tell">${esc(bossOf().calm)}</p>` : `<p class="gw-tell ${tellSize(mech.tell)}">${esc(mech.tell || bossOf().calm)}</p>`}
     ${mech.k === 'chain' ? `<p class="small">내 손목의 사슬 · <b class="${COLOR[mech.mine] || ''}">${esc(mech.mine || '없음')}</b></p>` : ''}
     <div class="chips raid-bfx">${fxChips(f.bfx)}</div>
@@ -196,16 +195,18 @@ function draw() {
   if (s.none) return drawLobby(s);
   const f = s.fight, me = (s.members || []).find(m => m.id === s.me) || {};
   const pct = f.max_hp ? Math.max(0, Math.min(100, f.hp / f.max_hp * 100)) : 100;
-  const hpRow = `<div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span></div><b>${fmt.num(f.hp)} / ${fmt.num(f.max_hp)}</b></div>`;
+  const bossName = ult() ? esc(s.board?.ug?.board_name || bossOf().name) : bossOf().name;
+  const hpRow = `<div class="boss-title">${bossName}</div><div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><em class="hp-in"><b>${fmt.num(f.hp)} / ${fmt.num(f.max_hp)}</b>${f.status === 'fight' && f.phase ? `<i>${f.phase}단계</i>` : ''}</em></div></div>`;
   const done = ended(), fight = f.status === 'fight';
   if (s.joined || done) clearFightNotes(['gw_invite'], 'fight_id', f.id);
   const cap = s.falls_cap, solo = (s.members || []).length === 1;
   const endState = m => seaState(s, m) || (m.out || m.resting ? '쓰러짐' : '끝까지 버팀');
   const top = mobileLog() && !done, restoreLog = keepLogScroll(el, top);
-  const B = bossOf(), mk = s.boss === 'mukjeok', gg = s.boss === 'gapgwi', by = s.boss === 'baekya', mapped = mk || gg || by || hexOn(s) || seaOn(s);
-  const side = mapped && fight && s.joined && window.matchMedia('(min-width: 900px)').matches, topBand = side && window.matchMedia(TOP_BAND).matches;
+  const B = bossOf(), mk = s.boss === 'mukjeok', gg = s.boss === 'gapgwi', by = s.boss === 'baekya', gwm = (s.boss || 'gwiheo') === 'gwiheo' && !ult() && !hexOn(s), mapped = mk || gg || by || gwm || hexOn(s) || seaOn(s);
+  const landPhone = window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
+  const topBand = mapped && fight && s.joined && !landPhone, side = topBand || (mapped && fight && s.joined && window.matchMedia('(min-width: 900px)').matches);
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('flag', 14)} ${ult() ? `${esc(GD.ultimate?.mode_name || '무용담')}${ugPlace() ? ` · ${esc(ugPlace())}` : ''}` : `${B.arc} · ${B.place}`}</p>
-      <h1>${ult() ? esc(s.board?.ug?.board_name || B.name) : B.name} ${chip(ult() ? (GD.boss?.gwiheo?.modes?.ultimate || '무용담') : modeName(), story() ? 'ok' : 'bad')}${s.solo ? soloAidHtml(s.solo.dmg, s.solo.guard, s.solo.falls) : ''}${syncHtml(s.sync)} <small>${f.status === 'wait' ? '모이는 중' : fight ? `${f.phase}단계 · ${esc(PHASE[f.phase] || '')}` : f.status === 'won' ? B.wonTag || '쓰러뜨림' : B.lostTag || '물러남'}</small></h1></div>
+      <h1><span class="bn">${ult() ? esc(s.board?.ug?.board_name || B.name) : B.name}</span> ${chip(ult() ? (GD.boss?.gwiheo?.modes?.ultimate || '무용담') : modeName(), story() ? 'ok' : 'bad')}${s.solo ? soloAidHtml(s.solo.dmg, s.solo.guard, s.solo.falls) : ''}${syncHtml(s.sync)} <small>${f.status === 'wait' ? '모이는 중' : fight ? `${f.phase}단계 · ${esc(PHASE[f.phase] || '')}` : f.status === 'won' ? B.wonTag || '쓰러뜨림' : B.lostTag || '물러남'}</small></h1></div>
       <div class="head-actions">${mk && s.board && f.status !== 'wait' ? chip(`빛나는 칸 ${(s.board.lit || []).length}/8 · 이름 획 ${s.board.strokes}/${s.board.max}`, s.board.strokes <= 3 ? 'bad' : 'good') : ''}${f.enrage ? chip(`분노 ${f.enrage}`, 'bad') : ''}${fight ? `<span class="muted small">전체 남은 시간 <span data-until="${esc(f.ends_at)}">…</span></span>` : ''}${s.joined && (fight || f.status === 'wait') ? `<button class="btn small danger keep-label" id="gw-forfeit">${icon('back', 15)}<span>포기</span></button>` : ''}</div></div>
     ${!done ? forfeitVoteHtml(s.vote) : ''}
     ${done ? resultHtml(f, s) : ''}
@@ -250,7 +251,22 @@ function inkFight(s, me) {
   fxPrev = cur; fxLog = all.length ? all[all.length - 1].id : fxLog;
 }
 
-const mapHtml = (s, live) => seaOn(s) ? seaBoard(s, live, moveTo) : s.boss === 'mukjeok' ? boardHtml(s, live) : s.boss === 'gapgwi' ? ggHtml(s, live) : s.boss === 'baekya' ? byBoard(s, live) : hexBoard(s, live, moveTo);
+function gwBoard(s) {
+  const f = s.fight || {}, mech = f.mech || {}, ms = (s.members || []).filter(m => !seaFell(s, m.id));
+  const gim = bossOf().mechs.includes(mech.k), due = !!mech.due || (gim && !mech.left);
+  const slots = [[216, 52], [326, 52], [216, 148], [326, 148]];
+  let fx = '';
+  if (mech.aoe) fx += `<g class="gwb-fx wave">${[70, 100, 130].map(y => `<g transform="translate(264 ${y}) scale(1.6)">${telWave(0, 0, 0, due)}</g>`).join('')}</g>`;
+  if (mech.k === 'vortex') fx += `<g class="gwb-fx vortex"><circle class="rip in" cx="264" cy="100" r="70"/><circle class="rip in r2" cx="264" cy="100" r="70"/></g>`;
+  if (mech.k === 'chain') fx += `<g class="gwb-fx chain">${ms.slice(0, 4).map((m, i) => `<path class="hx-chain ${due ? 'due' : ''}" d="M118 100 L${slots[i][0]} ${slots[i][1]}"/>`).join('')}</g>`;
+  if (mech.k === 'name' && mech.target) { const i = ms.slice(0, 4).findIndex(m => m.id === mech.target); if (i >= 0) fx += `<g class="gwb-fx name"><circle class="rip" cx="${slots[i][0]}" cy="${slots[i][1]}" r="22"/><circle class="rip r2" cx="${slots[i][0]}" cy="${slots[i][1]}" r="22"/></g>`; }
+  const toks = ms.slice(0, 4).map((m, i) => { const [x, y] = slots[i]; return `<g data-mid="${esc(m.id)}" class="gw-tok jb-${esc(m.job || '')} ${m.id === s.me ? 'me' : ''} ${m.out || m.resting ? 'rest' : ''}"><circle cx="${x}" cy="${y}" r="13"/>${memTok(m, x, y, 19)}<title>${esc(m.name)}</title></g>`; }).join('');
+  return `<div class="gwb-wrap"><svg class="gw-map ${gim ? 'gim' : ''} ${due ? 'due' : ''}" viewBox="0 0 360 200" role="img" aria-label="${esc(bossOf().place)}">${TEL_DEFS}
+    <rect class="gwb-cell boss" x="6" y="6" width="166" height="188" rx="10"/><rect class="gwb-cell party" x="188" y="6" width="166" height="188" rx="10"/>
+    <circle class="gwb-core" cx="89" cy="92" r="42"/>${icon('oni', 34).replace('<svg ', '<svg x="72" y="66" ').replace('class="ico"', 'class="ico boss-oni"')}<text class="gwb-name" x="89" y="122">${esc(PHASE[f.phase] || '')}</text>
+    ${fx}${toks}</svg></div>`;
+}
+const mapHtml = (s, live) => (s.boss || 'gwiheo') === 'gwiheo' && !ult() && !hexOn(s) ? gwBoard(s) : seaOn(s) ? seaBoard(s, live, moveTo) : s.boss === 'mukjeok' ? boardHtml(s, live) : s.boss === 'gapgwi' ? ggHtml(s, live) : s.boss === 'baekya' ? byBoard(s, live) : hexBoard(s, live, moveTo);
 
 function logHtml(s, me, done) {
   const rows = s.log || [];
@@ -563,8 +579,9 @@ function hoistHints(root) {
     } else band.appendChild(p);
   }
   for (const x of duo.querySelectorAll('.hx-info')) if (!x.children.length) x.remove();
-  const row = parts.filter(Boolean).join('');
+  const bad = parts.filter(x => x.startsWith('<i class="wk-ico')), row = parts.filter(x => x && !x.startsWith('<i class="wk-ico')).join('');
   if (row) band.insertAdjacentHTML('beforeend', `<div class="gw-stat">${row}</div>`);
+  const mine = $('.raid-act .rm-fx', root); if (mine && bad.length) mine.insertAdjacentHTML('afterbegin', bad.join(''));
 }
 function badTags(s, m, o) {
   const b = s.board || {}, f = s.fight || {}, cap = b.fade_stun || 3, T = BAD_TIP;
