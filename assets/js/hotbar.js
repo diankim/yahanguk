@@ -219,17 +219,18 @@ function typing(t) {
   return n === 'TEXTAREA' || n === 'SELECT' || (n === 'INPUT' && !['button', 'checkbox', 'radio', 'range', 'color'].includes(t.type));
 }
 function onKey(e) {
-  const o = cur; if (!o?.root?.isConnected || e.repeat || typing(e.target) || capturing || editing) return;
+  const o = cur; if (!o?.root?.isConnected || typing(e.target) || capturing || editing) return;
+  if (e.repeat) { if (/^F[1-8]$/.test(e.key || '')) e.preventDefault(); return; }
   if (document.querySelector('.modal-backdrop, .ask-layer')) return;
   const c = comboOf(e); if (!c) return;
   const keys = keyMap(), slot = Object.keys(keys).find(k => keys[k] === c);
-  if (!slot) { const f = /^F([1-8])$/.exec(c); if (!f) return; const pk = o.root.querySelectorAll('.raid-mem > li .mem-pick')[Number(f[1]) - 1]; if (!pk) return; e.preventDefault(); pk.click(); return; }
+  if (!slot) { const f = /^F([1-8])$/.exec(c); if (!f) return; e.preventDefault(); e.stopPropagation(); o.root.querySelectorAll('.raid-mem > li .mem-pick')[Number(f[1]) - 1]?.click(); return; }
   const cell = o.root.querySelector(`.raid-act .hb-grid [data-hb-i="${Number(slot.slice(1)) - 1}"]`); if (!cell || cell.classList.contains('hb-empty')) return;
   e.preventDefault();
   cell.classList.add('hb-hit'); setTimeout(() => cell.classList.remove('hb-hit'), 160);
   press(cell);
 }
-document.addEventListener('keydown', onKey);
+document.addEventListener('keydown', onKey, true);
 
 export function mountHotbar(root, o) {
   if (!cur || cur.root !== root) { editing = false; picked = null; }
