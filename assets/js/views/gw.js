@@ -2,7 +2,7 @@ import { rpc, store, esc, icon, fmt, $, $$, toast, nameOf, spOf, myWeaponStyle, 
 import { fightFx } from '../inkfx.js';
 import { GW_DAILY, UG_RESULT, SEA_BOSS, BOT } from '../rules.js';
 import { loading, errorBox, chip } from './common.js';
-import { spearRing, spearInner, spearTitle, isSpear, memTok } from './fightui.js';
+import { spearRing, spearInner, spearTitle, isSpear, memTok, TOP_BAND } from './fightui.js';
 import { hudMeter, hudClear, byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemListHtml, itemGroups, itemTray, resultBox,
   reloadCharacter, ammoHtml, ammoWarn, settleFight, tickUntil, serverClock, mobileLog, newestFirst, keepLogScroll, logRow, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, askPartySize, partyHere, drawLater } from './fightui.js';
 import { clearFightNotes } from '../settings.js';
@@ -203,7 +203,7 @@ function draw() {
   const endState = m => seaState(s, m) || (m.out || m.resting ? '쓰러짐' : '끝까지 버팀');
   const top = mobileLog() && !done, restoreLog = keepLogScroll(el, top);
   const B = bossOf(), mk = s.boss === 'mukjeok', gg = s.boss === 'gapgwi', by = s.boss === 'baekya', mapped = mk || gg || by || hexOn(s) || seaOn(s);
-  const side = mapped && fight && s.joined && window.matchMedia('(min-width: 900px)').matches;
+  const side = mapped && fight && s.joined && window.matchMedia('(min-width: 900px)').matches, topBand = side && window.matchMedia(TOP_BAND).matches;
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('flag', 14)} ${ult() ? `${esc(GD.ultimate?.mode_name || '무용담')}${ugPlace() ? ` · ${esc(ugPlace())}` : ''}` : `${B.arc} · ${B.place}`}</p>
       <h1>${ult() ? esc(s.board?.ug?.board_name || B.name) : B.name} ${chip(ult() ? (GD.boss?.gwiheo?.modes?.ultimate || '무용담') : modeName(), story() ? 'ok' : 'bad')}${s.solo ? soloAidHtml(s.solo.dmg, s.solo.guard, s.solo.falls) : ''}${syncHtml(s.sync)} <small>${f.status === 'wait' ? '모이는 중' : fight ? `${f.phase}단계 · ${esc(PHASE[f.phase] || '')}` : f.status === 'won' ? B.wonTag || '쓰러뜨림' : B.lostTag || '물러남'}</small></h1></div>
       <div class="head-actions">${mk && s.board && f.status !== 'wait' ? chip(`빛나는 칸 ${(s.board.lit || []).length}/8 · 이름 획 ${s.board.strokes}/${s.board.max}`, s.board.strokes <= 3 ? 'bad' : 'good') : ''}${f.enrage ? chip(`분노 ${f.enrage}`, 'bad') : ''}${fight ? `<span class="muted small">전체 남은 시간 <span data-until="${esc(f.ends_at)}">…</span></span>` : ''}${s.joined && (fight || f.status === 'wait') ? `<button class="btn small danger keep-label" id="gw-forfeit">${icon('back', 15)}<span>포기</span></button>` : ''}</div></div>
@@ -215,7 +215,7 @@ function draw() {
             ${f.leader === s.me ? `<button class="btn primary" id="gw-begin">${icon('sword', 16)}<span>지금 시작하기</span></button>` : !s.joined ? `<button class="btn primary" id="gw-join">${icon('flag', 16)}<span>합류하기</span></button>` : `<p class="hint good">${icon('check', 14)} 합류했습니다. 곧 시작합니다.</p>`}${s.joined && s.hold ? holdBox(s.hold) : ''}` : ''}
         ${f.status === 'wait' ? '' : `${hpRow}${side ? '' : ladder(f.phase)}`}
         ${!side && ult() && f.status !== 'wait' ? ugBar(s, f.status === 'fight') : ''}
-        ${mapped && f.status !== 'wait' ? `<div class="mk-duo ${side ? 'side' : ''}">${side ? `<div class="gw-side">${ult() ? ugBar(s, true) : ''}${roundBand(s)}</div>` : fight ? roundBand(s) : ''}${mapHtml(s, fight && s.joined)}</div>` : fight ? roundBand(s) : ''}
+        ${mapped && f.status !== 'wait' ? `<div class="mk-duo ${side ? 'side' : ''} ${topBand ? 'top' : ''}">${side ? `<div class="gw-side">${ult() ? ugBar(s, true) : ''}${roundBand(s)}</div>` : fight ? roundBand(s) : ''}${mapHtml(s, fight && s.joined)}</div>` : fight ? roundBand(s) : ''}
         ${s.boss === 'sealed_lord' && fight && s.board?.pair ? `<p class="small warn">${icon('chain', 13)} 봉인 사슬에 묶인 두 사람: ${(s.board.pair || []).map(id => esc(nameOfMember(s, id))).join(' · ')}</p>` : ''}
       </div></section>
       ${fight && s.joined ? actHtml(s, me) : ''}

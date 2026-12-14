@@ -260,7 +260,7 @@ function fitNow() {
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
   if (!wrap) return;
   hudMeter(fitRoot, true);
-  placeHandles(); tokFit(fitRoot);
+  placeHandles(); bandFit(fitRoot); tokFit(fitRoot);
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
   document.body.style.setProperty('--ft', Math.max(0, Math.round(wrap.getBoundingClientRect().top)) + 'px');
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));
@@ -277,6 +277,17 @@ function fitNow() {
 const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fitNow, 120); };
 window.addEventListener('resize', fitSoon);
 const TOK_SEL = '.by-tok, .gg-tok, .hx-tok, .rr-tok';
+export const TOP_BAND = '(min-width: 900px) and (min-height: 860px)';
+export function bandFit(root) {
+  const r = root || document;
+  for (const d of r.querySelectorAll('.mk-duo.top')) { const b = d.querySelector(':scope > .gw-side'); if (b) d.style.setProperty('--bh', (b.offsetHeight + 8) + 'px'); }
+  const top = window.matchMedia(TOP_BAND).matches;
+  for (const pb of r.querySelectorAll('.raid-wrap.hud.playing:not(.gw-wrap) .raid-boss > .panel-body')) {
+    const ring = pb.querySelector(':scope > .raid-ring'); if (!ring) continue;
+    pb.classList.toggle('top', top);
+    if (top) pb.style.setProperty('--bh', Math.max(0, ring.getBoundingClientRect().top - pb.getBoundingClientRect().top + 8) + 'px');
+  }
+}
 export function tokFit(root) {
   const want = window.matchMedia('(min-width: 900px)').matches ? 26 : 20;
   for (const svg of (root || document).querySelectorAll('svg.by-map, svg.gg-map, svg.hx-map, svg.sea-map, svg.rr-svg')) {
