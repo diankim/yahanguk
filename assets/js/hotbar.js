@@ -2,7 +2,7 @@ import { esc, toast, ask, nameOf, $, $$, icon, openLayer, store, JOBS } from './
 import { load } from './views/common.js';
 import { baseOf, hqOf } from './hq.js';
 import { openItemPick, pickRows } from './views/itempick.js';
-import { battleItems } from './views/fightui.js';
+import { battleItems, SKILL_ICON } from './views/fightui.js';
 import { GW_HEAL } from './views/item.js';
 import { catalogList, catItem } from './views/common.js';
 import { HOTBAR } from './rules.js';
@@ -247,21 +247,30 @@ export function unmountHotbar(root) { if (!cur || cur.root === root) { cur = nul
 const TOK_NAME = { attack: '공격', guard: '방어', brace: '버티기', items: '물품 창', '': '빈칸' };
 export function tokLabel(t) {
   if (t in TOK_NAME) return TOK_NAME[t];
-  if (/^sk\d$/.test(t)) { const c = (GD.coop || []).filter(x => x.job === myJob()).sort((a, b) => a.rank - b.rank)[Number(t.slice(2)) - 1]; return c ? c.name : `협동 기술 ${t.slice(2)}`; }
+  if (/^sk\d$/.test(t)) { const c = myCoop(Number(t.slice(2))); return c ? c.name : `협동 기술 ${t.slice(2)}`; }
   if (/^g\d$/.test(t)) return HOTBAR.specialName(Number(t.slice(1)));
   if (/^q\d$/.test(t)) { const v = qs?.[Number(t.slice(1)) - 1]; return v ? nameOf(baseOf(v)) : `물품 ${t.slice(1)}`; }
   if (t.startsWith('i:')) return nameOf(t.slice(2));
   return t;
 }
 const myJob = () => store.character?.job_key || '-';
+const myCoop = n => (GD.coop || []).filter(x => x.job === myJob()).sort((a, b) => a.rank - b.rank)[n - 1];
+const TOK_ICON = { attack: 'sword', guard: 'shield', brace: 'down', items: 'bag' };
+function tokIco(t) {
+  if (!t) return '';
+  if (TOK_ICON[t]) return `<span class="hk-ico">${icon(TOK_ICON[t], 16)}</span>`;
+  if (/^sk\d$/.test(t)) { const c = myCoop(Number(t.slice(2))); return `<span class="hk-ico">${icon(c && SKILL_ICON[c.id] || 'spark', 16)}</span>`; }
+  const it = t.startsWith('i:') ? t.slice(2) : /^q\d$/.test(t) ? (qs?.[Number(t.slice(1)) - 1] ? baseOf(qs[Number(t.slice(1)) - 1]) : '') : '';
+  return it ? `<span class="hk-ico pot-${potKind(it)}">${icon('potion', 16)}</span>` : '';
+}
 const savedJobs = m => Object.keys(hotbarSaved() || {}).filter(k => k.endsWith('@m') === m).map(k => k.replace(/@m$/, '')).filter(j => j !== myJob() && j !== '-');
 const copyBtn = m => savedJobs(m).length ? `<button type="button" class="btn small" data-hcopy-open="${m ? 'm' : 'p'}">${icon('down', 13)}<span>${esc(HOTBAR.copyLabel)}</span></button>` : '';
 export function keysPanelHtml() {
   const keys = keyMap(), pc = layoutOf(myJob(), false), mo = layoutOf(myJob(), true);
-  const mCell = i => `<button type="button" class="hk-slot hm-slot ${mo[i] === 'attack' ? 'atk' : ''} ${mo[i] ? '' : 'nil'}" data-hm="${i}"><span>${esc(tokLabel(mo[i]))}</span></button>`;
+  const mCell = i => `<button type="button" class="hk-slot hm-slot ${mo[i] === 'attack' ? 'atk' : ''} ${mo[i] ? '' : 'nil'}" data-hm="${i}">${tokIco(mo[i])}<span>${esc(tokLabel(mo[i]))}</span></button>`;
   const mRows = [3, 2, 1, 0].map(r => [3, 2, 1, 0].map(c => mCell(r * 4 + c)).join('')).join('');
   return `<div class="hk-panel"><h4 class="hk-h">PC · 키와 칸 ${helpQ(`${HOTBAR.keysNote} ${HOTBAR.slotNote}`, 'PC 단축키 안내')}</h4>
-    <div class="hk-grid">${Array.from({ length: N }, (_, i) => `<div class="hk-slot hk-pc ${pc[i] === 'attack' ? 'atk' : ''}"><button type="button" class="hk-key" data-hk="k${i + 1}" title="누르고 쓸 키를 누르세요"><kbd>${keys[`k${i + 1}`] ? esc(keyLabel(keys[`k${i + 1}`])) : '없음'}</kbd></button><button type="button" class="hk-what ${pc[i] ? '' : 'nil'}" data-hp="${i}" title="이 칸에 넣을 것 바꾸기">${esc(tokLabel(pc[i]))}</button></div>`).join('')}</div>
+    <div class="hk-grid">${Array.from({ length: N }, (_, i) => `<div class="hk-slot hk-pc ${pc[i] === 'attack' ? 'atk' : ''}"><button type="button" class="hk-key" data-hk="k${i + 1}" title="누르고 쓸 키를 누르세요"><kbd>${keys[`k${i + 1}`] ? esc(keyLabel(keys[`k${i + 1}`])) : '없음'}</kbd></button><button type="button" class="hk-what ${pc[i] ? '' : 'nil'}" data-hp="${i}" title="이 칸에 넣을 것 바꾸기">${tokIco(pc[i])}<span>${esc(tokLabel(pc[i]))}</span></button></div>`).join('')}</div>
     <div class="row-btns"><button type="button" class="btn small" data-hk-reset>${icon('back', 13)}<span>기본 키로</span></button><button type="button" class="btn small" data-hp-reset>${icon('back', 13)}<span>PC 기본 배치로</span></button>${copyBtn(false)}</div>
     <h4 class="hk-h">PC · 파티원 고르기 ${helpQ(HOTBAR.partyKeysNote, '파티원 고르기 안내')}</h4>
     <div class="hk-grid hk-party">${Array.from({ length: 8 }, (_, i) => `<div class="hk-slot hk-pc"><button type="button" class="hk-key" data-hk="p${i + 1}" title="누르고 쓸 키를 누르세요"><kbd>${keys[`p${i + 1}`] ? esc(keyLabel(keys[`p${i + 1}`])) : '없음'}</kbd></button><span class="hk-what nil">파티원 ${i + 1}번</span></div>`).join('')}</div>
