@@ -586,6 +586,7 @@ export const RAID_MAP = {
   weightBand: (who, n) => `고임 무게 · ${who} · 같은 구역 ${n}명`,
 };
 export const HOTBAR = {
+  partyKeysNote: '싸움 화면 파티 명단의 n번째 사람(나 맨 위)을 고릅니다. 협동 기술·물품의 대상이 됩니다. 브라우저 단축키보다 먼저 받습니다(F11·F12처럼 브라우저가 넘기지 않는 키는 못 씁니다). 계정에 저장됩니다.',
   notHere: '이 싸움에서는 쓸 수 없는 물품',
   noneLeft: '지금 쓸 수 없습니다(가진 것이 없거나 다 썼음)',
   editTitle: '단축 막대 배치 바꾸기',

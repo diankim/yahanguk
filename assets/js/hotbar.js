@@ -10,7 +10,9 @@ import { helpQ } from './tips.js';
 
 const potKind = id => { const f = catItem(baseOf(id))?.fx || {}; return f.hp > 0 ? 'hp' : f.sp > 0 ? 'sp' : f.er > 0 ? 'er' : f.mn > 0 ? 'mn' : (f.cures || []).length ? 'cure' : 'etc'; };
 const ORDER_KEY = 'yh-hotbar', KEYS_KEY = 'yh-keys', N = 16;
-export const KEY_DEFAULT = Object.fromEntries(['1', '2', '3', '4', '5', '6', '7', '8', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].map((k, i) => [`k${i + 1}`, k]));
+export const KEY_DEFAULT = Object.fromEntries(['1', '2', '3', '4', '5', '6', '7', '8', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].map((k, i) => [`k${i + 1}`, k]))
+Object.assign(KEY_DEFAULT, Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`p${i + 1}`, `F${i + 1}`])));
+const slotName = x => x[0] === 'p' ? `파티원 ${x.slice(1)}번` : `${x.slice(1)}번 칸`;
 export const LAYOUT_DEFAULT = ['attack', 'guard', 'brace', 'sk1', 'sk2', 'sk3', 'sk4', 'g1', 'g2', 'g3', 'g4', 'q1', 'q2', 'q3', 'q4', 'q5'];
 export const LAYOUT_DEFAULT_M = ['attack', 'guard', 'brace', 'sk1', 'sk2', 'sk3', 'sk4', 'q1', 'q2', 'q3', 'q4', 'q5', 'g1', 'g2', 'g3', 'g4'];
 const mobile = () => matchMedia('(max-width: 1099px)').matches;
@@ -33,7 +35,7 @@ export function comboOf(e) {
   const k = keyName(e.code); if (!k) return null;
   return [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', k].filter(Boolean).join('+');
 }
-export const comboBlocked = c => !c || BLOCKED.has(c);
+export const comboBlocked = c => !c || (BLOCKED.has(c) && !/^F[1-8]$/.test(c));
 const read = k => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && typeof v === 'object' && Object.keys(v).length ? v : null; } catch { return null; } };
 const write = (k, v, save) => {
   try { if (!v || !Object.keys(v).length) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch {}
@@ -220,11 +222,12 @@ function typing(t) {
 }
 function onKey(e) {
   const o = cur; if (!o?.root?.isConnected || typing(e.target) || capturing || editing) return;
-  if (e.repeat) { if (/^F[1-8]$/.test(e.key || '')) e.preventDefault(); return; }
+  if (e.repeat) { const rc = comboOf(e), km = keyMap(); if (rc && Object.keys(km).some(k => k[0] === 'p' && km[k] === rc)) e.preventDefault(); return; }
   if (document.querySelector('.modal-backdrop, .ask-layer')) return;
   const c = comboOf(e); if (!c) return;
   const keys = keyMap(), slot = Object.keys(keys).find(k => keys[k] === c);
-  if (!slot) { const f = /^F([1-8])$/.exec(c); if (!f) return; e.preventDefault(); e.stopPropagation(); o.root.querySelectorAll('.raid-mem > li .mem-pick')[Number(f[1]) - 1]?.click(); return; }
+  if (!slot) return;
+  if (slot[0] === 'p') { e.preventDefault(); e.stopPropagation(); o.root.querySelectorAll('.raid-mem > li .mem-pick')[Number(slot.slice(1)) - 1]?.click(); return; }
   const cell = o.root.querySelector(`.raid-act .hb-grid [data-hb-i="${Number(slot.slice(1)) - 1}"]`); if (!cell || cell.classList.contains('hb-empty')) return;
   e.preventDefault();
   cell.classList.add('hb-hit'); setTimeout(() => cell.classList.remove('hb-hit'), 160);
@@ -259,6 +262,8 @@ export function keysPanelHtml() {
   return `<div class="hk-panel"><h4 class="hk-h">PC · 키와 칸 ${helpQ(`${HOTBAR.keysNote} ${HOTBAR.slotNote}`, 'PC 단축키 안내')}</h4>
     <div class="hk-grid">${Array.from({ length: N }, (_, i) => `<div class="hk-slot hk-pc ${pc[i] === 'attack' ? 'atk' : ''}"><button type="button" class="hk-key" data-hk="k${i + 1}" title="누르고 쓸 키를 누르세요"><kbd>${keys[`k${i + 1}`] ? esc(keyLabel(keys[`k${i + 1}`])) : '없음'}</kbd></button><button type="button" class="hk-what ${pc[i] ? '' : 'nil'}" data-hp="${i}" title="이 칸에 넣을 것 바꾸기">${esc(tokLabel(pc[i]))}</button></div>`).join('')}</div>
     <div class="row-btns"><button type="button" class="btn small" data-hk-reset>${icon('back', 13)}<span>기본 키로</span></button><button type="button" class="btn small" data-hp-reset>${icon('back', 13)}<span>PC 기본 배치로</span></button>${copyBtn(false)}</div>
+    <h4 class="hk-h">PC · 파티원 고르기 ${helpQ(HOTBAR.partyKeysNote, '파티원 고르기 안내')}</h4>
+    <div class="hk-grid hk-party">${Array.from({ length: 8 }, (_, i) => `<div class="hk-slot hk-pc"><button type="button" class="hk-key" data-hk="p${i + 1}" title="누르고 쓸 키를 누르세요"><kbd>${keys[`p${i + 1}`] ? esc(keyLabel(keys[`p${i + 1}`])) : '없음'}</kbd></button><span class="hk-what nil">파티원 ${i + 1}번</span></div>`).join('')}</div>
     <h4 class="hk-h">휴대폰 · 칸 배치 ${helpQ(HOTBAR.mobileNote, '휴대폰 배치 안내')}</h4>
     <div class="hm-wrap"><div class="hm-grid">${mRows}</div></div>
     <div class="row-btns"><button type="button" class="btn small" data-hm-reset>${icon('back', 13)}<span>휴대폰 기본 배치로</span></button>${copyBtn(true)}</div></div>`;
@@ -280,7 +285,7 @@ export function bindKeysPanel(box, redraw) {
       done();
       const k = keyMap(), other = Object.keys(k).find(x => x !== s && k[x] === c);
       if (other) {
-        if (!(await ask(HOTBAR.swapAsk(keyLabel(c), `${other.slice(1)}번 칸`, `${s.slice(1)}번 칸`), { title: '이미 쓰는 키', ok: '서로 바꾸기', cancel: '그만두기' }))) { redraw(); return; }
+        if (!(await ask(HOTBAR.swapAsk(keyLabel(c), slotName(other), slotName(s)), { title: '이미 쓰는 키', ok: '서로 바꾸기', cancel: '그만두기' }))) { redraw(); return; }
         k[other] = k[s];
       }
       k[s] = c; setKeys(k); redraw();
