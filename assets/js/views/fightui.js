@@ -299,7 +299,7 @@ document.addEventListener('click', e => {
 });
 let fitRoot = null, fitRO = null, fitT = null;
 const COL_KEY = 'yh-fight-cols';
-function colLoad() { try { const v = JSON.parse(localStorage.getItem(COL_KEY) || '{}'); for (const k of ['pc', 'rc']) if (v[k]) document.body.style.setProperty(`--${k}`, v[k] + 'px'); } catch { } }
+function colLoad() { try { const v = JSON.parse(localStorage.getItem(COL_KEY) || '{}'); for (const k of ['pc', 'rc', 'ph']) if (v[k]) document.body.style.setProperty(`--${k}`, v[k] + 'px'); } catch { } }
 function colSave(k, px) { try { const v = JSON.parse(localStorage.getItem(COL_KEY) || '{}'); v[k] = px; localStorage.setItem(COL_KEY, JSON.stringify(v)); } catch { } }
 let colLoaded = false;
 function colDrag(wrap) {
@@ -324,6 +324,22 @@ function colDrag(wrap) {
     h.style.left = Math.round(k === 'pc' ? r.left - 7 : r.right + 1) + 'px';
     h.style.top = Math.round(wr.top) + 'px'; h.style.height = Math.round(wr.height) + 'px';
   }
+  const party = wrap.querySelector('.raid-members'), meter = wrap.querySelector('.hud-meter');
+  let v = document.querySelector('.row-drag');
+  if (!on || !party || !meter) { v?.remove(); return; }
+  if (!v) {
+    v = document.createElement('div'); v.className = 'row-drag'; v.title = COL_TIP;
+    v.addEventListener('pointerdown', e => {
+      e.preventDefault(); v.setPointerCapture(e.pointerId);
+      const y0 = e.clientY, p = wrap.querySelector('.raid-members'), start = p ? p.getBoundingClientRect().height : 200;
+      const move = ev => { const px = Math.max(90, Math.min(window.innerHeight - 220, Math.round(start + (ev.clientY - y0)))); document.body.style.setProperty('--ph', px + 'px'); v.dataset.h = px; const q = wrap.querySelector('.raid-members'); if (q) v.style.top = Math.round(q.getBoundingClientRect().bottom + 2) + 'px'; };
+      const up = () => { v.removeEventListener('pointermove', move); v.removeEventListener('pointerup', up); if (v.dataset.h) colSave('ph', +v.dataset.h); fitFight(fitRoot); };
+      v.addEventListener('pointermove', move); v.addEventListener('pointerup', up);
+    });
+    document.body.appendChild(v);
+  }
+  const pr = party.getBoundingClientRect(), mr = meter.getBoundingClientRect();
+  v.style.left = Math.round(pr.left) + 'px'; v.style.width = Math.round(pr.width) + 'px'; v.style.top = Math.round((pr.bottom + mr.top) / 2 - 3) + 'px';
 }
 let logUp = false;
 export function logStick(root) {
@@ -411,7 +427,7 @@ export function fitFight(root) {
   fitRO = new ResizeObserver(fitSoon);
   for (const e of root.querySelectorAll('.raid-wrap.playing > .fight-col > section:not(.raid-log-box), :scope > .view-head')) fitRO.observe(e);
 }
-export function unfitFight() { document.querySelectorAll('.col-drag').forEach(x => x.remove()); document.body.style.removeProperty('--hdx'); document.body.style.removeProperty('--ft'); fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
+export function unfitFight() { document.querySelectorAll('.col-drag, .row-drag').forEach(x => x.remove()); document.body.style.removeProperty('--hdx'); document.body.style.removeProperty('--ft'); fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
 
 const BOSS_ASK = {
   dh: SEA_BOSS.dohaesu.ask,

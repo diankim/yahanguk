@@ -5739,3 +5739,8 @@ body:has(.raid-wrap.playing) .main { padding-top: 6px; }
   .raid-wrap.hud.playing .raid-members .raid-mem .fx-tile.sm, .raid-wrap.hud.playing .raid-members .raid-mem .wk-ico { width: clamp(16px, 4.2cqi, 22px) !important; height: clamp(16px, 4.2cqi, 22px) !important; }
   .raid-wrap.hud.playing .raid-members .raid-mem .wk-ico svg { width: 100% !important; height: 100% !important; }
 }
+.row-drag { position: fixed; z-index: 60; height: 6px; cursor: row-resize; touch-action: none; }
+.row-drag::after { content: ""; position: absolute; top: 2px; left: 50%; width: 44px; height: 2px; margin-left: -22px; border-radius: 2px; background: color-mix(in srgb, var(--muted) 55%, transparent); transition: background .15s; }
+.row-drag:hover::after, .row-drag:active::after { background: var(--gold); width: 80px; margin-left: -40px; }
+body.fight-full[style*="--ph"] .raid-wrap.playing.hud .raid-members { height: var(--ph) !important; max-height: none !important; min-height: 0 !important; overflow: hidden; display: flex; flex-direction: column; }
+body.fight-full[style*="--ph"] .raid-wrap.playing.hud .raid-members > .panel-body { flex: 1 1 0; min-height: 0; overflow-y: auto; }
