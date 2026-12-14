@@ -5546,3 +5546,9 @@ body:has(.raid-wrap.playing) .main { padding-top: 6px; }
 @media (min-width: 1100px) and (hover: hover) {
   .raid-wrap.playing .hb-grid { width: 100%; max-width: none; grid-template-columns: repeat(8, minmax(0, 100px)); justify-content: center; }
 }
+@media (min-width: 900px) {
+  .raid-wrap.hud.gw-wrap.map.playing .mk-duo :is(.gg-wrap, .gg-map) { width: min(100cqw - 218px, 100cqh / 0.62, min(100cqw - 218px, 100cqh) * 1.28) !important; }
+}
+@media (min-width: 900px) and (min-height: 860px) {
+  .raid-wrap.hud.gw-wrap.map.playing .mk-duo.top :is(.gg-wrap, .gg-map) { width: min(100cqw, (100cqh - var(--bh, 150px)) / 0.62, min(100cqw, 100cqh - var(--bh, 150px)) * 1.28) !important; }
+}
