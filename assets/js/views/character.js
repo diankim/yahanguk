@@ -4,7 +4,7 @@ import { load, invalidate, panel, chip, loading, errorBox, MAJOR_FACTIONS, items
 import { openStatus, yohwaOf, yohwaLine, yohwaDowned } from '../hud.js';
 import { focusRegion } from './map.js';
 import { paintTitleDot, markTitlesSeen, dotSeen } from '../titledot.js';
-import { SLOTS, USABLE, openItemInfo, weaponRank } from './item.js';
+import { SLOTS, USABLE, openItemInfo, weaponRank, openJobChange } from './item.js';
 import { factionColor } from '../geo.js';
 import { loadBond, bindTokenRow } from '../bond.js';
 import { hit } from '../changes.js';
@@ -315,7 +315,9 @@ async function growth(body) {
     </div>
     ${panel('신원', `<dl class="kv"><div><dt>이름</dt><dd>${esc(c.character_name)}</dd></div><div><dt>직업</dt><dd>${esc(nameOf(c.job_key))} · ${esc(JOBS[c.job_key]?.trait || '')}</dd></div>
       <div><dt>소속</dt><dd>${esc(nameOf(c.faction_key))}</dd></div><div><dt>대세력</dt><dd>${c.major_faction_id ? `${esc(nameOf(c.major_faction_id))} · 평판 ${fmt.num(c.faction_reputation)}` : '미가입'}</dd></div></dl>
-      <p class="muted small">${esc(IDENTITY_NOTE)}</p>`, { ico: 'idcard' })}`;
+      <p class="muted small">${esc(IDENTITY_NOTE)}</p>
+      <p class="hint" data-jobcd hidden></p>
+      <button class="btn" id="job-change" data-here="직업 바꾸기" data-jobcd="btn" data-jobcd-text="직업 바꾸기">${icon('refresh', 16)}<span>직업 바꾸기</span></button>`, { ico: 'idcard' })}`;
   const sync = () => {
     const left = pts - allocSum(pend);
     $('#al-left', body).textContent = left;
@@ -352,7 +354,7 @@ async function growth(body) {
   const ok = $('#al-ok', body);
   ok.onclick = async () => {
     const list = STATS.filter(([k]) => pend[k]).map(([k, n]) => `${n} +${pend[k]}`).join(' · ');
-    if (!(await ask(`능력치를 이대로 올릴까요? ${list} (포인트 ${allocSum(pend)}점) 한 번 올린 능력치는 환골탈태 서첩 없이는 되돌릴 수 없습니다.`, { title: '능력치 확정', ok: '확정' }))) return;
+    if (!(await ask(`능력치를 이대로 올릴까요? ${list} (포인트 ${allocSum(pend)}점) 한 번 올린 능력치는 세심단 없이는 되돌릴 수 없습니다.`, { title: '능력치 확정', ok: '확정' }))) return;
     guard(ok, async () => {
       const spent = { ...pend };
       pend = {}; saveAlloc(c, pend);
@@ -363,6 +365,7 @@ async function growth(body) {
     });
   };
   sync();
+  const jc = $('#job-change', body); if (jc) jc.onclick = () => openJobChange();
   const save = $('#prof-save', body);
   save.onclick = async () => { if (await ask('전문화를 이대로 정할까요? 3일 동안 다시 바꿀 수 없습니다.', { title: '생활 전문화', ok: '정하기' })) guard(save, () => act('world_set_life_profession_v2', { p_gathering: $('#g-prof', body).value, p_crafting: $('#c-prof', body).value })); };
 }

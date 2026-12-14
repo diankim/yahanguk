@@ -749,7 +749,100 @@ do $$ begin
 end $$;
 select public.world_quest_label_refresh();
 
-update public.world_patch_notes set body = body || E'\n## 12월 14일 업데이트\n- [싸움 화면] 보스 싸움 화면을 게임처럼 새로 짰습니다. 보스 판(이야기판·깊은 판·무용담)·서버 보스·결전이 모두 이 화면을 쓰고, 파티 현장 토벌 화면은 그대로입니다.\n- [싸움 화면] PC는 판을 가운데 크게 두고 왼쪽에 함께 선 이와 피해 기록판, 오른쪽에 통신망(전투 기록은 「전투」 탭), 아래에 단축 막대를 둡니다. 라운드·수법·남은 시간은 판 위 띠에, 보스 체력과 단계는 맨 위 막대 안에 모았습니다.\n- [싸움 화면] 휴대폰은 싸우는 동안 위·아래 막대를 걷고 단축 막대를 오른손 엄지 쪽에 둡니다. 보스 이름 왼쪽 단추로 가로·세로를 바꿉니다.\n- [싸움 화면] 함께 선 이는 이름이 체력 막대에 겹친 한 줄로 보이고, 고른 행동은 오른쪽 위 표시로 보입니다. 위험한 약화는 이름 옆 붉은 기호로 붙고, 누르면 설명이 뜹니다.\n- [싸움 화면] 판의 말과 직업 문양은 판 크기에 맞춰 커지고, 맵 우두머리 자리에 요괴 표식과 이름이 뜹니다. 귀허의 주인 싸움에도 간단한 판을 더했습니다.\n- [싸움 화면] PC 넓은 화면에서 왼쪽 파티·피해 기록판과 오른쪽 칸의 너비, 파티와 기록판의 높이, 위·아래 여백을 끌어서 바꾸고, 파티와 기록판 자리를 맞바꿀 수 있습니다. 이 배치는 기기에만 저장됩니다.\n- [싸움 화면] 함께 선 이 칸 오른쪽 아래 톱니바퀴나 싸움 대기실의 「파티원 정렬」에서 명단 순서를 사람마다 위·아래로 옮깁니다. 나는 늘 맨 위이고, 파티원 고르기 키도 이 차례를 따릅니다. 이 기기에 저장됩니다.\n- [싸움 화면] 전투 기록은 늘 최신 줄이 보이고, 위로 올려 읽는 동안에는 「최신 기록으로」 단추가 뜹니다.\n- [단축 막대] 칸 배치는 직업마다, PC와 휴대폰 따로 정합니다. 물품은 가방에서 골라 넣고, 그 물품을 쓸 수 있는 싸움에서만 눌립니다.\n- [설정] 설정 › 테마에 「싸움 단축키」를 더했습니다. PC 키와 칸, 휴대폰 칸 배치를 화면 그대로 보며 바꾸고, 다른 직업에 저장해 둔 배치를 불러올 수도 있습니다. 함께 선 이를 고르는 키(처음엔 F1~F8, 명단 위에서부터)도 여기서 바꿉니다. 배치와 단축키는 계정에 저장됩니다.\n- [직업 색] 직업 색을 역할별로 나눴습니다. 방패는 파랑, 치유는 초록, 공격은 붉은 계열(근접·원거리·술법끼리 비슷한 빛)입니다.\n- [서버 보스] 사슬 벗은 그림자·엉긴 너울 싸움에 보스를 둘러싼 네 구역을 더했습니다. 맵에서 이웃한 구역을 눌러 옮겨 섭니다.\n- [그림자] 크게 휘두르기는 한 구역을 정면으로 쳐 그 구역에 선 사람이 더 아프게 맞고, 맵에 미리 뜹니다. 검은 낙인은 받는 이와 같은 구역에 선 사람도 조금 맞습니다.\n- [너울] 엇박 해일은 방어가 아니라 자리로 피합니다. 첫 물은 이웃한 두 구역, 되밀린 물은 나머지 두 구역을 덮칩니다. 고임 무게는 표적과 같은 구역에 선 사람이 함께 나눠 집니다.\n- [도움말] 도움말을 패치노트처럼 바꿨습니다. 묶음을 고르면 위에 그 묶음의 글 목록이 여섯 개씩 쪽을 넘기며 뜨고, 고른 글 하나만 아래에 펼쳐집니다. 찾기는 맞는 글을 목록으로 모아 보여 줍니다.\n- [기여도] 혈기사가 피흡으로 채운 체력을 기여도의 버팀 갈래에 셉니다. 맞고 피흡으로 버티는 혈기사의 방패 몫이 제대로 잡힙니다.\n- [퀘스트] 「다시 지피는 큰 부엌」이 잿길 대상 숙소에서 나오지 않는 재료를 모으라고 하던 것을, 숙소에서 나는 붉은 향신 꼬투리로 고쳤습니다.\n'
+do $yh$
+declare d text;
+begin
+  d := pg_get_functiondef('public.world_job_change_rules()'::regprocedure);
+  if position('''cd_min'', 15' in d) = 0 then raise exception 'job rules: cd_min 15 not found'; end if;
+  execute replace(d, '''cd_min'', 15', '''cd_min'', 1');
+
+  d := pg_get_functiondef('public.world_reset_identity(text,text)'::regprocedure);
+  if position('if coalesce((c.inventory ->> ''reset_identity'')::int, 0) < 1 then raise exception ''환골탈태 서첩이 없습니다.''; end if;' in d) = 0 then raise exception 'reset_identity: item check not found'; end if;
+  d := replace(d, '  if coalesce((c.inventory ->> ''reset_identity'')::int, 0) < 1 then raise exception ''환골탈태 서첩이 없습니다.''; end if;' || chr(10), '  perform public.world_travel_guard(''직업 바꾸기'');' || chr(10));
+  if position('         inventory = case when (inventory ->> ''reset_identity'')::int <= 1 then inventory - ''reset_identity'' else jsonb_set(inventory, ''{reset_identity}'', to_jsonb((inventory ->> ''reset_identity'')::int - 1)) end,' || chr(10) in d) = 0 then raise exception 'reset_identity: item take not found'; end if;
+  d := replace(d, '         inventory = case when (inventory ->> ''reset_identity'')::int <= 1 then inventory - ''reset_identity'' else jsonb_set(inventory, ''{reset_identity}'', to_jsonb((inventory ->> ''reset_identity'')::int - 1)) end,' || chr(10), '');
+  d := replace(d, '상태에서는 쓸 수 없습니다.', '상태에서는 직업을 바꿀 수 없습니다.');
+  d := replace(d, '원정 중에는 쓸 수 없습니다.', '원정 중에는 직업을 바꿀 수 없습니다.');
+  d := replace(d, '%분 뒤에 다시 쓸 수 있습니다.', '%분 뒤에 다시 바꿀 수 있습니다.');
+  execute d;
+
+  d := pg_get_functiondef('public.world_shop_refresh(text)'::regprocedure);
+  if position('''ore_pick'', ''reset_identity'',' in d) = 0 then raise exception 'shop_refresh: staple not found'; end if;
+  execute replace(d, '''ore_pick'', ''reset_identity'',', '''ore_pick'', ''reset_stats'',');
+
+  d := pg_get_functiondef('public.world_shop_buy(text,integer)'::regprocedure);
+  if position('if p_item_id = ''reset_identity'' then s.unit_price := (public.world_job_change_rules() ->> ''price_base'')::int + (public.world_job_change_rules() ->> ''price_lv'')::int * c.level; end if;' in d) = 0 then raise exception 'shop_buy: price not found'; end if;
+  execute replace(d, 'if p_item_id = ''reset_identity'' then s.unit_price := (public.world_job_change_rules() ->> ''price_base'')::int + (public.world_job_change_rules() ->> ''price_lv'')::int * c.level; end if;', 'if p_item_id = ''reset_stats'' then s.unit_price := (public.world_job_change_rules() ->> ''price_base'')::int; end if;');
+
+  d := pg_get_functiondef('public.world_shop_snapshot()'::regprocedure);
+  if position('case when ss.item_id = ''reset_identity'' then (public.world_job_change_rules() ->> ''price_base'')::int + (public.world_job_change_rules() ->> ''price_lv'')::int * coalesce((select x.level from public.world_characters x where x.owner_id = public.fn_owner_auth_uid()), 1) else ss.unit_price end' in d) = 0 then raise exception 'shop_snapshot: price not found'; end if;
+  execute replace(d, 'case when ss.item_id = ''reset_identity'' then (public.world_job_change_rules() ->> ''price_base'')::int + (public.world_job_change_rules() ->> ''price_lv'')::int * coalesce((select x.level from public.world_characters x where x.owner_id = public.fn_owner_auth_uid()), 1) else ss.unit_price end', 'case when ss.item_id = ''reset_stats'' then (public.world_job_change_rules() ->> ''price_base'')::int else ss.unit_price end');
+end
+$yh$;
+
+insert into public.world_shop_catalog(shop_id, item_id, base_price)
+select shop_id, 'reset_stats', 500 from public.world_shop_catalog where item_id = 'reset_identity'
+on conflict do nothing;
+delete from public.world_shop_stock where item_id = 'reset_identity';
+insert into public.world_shop_stock(shop_id, item_id, stock, unit_price, refreshed_at)
+select c.shop_id, 'reset_stats', 1, 500, now() from public.world_shop_catalog c where c.item_id = 'reset_stats'
+  and exists (select 1 from public.world_shop_stock s where s.shop_id = c.shop_id)
+on conflict (shop_id, item_id) do update set stock = 1, unit_price = 500;
+delete from public.world_shop_catalog where item_id = 'reset_identity';
+delete from public.world_faction_vault where item_id = 'reset_stats';
+
+do $yh$
+declare x record; n int; v_gil int;
+begin
+  for x in
+    select c.owner_id,
+           coalesce((c.inventory ->> 'reset_identity')::int, 0) + coalesce((select (s.items ->> 'reset_identity')::int from public.world_storage s where s.owner_id = c.owner_id), 0)
+           + coalesce((select sum(o.qty) from public.world_overflow_items o where o.owner_id = c.owner_id and o.item_id = 'reset_identity'), 0) as k
+      from public.world_characters c
+  loop
+    n := x.k;
+    continue when n <= 0;
+    v_gil := 500 * n;
+    update public.world_characters set inventory = inventory - 'reset_identity', gil = gil + v_gil, updated_at = now() where owner_id = x.owner_id;
+    update public.world_storage set items = items - 'reset_identity', updated_at = now() where owner_id = x.owner_id;
+    delete from public.world_overflow_items where owner_id = x.owner_id and item_id = 'reset_identity';
+    insert into public.world_economy_ledger(owner_id, action, currency_delta, sink, details)
+    values (x.owner_id, 'job_scroll_refund', v_gil, false, jsonb_build_object('n', n));
+    insert into public.world_notifications(user_id, kind, title, content, payload)
+    values (x.owner_id, 'guide', '환골탈태 서첩을 전으로 돌려드렸습니다',
+      '직업은 이제 서첩 없이 캐릭터 › 성장 › 신원에서 값 없이 바꿉니다. 가지고 계시던 환골탈태 서첩 ' || n || '장을 ' || v_gil || '전으로 돌려드렸습니다.',
+      jsonb_build_object('tip', 'job_scroll_refund', 'gil', v_gil, 'go', 'char/growth'));
+  end loop;
+end
+$yh$;
+
+create or replace function public.world_fight_guard(p_uid uuid, p_what text)
+ returns void language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
+as $function$
+begin
+  if public.world_my_fight(p_uid) is not null
+     or exists (select 1 from public.world_active_encounters a where a.owner_id = p_uid and not coalesce(a.defeated, false) and not coalesce(a.fled, false) and a.result is null) then
+    raise exception '싸우는 중에는 % 수 없습니다. 싸움을 마치거나 나온 뒤에 하세요.', p_what using hint = 'in_fight';
+  end if;
+end $function$;
+revoke all on function public.world_fight_guard(uuid, text) from public, anon, authenticated;
+
+do $yh$
+declare d text; o text; f text;
+begin
+  foreach f in array array['public.world_reset_identity(text,text)', 'public.world_reset_stats()'] loop
+    d := pg_get_functiondef(f::regprocedure);
+    if position('  if not found then raise exception ''캐릭터를 먼저 만드세요.''; end if;' || chr(10) in d) = 0 then raise exception 'fight guard anchor not found: %', f; end if;
+    d := replace(d, '  if not found then raise exception ''캐릭터를 먼저 만드세요.''; end if;' || chr(10),
+      '  if not found then raise exception ''캐릭터를 먼저 만드세요.''; end if;' || chr(10) || '  perform public.world_fight_guard(uid, ' || case when f like '%identity%' then '''직업을 바꿀''' else '''세심단을 쓸''' end || ');' || chr(10));
+    execute d;
+    select pg_get_userbyid(proowner) into o from pg_proc where oid = f::regprocedure;
+    execute format('grant execute on function public.world_fight_guard(uuid, text) to %I', o);
+  end loop;
+end
+$yh$;
+
+update public.world_patch_notes set body = body || E'\n## 12월 14일 업데이트\n- [싸움 화면] 보스 싸움 화면을 게임처럼 새로 짰습니다. 보스 판(이야기판·깊은 판·무용담)·서버 보스·결전이 모두 이 화면을 쓰고, 파티 현장 토벌 화면은 그대로입니다.\n- [싸움 화면] PC는 판을 가운데 크게 두고 왼쪽에 함께 선 이와 피해 기록판, 오른쪽에 통신망(전투 기록은 「전투」 탭), 아래에 단축 막대를 둡니다. 라운드·수법·남은 시간은 판 위 띠에, 보스 체력과 단계는 맨 위 막대 안에 모았습니다.\n- [싸움 화면] 휴대폰은 싸우는 동안 위·아래 막대를 걷고 단축 막대를 오른손 엄지 쪽에 둡니다. 보스 이름 왼쪽 단추로 가로·세로를 바꿉니다.\n- [싸움 화면] 함께 선 이는 이름이 체력 막대에 겹친 한 줄로 보이고, 고른 행동은 오른쪽 위 표시로 보입니다. 위험한 약화는 이름 옆 붉은 기호로 붙고, 누르면 설명이 뜹니다.\n- [싸움 화면] 판의 말과 직업 문양은 판 크기에 맞춰 커지고, 맵 우두머리 자리에 요괴 표식과 이름이 뜹니다. 귀허의 주인 싸움에도 간단한 판을 더했습니다.\n- [싸움 화면] PC 넓은 화면에서 왼쪽 파티·피해 기록판과 오른쪽 칸의 너비, 파티와 기록판의 높이, 위·아래 여백을 끌어서 바꾸고, 파티와 기록판 자리를 맞바꿀 수 있습니다. 이 배치는 기기에만 저장됩니다.\n- [싸움 화면] 함께 선 이 칸 오른쪽 아래 톱니바퀴나 싸움 대기실의 「파티원 정렬」에서 명단 순서를 사람마다 위·아래로 옮깁니다. 나는 늘 맨 위이고, 파티원 고르기 키도 이 차례를 따릅니다. 이 기기에 저장됩니다.\n- [싸움 화면] 전투 기록은 늘 최신 줄이 보이고, 위로 올려 읽는 동안에는 「최신 기록으로」 단추가 뜹니다.\n- [단축 막대] 칸 배치는 직업마다, PC와 휴대폰 따로 정합니다. 물품은 가방에서 골라 넣고, 그 물품을 쓸 수 있는 싸움에서만 눌립니다.\n- [설정] 설정 › 테마에 「싸움 단축키」를 더했습니다. PC 키와 칸, 휴대폰 칸 배치를 화면 그대로 보며 바꾸고, 다른 직업에 저장해 둔 배치를 불러올 수도 있습니다. 함께 선 이를 고르는 키(처음엔 F1~F8, 명단 위에서부터)도 여기서 바꿉니다. 배치와 단축키는 계정에 저장됩니다.\n- [직업 색] 직업 색을 역할별로 나눴습니다. 방패는 파랑, 치유는 초록, 공격은 붉은 계열(근접·원거리·술법끼리 비슷한 빛)입니다.\n- [서버 보스] 사슬 벗은 그림자·엉긴 너울 싸움에 보스를 둘러싼 네 구역을 더했습니다. 맵에서 이웃한 구역을 눌러 옮겨 섭니다.\n- [그림자] 크게 휘두르기는 한 구역을 정면으로 쳐 그 구역에 선 사람이 더 아프게 맞고, 맵에 미리 뜹니다. 검은 낙인은 받는 이와 같은 구역에 선 사람도 조금 맞습니다.\n- [너울] 엇박 해일은 방어가 아니라 자리로 피합니다. 첫 물은 이웃한 두 구역, 되밀린 물은 나머지 두 구역을 덮칩니다. 고임 무게는 표적과 같은 구역에 선 사람이 함께 나눠 집니다.\n- [도움말] 도움말을 패치노트처럼 바꿨습니다. 묶음을 고르면 위에 그 묶음의 글 목록이 여섯 개씩 쪽을 넘기며 뜨고, 고른 글 하나만 아래에 펼쳐집니다. 찾기는 맞는 글을 목록으로 모아 보여 줍니다.\n- [직업] 환골탈태 서첩을 없애고, 직업은 캐릭터 › 성장 › 신원의 「직업 바꾸기」에서 값 없이 바꿉니다. 바꾼 뒤 1분 동안은 다시 바꿀 수 없고, 싸우는 동안에는 바꿀 수 없습니다. 가지고 계시던 서첩은 한 장에 500전으로 돌려드렸습니다.\n- [세심단] 세력 비고에서 빼고, 모든 안전지대 상점에서 500전에 늘 팝니다. 싸우는 동안에는 쓸 수 없습니다.\n- [기여도] 혈기사가 피흡으로 채운 체력을 기여도의 버팀 갈래에 셉니다. 맞고 피흡으로 버티는 혈기사의 방패 몫이 제대로 잡힙니다.\n- [퀘스트] 「다시 지피는 큰 부엌」이 잿길 대상 숙소에서 나오지 않는 재료를 모으라고 하던 것을, 숙소에서 나는 붉은 향신 꼬투리로 고쳤습니다.\n'
   where note_id = '4.0.0';
 
 insert into public.world_app_meta(key, value, changed_at) values ('db_version', '20261214000000', now())

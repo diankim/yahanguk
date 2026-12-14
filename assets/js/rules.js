@@ -169,7 +169,7 @@ export const idleGain = (k, h) => Math.floor(h * (k === 'rest' ? ID.rest_h : ID.
 export const idleXp = (k, h, level) => Math.floor(h * expHourXp(level) * (ID.xp_pct[k] ?? ID.xp_pct.rest) / 100);
 
 const JC = GD.jobChange || { cd_min: 15 };
-export const IDENTITY_NOTE = `이름과 소속은 바꿀 수 없습니다. 직업은 안전지대 상점에서 파는 「환골탈태 서첩」으로 바꿀 수 있습니다(쓴 뒤 ${JC.cd_min}분 동안은 다시 쓸 수 없음).`;
+export const IDENTITY_NOTE = `이름과 소속은 바꿀 수 없습니다. 직업은 아래 「직업 바꾸기」로 값 없이 바꿀 수 있습니다(바꾼 뒤 ${JC.cd_min}분 동안은 다시 바꿀 수 없고, 싸우는 동안에는 못 바꿈).`;
 const ACT_NAME = { combat: '토벌', explore: '탐색', gather: '채집', craft: '제작', travel: '이동', investigation: '조사', training: '수련', rest: '쉬기', rescue: '구조', story: '이야기' };
 const ACT_ORDER = Object.keys(ACT_NAME);
 export const statusActs = key => { const l = GD.statusActs?.[key]; return l?.length ? [...l].sort((a, b) => ACT_ORDER.indexOf(a) - ACT_ORDER.indexOf(b)).map(k => ACT_NAME[k] || k).join('·') : ''; };
