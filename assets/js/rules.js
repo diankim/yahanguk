@@ -798,3 +798,4 @@ export const ROTATE = { tip: '화면 가로·세로 바꾸기', fail: '이 기�
 export const LOG_JUMP = '최신 기록으로';
 export const COL_TIP = '끌어서 칸 너비 바꾸기';
 export const SWAP_TIP = '파티 칸과 피해 기록판 자리 바꾸기';
+export const EDGE_TIP = '끌어서 위·아래 여백 바꾸기 (두 번 누르면 처음대로)';

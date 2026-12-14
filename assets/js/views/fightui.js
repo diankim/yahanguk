@@ -6,7 +6,7 @@ import { USABLE, fxHtml } from './item.js';
 import { baseOf, isHq, haveOf } from '../hq.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { weakNote } from './battle.js';
-import { SEA_BOSS, BOT, LV_SYNC, NEOL, ROTATE, LOG_JUMP, COL_TIP, SWAP_TIP } from '../rules.js';
+import { SEA_BOSS, BOT, LV_SYNC, NEOL, ROTATE, LOG_JUMP, COL_TIP, SWAP_TIP, EDGE_TIP } from '../rules.js';
 import { partyOrder } from '../partyorder.js';
 const SURE = GD.coopRules?.sure_crit || 2;
 const SP_MAX = GD.spear?.max ?? 5, SP_NAME = GD.spear?.name || '창끝 기세';
@@ -299,7 +299,7 @@ document.addEventListener('click', e => {
 });
 let fitRoot = null, fitRO = null, fitT = null;
 const COL_KEY = 'yh-fight-cols';
-function colLoad() { try { const v = JSON.parse(localStorage.getItem(COL_KEY) || '{}'); for (const k of ['pc', 'rc', 'ph']) if (v[k]) document.body.style.setProperty(`--${k}`, v[k] + 'px'); document.body.classList.toggle('cols-swap', !!v.swap); } catch { } }
+function colLoad() { try { const v = JSON.parse(localStorage.getItem(COL_KEY) || '{}'); for (const k of ['pc', 'rc', 'ph', 'pt', 'pb']) if (v[k]) document.body.style.setProperty(`--${k}`, v[k] + 'px'); document.body.classList.toggle('cols-swap', !!v.swap); } catch { } }
 function colSave(k, px) { try { const v = JSON.parse(localStorage.getItem(COL_KEY) || '{}'); v[k] = px; localStorage.setItem(COL_KEY, JSON.stringify(v)); } catch { } }
 let colLoaded = false;
 function colDrag(wrap) {
@@ -326,7 +326,7 @@ function colDrag(wrap) {
   }
   const party = wrap.querySelector('.raid-members'), meter = wrap.querySelector('.hud-meter');
   let v = document.querySelector('.row-drag');
-  if (!on || !party || !meter) { v?.remove(); return; }
+  if (!on || !party || !meter) { v?.remove(); document.querySelectorAll('.edge-drag').forEach(x => x.remove()); return; }
   const topEl = () => { const a = wrap.querySelector('.raid-members'), b = wrap.querySelector('.hud-meter'); return document.body.classList.contains('cols-swap') ? [b, a] : [a, b]; };
   if (!v) {
     v = document.createElement('div'); v.className = 'row-drag'; v.title = COL_TIP;
@@ -344,6 +344,31 @@ function colDrag(wrap) {
   }
   const [t, bt] = topEl(), pr = t.getBoundingClientRect(), mr = bt.getBoundingClientRect();
   v.style.left = Math.round(pr.left) + 'px'; v.style.width = Math.round(pr.width) + 'px'; v.style.top = Math.round((pr.bottom + mr.top) / 2 - 3) + 'px';
+  for (const [k, top] of [['pt', true], ['pb', false]]) {
+    let e = document.querySelector(`.edge-drag[data-k="${k}"]`);
+    if (!e) {
+      e = document.createElement('div'); e.className = 'edge-drag'; e.dataset.k = k; e.title = EDGE_TIP;
+      e.addEventListener('dblclick', () => { document.body.style.removeProperty(`--${k}`); colSave(k, 0); fitFight(fitRoot); });
+      e.addEventListener('pointerdown', ev => {
+        ev.preventDefault(); e.setPointerCapture(ev.pointerId);
+        const y0 = ev.clientY, start = parseFloat(getComputedStyle(document.body).getPropertyValue(`--${k}`)) || 0;
+        const room = () => { const [a, b] = topEl(); return Math.max(0, start + b.getBoundingClientRect().height - 140); };
+        const lim = room();
+        const move = m => { const d = Math.round(top ? m.clientY - y0 : y0 - m.clientY), px = Math.max(0, Math.min(lim, start + d)); document.body.style.setProperty(`--${k}`, px + 'px'); e.dataset.h = px; place(); };
+        const up = () => { e.removeEventListener('pointermove', move); e.removeEventListener('pointerup', up); if (e.dataset.h) colSave(k, +e.dataset.h); fitFight(fitRoot); };
+        e.addEventListener('pointermove', move); e.addEventListener('pointerup', up);
+      });
+      document.body.appendChild(e);
+    }
+  }
+  place();
+  function place() {
+    const [a, b] = topEl(), ar = a.getBoundingClientRect(), br = b.getBoundingClientRect();
+    const et = document.querySelector('.edge-drag[data-k="pt"]'), eb = document.querySelector('.edge-drag[data-k="pb"]');
+    if (et) { et.style.left = Math.round(ar.left) + 'px'; et.style.width = Math.round(ar.width) + 'px'; et.style.top = Math.round(ar.top - 7) + 'px'; }
+    if (eb) { eb.style.left = Math.round(br.left) + 'px'; eb.style.width = Math.round(br.width) + 'px'; eb.style.top = Math.round(br.bottom + 1) + 'px'; }
+    v.style.top = Math.round((ar.bottom + br.top) / 2 - 3) + 'px';
+  }
 }
 let logUp = false;
 export function logStick(root) {
@@ -431,7 +456,7 @@ export function fitFight(root) {
   fitRO = new ResizeObserver(fitSoon);
   for (const e of root.querySelectorAll('.raid-wrap.playing > .fight-col > section:not(.raid-log-box), :scope > .view-head')) fitRO.observe(e);
 }
-export function unfitFight() { document.querySelectorAll('.col-drag, .row-drag').forEach(x => x.remove()); document.body.style.removeProperty('--hdx'); document.body.style.removeProperty('--ft'); fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
+export function unfitFight() { document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); document.body.style.removeProperty('--hdx'); document.body.style.removeProperty('--ft'); fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
 
 const BOSS_ASK = {
   dh: SEA_BOSS.dohaesu.ask,

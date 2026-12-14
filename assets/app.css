@@ -5763,3 +5763,8 @@ body.fight-full.cols-swap .raid-wrap.playing.hud .raid-members .raid-mem { flex:
 .row-swap { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 20px; height: 20px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-2); color: var(--muted); cursor: pointer; }
 .row-swap:hover { color: var(--gold); border-color: var(--gold); }
 :is(.gg-tok, .by-tok, .hx-tok, .gw-tok).jb-tamer .tok-ico { stroke: #1a1410; }
+.edge-drag { position: fixed; z-index: 60; height: 6px; cursor: ns-resize; touch-action: none; }
+.edge-drag::after { content: ""; position: absolute; top: 2px; left: 50%; width: 28px; height: 2px; margin-left: -14px; border-radius: 2px; background: color-mix(in srgb, var(--muted) 35%, transparent); transition: background .15s, width .15s; }
+.edge-drag:hover::after, .edge-drag:active::after { background: var(--gold); width: 64px; margin-left: -32px; }
+body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .raid-members, body.fight-full.cols-swap .raid-wrap.playing.hud .hud-meter { margin-top: var(--pt, 0px) !important; }
+body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-full.cols-swap .raid-wrap.playing.hud .raid-members { margin-bottom: var(--pb, 0px) !important; }
