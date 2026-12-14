@@ -35,7 +35,7 @@ export async function render(root, sub) {
   subscribe();
   clearInterval(tick); tick = setInterval(countdown, 1000);
 }
-export function destroy() { scene?.stop(); scene = null; unfitFight(); hideTip(); clearTimeout(chargeT); clearTimeout(nlT); bclear('raid'); clearInterval(tick); clearTimeout(timer); el = null; tray.close(); }
+export function destroy() { document.body.classList.remove('fight-wide', 'hud-peek'); scene?.stop(); scene = null; unfitFight(); hideTip(); clearTimeout(chargeT); clearTimeout(nlT); bclear('raid'); clearInterval(tick); clearTimeout(timer); el = null; tray.close(); }
 
 let scene = null;
 async function refresh() {
@@ -117,6 +117,7 @@ function build() {
     : fight ? `${icon('hourglass', 14)} 남은 시간 · <span data-until="${esc(r.ends_at)}">${left(r.ends_at)}</span>`
     : `${icon('check', 14)} ${r.ended_at ? new Date(r.ended_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''} 끝남`;
   const playing = me.joined && !me.left && fight;
+  document.body.classList.toggle('fight-wide', !!playing); if (!playing) document.body.classList.remove('hud-peek');
   el.innerHTML = `<div class="view-head raid-head"><div><p class="eyebrow">${icon('flag', 14)} ${r.kind === 'final' ? '10장 최종 결전' : '서버 토벌'}${r.region ? ` · ${esc(r.region)}` : ''}</p>
       <h1>${esc(r.boss)} <small>${esc((r.boss_key === 'neol' && NL_STATUS[r.status]) || STATUS[r.status] || '')}</small></h1></div>
       <div class="head-actions">${me.joined ? '' : chip('관전 중')}${me.joined && r.kind === 'final' && (fight || r.status === 'signup') ? `<button class="btn small danger raid-forfeit keep-label" id="raid-forfeit">${icon('back', 15)}<span>포기</span></button>` : ''}${me.joined && !me.left && r.kind === 'world' && (fight || r.status === 'signup') ? `<button class="btn small keep-label" id="raid-leave" title="${fight ? '토벌에서 나가기(기여도는 남음)' : '참가 신청 거두기'}" aria-label="${fight ? '토벌에서 퇴장' : '신청 거두기'}">${icon('back', 15)}<span>${fight ? '퇴장' : '신청 거두기'}</span></button>` : ''}${r.kind === 'world' ? `<a class="btn small ghost" href="#/guide">${icon('help', 15)}<span>도움말</span></a>` : ''}</div></div>

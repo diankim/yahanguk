@@ -208,6 +208,7 @@ function fitNow() {
   wrap.style.setProperty('--fit-h', fit + 'px');
   const col = wrap.querySelector(':scope > .fight-col-l'), log = col?.querySelector(':scope > .raid-log-box');
   if (!log) return;
+  if (getComputedStyle(log).position === 'fixed') { if (logPref() == null) log.classList.remove('shut'); return; }
   const gap = parseFloat(getComputedStyle(col).rowGap) || 0;
   const used = [...col.children].filter(x => x !== log).reduce((a, x) => a + x.getBoundingClientRect().height + gap, 0);
   logAuto = fit - used < LOG_MIN;
