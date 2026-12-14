@@ -133,7 +133,8 @@ function apply() {
   const vis = editing ? [] : [...grid.children].filter(x => !x.classList.contains('hb-empty') && !(x.classList.contains('hb-item') && x.classList.contains('off')));
   const cols = Math.max(1, (getComputedStyle(grid).gridTemplateColumns || '').split(' ').filter(Boolean).length);
   const rows = Math.ceil(vis.length / cols), base = rows ? Math.floor(vis.length / rows) : 0, more = rows ? vis.length % rows : 0;
-  for (let r = 0, k = 0; r < rows; r++) { const n = base + (r < more ? 1 : 0); for (let j = 0; j < n; j++, k++) { vis[k].style.setProperty('--hr', r + 1); vis[k].style.setProperty('--hc', cols - n + 1 + j); } }
+  if (matchMedia('(max-width: 1099px)').matches) vis.forEach((x, k) => { x.style.setProperty('--hr', rows - Math.floor(k / cols)); x.style.setProperty('--hc', cols - (k % cols)); });
+  else for (let r = 0, k = 0; r < rows; r++) { const n = base + (r < more ? 1 : 0); for (let j = 0; j < n; j++, k++) { vis[k].style.setProperty('--hr', r + 1); vis[k].style.setProperty('--hc', cols - n + 1 + j); } }
   let gear = panel.querySelector(':scope > .hb-gear');
   if (!gear) { gear = document.createElement('button'); gear.type = 'button'; gear.className = 'hb-gear'; panel.appendChild(gear); }
   gear.innerHTML = icon(editing ? 'check' : 'gear', 15); gear.title = editing ? '배치 바꾸기 마치기' : HOTBAR.editTitle; gear.classList.toggle('on', editing);
