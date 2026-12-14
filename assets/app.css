@@ -5778,3 +5778,7 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .raid-wrap.playing > .fight-col-l > .raid-act { border: 0 !important; background: transparent !important; padding-inline: 0 !important; }
   .raid-wrap.playing .hb-grid { gap: 3px; }
 }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .gw-wrap.map.playing .mk-duo svg.gw-map { width: min(40vw, calc((var(--lh, 300px) - 40px) / 0.56)) !important; height: auto !important; }
+  .raid-wrap.playing .mem-pick > .mem-top { overflow: hidden !important; }
+}
