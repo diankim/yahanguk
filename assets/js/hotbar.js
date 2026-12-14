@@ -6,6 +6,7 @@ import { battleItems } from './views/fightui.js';
 import { GW_HEAL } from './views/item.js';
 import { catalogList } from './views/common.js';
 import { HOTBAR } from './rules.js';
+import { helpQ } from './tips.js';
 
 const ORDER_KEY = 'yh-hotbar', KEYS_KEY = 'yh-keys', N = 16;
 export const KEY_DEFAULT = Object.fromEntries(['1', '2', '3', '4', '5', '6', '7', '8', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].map((k, i) => [`k${i + 1}`, k]));
@@ -246,18 +247,17 @@ export function tokLabel(t) {
 }
 const myJob = () => store.character?.job_key || '-';
 const savedJobs = m => Object.keys(hotbarSaved() || {}).filter(k => k.endsWith('@m') === m).map(k => k.replace(/@m$/, '')).filter(j => j !== myJob() && j !== '-');
-const copyRow = m => { const js = savedJobs(m); return js.length ? `<div class="hk-copy"><span class="muted small">${esc(HOTBAR.copyLabel)}</span>${js.map(j => `<button type="button" class="chip" data-hcopy="${esc(j)}" data-hm-dev="${m ? 'm' : 'p'}">${esc(JOBS[j]?.name || j)}</button>`).join('')}</div>` : ''; };
+const copyBtn = m => savedJobs(m).length ? `<button type="button" class="btn small" data-hcopy-open="${m ? 'm' : 'p'}">${icon('down', 13)}<span>${esc(HOTBAR.copyLabel)}</span></button>` : '';
 export function keysPanelHtml() {
   const keys = keyMap(), pc = layoutOf(myJob(), false), mo = layoutOf(myJob(), true);
   const mCell = i => `<button type="button" class="hk-slot hm-slot ${mo[i] === 'attack' ? 'atk' : ''} ${mo[i] ? '' : 'nil'}" data-hm="${i}"><span>${esc(tokLabel(mo[i]))}</span></button>`;
   const mRows = [3, 2, 1, 0].map(r => [3, 2, 1, 0].map(c => mCell(r * 4 + c)).join('')).join('');
-  return `<div class="hk-panel"><h4 class="hk-h">PC · 키와 칸</h4>
+  return `<div class="hk-panel"><h4 class="hk-h">PC · 키와 칸 ${helpQ(`${HOTBAR.keysNote} ${HOTBAR.slotNote}`, 'PC 단축키 안내')}</h4>
     <div class="hk-grid">${Array.from({ length: N }, (_, i) => `<div class="hk-slot hk-pc ${pc[i] === 'attack' ? 'atk' : ''}"><button type="button" class="hk-key" data-hk="k${i + 1}" title="누르고 쓸 키를 누르세요"><kbd>${keys[`k${i + 1}`] ? esc(keyLabel(keys[`k${i + 1}`])) : '없음'}</kbd></button><button type="button" class="hk-what ${pc[i] ? '' : 'nil'}" data-hp="${i}" title="이 칸에 넣을 것 바꾸기">${esc(tokLabel(pc[i]))}</button></div>`).join('')}</div>
-    <p class="muted small">${esc(HOTBAR.keysNote)} ${esc(HOTBAR.slotNote)}</p>
-    <div class="row-btns"><button type="button" class="btn small" data-hk-reset>${icon('back', 13)}<span>기본 키로</span></button><button type="button" class="btn small" data-hp-reset>${icon('back', 13)}<span>PC 기본 배치로</span></button></div>${copyRow(false)}
-    <h4 class="hk-h">휴대폰 · 칸 배치</h4>
-    <div class="hm-wrap"><div class="hm-grid">${mRows}</div><p class="muted small">${esc(HOTBAR.mobileNote)}</p></div>
-    <div class="row-btns"><button type="button" class="btn small" data-hm-reset>${icon('back', 13)}<span>휴대폰 기본 배치로</span></button></div>${copyRow(true)}</div>`;
+    <div class="row-btns"><button type="button" class="btn small" data-hk-reset>${icon('back', 13)}<span>기본 키로</span></button><button type="button" class="btn small" data-hp-reset>${icon('back', 13)}<span>PC 기본 배치로</span></button>${copyBtn(false)}</div>
+    <h4 class="hk-h">휴대폰 · 칸 배치 ${helpQ(HOTBAR.mobileNote, '휴대폰 배치 안내')}</h4>
+    <div class="hm-wrap"><div class="hm-grid">${mRows}</div></div>
+    <div class="row-btns"><button type="button" class="btn small" data-hm-reset>${icon('back', 13)}<span>휴대폰 기본 배치로</span></button>${copyBtn(true)}</div></div>`;
 }
 export function bindKeysPanel(box, redraw) {
   $$('[data-hk]', box).forEach(b => b.onclick = () => {
@@ -294,10 +294,14 @@ export function bindKeysPanel(box, redraw) {
     });
   };
   pick('data-hm', true); pick('data-hp', false);
-  $$('[data-hcopy]', box).forEach(b => b.onclick = async () => {
-    const j = b.dataset.hcopy, m = b.dataset.hmDev === 'm', name = JOBS[j]?.name || j;
-    if (!(await ask(HOTBAR.copyAsk(name, m ? '휴대폰' : 'PC'), { title: '배치 불러오기', ok: '불러오기' }))) return;
-    saveLayout(myJob(), layoutOf(j, m), m); toast(HOTBAR.copied(name)); redraw();
+  $$('[data-hcopy-open]', box).forEach(b => b.onclick = () => {
+    const m = b.dataset.hcopyOpen === 'm', dev = m ? '휴대폰' : 'PC';
+    const layer = openLayer({ title: `${dev} 배치 불러오기`, body: `<p class="muted small">${esc(HOTBAR.copyPick)}</p><div class="hb-choose">${savedJobs(m).map(j => `<button type="button" class="btn small" data-hcopy="${esc(j)}">${esc(JOBS[j]?.name || j)}</button>`).join('')}</div>` });
+    $$('[data-hcopy]', layer).forEach(c => c.onclick = async () => {
+      const j = c.dataset.hcopy, name = JOBS[j]?.name || j;
+      if (!(await ask(HOTBAR.copyAsk(name, dev), { title: '배치 불러오기', ok: '불러오기' }))) return;
+      saveLayout(myJob(), layoutOf(j, m), m); layer.close?.(); toast(HOTBAR.copied(name)); redraw();
+    });
   });
   const mr = $('[data-hm-reset]', box); if (mr) mr.onclick = () => { saveLayout(myJob(), LAYOUT_DEFAULT_M.slice(), true); redraw(); };
   const pr = $('[data-hp-reset]', box); if (pr) pr.onclick = () => { saveLayout(myJob(), LAYOUT_DEFAULT.slice(), false); redraw(); };
