@@ -93,9 +93,9 @@ function reorderDom(root) {
   byRole(domMembers(root)).forEach(m => ul.append(m.li));
 }
 function orderGear(root) {
-  const body = root?.querySelector('.raid-members > .panel-body'); if (!body || body.querySelector(':scope > .mo-gear')) return;
-  body.insertAdjacentHTML('beforeend', `<button type="button" class="mo-gear" title="${esc(MEM_ORDER.title)}" aria-label="${esc(MEM_ORDER.title)}">${icon('gear', 15)}</button>`);
-  body.querySelector(':scope > .mo-gear').onclick = () => { const list = domMembers(root); if (list.length) memOrderPop(list, null, () => reorderDom(root)); };
+  const ul = root?.querySelector('.raid-members > .panel-body > .raid-mem'); if (!ul || ul.nextElementSibling?.classList.contains('mo-anchor')) return;
+  ul.insertAdjacentHTML('afterend', `<div class="mo-anchor"><button type="button" class="mo-gear" title="${esc(MEM_ORDER.title)}" aria-label="${esc(MEM_ORDER.title)}">${icon('gear', 15)}</button></div>`);
+  ul.nextElementSibling.querySelector('.mo-gear').onclick = () => { const list = domMembers(root); if (list.length) memOrderPop(list, null, () => reorderDom(root)); };
 }
 export async function openMemberOrder() {
   const p = await load('world_party_overview', undefined, { maxAge: 30000 }).catch(() => null), me = store.character?.owner_id;
