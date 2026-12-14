@@ -15,13 +15,15 @@ import { RB_NAME_STYLES } from './realm_cosmetics.js';
 import { DH_NAME_STYLES } from './boss40_cosmetics.js';
 
 const BASE_TABS = [['global', '전체'], ['region', '지역'], ['faction', '세력'], ['party', '파티']];
-const tabsNow = () => circles().length ? [...BASE_TABS, ['circle', '모임']] : BASE_TABS;
+let fightEl = null, fightPrev = null;
+const tabsNow = () => [...(fightEl ? [['fight', '전투']] : []), ...BASE_TABS, ...(circles().length ? [['circle', '모임']] : [])];
 const HINT = {
   global: '모든 조사원에게 보입니다',
   region: '같은 지역에 있는 조사원에게만 보입니다',
   faction: '같은 대세력 소속에게만 보입니다',
   party: '파티원에게만 보입니다',
   circle: '고른 모임의 모임원에게만 보입니다 · 색은 동료 › 모임 › 관리에서 바꿉니다',
+  fight: '',
 };
 let panel, col, fab, tab = 'global', msgs = [], partyMsgs = [], partyPoll, unread = 0;
 let live = false, lastFull = 0, blocked = new Set(), downTypes = [];
@@ -148,7 +150,7 @@ function toggleSheet(open) {
 function badge() { fab.dataset.count = unread ? String(Math.min(unread, 99)) : ''; }
 function renderTabs() {
   const t = tabsNow(), box = $('.chat-tabs', panel);
-  if (!t.some(x => x[0] === tab)) tab = 'global';
+  if (!t.some(x => x[0] === tab)) { tab = 'global'; panel.classList.remove('fight-on'); }
   box.style.setProperty('--n', t.length);
   box.innerHTML = t.map(([k, l]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('');
   paintCircleDots(); paintPartyDot(); paintChanDots();
@@ -156,8 +158,26 @@ function renderTabs() {
 const chanNew = { global: false, region: false, faction: false };
 function paintChanDots() { for (const k of Object.keys(chanNew)) $(`.chat-tabs [data-tab="${k}"]`, panel)?.classList.toggle('has-dot', chanNew[k] && tab !== k); }
 
+export function setFightLog(el) {
+  if (!panel) return false;
+  if (el) {
+    if (fightEl === el && el.parentElement === panel) return true;
+    fightEl = el; el.classList.add('chat-fight');
+    panel.querySelector('.chat-tabs').after(el);
+    if (tab !== 'fight') fightPrev = tab;
+    renderTabs(); switchTab('fight'); return true;
+  }
+  if (!fightEl) return false;
+  fightEl.classList.remove('chat-fight'); if (fightEl.parentElement === panel) fightEl.remove();
+  const was = tab === 'fight'; if (was) tab = fightPrev || 'global';
+  fightEl = null; renderTabs();
+  if (was) switchTab(tab);
+  fightPrev = null; return false;
+}
 function switchTab(t) {
   tab = t; forceEnd = true;
+  panel.classList.toggle('fight-on', t === 'fight');
+  if (t === 'fight') { $$('.chat-tabs button', panel).forEach(b => b.classList.toggle('on', b.dataset.tab === t)); $('#chat-circles', panel).hidden = true; clearInterval(partyPoll); return; }
   if (t in chanNew) { chanNew[t] = false; paintChanDots(); }
   $$('.chat-tabs button', panel).forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   $('#chat-hint', panel).textContent = HINT[t];

@@ -4,9 +4,9 @@ import { baseOf, hqOf } from './hq.js';
 import { openItemPick } from './views/itempick.js';
 import { HOTBAR } from './rules.js';
 
-const ORDER_KEY = 'yh-hotbar', KEYS_KEY = 'yh-keys', N = 18;
-export const KEY_DEFAULT = Object.fromEntries(['1', '2', '3', '4', '5', '6', 'Q', 'W', 'E', 'R', 'T', 'Y', 'A', 'S', 'D', 'F', 'G', 'H'].map((k, i) => [`k${i + 1}`, k]));
-export const LAYOUT_DEFAULT = ['attack', 'guard', 'brace', 'sk1', 'sk2', 'sk3', 'sk4', 'items', 'g1', 'g2', 'g3', 'g4', 'q1', 'q2', 'q3', 'q4', 'q5', 'q6'];
+const ORDER_KEY = 'yh-hotbar', KEYS_KEY = 'yh-keys', N = 16;
+export const KEY_DEFAULT = Object.fromEntries(['1', '2', '3', '4', '5', '6', '7', '8', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'].map((k, i) => [`k${i + 1}`, k]));
+export const LAYOUT_DEFAULT = ['attack', 'guard', 'brace', 'sk1', 'sk2', 'sk3', 'sk4', 'g1', 'g2', 'g3', 'g4', 'q1', 'q2', 'q3', 'q4', 'q5'];
 const SPECIAL = { Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', Backquote: '`', Space: 'Space', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Insert: 'Insert', Delete: 'Delete', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown' };
 const BLOCKED = new Set(['F5', 'F11', 'F12', 'Ctrl+W', 'Ctrl+T', 'Ctrl+N', 'Ctrl+R', 'Ctrl+Shift+W', 'Ctrl+Shift+T', 'Ctrl+Shift+N', 'Ctrl+Shift+R', 'Ctrl+Shift+I', 'Ctrl+Shift+J', 'Ctrl+Shift+C', 'Alt+F4', 'Ctrl+F5', 'Shift+F5', 'Ctrl+Tab', 'Ctrl+L', 'Ctrl+P', 'Ctrl+F']);
 const BLOCKED_CODE = new Set(['Escape', 'Enter', 'NumpadEnter', 'Tab', 'CapsLock', 'ContextMenu', 'MetaLeft', 'MetaRight', 'OSLeft', 'OSRight']);
@@ -91,6 +91,7 @@ function cloneBtn(b) {
   for (const a of [...c.attributes]) if (a.name === 'id' || a.name.startsWith('data-')) c.removeAttribute(a.name);
   c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
   c.disabled = b.disabled; c.type = 'button';
+  if (!c.title) c.title = b.textContent.replace(/\s+/g, ' ').trim();
   return c;
 }
 

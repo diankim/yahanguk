@@ -1,4 +1,5 @@
 import { JOB_PATHS } from '../jobicon.js';
+import { setFightLog } from '../chat.js';
 import { esc, icon, fmt, nameOf, JOBS, brief, $, $$, emit, loadCharacter, openLayer, spOf, scrollAfterModal, ask, store, userScrolledSince } from '../core.js';
 import { itemDesc, catItem, catalogList, load } from './common.js';
 import { USABLE, fxHtml } from './item.js';
@@ -99,7 +100,7 @@ export const fightNums = m => [['준 피해', fmt.num(m.dmg || 0)], ['받은 피
 
 export const ammoHtml = a => a ? `<div class="raid-ammo ${Number(a.n) > 0 ? (Number(a.n) <= 10 ? 'low' : '') : 'out'}" title="남은 ${esc(nameOf(a.id))} · 다 떨어지면 공격 피해가 절반으로 줄어듭니다"><span>${esc(nameOf(a.id))}</span><b>${fmt.num(a.n ?? 0)}</b></div>` : '';
 export const ammoWarn = a => { if (a && !(Number(a.n) > 0)) weakNote('ammo'); };
-export const vitHtml = (label, v, kind, low = false) => `<div class="raid-vit ${kind} ${low ? 'low' : ''}"><span>${esc(label)}</span><b>${fmt.num(v ?? 0)}</b><i class="bar"><i style="width:${Math.max(0, Math.min(100, Number(v) || 0))}%"></i></i></div>`;
+export const vitHtml = (label, v, kind, low = false) => `<div class="raid-vit ${kind} ${low ? 'low' : ''}"><span>${esc(label)}</span><i class="bar"><i style="width:${Math.max(0, Math.min(100, Number(v) || 0))}%"></i><b>${fmt.num(v ?? 0)}</b></i></div>`;
 
 export const coopBtn = (k, data = '') => `<button type="button" class="coop-btn ${!k.unlocked ? 'locked' : ''} ${k.on ? 'on' : ''}" ${data} ${k.why ? 'data-lock="1" disabled' : ''} title="${esc(k.desc || '')}">
   <b>${icon(SKILL_ICON[k.id] || 'spark', 13)}<span class="cb-n">${esc(k.name)}</span></b><small>${esc(k.why || `${spOf()[0]} ${k.cost}`)}${k.target === 'ally' ? ' · 동료' : k.target === 'all' ? ' · 모두' : k.target === 'boss' ? ' · 요괴' : ''}</small></button>`;
@@ -199,14 +200,14 @@ function hudFitMap(wrap) {
   const w = Math.floor(Math.max(180, Math.min(duo.clientWidth - across - 4, (box - others - rest - 12) / ratio, 980)));
   duo.style.setProperty('--hudw', w + 'px');
 }
-export function hudClear() { document.querySelectorAll('#chat-col > .raid-log-box').forEach(x => x.remove()); document.getElementById('chat-col')?.classList.remove('has-flog'); }
+export function hudClear() { setFightLog(null); document.querySelectorAll('#chat-col .raid-log-box').forEach(x => x.remove()); document.getElementById('chat-col')?.classList.remove('has-flog'); }
 export function hudMeter(root, on) {
   const wrap = root?.querySelector?.('.raid-wrap'); if (!wrap) return;
   const host = wrap.querySelector('.dm-host'), mq = q => window.matchMedia(q).matches;
   const wide = !!on && !!host && mq('(min-width: 1100px)'), right = wide && mq('(min-width: 1500px)');
   const chatCol = document.getElementById('chat-col'), inChat = wide && !!chatCol && getComputedStyle(chatCol).display !== 'none' && !document.body.classList.contains('chat-out');
   let log = wrap.querySelector('.raid-log-box');
-  const stray = [...document.querySelectorAll('#chat-col > .raid-log-box')];
+  const stray = [...document.querySelectorAll('#chat-col .raid-log-box')];
   if (!log && stray.length) log = stray.pop();
   stray.forEach(x => { if (x !== log) x.remove(); });
   let sec = wrap.querySelector('.hud-meter'), rcol = wrap.querySelector(':scope > .hud-right');
@@ -216,19 +217,19 @@ export function hudMeter(root, on) {
     if (right) {
       if (!rcol) { rcol = document.createElement('div'); rcol.className = 'hud-right'; wrap.append(rcol); }
       if (sec.parentElement !== rcol) rcol.prepend(sec);
-      if (log) { if (inChat) { if (log.parentElement !== chatCol) chatCol.prepend(log); } else if (log.parentElement !== rcol) rcol.append(log); }
+      if (log && !(inChat && setFightLog(log))) { setFightLog(null); if (log.parentElement !== rcol) rcol.append(log); }
     } else {
       if (sec.parentElement !== wrap) wrap.append(sec);
       rcol?.remove();
       const home = wrap.querySelector('.fight-col-l');
-      if (log) { if (inChat) { if (log.parentElement !== chatCol) chatCol.prepend(log); } else if (home && log.parentElement !== home) home.append(log); }
+      if (log && !(inChat && setFightLog(log))) { setFightLog(null); if (home && log.parentElement !== home) home.append(log); }
     }
   } else {
     const back = wrap.querySelector('.raid-members > .panel-body'); if (back && host && host.parentElement !== back) back.append(host);
     sec?.remove(); rcol?.remove();
-    const home = wrap.querySelector('.fight-col-l'); if (log && home && log.parentElement !== home) home.append(log);
+    setFightLog(null); const home = wrap.querySelector('.fight-col-l'); if (log && home && log.parentElement !== home) home.append(log);
   }
-  chatCol?.classList.toggle('has-flog', !!chatCol?.querySelector(':scope > .raid-log-box'));
+  chatCol?.classList.toggle('has-flog', !!chatCol?.querySelector('.raid-log-box'));
   wrap.classList.toggle('hud', wide);
   wrap.classList.toggle('hud-r', right);
   wrap.classList.toggle('hud-c', wide && !right && inChat);
@@ -255,7 +256,7 @@ function fitNow() {
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));
   wrap.style.setProperty('--fit-h', fit + 'px');
-  if (wrap.classList.contains('hud')) { hudFitMap(wrap); const lg = wrap.querySelector('.raid-log-box') || document.querySelector('#chat-col > .raid-log-box'); if (lg && logPref() == null) lg.classList.remove('shut'); return; }
+  if (wrap.classList.contains('hud')) { hudFitMap(wrap); const lg = wrap.querySelector('.raid-log-box') || document.querySelector('#chat-col .raid-log-box'); if (lg && logPref() == null) lg.classList.remove('shut'); return; }
   const col = wrap.querySelector(':scope > .fight-col-l'), log = col?.querySelector(':scope > .raid-log-box');
   if (!log) return;
   if (getComputedStyle(log).position === 'fixed') { if (logPref() == null) log.classList.remove('shut'); return; }
