@@ -408,10 +408,10 @@ export function bandFit(root) {
 }
 export function tokFit(root) {
   const pc = window.matchMedia('(min-width: 900px)').matches;
-  for (const b of (root || document).querySelectorAll('.mk-board')) { const w = b.getBoundingClientRect().width; b.style.setProperty('--mkw', (pc ? Math.max(26, Math.min(38, Math.round(w / 20))) : 20) + 'px'); }
+  for (const b of (root || document).querySelectorAll('.mk-board')) { const w = b.getBoundingClientRect().width; b.style.setProperty('--mkw', (pc ? Math.max(26, Math.min(64, Math.round(w / 14))) : Math.max(20, Math.min(30, Math.round(w / 13)))) + 'px'); }
   for (const svg of (root || document).querySelectorAll('svg.by-map, svg.gg-map, svg.hx-map, svg.sea-map, svg.rr-svg, svg.gw-map')) {
     const c = svg.querySelector(`:is(${TOK_SEL}) circle`); if (!c) continue;
-    const bw = Math.min(svg.getBoundingClientRect().width, svg.getBoundingClientRect().height * 1.2), want = pc ? Math.max(26, Math.min(38, Math.round(bw / 20))) : 20;
+    const bw = Math.min(svg.getBoundingClientRect().width, svg.getBoundingClientRect().height * 1.2), want = pc ? Math.max(26, Math.min(64, Math.round(bw / 14))) : Math.max(20, Math.min(30, Math.round(bw / 13)));
     svg.style.setProperty('--tks', '1');
     const w = c.getBoundingClientRect().width; if (!w) continue;
     svg.style.setProperty('--tks', (want / w).toFixed(3));
