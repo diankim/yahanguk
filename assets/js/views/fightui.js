@@ -204,7 +204,7 @@ export function hudMeter(root, on) {
   const wrap = root?.querySelector?.('.raid-wrap'); if (!wrap) return;
   const host = wrap.querySelector('.dm-host'), mq = q => window.matchMedia(q).matches;
   const wide = !!on && !!host && mq('(min-width: 1100px)'), right = wide && mq('(min-width: 1500px)');
-  const chatCol = document.getElementById('chat-col'), inChat = wide && !right && !!chatCol && getComputedStyle(chatCol).display !== 'none' && !document.body.classList.contains('chat-out');
+  const chatCol = document.getElementById('chat-col'), inChat = wide && !!chatCol && getComputedStyle(chatCol).display !== 'none' && !document.body.classList.contains('chat-out');
   let log = wrap.querySelector('.raid-log-box');
   const stray = [...document.querySelectorAll('#chat-col > .raid-log-box')];
   if (!log && stray.length) log = stray.pop();
@@ -216,7 +216,7 @@ export function hudMeter(root, on) {
     if (right) {
       if (!rcol) { rcol = document.createElement('div'); rcol.className = 'hud-right'; wrap.append(rcol); }
       if (sec.parentElement !== rcol) rcol.prepend(sec);
-      if (log && log.parentElement !== rcol) rcol.append(log);
+      if (log) { if (inChat) { if (log.parentElement !== chatCol) chatCol.prepend(log); } else if (log.parentElement !== rcol) rcol.append(log); }
     } else {
       if (sec.parentElement !== wrap) wrap.append(sec);
       rcol?.remove();

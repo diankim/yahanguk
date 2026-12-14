@@ -166,7 +166,7 @@ function patch() {
     chargeEnd = r.charge?.secs != null ? Date.now() + r.charge.secs * 1000 : 0; chargeDur = (r.charge?.dur || 8) * 1000;
     chargeTick(); nlTick();
   }
-  const rg = $('#raid-ring', el); if (rg) rg.innerHTML = ringSvg(s.map, members, !!(me.joined && !me.left && r.status === 'fight'), r.boss_key === 'neol' ? '너울' : '그림자');
+  const rg = $('#raid-ring', el); if (rg) rg.innerHTML = ringSvg(s.map, members, !!(me.joined && !me.left && r.status === 'fight'), r.boss_key === 'neol' ? '너울' : '그림자', r.boss_key === 'neol' ? 'ring' : 'square');
   const mc = $('#raid-mcount', el); if (mc) mc.textContent = `${members.length}명`;
   const ml = $('#raid-mem', el); if (ml) ml.innerHTML = membersHtml(members);
   mountMeter($('#raid-meter', el), members, 0, memDetail(members));
