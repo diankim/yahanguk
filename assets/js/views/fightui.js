@@ -6,7 +6,7 @@ import { USABLE, fxHtml } from './item.js';
 import { baseOf, isHq, haveOf } from '../hq.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { weakNote } from './battle.js';
-import { SEA_BOSS, BOT, LV_SYNC, NEOL } from '../rules.js';
+import { SEA_BOSS, BOT, LV_SYNC, NEOL, ROTATE } from '../rules.js';
 import { partyOrder } from '../partyorder.js';
 const SURE = GD.coopRules?.sure_crit || 2;
 const SP_MAX = GD.spear?.max ?? 5, SP_NAME = GD.spear?.name || '창끝 기세';
@@ -73,11 +73,52 @@ const MEM_MARK = { brand: '낙인', grip: '손아귀', nw: '무게', dry: '마�
 export const byRole = list => { const o = partyOrder(), r = j => { const i = o.indexOf(j); return i < 0 ? o.length : i; };
   return (list || []).map((m, i) => [m, i]).sort(([a, i], [b, k]) => r(a.job) - r(b.job) || i - k).map(([m]) => m); };
 const stateMark = st => !st ? '<span class="mem-st"></span>' : /^(골랐음|행동함|내 차례 끝)$/.test(st) ? `<span class="mem-st ok" title="${esc(st)}">${icon('check', 13)}</span>` : /^(고르는 중|기다림|차례 기다림)$/.test(st) ? `<span class="mem-st wait" title="${esc(st)}">${icon('hourglass', 12)}</span>` : `<span class="mem-st txt" title="${esc(st)}">${esc(st)}</span>`;
+const BAD_SVG = {
+  weak: '<path class="wk-g" d="M10 4.2c2.6 0 4.4 1.9 4.4 4.3v5.2l-1.5-1-1.4 1.1-1.5-1.1-1.5 1.1-1.4-1.1-1.5 1V8.5c0-2.4 1.8-4.3 4.4-4.3z"/><path class="wk-e" d="M7.6 9.2l1.4.6M12.4 9.2l-1.4.6"/><path class="wk-d" d="M3.5 15.5l13-11"/>',
+  strong: '<path class="wk-g" d="M10 3.2c2.8 0 4.7 2 4.7 4.6v6.6l-1.6-1.2-1.5 1.3-1.6-1.3-1.6 1.3-1.5-1.3-1.6 1.2V7.8c0-2.6 1.9-4.6 4.7-4.6z"/><circle class="wk-x" cx="8.2" cy="8.4" r="1.1"/><circle class="wk-x" cx="11.8" cy="8.4" r="1.1"/><path class="wk-e" d="M8.6 11.4h2.8"/>',
+  fade: '<circle class="wk-g" cx="10" cy="7" r="3"/><path class="wk-g" d="M4.5 16c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5"/><path class="wk-d" d="M3 3.5l14 13" stroke-dasharray="2 2"/>',
+  stun: '<circle class="wk-g" cx="10" cy="12" r="3.6"/><path class="wk-e" d="M4.5 6.2l1.2-1.2M7 4.2l.4-1.5M10 3.6V2M13 4.2l-.4-1.5M15.5 6.2l-1.2-1.2"/><path class="wk-e" d="M8.2 11.2l1.2 1.2M11.8 11.2l-1.2 1.2"/>',
+  bound: '<path class="wk-g" d="M10 3c2.3 3 3.8 5.2 3.8 7.2A3.8 3.8 0 0 1 6.2 10.2C6.2 8.2 7.7 6 10 3z"/><path class="wk-d" d="M3 13.5h14M3 16h14"/>',
+  nameless: '<rect class="wk-g" x="3.5" y="6" width="13" height="8" rx="1.5"/><path class="wk-e" d="M6 10h8"/><path class="wk-d" d="M3.5 16.5l13-13"/>',
+  chain: '<rect class="wk-g" x="3" y="7.5" width="7" height="5" rx="2.5"/><rect class="wk-g" x="10" y="7.5" width="7" height="5" rx="2.5"/>',
+  blur: '<rect class="wk-g" x="3.5" y="6" width="13" height="8" rx="1.5" stroke-dasharray="2 1.5"/><path class="wk-e" d="M6 10h8" stroke-dasharray="1.5 1.5"/>'
+};
+export function badIcon(k, n, tip, hot = false) {
+  if (!BAD_SVG[k]) return '';
+  return `<i class="wk-ico wk-${k} ${hot ? 'hot' : ''}" data-tip="${esc(tip)}"><svg viewBox="0 0 20 20" aria-hidden="true"><rect class="wk-f" x="1" y="1" width="18" height="18" rx="3"/>${BAD_SVG[k]}</svg>${n ? `<b>${esc(String(n))}</b>` : ''}</i>`;
+}
+export function weakIcon(x, tip) {
+  if (!x?.n) return '';
+  return badIcon(x.strong ? 'strong' : 'weak', x.n > 1 ? x.n : '', tip, !!x.strong);
+}
+const ROT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="14" rx="1.6"/><path d="M11 14.5h2"/><path d="M3.5 13a8.5 8.5 0 0 0 7 8"/><path d="M8.6 21.6l2-.6-.7-2"/><path d="M20.5 11a8.5 8.5 0 0 0-3-6.2"/></svg>';
+function rotBtn() {
+  const h = document.querySelector('.view-host > .view-head h1'); if (!h || h.querySelector('.rot-btn')) return;
+  if (!window.matchMedia('(hover: none)').matches) return;
+  h.insertAdjacentHTML('afterbegin', `<button type="button" class="rot-btn" data-rot title="${ROTATE.tip}" aria-label="${ROTATE.tip}">${ROT_SVG}</button>`);
+}
+let rotBound = false;
+function bindRot() {
+  if (rotBound) return; rotBound = true;
+  document.addEventListener('click', async e => {
+    if (!e.target.closest('[data-rot]')) return;
+    e.preventDefault();
+    const o = screen.orientation, land = window.matchMedia('(orientation: landscape)').matches;
+    try {
+      if (!o?.lock) throw new Error('no');
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+      await o.lock(land ? 'portrait' : 'landscape');
+    } catch {
+      try { if (document.fullscreenElement) await document.exitFullscreen(); } catch { }
+      const t = document.createElement('div'); t.className = 'rot-toast'; t.textContent = ROTATE.fail; document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
+    }
+  });
+}
 export function memberLi(m, o = {}) {
   const mk = Object.keys(MEM_MARK).filter(k => (o.fx || []).includes(k));
   return `<li class="jb-${esc(m.job || '')} ${o.cls || ''} ${o.me ? 'me' : ''} ${o.tgt ? 'tgt' : ''} ${o.sel ? 'sel' : ''} ${o.out ? 'out' : ''} ${o.turn ? 'turn' : ''} ${mk.map(k => `mk-${k}`).join(' ')}">
     <button type="button" class="mem-pick" data-pick="${esc(m.id)}" title="${esc(o.title || `${m.name} · ${m.level ? `Lv${m.level} ` : ''}${jobName(m.job)}`)}">
-      <span class="mem-top"><b>${o.pre || ''}${esc(m.name)}<span class="fx-icons">${fxIcons((o.fx || []).filter(k => !MEM_MARK[k]))}</span></b></span>
+      <span class="mem-top"><b>${o.pre || ''}${esc(m.name)}<span class="fx-icons">${o.tag || ''}${fxIcons((o.fx || []).filter(k => !MEM_MARK[k]))}</span></b></span>
       ${hpBar(o.hp ?? m.hp)}${stateMark(o.state)}
       <small class="mem-sub">${m.bot ? `${BOT.tag} · ` : ''}${o.sub ?? esc(jobName(m.job))}</small>${mk.length ? `<span class="mem-mark">${mk.map(k => `<em class="mm-${k}" title="${esc(FX_NAME[k])}">${MEM_MARK[k]}</em>`).join('')}</span>` : ''}</button></li>`;
 }
@@ -260,7 +301,7 @@ function fitNow() {
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
   if (!wrap) return;
   hudMeter(fitRoot, true);
-  placeHandles(); bandFit(fitRoot); tokFit(fitRoot);
+  placeHandles(); rotBtn(); bindRot(); bandFit(fitRoot); tokFit(fitRoot);
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
   document.body.style.setProperty('--ft', Math.max(0, Math.round(wrap.getBoundingClientRect().top)) + 'px');
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));

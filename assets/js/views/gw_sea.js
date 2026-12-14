@@ -191,7 +191,7 @@ function duBoard(s, live, moveTo) {
   const lines = [Number(b.mine || 0) > 0 ? `<b>${esc(T.ttangul.gim.carry)}</b>` : '', pushCell.size || (tilt && due(tilt)) ? esc(T.ttangul.gim.brace) : '', Number(b.final || 0) > 0 || tilt ? `<b class="bad">${esc(T.ttangul.gim.final(Number(b.final || 0) + (tilt ? 1 : 0)))}</b>` : '',
     shave ? `<b class="bad">${esc(T.ttangul.hz.shave)} ${num(shave)}</b>` : '',
     pw ? `<b class="wm-name">「${esc(pw.name || '')}」</b>${(pw.mine || []).length ? ` · ${pw.mine.map(x => `${x.n}번째 ${x.c}번 칸`).join(', ')}` : ''}${pw.brace ? ` · <b class="bad">${esc(T.ttangul.gim.final(Number(pw.final || 0)))}</b>` : ''}` : ''];
-  return `<div class="sea-wrap"><svg class="sea-map du-map" viewBox="18 20 264 244" role="img" aria-label="${esc(T.ttangul.boss.place)}">${TEL_DEFS}${cells}${marks}${core}${mm.trails.map(t => trailSvg(t, at)).join('')}${toks}${tags}${destMark}</svg>
+  return `<div class="sea-wrap"><svg class="sea-map du-map" viewBox="28 26 244 228" role="img" aria-label="${esc(T.ttangul.boss.place)}">${TEL_DEFS}${cells}${marks}${core}${mm.trails.map(t => trailSvg(t, at)).join('')}${toks}${tags}${destMark}</svg>
     ${hint(s, live, moveTo, lines)}</div>`;
 }
 

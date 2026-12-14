@@ -49,15 +49,15 @@ export function ringSvg(map, members, playing, bossName = RAID_MAP.boss, shape =
   let tokens = '';
   for (const z of [1, 2, 3, 4]) {
     by[z].sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0)).slice(0, 15).forEach((m, i) => {
-      const ring = Math.floor(i / 5), k = i % 5, r = 90 + ring * 19, a = CENTER[z] + (k - 2) * (15 - ring * 2);
-      const [x, y] = sq ? sqAt(z, (k - 2) * (24 - ring * 3), 26 + ring * 22) : pt(r, a).split(' ').map(Number), path = JOB_PATHS[m.job] || '';
+      const ring = Math.floor(i / 5), k = i % 5, r = 97 + ring * 23, a = CENTER[z] + (k - 2) * (1490 / r);
+      const [x, y] = sq ? sqAt(z, (k - 2) * 26, 24 + ring * 24) : pt(r, a).split(' ').map(Number), path = JOB_PATHS[m.job] || '';
       tokens += `<g transform="translate(${x} ${y})"><g class="rr-tok jb-${esc(m.job || '')} ${m.me ? 'me' : ''} ${m.out || m.away || m.resting ? 'out' : ''}"><title>${esc(m.name)}</title><circle r="9.5"></circle>${path ? `<path d="${path}" transform="translate(-6.6 -6.6) scale(.55)"></path>` : ''}</g></g>`;
     });
   }
   const zoneEl = z => {
     const go = playing && me && adjacent(me, z);
-    const [lx, ly] = sq ? sqAt(z, 0, 10) : pt(R1 - 12, CENTER[z]).split(' ').map(Number);
-    const [tx, ty] = sq ? sqAt(z, 0, 76) : pt(R0 + 11, CENTER[z]).split(' ').map(Number);
+    const [lx, ly] = sq ? sqAt(z, 100, 9) : pt(R1 - 9, CENTER[z] + 38).split(' ').map(Number);
+    const [tx, ty] = sq ? sqAt(z, 0, 80) : pt(R0 + 9, CENTER[z] - 30).split(' ').map(Number);
     return `<g class="rr-zone ${cls[z].join(' ')} ${z === me ? 'mine' : ''} ${go ? 'go' : ''}" ${go ? `data-zone="${z}" role="button" aria-label="${esc(RAID_MAP.move(names[z - 1]))}"` : ''}>
       <path d="${sq ? trap(z) : sector(z)}"></path>
       <text class="rr-name" x="${lx}" y="${ly}">${esc(names[z - 1])}</text>

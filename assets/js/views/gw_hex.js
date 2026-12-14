@@ -73,7 +73,7 @@ export function hexBoard(s, live, moveTo) {
   if (dest) { const [x, y] = at(dest); tokens += `<polygon class="hx-destmark" points="${hexPath(x, y, S - 6)}"/>`; }
   const charge = hz.find(h => h.k === 'charge');
   const mechs = (b.mechs || []).map(k => HZ_NAME[k] || k).join(' · ');
-  return `<div class="hx-wrap"><svg class="hx-map" viewBox="0 0 320 292" role="img" aria-label="구중 봉연 벌집 칸">${TEL_DEFS}${cells}${marks}${core}${tokens}</svg>
+  return `<div class="hx-wrap"><svg class="hx-map" viewBox="22 16 276 260" role="img" aria-label="구중 봉연 벌집 칸">${TEL_DEFS}${cells}${marks}${core}${tokens}</svg>
     <div class="hx-info">
       ${charge ? `<div class="hx-charge ${due(charge) ? 'due' : ''}"><span>${icon('spark', 13)} 기운 모으기 · ${due(charge) ? '이번 라운드 끝' : `${charge.left}라운드 뒤`}</span><div class="bar"><span style="width:${Math.min(100, Number(charge.dmg || 0) / Math.max(1, Number(charge.need || 1)) * 100).toFixed(0)}%"></span></div></div>` : ''}
       ${b.line ? `<p class="hx-line">${esc(b.line)}</p>` : ''}

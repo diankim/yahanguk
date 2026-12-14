@@ -5556,3 +5556,52 @@ body:has(.raid-wrap.playing) .main { padding-top: 6px; }
   .gw-wrap.map.playing .mk-duo .mk-wrap { width: min(100cqi - 132px, calc(100svh - 480px)) !important; max-width: none; margin-inline: auto; }
   .gw-wrap.map.playing .mk-duo .mk-wrap .mk-board { width: 100% !important; }
 }
+.jb-artificer { --jt: #2f62d8; --jb: #4a7dea; } .jb-bloodknight { --jt: #1d9ccf; --jb: #45b8e6; }
+.jb-medic { --jt: #2fa856; --jb: #46c46c; } .jb-formation { --jt: #8bbb2c; --jb: #a3d03f; }
+.jb-scout { --jt: #d8352f; --jb: #ec4a42; } .jb-spearman { --jt: #e0701f; --jb: #f08a36; } .jb-tamer { --jt: #c98a1a; --jb: #e0a530; }
+.jb-exorcist { --jt: #d2477f; --jb: #e8649a; } .jb-sealmaster { --jt: #a63fbf; --jb: #c060d8; } .jb-analyst { --jt: #8e2430; --jb: #c23a4a; }
+.mk-who.jb-medic, .mk-who.jb-formation, .mk-who.jb-tamer { color: #10140c; }
+.mk-who.jb-artificer, .mk-who.jb-bloodknight, .mk-who.jb-scout, .mk-who.jb-spearman, .mk-who.jb-exorcist, .mk-who.jb-sealmaster, .mk-who.jb-analyst { color: #fff; }
+
+.wk-ico { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 3px; vertical-align: -5px; flex: none; cursor: help; font-style: normal; }
+.wk-ico svg { width: 20px; height: 20px; overflow: visible; }
+.wk-ico .wk-f { fill: #4a0a10; stroke: #ff3d3d; stroke-width: 1.6; }
+.wk-ico .wk-g { fill: none; stroke: #ffd6d6; stroke-width: 1.5; stroke-linejoin: round; }
+.wk-ico .wk-e { fill: none; stroke: #ffd6d6; stroke-width: 1.4; stroke-linecap: round; }
+.wk-ico .wk-d { fill: none; stroke: #ff3d3d; stroke-width: 2; stroke-linecap: round; }
+.wk-ico .wk-x { fill: #ff3d3d; }
+.wk-ico.wk-strong .wk-f, .wk-ico.wk-stun .wk-f, .wk-ico.wk-nameless .wk-f { fill: #3a0820; stroke: #c040ff; }
+.wk-ico.wk-strong .wk-d, .wk-ico.wk-strong .wk-x, .wk-ico.wk-stun .wk-d, .wk-ico.wk-nameless .wk-d { stroke: #d860ff; fill: #d860ff; }
+.wk-ico.wk-strong .wk-g, .wk-ico.wk-nameless .wk-g { fill: none; }
+.wk-ico.hot { animation: wk-hot 1s ease-in-out infinite; border-radius: 4px; }
+@keyframes wk-hot { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 50, 50, .0); } 50% { box-shadow: 0 0 0 3px rgba(255, 50, 50, .55); } }
+.wk-ico > b { position: absolute; right: -5px; bottom: -5px; min-width: 13px; height: 13px; padding: 0 2px; border-radius: 7px; background: #ff3d3d; color: #fff; font-size: 9px; line-height: 13px; font-weight: 800; text-align: center; box-sizing: border-box; }
+.raid-wrap .fx-icons { display: inline-flex; align-items: center; gap: 2px; flex-wrap: nowrap; }
+
+.gw-stat { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
+.gw-st { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); cursor: help; font-size: calc(12.5px * var(--fz, 1)); white-space: nowrap; max-width: 100%; }
+.gw-st .ico { width: 14px; height: 14px; color: var(--gold); flex: none; }
+.gw-st b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.gw-st.bad { border-color: #ff3d3d; background: #4a0a10; color: #ffd6d6; }
+.gw-st.bad .ico { color: #ff6060; }
+.gw-stat .wk-ico { width: 24px; height: 24px; margin: 0; }
+.gw-stat .wk-ico svg { width: 24px; height: 24px; }
+.ug-wipe small { font-size: .7em; font-weight: 500; opacity: .75; margin-left: 1px; }
+
+.rot-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: 0 6px 0 0; padding: 0; border-radius: 7px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); vertical-align: middle; cursor: pointer; }
+.rot-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.rot-toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 9999; max-width: min(92vw, 420px); padding: 10px 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 13px; }
+@media (hover: hover) { .rot-btn { display: none; } }
+@media (max-width: 1099px) and (orientation: portrait) {
+  .gw-wrap.map.playing .mk-duo :is(.by-wrap, .by-map, .hx-wrap, .hx-map, .sea-wrap, .sea-map, .mk-wrap) { width: min(100cqi - 132px, calc(100svh - 440px)) !important; }
+}
+.raid-mem .mem-top, .raid-mem .mem-top > b { overflow: visible; }
+.raid-mem .mem-top > b { display: inline-flex; align-items: center; min-width: 0; }
+.raid-mem .wk-ico { width: 17px; height: 17px; margin-left: 4px; vertical-align: -4px; }
+.raid-mem .wk-ico svg { width: 17px; height: 17px; }
+.raid-mem .wk-ico > b { right: -6px; bottom: -4px; min-width: 12px; height: 12px; line-height: 12px; font-size: 8.5px; }
+@media (max-width: 899px) {
+  .view-host:has(> .raid-wrap.playing) > .view-head h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .view-host:has(> .raid-wrap.playing) > .view-head .head-actions > .muted { display: none; }
+  .rot-btn { width: 26px; height: 26px; margin-right: 4px; }
+}
