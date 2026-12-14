@@ -2660,7 +2660,7 @@ export function render(el, arg) {
     gpage = Math.min(Math.max(0, gpage), pages - 1);
     const pg = $('#g-pager', el);
     pg.hidden = pages < 2;
-    pg.innerHTML = `<button class="btn small ghost" data-gpg="-1" ${gpage <= 0 ? 'disabled' : ''}>${icon('back', 14)}<span>앞</span></button><small class="muted">${gpage + 1} / ${pages}</small><button class="btn small ghost" data-gpg="1" ${gpage >= pages - 1 ? 'disabled' : ''}><span>뒤</span>${icon('chevron', 14)}</button>`;
+    pg.innerHTML = `<button class="btn small ghost" data-gpg="-1" ${gpage <= 0 ? 'disabled' : ''}>${icon('back', 14)}<span>이전</span></button><small class="muted">${gpage + 1} / ${pages}</small><button class="btn small ghost" data-gpg="1" ${gpage >= pages - 1 ? 'disabled' : ''}><span>다음</span>${icon('chevron', 14)}</button>`;
     info.textContent = q ? (list.length ? `「${gq.trim()}」 찾은 항목 ${list.length}개` : `「${gq.trim()}」에 맞는 항목이 없습니다. 다른 말로 찾아보세요.`) : '';
     rows.innerHTML = list.slice(gpage * GPAGE, gpage * GPAGE + GPAGE).map((id, k, _, i = gpage * GPAGE + k) => `<li><button class="gb-row ${id === gid ? 'on' : ''}" data-gid="${esc(id)}"><span class="gb-n">${i + 1}</span><b>${esc(byId[id][1])}</b>${q ? `<small class="muted">${esc(groupOf(id)?.[1] || '')}</small>` : ''}</button></li>`).join('');
     if (!gid) { post.hidden = true; post.innerHTML = ''; return; }
