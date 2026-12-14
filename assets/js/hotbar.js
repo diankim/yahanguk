@@ -130,6 +130,9 @@ function apply() {
     el.insertAdjacentHTML('afterbegin', kb);
     return el;
   }));
+  const vis = editing ? [] : [...grid.children].filter(x => !x.classList.contains('hb-empty') && !(x.classList.contains('hb-item') && x.classList.contains('off')));
+  const rows = Math.ceil(vis.length / 6), base = rows ? Math.floor(vis.length / rows) : 0, more = rows ? vis.length % rows : 0;
+  for (let r = 0, k = 0; r < rows; r++) { const n = base + (r < more ? 1 : 0); for (let j = 0; j < n; j++, k++) { vis[k].style.setProperty('--hr', r + 1); vis[k].style.setProperty('--hc', 7 - n + j); } }
   let gear = panel.querySelector(':scope > .hb-gear');
   if (!gear) { gear = document.createElement('button'); gear.type = 'button'; gear.className = 'hb-gear'; panel.appendChild(gear); }
   gear.innerHTML = icon(editing ? 'check' : 'gear', 15); gear.title = editing ? '배치 바꾸기 마치기' : HOTBAR.editTitle; gear.classList.toggle('on', editing);

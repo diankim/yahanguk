@@ -2456,7 +2456,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .raid-mem .bar > span { background: var(--hp); } .raid-mem .bar.low > span { background: var(--bad); }
 .mem-pick { all: unset; cursor: pointer; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
 .mem-pick:disabled { cursor: default; } .mem-pick small { color: var(--muted); font-size: calc(11.5px * var(--fz, 1)); }
-.raid-log { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; display: grid; gap: 2px; font-size: calc(13px * var(--fz, 1)); }
+.raid-log { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; display: grid; gap: 2px; align-content: start; font-size: calc(13px * var(--fz, 1)); }
 .raid-log li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; }
 .raid-log li.muted, .raid-log li.no-time { display: block; }
 .raid-log time { color: var(--muted); font-size: calc(11.5px * var(--fz, 1)); font-variant-numeric: tabular-nums; }
@@ -5253,4 +5253,14 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   .raid-wrap.hud:not(.gw-wrap) .raid-boss .raid-ring { display: contents; }
   .raid-wrap.hud:not(.gw-wrap) .raid-boss .raid-ring .rr-svg { grid-column: 2; grid-row: 1 / span 12; width: min(58cqw, calc(100cqh - 24px)); align-self: start; }
   .raid-wrap.hud:not(.gw-wrap) .raid-boss .raid-ring :is(.rr-hint, .rr-tags) { grid-column: 1; justify-content: flex-start; text-align: left; margin-top: 4px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .raid-wrap.playing:has(> .fight-col) { grid-template-rows: auto auto minmax(0, 1fr); }
+  .raid-wrap.playing > .fight-col-l > .raid-act { align-self: end; }
+  .hb-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .hb-grid > .hb-cell { grid-row: var(--hr, auto); grid-column: var(--hc, auto); min-height: 42px; }
+  .hb-edit .hb-grid > .hb-cell { grid-row: auto; grid-column: auto; }
+}
+@media (max-width: 1099px) and (orientation: portrait) {
+  .raid-wrap.playing:not(.gw-wrap) .raid-ring .rr-svg { width: clamp(170px, calc(100svh - var(--ring-room, 600px)), 380px); }
 }
