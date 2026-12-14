@@ -572,14 +572,14 @@ export const HOTBAR = {
   editTitle: '단축 막대 배치 바꾸기',
   editTip: '칸 둘을 차례로 누르면 자리가 바뀝니다 · 같은 칸을 두 번 누르면 넣을 것을 고릅니다',
   chooseNote: '특수 칸에는 그 판에서만 쓰는 행동(이번만·값·명부 등)이 차례로 들어옵니다. 특수 칸보다 행동이 많으면 남는 빈칸에 이어서 들어옵니다.',
-  pickNote: '체력·정신·영력 회복품만 싸움에서 쓸 수 있습니다(귀허류 싸움은 체력 회복품만). 「물품 1~5」 칸은 상태판 단축 칸을 따릅니다.',
+  pickNote: '체력·정신·영력 회복품만 싸움에서 쓸 수 있습니다(귀허류 싸움은 체력 회복품만). 「물품 1~6」 칸은 상태판 단축 칸을 따릅니다.',
   specialName: n => `특수 ${n}`,
   specialTip: '그 판에서만 쓰는 행동이 나오면 여기에 뜹니다',
   keysNote: '칸을 누른 뒤 쓸 키를 누르세요. Shift·Ctrl·Alt와 함께 눌러도 됩니다. Esc는 그만두기, Backspace는 키 지우기. 글자를 치는 칸에 있을 때는 단축키가 듣지 않습니다. Esc·Enter·Tab·F5·F11·F12·Ctrl+W/T/N/R 같은 브라우저 키는 쓸 수 없습니다.',
   pressKey: '키를 누르세요',
   blocked: k => `「${k}」는 브라우저나 게임이 쓰는 키라 지정할 수 없습니다.`,
   swapAsk: (k, a, b) => `「${k}」 키는 이미 ${a}에 쓰고 있습니다.\n${b}과(와) 서로 키를 바꿀까요?`,
-  resetKeysAsk: '모든 단축키를 처음 키(1~8, Q~I)로 돌립니다.',
+  resetKeysAsk: '모든 단축키를 처음 키(1~6, Q~Y, A~H)로 돌립니다.',
 };
 export const PARTY_ORDER = ['artificer', 'bloodknight', 'medic', 'formation', 'analyst', 'spearman', 'scout', 'tamer', 'exorcist', 'sealmaster'];
 export const BOT = (() => {

@@ -5004,6 +5004,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   .raid-wrap.hud > .fight-col-l > .raid-boss { grid-area: boss; min-height: 0; overflow-y: auto; }
   .raid-wrap.hud > .fight-col-l > .raid-act { grid-area: act; min-width: 0; }
   .raid-wrap.hud > .fight-col-l > .raid-log-box { grid-area: log; order: 0; min-height: 0; contain: size; }
+  .raid-wrap.hud:not(.gw-wrap) > .fight-col-l > .raid-log-box { min-height: 160px; }
   .raid-wrap.hud > .fight-col-l > .raid-log-box.shut { contain: none; align-self: end; }
   .raid-wrap.hud > .fight-col-r > .raid-members { grid-area: party; min-height: 0; overflow-y: auto; display: block; }
   .raid-wrap.hud > .fight-col-r > .raid-members > .panel-body { display: block; }
@@ -5021,11 +5022,9 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   .raid-wrap.hud .raid-act .panel-body.hb > .raid-me > .raid-mine { grid-column: auto; align-self: center; }
 }
 @media (min-width: 1100px) {
-  .raid-wrap.playing.hud:not(.gw-wrap):has(> .fight-col) { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "party boss meter" "party log meter" "party act meter"; }
 }
 @media (min-width: 1100px) and (max-width: 1499px) {
-  .raid-wrap.playing.hud:not(.gw-wrap):has(> .fight-col) { grid-template-columns: minmax(170px, 210px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: "party boss" "party meter" "party log" "party act"; }
-  .raid-wrap.hud:not(.gw-wrap) > .hud-meter > .panel-head { display: none; }
+  .raid-wrap.hud:not(.gw-wrap) > .fight-col-r > .raid-members { max-height: 58vh; }
   .raid-wrap.playing.hud:has(> .fight-col) { grid-template-columns: minmax(170px, 210px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "party boss" "meter boss" "log act"; }
   .raid-wrap.hud.gw-wrap > .fight-col-r > .raid-members { max-height: 46vh; }
   .raid-wrap.hud > .hud-meter > .panel-head { display: none; }
@@ -5045,7 +5044,8 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .raid-act .panel-body.hb > :is(.raid-buttons, .raid-coopbox, .gw-gim) { display: none !important; }
 .hb-gear { position: absolute; top: 6px; right: 8px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--muted); cursor: pointer; }
 .hb-gear:hover, .hb-gear.on { color: var(--gold); border-color: var(--gold); }
-.hb-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.hb-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+@media (max-width: 1099px), (hover: none) { .hb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hb-grid > .hb-empty { display: none; } }
 .hb-cell { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 50px; margin: 0; padding: 13px 3px 3px; border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font: inherit; font-size: calc(12px * var(--fz, 1)); line-height: 1.2; text-align: center; overflow: hidden; cursor: pointer; }
 .hb-cell > :not(kbd), .hb-cell b, .hb-cell span, .hb-cell small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hb-cell > b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-weight: 600; }
@@ -5118,9 +5118,11 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   .raid-wrap.playing > .fight-col-r > .raid-members .mem-pick { padding: 3px 5px; gap: 1px; }
   .raid-act .panel-body.hb > .raid-me { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 6px; margin: 0; }
   .raid-act .panel-body.hb > .raid-me > :not(.raid-vit) { display: none; }
-  .hb-cell { min-height: 38px; padding: 2px 1px; font-size: calc(11px * var(--fz, 1)); }
+  .hb-cell, .hb-cell.btn { flex-direction: row; gap: 4px; min-height: 30px; padding: 2px 4px; font-size: calc(11.5px * var(--fz, 1)); }
+  .hb-cell > b { flex-direction: row; gap: 4px; }
   .hb-cell small { display: none; }
   .hb-cell.hb-item small { display: block; }
+  .hb-cell.hb-item.off { display: none; }
   .hb-grid { gap: 3px; }
   .hb-gear { top: 3px; right: 4px; width: 24px; height: 24px; }
   body:has(.raid-wrap.playing) .dmeter { right: auto; left: 0; top: auto; bottom: 46px; flex-direction: row-reverse; }
@@ -5128,7 +5130,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   body:has(.raid-wrap.playing) .chat-fab { right: auto; left: 0; top: auto; bottom: 4px; border-radius: 0 6px 6px 0; border-right: 1px solid var(--line); border-left: 0; }
 }
 .hk-panel { display: grid; gap: 10px; }
-.hk-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; max-width: 640px; }
+.hk-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; max-width: 480px; }
 .hk-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 44px; padding: 2px; border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--muted); font: inherit; font-size: calc(11px * var(--fz, 1)); cursor: pointer; min-width: 0; }
 .hk-slot kbd { color: var(--text); font: 600 calc(13px * var(--fz, 1)) var(--font-sheet, sans-serif); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hk-slot.wait { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface)); }
