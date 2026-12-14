@@ -5339,7 +5339,6 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .bs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 10px; align-items: start; }
 .bs-grid .panel, .bs-pop { min-width: 0; }
 .bs-wrap .chips, .bs-pop .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.bs-wrap .chip[data-need] { opacity: .55; }
 .bs-wrap .bar, .bs-pop .bar { height: 8px; background: var(--line, #444); border-radius: 4px; overflow: hidden; }
 .bs-wrap .bar i, .bs-pop .bar i { display: block; height: 100%; background: var(--gold, #e0b44a); }
 .bs-hots { position: absolute; inset: 0; pointer-events: none; z-index: 1; }

@@ -70,6 +70,28 @@ function onAct(p) {
   }
 }
 
+function emoteList(to) {
+  const r = snap.rules || {}, ord = r.emote_order || [], rank = k => { const i = ord.indexOf(k); return i < 0 ? ord.length : i; };
+  return Object.entries(r.emotes || {}).filter(([, e]) => !!e.to === to).sort(([a], [b]) => rank(a) - rank(b));
+}
+function openEmotePop(id) {
+  const f = (snap.folks?.list || []).find(x => x.id === id && !x.me); if (!f) return;
+  target = id; paint();
+  const sel = $('[data-bs-to]', el); if (sel) sel.value = id;
+  const on = snap.here && snap.me?.seat;
+  const lay = openLayer({ title: BEAST.toTitle(f.name), body: `<div class="bs-pop">${on ? '' : `<p class="muted small">${esc(BEAST.toNeedSeat)}</p>`}<div class="chips bs-to-chips">${emoteList(true).map(([k, e]) => `<button class="chip" data-bs-toem="${k}" ${on ? '' : 'disabled'}>${esc(e.name)}</button>`).join('')}</div></div>` });
+  lay.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-bs-toem]'); if (!b) return;
+    const k = b.dataset.bsToem; lay.close();
+    doAct('emote', { key: k, to: id }, () => { const s = spots.find(x => x.f.me); if (s) fx.push({ key: FX_OF(k), x: s.x, y: s.y, until: Date.now() + 2400 }); });
+  });
+}
+function folkAt(px, py, r = 1) {
+  let best = null, bd = 1e9; const hw = Math.max(14, 20 * r), dn = Math.max(6, 12 * r);
+  for (const s of spots) { if (s.f.me) continue; const [x, y] = iso(s.x + .5, s.y + .5); if (px < x - hw || px > x + hw || py < y - 46 || py > y + dn) continue; const d = Math.abs(px - x) + Math.abs(py - (y - 20)); if (d < bd) { bd = d; best = s; } }
+  return best?.f.id || null;
+}
+
 function seatOf(f) { return snap.seats?.[f.id] || 'walk'; }
 
 function paint() {
@@ -101,10 +123,9 @@ const fold = (key, title, body, { sum = '', open = false, help = '' } = {}) =>
 function section(key) {
   const r = snap.rules || {}, me = snap.me || {}, care = snap.care || {}, stages = r.stages || [], st = Math.max(0, care.stage || 0);
   if (key === 'emote') {
-    const others = (snap.folks?.list || []).filter(f => !f.me);
-    const ord = r.emote_order || [], rank = k => { const i = ord.indexOf(k); return i < 0 ? ord.length : i; };
-    const emotes = Object.entries(r.emotes || {}).sort(([a], [b]) => rank(a) - rank(b)).map(([k, e]) => `<button class="chip" data-bs-emote="${k}" ${snap.here && me.seat ? '' : 'disabled'} ${e.to && !target ? 'data-need="1"' : ''}>${esc(e.name)}</button>`).join('');
-    return `<p class="small">${esc(BEAST.target)} <select data-bs-to><option value="">${esc(BEAST.noTarget)}</option>${others.map(f => `<option value="${f.id}" ${f.id === target ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></p><div class="chips">${emotes}</div>`;
+    const others = (snap.folks?.list || []).filter(f => !f.me), on = snap.here && me.seat, tn = others.find(f => f.id === target)?.name;
+    const emotes = emoteList(false).map(([k, e]) => `<button class="chip" data-bs-emote="${k}" ${on ? '' : 'disabled'}>${esc(e.name)}</button>`).join('');
+    return `<p class="small">${esc(BEAST.target)} <select data-bs-to><option value="">${esc(BEAST.noTarget)}</option>${others.map(f => `<option value="${f.id}" ${f.id === target ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select>${tn ? ` <button class="btn small" data-bs-topop ${on ? '' : 'disabled'}>${esc(BEAST.toEmote(tn))}</button>` : ''}</p><p class="muted small">${esc(BEAST.toTip)}</p><div class="chips">${emotes}</div>`;
   }
   if (key === 'seats') {
     const seats = Object.entries(r.seats || {}).map(([k, t]) => `<button class="chip ${me.seat === k ? 'accent' : ''}" data-bs-seat="${k}" ${snap.here ? '' : 'disabled'}>${esc(t)}</button>`).join('');
@@ -172,14 +193,14 @@ function draw() {
   cv = $('.bs-scene canvas', el);
   const hl = $('.bs-hl', el)?.getContext('2d');
   const zm = $('.bs-zoom', el), fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * CROP.w, (e.clientY - b.top) / b.height * CROP.h, CROP.w / b.width]; };
   if (hl && zm && fine) {
     let cur = null;
-    const at = e => { const b = cv.getBoundingClientRect(); return hotAt((e.clientX - b.left) / b.width * CROP.w, (e.clientY - b.top) / b.height * CROP.h); };
     const set = k => { if (k === cur) return; cur = k; paintHot(hl, k); zm.classList.toggle('bs-pt', !!k); $$('.bs-hot', el).forEach(b => b.classList.toggle('on', b.dataset.bsHot === k)); };
-    zm.addEventListener('mousemove', e => set(e.target.closest('[data-bs-hot]')?.dataset.bsHot || at(e)));
+    zm.addEventListener('mousemove', e => { if (e.target.closest('[data-bs-hot]')) return set(e.target.closest('[data-bs-hot]').dataset.bsHot); const p = at(e); if (folkAt(...p)) { set(null); zm.classList.add('bs-pt'); return; } set(hotAt(...p)); });
     zm.addEventListener('mouseleave', () => set(null));
-    zm.addEventListener('click', e => { if (e.target.closest('[data-bs-hot]')) return; const k = at(e); if (k) openPop(k); });
   }
+  if (zm) zm.addEventListener('click', e => { const p = at(e), who = folkAt(...p); if (who) { e.stopPropagation(); return openEmotePop(who); } if (e.target.closest('[data-bs-hot]') || !fine) return; const k = hotAt(...p); if (k) openPop(k); });
   if (hl) $$('.bs-hot', el).forEach(b => { b.addEventListener('focus', () => paintHot(hl, b.dataset.bsHot)); b.addEventListener('blur', () => paintHot(hl, null)); });
   if (pop && !pop.lay.isConnected) pop = null;
   if (pop) { const box = $('.bs-pop-in', pop.lay); if (box) box.innerHTML = section(pop.key); }
@@ -204,7 +225,8 @@ async function onClick(e) {
   if (t.closest('[data-bs-map]')) { const { focusRegion } = await import('./map.js'); focusRegion(t.closest('[data-bs-map]').dataset.bsMap); location.hash = '#/map'; return; }
   const seat = t.closest('[data-bs-seat]'); if (seat) return doAct('seat', { seat: seat.dataset.bsSeat });
   const em = t.closest('[data-bs-emote]');
-  if (em) { const k = em.dataset.bsEmote, to = snap.rules?.emotes?.[k]?.to; if (to && !target) return toast(BEAST.pickTarget, 'error'); return doAct('emote', { key: k, to: to ? target : null }, () => { const s = spots.find(x => x.f.me); if (s) { fx.push({ key: FX_OF(k), x: s.x, y: s.y, until: Date.now() + 2400 }); } }); }
+  if (em) { const k = em.dataset.bsEmote; return doAct('emote', { key: k, to: null }, () => { const s = spots.find(x => x.f.me); if (s) { fx.push({ key: FX_OF(k), x: s.x, y: s.y, until: Date.now() + 2400 }); } }); }
+  if (t.closest('[data-bs-topop]')) return target && openEmotePop(target);
   const fd = t.closest('[data-bs-feed]'); if (fd) { if (!(await ask(BEAST.feedAsk(nameOf(fd.dataset.bsFeed))))) return; return doAct('feed', { item: fd.dataset.bsFeed }, () => toast(BEAST.fedOk, 'ok')); }
   if (t.closest('[data-bs-zoom]')) { try { localStorage.setItem('yh-bs-zoom', zoomOn() ? '0' : '1'); } catch {} return draw(); }
   const hot = t.closest('[data-bs-hot]'); if (hot) return openPop(hot.dataset.bsHot);
@@ -250,6 +272,6 @@ async function pickStall() {
 
 document.addEventListener('change', e => {
   if (!el || !el.contains(e.target)) return;
-  if (e.target.matches('[data-bs-to]')) { target = e.target.value || null; paint(); $$('[data-bs-emote]', el).forEach(b => { b.toggleAttribute('data-need', !target && !!snap.rules?.emotes?.[b.dataset.bsEmote]?.to); }); }
+  if (e.target.matches('[data-bs-to]')) { target = e.target.value || null; paint(); const box = $('[data-fold="bs-emote"] .panel-body', el); if (box) box.innerHTML = section('emote'); if (target) openEmotePop(target); }
   if (e.target.matches('[data-bs-quiet]')) doAct('quiet', { on: e.target.checked });
 });
