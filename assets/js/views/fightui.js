@@ -46,7 +46,7 @@ const kindOf = k => `fxk-${FX_KIND[k] || 'nt'}`;
 const tipOf = k => `${FX_NAME[k]} — ${FX_TIP[k] || ''}`;
 export const fxKeys = keys => (keys || []).filter(k => FX_NAME[k]);
 export const fxIcons = keys => fxKeys(keys).map(k => fxTile(k, 'sm')).join('');
-export const fxTile = (k, sz = '') => `<i class="fx-tile ${sz} ${kindOf(k)} ${BAD.has(k) ? 'bad' : ''}" data-tip="${esc(tipOf(k))}" aria-label="${esc(FX_NAME[k])}">${icon(FX_ICON[k] || 'spark', sz ? 11 : 14)}</i>`;
+export const fxTile = (k, sz = '') => `<i class="fx-tile ${sz} ${kindOf(k)} ${BAD.has(k) ? 'bad' : 'gd'}" data-tip="${esc(tipOf(k))}" aria-label="${esc(FX_NAME[k])}">${icon(FX_ICON[k] || 'spark', sz ? 11 : 14)}</i>`;
 export const fxChip = (k, kind = 'ok') => `<span class="chip fx-chip ${kindOf(k)} ${BAD.has(k) ? 'bad' : kind}" data-tip="${esc(tipOf(k))}">${icon(FX_ICON[k] || 'spark', 12)}<span class="fx-nm">${esc(FX_NAME[k])}</span></span>`;
 export const fxChips = keys => fxKeys(keys).sort((a, b) => BAD.has(b) - BAD.has(a)).map(k => fxTile(k)).join('');
 
@@ -120,7 +120,7 @@ export function memberLi(m, o = {}) {
   return `<li class="jb-${esc(m.job || '')} ${o.cls || ''} ${o.me ? 'me' : ''} ${o.tgt ? 'tgt' : ''} ${o.sel ? 'sel' : ''} ${o.out ? 'out' : ''} ${o.turn ? 'turn' : ''} ${mk.map(k => `mk-${k}`).join(' ')}">
     <button type="button" class="mem-pick" data-pick="${esc(m.id)}" title="${esc(o.title || `${m.name} · ${m.level ? `Lv${m.level} ` : ''}${jobName(m.job)}`)}">
       <span class="mem-top"><b>${o.pre || ''}${esc(m.name)}<span class="fx-icons">${o.tag || ''}${fxIcons((o.fx || []).filter(k => !MEM_MARK[k]))}</span></b></span>
-      ${hpBar(o.hp ?? m.hp)}${stateMark(o.state)}
+      ${hpBar(o.hp ?? m.hp)}${stateMark(o.state)}<span class="fx-buffs">${fxIcons((o.fx || []).filter(k => !MEM_MARK[k] && !BAD.has(k)))}</span>
       <small class="mem-sub">${m.bot ? `${BOT.tag} · ` : ''}${o.sub ?? esc(jobName(m.job))}</small>${mk.length ? `<span class="mem-mark">${mk.map(k => `<em class="mm-${k}" title="${esc(FX_NAME[k])}">${MEM_MARK[k]}</em>`).join('')}</span>` : ''}</button></li>`;
 }
 export function memDetailHtml(m, o = {}) {
@@ -445,7 +445,9 @@ export function tokFit(root) {
 function placeHandles() {
   const h = document.querySelector('.view-host > .view-head h1'); if (!h) return;
   const r = document.createRange(); r.selectNodeContents(h);
-  const hr = h.getBoundingClientRect(), x = Math.min(r.getBoundingClientRect().right, hr.right) + 8;
+  const hr = h.getBoundingClientRect(), mid = window.matchMedia('(min-width: 900px), (orientation: landscape) and (max-height: 500px)').matches && !!h.querySelector(':scope > .bn');
+  const lead = mid ? Math.max(hr.left, ...[...h.children].filter(c => !c.classList.contains('bn')).map(c => c.getBoundingClientRect()).filter(b => b.width).map(b => b.right)) : 0;
+  const gap = h.querySelector(':scope > .rot-btn') ? 22 : 8, x = mid ? lead + gap : Math.min(r.getBoundingClientRect().right, hr.right) + 8;
   document.body.style.setProperty('--hdx', Math.round(x) + 'px');
   document.body.style.setProperty('--hdy', Math.round(hr.top + hr.height / 2) + 'px');
 }

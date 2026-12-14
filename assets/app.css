@@ -5782,3 +5782,20 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .gw-wrap.map.playing .mk-duo svg.gw-map { width: min(40vw, calc((var(--lh, 300px) - 40px) / 0.56)) !important; height: auto !important; }
   .raid-wrap.playing .mem-pick > .mem-top { overflow: hidden !important; }
 }
+.mem-pick > .fx-buffs { display: none; }
+@media (max-width: 1099px) {
+  .raid-wrap .raid-mem .mem-pick { position: relative; overflow: visible; }
+  .raid-wrap .raid-mem .mem-pick .fx-icons > .fx-tile.gd { display: none; }
+  .raid-wrap .raid-mem .mem-pick .fx-icons :is(.wk-ico, .wk-ico svg) { width: 14px; height: 14px; }
+  .raid-wrap .raid-mem .mem-pick .fx-icons .wk-ico { margin-left: 2px; vertical-align: -2px; }
+  .raid-wrap .raid-mem .mem-pick .fx-icons .wk-ico b { font-size: 9px; }
+  .raid-wrap .raid-mem .mem-pick > .fx-buffs { display: flex; gap: 2px; position: absolute; left: 10px; bottom: -5px; z-index: 2; pointer-events: none; }
+  .raid-wrap .raid-mem .mem-pick > .fx-buffs .fx-tile { width: 14px; height: 14px; }
+  .raid-wrap .raid-mem .mem-pick > .fx-buffs .fx-tile svg { width: 9px; height: 9px; }
+  .raid-wrap .raid-mem li:has(.fx-buffs .fx-tile) { margin-bottom: 4px; }
+}
+.view-head h1 > .bn > .bn-mode { display: none; }
+@media (min-width: 900px), (orientation: landscape) and (max-height: 500px) {
+  .view-host:has(.raid-wrap.playing) > .view-head h1 > .bn > .bn-mode { display: inline; margin-left: 4px; font-size: .62em; font-weight: 600; color: var(--muted); }
+  .view-host:has(.raid-wrap.playing) > .view-head h1 > .bn ~ .chip { display: none; }
+}
