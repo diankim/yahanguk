@@ -115,7 +115,7 @@ function draw() {
       ${playing ? actHtml(s, b, c) : ''}
       ${logBox(`<h2>${icon('scroll', 16)} 전투 기록</h2>`, `<ol class="raid-log">${newestFirst(lg, top).map(l => logRow(`no-time${/^—/.test(l) ? ' k-round' : ''}${l.startsWith(`${c.character_name} · `) ? ' mine' : ''}`, esc(l))).join('') || '<li class="muted">아직 기록이 없습니다.</li>'}</ol>`)}`)}
       ${fightCol('r', `<section class="panel raid-members"><header class="panel-head"><h2>${icon('users', 16)} 함께 선 이 ${members.length}명</h2></header><div class="panel-body">
-        <ul class="raid-mem pf-mem" id="pf-mem">${byRole(members).map(m => { const oi = order.indexOf(m.id);
+        <ul class="raid-mem pf-mem" id="pf-mem">${byRole(members, typeof me === 'object' ? me?.id : me).map(m => { const oi = order.indexOf(m.id);
           return memberLi({ ...m, hp: m.health }, { me: m.id === c.owner_id, turn: m.id === s.turn_id, tgt: m.id === s.target_id && fight, sel: m.id === sel, out: !!m.out,
             pre: oi >= 0 && fight ? `<i class="pf-no">${oi + 1}</i>` : '', state: stateOf(m), title: `${m.name} · ${jobName(m.job)}${m.spd != null ? ` · 속도 ${m.spd}` : ''}`,
             sub: `${esc(jobName(m.job))}${m.id === s.target_id && fight ? ' · <b class="bad">노림받음</b>' : ''}` }); }).join('')}</ul>

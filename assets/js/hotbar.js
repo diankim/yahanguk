@@ -222,7 +222,8 @@ function onKey(e) {
   const o = cur; if (!o?.root?.isConnected || e.repeat || typing(e.target) || capturing || editing) return;
   if (document.querySelector('.modal-backdrop, .ask-layer')) return;
   const c = comboOf(e); if (!c) return;
-  const keys = keyMap(), slot = Object.keys(keys).find(k => keys[k] === c); if (!slot) return;
+  const keys = keyMap(), slot = Object.keys(keys).find(k => keys[k] === c);
+  if (!slot) { const f = /^F([1-8])$/.exec(c); if (!f) return; const pk = o.root.querySelectorAll('.raid-mem > li .mem-pick')[Number(f[1]) - 1]; if (!pk) return; e.preventDefault(); pk.click(); return; }
   const cell = o.root.querySelector(`.raid-act .hb-grid [data-hb-i="${Number(slot.slice(1)) - 1}"]`); if (!cell || cell.classList.contains('hb-empty')) return;
   e.preventDefault();
   cell.classList.add('hb-hit'); setTimeout(() => cell.classList.remove('hb-hit'), 160);

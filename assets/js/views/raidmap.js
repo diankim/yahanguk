@@ -1,4 +1,5 @@
 import { esc, icon } from '../core.js';
+import { memTok } from './fightui.js';
 import { JOB_PATHS } from '../jobicon.js';
 import { RAID_MAP } from '../rules.js';
 import { TEL_DEFS, telWave, telChev } from './telfx.js';
@@ -72,4 +73,20 @@ export function ringSvg(map, members, playing, bossName = RAID_MAP.boss, shape =
     ${boss}
     ${icon('oni', 34).replace('<svg ', `<svg x="${C - 17}" y="${C - 28}" `).replace('class="ico"', 'class="ico rr-oni"')}<text class="rr-bname" x="${C}" y="${C + 22}">${esc(bossName)}</text>
     ${tokens}</svg>${playing ? `<p class="rr-hint muted small">${esc(RAID_MAP.hint)}</p>` : ''}`;
+}
+
+export function finalBoard(r, members, bossName) {
+  const ms = (members || []).filter(m => !m.left).slice(0, 4), n = ms.length || 1;
+  const slots = ms.map((m, i) => [Math.round(150 + (i - (n - 1) / 2) * 62), 232]);
+  const charge = !!r.charge, cdue = charge && r.charge.secs != null && r.charge.secs <= 2.5;
+  const swing = /휘두를/.test(r.intent || ''), aoe = /광역|쓸어|모두/.test(r.intent || '');
+  let fx = '';
+  if (charge) fx += `<g class="gwb-fx vortex ${cdue ? 'due' : ''}"><circle class="rip in" cx="150" cy="78" r="66"/><circle class="rip in r2" cx="150" cy="78" r="66"/></g>`;
+  if (swing || aoe) fx += `<g class="gwb-fx sw">${[90, 150, 210].map(x => `<g transform="translate(${x} 163) scale(1.6)">${telChev(0, 0, Math.PI / 2, swing)}</g>`).join('')}</g>`;
+  ms.forEach((m, i) => { if ((m.buffs || []).some(k => k === 'bound' || k === 'chain')) fx += `<path class="hx-chain due" d="M150 125 L${slots[i][0]} ${slots[i][1]}"/>`; });
+  const toks = ms.map((m, i) => { const [x, y] = slots[i]; return `<g data-mid="${esc(m.id)}" class="gw-tok jb-${esc(m.job || '')} ${m.me ? 'me' : ''} ${m.out || m.away || m.resting ? 'rest' : ''}"><circle cx="${x}" cy="${y}" r="13"/>${memTok(m, x, y, 19)}<title>${esc(m.name)}</title></g>`; }).join('');
+  return `<svg class="rr-svg gw-map fin-map ${charge ? 'gim' : ''} ${cdue ? 'due' : ''}" viewBox="0 0 300 300" role="img" aria-label="${esc(bossName)}">${TEL_DEFS}
+    <rect class="gwb-cell boss" x="6" y="6" width="288" height="144" rx="10"/><rect class="gwb-cell party" x="6" y="178" width="288" height="116" rx="10"/>
+    <circle class="gwb-core" cx="150" cy="78" r="46"/>${icon('oni', 36).replace('<svg ', '<svg x="132" y="52" ').replace('class="ico"', 'class="ico boss-oni"')}<text class="gwb-name" x="150" y="110">${esc(bossName)}</text>
+    ${fx}${toks}</svg>`;
 }

@@ -71,8 +71,8 @@ export function drawLater(fn) {
   return true;
 }
 const MEM_MARK = { brand: '낙인', grip: '손아귀', nw: '무게', dry: '마름' };
-export const byRole = list => { const o = partyOrder(), r = j => { const i = o.indexOf(j); return i < 0 ? o.length : i; };
-  return (list || []).map((m, i) => [m, i]).sort(([a, i], [b, k]) => r(a.job) - r(b.job) || i - k).map(([m]) => m); };
+export const byRole = (list, meId) => { const o = partyOrder(), r = j => { const i = o.indexOf(j); return i < 0 ? o.length : i; }, mine = m => (m.me || (meId && m.id === meId)) ? 0 : 1;
+  return (list || []).map((m, i) => [m, i]).sort(([a, i], [b, k]) => mine(a) - mine(b) || r(a.job) - r(b.job) || i - k).map(([m]) => m); };
 const stateMark = st => !st ? '<span class="mem-st"></span>' : /^(골랐음|행동함|내 차례 끝)$/.test(st) ? `<span class="mem-st ok" title="${esc(st)}">${icon('check', 13)}</span>` : /^(고르는 중|기다림|차례 기다림)$/.test(st) ? `<span class="mem-st wait" title="${esc(st)}">${icon('hourglass', 12)}</span>` : `<span class="mem-st txt" title="${esc(st)}">${esc(st)}</span>`;
 const BAD_SVG = {
   weak: '<path class="wk-g" d="M10 4.2c2.6 0 4.4 1.9 4.4 4.3v5.2l-1.5-1-1.4 1.1-1.5-1.1-1.5 1.1-1.4-1.1-1.5 1V8.5c0-2.4 1.8-4.3 4.4-4.3z"/><path class="wk-e" d="M7.6 9.2l1.4.6M12.4 9.2l-1.4.6"/><path class="wk-d" d="M3.5 15.5l13-11"/>',

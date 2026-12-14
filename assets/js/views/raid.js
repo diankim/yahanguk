@@ -11,7 +11,7 @@ import { hudMeter, hudClear, byRole, forfeitVoteHtml, askForfeit, askForfeitVote
   resultBox, reloadCharacter, ammoHtml, ammoWarn, settleFight, untilText, tickUntil, mobileLog, newestFirst, atLogEdge, logRow, fitLog, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, drawLater, tokFit, bandFit } from './fightui.js';
 import { catItem } from './common.js';
 import { mountHotbar, unmountHotbar } from '../hotbar.js';
-import { ringSvg, pair } from './raidmap.js';
+import { ringSvg, pair, finalBoard } from './raidmap.js';
 import { clearFightNotes } from '../settings.js';
 import { baseOf } from '../hq.js';
 const CREDIT = [['dmg', '피해'], ['guard', '막아 줌'], ['shield', '그중 보호막'], ['hit1', '받아 냄'], ['heal', '회복'], ['heal_self', '자기 회복'], ['boost', '북돋움']];
@@ -129,7 +129,7 @@ function build() {
         ${r.status === 'signup' && r.kind === 'world' ? sceneHtml() : ''}
         ${r.status === 'announced' ? '' : `<div class="boss-title">${esc(r.boss)}</div><div class="raid-hp"><div class="bar boss"><span id="raid-hpbar"></span><em class="hp-in"><b id="raid-hpnum"></b><i id="raid-phase"></i></em></div></div>`}
         ${r.status === 'announced' || ended ? '' : '<div class="raid-says" id="raid-says" aria-live="polite"></div>'}
-        ${fight && r.kind === 'world' ? '<div class="raid-ring" id="raid-ring"></div>' : ''}
+        ${fight && (r.kind === 'world' || r.kind === 'final') ? `<div class="raid-ring ${r.kind === 'final' ? 'fin' : ''}" id="raid-ring"></div>` : ''}
         ${forfeitVoteHtml(s.vote)}
         ${joinHtml(r, me)}
         ${r.kind === 'final' && r.status === 'signup' ? `<p class="hint">${icon('hourglass', 14)} <b>${esc(FINAL_PACE.title)}</b> — ${esc(FINAL_PACE.text)}</p>` : ''}
@@ -166,7 +166,7 @@ function patch() {
     chargeEnd = r.charge?.secs != null ? Date.now() + r.charge.secs * 1000 : 0; chargeDur = (r.charge?.dur || 8) * 1000;
     chargeTick(); nlTick();
   }
-  const rg = $('#raid-ring', el); if (rg) rg.innerHTML = ringSvg(s.map, members, !!(me.joined && !me.left && r.status === 'fight'), r.boss_key === 'neol' ? '너울' : '그림자', r.boss_key === 'neol' ? 'ring' : 'square'); bandFit(el); tokFit(rg);
+  const rg = $('#raid-ring', el); if (rg && r.kind === 'final') { rg.innerHTML = finalBoard(r, byRole(members), r.boss); bandFit(el); tokFit(rg); } else if (rg) rg.innerHTML = ringSvg(s.map, members, !!(me.joined && !me.left && r.status === 'fight'), r.boss_key === 'neol' ? '너울' : '그림자', r.boss_key === 'neol' ? 'ring' : 'square'); bandFit(el); tokFit(rg);
   const mc = $('#raid-mcount', el); if (mc) mc.textContent = `${members.length}명`;
   const ml = $('#raid-mem', el); if (ml) ml.innerHTML = membersHtml(members);
   mountMeter($('#raid-meter', el), members, 0, memDetail(members));

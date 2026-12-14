@@ -5845,3 +5845,7 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .raid-wrap.playing .hb-grid > .hb-cell .ico { width: 24px !important; height: 24px !important; }
   .raid-wrap.playing .hb-grid > .hb-cell small { line-height: 1.1; }
 }
+.gw-map path.hx-chain { fill: none; stroke: var(--hp); stroke-width: 3; stroke-dasharray: 7 5; stroke-linecap: round; animation: rr-flow 2s linear infinite; }
+.fin-map .gwb-fx.vortex .rip { stroke: #ff9a3c; stroke-width: 2.5; }
+.fin-map .gwb-fx.vortex.due .rip { stroke: #ff5a3c; stroke-width: 3.5; }
+.fin-map .gwb-fx.sw .tel-chev path { stroke: var(--hp); }
