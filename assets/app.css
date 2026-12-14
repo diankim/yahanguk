@@ -5923,3 +5923,12 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   body:has(.raid-wrap.playing) .dm-box { width: min(290px, calc(100vw - var(--hdx, 50%) - 8px)); margin-top: 4px; }
   body:has(.raid-wrap.playing):has(.dmeter.open) .chat-fab { display: grid; }
 }
+@media (orientation: landscape) and (max-height: 500px) {
+  body:has(.raid-wrap.playing).chat-open .chat-col { left: auto; right: 0; top: 0; bottom: 0; height: auto; width: min(360px, 46vw); border-top: 0; border-left: var(--bw, 1px) solid var(--line); border-radius: 0; padding-right: env(safe-area-inset-right, 0px); }
+  body:has(.raid-wrap.playing).chat-open::after { background: transparent; pointer-events: none; }
+  body:has(.raid-wrap.playing).chat-open .chat-col .chat-grip, body:has(.raid-wrap.playing).chat-open .chat-col .chat-hint { display: none; }
+  body:has(.raid-wrap.playing).chat-open .chat-col .chat-head { padding-block: 4px; }
+  body:has(.raid-wrap.playing).chat-open .chat-col .chat-tabs { margin-block: 2px; }
+  body:has(.raid-wrap.playing).chat-open .chat-col .chat-tabs button { min-height: 28px; padding-block: 2px; }
+  body:has(.raid-wrap.playing).chat-open .chat-col .chat-form { padding: 6px; }
+}
