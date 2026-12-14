@@ -5932,11 +5932,17 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   body:has(.raid-wrap.playing).chat-open .chat-col .chat-tabs button { min-height: 28px; padding-block: 2px; }
   body:has(.raid-wrap.playing).chat-open .chat-col .chat-form { padding: 6px; }
 }
-.hb-cell.sp-atk .sp-ring { aspect-ratio: auto; height: auto !important; width: 100%; max-width: 100%; display: flex; flex-direction: column; align-items: center; }
-.hb-cell.sp-atk .sp-ring > svg { display: none; }
-.hb-cell.sp-atk .sp-in { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.hb-cell.sp-atk .sp-in > .ico { width: 18px; height: 18px; }
-.hb-cell.sp-atk .sp-in .sp-n { display: block !important; font-size: calc(9.5px * var(--fz, 1)); color: var(--muted); }
-.hb-cell.sp-atk .sp-ring[data-sp="5"] .sp-n { color: var(--gold); font-weight: 700; }
-.hb-cell.sp-atk .sp-in b { font-size: inherit; font-weight: 600; }
-.hb-cell.sp-atk.primary .sp-in .sp-n, .hb-cell.sp-atk.on .sp-in .sp-n { color: inherit; opacity: .8; }
+.hb-cell.sp-atk { padding: 4px; }
+.hb-cell.sp-atk > .hb-k { z-index: 2; }
+.hb-cell.sp-atk .sp-ring { position: absolute; top: 3px; bottom: 3px; left: 50%; transform: translateX(-50%); height: auto !important; aspect-ratio: 1; width: auto; max-width: calc(100% - 10px); }
+.hb-cell.sp-atk .sp-ring > svg { display: block; width: 100% !important; height: 100% !important; }
+.hb-cell.sp-atk .sp-ring circle { stroke-width: 3.6; opacity: .28; }
+.hb-cell.sp-atk .sp-ring circle.on { opacity: 1; stroke: var(--gold); }
+.hb-cell.sp-atk .sp-in { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; line-height: 1.05; }
+.hb-cell.sp-atk .sp-in > .ico { width: 15px; height: 15px; }
+.hb-cell.sp-atk .sp-in b { font-size: calc(11px * var(--fz, 1)); font-weight: 700; }
+.hb-cell.sp-atk .sp-in .sp-n { display: block !important; font-size: calc(9.5px * var(--fz, 1)); font-weight: 700; opacity: .85; }
+.hb-cell.sp-atk .sp-ring[data-sp="5"] .sp-n { opacity: 1; }
+.hb-cell.sp-atk .sp-ring circle.on { stroke: color-mix(in srgb, var(--gold) 80%, #7a4a00); }
+.hb-cell.sp-atk .sp-ring > .sp-in { position: absolute; inset: 0; justify-content: center; }
+@media (max-width: 1099px) { .hb-cell.sp-atk .sp-ring { top: 1px; bottom: 1px; } .hb-cell.sp-atk .sp-in b { font-size: calc(10.5px * var(--fz, 1)); } .hb-cell.sp-atk .sp-in .sp-n { font-size: calc(9px * var(--fz, 1)); } }
