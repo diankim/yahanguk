@@ -200,11 +200,12 @@ function hudFitMap(wrap) {
   const w = Math.floor(Math.max(180, Math.min(duo.clientWidth - across - 4, (box - others - rest - 12) / ratio, 980)));
   duo.style.setProperty('--hudw', w + 'px');
 }
-export function hudClear() { setFightLog(null); document.querySelectorAll('#chat-col .raid-log-box').forEach(x => x.remove()); document.getElementById('chat-col')?.classList.remove('has-flog'); }
+export function hudClear() { document.body.classList.remove('fight-full'); setFightLog(null); document.querySelectorAll('#chat-col .raid-log-box').forEach(x => x.remove()); document.getElementById('chat-col')?.classList.remove('has-flog'); }
 export function hudMeter(root, on) {
   const wrap = root?.querySelector?.('.raid-wrap'); if (!wrap) return;
   const host = wrap.querySelector('.dm-host'), mq = q => window.matchMedia(q).matches;
-  const wide = !!on && !!host && mq('(min-width: 1100px)'), right = wide && mq('(min-width: 1500px)');
+  const wide = !!on && !!host && mq('(min-width: 1100px)'), right = wide;
+  document.body.classList.toggle('fight-full', wide);
   const chatCol = document.getElementById('chat-col'), inChat = wide && !!chatCol && getComputedStyle(chatCol).display !== 'none' && !document.body.classList.contains('chat-out');
   let log = wrap.querySelector('.raid-log-box');
   const stray = [...document.querySelectorAll('#chat-col .raid-log-box')];
