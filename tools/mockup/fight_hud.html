@@ -9,7 +9,7 @@
 .cell{width:var(--c);height:var(--c);border:2px solid #4a3a30;border-radius:8px;background:rgba(40,30,24,.7);position:relative}
 .cell b{position:absolute;right:8px;top:6px;color:var(--gold);font-size:calc(var(--c)*.17)}
 .cell.warn{border:2px dashed var(--gold)}.cell.boss{grid-row:2;grid-column:6;border-color:var(--acc);display:grid;place-items:center;color:var(--acc);font-weight:700;font-size:calc(var(--c)*.2)}
-.tok{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42%;height:42%;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:calc(var(--c)*.17);border:3px solid var(--jt);background:#241b16;color:var(--jt)}
+.tok{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42%;height:42%;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:calc(var(--c)*.17);border:3px solid #241b16;background:var(--jt);color:#fff}.tok svg{width:66%;height:66%}
 .tok.me{box-shadow:0 0 0 3px var(--gold)}
 .cnt{position:absolute;left:8px;bottom:6px;background:var(--acc);color:#fff;border-radius:50%;width:calc(var(--c)*.24);height:calc(var(--c)*.24);font-size:calc(var(--c)*.14);display:grid;place-items:center;font-weight:700}
 .hud{position:absolute;background:var(--sur);border:1px solid var(--line);border-radius:8px}
@@ -30,7 +30,7 @@
 .party h4{margin:0 0 6px;font-size:11px;color:var(--muted);letter-spacing:.08em}
 .pm{display:grid;grid-template-columns:26px 1fr;gap:6px;padding:5px 4px;border-radius:6px;margin-bottom:2px}
 .pm.me{background:rgba(216,166,74,.12)}.pm.pick{outline:1px solid var(--gold)}
-.job{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#111;background:var(--jt)}
+.job{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:#fff;background:var(--jt)}.job svg{width:72%;height:72%}
 .pm .n{display:flex;justify-content:space-between;font-size:12.5px}.pm .n small{color:var(--muted)}
 .pm .bar{height:6px;margin-top:3px}
 .pm .fx{display:flex;gap:3px;margin-top:3px}.pm .fx .ic{width:16px;height:16px;font-size:8px}
@@ -86,6 +86,30 @@
  .board{left:calc(160px + (100vw - 160px - 206px)/2);top:calc(4px + (100vh - 4px - 112px)/2);gap:4px;--c:min(calc((100vw - 160px - 206px - 30px)/5.9),calc((100vh - 112px - 30px)/3))}
  .cell{border-radius:6px;border-width:1.5px}.cell b{right:4px;top:2px}
 }
+@media (max-width:600px) and (orientation:portrait){
+ .top{display:none}.stage{height:100vh}
+ .bossbar{left:6px;right:6px;top:calc(6px + env(safe-area-inset-top));width:auto;transform:none;padding:6px 8px}
+ .bb-h b{font-size:14px}.bb-h b small{display:none}.bb-h span{font-size:11px}
+ .bar{height:7px;margin-top:3px}
+ .phase{gap:3px;margin-top:4px}.phase span{font-size:9.5px;padding:1px 3px;white-space:nowrap;overflow:hidden}.phase .ic{width:18px;height:18px;font-size:9px;flex:none}
+ .tell{margin-top:5px;padding:5px 8px}.tell .r{font-size:10.5px;gap:6px}.tell .r b{font-size:16px}.tell p{font-size:13px;margin:2px 0 0}.timer{height:3px;margin-top:4px}
+ .party{left:6px;right:6px;top:calc(var(--bh,150px) + 12px + env(safe-area-inset-top));width:auto;transform:none;padding:4px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+ .party h4{display:none}.pm{grid-template-columns:1fr;gap:2px;padding:3px;margin:0;text-align:center}
+ .pm .job{width:22px;height:22px;margin:0 auto}.pm .n{display:block;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pm .n small{display:block;font-size:9px}.pm .bar{height:4px;margin-top:2px}.pm .fx{display:none}
+ .meter,.duty,.note,.log{display:none}
+ .mini{display:flex!important;flex-direction:row!important;top:auto!important;bottom:calc(var(--hh,186px) + 12px + env(safe-area-inset-bottom));right:6px!important;left:6px;gap:4px}.mini span{flex:1;padding:4px 2px;font-size:10.5px}.mini span b{display:inline;font-size:11px;margin-right:3px}
+ .hot{left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom));transform:none;padding:6px;gap:5px}
+ .mebar{gap:8px;padding:0 2px 4px}.mebar small{font-size:10px}.mebar b{font-size:12px}.mebar .bar{height:4px;margin-top:1px}
+ .rowlbl,.sep{display:none}.row{gap:4px;flex-wrap:wrap}
+ .hot .row:nth-child(2){display:grid;grid-template-columns:repeat(5,1fr)}
+ .hot .row:nth-child(3){display:grid;grid-template-columns:repeat(8,1fr)}
+ .hot .row:nth-child(3) .k{height:42px;font-size:9.5px;padding:1px}
+ .k{width:auto;height:44px;font-size:10.5px;border-radius:7px}.k .key{display:none}.k .n{font-size:10px}.k .cd{font-size:14px}
+ .mefx{left:auto;right:10px;bottom:calc(var(--hh,186px) + 48px + env(safe-area-inset-bottom));transform:none}.mefx .ic{width:18px;height:18px;font-size:9px}
+ .board{left:50%;top:calc(var(--bt,236px) + (100vh - var(--bt,236px) - var(--hh,186px) - 46px)/2);gap:4px;--c:min(calc((100vw - 24px - 20px)/5.9),calc((100vh - var(--bt,236px) - var(--hh,186px) - 46px - 12px)/3))}
+ .cell{border-radius:6px;border-width:1.5px}.cell b{right:4px;top:2px}
+}
+
 .mini{display:none;position:absolute;right:calc(6px + env(safe-area-inset-right));top:6px;flex-direction:column;gap:4px}
 .mini span{background:var(--sur);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:11px;text-align:center}
 .mini span b{display:block;font-size:13px;color:#fff}
@@ -94,10 +118,10 @@
 <div class="stage">
   <div class="board">
     <div class="cell warn"><b>9섬</b></div><div class="cell"><b>3섬</b></div><div class="cell"><b>6섬</b></div><div class="cell"><b>1섬</b></div><div class="cell"><b>6섬</b></div>
-    <div class="cell warn" style="grid-row:2;grid-column:1"><b>0섬</b><div class="tok me" style="--jt:#5fb0e0">조</div><div class="cnt">!</div></div>
-    <div class="cell warn" style="grid-row:2;grid-column:2"><div class="tok" style="--jt:#d9534a">호</div></div>
-    <div class="cell" style="grid-row:2;grid-column:3"><div class="tok" style="--jt:#58b07a">의</div><div class="cnt">2</div></div>
-    <div class="cell" style="grid-row:2;grid-column:4"><div class="tok" style="--jt:#e0a040">월</div></div>
+    <div class="cell warn" style="grid-row:2;grid-column:1"><b>0섬</b><div class="tok me" style="--jt:#8a6a2e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c-3 0-5-1.8-5-4s2.2-4 5-4 5 1.8 5 4-2 4-5 4zM6 10.5a1.6 1.6 0 100-3.2 1.6 1.6 0 000 3.2zM10 7.2a1.6 1.6 0 100-3.2 1.6 1.6 0 000 3.2zM14 7.2a1.6 1.6 0 100-3.2 1.6 1.6 0 000 3.2zM18 10.5a1.6 1.6 0 100-3.2 1.6 1.6 0 000 3.2z"/></svg></div><div class="cnt">!</div></div>
+    <div class="cell warn" style="grid-row:2;grid-column:2"><div class="tok" style="--jt:#b8322e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3zM12 7v10M8.5 11h7"/></svg></div></div>
+    <div class="cell" style="grid-row:2;grid-column:3"><div class="tok" style="--jt:#d4a91f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></svg></div><div class="cnt">2</div></div>
+    <div class="cell" style="grid-row:2;grid-column:4"><div class="tok" style="--jt:#3f9a3a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c7 3 7 15 0 18M7 3v18M4 12h15M16 9l3 3-3 3"/></svg></div></div>
     <div class="cell" style="grid-row:2;grid-column:5"></div>
     <div class="cell boss">값귀</div>
     <div class="cell warn" style="grid-row:3;grid-column:1"><b>7섬</b></div><div class="cell" style="grid-row:3;grid-column:2"><b>2섬</b></div><div class="cell" style="grid-row:3;grid-column:3"><b>4섬</b></div><div class="cell" style="grid-row:3;grid-column:4"><b>0섬</b></div><div class="cell" style="grid-row:3;grid-column:5"><b>0섬</b></div>
@@ -110,17 +134,17 @@
   
 
   <div class="hud party"><h4>함께 선 이 4</h4>
-    <div class="pm"><div class="job" style="--jt:#d9534a">호</div><div><div class="n"><span>호연</span><small>골랐음</small></div><div class="bar"><i style="width:72%;background:var(--hp)"></i></div><div class="fx"><div class="ic">철</div></div></div></div>
-    <div class="pm"><div class="job" style="--jt:#58b07a">의</div><div><div class="n"><span>달제</span><small>골랐음</small></div><div class="bar"><i style="width:90%;background:var(--hp)"></i></div><div class="fx"><div class="ic">막</div><div class="ic">회</div></div></div></div>
-    <div class="pm pick"><div class="job" style="--jt:#e0a040">월</div><div><div class="n"><span>황지호</span><small style="color:var(--gold)">고르는 중</small></div><div class="bar"><i style="width:41%;background:var(--hp)"></i></div><div class="fx"><div class="ic" style="border-color:#c33">독</div></div></div></div>
-    <div class="pm me"><div class="job" style="--jt:#5fb0e0">조</div><div><div class="n"><span>리우 웨이 (나)</span><small style="color:var(--gold)">고르는 중</small></div><div class="bar"><i style="width:88%;background:var(--hp)"></i></div><div class="fx"><div class="ic">힘<sub>2</sub></div><div class="ic">치</div></div></div></div>
+    <div class="pm"><div class="job" style="--jt:#b8322e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3zM12 7v10M8.5 11h7"/></svg></div><div><div class="n"><span>호연</span><small>골랐음</small></div><div class="bar"><i style="width:72%;background:var(--hp)"></i></div><div class="fx"><div class="ic">철</div></div></div></div>
+    <div class="pm"><div class="job" style="--jt:#d4a91f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></svg></div><div><div class="n"><span>달제</span><small>골랐음</small></div><div class="bar"><i style="width:90%;background:var(--hp)"></i></div><div class="fx"><div class="ic">막</div><div class="ic">회</div></div></div></div>
+    <div class="pm pick"><div class="job" style="--jt:#3f9a3a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c7 3 7 15 0 18M7 3v18M4 12h15M16 9l3 3-3 3"/></svg></div><div><div class="n"><span>황지호</span><small style="color:var(--gold)">고르는 중</small></div><div class="bar"><i style="width:41%;background:var(--hp)"></i></div><div class="fx"><div class="ic" style="border-color:#c33">독</div></div></div></div>
+    <div class="pm me"><div class="job" style="--jt:#8a6a2e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c-3 0-5-1.8-5-4s2.2-4 5-4 5 1.8 5 4-2 4-5 4zM6 10.5a1.6 1.6 0 100-3.2 1.6 1.6 0 000 3.2zM10 7.2a1.6 1.6 0 100-3.2 1.6 1.6 0 000 3.2zM14 7.2a1.6 1.6 0 100-3.2 1.6 1.6 0 000 3.2zM18 10.5a1.6 1.6 0 100-3.2 1.6 1.6 0 000 3.2z"/></svg></div><div><div class="n"><span>리우 웨이 (나)</span><small style="color:var(--gold)">고르는 중</small></div><div class="bar"><i style="width:88%;background:var(--hp)"></i></div><div class="fx"><div class="ic">힘<sub>2</sub></div><div class="ic">치</div></div></div></div>
   </div>
 
   <div class="hud meter"><div class="tabs"><span class="on">준 피해</span><span>받은 피해</span><span>회복</span><span>기여</span></div>
-    <div class="mr"><i style="width:100%;background:#d9534a"></i><span><b>호연</b>2,863</span></div>
-    <div class="mr"><i style="width:97%;background:#58b07a"></i><span><b>달제</b>2,774</span></div>
-    <div class="mr"><i style="width:71%;background:#e0a040"></i><span><b>황지호</b>2,047</span></div>
-    <div class="mr"><i style="width:40%;background:#5fb0e0"></i><span><b>리우 웨이</b>1,150</span></div></div>
+    <div class="mr"><i style="width:100%;background:#b8322e"></i><span><b>호연</b>2,863</span></div>
+    <div class="mr"><i style="width:97%;background:#d4a91f"></i><span><b>달제</b>2,774</span></div>
+    <div class="mr"><i style="width:71%;background:#3f9a3a"></i><span><b>황지호</b>2,047</span></div>
+    <div class="mr"><i style="width:40%;background:#8a6a2e"></i><span><b>리우 웨이</b>1,150</span></div></div>
   <div class="hud duty"><b>싸움 정보</b><div class="t">14:21</div>다음 컷 75% · 2라운드 뒤 수법 「장부 맞추기」<br><span style="color:var(--muted)">회복품 남은 수 2 / 5 · 쓰러짐 0</span></div>
 
   <div class="hud log"><div class="tabs"><span class="on">전투</span><span>채팅</span><span>전체</span></div>
@@ -143,4 +167,4 @@
     </div>
   </div>
   <div class="mini"><span><b>14:21</b>남은 시간</span><span>기록판</span><span>기록</span><span>채팅</span></div><div class="hud note">대상 고르기: 왼쪽 명단에서 이름을 누르거나 판의 말을 누름 → 기술·물품 대상</div>
-</div><script>const fit=()=>{const z=innerWidth>=1100?Math.max(1,Math.min(innerHeight/768,innerWidth/1366)):1;document.documentElement.style.setProperty("--z",z)};fit();addEventListener("resize",fit);</script></body></html>
+</div><script>const fit=()=>{const r=document.documentElement.style,bb=document.querySelector(".bossbar"),pt=document.querySelector(".party"),ht=document.querySelector(".hot");if(matchMedia("(max-width:600px) and (orientation:portrait)").matches){r.setProperty("--bh",bb.offsetHeight+"px");r.setProperty("--bt",(bb.offsetHeight+18+pt.offsetHeight)+"px");r.setProperty("--hh",ht.offsetHeight+"px")}const z=innerWidth>=1100?Math.max(1,Math.min(innerHeight/768,innerWidth/1366)):1;document.documentElement.style.setProperty("--z",z)};fit();addEventListener("resize",fit);</script></body></html>
