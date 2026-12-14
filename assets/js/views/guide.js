@@ -2621,7 +2621,8 @@ const GROUPS = [
   ['eco', '가방·경제', 'coin', ['bag', 'economy', 'trade', 'commission', 'regular', 'kin', 'cproject']],
   ['social', '교류·사건', 'users', ['case', 'party', 'mentor', 'chat', 'letter', 'lantern', 'hfeast', 'yeonri', 'wedding', 'tourney']],
 ];
-let gsel = 'basic', gq = '', gid = null;
+let gsel = 'basic', gq = '', gid = null, gpage = 0;
+const GPAGE = 6;
 const plain = html => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 export function render(el, arg) {
@@ -2641,6 +2642,7 @@ export function render(el, arg) {
         <nav class="gb-cats" aria-label="도움말 묶음">${groups.map(([k, n, ic]) => `<button class="chip-btn gb-cat" data-gk="${k}">${icon(ic, 14)}<span>${esc(n)}</span></button>`).join('')}</nav>
         <p class="muted small" id="g-info"></p>
         <ol class="gb-rows" id="g-rows"></ol>
+        <div class="pb-pager" id="g-pager"></div>
       </section>
       <article class="panel gb-post" id="g-post"></article>
     </div>`;
@@ -2649,12 +2651,18 @@ export function render(el, arg) {
     if (q) return S.filter(([, t, b]) => (t + ' ' + plain(b)).toLowerCase().includes(q)).map(x => x[0]);
     return ((groups.find(x => x[0] === gsel) || groups[0])[3]).filter(id => byId[id]);
   };
-  const paint = (scroll) => {
+  const paint = (scroll, keepPage) => {
     const q = gq.trim().toLowerCase(), list = ids(), rows = $('#g-rows', el), info = $('#g-info', el), post = $('#g-post', el);
     $$('[data-gk]', el).forEach(b => b.classList.toggle('on', !q && b.dataset.gk === gsel));
     if (!list.includes(gid)) gid = list[0] || null;
+    const pages = Math.max(1, Math.ceil(list.length / GPAGE));
+    if (gid && Math.floor(list.indexOf(gid) / GPAGE) !== gpage && keepPage !== true) gpage = Math.floor(list.indexOf(gid) / GPAGE);
+    gpage = Math.min(Math.max(0, gpage), pages - 1);
+    const pg = $('#g-pager', el);
+    pg.hidden = pages < 2;
+    pg.innerHTML = `<button class="btn small ghost" data-gpg="-1" ${gpage <= 0 ? 'disabled' : ''}>${icon('back', 14)}<span>앞</span></button><small class="muted">${gpage + 1} / ${pages}</small><button class="btn small ghost" data-gpg="1" ${gpage >= pages - 1 ? 'disabled' : ''}><span>뒤</span>${icon('chevron', 14)}</button>`;
     info.textContent = q ? (list.length ? `「${gq.trim()}」 찾은 항목 ${list.length}개` : `「${gq.trim()}」에 맞는 항목이 없습니다. 다른 말로 찾아보세요.`) : '';
-    rows.innerHTML = list.map((id, i) => `<li><button class="gb-row ${id === gid ? 'on' : ''}" data-gid="${esc(id)}"><span class="gb-n">${i + 1}</span><b>${esc(byId[id][1])}</b>${q ? `<small class="muted">${esc(groupOf(id)?.[1] || '')}</small>` : ''}</button></li>`).join('');
+    rows.innerHTML = list.slice(gpage * GPAGE, gpage * GPAGE + GPAGE).map((id, k, _, i = gpage * GPAGE + k) => `<li><button class="gb-row ${id === gid ? 'on' : ''}" data-gid="${esc(id)}"><span class="gb-n">${i + 1}</span><b>${esc(byId[id][1])}</b>${q ? `<small class="muted">${esc(groupOf(id)?.[1] || '')}</small>` : ''}</button></li>`).join('');
     if (!gid) { post.hidden = true; post.innerHTML = ''; return; }
     post.hidden = false;
     const k = list.indexOf(gid), pv = list[k - 1], nx = list[k + 1], g = groupOf(gid);
@@ -2666,14 +2674,15 @@ export function render(el, arg) {
     if (scroll) post.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const narrow = () => !window.matchMedia('(min-width: 900px)').matches;
-  bindSearch($('#g-q', el), v => { gq = v; gid = null; paint(); });
+  bindSearch($('#g-q', el), v => { gq = v; gid = null; gpage = 0; paint(); });
   el.addEventListener('click', e => {
     if (e.target.closest('[data-credits]')) { import('../credits.js').then(m => m.openCredits()); return; }
+    const pb = e.target.closest('[data-gpg]'); if (pb) { gpage += Number(pb.dataset.gpg); paint(false, true); return; }
     const r = e.target.closest('[data-gid]'); if (!r) return;
     gid = r.dataset.gid; if (!standalone) window.history.replaceState(null, '', `#/guide/${encodeURIComponent(gid)}`);
     paint(!r.closest('.gb-list') || narrow());
   });
-  $$('[data-gk]', el).forEach(b => b.onclick = () => { gsel = b.dataset.gk; gq = ''; gid = null; $('#g-q', el).value = ''; paint(); });
+  $$('[data-gk]', el).forEach(b => b.onclick = () => { gsel = b.dataset.gk; gq = ''; gid = null; gpage = 0; $('#g-q', el).value = ''; paint(); });
   if (standalone) { paint(); return; }
   $('#tut-again', el).onclick = () => startTutorial(0);
   $('#bug-open', el).onclick = () => window.dispatchEvent(new CustomEvent('yh-open-bug'));
