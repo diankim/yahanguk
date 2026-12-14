@@ -285,8 +285,9 @@ export function bindKeysPanel(box, redraw) {
     const s = b.dataset.hk; capturing = true;
     $$('.hk-slot', box).forEach(x => x.classList.toggle('wait', x === b));
     b.querySelector('kbd').textContent = HOTBAR.pressKey;
-    const done = () => { capturing = false; document.removeEventListener('keydown', grab, true); };
+    const done = () => { capturing = false; document.removeEventListener('keydown', grab, true); window.removeEventListener('hashchange', done); };
     const grab = async e => {
+      if (!box.isConnected) { done(); return; }
       if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
       e.preventDefault(); e.stopPropagation();
       if (e.code === 'Escape') { done(); redraw(); return; }
@@ -302,6 +303,7 @@ export function bindKeysPanel(box, redraw) {
       k[s] = c; setKeys(k); redraw();
     };
     document.addEventListener('keydown', grab, true);
+    window.addEventListener('hashchange', done);
   });
   const pick = (attr, m) => {
     let first = null;
