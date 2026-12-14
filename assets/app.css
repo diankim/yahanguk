@@ -2721,17 +2721,17 @@ b.contest { color: var(--warn); font-weight: 600; }
 .hx-tok circle { fill: #4a4450; stroke: #8a8290; }
 .hx-tok text { fill: #eee; font-size: 11px; font-weight: 700; text-anchor: middle; pointer-events: none; }
 .hx-tok.me circle { stroke: var(--gold); stroke-width: 4; }
-.gg-tok .tok-ico, .by-tok .tok-ico, .hx-tok .tok-ico { stroke: #f4f1ea; pointer-events: none; }
+.gg-tok .tok-ico, .by-tok .tok-ico, .hx-tok .tok-ico, .gw-tok .tok-ico { stroke: #f4f1ea; pointer-events: none; }
 .jb-artificer { --jt: #b8322e; } .jb-bloodknight { --jt: #7b1d48; } .jb-spearman { --jt: #d2691e; } .jb-analyst { --jt: #3b3f8f; } .jb-exorcist { --jt: #2a8bc7; }
 .jb-sealmaster { --jt: #8a3fb0; } .jb-medic { --jt: #d4a91f; } .jb-formation { --jt: #1f8a80; } .jb-scout { --jt: #3f9a3a; } .jb-tamer { --jt: #8a6a2e; }
 .gg-tok circle, .by-tok circle, .hx-tok circle { fill: var(--jt, #4a4450); }
-.gg-tok.jb-medic .tok-ico, .by-tok.jb-medic .tok-ico, .hx-tok.jb-medic .tok-ico { stroke: #1a1410; }
+.gg-tok.jb-formation .tok-ico, .by-tok.jb-formation .tok-ico, .hx-tok.jb-formation .tok-ico, .gw-tok.jb-formation .tok-ico { stroke: #1a1410; }
 .mk-who[class*="jb-"] { background: var(--jt); border-color: var(--jt); color: #fff; }
-.mk-who.jb-medic { color: #1a1410; }
+.mk-who.jb-formation { color: #1a1410; }
 [data-theme=heukbaek] :is(.gg-tok, .by-tok, .hx-tok, .mk-who) { filter: grayscale(1); }
 
 .gg-tok:not(.me) circle, .by-tok:not(.me) circle, .hx-tok:not(.me) circle { stroke: #f4f1ea; stroke-width: 1.5; }
-.gg-tok.me.jb-medic .tok-ico, .by-tok.me.jb-medic .tok-ico, .hx-tok.me.jb-medic .tok-ico { stroke: #1a1410; }
+.gg-tok.me.jb-formation .tok-ico, .by-tok.me.jb-formation .tok-ico, .hx-tok.me.jb-formation .tok-ico, .gw-tok.me.jb-formation .tok-ico { stroke: #1a1410; }
 .hx-tok.rest circle { opacity: .55; }
 .hx-name circle { fill: none; stroke: var(--hp); stroke-width: 2.5; stroke-dasharray: 4 3; }
 .hx-name.due circle { stroke-width: 4; stroke-dasharray: none; }
@@ -5560,8 +5560,8 @@ body:has(.raid-wrap.playing) .main { padding-top: 6px; }
 .jb-medic { --jt: #2fa856; --jb: #46c46c; } .jb-formation { --jt: #8bbb2c; --jb: #a3d03f; }
 .jb-scout { --jt: #d8352f; --jb: #ec4a42; } .jb-spearman { --jt: #e0701f; --jb: #f08a36; } .jb-tamer { --jt: #c98a1a; --jb: #e0a530; }
 .jb-exorcist { --jt: #d2477f; --jb: #e8649a; } .jb-sealmaster { --jt: #a63fbf; --jb: #c060d8; } .jb-analyst { --jt: #8e2430; --jb: #c23a4a; }
-.mk-who.jb-medic, .mk-who.jb-formation, .mk-who.jb-tamer { color: #10140c; }
-.mk-who.jb-artificer, .mk-who.jb-bloodknight, .mk-who.jb-scout, .mk-who.jb-spearman, .mk-who.jb-exorcist, .mk-who.jb-sealmaster, .mk-who.jb-analyst { color: #fff; }
+.mk-who.jb-formation, .mk-who.jb-tamer { color: #10140c; }
+.mk-who.jb-artificer, .mk-who.jb-medic, .mk-who.jb-bloodknight, .mk-who.jb-scout, .mk-who.jb-spearman, .mk-who.jb-exorcist, .mk-who.jb-sealmaster, .mk-who.jb-analyst { color: #fff; }
 
 .wk-ico { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 3px; vertical-align: -5px; flex: none; cursor: help; font-style: normal; }
 .wk-ico svg { width: 20px; height: 20px; overflow: visible; }
@@ -5762,3 +5762,4 @@ body.fight-full.cols-swap .raid-wrap.playing.hud .raid-members > .panel-body { f
 body.fight-full.cols-swap .raid-wrap.playing.hud .raid-members .raid-mem { flex: 1 1 0 !important; min-height: 0; max-height: none !important; overflow: hidden !important; grid-auto-rows: minmax(0, 1fr); align-content: stretch; }
 .row-swap { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 20px; height: 20px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-2); color: var(--muted); cursor: pointer; }
 .row-swap:hover { color: var(--gold); border-color: var(--gold); }
+:is(.gg-tok, .by-tok, .hx-tok, .gw-tok).jb-tamer .tok-ico { stroke: #1a1410; }

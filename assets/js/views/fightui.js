@@ -498,4 +498,4 @@ export function askPartySize(kind, n, begin = false) {
 
 export const memShort = m => m?.bot ? String(m.name || '').split(' ').pop() : String(m?.name || '');
 export const memTok = (m, cx, cy, s = 14) => { const h = s / 2, x = (+cx - h).toFixed(1), y = (+cy - h).toFixed(1);
-  return `<svg class="tok-ico" x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><title>${esc(m.name || '')}</title><path d="${JOB_PATHS[m.job] || JOB_PATHS.artificer}"/></svg>`; };
+  return `<g class="tok-ico" transform="translate(${x} ${y}) scale(${(s / 24).toFixed(4)})" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${JOB_PATHS[m.job] || JOB_PATHS.artificer}"/></g>`; };
