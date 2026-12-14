@@ -5932,3 +5932,11 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   body:has(.raid-wrap.playing).chat-open .chat-col .chat-tabs button { min-height: 28px; padding-block: 2px; }
   body:has(.raid-wrap.playing).chat-open .chat-col .chat-form { padding: 6px; }
 }
+.hb-cell.sp-atk .sp-ring { aspect-ratio: auto; height: auto !important; width: 100%; max-width: 100%; display: flex; flex-direction: column; align-items: center; }
+.hb-cell.sp-atk .sp-ring > svg { display: none; }
+.hb-cell.sp-atk .sp-in { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.hb-cell.sp-atk .sp-in > .ico { width: 18px; height: 18px; }
+.hb-cell.sp-atk .sp-in .sp-n { display: block !important; font-size: calc(9.5px * var(--fz, 1)); color: var(--muted); }
+.hb-cell.sp-atk .sp-ring[data-sp="5"] .sp-n { color: var(--gold); font-weight: 700; }
+.hb-cell.sp-atk .sp-in b { font-size: inherit; font-weight: 600; }
+.hb-cell.sp-atk.primary .sp-in .sp-n, .hb-cell.sp-atk.on .sp-in .sp-n { color: inherit; opacity: .8; }
