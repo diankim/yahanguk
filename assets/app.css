@@ -5518,3 +5518,4 @@ body:has(.raid-wrap.playing) .main { padding-top: 6px; }
   .gw-wrap.map.playing .mk-duo .mk-hint * { display: inline; margin: 0; text-align: left; }
 }
 .raid-wrap .hb-cell :is(span, b, small) { white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) { .gw-wrap.map.playing .mk-duo:has(.dh-map) { --mk-ar: .93; } }
