@@ -2621,47 +2621,64 @@ const GROUPS = [
   ['eco', '가방·경제', 'coin', ['bag', 'economy', 'trade', 'commission', 'regular', 'kin', 'cproject']],
   ['social', '교류·사건', 'users', ['case', 'party', 'mentor', 'chat', 'letter', 'lantern', 'hfeast', 'yeonri', 'wedding', 'tourney']],
 ];
-let gsel = 'basic', gq = '';
+let gsel = 'basic', gq = '', gid = null;
 const plain = html => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
-export function render(el, { standalone = false } = {}) {
+export function render(el, arg) {
+  const standalone = !!(arg && typeof arg === 'object' && arg.standalone), want = typeof arg === 'string' ? decodeURIComponent(arg) : '';
   if (!RAID_ON) { const i = S.findIndex(x => x[0] === 'raid'); if (i >= 0) S.splice(i, 1); GROUPS.forEach(g => { const j = g[3].indexOf('raid'); if (j >= 0) g[3].splice(j, 1); }); }
   const byId = Object.fromEntries(S.map(x => [x[0], x]));
   const grouped = new Set(GROUPS.flatMap(g => g[3]));
   const rest = S.filter(x => !grouped.has(x[0])).map(x => x[0]);
   const groups = rest.length ? [...GROUPS, ['etc', '그 밖', 'help', rest]] : GROUPS;
+  const groupOf = id => groups.find(g => g[3].includes(id));
+  if (want && byId[want]) { gid = want; gsel = groupOf(want)?.[0] || gsel; gq = ''; }
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('help', 14)} 조사원 수첩</p><h1>도움말</h1></div>
       ${standalone ? '<div class="head-actions"><a class="btn" href="maintenance.html">' + icon('back', 16) + '<span>대기 화면으로</span></a></div>' : `<div class="head-actions grid4"><a class="btn" href="#/patch">${icon('scroll', 16)}<span>패치노트</span></a><button class="btn" id="tut-again">${icon('spark', 16)}<span>처음 안내 보기</span></button><button class="btn" id="fs-again">${icon('check', 16)}<span>첫 걸음 목록</span></button><button class="btn" id="bug-open">${icon('flag', 16)}<span>제보·소감</span></button></div>`}</div>
     <div class="guide2">
-      <label class="search guide-search"><span>${icon('search', 16)}</span><input id="g-q" type="search" placeholder="궁금한 것을 찾아보세요 (예: 원정, 침식, 칭호 묶음)" value="${esc(gq)}"></label>
-      <nav class="guide-cats" aria-label="도움말 묶음">${groups.map(([k, n, ic, ids]) => `<button class="guide-cat" data-gk="${k}">${icon(ic, 20)}<b>${esc(n)}</b><small>${ids.map(id => esc(byId[id]?.[1] || '')).join(' · ')}</small></button>`).join('')}</nav>
-      <p class="muted small" id="g-info"></p>
-      <div class="guide-list" id="g-list"></div>
+      <section class="panel gb-list">
+        <label class="search guide-search"><span>${icon('search', 16)}</span><input id="g-q" type="search" placeholder="궁금한 것을 찾아보세요 (예: 원정, 침식, 칭호 묶음)" value="${esc(gq)}"></label>
+        <nav class="gb-cats" aria-label="도움말 묶음">${groups.map(([k, n, ic]) => `<button class="chip-btn gb-cat" data-gk="${k}">${icon(ic, 14)}<span>${esc(n)}</span></button>`).join('')}</nav>
+        <p class="muted small" id="g-info"></p>
+        <ol class="gb-rows" id="g-rows"></ol>
+      </section>
+      <article class="panel gb-post" id="g-post"></article>
     </div>`;
-  const sec = ([id, t, body], open) => `<details class="guide-item" id="g-${id}" ${open ? 'open' : ''}><summary><span>${esc(t)}</span>${icon('chevron', 16)}</summary><div class="guide-sec">${body}</div></details>`;
-  const paint = () => {
-    const q = gq.trim().toLowerCase(), list = $('#g-list', el), info = $('#g-info', el);
-    $$('[data-gk]', el).forEach(b => b.classList.toggle('on', !q && b.dataset.gk === gsel));
-    if (q) {
-      const hits = S.filter(([, t, b]) => (t + ' ' + plain(b)).toLowerCase().includes(q));
-      info.textContent = hits.length ? `「${gq.trim()}」 찾은 항목 ${hits.length}개` : `「${gq.trim()}」에 맞는 항목이 없습니다. 다른 말로 찾아보세요.`;
-      list.innerHTML = hits.map(x => sec(x, true)).join('');
-      mark(list, q);
-    } else {
-      const g = groups.find(x => x[0] === gsel) || groups[0];
-      info.textContent = '';
-      list.innerHTML = g[3].map(id => byId[id]).filter(Boolean).map((x, i) => sec(x, i === 0)).join('');
-    }
-    if (!standalone && $('[data-gw-can]', list)) import('./item.js').then(m => m.fillGwWhen(list)).catch(() => {});
+  const ids = () => {
+    const q = gq.trim().toLowerCase();
+    if (q) return S.filter(([, t, b]) => (t + ' ' + plain(b)).toLowerCase().includes(q)).map(x => x[0]);
+    return ((groups.find(x => x[0] === gsel) || groups[0])[3]).filter(id => byId[id]);
   };
-  bindSearch($('#g-q', el), v => { gq = v; paint(); });
-  el.addEventListener('click', e => { if (e.target.closest('[data-credits]')) import('../credits.js').then(m => m.openCredits()); });
-  $$('[data-gk]', el).forEach(b => b.onclick = () => { gsel = b.dataset.gk; gq = ''; $('#g-q', el).value = ''; paint(); $('#g-list', el)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  const paint = (scroll) => {
+    const q = gq.trim().toLowerCase(), list = ids(), rows = $('#g-rows', el), info = $('#g-info', el), post = $('#g-post', el);
+    $$('[data-gk]', el).forEach(b => b.classList.toggle('on', !q && b.dataset.gk === gsel));
+    if (!list.includes(gid)) gid = list[0] || null;
+    info.textContent = q ? (list.length ? `「${gq.trim()}」 찾은 항목 ${list.length}개` : `「${gq.trim()}」에 맞는 항목이 없습니다. 다른 말로 찾아보세요.`) : '';
+    rows.innerHTML = list.map((id, i) => `<li><button class="gb-row ${id === gid ? 'on' : ''}" data-gid="${esc(id)}"><span class="gb-n">${i + 1}</span><b>${esc(byId[id][1])}</b>${q ? `<small class="muted">${esc(groupOf(id)?.[1] || '')}</small>` : ''}</button></li>`).join('');
+    if (!gid) { post.hidden = true; post.innerHTML = ''; return; }
+    post.hidden = false;
+    const k = list.indexOf(gid), pv = list[k - 1], nx = list[k + 1], g = groupOf(gid);
+    post.innerHTML = `<header class="gb-head"><span class="gb-kind">${icon(g?.[2] || 'help', 13)}${esc(g?.[1] || '')}</span><h2>${esc(byId[gid][1])}</h2></header>
+      <div class="guide-sec" id="g-${esc(gid)}">${byId[gid][2]}</div>
+      <nav class="pb-nav">${pv ? `<button class="btn small ghost" data-gid="${esc(pv)}">${icon('back', 14)}<span>이전 · ${esc(byId[pv][1])}</span></button>` : '<span></span>'}${nx ? `<button class="btn small ghost" data-gid="${esc(nx)}"><span>다음 · ${esc(byId[nx][1])}</span>${icon('chevron', 14)}</button>` : '<span></span>'}</nav>`;
+    if (q) mark(post, q);
+    if (!standalone && $('[data-gw-can]', post)) import('./item.js').then(m => m.fillGwWhen(post)).catch(() => {});
+    if (scroll) post.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const narrow = () => !window.matchMedia('(min-width: 900px)').matches;
+  bindSearch($('#g-q', el), v => { gq = v; gid = null; paint(); });
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-credits]')) { import('../credits.js').then(m => m.openCredits()); return; }
+    const r = e.target.closest('[data-gid]'); if (!r) return;
+    gid = r.dataset.gid; if (!standalone) window.history.replaceState(null, '', `#/guide/${encodeURIComponent(gid)}`);
+    paint(!r.closest('.gb-list') || narrow());
+  });
+  $$('[data-gk]', el).forEach(b => b.onclick = () => { gsel = b.dataset.gk; gq = ''; gid = null; $('#g-q', el).value = ''; paint(); });
   if (standalone) { paint(); return; }
   $('#tut-again', el).onclick = () => startTutorial(0);
   $('#bug-open', el).onclick = () => window.dispatchEvent(new CustomEvent('yh-open-bug'));
   $('#fs-again', el).onclick = () => { reopenChecklist(); toast('현장 화면에 첫 걸음 목록을 다시 띄웠습니다.', 'ok'); window.yahangGo?.('home'); };
-  paint();
+  paint(!!want && narrow());
 }
 function mark(root, q) {
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];

@@ -5889,3 +5889,25 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .raid-wrap.playing .raid-members > .panel-body:has(> .mo-anchor) { padding-bottom: 20px !important; }
   .raid-members > .panel-body:has(> .mo-anchor) { padding-bottom: 20px; }
 }
+
+.guide2 { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.gb-list { display: grid; gap: 10px; padding: 12px; align-content: start; }
+.gb-list .guide-search { max-width: none; }
+.gb-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.gb-cat { display: inline-flex; align-items: center; gap: 5px; }
+.gb-cat .ico { color: var(--gold); }
+.gb-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.gb-rows:empty { display: none; }
+.gb-row { width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.gb-row b { font-weight: 600; min-width: 0; }
+.gb-row .gb-n { color: var(--muted); font-size: calc(12px * var(--fz, 1)); text-align: right; }
+.gb-row:hover { background: color-mix(in srgb, var(--gold) 8%, transparent); }
+.gb-row.on { background: color-mix(in srgb, var(--gold) 14%, transparent); box-shadow: inset 3px 0 0 var(--gold); }
+.gb-row.on b { color: var(--gold); }
+.gb-post { padding: 16px 18px; scroll-margin-top: calc(var(--top-h, 56px) + 12px); min-width: 0; }
+.gb-head { display: grid; gap: 4px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.gb-head h2 { margin: 0; font-size: calc(19px * var(--fz, 1)); }
+.gb-kind { display: inline-flex; align-items: center; gap: 5px; color: var(--gold); font-size: calc(12px * var(--fz, 1)); }
+.gb-post mark { background: color-mix(in srgb, var(--gold) 35%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
+.gb-post .pb-nav { margin-top: 16px; }
+@media (max-width: 899px) { .gb-list { padding: 10px; } .gb-row { padding: 7px 8px; } .gb-post { padding: 12px; } }
