@@ -566,6 +566,17 @@ const DHB = GD.boss?.dohaesu || {}, DUB = GD.boss?.ttangul || {}, DHb = DHB.boar
 const SEA_PH = B => Object.fromEntries((B.phases || []).map((p, i) => [i + 1, p]));
 export const TOURNEY_TEAM = '팀전은 혼자 신청하고, 경기 직전에 그날 나서는 사람끼리 무작위로 두 사람씩 짝을 짓습니다(같은 파티끼리 함께 신청하는 길은 없습니다). 사람이 홀수면 남은 한 사람은 그 회차 참가자 평균 능력의 동료 봇과 짝이 됩니다.';
 
+export const RAID_MAP = {
+  label: '보스를 둘러싼 네 구역',
+  boss: '보스',
+  me: '나',
+  hint: '이웃한 구역을 누르면 옮겨 섭니다(행동 한 번).',
+  move: n => `${n}쪽 구역으로 옮겨 서기`,
+  swing: (s, mul) => `휘두르기 ${s}초 · ${mul}배`,
+  wave1: s => `첫 물 ${s}초`,
+  wave2: s => s == null ? '다음 되밀림' : `되밀림 ${s}초`,
+  weight: '무게 · 모이세요',
+};
 export const HOTBAR = {
   notHere: '이 싸움에서는 쓸 수 없는 물품',
   noneLeft: '지금 쓸 수 없습니다(가진 것이 없거나 다 썼음)',

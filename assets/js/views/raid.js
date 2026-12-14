@@ -11,6 +11,7 @@ import { hudMeter, hudClear, byRole, forfeitVoteHtml, askForfeit, askForfeitVote
   resultBox, reloadCharacter, ammoHtml, ammoWarn, settleFight, untilText, tickUntil, mobileLog, newestFirst, atLogEdge, logRow, fitLog, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, drawLater } from './fightui.js';
 import { catItem } from './common.js';
 import { mountHotbar, unmountHotbar } from '../hotbar.js';
+import { ringSvg } from './raidmap.js';
 import { clearFightNotes } from '../settings.js';
 import { baseOf } from '../hq.js';
 const CREDIT = [['dmg', '피해'], ['guard', '막아 줌'], ['shield', '그중 보호막'], ['hit1', '받아 냄'], ['heal', '회복'], ['heal_self', '자기 회복'], ['boost', '북돋움']];
@@ -128,6 +129,7 @@ function build() {
         ${r.status === 'signup' && r.kind === 'world' ? sceneHtml() : ''}
         ${r.status === 'announced' ? '' : `<div class="raid-hp"><div class="bar boss"><span id="raid-hpbar"></span></div><b id="raid-hpnum"></b><span id="raid-phase"></span></div>`}
         ${r.status === 'announced' || ended ? '' : '<div class="raid-says" id="raid-says" aria-live="polite"></div>'}
+        ${fight && r.kind === 'world' ? '<div class="raid-ring" id="raid-ring"></div>' : ''}
         ${forfeitVoteHtml(s.vote)}
         ${joinHtml(r, me)}
         ${r.kind === 'final' && r.status === 'signup' ? `<p class="hint">${icon('hourglass', 14)} <b>${esc(FINAL_PACE.title)}</b> — ${esc(FINAL_PACE.text)}</p>` : ''}
@@ -164,6 +166,7 @@ function patch() {
     chargeEnd = r.charge?.secs != null ? Date.now() + r.charge.secs * 1000 : 0; chargeDur = (r.charge?.dur || 8) * 1000;
     chargeTick(); nlTick();
   }
+  const rg = $('#raid-ring', el); if (rg) rg.innerHTML = ringSvg(s.map, members, !!(me.joined && !me.left && r.status === 'fight'), r.boss_key === 'neol' ? '너울' : '그림자');
   const mc = $('#raid-mcount', el); if (mc) mc.textContent = `${members.length}명`;
   const ml = $('#raid-mem', el); if (ml) ml.innerHTML = membersHtml(members);
   mountMeter($('#raid-meter', el), members, 0, memDetail(members));
@@ -409,6 +412,8 @@ function bind() {
   if (ml) ml.onclick = e => { const b = e.target.closest('[data-pick]'); if (!b) return; const id = b.dataset.pick; sel = sel === id ? null : id; if (snap?.me?.joined && snap?.raid?.status === 'fight') target = id; patch(); };
   $$('.raid-buttons [data-act]', el).forEach(b => b.onclick = () => { if (b.dataset.act === 'attack') ammoWarn(snap?.me?.ammo); return run(b, () => rpc('world_raid_action', { p_raid: r.id, p_action: b.dataset.act }), true); });
   const ib = $('#raid-items', el); if (ib) ib.onclick = tray.open;
+  const rg = $('#raid-ring', el);
+  if (rg) rg.onclick = e => { const z = e.target.closest('[data-zone]'); if (!z) return; const b = document.createElement('button'); run(b, () => rpc('world_raid_move', { p_raid: r.id, p_zone: Number(z.dataset.zone) }), true); };
   const co = $('#raid-coop-open', el); if (co) co.onclick = () => { const w = $('.raid-act', el); w?.classList.toggle('coop-open'); co.classList.toggle('on', !!w?.classList.contains('coop-open')); };
 }
 
