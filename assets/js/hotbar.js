@@ -99,6 +99,7 @@ function cloneBtn(b) {
   for (const a of [...c.attributes]) if (a.name === 'id' || a.name.startsWith('data-')) c.removeAttribute(a.name);
   c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
   c.disabled = b.disabled; c.type = 'button';
+  for (const n of [...c.childNodes]) if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement('span'); sp.textContent = n.textContent.trim(); n.replaceWith(sp); }
   if (!c.title) c.title = b.textContent.replace(/\s+/g, ' ').trim();
   return c;
 }

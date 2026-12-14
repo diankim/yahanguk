@@ -213,9 +213,9 @@ function draw() {
       ${fightCol('l', `<section class="panel raid-boss"><div class="panel-body">
         ${f.status === 'wait' ? `<p class="raid-time">${icon('hourglass', 14)} <span data-until="${esc(f.start_at)}">…</span> 뒤 시작 · 같은 곳의 파티원이 합류할 수 있습니다(4명까지)</p>
             ${f.leader === s.me ? `<button class="btn primary" id="gw-begin">${icon('sword', 16)}<span>지금 시작하기</span></button>` : !s.joined ? `<button class="btn primary" id="gw-join">${icon('flag', 16)}<span>합류하기</span></button>` : `<p class="hint good">${icon('check', 14)} 합류했습니다. 곧 시작합니다.</p>`}${s.joined && s.hold ? holdBox(s.hold) : ''}` : ''}
-        ${side ? '' : f.status === 'wait' ? '' : `${hpRow}${ladder(f.phase)}`}
+        ${f.status === 'wait' ? '' : `${hpRow}${side ? '' : ladder(f.phase)}`}
         ${!side && ult() && f.status !== 'wait' ? ugBar(s, f.status === 'fight') : ''}
-        ${mapped && f.status !== 'wait' ? `<div class="mk-duo ${side ? 'side' : ''}">${side ? `<div class="gw-side">${hpRow}${ult() ? ugBar(s, true) : ''}${roundBand(s)}</div>` : fight ? roundBand(s) : ''}${mapHtml(s, fight && s.joined)}</div>` : fight ? roundBand(s) : ''}
+        ${mapped && f.status !== 'wait' ? `<div class="mk-duo ${side ? 'side' : ''}">${side ? `<div class="gw-side">${ult() ? ugBar(s, true) : ''}${roundBand(s)}</div>` : fight ? roundBand(s) : ''}${mapHtml(s, fight && s.joined)}</div>` : fight ? roundBand(s) : ''}
         ${s.boss === 'sealed_lord' && fight && s.board?.pair ? `<p class="small warn">${icon('chain', 13)} 봉인 사슬에 묶인 두 사람: ${(s.board.pair || []).map(id => esc(nameOfMember(s, id))).join(' · ')}</p>` : ''}
       </div></section>
       ${fight && s.joined ? actHtml(s, me) : ''}
@@ -231,6 +231,7 @@ ${f.status === 'wait' ? '' : '<div class="dm-host" id="gw-meter"></div>'}</div><
   el.classList.toggle('mk-live', mapped && fight && !!s.joined);
   document.body.classList.toggle('fight-wide', fight && !!s.joined); if (!document.body.classList.contains('fight-wide')) document.body.classList.remove('hud-peek');
   mountMeter($('#gw-meter', el), (s.members || []).map(m => ({ ...m, me: m.id === s.me })), 0, memDetail(s)); tray.redraw();
+  if (side) { const sd = $('.mk-duo.side > .gw-side', el), h = $('.mk-duo.side .mk-hint', el); if (sd && h) { h.classList.add('side-hint'); sd.appendChild(h); } }
   if (!done) { fitFight(el); restoreLog(); }
   bind(); countdown();
   if (fight && s.joined) mountHotbar(el, hbOpts); else unmountHotbar(el);
@@ -596,7 +597,7 @@ function byBoard(s, live) {
     const m = -Math.PI / 2 + (Number(x.c) - 1) * 2 * Math.PI / 7, lx = 180 + 176 * Math.cos(m), ly = 180 + 176 * Math.sin(m);
     lampDots += `<g class="wm-n ${x.n <= dj.lit ? 'done' : ''}"><circle cx="${lx.toFixed(0)}" cy="${ly.toFixed(0)}" r="12"/><text x="${lx.toFixed(0)}" y="${(ly + 5).toFixed(0)}">${x.n}</text></g>`;
   }
-  return `<div class="by-wrap"><svg class="by-map" viewBox="-14 -14 388 388" role="img" aria-label="맹약 마당">${cells}${lampDots}<circle class="by-core" cx="180" cy="180" r="40"/>${icon('oni', 26).replace('<svg ', '<svg x="167" y="150" ').replace('class="ico"', 'class="ico boss-oni"')}<text class="by-core-t" x="180" y="194">백야</text>${marks}${tokens}</svg>
+  return `<div class="by-wrap"><svg class="by-map" viewBox="-5 -5 370 370" role="img" aria-label="맹약 마당">${cells}${lampDots}<circle class="by-core" cx="180" cy="180" r="40"/>${icon('oni', 26).replace('<svg ', '<svg x="167" y="150" ').replace('class="ico"', 'class="ico boss-oni"')}<text class="by-core-t" x="180" y="194">백야</text>${marks}${tokens}</svg>
     <p class="mk-hint muted small">${dj ? `<b class="wm-name">「${esc(dj.name || '')}」</b> · 등 ${dj.lit}/7 · ${dj.left}라운드 남음 · ` : ''}${wn ? `<b>흰 밤</b> · 등 ${wn.lit}/${wn.need}${wn.left != null ? ` · ${wn.left > 0 ? `${wn.left}라운드 남음` : '이번 라운드 끝'}` : ''}` : `켜진 등 ${lamps.size}/7 · 주는 피해 ×${Number(b.dmg_mul || 1).toFixed(2)} · 받는 피해 ×${Number(b.hurt_mul || 1).toFixed(2)}`}${myFade ? ` · <b class="warn">내 바램 ${myFade}/${b.fade_stun || 3}</b>` : ''}${b.stunned ? ' · <b class="bad">이번 라운드 꼼짝 못 함</b>' : ''}</p>
     ${live ? `<p class="mk-hint muted small">${moveTo ? `${moveTo}번 칸으로 옮겨 섭니다 · 내 칸을 누르면 취소` : '점선 칸을 누르면 이번 라운드에 옮겨 섭니다(행동과 따로)'}</p>` : ''}</div>`;
 }

@@ -260,7 +260,7 @@ function fitNow() {
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
   if (!wrap) return;
   hudMeter(fitRoot, true);
-  placeHandles();
+  placeHandles(); tokFit(fitRoot);
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
   document.body.style.setProperty('--ft', Math.max(0, Math.round(wrap.getBoundingClientRect().top)) + 'px');
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));
@@ -276,6 +276,16 @@ function fitNow() {
 }
 const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fitNow, 120); };
 window.addEventListener('resize', fitSoon);
+const TOK_SEL = '.by-tok, .gg-tok, .hx-tok, .rr-tok';
+export function tokFit(root) {
+  const want = window.matchMedia('(min-width: 900px)').matches ? 26 : 20;
+  for (const svg of (root || document).querySelectorAll('svg.by-map, svg.gg-map, svg.hx-map, svg.sea-map, svg.rr-svg')) {
+    const c = svg.querySelector(`:is(${TOK_SEL}) circle`); if (!c) continue;
+    svg.style.setProperty('--tks', '1');
+    const w = c.getBoundingClientRect().width; if (!w) continue;
+    svg.style.setProperty('--tks', (want / w).toFixed(3));
+  }
+}
 function placeHandles() {
   const h = document.querySelector('.view-host > .view-head h1'); if (!h) return;
   const r = document.createRange(); r.selectNodeContents(h);

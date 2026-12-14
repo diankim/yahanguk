@@ -51,7 +51,7 @@ export function ringSvg(map, members, playing, bossName = RAID_MAP.boss, shape =
     by[z].sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0)).slice(0, 15).forEach((m, i) => {
       const ring = Math.floor(i / 5), k = i % 5, r = 90 + ring * 19, a = CENTER[z] + (k - 2) * (15 - ring * 2);
       const [x, y] = sq ? sqAt(z, (k - 2) * (24 - ring * 3), 26 + ring * 22) : pt(r, a).split(' ').map(Number), path = JOB_PATHS[m.job] || '';
-      tokens += `<g class="rr-tok jb-${esc(m.job || '')} ${m.me ? 'me' : ''} ${m.out || m.away || m.resting ? 'out' : ''}" transform="translate(${x} ${y})"><title>${esc(m.name)}</title><circle r="9.5"></circle>${path ? `<path d="${path}" transform="translate(-6.6 -6.6) scale(.55)"></path>` : ''}</g>`;
+      tokens += `<g transform="translate(${x} ${y})"><g class="rr-tok jb-${esc(m.job || '')} ${m.me ? 'me' : ''} ${m.out || m.away || m.resting ? 'out' : ''}"><title>${esc(m.name)}</title><circle r="9.5"></circle>${path ? `<path d="${path}" transform="translate(-6.6 -6.6) scale(.55)"></path>` : ''}</g></g>`;
     });
   }
   const zoneEl = z => {

@@ -8,7 +8,7 @@ import { bgroup, bclear } from '../rtb.js';
 import { mountMeter } from './meter.js';
 import { spearRing, spearInner, spearTitle, spearSet, isSpear } from './fightui.js';
 import { hudMeter, hudClear, byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, FX_NAME, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemSectionsHtml, battleItems, itemTray,
-  resultBox, reloadCharacter, ammoHtml, ammoWarn, settleFight, untilText, tickUntil, mobileLog, newestFirst, atLogEdge, logRow, fitLog, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, drawLater } from './fightui.js';
+  resultBox, reloadCharacter, ammoHtml, ammoWarn, settleFight, untilText, tickUntil, mobileLog, newestFirst, atLogEdge, logRow, fitLog, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, drawLater, tokFit } from './fightui.js';
 import { catItem } from './common.js';
 import { mountHotbar, unmountHotbar } from '../hotbar.js';
 import { ringSvg, pair } from './raidmap.js';
@@ -166,7 +166,7 @@ function patch() {
     chargeEnd = r.charge?.secs != null ? Date.now() + r.charge.secs * 1000 : 0; chargeDur = (r.charge?.dur || 8) * 1000;
     chargeTick(); nlTick();
   }
-  const rg = $('#raid-ring', el); if (rg) rg.innerHTML = ringSvg(s.map, members, !!(me.joined && !me.left && r.status === 'fight'), r.boss_key === 'neol' ? '너울' : '그림자', r.boss_key === 'neol' ? 'ring' : 'square');
+  const rg = $('#raid-ring', el); if (rg) rg.innerHTML = ringSvg(s.map, members, !!(me.joined && !me.left && r.status === 'fight'), r.boss_key === 'neol' ? '너울' : '그림자', r.boss_key === 'neol' ? 'ring' : 'square'); tokFit(rg);
   const mc = $('#raid-mcount', el); if (mc) mc.textContent = `${members.length}명`;
   const ml = $('#raid-mem', el); if (ml) ml.innerHTML = membersHtml(members);
   mountMeter($('#raid-meter', el), members, 0, memDetail(members));
