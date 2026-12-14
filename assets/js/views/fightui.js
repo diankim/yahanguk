@@ -360,7 +360,7 @@ function colDrag(wrap) {
   const topEl = () => { const a = wrap.querySelector('.raid-members'), b = wrap.querySelector('.hud-meter'); return document.body.classList.contains('cols-swap') ? [b, a] : [a, b]; };
   if (!v) {
     v = document.createElement('div'); v.className = 'row-drag'; v.title = COL_TIP;
-    v.innerHTML = `<button type="button" class="row-swap" title="${SWAP_TIP}" aria-label="${SWAP_TIP}">${icon('refresh', 13)}</button>`;
+    v.innerHTML = `<button type="button" class="row-swap" title="${SWAP_TIP}" aria-label="${SWAP_TIP}">${icon('updown', 14)}</button>`;
     v.querySelector('.row-swap').addEventListener('pointerdown', e => e.stopPropagation());
     v.querySelector('.row-swap').addEventListener('click', () => { const on2 = !document.body.classList.contains('cols-swap'); document.body.classList.toggle('cols-swap', on2); colSave('swap', on2 ? 1 : 0); fitFight(fitRoot); });
     v.addEventListener('pointerdown', e => {
@@ -435,7 +435,7 @@ export function logStick(root) {
 function fitNow() {
   if (fitRoot?.isConnected) orderGear(fitRoot);
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
-  if (!wrap) return;
+  if (!wrap) { document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); return; }
   hudMeter(fitRoot, true);
   placeHandles(); rotBtn(); bindRot(); colDrag(wrap); bandFit(fitRoot); tokFit(fitRoot); logStick(fitRoot); barInk(fitRoot);
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }

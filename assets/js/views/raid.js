@@ -139,7 +139,7 @@ function build() {
       ${logBox(`<h2>${icon('scroll', 16)} 전투 기록</h2><span class="raid-legend"><i class="lg-out"></i>내가 준 피해<i class="lg-in"></i>받은 피해</span>`, '<ol class="raid-log" id="raid-log"></ol>')}`)}
       ${fightCol('r', `<section class="panel raid-members"><header class="panel-head"><h2>${icon('users', 16)} 참가자 <span id="raid-mcount"></span></h2>${playing ? '<small class="muted">이름을 누르면 협동 기술 대상</small>' : ''}</header><div class="panel-body"><ul class="raid-mem" id="raid-mem"></ul><div class="mem-detail" id="raid-memdetail" hidden></div>${r.status === 'announced' ? '' : '<div class="dm-host" id="raid-meter"></div>'}</div></section>`)}
     </div>
-    ${locksHtml(s.locks)}${flowsHtml(s.flows)}`;
+    ${playing ? '' : locksHtml(s.locks) + flowsHtml(s.flows)}`;
   logCount = 0;
   scene?.stop(); scene = null;
   const sb = $('.scene-box', el); if (sb) scene = mountScene(sb, r.boss_key === 'neol' ? 'raid_neol' : 'raid');

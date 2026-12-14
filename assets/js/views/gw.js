@@ -233,7 +233,7 @@ ${f.status === 'wait' ? '' : '<div class="dm-host" id="gw-meter"></div>'}</div><
   document.body.classList.toggle('fight-wide', fight && !!s.joined); if (!document.body.classList.contains('fight-wide')) document.body.classList.remove('hud-peek');
   mountMeter($('#gw-meter', el), (s.members || []).map(m => ({ ...m, me: m.id === s.me })), 0, memDetail(s)); tray.redraw();
   if (fight && s.joined && mapped) hoistHints(el);
-  if (!done) { fitFight(el); restoreLog(); }
+  if (!done) { fitFight(el); restoreLog(); } else unfitFight();
   bind(); countdown();
   if (fight && s.joined) mountHotbar(el, hbOpts); else unmountHotbar(el);
   hudMeter(el, fight && s.joined);

@@ -3789,6 +3789,7 @@ b.dried { color: #c98a2b; }
 .dm-det .md-nums { display: flex; flex-wrap: wrap; gap: 2px 8px; }
 .dm-det .md-nums span { display: inline; } .dm-det .md-nums b { font-size: calc(12px * var(--fz, 1)); margin-left: 2px; }
 @media (min-width: 900px) { .panel-body:has(> .dm-host .dm-det) > .mem-detail { display: none; } }
+@media (min-width: 900px) { .raid-wrap:has(.dm-det) .raid-members .mem-detail:not(.dm-det) { display: none; } }
 @media (max-width: 899px) { .dm-list > .dm-det { display: none; } }
 .dm-handle { display: none; }
 @media (min-width: 900px) {
@@ -5279,7 +5280,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   body.fight-full #view { max-width: none; }
   body.fight-full .chat-fab { display: none !important; }
   body.fight-full:not(.chat-out) .chat-col { display: block !important; position: fixed; left: 12px; bottom: 12px; top: auto; right: auto; width: var(--pc); height: var(--cb); z-index: 30; border: var(--bw, 1px) solid var(--line); border-radius: var(--r-md, 10px); overflow: hidden; background: var(--surface); }
-  body.fight-full .chat-col > .chat { height: 100%; }
+  body.fight-full .chat-col > .chat { height: 100% !important; } body.fight-full .chat-col .chat-list-wrap { min-height: 0; }
   body.fight-full .chat-col .chat-grip, body.fight-full .chat-col .chat-head { display: none; }
   body.fight-full .chat-col .chat-tabs { margin: 6px 6px 4px; }
   body.fight-full .chat-col .chat-hint { display: none; }
@@ -5707,7 +5708,7 @@ body:has(.raid-wrap.playing) .main { padding-top: 6px; }
   .raid-wrap.hud.gw-wrap.map.playing .raid-boss > .panel-body > .mk-duo.top > .gw-side > .gw-band { grid-column: auto !important; width: 100% !important; }
 }
 .log-stick-box { position: relative; }
-.log-jump { position: absolute; right: 12px; bottom: 10px; z-index: 3; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 22%, var(--surface)); color: var(--text); font: inherit; font-size: calc(12px * var(--fz, 1)); font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+.log-jump { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; white-space: nowrap; z-index: 3; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 22%, var(--surface)); color: var(--text); font: inherit; font-size: calc(12px * var(--fz, 1)); font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
 .log-jump[hidden] { display: none; }
 .log-jump .ico { width: 14px; height: 14px; }
 @media (min-width: 900px) and (max-height: 760px) {
@@ -5740,8 +5741,8 @@ body:has(.raid-wrap.playing) .main { padding-top: 6px; }
   .raid-wrap.hud.playing .raid-members .raid-mem .wk-ico svg { width: 100% !important; height: 100% !important; }
 }
 .row-drag { position: fixed; z-index: 60; height: 6px; cursor: row-resize; touch-action: none; }
-.row-drag::after { content: ""; position: absolute; top: 2px; left: 50%; width: 44px; height: 2px; margin-left: -22px; border-radius: 2px; background: color-mix(in srgb, var(--muted) 55%, transparent); transition: background .15s; }
-.row-drag:hover::after, .row-drag:active::after { background: var(--gold); width: 80px; margin-left: -40px; }
+.row-drag::after { content: ""; position: absolute; top: 2px; left: 50%; width: 120px; height: 2px; margin-left: -60px; border-radius: 2px; background: color-mix(in srgb, var(--muted) 55%, transparent); transition: background .15s; }
+.row-drag:hover::after, .row-drag:active::after { background: var(--gold); width: 160px; margin-left: -80px; }
 body.fight-full[style*="--ph"] .raid-wrap.playing.hud .raid-members { height: var(--ph) !important; max-height: none !important; min-height: 0 !important; overflow: hidden; display: flex; flex-direction: column; }
 body.fight-full[style*="--ph"] .raid-wrap.playing.hud .raid-members > .panel-body { flex: 1 1 0; min-height: 0; overflow-y: auto; }
 body.fight-full[style*="--ph"] .raid-wrap.playing.hud .raid-members > .panel-body { display: flex; flex-direction: column; overflow: hidden !important; }
@@ -5760,7 +5761,7 @@ body.fight-full.cols-swap .raid-wrap.playing.hud .hud-meter { height: var(--ph, 
 body.fight-full.cols-swap .raid-wrap.playing.hud .raid-members, body.fight-full.cols-swap[style*="--ph"] .raid-wrap.playing.hud .raid-members { height: auto !important; align-self: stretch !important; max-height: none !important; min-height: 0 !important; overflow: hidden; display: flex; flex-direction: column; }
 body.fight-full.cols-swap .raid-wrap.playing.hud .raid-members > .panel-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden !important; }
 body.fight-full.cols-swap .raid-wrap.playing.hud .raid-members .raid-mem { flex: 1 1 0 !important; min-height: 0; max-height: none !important; overflow: hidden !important; grid-auto-rows: minmax(0, 1fr); align-content: stretch; }
-.row-swap { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 20px; height: 20px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-2); color: var(--muted); cursor: pointer; }
+.row-swap { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 30px; height: 22px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--r-sm, 6px); background: var(--surface-2); color: var(--muted); cursor: pointer; }
 .row-swap:hover { color: var(--gold); border-color: var(--gold); }
 :is(.gg-tok, .by-tok, .hx-tok, .gw-tok).jb-tamer .tok-ico { stroke: #1a1410; }
 .edge-drag { position: fixed; z-index: 60; height: 6px; cursor: ns-resize; touch-action: none; }
@@ -5916,3 +5917,4 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .hm-slot { gap: 3px; }
 .hk-pc > .hk-what { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .hk-pc > .hk-what > span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+@media (max-width: 1099px) { .raid-wrap.playing .raid-act { overflow: visible; } }
