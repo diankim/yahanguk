@@ -6568,9 +6568,6 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 }
 .wl-due { display: flex; align-items: center; gap: 6px; margin: 6px 0; padding: 5px 8px; border: 2px solid var(--gold); color: var(--gold); font-weight: 600; font-size: 13px; }
 .wr-chip.fx.good { border-color: var(--ok); color: var(--ok); } .wr-chip.fx.bad { border-color: var(--bad); color: var(--bad); }
-.wr-guard.dg-easy { --dg: var(--ok); } .wr-guard.dg-warn { --dg: var(--gold); } .wr-guard.dg-deadly { --dg: var(--bad); }
-.wr-guard { outline: 2px solid color-mix(in srgb, var(--dg) 70%, transparent); outline-offset: 2px; border-radius: 8px; }
 .wr-gname { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: calc(11px * var(--fz, 1)); line-height: 1.2; pointer-events: none; }
 .wr-gname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; } .wr-gname small { font-weight: 700; }
-.wr-gname.dg-easy small { color: var(--ok); } .wr-gname.dg-warn small { color: var(--gold); } .wr-gname.dg-deadly small { color: var(--bad); }
 .wr-chest.tier-bronze .wr-wood { fill: #8a5a2b; } .wr-chest.tier-silver .wr-wood { fill: #a9b4bd; } .wr-chest.tier-gold .wr-wood { fill: #d4a52a; }

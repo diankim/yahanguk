@@ -65,7 +65,7 @@ begin
         'revived', coalesce((w ->> 'revived')::int, 0),
         'fx', (select coalesce(jsonb_agg(jsonb_build_object('k', x, 'name', ru -> 'floorfx' -> x ->> 'name', 'desc', ru -> 'floorfx' -> x ->> 'desc', 'good', (ru -> 'floorfx' -> x ->> 'good')::boolean,
             'off', coalesce(w -> 'off', '[]'::jsonb) ? x)), '[]'::jsonb) from jsonb_array_elements_text(coalesce(w -> 'fx', '[]'::jsonb)) x),
-        'danger', ru -> 'pick' -> 'dangers' -> (w ->> 'danger') ->> 'name', 'lure', coalesce((w ->> 'lure')::int, 0)));
+        'lure', coalesce((w ->> 'lure')::int, 0)));
   end if;
   select * into f from public.world_pfights where fight_id = p_fight;
   select coalesce(m.well, '{}'::jsonb), m.name into mw, nm from public.world_bijang_members m where m.run_id = rid and m.owner_id = p_uid;

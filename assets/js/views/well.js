@@ -312,7 +312,7 @@ function bind() {
     },
     guard: async b => {
       const g = (snap.pick || []).find(x => x.i === Number(b.dataset.i)); if (!g) return;
-      if (await ask(`${g.name}(${g.dname})와(과) 싸웁니다.\n${WELL.dangerOf(g.danger)}`, { title: '파수꾼 고르기', ok: '싸우기', danger: g.danger === 'deadly' })) run(b, () => a('guard', { i: g.i }));
+      if (await ask(`${g.name}와(과) 싸웁니다. 다른 파수꾼은 물러납니다.`, { title: '파수꾼 고르기', ok: '싸우기' })) run(b, () => a('guard', { i: g.i }));
     },
     tchest: async b => {
       const t = snap.chest?.tier;

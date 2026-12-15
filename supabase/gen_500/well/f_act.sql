@@ -481,7 +481,7 @@ begin
     if t is null then raise exception '없는 파수꾼입니다.'; end if;
     tl := ru -> 'pick' -> 'dangers' -> (t ->> 'danger');
     update public.world_bijang_runs set well = well || jsonb_build_object('danger', t ->> 'danger') where run_id = p_run;
-    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) ' || (t ->> 'name') || '(' || (tl ->> 'name') || ')에게 다가섰다.'));
+    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) ' || (t ->> 'name') || '에게 다가섰다.'));
     perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('mon', t ->> 'mon', 'gk', case when (tl ->> 'gm')::boolean then 'elite' else 'none' end, 'd_hp', tl ->> 'hp', 'd_atk', tl ->> 'atk'));
     return;
   end if;

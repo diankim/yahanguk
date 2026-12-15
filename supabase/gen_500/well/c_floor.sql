@@ -219,12 +219,15 @@ begin
     select c into t from jsonb_array_elements(ru -> 'pick' -> 'w') c where (c ->> 0)::int <= n order by (c ->> 0)::int desc limit 1;
     gl := '[]'::jsonb;
     for i in 1 .. k loop
-      mul := random() * ((t ->> 1)::numeric + (t ->> 2)::numeric + (t ->> 3)::numeric);
-      x := case when mul < (t ->> 1)::numeric then 'easy' when mul < (t ->> 1)::numeric + (t ->> 2)::numeric then 'warn' else 'deadly' end;
-      if i = k and not exists (select 1 from jsonb_array_elements(gl) g where g ->> 'danger' <> 'deadly') then x := 'warn'; end if;
-      select * into mon from public.world_region_monsters q where q.region_id in (select jsonb_array_elements_text(ru -> 'mon_regions')) and q.role in ('common', 'main')
-         and not exists (select 1 from jsonb_array_elements(gl) g where g ->> 'mon' = q.monster_id) order by random() limit 1;
-      gl := gl || jsonb_build_array(jsonb_build_object('i', i, 'mon', mon.monster_id, 'name', mon.monster_name, 'kind', mon.kind, 'danger', x));
+      select x.monster_id, x.monster_name, x.kind, x.dg into m from (select q.monster_id, q.monster_name, q.kind, q.min_level,
+          case when q.pr < 0.4 then 'easy' when q.pr < 0.75 then 'warn' else 'deadly' end dg
+          from (select y.*, percent_rank() over (order by hashtext('well:' || y.monster_name), y.monster_name) pr from public.world_region_monsters y
+                 where y.role in ('common', 'main')) q) x
+       where abs(x.min_level - (1 + 54 * least(n, (ru ->> 'bottom')::int) / (ru ->> 'bottom')::numeric)) <= (ru -> 'pool' ->> 'span')::int
+         and not exists (select 1 from jsonb_array_elements(gl) g where g ->> 'name' = x.monster_name)
+         and not (i = k and x.dg = 'deadly' and not exists (select 1 from jsonb_array_elements(gl) g where g ->> 'danger' <> 'deadly'))
+       order by -ln(greatest(random(), 1e-9)) / (t ->> case x.dg when 'easy' then 1 when 'warn' then 2 else 3 end)::numeric limit 1;
+      gl := gl || jsonb_build_array(jsonb_build_object('i', i, 'mon', m.monster_id, 'name', m.monster_name, 'kind', m.kind, 'danger', m.dg));
     end loop;
     w := w || jsonb_build_object('phase', 'pick', 'pick', gl);
     update public.world_bijang_runs set well = w, status = 'room', fight_id = null, updated_at = now() where run_id = p_run;
@@ -260,8 +263,8 @@ begin
     end if;
     if coalesce((p_arg ->> 'fail')::boolean, false) then w := w || '{"failed": true}'::jsonb; end if;
     n := coalesce((w ->> 'floor')::int, 1);
-    select * into mon from public.world_region_monsters x where x.region_id in (select jsonb_array_elements_text(ru -> 'mon_regions'))
-       and case when p_arg ? 'mon' then x.monster_id = p_arg ->> 'mon' when rk = 'guardian' then x.role = 'guardian' else x.role in ('common', 'main') end
+    select * into mon from public.world_region_monsters x where case when p_arg ? 'mon' then x.monster_id = p_arg ->> 'mon'
+       else abs(x.min_level - (1 + 54 * least(n, (ru ->> 'bottom')::int) / (ru ->> 'bottom')::numeric)) <= (ru -> 'pool' ->> 'span')::int and case when rk = 'guardian' then x.role = 'guardian' else x.role in ('common', 'main') end end
      order by -ln(greatest(random(), 1e-9)) / (1 + case when n >= (dep ->> 'gim_from')::int then (dep ->> 'gim_w')::numeric
        * (select count(*) from public.world_monster_gimmicks g where g.kind_key = x.kind and (dep -> 'gim_types') ? g.gtype) else 0 end) limit 1;
     lv := (ru ->> 'mlv')::int;

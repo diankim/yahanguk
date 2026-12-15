@@ -123,7 +123,7 @@ begin
       jsonb_build_object('k', 'flute', 'name', '물소리 내는 피리'), jsonb_build_object('k', 'stone', 'name', '바닥의 둥근 돌')),
     'titles_at', jsonb_build_array(10, 30, 50, 100, 150, 200),
     'laps_at', jsonb_build_array(1, 3, 5, 10)) || jsonb_build_object('heal_jobs', jsonb_build_array('medic', 'formation'),
-    'stack', 3, 'rare_tools', jsonb_build_array('feather', 'double', 'morph', 'rope', 'water'),
+    'stack', 3, 'pool', jsonb_build_object('span', 8), 'rare_tools', jsonb_build_array('feather', 'double', 'morph', 'rope', 'water'),
     'floorfx', jsonb_build_object(
       'calm', jsonb_build_object('name', '잔잔한 물', 'good', true, 'desc', '방에서 귀 기울이기·살펴 읽기·더듬기·열쇠 찾기·다리 건너기가 15만큼 더 잘 된다.'),
       'clearw', jsonb_build_object('name', '맑은 물', 'good', true, 'desc', '싸움에서 받는 피해 −20%.'),
