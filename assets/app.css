@@ -6572,3 +6572,13 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .wr-gname { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: calc(11px * var(--fz, 1)); line-height: 1.2; pointer-events: none; }
 .wr-gname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; } .wr-gname small { font-weight: 700; }
 .wr-chest.tier-bronze .wr-wood { fill: #8a5a2b; } .wr-chest.tier-silver .wr-wood { fill: #a9b4bd; } .wr-chest.tier-gold .wr-wood { fill: #d4a52a; }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .raid-wrap.playing:not(.gw-wrap):has(> .fight-col):has(.raid-ring) { grid-template-columns: minmax(150px, 172px) minmax(0, 1fr) clamp(250px, 37vw, 300px) !important; grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "party hp act" "party band act" "party ring act"; }
+  .raid-wrap.playing:not(.gw-wrap) .raid-boss .raid-says { height: auto; min-height: 18px; max-height: 48px; }
+  .raid-wrap.playing:not(.gw-wrap) .raid-boss .raid-ring { justify-self: stretch; align-self: stretch; width: auto; min-height: 0; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+  .raid-wrap.playing:not(.gw-wrap) .raid-boss .raid-ring .rr-svg { height: 100%; width: auto; max-width: 100%; max-height: 100%; }
+  .raid-wrap.playing .hb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .raid-wrap.playing > .fight-col-r > .raid-members, .raid-wrap.playing > .fight-col-r > .raid-members:has(.mo-anchor) { overflow: hidden !important; min-height: 0; display: flex; flex-direction: column; }
+  .raid-wrap.playing > .fight-col-r > .raid-members > .panel-body { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; position: relative; }
+  .raid-wrap.playing .raid-members .mo-anchor > .mo-gear { position: sticky; bottom: 0; margin-left: auto; display: flex; }
+}
