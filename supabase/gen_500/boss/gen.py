@@ -378,6 +378,47 @@ FNS = ["world_mb_on(text)", "world_mb_step(jsonb,integer,text)", "world_mb_kind(
        "world_mb_begin(uuid,integer)", "world_mb_round(uuid)", "world_mb_push(uuid,uuid,text,integer,integer,text)", "world_mb_steps(uuid,integer)",
        "world_mb_on_attack(uuid,uuid,integer,numeric)", "world_mb_mech(uuid,integer,boolean,boolean,uuid[])", "world_mb_after(uuid,integer)", "world_mb_view(uuid,uuid)", "world_mb_settle(uuid,boolean)"]
 
+RA = 'public.world_raid_action(uuid,text,text,uuid,text)'
+HEAL_ONE = ("    if k = 'shield' and v ? 'heal' then\n"
+    "      select health into h1 from public.world_characters where owner_id = tgt;\n"
+    "      update public.world_characters set health = least(100, health + (v ->> 'heal')::int), updated_at = now() where owner_id = tgt and health > 0;\n"
+    "      amt := case when coalesce(h1, 0) > 0 then greatest(0, least(100, h1 + (v ->> 'heal')::int) - h1) else 0 end;\n"
+    "      if amt > 0 then mb.heal := mb.heal + amt; perform public.world_raid_credit(p_raid, uid, amt, case when tgt = uid then 'heal_self' else 'heal' end); end if;\n"
+    "    end if;\n")
+HEAL_ALL = ("      if v ? 'heal' then\n"
+    "        select sum(greatest(0, least(100, ch.health + (v ->> 'heal')::int) - ch.health)) into acc from public.world_characters ch join public.world_raid_members x on x.owner_id = ch.owner_id\n"
+    "         where x.raid_id = p_raid and x.out_until is null and public.world_raid_here(x.owner_id, rd.region_id) and ch.health > 0;\n"
+    "        update public.world_characters ch set health = least(100, ch.health + (v ->> 'heal')::int), updated_at = now()\n"
+    "          from public.world_raid_members x where x.raid_id = p_raid and x.owner_id = ch.owner_id and x.out_until is null and public.world_raid_here(x.owner_id, rd.region_id) and ch.health > 0;\n"
+    "        mb.heal := mb.heal + coalesce(acc, 0)::int; perform public.world_raid_credit(p_raid, uid, coalesce(acc, 0), 'heal');\n"
+    "      end if;\n")
+patches += [
+    P(RA, "      if k in ('heal', 'cleanse_heal') then\n        select coalesce((x.fx -> 'ink' ->> 'n')::int, 0) into gx",
+          "      if k in ('heal', 'cleanse_heal') or (k = 'shield' and v ? 'heal') then\n        select coalesce((x.fx -> 'ink' ->> 'n')::int, 0) into gx"),
+    P(RA, "      elsif k = 'heal_all' then\n        select coalesce(sum((x.fx -> 'ink' ->> 'n')::int), 0) into gx",
+          "      elsif k = 'heal_all' or (k = 'shield_all' and v ? 'heal') then\n        select coalesce(sum((x.fx -> 'ink' ->> 'n')::int), 0) into gx"),
+    P(RA, "      f := f || jsonb_build_object('shield', coalesce((f ->> 'shield')::int, 0) + (v ->> 'amt')::int, 'shield_by', uid);\n    elsif k = 'taunt' then",
+          "      f := f || jsonb_build_object('shield', coalesce((f ->> 'shield')::int, 0) + (v ->> 'amt')::int, 'shield_by', uid);\n" + HEAL_ALL + "    elsif k = 'taunt' then"),
+    P(RA, "    if k in ('heal', 'cleanse_heal', 'revive', 'sp', 'gward') then\n", HEAL_ONE + "    if k in ('heal', 'cleanse_heal', 'revive', 'sp', 'gward') then\n"),
+    P(GR, "where fight_id = p_fight and owner_id = tgt and out_rounds = 0;\n      when 'shield_all' then",
+          "where fight_id = p_fight and owner_id = tgt and out_rounds = 0;\n"
+          "        if e ? 'heal' then\n"
+          "          select least((e ->> 'heal')::int, 100 - x.hp) into d from public.world_gw_members x where x.fight_id = p_fight and x.owner_id = tgt and x.out_rounds = 0;\n"
+          "          perform public.world_gw_credit(p_fight, m.owner_id, d, case when tgt = m.owner_id then 'heal_self' else 'heal' end);\n"
+          "          update public.world_gw_members set heal = heal + greatest(0, coalesce(d, 0))::int where fight_id = p_fight and owner_id = m.owner_id;\n"
+          "          update public.world_gw_members set hp = least(100, hp + (e ->> 'heal')::int) where fight_id = p_fight and owner_id = tgt and out_rounds = 0;\n"
+          "        end if;\n      when 'shield_all' then"),
+    P(GR, "where fight_id = p_fight and out_rounds = 0 and not rest;\n      when 'cover' then",
+          "where fight_id = p_fight and out_rounds = 0 and not rest;\n"
+          "        if e ? 'heal' then\n"
+          "          select sum(least((e ->> 'heal')::int, 100 - x.hp)) into d from public.world_gw_members x where x.fight_id = p_fight and x.out_rounds = 0 and not rest;\n"
+          "          perform public.world_gw_credit(p_fight, m.owner_id, d, 'heal');\n"
+          "          update public.world_gw_members set heal = heal + greatest(0, coalesce(d, 0))::int where fight_id = p_fight and owner_id = m.owner_id;\n"
+          "          update public.world_gw_members set hp = least(100, hp + (e ->> 'heal')::int) where fight_id = p_fight and out_rounds = 0 and not rest;\n"
+          "        end if;\n      when 'cover' then"),
+]
+FM_HEAL = ("update public.world_coop_skills set effect = effect || '{\"heal\": 5}'::jsonb, description = '동료 하나에게 보호막 25를 둘러 주고 체력 5를 채웁니다.' where skill_id = 'fm_point';\n"
+           "update public.world_coop_skills set effect = effect || '{\"heal\": 5}'::jsonb, description = '모두에게 보호막 20을 둘러 주고 체력 5를 채웁니다.' where skill_id = 'fm_nine';\n")
 import sys
 sys.path.insert(0, HERE)
 import d_reward
@@ -389,6 +430,7 @@ out = [HEAD, "lock table public.world_characters in access exclusive mode;\n",
        f"    public.world_boss_rules() || jsonb_build_object('cheonhyeong', {J(CX)}, 'sugyeja', {J(SG)}));\nend $$;\n",
        open(os.path.join(HERE, 'a_engine.sql')).read()]
 out += patches
+out.append(FM_HEAL)
 out.append("do $$\nbegin\n  execute format('create or replace function public.world_ultimate_rules() returns jsonb language plpgsql immutable set search_path = '''' as $f$ begin return %L::jsonb; end $f$',\n"
            f"    jsonb_set(public.world_ultimate_rules(), '{{boards,cheonhyeong}}', {J(UG_BOARD)}));\nend $$;\n")
 out.append("insert into public.world_item_catalog(item_id, item_name, category, tier, description, stackable, required_stats, minimum_level, equipment_traits, tradeable, reference_price, stack_size, quality_grade, market_only)\n"
