@@ -17,7 +17,7 @@ begin
   if uid is null then raise exception '로그인이 필요합니다.'; end if;
   if p_run is null then
     select x.run_id into p_run from public.world_bijang_runs x join public.world_bijang_members y on y.run_id = x.run_id and y.owner_id = uid
-     where x.kind = 'well' and x.status <> 'end' and y.well ->> 'out' is null
+     where x.kind = 'well' and x.status <> 'end' and (y.well ->> 'out' is null or y.well ->> 'out' = 'fallen')
      order by x.created_at desc limit 1;
   end if;
   if p_run is not null then

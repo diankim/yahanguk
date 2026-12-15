@@ -583,7 +583,7 @@ begin
     end if;
     if exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and b.owner_id <> u) then
       update public.world_bijang_members set well = well || jsonb_build_object('out', 'fallen', 'fell', (w ->> 'floor')::int) where run_id = p_run and owner_id = u;
-      update public.world_characters set health = 0, updated_at = now() where owner_id = u;
+      update public.world_characters set health = 1, updated_at = now() where owner_id = u;
       if r.fight_id is not null then
         update public.world_pfight_members set out_reason = 'down' where fight_id = r.fight_id and owner_id = u and out_reason is null;
         update public.world_active_encounters set fled = true, result = coalesce(result, jsonb_build_object('outcome', 'defeat'))
