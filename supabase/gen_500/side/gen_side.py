@@ -187,7 +187,7 @@ def build():
             parts = q['cat'].split('·') if q['cat'] else ['']
             cat = q['cat'] if parts[0] == '연담' else (parts[0] + '·' + parts[-1])
             region = Q.place(q['at'])
-            quests.append(dict(id=qid, cat=cat, title=q['title'], summary=q['summary'], region=region, after=q['after'], items=REWARD.get(qid, {})))
+            quests.append(dict(id=qid, cat=cat, title=q['title'], summary=Q.teaser(q['summary']), region=region, after=q['after'], items=REWARD.get(qid, {})))
             if qid not in REWARD and not qid.startswith('nrc_'): errors.append(f'{qid} 보상 표 없음')
             for k, s in enumerate(sc):
                 for ln in s['lines']:

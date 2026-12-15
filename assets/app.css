@@ -3880,12 +3880,12 @@ b.dried { color: #c98a2b; }
   .dm-seg button { padding: 1px 5px; }
 }
 @media (max-width: 899px) {
-  body:has(.raid-wrap) .chat-fab { right: 0; bottom: auto; top: calc(var(--top-h) + env(safe-area-inset-top, 0px) + 138px); width: 26px; height: 40px; border-radius: 6px 0 0 6px; border-right: 0;
+  body:has(.raid-wrap, .wl-wrap:not(.wl-lobby)) .chat-fab { right: 0; bottom: auto; top: calc(var(--top-h) + env(safe-area-inset-top, 0px) + 138px); width: 26px; height: 40px; border-radius: 6px 0 0 6px; border-right: 0;
     background: color-mix(in srgb, var(--surface) 82%, transparent); box-shadow: none; }
-  body:has(.raid-wrap) .chat-fab svg { width: 14px; height: 14px; }
-  body:has(.raid-wrap) .chat-fab[data-count]:not([data-count=""])::after { right: auto; left: -8px; top: -6px; }
+  body:has(.raid-wrap, .wl-wrap:not(.wl-lobby)) .chat-fab svg { width: 14px; height: 14px; }
+  body:has(.raid-wrap, .wl-wrap:not(.wl-lobby)) .chat-fab[data-count]:not([data-count=""])::after { right: auto; left: -8px; top: -6px; }
   body:has(.dmeter.open) .chat-fab { display: none; }
-  :root[data-head="sheet"] body:has(.raid-wrap) .chat-fab { width: 26px; height: 40px; border-right: 0; }
+  :root[data-head="sheet"] body:has(.raid-wrap, .wl-wrap:not(.wl-lobby)) .chat-fab { width: 26px; height: 40px; border-right: 0; }
   .view-host:has(> .gw-wrap:not(.ended)) > .view-head { padding-right: 30px; }
   .gw-wrap:not(.ended) .raid-boss :is(.raid-hp, .gw-ladder, .gw-ug) { margin-right: 14px; }
   .view-host:has(> .raid-wrap:not(.gw-wrap)) > .view-head { padding-right: 30px; }
@@ -5548,6 +5548,13 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
   .mb-split .mb-subst .bad { color: var(--hp); font-weight: 700; }
   .mb-split .mb-subst .hz { color: var(--mp); font-weight: 700; }
   .mb-split .mb-subst .due { color: var(--hp); font-weight: 800; animation: tel-due .6s steps(2, jump-none) infinite; }
+  .mb-split { flex-direction: column; align-items: stretch; gap: 4px; }
+  .gw-wrap.map.playing .mk-duo .mb-wrap.side.split .mb-split > svg.mb-map { flex: none; width: 100%; max-width: none; }
+  .gw-wrap.map.playing .mk-duo .mb-wrap.side.split .mb-split > svg.mb-map.small { width: 62%; align-self: flex-end; }
+  .mb-split .mb-sweep { position: absolute; top: auto; bottom: 0; left: 0; right: auto; width: auto; text-align: left; }
+  .mb-split .mb-subcol { flex: none; align-self: stretch; flex-direction: row; align-items: flex-end; justify-content: flex-end; gap: 8px; order: 3; }
+  .mb-split .mb-subcol .mb-subst { flex: 1 1 auto; min-width: 0; align-items: flex-end; margin: 0; }
+  .gw-wrap.map.playing .mk-duo .mb-wrap.side.split .mb-subcol > svg.mb-map { flex: none; width: 36%; max-width: none; }
 }
 @media (max-width: 380px) {
   .gw-wrap.map.playing .mk-duo:has(.mb-map.cheonhyeong) .gw-tell { font-size: calc(11px * var(--fz, 1)); line-height: 1.35; }
@@ -6239,6 +6246,10 @@ body:has(.raid-wrap.playing) .main { padding-top: 6px; }
   .gw-wrap.map.playing .mk-duo.top :is(.by-wrap, .by-map, .hx-wrap, .hx-map, .sea-wrap, .sea-map, .mk-wrap, .gwb-wrap, .gw-map) { width: var(--mapw, min(100%, calc(100svh - 470px))) !important; max-width: 100% !important; margin-inline: auto; }
   .gw-wrap.map.playing .mk-duo.top :is(.gg-wrap, .gg-map) { width: min(100%, calc(var(--mapw, 260px) * 1.6)) !important; margin-inline: auto; }
   .gw-wrap.map.playing .mk-duo.top .mk-wrap .mk-board { width: 100% !important; }
+  .gw-wrap.map.playing .mk-duo.top :is(.mb-wrap.side.split, .mb-wrap.side.split .mb-split > svg.sea-map:not(.small)) { width: 100% !important; }
+  .gw-wrap.map.playing .mk-duo.top .mb-wrap.side.split .mb-split > svg.sea-map.small { width: 62% !important; margin-inline: auto 0; }
+  .gw-wrap.map.playing .mk-duo.top .mb-wrap.side.split .mb-subcol { width: 100%; }
+  .gw-wrap.map.playing .mk-duo.top .mb-wrap.side.split .mb-subcol > svg.sea-map { width: 36% !important; margin: 0; }
 }
 @media (min-width: 900px) {
   .raid-wrap.hud.gw-wrap.map.playing .raid-boss > .panel-body > .mk-duo.top { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto minmax(0, 1fr) !important; }
@@ -6526,3 +6537,8 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .du-core text { fill: #f0cf72; } .du-core.due text { fill: #ff7a6a; }
 .gg-scale-t { fill: #ff8a7a; }
 .dh-rift text { fill: #9cc0ff; } .dh-rift.due text { fill: #ff7a6a; }
+
+@media (min-width: 900px) {
+  .raid-wrap.hud.gw-wrap.map.playing .mk-duo .mb-wrap.side:not(.split), .raid-wrap.hud.gw-wrap.map.playing .mk-duo .mb-wrap.side:not(.split) > .sea-map { width: min(100cqw - 218px, 100cqh * var(--mb-ar, 1)) !important; max-width: none !important; }
+  .raid-wrap.hud.gw-wrap.map.playing .mk-duo.top .mb-wrap.side:not(.split), .raid-wrap.hud.gw-wrap.map.playing .mk-duo.top .mb-wrap.side:not(.split) > .sea-map { width: min(100cqw, (100cqh - var(--bh, 150px)) * var(--mb-ar, 1)) !important; }
+}

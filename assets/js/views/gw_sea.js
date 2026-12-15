@@ -198,7 +198,7 @@ function duBoard(s, live, moveTo) {
 
 const MB_G = 46, MB_P = 4, MB_X = 8, MB_Y = 26, MB_SIDE = 18;
 const MBT = s => T[s.board?.ug?.act_boss || s.boss] || T.cheonhyeong;
-const MB_LOW = '(min-width: 900px) and (max-height: 700px), (max-width: 640px)', MB_PHONE = '(max-width: 640px)', MB_SUBK = 0.6;
+const MB_LOW = '(min-width: 900px), (max-width: 640px)', MB_PHONE = '(max-width: 640px)', MB_SUBK = 0.6;
 function mbGeo(s, wide) {
   const g = s.board?.grid || {}, w = Number(g.w || 5), h = Number(g.h || 5), sub = g.sub, base = Number(sub?.base || 100), S = MB_G + MB_P;
   const side = !!(wide && sub && Number(sub.h) <= h);
@@ -312,7 +312,7 @@ function mbBoard(s, live, moveTo) {
     return `<div class="sea-wrap mb-wrap side split${beyond ? ' beyond' : ''}"><div class="mb-split">${sweep}${beyond ? subSvg + mainSvg : mainSvg + subCol}</div>
     ${hint(s, live, moveTo, lines)}</div>`;
   }
-  return `<div class="sea-wrap mb-wrap${G.side ? ' side' : ''}"><svg class="sea-map mb-map ${s.boss}${G.side ? ' side' : ''}" viewBox="0 0 ${fx(G.W)} ${fx(G.H)}" role="img" aria-label="${esc(TB.boss.place)}">${inner}</svg>
+  return `<div class="sea-wrap mb-wrap${G.side ? ' side' : ''}" style="--mb-ar:${fx(G.W / G.H)}"><svg class="sea-map mb-map ${s.boss}${G.side ? ' side' : ''}" viewBox="0 0 ${fx(G.W)} ${fx(G.H)}" role="img" aria-label="${esc(TB.boss.place)}">${inner}</svg>
     ${hint(s, live, moveTo, lines)}</div>`;
 }
 

@@ -493,9 +493,9 @@ export function tokFit(root) {
   for (const svg of (root || document).querySelectorAll('svg.by-map, svg.gg-map, svg.hx-map, svg.sea-map, svg.rr-svg, svg.gw-map')) {
     const c = svg.querySelector(`:is(${TOK_SEL}) circle`); if (!c) continue;
     const bw = Math.min(svg.getBoundingClientRect().width, svg.getBoundingClientRect().height * 1.2), want = pc ? Math.max(26, Math.min(64, Math.round(bw / 14))) : Math.max(20, Math.min(30, Math.round(bw / 13)));
-    const host = root && root !== document && root.contains(svg) ? root : svg.parentElement;
+    const host = svg.closest('.mb-split') ? svg : root && root !== document && root.contains(svg) ? root : svg.parentElement;
     const k = svg.getScreenCTM()?.a, w = 2 * Number(c.getAttribute('r') || 0) * (k || 0); if (!w) continue;
-    svg.style.removeProperty('--tks');
+    if (host !== svg) svg.style.removeProperty('--tks');
     host.style.setProperty('--tks', (want / w).toFixed(3));
   }
 }

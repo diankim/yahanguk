@@ -14,6 +14,16 @@ CAT = '외전·' + ARC
 QID = 'nrq_'
 LV = 55
 AFTER_FIRST = ['hwq_15']
+TEASER = {6: '갈무리 터에 남은 기록을 맞춰 방 안의 존재가 무엇인지 알아보기로 했다.', 15: '바다 건너에서 온 짐배는 아직 큰 고 매듭 밖에 닻을 내리고 있었다.'}
+
+
+def teaser(s, n=24):
+    out = ''
+    for p in re.split(r'(?<=[.?!」])\s+', (s or '').strip()):
+        out = (out + ' ' + p).strip()
+        if len(out) >= n:
+            break
+    return out
 SORT = 1700
 GIL = lambda lv: 20 + 10 * lv
 STORAGE = {3: 3, 6: 3, 9: 3, 12: 3, 15: 3}
@@ -295,7 +305,7 @@ def build():
         if last and last['task'] and not last['task'].startswith('('):
             errors.append(f'{c}장 마지막 장면에 할 일이 남음: {last["task"]}')
         quests.append(dict(id=qid, cat=CAT, title=C['title'], L=LV, region=place(sc[0]['place']) if sc else None,
-                           after=AFTER_FIRST if c == 1 else [QID + str(c - 1)], summary=C['summary'], items=REWARD[c]))
+                           after=AFTER_FIRST if c == 1 else [QID + str(c - 1)], summary=TEASER.get(c) or teaser(C['summary']), items=REWARD[c]))
         for k, s in enumerate(sc):
             prev = sc[k - 1]['task'] if k else None
             need = need_of(place(s['place']), prev, c, s['no'])
