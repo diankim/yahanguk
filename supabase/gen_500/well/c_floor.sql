@@ -79,13 +79,15 @@ begin
       return jsonb_build_object('floor', n, 'mechs', to_jsonb(ms), 'boss', true);
     end if;
     for i in 1 .. 12 loop
-      ms := array(select b.q from (select a.q, a.wt, row_number() over (partition by ru -> 'mechs' -> a.q ->> 'kind' = 'room' order by a.wt) rn
-          from (select q, -ln(greatest(random(), 1e-9)) / (case when q = any(wkm) then (ru ->> 'week_w')::numeric else 1 end) wt from jsonb_object_keys(ru -> 'mechs') q) a) b
-        where ru -> 'mechs' -> b.q ->> 'kind' <> 'room' or b.rn = 1 order by b.wt limit k);
+      ms := array(select q from (select q, -ln(greatest(random(), 1e-9)) / (case when q = any(wkm) then (ru ->> 'week_w')::numeric else 1 end) wt
+          from jsonb_object_keys(ru -> 'mechs') q where ru -> 'mechs' -> q ->> 'kind' in ('room', 'stairs')) a order by wt limit 1)
+        || array(select q from (select q, -ln(greatest(random(), 1e-9)) / (case when q = any(wkm) then (ru ->> 'week_w')::numeric else 1 end) wt
+          from jsonb_object_keys(ru -> 'mechs') q where ru -> 'mechs' -> q ->> 'kind' = 'fight') a order by wt limit k);
       if n < (ru -> 'hard' ->> 'free_below')::int and exists (select 1 from jsonb_array_elements(ru -> 'tangles') g
         where (g ->> 'hard')::boolean and g ->> 'a' = any(ms) and g ->> 'b' = any(ms)) then continue; end if;
       exit;
     end loop;
+    k := coalesce(array_length(ms, 1), 0);
     if k >= 2 and n >= (ru -> 'hard' ->> 'from')::int and random() * 100 < (ru -> 'hard' ->> 'pct')::numeric then
       select g into hard from jsonb_array_elements(ru -> 'tangles') g where (g ->> 'hard')::boolean order by random() limit 1;
       ms := array[hard ->> 'a', hard ->> 'b'] || array(select q from unnest(ms) q where q not in (hard ->> 'a', hard ->> 'b')
@@ -264,7 +266,7 @@ begin
       return null;
     end if;
     ms := public.world_well_on(w);
-    if 'revive' = any(ms) and f.round_dmg < f.max_hp * (num ->> 'revive_burst')::numeric / 100
+    if 'revive' = any(ms) and f.round_dmg < f.max_hp * (num ->> 'revive_burst')::numeric / 100 and coalesce((w ->> 'revived')::int, 0) < (num ->> 'revive_max')::int
        and not exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and coalesce((b.well -> 'arm' ->> 'morph')::boolean, false)) then
       w := w || jsonb_build_object('revived', coalesce((w ->> 'revived')::int, 0) + 1);
       update public.world_bijang_runs set well = w where run_id = p_run;

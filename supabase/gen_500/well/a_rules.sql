@@ -28,13 +28,13 @@ begin
       'gim_types', jsonb_build_array('charge', 'grapple', 'drain', 'heal', 'shield', 'mirror', 'evade', 'thorns', 'summon')),
     'rest', jsonb_build_object('every', 10, 'at', 5, 'hp', 50, 'sp', 50),
     'boss_max', 4,
-    'count', jsonb_build_array(jsonb_build_array(1, 1), jsonb_build_array(10, 2), jsonb_build_array(50, 3), jsonb_build_array(120, 4)),
+    'count', jsonb_build_array(jsonb_build_array(1, 0), jsonb_build_array(20, 1), jsonb_build_array(100, 2)),
     'fight_pct', 50, 'offer', 3, 'week_n', 3, 'week_w', 3,
     'hard', jsonb_build_object('free_below', 50, 'from', 150, 'pct', 10),
     'aura', jsonb_build_object('max', 5, 'dealt', 2, 'taken', 2, 'burn', 3),
     'tokens', __TOKENS__, 'shop', __SHOP__, 'dye', __DYE__, 'first', __FIRST__, 'yard', __YARD__,
     'num', jsonb_build_object('turn_s', 30, 'fast_s', 8, 'fog_fast_s', 6, 'stagnant', 25, 'poison', 5, 'blur', 35, 'shadow', 50, 'shadow_blur', 70,
-      'blur_step', 10, 'shadow_every', 3, 'revive_burst', 35, 'revive_hp', 40, 'revive_dry_hp', 60, 'collapse_r', 6, 'collapse_rv', 3, 'suffocate_s', 180, 'suffocate', 8, 'lock_s', 90, 'dry_cost', 5) || jsonb_build_object(
+      'blur_step', 10, 'shadow_every', 3, 'revive_burst', 35, 'revive_hp', 40, 'revive_max', 3, 'collapse_shield', 2, 'revive_dry_hp', 60, 'collapse_r', 6, 'collapse_rv', 3, 'suffocate_s', 180, 'suffocate', 8, 'lock_s', 90, 'dry_cost', 5) || jsonb_build_object(
       'small', 50, 'toad_rounds', 3, 'gates', 3, 'rise_max', 3, 'listen_cap', 85, 'names', 4, 'read_cap', 85, 'will_cap', 60, 'bridge_base', 40, 'bridge_agi', 1, 'bridge_cap', 95, 'bridge_pull', 30, 'bridge_stake', 30,
       'bridge_heavy', 30, 'bridge_tide', 20, 'bridge_dmg', 20, 'levers', 5, 'feels', 2, 'feel_cap', 85, 'steps', 3, 'steps_deep', 100,
       'trap_cells', 5, 'traps', 2, 'trap_s', 10, 'trap_dmg', 40, 'trap_taken', 10, 'trap_agile', 40, 'keys', 3, 'key_tries', 6, 'key_pct', 40, 'key_per', 1, 'key_dmg', 10, 'gate_atk', 20, 'mimic_guard', 'mimic',
@@ -43,15 +43,15 @@ begin
     'mechs', jsonb_build_object(
       'fog', jsonb_build_object('name', '짙은 안개', 'kind', 'fight', 'hint', '물안개가 짙게 서려 앞이 흐리다.', 'desc', '요괴의 수법 예고가 보이지 않고, 다음 층 낌새도 흐려진다.', 'solve', '등불 가루 · 메아리 돌 · 깨우는 종'),
       'stagnant', jsonb_build_object('name', '고인 물', 'kind', 'fight', 'hint', '발목까지 찬 물이 무겁게 고여 있다.', 'desc', '맞을 때 받는 피해 +25%. 방어로 버티거나 방패 직업이면 늘지 않는다.', 'solve', '마른 숨 · 방어 · 방패 직업'),
-      'poison', jsonb_build_object('name', '독기', 'kind', 'fight', 'hint', '매캐한 독기가 바닥에서 피어오른다.', 'desc', '씻지 않으면 내 차례가 끝날 때마다 독이 쌓여 체력 −5·−10·−15…로 커진다. 물품을 한 번 쓰면 그 층 동안 씻긴다.', 'solve', '정화 향 · 바람 부채 · 물품 쓰기'),
+      'poison', jsonb_build_object('name', '독기', 'kind', 'fight', 'hint', '매캐한 독기가 바닥에서 피어오른다.', 'desc', '씻지 않으면 내 차례가 끝날 때마다 독이 쌓여 체력 −5·−10·−15…로 커진다. 물품을 한 번 쓰면 그 층 동안 씻긴다. 치유 직업(의무관·진법가)이 현장 기술을 쓰면 모두의 독기가 씻긴다.', 'solve', '정화 향 · 바람 부채 · 물품 쓰기 · 치유 직업 기술'),
       'fast', jsonb_build_object('name', '빠른 물살', 'kind', 'fight', 'hint', '물살이 거세게 휘돈다.', 'desc', '내 차례가 30초에서 8초로 줄어든다. 고르지 못하면 방어로 넘어간다.', 'solve', '물길 돌리기 · 빠른 손'),
-      'revive', jsonb_build_object('name', '되살아나는 요괴', 'kind', 'fight', 'hint', '쓰러진 것들이 다시 꿈틀거린다.', 'desc', '마지막 라운드에 체력의 35% 넘게 몰아쳐 끝내지 않으면 몇 번이고 되살아난다(체력 40%). 묶는 줄로 묶거나 요괴 모습(몸 바꾸기)으로 끝내면 다시 일어나지 못한다.', 'solve', '몰아치기 · 몸 바꾸기 · 묶는 줄'),
-      'reverse', jsonb_build_object('name', '거꾸로 선 물', 'kind', 'fight', 'hint', '물방울이 바닥에서 천장으로 떨어진다.', 'desc', '체력을 채우면 그만큼 도리어 깎인다.', 'solve', '회복 멈추기 · 기운 태우기'),
+      'revive', jsonb_build_object('name', '되살아나는 요괴', 'kind', 'fight', 'hint', '쓰러진 것들이 다시 꿈틀거린다.', 'desc', '마지막 라운드에 체력의 35% 넘게 몰아쳐 끝내지 않으면 세 번까지 되살아난다(체력 40%). 묶는 줄로 묶거나 요괴 모습(몸 바꾸기)으로 끝내면 다시 일어나지 못한다.', 'solve', '몰아치기 · 몸 바꾸기 · 묶는 줄'),
+      'reverse', jsonb_build_object('name', '거꾸로 선 물', 'kind', 'fight', 'hint', '물방울이 바닥에서 천장으로 떨어진다.', 'desc', '체력을 채우면 그만큼 도리어 깎인다. 치유 직업(의무관·진법가)이 함께 싸우면 물이 바로 서서 채운 만큼 그대로 든다.', 'solve', '회복 멈추기 · 기운 태우기 · 치유 직업'),
       'drought', jsonb_build_object('name', '메마름', 'kind', 'fight', 'hint', '입안이 바싹 마른다.', 'desc', '싸우는 동안 영력·기력이 차지 않는다.', 'solve', '우물 떡 · 방어로 아끼기'),
       'blur', jsonb_build_object('name', '흐린 이름', 'kind', 'fight', 'hint', '서로 부르는 이름이 물에 번진다.', 'desc', '고른 행동이 35%로 헛돌아 방어가 되고, 라운드마다 헛돌 몫이 10%씩 커진다. 누구든 「이름 부르기」를 하면 그 층 동안 풀린다.', 'solve', '이름 부르기 · 메아리 돌'),
-      'shadow', jsonb_build_object('name', '물그림자', 'kind', 'fight', 'hint', '요괴 곁에 똑같은 그림자가 일렁인다.', 'desc', '공격의 절반이 그림자를 쳐 피해가 들지 않고, 셋째 라운드마다 그림자도 한 사람에게 파수꾼만큼 세게 덤빈다.', 'solve', '비춰 보는 거울'),
+      'shadow', jsonb_build_object('name', '물그림자', 'kind', 'fight', 'hint', '요괴 곁에 똑같은 그림자가 일렁인다.', 'desc', '공격의 절반이 그림자를 쳐 피해가 들지 않고, 셋째 라운드마다 그림자도 한 사람에게 파수꾼만큼 세게 덤빈다. 방패 직업(호위 무사·혈기사)이 함께 싸우면 그림자가 방패에게 덤빈다.', 'solve', '비춰 보는 거울 · 방패 직업 방어'),
       'tide', jsonb_build_object('name', '밀물', 'kind', 'fight', 'hint', '발밑으로 물이 밀려든다.', 'desc', '라운드마다 한 사람(혼자면 한 라운드 걸러)이 밀려 그 차례에는 방어만 한다.', 'solve', '쇠말뚝 · 방어를 골라 두기'),
-      'collapse', jsonb_build_object('name', '무너지는 바닥', 'kind', 'fight', 'hint', '바닥에 금이 쩍쩍 간다.', 'desc', '여섯째 라운드가 끝날 때까지 파수꾼을 쓰러뜨리지 못하면 바닥이 꺼져 그 층의 모두가 쓰러진다.', 'solve', '몰아치기 · 몸 바꾸기'),
+      'collapse', jsonb_build_object('name', '무너지는 바닥', 'kind', 'fight', 'hint', '바닥에 금이 쩍쩍 간다.', 'desc', '여섯째 라운드가 끝날 때까지 파수꾼을 쓰러뜨리지 못하면 바닥이 꺼져 그 층의 모두가 쓰러진다. 방패 직업(호위 무사·혈기사)이 함께 싸우면 두 라운드 더 버틴다.', 'solve', '몰아치기 · 몸 바꾸기 · 방패 직업'),
       'suffocate', jsonb_build_object('name', '숨 막힘', 'kind', 'fight', 'hint', '숨 쉴 바람이 점점 줄어든다.', 'desc', '층에 든 지 3분이 지나면 차례마다 체력 −8, 그 뒤 차례마다 8씩 커진다(−8·−16·−24…).', 'solve', '바람 부채 · 서두르기'),
       'echo', jsonb_build_object('name', '메아리 방', 'kind', 'fight', 'hint', '소리가 몇 겹으로 되울린다.', 'desc', '한 라운드에 누가 이미 고른 행동(방어 빼고)을 또 고르면 헛것이 된다.', 'solve', '서로 다른 행동 나눠 고르기'),
       'trap', jsonb_build_object('name', '숨은 덫', 'kind', 'room', 'hint', '바닥 돌 몇 개가 미세하게 들떠 있다.', 'desc', '칸 다섯 가운데 둘이 덫. 10초 안에 사람마다 한 칸을 고른다. 덫을 밟으면 체력 −40, 다음 층 싸움 동안 받는 피해 +10%.', 'solve', '길 찾는 실 · 높은 기민(낌새 한 줄) · 여는 물', 'fail', '체력 −40 · 다음 층 싸움 받는 피해 +10%'),
@@ -119,5 +119,5 @@ begin
       jsonb_build_object('k', 'shell', 'name', '마른 우렁이 껍데기'), jsonb_build_object('k', 'map', 'name', '물길 그린 가죽 지도'),
       jsonb_build_object('k', 'flute', 'name', '물소리 내는 피리'), jsonb_build_object('k', 'stone', 'name', '바닥의 둥근 돌')),
     'titles_at', jsonb_build_array(10, 30, 50, 100, 150, 200),
-    'laps_at', jsonb_build_array(1, 3, 5, 10)));
+    'laps_at', jsonb_build_array(1, 3, 5, 10)) || jsonb_build_object('heal_jobs', jsonb_build_array('medic', 'formation')));
 end $f$;
