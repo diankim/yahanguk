@@ -6561,3 +6561,7 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .raid-wrap.playing .raid-mem .mem-pick > .mem-top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   .raid-wrap.playing .raid-mem .mem-pick .mem-hp em { font-size: calc(10px * var(--fz, 1)); }
 }
+@media (min-width: 1100px) {
+  .raid-wrap.playing .raid-members .mo-anchor > .mo-gear { top: auto; bottom: 3px; right: 4px; width: 20px; height: 20px; }
+  .raid-wrap.playing .raid-members > .panel-body:has(> .mo-anchor) { padding-bottom: 24px !important; }
+}
