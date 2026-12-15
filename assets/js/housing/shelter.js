@@ -59,7 +59,7 @@ function bathe(put, p, X, Y) {
   for (const dx of [-15, -14, 14, 15]) put(X + dx, cut + 1, WTR[1]);
 }
 
-export const LIE = { ang: .85, sub: 4, px: 3.6, lift: -12, shadow: [74, 56, 38] };
+export const LIE = { ang: 1.02, sub: 4, px: 3.6, lift: -12, shadow: [74, 56, 38] };
 const lieCache = new Map();
 function lieSprite(look, job) {
   const key = JSON.stringify([look, job]);
