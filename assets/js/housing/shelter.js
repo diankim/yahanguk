@@ -59,7 +59,7 @@ function bathe(put, p, X, Y) {
   for (const dx of [-15, -14, 14, 15]) put(X + dx, cut + 1, WTR[1]);
 }
 
-const LIE = { ang: Math.atan2(2, 1), scale: .88, ss: 6, lift: -9, shadow: [74, 56, 38] };
+export const LIE = { ang: Math.atan2(2, 1), sub: 4, px: 3, lift: -9, shadow: [74, 56, 38] };
 const lieCache = new Map();
 function lieSprite(look, job) {
   const key = JSON.stringify([look, job]);
@@ -67,34 +67,34 @@ function lieSprite(look, job) {
   const m = new Map();
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   drawAvatar((x, y, v) => { m.set(x + ',' + y, v); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }, look, 'stand', 0, 0, false, job);
-  const cu = (x0 + x1 + 1) / 2, cv = (y0 + y1 + 1) / 2, c = Math.cos(LIE.ang), s = Math.sin(LIE.ang), k = LIE.scale, N = LIE.ss, out = [];
+  const cu = (x0 + x1 + 1) / 2, cv = (y0 + y1 + 1) / 2, c = Math.cos(LIE.ang), s = Math.sin(LIE.ang), k = LIE.px, out = [];
   const R = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * k / 2) + 2;
   for (let sy = -R; sy <= R; sy++) for (let sx = -R; sx <= R; sx++) {
-    const n = new Map(); let none = 0;
-    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-      const qx = sx + (i + .5) / N - .5, qy = sy + (j + .5) / N - .5;
-      const u = (qx * c + qy * s) / k, w = (-qx * s + qy * c) / k;
-      const v = m.get(Math.floor(cu + u) + ',' + Math.floor(cv + w));
-      if (v === undefined) none++; else n.set(v, (n.get(v) || 0) + 1);
-    }
-    let best = null, bn = 0; for (const [v, cnt] of n) if (cnt > bn) { bn = cnt; best = v; }
-    if (best !== null && bn * 2 >= none - N) out.push([sx, sy, best]);
+    const u = ((sx + .5) * c + (sy + .5) * s) / k, w = (-(sx + .5) * s + (sy + .5) * c) / k;
+    const v = m.get(Math.floor(cu + u) + ',' + Math.floor(cv + w));
+    if (v !== undefined) out.push([sx, sy, v]);
   }
   if (lieCache.size > 40) lieCache.clear();
   lieCache.set(key, out);
   return out;
 }
-function lie(put, p, X, Y) {
-  const px = lieSprite(p.f.look, p.f.job), sh = pack(...LIE.shadow), by = Y + LIE.lift;
-  for (const [x, y] of px) put(X + x + 1, by + y + 2, sh);
-  for (const [x, y, v] of px) put(X + x, by + y, v);
+export function paintLie(ctx, phase, wx, folks) {
+  const S = LIE.sub, tint = sceneTint(phase, wx, true), memo = new Map();
+  const col = v => { if (!memo.has(v)) { const t = tint([v & 255, (v >>> 8) & 255, (v >>> 16) & 255]); memo.set(v, `rgb(${t[0]},${t[1]},${t[2]})`); } return memo.get(v); };
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  const sh = (() => { const t = tint(LIE.shadow); return `rgb(${t[0]},${t[1]},${t[2]})`; })();
+  for (const p of folks.filter(f => f.seat === 'bench').sort((a, b) => (a.x + a.y) - (b.x + b.y))) {
+    const [X, Y] = iso(p.x + .5, p.y + .5), bx = Math.round(X * S), by = Math.round((Y + 4 + LIE.lift) * S), px = lieSprite(p.f.look, p.f.job);
+    ctx.fillStyle = sh; for (const [x, y] of px) ctx.fillRect(bx + x + S, by + y + 2 * S, 1, 1);
+    for (const [x, y, v] of px) { ctx.fillStyle = col(v); ctx.fillRect(bx + x, by + y, 1, 1); }
+  }
 }
 
 export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [] } = {}) {
   const night = phase !== 'day', tint = sceneTint(phase, wx, true), ox = W / 2 - room.O.x, oy = OY - room.O.y;
   const data = new Uint8ClampedArray(background(phase, wx));
   const extra = [
-    ...folks.map(p => ({ x: p.x, y: p.y, draw: c => { const [sx, sy] = c.iso(p.x + .5, p.y + .5), X = Math.round(sx), Y = Math.round(sy) + 4; if (p.seat === 'onsen') return bathe(c.put, p, X, Y); if (p.seat === 'bench') return lie(c.put, p, X, Y); drawAvatar(c.put, p.f.look, p.frame || 'stand', X, Y, !!p.flip, p.f.job); } })),
+    ...folks.map(p => ({ x: p.x, y: p.y, draw: c => { const [sx, sy] = c.iso(p.x + .5, p.y + .5), X = Math.round(sx), Y = Math.round(sy) + 4; if (p.seat === 'onsen') return bathe(c.put, p, X, Y); if (p.seat === 'bench') return; drawAvatar(c.put, p.f.look, p.frame || 'stand', X, Y, !!p.flip, p.f.job); } })),
     ...pets.map((p, i) => { const [x, y] = KIDS[i % KIDS.length]; return { x, y, draw: c => { const [sx, sy] = c.iso(x, y); drawPet(c.put, p.pet, !!p.adult, 'idle', sx, sy + 2, i % 2 === 1, p.skin); } }; })];
   const A = room.render({ paper: 'p', ground: 'g', items: ITEMS, wall: [] }, { pets: extra });
   if (!bare) bare = room.render({ paper: 'p', ground: 'g', items: [], wall: [] }).data;
