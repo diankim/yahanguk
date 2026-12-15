@@ -6566,3 +6566,4 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .raid-wrap.playing .raid-members .mo-anchor > .mo-gear { top: auto; bottom: 3px; right: 4px; width: 20px; height: 20px; }
   .raid-wrap.playing .raid-members > .panel-body:has(> .mo-anchor) { padding-bottom: 24px !important; }
 }
+.wl-due { display: flex; align-items: center; gap: 6px; margin: 6px 0; padding: 5px 8px; border: 2px solid var(--gold); color: var(--gold); font-weight: 600; font-size: 13px; }

@@ -226,11 +226,11 @@ begin
     ok := r.status = 'fight' and jsonb_typeof(t) = 'object' and not coalesce((t ->> 'clear')::boolean, false) and t -> 'list' ->> (t ->> 'i')::int = 'name'
       and j between (t ->> 'at')::int and (t ->> 'due')::int and coalesce((t ->> 'called')::int, 0) < (t ->> 'at')::int;
     if cu ? 'toad' then raise exception '두꺼비 몸으로는 이름을 부를 수 없습니다.'; end if;
-    if not ok and (r.status <> 'fight' or not 'blur' = any(mon) or coalesce((w ->> 'called')::boolean, false)) then
-      raise exception '%', case when r.status = 'fight' and 'blur' = any(mon) then '이미 이름을 불러 두었습니다.' else '지금은 이름을 부를 때가 아닙니다.' end; end if;
-    update public.world_bijang_runs set well = well || case when 'blur' = any(mon) then '{"called": true}'::jsonb else '{}'::jsonb end
+    if not ok and (r.status <> 'fight' or not ('blur' = any(mon) or 'shadow' = any(mon)) or coalesce((w ->> 'called')::boolean, false)) then
+      raise exception '%', case when r.status = 'fight' and ('blur' = any(mon) or 'shadow' = any(mon)) then '이미 이름을 불러 두었습니다.' else '지금은 이름을 부를 때가 아닙니다.' end; end if;
+    update public.world_bijang_runs set well = well || case when 'blur' = any(mon) or 'shadow' = any(mon) then '{"called": true}'::jsonb else '{}'::jsonb end
       || case when ok then jsonb_build_object('gm', t || jsonb_build_object('called', j)) else '{}'::jsonb end where run_id = p_run;
-    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) 동료들의 이름을 또렷이 불렀다. ' || case when ok then '물에 잠기던 이름이 다시 떠올랐다.' else '번진 이름이 다시 맺혔다.' end));
+    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) 동료들의 이름을 또렷이 불렀다. ' || case when ok then '물에 잠기던 이름이 다시 떠올랐다.' else '번진 이름이 다시 맺히고 물그림자가 걷혔다.' end));
     return;
   end if;
 

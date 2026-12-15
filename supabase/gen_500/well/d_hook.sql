@@ -54,7 +54,9 @@ begin
         'aura', coalesce((mw ->> 'aura')::int, 0), 'arm', coalesce(mw -> 'arm', '{}'::jsonb), 'called', coalesce((w ->> 'called')::boolean, false),
         'cur', (select coalesce(jsonb_agg(jsonb_build_object('k', cz.key, 'name', ru -> 'curses' -> cz.key ->> 'name', 'desc', ru -> 'curses' -> cz.key ->> 'desc', 'left', cz.value::int)), '[]'::jsonb)
           from jsonb_each_text(coalesce(mw -> 'cur', '{}'::jsonb)) cz),
-        'can_call', ('blur' = any(mon) and not coalesce((w ->> 'called')::boolean, false))
+        'due', (select coalesce(jsonb_agg(jsonb_build_object('k', d.k, 'text', d.t)), '[]'::jsonb) from (select 'collapse' k, '이번 라운드에 바닥이 꺼진다 — 「방어」로 버텨야 한다.' t, (num ->> 'collapse_every')::int e union all select 'suffocate', '이번 라운드에 숨이 막힌다 — 「방어」나 「물품」으로 숨을 골라야 한다.', (num ->> 'breath_every')::int) d
+          where d.k = any(mon) and coalesce((select x.round from public.world_pfights x where x.fight_id = p_fight), 0) % d.e = 0),
+        'can_call', (('blur' = any(mon) or 'shadow' = any(mon)) and not coalesce((w ->> 'called')::boolean, false))
           or (g is not null and not coalesce((g ->> 'clear')::boolean, false) and gk2 = 'name' and see and coalesce((g ->> 'called')::int, 0) < (g ->> 'at')::int),
         'at', w -> 'at', 'gm', gmv, 'grow', coalesce((w ->> 'grow')::int, 0), 'stance', case when hs is not null then (hs - 'no') || jsonb_build_object('k', w ->> 'stance') end,
         'cursed', (select count(distinct z) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z where b.run_id = rid and b.entered and b.well ->> 'out' is null),
@@ -200,7 +202,7 @@ begin
     dm := greatest(0, mb - mh);
     select coalesce(bool_or(c.job_key = any(array(select jsonb_array_elements_text(ru -> 'shield_jobs')))), false), coalesce(bool_or(c.job_key = any(array(select jsonb_array_elements_text(ru -> 'heal_jobs')))), false) into hasd, hash
       from public.world_pfight_members pm join public.world_characters c on c.owner_id = pm.owner_id where pm.fight_id = p_fight and pm.out_reason is null;
-    if dm > 0 and 'shadow' = any(mon) and a in ('attack', 'skill') and random() * 100 < (case when 'shadow_blur' = any(tg_on) then (num ->> 'shadow_blur')::numeric else (num ->> 'shadow')::numeric end) then
+    if dm > 0 and 'shadow' = any(mon) and not coalesce((w ->> 'called')::boolean, false) and a in ('attack', 'skill') and random() * 100 < (case when 'shadow_blur' = any(tg_on) then (num ->> 'shadow_blur')::numeric else (num ->> 'shadow')::numeric end) then
       mh := mb; dm := 0; lines := lines || jsonb_build_array(nm || ' · 물그림자를 베었다 — 진짜는 멀쩡하다.');
     end if;
     if dm > 0 and cur ? 'small' then
@@ -238,12 +240,14 @@ begin
         lines := lines || jsonb_build_array(nm || ' · 물품으로 독기를 씻어 냈다.'); ps := 0;
       else
         ps := ps + 1;
-        d := (num ->> 'poison')::int * ps * case when 'poison_suffocate' = any(tg_on) and now() > (w ->> 'at')::timestamptz + make_interval(secs => (num ->> 'suffocate_s')::int) then 2 else 1 end;
+        d := (num ->> 'poison')::int * ps * case when 'poison_suffocate' = any(tg_on) and f.round % (num ->> 'breath_every')::int = 0 then 2 else 1 end;
         if 'poison_reverse' = any(tg_on) and a = 'guard' then d := d / 2; end if;
         xd := xd + d;
       end if;
     end if;
-    if 'suffocate' = any(mon) and now() > (w ->> 'at')::timestamptz + make_interval(secs => (num ->> 'suffocate_s')::int) then sf := sf + 1; xd := xd + (num ->> 'suffocate')::int * sf; end if;
+    if 'suffocate' = any(mon) and f.round % (num ->> 'breath_every')::int = 0 and a not in ('guard', 'item') then
+      xd := xd + (num ->> 'breath_dmg')::int; lines := lines || jsonb_build_array(nm || ' · 숨이 막혀 숨을 고르지 못했다(체력 −' || (num ->> 'breath_dmg') || ').');
+    end if;
     if 'shadow' = any(mon) and f.round % (num ->> 'shadow_every')::int = 0 then
       select pm.owner_id into tgt from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null
        order by not (hasd and (select c.job_key from public.world_characters c where c.owner_id = pm.owner_id) = any(array(select jsonb_array_elements_text(ru -> 'shield_jobs')))), (pm.owner_id = f.target_id and (select count(*) from public.world_pfight_members q where q.fight_id = p_fight and q.out_reason is null) > 1), md5(rid::text || f.round || pm.owner_id::text) limit 1;
@@ -255,8 +259,8 @@ begin
         hp := hp - sx; lines := lines || jsonb_build_array(nm || ' · 물그림자가 덤벼들었다(체력 −' || sx || ').');
       end if;
     end if;
-    if 'collapse' = any(mon) and f.round > (case when 'collapse_revive' = any(tg_on) and coalesce((w ->> 'revived')::int, 0) > 0 then (num ->> 'collapse_rv')::int else (num ->> 'collapse_r')::int end) + (case when hasd then (num ->> 'collapse_shield')::int else 0 end) then
-      xd := xd + 999; lines := lines || jsonb_build_array('바닥이 쩍 갈라져 꺼졌다!');
+    if 'collapse' = any(mon) and f.round % (case when 'collapse_revive' = any(tg_on) and coalesce((w ->> 'revived')::int, 0) > 0 then (num ->> 'collapse_rv')::int else (num ->> 'collapse_every')::int end) = 0 and a <> 'guard' then
+      xd := xd + (num ->> 'collapse_dmg')::int; lines := lines || jsonb_build_array(nm || ' · 바닥이 쩍 갈라져 꺼졌다 — 버티지 못했다(체력 −' || (num ->> 'collapse_dmg') || ').');
     end if;
     if g is not null and not coalesce((g ->> 'clear')::boolean, false) and f.round = (g ->> 'due')::int and coalesce((g ->> 'judged')::int, 0) < f.round then
       select (o.v ->> 'id')::uuid into glast from jsonb_array_elements(f.turn_order) with ordinality o(v, i)
