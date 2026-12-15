@@ -145,10 +145,6 @@ begin
      and public.yh_w_follow(p_pol) then
     if public.yh_w_try(u, 'call', jsonb_build_object('run', p_run)) is null then n := n + 1; end if;
   end if;
-  if ('blur' = any(public.yh_w_known(w)) or ('blur' = any(public.world_well_on(w)) and (select f.round from public.world_pfights f where f.fight_id = r.fight_id) >= 2))
-     and not coalesce((w ->> 'called')::boolean, false) and r.status = 'fight' and public.yh_w_follow(p_pol) then
-    if public.yh_w_try(u, 'call', jsonb_build_object('run', p_run)) is null then n := n + 1; end if;
-  end if;
   hand := array(select jsonb_array_elements_text(coalesce(mw -> 'hand', '[]'::jsonb)));
   foreach k in array hand loop
     select r2.well into w from public.world_bijang_runs r2 where r2.run_id = p_run;
@@ -285,6 +281,10 @@ begin
         act := 'attack';
       end if;
     end if;
+  end if;
+  if not lockact and p_pol <> 'none' and ('blur' = any(kn) or ('blur' = any(public.world_well_on(w)) and f.round >= 2)) and not coalesce((w ->> 'called')::boolean, false)
+     and not coalesce(mw -> 'cur', '{}'::jsonb) ? 'toad' and public.yh_w_follow(p_pol) then
+    act := 'call'; lockact := true;
   end if;
   if not lockact and p_pol <> 'none' and public.yh_w_follow(p_pol) then
     nd := public.world_well_num(public.world_well_rules(), (w ->> 'floor')::int);

@@ -196,7 +196,7 @@ begin
       elsif g ->> 'pas' in ('skin', 'evade') and f.round % (gp ->> 'every')::int = 0 then
         lines := lines || jsonb_build_array(replace(gp ->> 'line', '{who}', public.world_josa(f.monster_name, '이', '가')));
       elsif g ->> 'pas' = 'rage' and f.round = (gp ->> 'round')::int then
-        update public.world_active_encounters set atk = round(atk * (1 + (gp ->> 'atk')::numeric / 100)) where owner_id in (select owner_id from public.world_pfight_members where fight_id = p_fight);
+        update public.world_active_encounters e set atk = round(e.atk * (1 + (gp ->> 'atk')::numeric / 100)) where owner_id in (select owner_id from public.world_pfight_members where fight_id = p_fight);
         lines := lines || jsonb_build_array(replace(gp ->> 'line', '{who}', public.world_josa(f.monster_name, '이', '가')));
       elsif g ->> 'pas' = 'frog' and not coalesce((g ->> 'ate')::boolean, false) then
         for pm2 in select b.owner_id, b.name from public.world_bijang_members b join public.world_pfight_members pm on pm.owner_id = b.owner_id and pm.fight_id = p_fight and pm.out_reason is null
