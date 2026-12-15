@@ -142,7 +142,7 @@ export function roomHtml(s, ui) {
     objs.push(obj('wr-mon-o', [dr[0] - 22, dr[1] - 4, dr[2] + 44, dr[3] + 4], ART.monster, `data-wr="fight" ${f.mine ? '' : 'disabled'} data-tip="${esc(`${blur ? '???' : f.monster || '파수꾼'}${f.mine ? '\n누르면 싸움으로' : '\n함께 내려간 이들이 싸우는 중'}`)}"`));
     const pct = f.max_hp ? Math.max(0, Math.min(100, f.hp / f.max_hp * 100)) : 100;
     objs.push(`<span class="wr-hp" style="${P(dr[0] - 10, dr[1] + dr[3] + 3, dr[2] + 20, 9)}"><i style="width:${pct}%"></i></span>`);
-    objs.push(`<span class="wr-mname ${blur ? 'blur' : ''}" style="${P(dr[0] - 60, dr[1] - 22, dr[2] + 120, 16)}">${esc(blur ? '???' : f.monster || '파수꾼')}</span>`);
+    objs.push(`<span class="wr-mname ${blur ? 'blur' : ''}" style="${P(dr[0] - 60, dr[1] - 22, dr[2] + 120, 16)}"><b>${esc(blur ? '???' : f.monster || '파수꾼')}</b></span>`);
     if (blur) objs.push(obj('wr-call', [dr[0] + dr[2] + 26, 92, 52, 52], ART.call, 'id="wl-call" data-tip="이름 부르기"'));
   } else {
     const locked = ph === 'lock', open = canDown, pzd = PZ_DOOR[ph];
