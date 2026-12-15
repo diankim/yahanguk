@@ -95,8 +95,9 @@ function reorderDom(root) {
 function orderGear(root) {
   const ul = root?.querySelector('.raid-members > .panel-body > .raid-mem'); if (!ul || ul.nextElementSibling?.classList.contains('mo-anchor')) return;
   ul.insertAdjacentHTML('afterend', `<div class="mo-anchor"><button type="button" class="mo-gear" title="${esc(MEM_ORDER.title)}" aria-label="${esc(MEM_ORDER.title)}">${icon('gear', 15)}</button></div>`);
-  ul.nextElementSibling.querySelector('.mo-gear').onclick = () => { const list = domMembers(root); if (list.length) memOrderPop(list, null, () => reorderDom(root)); };
+  ul.nextElementSibling.querySelector('.mo-gear').onclick = () => openFightOrder(root);
 }
+export function openFightOrder(root) { const list = domMembers(root); if (list.length) memOrderPop(list, null, () => reorderDom(root)); return list.length > 0; }
 export async function openMemberOrder() {
   const p = await load('world_party_overview', undefined, { maxAge: 30000 }).catch(() => null), me = store.character?.owner_id;
   const list = (p?.members || []).map(m => ({ id: m.owner_id, name: m.character_name, job: m.job_key || m.job || '', me: m.owner_id === me }));
@@ -478,6 +479,8 @@ export function bandFit(root) {
       const act = r.querySelector('.raid-act'), top = d.getBoundingClientRect().top + (b ? b.offsetHeight + 8 : 0) + window.scrollY;
       const left = window.innerHeight - (top - window.scrollY) - (act ? act.offsetHeight : 0) - 22;
       d.style.setProperty('--mapw', Math.max(200, Math.min(d.clientWidth, Math.round(left * 0.94))) + 'px');
+      const mm = d.querySelector('.mb-split > svg.mb-main:not(.small)'), vb = mm?.viewBox?.baseVal;
+      if (vb?.height) { const sub = d.querySelector('.mb-subcol'); d.style.setProperty('--mbw', Math.max(240, Math.min(d.clientWidth, Math.round((left - (sub ? sub.offsetHeight + 4 : 0)) * vb.width / vb.height))) + 'px'); }
     }
   }
   const top = window.matchMedia(TOP_BAND).matches;

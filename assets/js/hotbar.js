@@ -2,10 +2,10 @@ import { esc, toast, ask, nameOf, $, $$, icon, openLayer, store, JOBS } from './
 import { load } from './views/common.js';
 import { baseOf, hqOf } from './hq.js';
 import { openItemPick, pickRows } from './views/itempick.js';
-import { battleItems, SKILL_ICON } from './views/fightui.js';
+import { battleItems, SKILL_ICON, openFightOrder } from './views/fightui.js';
 import { GW_HEAL } from './views/item.js';
 import { catalogList, catItem } from './views/common.js';
-import { HOTBAR } from './rules.js';
+import { HOTBAR, MEM_ORDER } from './rules.js';
 import { helpQ } from './tips.js';
 import { GAMEDATA as GD } from './gamedata.js';
 
@@ -162,7 +162,7 @@ function apply() {
   let bar = panel.querySelector(':scope > .hb-tools');
   if (editing) {
     if (!bar) { bar = document.createElement('div'); bar.className = 'hb-tools'; panel.appendChild(bar); }
-    bar.innerHTML = `<span class="hb-tip">${esc(HOTBAR.editTip)}</span><button type="button" class="btn small" data-hb="reset">${icon('back', 13)}<span>기본 배치로</span></button><button type="button" class="btn small primary" data-hb="done">${icon('check', 13)}<span>다 됐습니다</span></button>`;
+    bar.innerHTML = `<span class="hb-tip">${esc(HOTBAR.editTip)}</span>${mobile() && cur?.root?.querySelector('.raid-mem > li + li') ? `<button type="button" class="btn small" data-hb="order">${icon('updown', 13)}<span>${esc(MEM_ORDER.title)}</span></button>` : ''}<button type="button" class="btn small" data-hb="reset">${icon('back', 13)}<span>기본 배치로</span></button><button type="button" class="btn small primary" data-hb="done">${icon('check', 13)}<span>다 됐습니다</span></button>`;
   } else bar?.remove();
 }
 export function repaint() { if (cur) apply(); }
@@ -194,6 +194,7 @@ function onPanelClick(e) {
   const t = e.target.closest('[data-hb]');
   if (t) {
     e.preventDefault(); e.stopPropagation();
+    if (t.dataset.hb === 'order') { openFightOrder(o.root); return; }
     if (t.dataset.hb === 'done') editing = false;
     if (t.dataset.hb === 'reset') saveLayout(o.job, defOf(mobile()).slice());
     picked = null; apply(); return;
