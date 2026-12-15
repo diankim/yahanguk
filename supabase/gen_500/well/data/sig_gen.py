@@ -25,7 +25,7 @@ SIG={
  'ring': S('물기둥',1,1,'{who} 발밑의 물이 소용돌이치며 솟구칠 채비를 한다.','{who} 주위로 물기둥이 터져 오른다!',A('all','back'),H('bad',35),'모두 물러나 있었다.','곁에 남아 있던 이들이 물기둥에 튕겨 났다.'),
  'puddle': S('발밑 웅덩이',1,1,'한 사람의 발밑에 검은 물이 고이기 시작한다.','발밑 물이 끓어오른다!',A('tgt','back'),H('tgt',45),'발밑을 노린 물이 빈자리를 때렸다.','그 자리에 서 있던 사람 발밑에서 물이 터졌다.',tgt=True),
  'leech': S('흡혈',1,1,'{who} 입을 벌려 물기를 빨아들이기 시작한다.','{who} 목을 꿀렁이며 물을 들이켠다.',A('any','counter'),H('none',0,heal=20),'빨아들이던 물줄기가 끊겼다.','물기를 다 빨아들여 상처가 아물었다.'),
- 'poison': S('독물',2,1,'{who} 한 사람에게 검푸른 물을 뱉었다.','검푸른 물이 살갗을 파고든다.',A('tgt','hold','item'),H('tgt',50),'독물이 살갗에 스미지 못했다.','독물이 번져 맞은 사람이 크게 상했다.',tgt=True),
+ 'poison': S('독물',2,11,'{who} 한 사람에게 검푸른 물을 뱉었다.','검푸른 물이 살갗을 파고든다.',A('tgt','hold','item'),H('tgt',50),'독물이 살갗에 스미지 못했다.','독물이 번져 맞은 사람이 크게 상했다.',tgt=True),
  'jeer': S('비웃음',1,21,'{who} 한 사람을 향해 낄낄거리며 비웃는다.','비웃음이 귀에 들러붙는다.',A('call'),H('tgt',10,curse='frail'),'이름을 불러 주자 비웃음이 흩어졌다.','비웃음에 맞은 사람의 기가 꺾였다.',tgt=True),
  'lull': S('자장가',2,61,'{who} 낮게 웅얼거리는 노래를 시작한다.','노랫소리에 눈꺼풀이 무거워진다.',A('call'),H('all',15,curse='bound'),'이름이 불려 모두 정신을 차렸다.','모두 잠결에 손이 풀렸다.'),
  'para': S('저림',2,41,'{who} 꼬리 끝에서 찌릿한 물빛이 튄다.','찌릿한 물이 한 사람에게 날아든다!',A('tgt','guard','item'),H('tgt',30,curse='bound'),'몸을 웅크려 저림을 흘려보냈다.','맞은 사람의 손발이 저려 굳었다.',tgt=True),
@@ -68,11 +68,14 @@ KITS=[
  ['adds','ring','heavy','blast'],
  ['adds','heavy','ring','field','death'],
 ]
-y=obj({'sig':{**SIG,**BS},'pas':PAS,'kits':{'list':KITS,'deep_swap':{'adds':'adds_wipe'}},
+y=obj({'sig':{**SIG,**BS},'pas':PAS,'kits':{'list':KITS,'deep_swap':{'adds':'adds_wipe'},'deep_add':['gaze','lull','stun','pull','gaze','stun','lull','gaze','stun',''],'shallow_swap':{'poison':'field','pull':'push','death':'blast','para':'fear','jeer':'fear'}},
        'adds':{'n_extra':1,'hp_pct':5,'dmg':12,'limit':4,'boom':20,'lure_min':2,'lure_max':3,'lure_atk':50,'boss_name':'새끼','bite':'{n}이(가) 달려들어 {tgt}을(를) 물어뜯었다.','boom_line':'남은 {name} {n}마리가 한꺼번에 터졌다!','wipe_line':'남은 {name} 떼가 한데 모여 모두를 집어삼켰다!','down':'{name} 하나를 쓰러뜨렸다(남은 {n}).','block':'공격이 {name}에게 가로막혔다.','clear':'곁을 지키던 무리를 모두 쓰러뜨렸다.'},
        'sp':{'call':{'name':'이름 부르기','line':'동료들의 이름을 또렷이 불렀다.','tip':'내 차례에 공격·방어 대신 동료들의 이름을 부릅니다.'},'back':{'name':'물러서기','line':'뒤로 물러서 거리를 벌렸다.','tip':'내 차례에 공격·방어 대신 뒤로 물러섭니다.'},'hold':{'name':'숨 참기','line':'숨을 참고 눈을 질끈 감았다.','tip':'내 차례에 공격·방어 대신 숨을 참고 눈을 감습니다.'},'counter':{'name':'맞받아치기','line':'틈을 노려 맞받아쳤다.','cut':50,'tip':'내 차례에 틈을 노려 칩니다. 평소 공격보다 약합니다.'}},
-       'mech_from':{'mimic':1,'lock':1,'trap':1,'bridge':1,'slide':1,'plates':11,'fork':21,'dark':21,'sluice':31,'tablet':41,'mirror':61,
-                    'fast':21,'poison':21,'tide':31,'fog':41,'stagnant':51,'suffocate':51,'drought':61,'echo':71,'shadow':81,'blur':91,'revive':101,'reverse':121,'collapse':141},
-       'fx_from':{'weakn':1,'thin':1,'dry':1,'swift':1,'brim':1,'murk':21,'mire':21,'seal':51,'mute':51,'gloom':101,'nopush':101},
        'roster':{'n':10,'span':6,'deep':101,'deep_mul':1.5,'sigs':[[1,1],[51,2],[151,3]],'pas_pct':45,'preb_now':50}})
-print(y)
+y2=obj({'mech_from':{'mimic':1,'lock':1,'trap':1,'bridge':1,'slide':1,'plates':11,'fork':21,'dark':21,'sluice':31,'tablet':41,'mirror':61,
+                    'fast':21,'poison':21,'tide':31,'fog':41,'stagnant':51,'suffocate':51,'drought':61,'echo':71,'shadow':81,'blur':91,'revive':101,'reverse':121,'collapse':141},
+       'gm_wipe_lo':40,
+       'tool_from':{'cake':1,'spring':1,'bell':1,'water':1,'thread':1,'stake':1,'rope':1,'mirror':1,'incense':1,'might':1,'steel':1,'clearw':1,
+                    'lamp':21,'fan':21,'channel':21,'echo':31,'breath':51,'feather':51,'morph':51,'double':51},
+       'fx_from':{'weakn':1,'thin':1,'dry':1,'swift':1,'brim':1,'murk':21,'mire':21,'seal':51,'mute':51,'gloom':101,'nopush':101}})
+print('('+y+' || '+y2+')')

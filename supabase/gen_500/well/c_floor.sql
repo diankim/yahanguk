@@ -19,13 +19,13 @@ begin
 end $f$;
 revoke all on function public.world_well_fx_roll(jsonb, int) from public, anon, authenticated;
 
-create or replace function public.world_well_chest_offer(p_ru jsonb, p_tier text)
+drop function if exists public.world_well_chest_offer(jsonb, text);
+create or replace function public.world_well_chest_offer(p_ru jsonb, p_tier text, p_floor int)
  returns jsonb language sql volatile set search_path to 'pg_catalog', 'public' as $f$
-  select coalesce(jsonb_agg(q), '[]'::jsonb) from (select distinct on (q) q from (
-    select q, random() r from jsonb_array_elements_text(p_ru -> 'chest' -> 'pool' -> p_tier) q) a order by q, r) b
-   where q in (select q from (select distinct q, random() r2 from jsonb_array_elements_text(p_ru -> 'chest' -> 'pool' -> p_tier) q) c order by r2 limit (p_ru -> 'chest' -> 'offer' ->> p_tier)::int)
+  select coalesce(jsonb_agg(q), '[]'::jsonb) from (select q from (select distinct q from jsonb_array_elements_text(p_ru -> 'chest' -> 'pool' -> p_tier) q
+     where coalesce((p_ru -> 'tool_from' ->> q)::int, 1) <= p_floor) c order by random() limit (p_ru -> 'chest' -> 'offer' ->> p_tier)::int) b
 $f$;
-revoke all on function public.world_well_chest_offer(jsonb, text) from public, anon, authenticated;
+revoke all on function public.world_well_chest_offer(jsonb, text, int) from public, anon, authenticated;
 
 create or replace function public.world_well_got(p_uid uuid, p_n int, p_boss boolean, p_week boolean)
  returns integer language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
@@ -361,7 +361,7 @@ begin
     if coalesce((w -> 'chest' ->> 'mimic')::boolean, false) then
       w := jsonb_set(w, '{chest,mimic}', 'false') || jsonb_build_object('phase', 'chest');
       update public.world_bijang_runs set well = w, status = 'room', fight_id = null, updated_at = now() where run_id = p_run;
-      update public.world_bijang_members set well = well || jsonb_build_object('offer', public.world_well_chest_offer(ru, 'gold'),
+      update public.world_bijang_members set well = well || jsonb_build_object('offer', public.world_well_chest_offer(ru, 'gold', (w ->> 'floor')::int),
         'aura', least((ru -> 'aura' ->> 'max')::int, coalesce((well ->> 'aura')::int, 0) + (ru -> 'chest' -> 'aura' ->> 'gold')::int))
        where run_id = p_run and entered and well ->> 'out' is null;
       perform public.world_bijang_say(p_run, jsonb_build_array('흉내 상자를 쓰러뜨렸다. 뱃속에서 금 상자의 보물이 쏟아졌다.'));
@@ -471,7 +471,7 @@ begin
       end if;
       if (w ->> 'hard')::boolean then t := t || jsonb_build_object('aura', least((ru -> 'aura' ->> 'max')::int, coalesce((t ->> 'aura')::int, 0) + 1)); end if;
       t := t || jsonb_build_object('tk', coalesce((t ->> 'tk')::int, 0) + tk, 'deep', n,
-        'offer', case when coalesce((w ->> 'slid')::boolean, false) or x <> 'bronze' then null else public.world_well_chest_offer(ru, 'bronze') end,
+        'offer', case when coalesce((w ->> 'slid')::boolean, false) or x <> 'bronze' then null else public.world_well_chest_offer(ru, 'bronze', (w ->> 'floor')::int) end,
         'extra', case when (w ->> 'hard')::boolean then 1 else 0 end);
       update public.world_bijang_members set well = t where run_id = p_run and owner_id = m.owner_id;
       psize := (select count(*) from public.world_bijang_members b2 where b2.run_id = p_run and b2.entered);

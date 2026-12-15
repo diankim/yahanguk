@@ -508,7 +508,7 @@ begin
       perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('mult', num ->> 'mimic_guard'));
       return;
     end if;
-    update public.world_bijang_members set well = well || jsonb_build_object('offer', public.world_well_chest_offer(ru, k),
+    update public.world_bijang_members set well = well || jsonb_build_object('offer', public.world_well_chest_offer(ru, k, (w ->> 'floor')::int),
       'aura', least((ru -> 'aura' ->> 'max')::int, coalesce((well ->> 'aura')::int, 0) + coalesce((ru -> 'chest' -> 'aura' ->> k)::int, 0)))
      where run_id = p_run and entered and well ->> 'out' is null;
     perform public.world_bijang_say(p_run, jsonb_build_array((ru -> 'chest' -> 'names' ->> k) || '를 열었다. 저마다 하나씩 챙길 수 있다.'));
