@@ -174,7 +174,7 @@ function wellBand(w) {
     ${(w.due || []).map(d => `<p class="wl-due">${icon('bolt', 14)}<span>${esc(d.text)}</span></p>`).join('')}
     ${gmHtml(w)}
     <div class="wr-hand-row">${(w.hand || []).map(t => toolCard(t, 'wlu', { off: t.used, tag: w.arm?.[t.k] ? '준비됨' : '' })).join('')}
-      ${w.can_call ? `<button type="button" class="wr-tool ${w.gm?.cur?.k === 'name' && !w.gm.cur.called ? 'wr-due' : ''}" id="wl-call">${icon('chat', 22)}<b>이름 부르기</b></button>` : ''}</div></div>`;
+      ${w.can_call ? `<button type="button" class="wr-tool" id="wl-call" data-tip="내 차례에 공격·방어 대신 동료들의 이름을 부릅니다.">${icon('chat', 22)}<b>이름 부르기</b></button>` : ''}</div></div>`;
 }
 
 function gmHtml(w) {

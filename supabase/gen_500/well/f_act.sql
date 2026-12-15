@@ -243,16 +243,13 @@ begin
   end if;
 
   if p_act = 'call' then
-    j := (select f.round from public.world_pfights f where f.fight_id = r.fight_id);
-    t := w -> 'gm';
-    ok := r.status = 'fight' and jsonb_typeof(t) = 'object' and not coalesce((t ->> 'clear')::boolean, false) and (t -> 'list' ->> (t ->> 'i')::int = 'name' or ru -> 'gm' -> (t -> 'list' ->> (t ->> 'i')::int) -> 'need' ->> 't' in ('call', 'doom'))
-      and j between (t ->> 'at')::int and (t ->> 'due')::int and coalesce((t ->> 'called')::int, 0) < (t ->> 'at')::int;
     if cu ? 'toad' then raise exception '두꺼비 몸으로는 이름을 부를 수 없습니다.'; end if;
-    if not ok and (r.status <> 'fight' or not ('blur' = any(mon) or 'shadow' = any(mon)) or coalesce((w ->> 'called')::boolean, false)) then
-      raise exception '%', case when r.status = 'fight' and ('blur' = any(mon) or 'shadow' = any(mon)) then '이미 이름을 불러 두었습니다.' else '지금은 이름을 부를 때가 아닙니다.' end; end if;
-    update public.world_bijang_runs set well = well || case when 'blur' = any(mon) or 'shadow' = any(mon) then '{"called": true}'::jsonb else '{}'::jsonb end
-      || case when ok then jsonb_build_object('gm', t || jsonb_build_object('called', j)) else '{}'::jsonb end where run_id = p_run;
-    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) 동료들의 이름을 또렷이 불렀다. ' || case when ok then '물에 잠기던 이름이 다시 떠올랐다.' else '번진 이름이 다시 맺히고 물그림자가 걷혔다.' end));
+    if r.status <> 'fight' or r.fight_id is null then raise exception '싸움 중에만 이름을 부를 수 있습니다.'; end if;
+    if not exists (select 1 from public.world_pfights f where f.fight_id = r.fight_id and f.status = 'fight' and f.turn_id = p_uid) then
+      raise exception '내 차례에 이름을 부를 수 있습니다.'; end if;
+    update public.world_bijang_runs set well = jsonb_set(well, '{callq}', coalesce(well -> 'callq', '{}'::jsonb) || jsonb_build_object(p_uid::text,
+      (select f.round from public.world_pfights f where f.fight_id = r.fight_id))) where run_id = p_run;
+    perform public.world_pfight_act(r.fight_id, 'guard');
     return;
   end if;
 

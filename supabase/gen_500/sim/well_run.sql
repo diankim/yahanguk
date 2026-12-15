@@ -172,10 +172,10 @@ begin
       when 'thread' then (w ->> 'phase' = 'trap' and not coalesce((w -> 'trap' ->> 'lit')::boolean, false)) or (w ->> 'phase' = 'bridge' and not coalesce((w -> 'pz' ->> 'lit')::boolean, false))
       when 'fan' then 'poison' = any(kn) or 'suffocate' = any(kn) or coalesce(mw -> 'cur', '{}'::jsonb) ? 'heavy'
       when 'water' then w ->> 'phase' in ('lock') or (w ->> 'phase' = 'trap' and not coalesce((w -> 'trap' ->> 'lit')::boolean, false) and not 'thread' = any(hand))
-      when 'cake' then (hp < 45 and r.status = 'fight') or coalesce(mw -> 'cur', '{}'::jsonb) ? 'small'
+      when 'cake' then (hp < 45 and r.status = 'fight' and not 'reverse' = any(kn)) or coalesce(mw -> 'cur', '{}'::jsonb) ? 'small'
       when 'might' then boss and r.status = 'fight' and coalesce((mw -> 'buf' ->> 'might')::int, 0) < (w ->> 'floor')::int
       when 'steel' then boss and r.status = 'fight' and coalesce((mw -> 'buf' ->> 'steel')::int, 0) < (w ->> 'floor')::int
-      when 'spring' then r.status = 'fight' and hp < 50 and coalesce((arm ->> 'spring')::int, 0) = 0
+      when 'spring' then r.status = 'fight' and hp < 50 and not 'reverse' = any(kn) and coalesce((arm ->> 'spring')::int, 0) = 0
       when 'clearw' then (select count(*) from jsonb_array_elements_text(coalesce(w -> 'fx', '[]'::jsonb)) z
         where not coalesce((public.world_well_rules() -> 'floorfx' -> z ->> 'good')::boolean, false) and not coalesce(w -> 'off', '[]'::jsonb) ? z) >= 2
       when 'rope' then (hp < 35 and r.status = 'fight') or ('revive' = any(on_) and r.status = 'fight') or (w ->> 'phase' = 'bridge' and not coalesce((w -> 'pz' ->> 'lit')::boolean, false) and not coalesce((w -> 'pz' ->> 'tied')::boolean, false))
@@ -271,6 +271,12 @@ begin
       elsif f.round < (gm ->> 'due')::int and na ? 'skill' and not na ? 'attack' and act = 'skill' and nt in ('any', 'half', 'all') then
         act := 'attack';
       end if;
+    end if;
+  end if;
+  if not lockact and p_pol <> 'none' and public.yh_w_follow(p_pol) then
+    nd := public.world_well_num(public.world_well_rules(), (w ->> 'floor')::int);
+    if 'collapse' = any(kn) and f.round % (nd ->> 'collapse_every')::int = 0 then act := 'guard'; lockact := true;
+    elsif 'suffocate' = any(kn) and f.round % (nd ->> 'breath_every')::int = 0 and act not in ('guard', 'item') then act := 'guard'; lockact := true;
     end if;
   end if;
   if not lockact and p_pol <> 'none' and 'echo' = any(kn) and public.yh_w_follow(p_pol) then
