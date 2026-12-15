@@ -319,7 +319,7 @@ begin
       return jsonb_build_object('r', rr - 'ended', 'lines', jsonb_build_array(nm || ' · 되살림 깃이 타올라 다시 일어섰다.'));
     end if;
     if rr ->> 'ended' = 'defeat' then
-      perform public.world_well_floor(rid, 'out', jsonb_build_object('uid', p_uid, 'why', 'down'));
+      if not public.world_well_lie(rid, p_uid) then perform public.world_well_floor(rid, 'out', jsonb_build_object('uid', p_uid, 'why', 'down')); end if;
       perform set_config('yh.pf_hb', (hb + coalesce((select health from public.world_characters where owner_id = p_uid), 0))::text, true);
       return jsonb_build_object('r', rr, 'lines', lines);
     end if;
@@ -463,7 +463,7 @@ begin
       if mh is distinct from (select current_hp from public.world_active_encounters where owner_id = p_uid) then
         update public.world_active_encounters set current_hp = mh where owner_id = p_uid;
       end if;
-      perform public.world_well_floor(rid, 'out', jsonb_build_object('uid', p_uid, 'why', 'down'));
+      if not public.world_well_lie(rid, p_uid) then perform public.world_well_floor(rid, 'out', jsonb_build_object('uid', p_uid, 'why', 'down')); end if;
       perform set_config('yh.pf_hb', (hb + coalesce((select health from public.world_characters where owner_id = p_uid), 0))::text, true);
       return jsonb_build_object('r', rr || jsonb_build_object('ended', 'defeat'), 'lines', lines || jsonb_build_array(nm || ' · 우물의 수법을 견디지 못하고 쓰러졌다.'));
     end if;

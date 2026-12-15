@@ -583,18 +583,7 @@ begin
       perform public.world_well_faint(p_run, u, m.name);
       return jsonb_build_object('alive', true, 'feather', true);
     end if;
-    if exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and b.owner_id <> u) then
-      update public.world_bijang_members set well = well || jsonb_build_object('out', 'fallen', 'fell', (w ->> 'floor')::int) where run_id = p_run and owner_id = u;
-      update public.world_characters set health = 1, updated_at = now() where owner_id = u;
-      perform public.world_well_faint(p_run, u, m.name);
-      if r.fight_id is not null then
-        update public.world_pfight_members set out_reason = 'down' where fight_id = r.fight_id and owner_id = u and out_reason is null;
-        update public.world_active_encounters set fled = true, result = coalesce(result, jsonb_build_object('outcome', 'defeat'))
-         where owner_id = u and not defeated and not coalesce(fled, false) and coalesce((pfx ->> 'well')::boolean, false);
-      end if;
-      perform public.world_bijang_say(p_run, jsonb_build_array(m.name || '이(가) 쓰러져 물가에 누웠다. 싸움이 끝난 뒤 이 층을 넘기기 전에 일으켜야 한다.'));
-      return jsonb_build_object('alive', false, 'fallen', true);
-    end if;
+    if public.world_well_lie(p_run, u) then return jsonb_build_object('alive', false, 'fallen', true); end if;
     perform public.world_well_fallen(p_run, null);
     perform public.world_well_floor(p_run, 'out', jsonb_build_object('uid', u, 'why', 'down'));
     return jsonb_build_object('alive', false);
@@ -645,3 +634,25 @@ begin
     perform public.world_well_floor(p_run, 'out', jsonb_build_object('uid', m.owner_id, 'why', 'down', 'last', false));
   end loop;
 end $f$;
+
+create or replace function public.world_well_lie(p_run uuid, p_uid uuid)
+ returns boolean language plpgsql security definer set search_path = public, pg_temp as $f$
+declare r record; m record;
+begin
+  select * into r from public.world_bijang_runs where run_id = p_run;
+  select * into m from public.world_bijang_members where run_id = p_run and owner_id = p_uid;
+  if not found or m.well ->> 'out' is not null or coalesce(current_setting('yh.well_wipe', true), '') = '1' then return false; end if;
+  if not exists (select 1 from public.world_bijang_members b join public.world_characters c on c.owner_id = b.owner_id
+    where b.run_id = p_run and b.entered and b.well ->> 'out' is null and b.owner_id <> p_uid and c.health > 0 and c.downed_at is null) then return false; end if;
+  update public.world_bijang_members set well = well || jsonb_build_object('out', 'fallen', 'fell', (r.well ->> 'floor')::int) where run_id = p_run and owner_id = p_uid;
+  update public.world_characters set health = 1, downed_at = null, updated_at = now() where owner_id = p_uid;
+  if r.fight_id is not null then
+    update public.world_pfight_members set out_reason = 'down' where fight_id = r.fight_id and owner_id = p_uid and out_reason is null;
+    update public.world_active_encounters set fled = true, result = coalesce(result, jsonb_build_object('outcome', 'defeat'))
+     where owner_id = p_uid and not defeated and not coalesce(fled, false) and coalesce((pfx ->> 'well')::boolean, false);
+  end if;
+  perform public.world_bijang_say(p_run, jsonb_build_array(m.name || '이(가) 쓰러져 물가에 누웠다. 싸움이 끝난 뒤 이 층을 넘기기 전에 일으켜야 한다.'));
+  perform public.world_well_faint(p_run, p_uid, m.name);
+  return true;
+end $f$;
+revoke all on function public.world_well_lie(uuid, uuid) from public, anon, authenticated;
