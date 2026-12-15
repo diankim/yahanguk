@@ -464,6 +464,8 @@ begin
       lit := coalesce((w -> 'mimic' ->> 'lit')::boolean, false);
       if p_pol = 'none' then k := 'open';
       elsif lit then k := case when (w -> 'mimic' ->> 'is')::boolean then 'skip' else 'open' end;
+      elsif 'seal' = any(public.world_well_on(w)) and not exists (select 1 from public.world_bijang_members b, jsonb_array_elements_text(coalesce(b.well -> 'hand', '[]'::jsonb)) h
+          where b.run_id = rid and b.entered and b.well ->> 'out' is null and h = 'clearw' and not coalesce(b.well -> 'used', '[]'::jsonb) ? 'clearw') then k := 'skip';
       else k := case when (select avg(c.health) from public.world_characters c join public.world_bijang_members b on b.owner_id = c.owner_id and b.run_id = rid and b.entered and b.well ->> 'out' is null) >= 60 then 'open' else 'skip' end;
       end if;
       cnt := cnt || jsonb_build_object('mimic_' || k || case when lit then '_lit' else '' end || case when (w -> 'mimic' ->> 'is')::boolean then '_is' else '_no' end,
@@ -502,6 +504,8 @@ begin
       k := w -> 'chest' ->> 'tier';
       if p_pol = 'none' then k := 'chest_open';
       elsif not public.yh_w_follow(p_pol) then k := case when random() < 0.5 then 'chest_open' else 'chest_skip' end;
+      elsif k = 'gold' and 'seal' = any(public.world_well_on(w)) and not exists (select 1 from public.world_bijang_members b, jsonb_array_elements_text(coalesce(b.well -> 'hand', '[]'::jsonb)) h
+          where b.run_id = rid and b.entered and b.well ->> 'out' is null and h = 'clearw' and not coalesce(b.well -> 'used', '[]'::jsonb) ? 'clearw') then k := 'chest_skip';
       elsif k = 'gold' then k := case when ohp >= 60 then 'chest_open' else 'chest_skip' end;
       else k := 'chest_open'; end if;
       err := public.yh_w_try(coalesce(opener, u), k, jsonb_build_object('run', rid));
