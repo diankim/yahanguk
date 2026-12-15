@@ -303,14 +303,26 @@ export function buffChips(me, floor) {
   return o.join('');
 }
 
-const CURSE_ICON = { toad: 'bubble', blind: 'fog', bound: 'chain', frail: 'down', heavy: 'hourglass', small: 'updown' };
-const fxBadge = (cls, ico, n, tip) => `<span class="wfx ${cls}" data-tip="${esc(tip)}">${ico}${n != null ? `<i>${n}</i>` : ''}</span>`;
+const FX_GLYPH = {
+  toad: 'M5 15c0-4 3-6 7-6s7 2 7 6-3 5-7 5-7-1-7-5zM6.5 9a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0M13.1 9a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0M9 16q3 2 6 0',
+  blind: 'M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6M4 4l16 16',
+  bound: 'M8 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9M16 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9',
+  frail: 'M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20zM12.5 7.5l-2 4 3 2-2 4',
+  heavy: 'M7.5 9.5h9L20 20H4zM9.2 9.5a2.8 2.8 0 0 1 5.6 0',
+  small: 'M4 4l5.5 5.5M10 5v5H5M20 20l-5.5-5.5M14 19v-5h5',
+  blade: 'M14.5 3.5H20.5V9.5L9 21l-3-3zM6 15l3 3M3.5 20.5l2.5-2.5',
+  armor: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  might: 'M13 2L5 13h6l-1 9 8-11h-6z',
+  steel: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v8M8 12h8'
+};
+const glyph = (d, sz = 13) => `<svg class="wfx-g" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const fxBadge = (cls, g, n, tip) => `<span class="wfx ${cls}" data-tip="${esc(tip)}">${g}${n != null ? `<i>${n}</i>` : ''}</span>`;
 export function wellFx(m, floor) {
   if (!m) return '';
   const R = WELL.rules || {}, T = R.tools || {}, bad = [], good = [];
-  for (const c of m.cur || []) { const d = WELL.curse(c.k); bad.push(fxBadge('bad', icon(CURSE_ICON[c.k] || 'spiral', 12), c.left, `${d.name} · ${c.left}층 남음\n${d.desc || ''}`)); }
-  for (const k of ['blade', 'armor']) if (m[k] > 0) good.push(fxBadge('good', icon(k === 'blade' ? 'sword' : 'shield', 12), m[k], `${WELL.temperLine(k, m[k])} · ${WELL.temperFx(k, m[k])}\n${WELL.temper}`));
-  for (const [k, until] of Object.entries(m.buf || {})) { const left = +until - (+floor || 0) + 1; if (left > 0 && T[k]) good.push(fxBadge('good', toolIcon(k, 12), left, `${T[k].name} · ${left}층 남음\n${T[k].desc || ''}`)); }
-  for (const [k, on] of Object.entries(m.arm || {})) if (on && T[k]) good.push(fxBadge('good arm', toolIcon(k, 12), null, `${T[k].name} · 준비됨\n${T[k].desc || ''}`));
+  for (const c of m.cur || []) { const d = WELL.curse(c.k); bad.push(fxBadge('bad', glyph(FX_GLYPH[c.k] || FX_GLYPH.frail), c.left, `약화 · ${d.name} · ${c.left}층 남음\n${d.desc || ''}`)); }
+  for (const k of ['blade', 'armor']) if (m[k] > 0) good.push(fxBadge('good', glyph(FX_GLYPH[k]), m[k], `벼리기 · ${WELL.temperLine(k, m[k])} · ${WELL.temperFx(k, m[k])}\n${WELL.temper}`));
+  for (const [k, until] of Object.entries(m.buf || {})) { const left = +until - (+floor || 0) + 1; if (left > 0 && T[k]) good.push(fxBadge('good', glyph(FX_GLYPH[k] || TOOL_ICON[k] || FX_GLYPH.armor), left, `북돋기 · ${T[k].name} · ${left}층 남음\n${T[k].desc || ''}`)); }
+  for (const [k, on] of Object.entries(m.arm || {})) if (on && T[k]) good.push(fxBadge('good arm', glyph(TOOL_ICON[k] || FX_GLYPH.armor), null, `준비됨 · ${T[k].name}\n${T[k].desc || ''}`));
   return bad.length + good.length ? `<span class="wfx-row">${bad.join('')}${good.join('')}</span>` : '';
 }
