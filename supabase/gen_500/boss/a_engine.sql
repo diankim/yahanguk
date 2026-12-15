@@ -240,6 +240,7 @@ begin
   if na > 0 then
     foreach mk in array mechs loop
       sp := rb -> 'mechs' -> mk;
+      if sp ? 'duo' and (select count(*) from public.world_gw_members where fight_id = p_fight) = 2 then sp := sp || (sp -> 'duo'); end if;
       if sp is null or sp ->> 'type' = 'passive' then continue; end if;
       if not wgo and nr % (sp ->> 'every')::int <> (sp ->> 'off')::int then continue; end if;
       if sp ->> 'type' = 'engulf' then

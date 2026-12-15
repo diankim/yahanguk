@@ -104,7 +104,8 @@ def sg_mechs(story=False):
         "anchor": {"type": "point", "pick": pick, "n": 1, "need": "all", "hit_mul": 18 if story else 30, "every": 6, "off": 3, "left": 3 if story else 5,
                    "tell": "바위손의 등에서 빛줄기가 팽팽해진다. 닻 칸에서 「당김 끊기」를 해야 한다." + ("" if story else " (앞면과 벽 너머의 뒷면을 같은 라운드에)"),
                    "ok": "빛줄기를 끊었습니다! 당김이 크게 흔들립니다.", "fail": "빛줄기를 다 끊지 못했습니다. 당김이 되살아나고 다음 쓸림이 거세집니다.",
-                   "regain": 0 if story else 2, "raw": 0, "boost": True},
+                   "regain": 0 if story else 2, "raw": 0, "boost": True,
+                   **({} if story else {"duo": {"pick": ["front"], "tell": "바위손의 등에서 빛줄기가 팽팽해진다. 닻 칸에서 「당김 끊기」를 해야 한다. (둘이 싸울 때는 앞면만)"}})},
         "hand": {"type": "tank", "raw": 30 if story else 55, "push": "E", "every": 6, "off": 4, "left": 2,
                  "tell": "바위손이 손을 바꿔 댄다. 가장 앞에 선 이를 벽 쪽으로 쓸어 낸다.", "hit": "바위손의 손이 {n}을(를) 벽 쪽으로 쓸어 냅니다!", "why": "바꿔 대는 손에"},
     }
