@@ -6600,3 +6600,9 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .raid-wrap.playing .raid-mem .mem-st:not(.ok, .wait) { display: none; }
   .raid-wrap.playing .raid-mem .bar.mem-hp { height: 14px; }
 }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .raid-wrap.playing:not(.gw-wrap) .raid-boss .raid-says, .raid-wrap.playing:not(.gw-wrap) .raid-boss .raid-says.nl { height: 52px !important; min-height: 52px !important; max-height: 52px !important; overflow: hidden; }
+}
+@media (max-width: 1099px) and (orientation: portrait) {
+  .raid-wrap.playing:not(.gw-wrap) .raid-boss .raid-says.nl { height: 52px !important; min-height: 52px !important; max-height: 52px !important; overflow: hidden; }
+}
