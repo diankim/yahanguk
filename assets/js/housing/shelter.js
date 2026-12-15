@@ -17,7 +17,7 @@ export const SPOTS = {
   brush: [[4.6, 2.4], [5.6, 1.8], [5.2, 3.2]],
   fire: [[5.36, 5.57], [3.50, 6.65], [1.64, 5.57], [1.64, 3.42], [3.50, 2.35], [5.36, 3.42]],
   table: [[8.4, 8.2], [9.6, 8.2], [8.2, 6.4], [9.6, 6.4]],
-  bench: [[7.17, 12.68], [8.24, 12.88]],
+  bench: [[7.17, 12.68], [8.24, 12.66]],
   onsen: [[12.5, 9.3], [13.8, 9], [15, 9.4], [12.8, 10.6], [14.1, 10.6], [15.2, 10.8]],
   rail: [[14.4, 13.4], [14.6, 14.6], [13.6, 13.8], [15.2, 15.2]],
   walk: [[9.8, 5.6], [8.4, 9.4], [10.2, 13.4], [2.4, 7.6], [10.4, 5.6], [11, 14.6], [7.4, 9.4], [11.4, 11.6]]
@@ -59,7 +59,8 @@ function bathe(put, p, X, Y) {
   for (const dx of [-15, -14, 14, 15]) put(X + dx, cut + 1, WTR[1]);
 }
 
-export const LIE = { ang: 1.02, sub: 4, px: 3.6, lift: -12, shadow: [74, 56, 38] };
+export const LIE = { ang: 1.02, sub: 4, px: 3.6, lift: -12, shadow: [40, 28, 18], alpha: .38, blur: 3 };
+let lieShade = null;
 const lieCache = new Map();
 function lieSprite(look, job) {
   const key = JSON.stringify([look, job]);
@@ -83,11 +84,16 @@ export function paintLie(ctx, phase, wx, folks) {
   const col = v => { if (!memo.has(v)) { const t = tint([v & 255, (v >>> 8) & 255, (v >>> 16) & 255]); memo.set(v, `rgb(${t[0]},${t[1]},${t[2]})`); } return memo.get(v); };
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   const sh = (() => { const t = tint(LIE.shadow); return `rgb(${t[0]},${t[1]},${t[2]})`; })();
-  for (const p of folks.filter(f => f.seat === 'bench').sort((a, b) => (a.x + a.y) - (b.x + b.y))) {
-    const [X, Y] = iso(p.x + .5, p.y + .5), bx = Math.round(X * S), by = Math.round((Y + 4 + LIE.lift) * S), px = lieSprite(p.f.look, p.f.job);
-    ctx.fillStyle = sh; for (const [x, y] of px) ctx.fillRect(bx + x + S, by + y + 2 * S, 1, 1);
-    for (const [x, y, v] of px) { ctx.fillStyle = col(v); ctx.fillRect(bx + x, by + y, 1, 1); }
-  }
+  const W2 = ctx.canvas.width, H2 = ctx.canvas.height;
+  if (!lieShade || lieShade.width !== W2 || lieShade.height !== H2) { lieShade = document.createElement('canvas'); lieShade.width = W2; lieShade.height = H2; }
+  const sc = lieShade.getContext('2d'); sc.clearRect(0, 0, W2, H2); sc.fillStyle = sh;
+  const list = folks.filter(f => f.seat === 'bench').sort((a, b) => (a.x + a.y) - (b.x + b.y)).map(p => {
+    const [X, Y] = iso(p.x + .5, p.y + .5);
+    return { bx: Math.round(X * S), by: Math.round((Y + 4 + LIE.lift) * S), px: lieSprite(p.f.look, p.f.job) };
+  });
+  for (const { bx, by, px } of list) for (const [x, y] of px) sc.fillRect(bx + x + S, by + y + 2 * S, 1, 1);
+  if (list.length) { ctx.save(); ctx.globalAlpha = LIE.alpha; ctx.filter = `blur(${LIE.blur}px)`; ctx.drawImage(lieShade, 0, 0); ctx.restore(); }
+  for (const { bx, by, px } of list) for (const [x, y, v] of px) { ctx.fillStyle = col(v); ctx.fillRect(bx + x, by + y, 1, 1); }
 }
 
 export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [] } = {}) {
