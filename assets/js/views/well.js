@@ -42,7 +42,8 @@ function plan() {
   if (!snap || document.hidden || !el) return;
   if (snap.lobby) { if (snap.party_run) timer = setTimeout(refresh, 4000); return; }
   if (snap.status === 'end') return;
-  timer = setTimeout(refresh, snap.phase === 'gather' || snap.phase === 'trap' ? 2000 : snap.phase === 'fight' || snap.pz ? 3000 : 4000);
+  const solo = (snap.size || (snap.members || []).length || 1) <= 1 && snap.phase !== 'gather';
+  timer = setTimeout(refresh, solo ? 20000 : snap.phase === 'gather' || snap.phase === 'trap' ? 2000 : snap.phase === 'fight' || snap.pz ? 3000 : 4000);
 }
 const left = t => t ? Math.max(0, Math.ceil((new Date(t) - Date.now()) / 1000)) : null;
 

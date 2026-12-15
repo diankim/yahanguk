@@ -120,7 +120,7 @@ select x.k, x.kind, x.tier, x.nm, x.c, '깊은 우물', x.r, false, true, x.s fr
 on conflict (cosmetic_key) do update set cosmetic_name = excluded.cosmetic_name, condition_text = excluded.condition_text, rule = excluded.rule, tier = excluded.tier, category = excluded.category;
 """
 
-out = [HEAD, rules] + [open(os.path.join(HERE, p), encoding='utf-8').read() for p in PARTS[1:]] + [reward, "select public.world_title_counts_sync();\n"]
+out = [HEAD, rules] + [open(os.path.join(HERE, p), encoding='utf-8').read() for p in PARTS[1:]] + [reward, "select public.world_title_counts_sync();\n", "select pg_temp.yh_wl_setjson('public.world_well_rules()'::regprocedure, public.world_well_rules());\n"]
 dst = os.path.join(HERE, '..', 'out', 'w_well.sql')
 os.makedirs(os.path.dirname(dst), exist_ok=True)
 open(dst, 'w', encoding='utf-8').write('\n'.join(out))
