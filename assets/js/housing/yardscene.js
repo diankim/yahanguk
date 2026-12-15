@@ -1,14 +1,14 @@
-import { drawScene, sceneTint, sceneLights } from './scenery.js';
+import { drawScene, sceneTint, sceneLights, landOf } from './scenery.js';
 import { TW, PAD, WALLH } from './render.js';
 
 const PH = { noon: 'day', day: 'day', dawn: 'dawn', dusk: 'dusk', night: 'night' };
 const WX = { bloodmist: 'blood', blood: 'blood', clear: 'clear', cloudy: 'cloudy', rain: 'rain', drizzle: 'drizzle', fog: 'fog', snow: 'snow', wind: 'wind' };
 export const yardDefs = N => ({ topPad: Math.max(0, 200 - (WALLH + PAD + 4)), padX: Math.max(0, Math.ceil((440 - N * TW - PAD * 2) / 2)) });
-export const yardEnv = env => ({ phase: PH[env?.phase] || 'day', wx: WX[env?.weather] || 'clear' });
+export const yardEnv = env => ({ phase: PH[env?.phase] || 'day', wx: WX[env?.weather] || 'clear', land: landOf(env?.land) });
 let bgKey = '', bg = null, bareKey = '', bare = null;
-export function paintYard(room, renderA, renderBare, { phase, wx, fence, ground, glows = [], ex = 0 }) {
-  const W = room.W, H = room.H, Wt = W + ex * 2, key = [W, H, room.N, phase, wx, fence, ground, ex].join('|');
-  if (key !== bgKey) { bg = drawScene(phase, wx, { w: Wt, h: H, N: room.N, fence, ground, oy: room.O.y, tile: ex > 0 }).d; bgKey = key; }
+export function paintYard(room, renderA, renderBare, { phase, wx, fence, ground, glows = [], ex = 0, land = '' }) {
+  const W = room.W, H = room.H, Wt = W + ex * 2, key = [W, H, room.N, phase, wx, fence, ground, ex, land].join('|');
+  if (key !== bgKey) { bg = drawScene(phase, wx, { w: Wt, h: H, N: room.N, fence, ground, oy: room.O.y, tile: ex > 0, land }).d; bgKey = key; }
   const bk = [W, H, room.N, fence, ground].join('|');
   if (bk !== bareKey) { bare = renderBare().data; bareKey = bk; }
   const A = renderA().data, out = new Uint8ClampedArray(bg), tint = sceneTint(phase, wx, true), glow = [];
@@ -23,9 +23,9 @@ export function paintYard(room, renderA, renderBare, { phase, wx, fence, ground,
   return new ImageData(out, Wt, H);
 }
 let inKey = '', inBg = null;
-export function paintIndoor(W, H, N, oy, renderIn, { phase, wx, ex = 0 }) {
-  const Wt = W + ex * 2, key = [W, H, N, oy, phase, wx, ex].join('|');
-  if (key !== inKey) { inBg = drawScene(phase, wx, { w: Wt, h: H, N, oy, bare: true, tile: ex > 0 }).d; inKey = key; }
+export function paintIndoor(W, H, N, oy, renderIn, { phase, wx, ex = 0, land = '' }) {
+  const Wt = W + ex * 2, key = [W, H, N, oy, phase, wx, ex, land].join('|');
+  if (key !== inKey) { inBg = drawScene(phase, wx, { w: Wt, h: H, N, oy, bare: true, tile: ex > 0, land }).d; inKey = key; }
   const A = renderIn().data, out = new Uint8ClampedArray(inBg);
   for (let i = 0; i < A.length; i += 4) {
     if (A[i] === 1 && A[i + 1] === 2 && A[i + 2] === 3) continue;

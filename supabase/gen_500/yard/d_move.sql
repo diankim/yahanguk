@@ -111,5 +111,5 @@ grant execute on function public.world_housing_move_rules() to authenticated;
 
 select pg_temp.yh_fix('world_housing_snapshot', array[
   $a$'weather', public.world_weather_key(public.world_housing_room_rules() -> 'yard' ->> 'territory', now())),$a$,
-  $a$'weather', public.world_weather_key(coalesce((select r.territory_id from public.world_map_regions r where r.region_id = h.site), public.world_housing_room_rules() -> 'yard' ->> 'territory'), now()), 'site', h.site, 'site_name', (select r.region_name from public.world_map_regions r where r.region_id = h.site)),
+  $a$'weather', public.world_weather_key(coalesce((select r.territory_id from public.world_map_regions r where r.region_id = h.site), public.world_housing_room_rules() -> 'yard' ->> 'territory'), now()), 'site', h.site, 'site_name', (select r.region_name from public.world_map_regions r where r.region_id = h.site), 'land', (select r.territory_id from public.world_map_regions r where r.region_id = h.site)),
     'move', case when role = 'owner' then public.world_housing_move_info() end,$a$]);

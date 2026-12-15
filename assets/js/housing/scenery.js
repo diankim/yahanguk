@@ -401,23 +401,48 @@ export function sceneLights(d, W, H, pts, phase, weather, extra = []) {
   for (let i = 0; i < W * H; i++) { const v = I[i] * wk; if (v < .02) continue; const t = Math.min(1, v + (bay(i % W, (i / W) | 0) - .5) * .12), j = i * 4; for (let c = 0; c < 3; c++) d[j + c] = Math.min(255, d[j + c] * (1 + [.75, .45, .12][c] * t) + [46, 20, 0][c] * t); }
 }
 
-export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false, img = null, oy: oyIn = null, bare = false, tile = false } = {}) {
-  const cv = makeCanvas(w, h), L = lookFor(phase, weather), hz = 150;
+const LANDS = {
+  frontier: { tint: [214, 170, 110], k: .45, far: [[96, 22, 90], [210, 16, 70], [340, 26, 100]], mid: [[40, 12, 80], [250, 16, 90], [400, 10, 70]], water: false, sand: true, trees: .3 },
+  north: { tint: [196, 214, 236], k: .35, far: [[96, 70, 60], [190, 56, 46], [320, 78, 66]], mid: [[40, 38, 50], [250, 44, 56], [400, 34, 46]], snow: true },
+  east: { tint: [150, 196, 210], k: .2, far: [[96, 30, 90], [330, 36, 100]], mid: [[40, 16, 70], [400, 14, 60]], wide: true },
+  south: { tint: [190, 96, 70], k: .4, far: [[96, 24, 80], [220, 62, 52], [350, 28, 90]], mid: [[40, 20, 70], [300, 24, 70]], smoke: 220 },
+  heavenward: { tint: [150, 150, 210], k: .3, far: [[80, 64, 30], [180, 80, 34], [300, 70, 30], [380, 56, 28]], mid: [[40, 30, 40], [250, 36, 44], [400, 28, 40]], tower: 180 },
+  underworld: { tint: [110, 90, 130], k: .4, far: [[96, 30, 70], [330, 40, 80]], mid: [[40, 18, 60], [400, 16, 60]], water: false, roofs: true },
+};
+export const landOf = t => LANDS[t] ? t : '';
+export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false, img = null, oy: oyIn = null, bare = false, tile = false, land = '' } = {}) {
+  const cv = makeCanvas(w, h), L0 = lookFor(phase, weather), hz = 150, P = LANDS[land] || null;
+  const L = P ? { ...L0, far: L0.far.map(c => mixc(c, P.tint, P.k)), mid: L0.mid.map(c => mixc(c, P.tint, P.k * .8)), hill: L0.hill.map(c => mixc(c, P.tint, P.k * .5)) } : L0;
   drawSky(cv, L, hz);
   if (phase === 'night' && !L.W.cover && !L.W.fog) drawStars(cv, L, hz, rng(seed + 1));
   if (!L.W.hideSun) drawSun(cv, L, hz);
   drawClouds(cv, L, hz, seed + 2);
   const fog = L.W.fog || 0;
   const tl = pts => tile ? [-2, -1, 0, 1, 2].flatMap(k => pts.map(([x, a, b]) => [x + (w - 420) / 2 + k * 420, a, b])) : pts;
-  peaksLayer(cv, L, 128, tl([[96, 46, 70], [180, 30, 50], [330, 54, 80]]), L.far, { jag: 5, to: 160, fog: .32 + fog * .5, mist: 1 });
-  peaksLayer(cv, L, 142, tl([[40, 26, 60], [250, 32, 64], [400, 22, 50]]), L.mid, { jag: 4, to: 160, fog: .14 + fog * .45, mist: 1 });
-  drawWater(cv, L, 148, 160);
+  const farH = peaksLayer(cv, L, 128, tl(P?.far || [[96, 46, 70], [180, 30, 50], [330, 54, 80]]), L.far, { jag: 5, to: 160, fog: .32 + fog * .5, mist: 1 });
+  if (P?.snow) for (let x = 0; x < w; x++) for (let y = Math.floor(farH[x]); y < farH[x] + 7 + hash(x, 5) * 4 && y < 128; y++) put(cv, x, y, x % 3 ? [238, 242, 250] : [206, 214, 232], .85);
+  if (P?.smoke) { const sx = (P.smoke + (w - 420) / 2) | 0, top = 100, base = 140, cd = mixc(L.mid[1], [60, 30, 26], .45), cl = mixc(L.mid[0], [110, 60, 44], .4);
+    for (let y = top; y < base; y++) { const hw = 3 + Math.pow(y - top, 1.35) * .26; for (let x = -hw; x <= hw; x++) put(cv, sx + x, y, x < -hw * .2 ? cl : cd); }
+    for (let x = -4; x <= 4; x++) { put(cv, sx + x, top, [250, 140, 60]); if (Math.abs(x) < 3) put(cv, sx + x, top + 1, [255, 200, 90]); }
+    for (let y = top + 2; y < top + 22; y += 2) if (hash(sx, y) > .4) put(cv, sx + ((hash(y, 7) - .5) * (y - top)) | 0, y, [230, 90, 40], .8);
+    for (let k = 0; k < 9; k++) { const cy = top - 4 - k * 5, cx = sx + Math.sin(k * .8) * 4 + k * 2.2, r = 2.5 + k * .9; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) put(cv, cx + x, cy + y, mixc([96, 84, 82], L.horizon, k * .07), .7 - k * .04); } }
+  if (P?.tower) { const tx = (P.tower + (w - 420) / 2) | 0, c = mixc(L.mid[1], [40, 40, 70], .35), c2 = mixc(L.mid[0], [90, 90, 130], .3), g = [255, 226, 150];
+    for (let y = 128; y < 142; y++) for (let x = -16; x <= 16; x++) put(cv, tx + x, y, x < 0 ? c2 : c);
+    for (let y = 118; y < 128; y++) for (let x = -11; x <= 11; x++) put(cv, tx + x, y, x < 0 ? c2 : c);
+    for (let y = 84; y < 118; y++) for (let x = -6; x <= 6; x++) put(cv, tx + x, y, x < -1 ? c2 : c);
+    for (let y = 72; y < 84; y++) { const r = Math.sqrt(Math.max(0, 64 - (84 - y) * (84 - y) * .55)); for (let x = -r; x <= r; x++) put(cv, tx + x, y, x < 0 ? c2 : c); }
+    for (let x = -12; x <= 12; x++) put(cv, tx + x, 118, mixc(c, [0, 0, 0], .3));
+    for (const [x, y] of [[-3, 92], [3, 100], [-3, 108], [0, 122], [-7, 132], [7, 132]]) { put(cv, tx + x, y, g); put(cv, tx + x, y + 1, g, .7); }
+    for (let k = 0; k < 7; k++) put(cv, tx - 3 + k * .9, 74 - k * .9, [230, 200, 120]); }
+  peaksLayer(cv, L, 142, tl(P?.mid || [[40, 26, 60], [250, 32, 64], [400, 22, 50]]), L.mid, { jag: 4, to: 160, fog: .14 + fog * .45, mist: 1 });
+  if (P?.roofs) { const c = mixc(L.mid[1], [30, 24, 40], .4), cr = mixc(L.mid[1], [20, 16, 28], .6), lamp = [250, 196, 104]; for (let b = -10; b < w; b += 26 + ((hash(b, 3) * 8) | 0)) { const bw = 16 + ((hash(b, 9) * 8) | 0), bh = 8 + hash(b, 11) * 10, by = 152 - bh; for (let y = by; y < 154; y++) for (let x = b; x < b + bw; x++) put(cv, x, y, c); for (let r = 0; r < 5; r++) for (let x = b - 4 + r; x < b + bw + 4 - r; x++) put(cv, x, by - 1 - r, cr); put(cv, b - 4, by - 2, cr); put(cv, b + bw + 3, by - 2, cr); for (let k = 0; k < bw - 6; k += 6) if (hash(b + k, 4) > .35) { put(cv, b + 3 + k, by + 4, lamp); put(cv, b + 4 + k, by + 4, lamp); put(cv, b + 3 + k, by + 5, lamp, .7); } } }
+  if (P?.water !== false) drawWater(cv, L, P?.wide ? 144 : 148, 160);
   if (fog) for (let y = 120; y < 165; y++) for (let x = 0; x < w; x++) if (fog * .55 > bay(x, y)) put(cv, x, y, L.fogc, .6);
   peaksLayer(cv, L, 158, tl([[-20, 22, 90], [70, 14, 60], [360, 18, 70], [450, 26, 90]]), L.hill, { jag: 2, to: h, skew: .6, fog: fog * .3 });
-  treeline(cv, L, 160, -6, 120, seed + 20, .85, fog * .35);
-  treeline(cv, L, 160, 300, w + 8, seed + 21, .85, fog * .35);
-  if (beast) sand(cv, L, 162); else meadow(cv, L, 162);
-  if (!beast) { treeline(cv, L, 196, -10, 40, seed + 30, 1.5, 0); treeline(cv, L, 192, w - 46, w + 10, seed + 31, 1.4, 0); }
+  if (!P || (P.trees ?? 1) > .5) { treeline(cv, L, 160, -6, 120, seed + 20, .85, fog * .35); treeline(cv, L, 160, 300, w + 8, seed + 21, .85, fog * .35); }
+  else treeline(cv, L, 160, -6, 40, seed + 20, .7, fog * .35);
+  if (beast || P?.sand) sand(cv, L, 162); else meadow(cv, L, 162);
+  if (!beast && !P?.sand) { treeline(cv, L, 196, -10, 40, seed + 30, 1.5, 0); treeline(cv, L, 192, w - 46, w + 10, seed + 31, 1.4, 0); }
   const ox = w / 2, oy = oyIn ?? h - N * TH - 4, iso = (gx, gy) => [ox + (gx - gy) * TW / 2, oy + (gx + gy) * TH / 2];
   if (beast && !img) drawBeast(cv, L, iso, N);
   if (img) { const lt = sceneTint(phase, weather);

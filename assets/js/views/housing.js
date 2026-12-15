@@ -316,16 +316,16 @@ function paint() {
   const bg = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#1b1d24';
   const g = cv.getContext('2d');
   if (isYard()) {
-    const ye = snap.yard_env || { phase: store.env?.phase?.key, weather: store.env?.weather?.key }, { phase, wx } = yardEnv(ye), env = { phase: ye.phase, weather: ye.weather };
+    const ye = snap.yard_env || { phase: store.env?.phase?.key, weather: store.env?.weather?.key }, { phase, wx, land } = yardEnv(ye), env = { phase: ye.phase, weather: ye.weather };
     const fence = PAPER[state.paper]?.scene || 'stone', ground = GROUND[state.ground]?.scene || 'grass';
-    g.putImageData(paintYard(room, () => room.render(state, { sel, bad: false, bg: '#000000', pets: drawn, env, well: wellOf(), sway: performance.now(), anim: performance.now(), glow: phase !== 'day' }), () => room.render({ paper: state.paper, ground: state.ground, items: [], wall: [] }, { bg: '#000000' }), { phase, wx, fence, ground, ex }), 0, 0);
+    g.putImageData(paintYard(room, () => room.render(state, { sel, bad: false, bg: '#000000', pets: drawn, env, well: wellOf(), sway: performance.now(), anim: performance.now(), glow: phase !== 'day' }), () => room.render({ paper: state.paper, ground: state.ground, items: [], wall: [] }, { bg: '#000000' }), { phase, wx, fence, ground, ex, land }), 0, 0);
   } else {
     const env = store.env ? { phase: store.env.phase?.key, weather: store.env.weather?.key } : null;
     if (cabin) {
       g.putImageData(room.render(state, { sel, bad: false, bg: /^#[0-9a-f]{6}$/i.test(bg) ? bg : '#1b1d24', pets: drawn, drawings: snap.drawings || {}, well: wellOf(), env, anim: performance.now() }), 0, 0);
     } else {
-      const ye = snap.yard_env || env || {}, { phase, wx } = yardEnv(ye);
-      g.putImageData(paintIndoor(room.W, room.H, room.N, room.O.y, () => room.render(state, { sel, bad: false, bg: '#010203', pets: drawn, drawings: snap.drawings || {}, well: wellOf(), env, anim: performance.now() }), { phase, wx, ex }), 0, 0);
+      const ye = snap.yard_env || env || {}, { phase, wx, land } = yardEnv(ye);
+      g.putImageData(paintIndoor(room.W, room.H, room.N, room.O.y, () => room.render(state, { sel, bad: false, bg: '#010203', pets: drawn, drawings: snap.drawings || {}, well: wellOf(), env, anim: performance.now() }), { phase, wx, ex, land }), 0, 0);
     }
   }
   if (pick && hover) { g.save(); g.translate(ex, 0); ghost(g); g.restore(); }

@@ -1001,7 +1001,7 @@ const S = [
       <tr><td>너울끝섬</td><td>너울끝섬 안전지대 · 재갈대숲 · 흰띠 바위턱 · 방벽 안 · 물돌이목 Lv55</td></tr></table>
     <p>구름성 안쪽과 붉은바람벌·밤울림골·너울끝섬은 「도해록」 다음 이야기 「수결전」(Lv55, 본부 정청)이 나아가며 열립니다.</p>
     <ul>
-      <li>처음 여섯 안전지대는 거래소·창고·마구간을, 5.0에 열린 구름성·대추샘·밤울림골·너울끝섬은 거래소·창고를 쓰는 온전한 안전지대입니다.</li>
+      <li>처음 여섯 안전지대는 거래소·창고·마구간을, 5.0에 열린 구름성·대추샘·밤울림골·너울끝섬도 거래소·창고·마구간을 쓰는 온전한 안전지대입니다.</li>
       <li>바깥 지역마다 답사 지점·채집터(들머리 「어귀의 …」 포함)·원정지·조사 지점이 있고, 새 요괴가 나옵니다. 요괴 레벨 상한은 본토 Lv${GD.level.mon_cap ?? 50}, 건넛누리 ${hanulCaps()}입니다.</li>
       <li>건넛누리 어디서나 공용 재료 「흐름 맺힌 정」이 나고, 지역마다 그 고장 재료(야자 껍질 섬유·푸른 소금 결정·화산 유리·강황 뿌리·털소 털 뭉치·연밥 등)가 납니다.</li>
       <li>최고 레벨은 ${GD.level.cap}, 쌓아 둘 수 있는 능력치 포인트는 ${GD.level.stat_points_cap}점까지입니다.</li>
@@ -2272,7 +2272,7 @@ const S = [
     <h4>${HOUSE_MOVE.title}</h4>
     <ul>
       <li>옮겨 갈 수 있는 곳: ${(GD.houseMove?.sites || []).map(k => (GD.houseMove?.names || {})[k] || k).join(' · ')}. 옮겨 갈 곳에 서서 별채 아래 「${HOUSE_MOVE.title}」 칸에서 옮깁니다(가 본 적 있고 열린 곳만).</li>
-      <li>가구·곳간·방·마당·동무·뒤뜰 밭은 그대로 따라가고, 마당 하늘의 날씨는 그 고장 날씨를 따릅니다(시간대는 어디나 같음). 효과는 꾸미기뿐입니다.</li>
+      <li>가구·곳간·방·마당·동무·뒤뜰 밭은 그대로 따라갑니다. 마당과 방 창밖의 먼 풍경과 날씨가 그 고장을 따릅니다(시간대는 어디나 같음). 효과는 꾸미기뿐입니다.</li><li>다른 조사원의 별채를 구경하면 머리줄에 그 별채가 선 자리가 보입니다.</li>
       <li>드는 것: 처음 한 번은 없음. 그 뒤로 안채 ${Number(GD.houseMove?.base?.gil || 0).toLocaleString()}전과 ${HOUSE_MOVE.costLine({ items: GD.houseMove?.base?.items })}, 연 방(옆방·2층·2층 둘째 방) 하나마다 +${Number(GD.houseMove?.per_room?.gil || 0).toLocaleString()}전·${HOUSE_MOVE.costLine({ items: GD.houseMove?.per_room?.items })}, 마당을 열었으면 +${Number(GD.houseMove?.yard?.gil || 0).toLocaleString()}전·${HOUSE_MOVE.costLine({ items: GD.houseMove?.yard?.items })}.</li>
       <li>한 번 옮기면 ${GD.houseMove?.cd_h || 24}시간 뒤에 다시 옮길 수 있습니다.</li>
       <li>한 지붕이면 한 사람이 옮기자고 하고 다른 사람이 ${GD.houseMove?.ask_h || 24}시간 안에 그곳에 서서 받아야 옮겨 갑니다. 전은 둘이 반씩, 재료는 받는 사람이 냅니다.</li>
