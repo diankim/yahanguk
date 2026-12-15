@@ -464,6 +464,12 @@ function fitLay() {
   if (!wrap) { document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); return; }
   hudMeter(fitRoot, true);
   placeHandles(); rotBtn(); bindRot(); colDrag(wrap); bandFit(fitRoot); logStick(fitRoot); barInk(fitRoot);
+  if (!window.matchMedia('(min-width: 900px)').matches && window.matchMedia('(orientation: portrait)').matches && wrap.querySelector('.raid-ring')) {
+    const top = wrap.getBoundingClientRect().top + window.scrollY, lg = wrap.querySelector('.raid-log-box');
+    const lh = lg && getComputedStyle(lg).position !== 'fixed' ? lg.getBoundingClientRect().height + 6 : 0;
+    const mh = Math.max(480, Math.floor(window.innerHeight - top - 6 + lh)) + 'px';
+    if (wrap.style.getPropertyValue('--mob-h') !== mh) wrap.style.setProperty('--mob-h', mh);
+  } else wrap.style.removeProperty('--mob-h');
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
   document.body.style.setProperty('--ft', Math.max(0, Math.round(wrap.getBoundingClientRect().top)) + 'px');
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));
