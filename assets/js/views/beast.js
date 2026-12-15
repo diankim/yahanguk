@@ -145,7 +145,7 @@ function section(key) {
   }
   if (key.startsWith('seat:')) {
     const k = key.slice(5), n = Object.values(snap.seats || {}).filter(v => v === k).length;
-    return `<p class="small">${esc(BEAST.seatHere(r.seats?.[k], n, (r.rest_seats || []).includes(k)))}</p>${me.seat === k ? `<p class="muted small">${esc(BEAST.seatMine)}</p>` : `<button class="btn small primary" data-bs-seat="${k}" ${snap.here ? '' : 'disabled'}>${esc(BEAST.sitHere(r.seats?.[k]))}</button>`}`;
+    return `<p class="small">${esc(BEAST.seatHere(r.seats?.[k], n, (r.rest_seats || []).includes(k)))}</p>${r.soak?.seat === k ? `<p class="muted small">${esc(BEAST.soak(r.soak))}</p>` : ''}${me.seat === k ? `<p class="muted small">${esc(BEAST.seatMine)}</p>` : `<button class="btn small primary" data-bs-seat="${k}" ${snap.here ? '' : 'disabled'}>${esc(BEAST.sitHere(r.seats?.[k]))}</button>`}`;
   }
   if (key === 'feed') {
     const nextGoal = stages[st + 1], prev = stages[st] || 0, pct = nextGoal ? Math.min(100, Math.round((care.total - prev) / (nextGoal - prev) * 100)) : 100;

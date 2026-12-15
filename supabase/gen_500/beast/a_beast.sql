@@ -5,6 +5,7 @@ begin
     'realm', 'hanul', 'open_quest', null, 'stay_h', 72, 'next_n', 3,
     'seats', jsonb_build_object('walk', '걷게 두기', 'fire', '모닥불', 'onsen', '온천', 'head', '짐승 머리맡', 'rail', '난간', 'table', '함께 먹는 식탁', 'bench', '별 보는 평상', 'brush', '털 빗질 자리'),
     'rest_seats', jsonb_build_array('fire', 'onsen'),
+    'soak', jsonb_build_object('seat', 'onsen', 'min', 30, 'status', 'well_rested', 'buff_min', 60),
     'regen', jsonb_build_object('hp', 6, 'mn', 3, 'sp', 6, 'per_hp', 2, 'per_mn', 1, 'per_sp', 3, 'with_max', 3, 'fresh_min', 30),
     'show', 30, 'fresh_min', 30, 'gap_s', 3, 'per_min', 12, 'same_s', 30,
     'emotes', jsonb_build_object(
@@ -38,6 +39,7 @@ create table if not exists public.world_beast_seats (
   last_at timestamptz, last_key text, last_to uuid, min_at timestamptz, min_n int not null default 0, emotes int not null default 0, quiet boolean not null default false, inside boolean not null default false, place text);
 alter table public.world_beast_seats add column if not exists inside boolean not null default false;
 alter table public.world_beast_seats add column if not exists place text;
+alter table public.world_beast_seats add column if not exists seat_at timestamptz;
 create index if not exists idx_world_beast_seats_round on public.world_beast_seats (round, at desc);
 create table if not exists public.world_beast_feeds (owner_id uuid not null, day date not null, primary key (owner_id, day));
 create table if not exists public.world_beast_kinder (
@@ -224,7 +226,8 @@ begin
   end if;
   if p_act = 'enter' then
     insert into public.world_beast_seats as x (owner_id, round, seat, at, last_at, min_at, min_n, inside, place) values (uid, b.round, 'walk', now(), null, now(), 0, true, (select location from public.world_characters where owner_id = uid))
-    on conflict (owner_id) do update set round = b.round, seat = case when x.round = b.round and x.inside and x.place = excluded.place then x.seat else 'walk' end, at = now(), inside = true, place = excluded.place;
+    on conflict (owner_id) do update set round = b.round, seat = case when x.round = b.round and x.inside and x.place = excluded.place then x.seat else 'walk' end, at = now(), inside = true, place = excluded.place,
+      seat_at = case when x.round = b.round and x.inside and x.place = excluded.place then x.seat_at else now() end;
     perform realtime.send(jsonb_build_object('k', 'seat', 'who', uid, 'seat', (select seat from public.world_beast_seats where owner_id = uid), 'quiet', false), 'act', 'beast:' || b.round, true);
     return jsonb_build_object('ok', true, 'inside', true);
   elsif p_act = 'leave' then
@@ -236,6 +239,7 @@ begin
     if not (ru -> 'seats') ? coalesce(it, '') then raise exception '고를 수 없는 자리입니다.'; end if;
     insert into public.world_beast_seats as x (owner_id, round, seat, at, last_at, min_at, min_n, inside, place) values (uid, b.round, it, now(), now(), now(), 1, true, (select location from public.world_characters where owner_id = uid))
     on conflict (owner_id) do update set round = b.round, seat = it, at = now(), last_at = now(), inside = true, place = excluded.place,
+      seat_at = case when x.round = b.round and x.inside and x.seat = it then coalesce(x.seat_at, now()) else now() end,
       min_at = case when x.min_at > now() - interval '1 minute' then x.min_at else now() end, min_n = case when x.min_at > now() - interval '1 minute' then x.min_n + 1 else 1 end;
     perform realtime.send(jsonb_build_object('k', 'seat', 'who', uid, 'seat', it, 'quiet', coalesce(s.quiet, false)), 'act', 'beast:' || b.round, true);
     perform public.world_title_award_check(uid, 'beast');

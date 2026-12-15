@@ -52,6 +52,17 @@ begin
      and (c.travel_arrives_at is null or c.travel_arrives_at <= now())
      and not exists (select 1 from public.world_expeditions e where e.owner_id = c.owner_id and e.status = 'active');
   get diagnostics n = row_count;
+  with so as (select public.world_beast_rules() -> 'soak' r),
+  q as (select c.owner_id from public.world_beast_seats s cross join so join public.world_beast b on b.id = 1 and b.round = s.round
+          join public.world_characters c on c.owner_id = s.owner_id join public.world_map_regions r on r.region_id = b.region_id and c.location = r.region_name
+         where s.inside and s.seat = so.r ->> 'seat' and s.seat_at <= now() - make_interval(mins => (so.r ->> 'min')::int) and s.at > now() - make_interval(mins => (ru ->> 'fresh_min')::int)
+           and c.health > 0 and c.downed_at is null and not coalesce(c.is_dead, false) and (c.travel_arrives_at is null or c.travel_arrives_at <= now())),
+  up as (update public.world_character_statuses t set expires_at = greatest(t.expires_at, now() + make_interval(mins => (so.r ->> 'buff_min')::int))
+           from q, so where t.owner_id = q.owner_id and t.status_key = so.r ->> 'status' and t.expires_at > now() returning t.owner_id)
+  insert into public.world_character_statuses(owner_id, status_key, potency, source_activity, expires_at)
+  select q.owner_id, so.r ->> 'status', 1, 'beast_soak', now() + make_interval(mins => (so.r ->> 'buff_min')::int) from q, so
+   where not exists (select 1 from public.world_character_statuses t where t.owner_id = q.owner_id and t.status_key = so.r ->> 'status' and t.expires_at > now())
+     and public.world_status_room(q.owner_id, so.r ->> 'status');
   return n;
 end $f$;
 revoke all on function public.world_beast_regen() from public, anon, authenticated;
