@@ -17,7 +17,7 @@ export const SPOTS = {
   brush: [[4.6, 2.4], [5.6, 1.8], [5.2, 3.2]],
   fire: [[5.36, 5.57], [3.50, 6.65], [1.64, 5.57], [1.64, 3.42], [3.50, 2.35], [5.36, 3.42]],
   table: [[8.4, 8.2], [9.6, 8.2], [8.2, 6.4], [9.6, 6.4]],
-  bench: [[8.1, 11.9], [8.0, 13.55]],
+  bench: [[7.1, 12.65], [8.95, 12.65]],
   onsen: [[12.5, 9.3], [13.8, 9], [15, 9.4], [12.8, 10.6], [14.1, 10.6], [15.2, 10.8]],
   rail: [[14.4, 13.4], [14.6, 14.6], [13.6, 13.8], [15.2, 15.2]],
   walk: [[9.8, 5.6], [8.4, 9.4], [10.2, 13.4], [2.4, 7.6], [10.4, 5.6], [11, 14.6], [7.4, 9.4], [11.4, 11.6]]
@@ -60,12 +60,17 @@ function bathe(put, p, X, Y) {
 }
 
 function lie(put, p, X, Y) {
-  const px = [];
+  const m = new Map();
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  drawAvatar((x, y, v) => { px.push([x, y, v]); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }, p.f.look, 'stand', 0, 0, false, p.f.job);
-  if (!px.length) return;
-  const L = y1 - y0 + 1, Wd = x1 - x0 + 1, base = Y - 10;
-  for (const [x, y, v] of px) { const t = y - y0 - L / 2, nx = Math.round(t), ny = Math.round(x - x0 - Wd / 2 + t * .5); put(X + nx, base + ny, v); }
+  drawAvatar((x, y, v) => { m.set(x + ',' + y, v); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }, p.f.look, 'stand', 0, 0, false, p.f.job);
+  if (!m.size) return;
+  const L = y1 - y0 + 1, Wd = x1 - x0 + 1, cu = x0 + Wd / 2, cv = y0 + L / 2, base = Y - 10;
+  const ax = -1, ay = .5, bx = .55, by = .9, det = ax * by - ay * bx, R = Math.ceil((L + Wd) / 1.6);
+  for (let sy = -R; sy <= R; sy++) for (let sx = -R - 6; sx <= R + 6; sx++) {
+    const t = (sx * by - sy * bx) / det, u = (ax * sy - ay * sx) / det;
+    const v = m.get(Math.round(cu + u - .5) + ',' + Math.round(cv + t - .5));
+    if (v !== undefined) put(X + sx, base + sy, v);
+  }
 }
 
 export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [] } = {}) {
