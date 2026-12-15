@@ -410,7 +410,7 @@ begin
       end if;
     end if;
     if 'suffocate' = any(mon) and f.round % (num ->> 'breath_every')::int = 0 and a not in ('guard', 'item') then
-      xd := xd + (num ->> 'breath_dmg')::int; lines := lines || jsonb_build_array(nm || ' · 숨이 막혀 숨을 고르지 못했다(체력 −' || (num ->> 'breath_dmg') || ').');
+      xd := xd + public.world_well_room_dmg((num ->> 'breath_dmg')::int, coalesce((mw ->> 'armor')::int, 0)); lines := lines || jsonb_build_array(nm || ' · 숨이 막혀 숨을 고르지 못했다(체력 −' || public.world_well_room_dmg((num ->> 'breath_dmg')::int, coalesce((mw ->> 'armor')::int, 0)) || ').');
     end if;
     if 'shadow' = any(mon) and f.round % (num ->> 'shadow_every')::int = 0 then
       select pm.owner_id into tgt from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null
@@ -424,7 +424,7 @@ begin
       end if;
     end if;
     if 'collapse' = any(mon) and f.round % (case when 'collapse_revive' = any(tg_on) and coalesce((w ->> 'revived')::int, 0) > 0 then (num ->> 'collapse_rv')::int else (num ->> 'collapse_every')::int end) = 0 and a <> 'guard' then
-      xd := xd + (num ->> 'collapse_dmg')::int; lines := lines || jsonb_build_array(nm || ' · 바닥이 쩍 갈라져 꺼졌다 — 버티지 못했다(체력 −' || (num ->> 'collapse_dmg') || ').');
+      xd := xd + public.world_well_room_dmg((num ->> 'collapse_dmg')::int, coalesce((mw ->> 'armor')::int, 0)); lines := lines || jsonb_build_array(nm || ' · 바닥이 쩍 갈라져 꺼졌다 — 버티지 못했다(체력 −' || public.world_well_room_dmg((num ->> 'collapse_dmg')::int, coalesce((mw ->> 'armor')::int, 0)) || ').');
     end if;
     if g is not null and not coalesce((g ->> 'clear')::boolean, false) and f.round = (g ->> 'due')::int and coalesce((g ->> 'judged')::int, 0) < f.round then
       select (o.v ->> 'id')::uuid into glast from jsonb_array_elements(f.turn_order) with ordinality o(v, i)

@@ -569,7 +569,7 @@ begin
     select * into m from public.world_bijang_members where run_id = p_run and owner_id = u;
     if not found or m.well ->> 'out' is not null then return jsonb_build_object('alive', false); end if;
     select * into ch from public.world_characters where owner_id = u;
-    hp := least(100, ch.health) - coalesce((p_arg ->> 'dmg')::int, 0);
+    hp := least(100, ch.health) - case when coalesce((p_arg ->> 'room')::boolean, false) then public.world_well_room_dmg(coalesce((p_arg ->> 'dmg')::int, 0), coalesce((m.well ->> 'armor')::int, 0)) else coalesce((p_arg ->> 'dmg')::int, 0) end;
     if hp > 0 and ch.downed_at is null then
       if hp is distinct from ch.health then update public.world_characters set health = hp, updated_at = now() where owner_id = u; end if;
       return jsonb_build_object('alive', true);
