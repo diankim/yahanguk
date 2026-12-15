@@ -51,7 +51,9 @@ begin
         select b.owner_id into u from public.world_bijang_members b join public.world_characters c on c.owner_id = b.owner_id
          where b.run_id = p_run and b.entered and b.well ->> 'out' is null and not coalesce(b.well -> 'cur', '{}'::jsonb) ?| array['toad', 'heavy'] order by c.willpower desc limit 1;
       end if;
-      if u is null then err := public.yh_w_try(lead, 'pz', jsonb_build_object('run', p_run, 'do', 'skip')); return 'skip'; end if;
+      if u is null or (best and not coalesce((pz ->> 'lit')::boolean, false) and (w ->> 'floor')::int >= 101
+         and (select count(*) from generate_series(1, jsonb_array_length(pz -> 'names')) x where not coalesce(pz -> 'gone', '[]'::jsonb) @> to_jsonb(x)) > 1) then
+        err := public.yh_w_try(lead, 'pz', jsonb_build_object('run', p_run, 'do', 'skip')); return 'skip'; end if;
       if coalesce((pz ->> 'lit')::boolean, false) then g := (pz -> 'sec' ->> 'true')::int;
       else select x into g from generate_series(1, jsonb_array_length(pz -> 'names')) x where not (pz -> 'gone') @> to_jsonb(x) order by random() limit 1; end if;
       err := public.yh_w_try(u, 'pz', jsonb_build_object('run', p_run, 'do', 'call', 'n', g));
