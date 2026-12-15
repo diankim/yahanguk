@@ -21,10 +21,8 @@ begin
     k := t ->> 'k';
     perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · 발밑에서 딸깍 소리가 났다 — 「' || (t ->> 'name') || '」을(를) 밟았다! 이번 손길은 덫에 빼앗겼다.'));
     if k = 'mine' then
-      for m in select b.owner_id from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null loop
-        perform public.world_well_floor(p_run, 'hurt', jsonb_build_object('uid', m.owner_id, 'dmg', (num ->> 'mine_dmg')::int));
-      end loop;
-      perform public.world_bijang_say(p_run, jsonb_build_array('쾅! 바닥이 터져 모두 체력 −' || (num ->> 'mine_dmg') || '.'));
+      perform public.world_bijang_say(p_run, jsonb_build_array('쾅! 바닥이 터져 ' || me.name || '의 체력 −' || (num ->> 'mine_dmg') || '.'));
+      perform public.world_well_floor(p_run, 'hurt', jsonb_build_object('uid', p_uid, 'dmg', (num ->> 'mine_dmg')::int));
       if not exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null) then
         perform public.world_well_floor(p_run, 'end', jsonb_build_object('result', 'lost', 'line', (w ->> 'floor') || '층에서 덫에 모두 쓰러져 우물을 빠져나왔다.'));
       end if;
@@ -229,7 +227,6 @@ begin
 
   if p_act in ('open', 'skip') then
     if w ->> 'phase' <> 'mimic' then raise exception '열 상자가 없습니다.'; end if;
-    if p_uid <> r.leader_id then raise exception '상자는 길잡이가 정합니다.'; end if;
     if p_act = 'skip' then
       update public.world_bijang_runs set well = well || '{"slid": true}'::jsonb where run_id = p_run;
       perform public.world_bijang_say(p_run, jsonb_build_array('상자를 그대로 두고 지나갔다.'));
@@ -279,7 +276,6 @@ begin
     if k in ('pull', 'press', 'feel', 'step', 'listen', 'read', 'call') and (cu ? 'toad' or cu ? 'heavy') then
       raise exception '%', case when cu ? 'toad' then '두꺼비 몸으로는 방 사물을 다룰 수 없습니다.' else '몸이 무거워 방 사물을 당기거나 누를 수 없습니다.' end; end if;
     if k in ('listen', 'read', 'feel') and cu ? 'blind' then raise exception '눈이 멀어 낌새를 살필 수 없습니다.'; end if;
-    if k in ('force', 'skip', 'press') and pz ->> 'k' <> 'plates' and p_uid <> r.leader_id then raise exception '길잡이가 정합니다.'; end if;
     if pz ->> 'k' = 'sluice' then
       if k = 'listen' then
         if pz -> 'heard' ? p_uid::text then raise exception '이미 귀를 기울였습니다.'; end if;
@@ -383,7 +379,6 @@ begin
           end loop;
         end if;
       elsif k = 'force' then
-        if p_uid <> r.leader_id then raise exception '길잡이가 정합니다.'; end if;
         perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) 돌문을 두드리자 문지기가 성나 깨어났다.'));
         perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('atk_pct', (num ->> 'gate_atk')::int, 'gk', 'gate'));
       else raise exception '발판 방에서 할 수 없는 일입니다.'; end if;
@@ -476,7 +471,6 @@ begin
 
   if p_act = 'guard' then
     if w ->> 'phase' <> 'pick' then raise exception '지금은 파수꾼을 고를 때가 아닙니다.'; end if;
-    if p_uid <> r.leader_id then raise exception '파수꾼은 길잡이가 고릅니다.'; end if;
     select g into t from jsonb_array_elements(w -> 'pick') g where (g ->> 'i')::int = (p_arg ->> 'i')::int;
     if t is null then raise exception '없는 파수꾼입니다.'; end if;
     tl := ru -> 'pick' -> 'dangers' -> (t ->> 'danger');
@@ -488,7 +482,6 @@ begin
 
   if p_act in ('chest_open', 'chest_skip') then
     if w ->> 'phase' <> 'chest' or jsonb_typeof(w -> 'chest') <> 'object' or coalesce((w -> 'chest' ->> 'open')::boolean, false) then raise exception '열 상자가 없습니다.'; end if;
-    if p_act = 'chest_skip' and p_uid <> r.leader_id then raise exception '상자를 두고 가는 것은 길잡이가 정합니다.'; end if;
     k := w -> 'chest' ->> 'tier';
     update public.world_bijang_runs set well = jsonb_set(well, '{chest,open}', 'true') where run_id = p_run;
     if p_act = 'chest_skip' then
@@ -664,7 +657,6 @@ begin
 
   if p_act in ('descend', 'slide') then
     if w ->> 'phase' not in ('chest', 'rest') then raise exception '아직 다음 층으로 내려갈 때가 아닙니다.'; end if;
-    if p_uid <> r.leader_id then raise exception '다음 층으로는 길잡이가 이끕니다.'; end if;
     t := w -> 'next';
     if p_act = 'slide' then
       if not 'slide' = any(mon) then raise exception '이 층에는 우물 바닥 물결이 없습니다.'; end if;

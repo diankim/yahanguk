@@ -132,18 +132,17 @@ export function roomHtml(s, ui) {
   const me = s.me || {}, ph = s.phase, lead = ui.lead, nx = s.next;
   const deco = mechDeco(s);
   const objs = [];
-  const tipLead = '길잡이가 이끕니다';
   const big = s.boss, dr = big ? [160, 66, 80, 99] : [174, 84, 52, 81];
-  const canDown = (ph === 'chest' || ph === 'rest') && lead;
+  const canDown = ph === 'chest' || ph === 'rest';
   if (nx?.alt && (ph === 'chest' || ph === 'rest')) {
-    objs.push(obj('wr-door easy', [134, 84, 52, 81], doorSvg(false), `data-wr="down" ${lead ? '' : 'disabled'} data-tip="${esc(`쉬운 길 · ${(nx.mechs || []).join(' · ') || '수법 없음'}${lead ? '' : `\n${tipLead}`}`)}"`));
-    objs.push(obj('wr-door hard', [214, 84, 52, 81], doorSvg(false), `data-wr="hard" ${lead ? '' : 'disabled'} data-tip="${esc(`어려운 길 · ${nx.alt.join(' · ')}\n넘기면 우물 기운 한 겹${lead ? '' : `\n${tipLead}`}`)}"`));
+    objs.push(obj('wr-door easy', [134, 84, 52, 81], doorSvg(false), `data-wr="down" data-tip="${esc(`쉬운 길 · ${(nx.mechs || []).join(' · ') || '수법 없음'}`)}"`));
+    objs.push(obj('wr-door hard', [214, 84, 52, 81], doorSvg(false), `data-wr="hard" data-tip="${esc(`어려운 길 · ${nx.alt.join(' · ')}\n넘기면 우물 기운 한 겹`)}"`));
   } else if (ph === 'pick') {
     const gs = s.pick || [], gw = 360 / Math.max(1, gs.length);
     objs.push(`<span class="wr-door-bg" style="${P(...dr)}"><svg viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true">${doorSvg(false)}</svg></span>`);
     gs.forEach((g, i) => {
       const x = 20 + i * gw + (gw - 70) / 2;
-      objs.push(obj('wr-guard', [x, 120, 70, 86], ART.monster, `data-wr="guard" data-i="${g.i}" ${lead ? '' : 'disabled'} data-tip="${esc(`${g.name} · ${g.kname || ''}${lead ? '' : `\n${tipLead}`}`)}"`, undefined, hot()));
+      objs.push(obj('wr-guard', [x, 120, 70, 86], ART.monster, `data-wr="guard" data-i="${g.i}" data-tip="${esc(`${g.name} · ${g.kname || ''}`)}"`, undefined, hot()));
       objs.push(`<span class="wr-gname" style="${P(x - 20, 208, 110, 34)}"><b>${esc(g.name)}</b><small>${esc(g.cue || g.kname || '')}</small></span>`);
     });
   } else if (ph === 'fight') {
@@ -156,8 +155,8 @@ export function roomHtml(s, ui) {
     if (blur) objs.push(obj('wr-call', [dr[0] + dr[2] + 26, 92, 52, 52], ART.call, 'id="wl-call" data-tip="이름 부르기"'));
   } else {
     const locked = ph === 'lock', open = canDown, pzd = PZ_DOOR[ph];
-    const tip = ph === 'gather' ? (lead ? '지금 내려가기' : tipLead) : locked ? `잠긴 문 · 누르면 부수기(문지기와 싸움 · 문지기 공격 +${(s.num || R.num)?.gate_atk ?? 20}%)` : pzd ? `${pzd}${lead ? '' : `\n${tipLead}`}` : open ? '내려가기' : (ph === 'chest' || ph === 'rest') ? tipLead : '이 층을 넘기면 열립니다';
-    const act = ph === 'gather' ? (lead ? 'go' : '') : locked ? 'force' : pzd ? (lead ? 'pzdoor' : '') : open ? 'down' : '';
+    const tip = ph === 'gather' ? (lead ? '지금 내려가기' : '길잡이가 출발을 정합니다') : locked ? `잠긴 문 · 누르면 부수기(문지기와 싸움 · 문지기 공격 +${(s.num || R.num)?.gate_atk ?? 20}%)` : pzd ? `${pzd}` : open ? '내려가기' : '이 층을 넘기면 열립니다';
+    const act = ph === 'gather' ? (lead ? 'go' : '') : locked ? 'force' : pzd ? 'pzdoor' : open ? 'down' : '';
     objs.push(obj(`wr-door ${big ? 'boss' : ''} ${act ? 'live' : ''}`, dr, doorSvg(false, locked ? LOCK : ''), `${act ? `data-wr="${act}"` : 'disabled'} data-tip="${esc(tip)}"`));
   }
   if (s.trap && (ph === 'trap' || ph === 'chest')) {
@@ -192,7 +191,7 @@ export function roomHtml(s, ui) {
     objs.push(obj('wr-rest', [34, 164, 74, 76], ART.restone, 'data-tip="쉼돌 · 숨을 고르는 곳" tabindex="-1"'));
     if (!me.swapped && (me.box || []).length) objs.push(obj(`wr-chest box ${ui.open ? 'open' : 'glow'}`, [280, 168, 86, 72], ART.chest, `data-wr="box" data-tip="도구함 · 손의 도구 하나와 바꾸기"`));
   }
-  if (nx?.slide && (ph === 'chest' || ph === 'rest')) objs.push(obj('wr-whirl', [150, 192, 100, 50], ART.whirl, `data-wr="slide" ${lead ? '' : 'disabled'} data-tip="${esc(`물결 타고 한 층 더${lead ? '' : `\n${tipLead}`}`)}"`));
+  if (nx?.slide && (ph === 'chest' || ph === 'rest')) objs.push(obj('wr-whirl', [150, 192, 100, 50], ART.whirl, `data-wr="slide" data-tip="${esc(`물결 타고 한 층 더`)}"`));
   const chips = [...(s.fx || []).map(f => `<span class="wr-chip fx ${f.good ? 'good' : 'bad'} ${f.off ? 'off' : ''}" data-tip="${esc(`층 효과 · ${f.name}\n${f.desc}${f.off ? '\n지움' : ''}`)}">${esc(f.name)}</span>`),
     ...(s.lure ? [`<span class="wr-chip curse" data-tip="${esc(WELL.lureTip(s.lure))}">${esc(WELL.lureLine(s.lure))}</span>`] : []),
     ...(s.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''} ${m.week ? 'week' : ''}" data-tip="${esc([m.desc, m.off ? '꺼짐' : '', m.week ? '이번 주 물살 · 징표 +1' : ''].filter(Boolean).join('\n'))}">${esc(m.name)}</span>`),

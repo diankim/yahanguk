@@ -131,10 +131,10 @@ function capHtml(s) {
   if (ph === 'lock') { const l = s.lock || {}; return `${icon('chest', 14)} 열쇠 <b>${l.found || 0}/${l.need}</b> · 뒤진 곳 ${l.tries || 0}/${l.max} ${left(l.ends) != null ? `· 숨 막힘 ${sec(left(l.ends))}` : ''}`; }
   if (s.pz && ph === s.pz.k) return `${pzCap(s)}<span class="wr-tap t">${esc(WELL.tapHint.touch)}</span><span class="wr-tap m">${esc(WELL.tapHint.mouse)}</span>`;
   if (ph === 'mimic') { const m = s.mimic || {}; return `${icon('chest', 14)} 수상한 상자${m.known === true ? ' · <b class="bad">흉내 상자!</b>' : m.known === false ? ' · 그냥 상자' : ''}`; }
-  if (ph === 'pick') return `${icon('sword', 14)} 계단 앞 파수꾼 ${(s.pick || []).length} 중 하나 고르기 ${lead ? '<small>파수꾼을 누르기</small>' : '<small>길잡이가 고릅니다</small>'}`;
+  if (ph === 'pick') return `${icon('sword', 14)} 계단 앞 파수꾼 ${(s.pick || []).length} 중 하나 고르기 <small>누구든 파수꾼을 눌러 고를 수 있음</small>`;
   if (ph === 'chest' && s.chest && !s.chest.open) return `${icon('chest', 14)} ${esc(s.chest.name || '상자')} <small>누구든 상자를 눌러 열 수 있음</small>`;
-  if (ph === 'chest') return me.offer ? `${icon('chest', 14)} 상자를 열어 도구 고르기` : lead ? `${icon('down', 14)} 문을 눌러 내려가기` : `${icon('down', 14)} 길잡이를 기다리는 중`;
-  if (ph === 'rest') return `${icon('heart', 14)} 쉬는 방 ${lead ? '· 문을 눌러 내려가기' : ''}`;
+  if (ph === 'chest') return me.offer ? `${icon('chest', 14)} 상자를 열어 도구 고르기` : `${icon('down', 14)} 문을 눌러 내려가기`;
+  if (ph === 'rest') return `${icon('heart', 14)} 쉬는 방 · 문을 눌러 내려가기`;
   return '';
 }
 
@@ -189,7 +189,7 @@ function draw() {
     </div></section>
     <section class="panel"><header class="panel-head"><h2>${icon('users', 16)} 함께 내려간 이 ${(s.members || []).length}명</h2></header><div class="panel-body">
       <ul class="bj-mem wr-mem">${(s.members || []).map(m => `<li class="${m.id === c.owner_id ? 'me' : ''} ${m.out ? 'out' : ''}">
-        <span class="bj-mn"><b>${esc(m.name)}</b>${m.leader ? `<small data-tip="길잡이 · 문을 고르고 내려갑니다">${icon('crown', 12)}</small>` : ''}</span>
+        <span class="bj-mn"><b>${esc(m.name)}</b>${m.leader ? `<small data-tip="길잡이 · 어귀에서 출발을 정합니다">${icon('crown', 12)}</small>` : ''}</span>
         <small class="wr-mstat"><span>${esc(jobName(m.job))}</span><span data-tip="체력">${icon('heart', 11)}${m.hp}</span><span data-tip="우물 기운">${icon('spark', 11)}${m.aura}</span><span data-tip="손에 든 도구">${icon('bag', 11)}${m.tools}</span>${(m.cur || []).map(cc => `<span class="bad" data-tip="${esc(`${WELL.curse(cc.k).name} · ${cc.left}층 남음\n${WELL.curse(cc.k).desc || ''}`)}">${esc(WELL.curse(cc.k).name)}</span>${active && m.id !== c.owner_id && !me.untied && WELL.curse(cc.k).mate && !(me.cur || []).some(x => x.k === 'toad' || x.k === 'bound') ? `<button type="button" class="btn small" data-untie="${esc(`${m.id}|${cc.k}`)}" data-tip="풀어 주기 · 층마다 한 사람">풀기</button>` : ''}`).join('')}${m.out ? `<span class="bad">${esc(WELL.out[m.out] || m.out)}</span>` : ''}${m.here ? '' : '<span class="muted">자리 비움</span>'}</small></li>`).join('')}</ul></div></section>
     <section class="panel"><header class="panel-head"><h2>${icon('scroll', 16)} 기록</h2></header><div class="panel-body">
       <ol class="raid-log bj-log">${[...(s.log || [])].reverse().map(l => logRow('no-time', esc(l))).join('') || '<li class="muted">아직 기록이 없습니다.</li>'}</ol></div></section></div>`;
@@ -316,12 +316,12 @@ function bind() {
     },
     tchest: async b => {
       const t = snap.chest?.tier;
-      const k = await popMenu(b, [{ k: 'chest_open', label: '내가 열기', icon: 'chest', primary: true }, { k: 'chest_skip', label: '열지 않기', icon: 'chevron', off: !lead }], WELL.chestTip(t));
+      const k = await popMenu(b, [{ k: 'chest_open', label: '내가 열기', icon: 'chest', primary: true }, { k: 'chest_skip', label: '열지 않기', icon: 'chevron' }], WELL.chestTip(t));
       if (k) { if (k === 'chest_open') b.classList.add('open'); run(b, () => a(k)); }
     },
     mimic: async b => {
       const m = snap.mimic || {};
-      const k = await popMenu(b, [{ k: 'peek', label: '살펴보기', icon: 'eye', off: m.peeked || !m.peek_ok }, { k: 'open', label: '열기', icon: 'chest', off: !lead, primary: true }, { k: 'skip', label: '지나가기', icon: 'chevron', off: !lead }]);
+      const k = await popMenu(b, [{ k: 'peek', label: '살펴보기', icon: 'eye', off: m.peeked || !m.peek_ok }, { k: 'open', label: '열기', icon: 'chest', primary: true }, { k: 'skip', label: '지나가기', icon: 'chevron' }]);
       if (k) run(b, () => a(k));
     },
   };

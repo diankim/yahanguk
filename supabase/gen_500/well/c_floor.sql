@@ -231,7 +231,7 @@ begin
     end loop;
     w := w || jsonb_build_object('phase', 'pick', 'pick', gl);
     update public.world_bijang_runs set well = w, status = 'room', fight_id = null, updated_at = now() where run_id = p_run;
-    perform public.world_bijang_say(p_run, jsonb_build_array('계단 앞에 파수꾼이 ' || k || '마리 서 있다. 하나를 골라 쓰러뜨리면 계단이 열린다. 길잡이가 고른다.'));
+    perform public.world_bijang_say(p_run, jsonb_build_array('계단 앞에 파수꾼이 ' || k || '마리 서 있다. 하나를 골라 쓰러뜨리면 계단이 열린다. 누구든 고를 수 있다.'));
     return null;
   end if;
 
