@@ -104,6 +104,7 @@ function cloneBtn(b) {
   c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
   c.disabled = b.disabled; c.type = 'button';
   for (const n of [...c.childNodes]) if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement('span'); sp.textContent = n.textContent.trim(); n.replaceWith(sp); }
+  for (const sp of c.querySelectorAll(':scope > span, :scope > b > span')) { const t = sp.textContent, i = t.indexOf(' · '); if (i > 0 && !sp.children.length && !sp.parentElement.querySelector(':scope > small')) { const sm = document.createElement('small'); sm.textContent = t.slice(i + 3); sp.textContent = t.slice(0, i); sp.after(sm); } }
   if (!c.title) c.title = b.textContent.replace(/\s+/g, ' ').trim();
   return c;
 }

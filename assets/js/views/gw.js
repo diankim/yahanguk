@@ -168,7 +168,7 @@ function roundBand(s) {
   const chosen = (s.members || []).filter(m => !m.out && !m.resting && m.acted).length, alive = (s.members || []).filter(m => !m.out && !m.resting).length;
   const myAct = s.my_act ? actName(s, s.my_act) : null;
   const me = (s.members || []).find(m => m.id === s.me), fresh = Date.now() < freshUntil;
-  const turn = !s.joined || !me || me.out || mech.k === 'rest' ? '' : s.my_act ? `<span class="gw-turn done" title="${esc(myAct)}">${icon('check', 13)}<span>${esc(myAct)}</span></span>` : `<span class="gw-turn todo" title="내 행동을 아직 고르지 않았습니다">${icon('hourglass', 13)}</span>`;
+  const turn = !s.joined || !me || me.out || mech.k === 'rest' ? '' : s.my_act ? `<span class="gw-turn done" data-tip="${esc(myAct)}">${icon('check', 13)}</span>` : `<span class="gw-turn todo" title="내 행동을 아직 고르지 않았습니다">${icon('hourglass', 13)}</span>`;
   return `<div class="gw-band ${gim ? 'gim' : ''} ${mech.aoe ? 'aoe' : ''} ${fresh ? 'fresh' : ''}">
     <div class="gw-band-top"><span class="gw-round"><b>${f.round}</b>라운드</span>${fresh ? chip('새 라운드', 'warn') : ''}${turn}${gim ? chip('수법', 'bad') : mech.aoe ? chip('기를 모음', 'warn') : ''}${mech.mimic ? chip(mech.stuck ? `${MIMIC[mech.mimic]} · 멈추지 않는 붓` : MIMIC[mech.mimic], mech.mimic === 'hesit' ? 'good' : 'warn') : ''}
       <span class="gw-chosen muted small">고른 사람 ${chosen}/${alive}</span></div>
