@@ -9,7 +9,7 @@ import { clearFightNotes } from '../settings.js';
 import { fightFx } from '../inkfx.js';
 import { helpLine } from '../tips.js';
 import { WELL } from '../rules.js';
-import { toolCard, buffChips } from './wellroom.js';
+import { toolCard, wellFx } from './wellroom.js';
 
 const OUT = { won: '이김', down: '쓰러짐', fled: '달아남', gone: '빠짐', done: '끝' };
 const trayIds = () => trayList({}, Infinity).map(([k]) => k);
@@ -120,7 +120,7 @@ function draw() {
       ${fightCol('r', `<section class="panel raid-members"><header class="panel-head"><h2>${icon('users', 16)} 함께 선 이 ${members.length}명</h2></header><div class="panel-body">
         <ul class="raid-mem pf-mem" id="pf-mem">${byRole(members, typeof me === 'object' ? me?.id : me).map(m => { const oi = order.indexOf(m.id);
           return memberLi({ ...m, hp: m.health }, { me: m.id === c.owner_id, turn: m.id === s.turn_id, tgt: m.id === s.target_id && fight, sel: m.id === sel, out: !!m.out,
-            pre: oi >= 0 && fight ? `<i class="pf-no">${oi + 1}</i>` : '', state: stateOf(m), title: `${m.name} · ${jobName(m.job)}${m.spd != null ? ` · 속도 ${m.spd}` : ''}`,
+            pre: oi >= 0 && fight ? `<i class="pf-no">${oi + 1}</i>` : '', tag: s.well ? wellFx(s.well.mates?.[m.id], s.well.floor) : '', state: stateOf(m), title: `${m.name} · ${jobName(m.job)}${m.spd != null ? ` · 속도 ${m.spd}` : ''}`,
             sub: `${esc(jobName(m.job))}${m.id === s.target_id && fight ? ' · <b class="bad">노림받음</b>' : ''}` }); }).join('')}</ul>
         <div class="mem-detail" id="pf-memdetail" hidden></div>
         <div class="dm-host" id="pf-meter"></div>
@@ -172,8 +172,7 @@ const SP_ICON = { call: 'chat', back: 'wind', hold: 'eye', counter: 'sword' };
 function wellBand(w) {
   const cap = w.curse_cap || 3, cn = w.cursed || 0;
   return `<div class="wl-band"><div class="wl-bhead">${icon('compass', 14)}<span>깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''}</span><span data-tip="우물 기운">${icon('spark', 12)}${w.aura}</span>${w.stance ? `<span data-tip="${esc(`${w.stance.name} · ${WELL.stanceFx(w.stance)}\n${WELL.stancePick}`)}">${icon('shield', 12)}${esc(w.stance.name)}</span>` : ''}<span class="${cn >= cap - 1 ? 'bad' : ''}" data-tip="${esc(`${WELL.curseCap}\n${WELL.curseClear}`)}">${icon('bolt', 12)}${esc(WELL.curseLine(cn, cap))}</span>${w.grow ? `<span class="bad" data-tip="${esc(WELL.grow)}">${icon('flame', 12)}${esc(WELL.growLine(w.grow))}</span>` : ''}<a href="#/well/${esc(w.run)}">우물 보기</a></div>
-    ${(w.mechs || []).length || (w.tangles || []).length || (w.cur || []).length ? `<div class="wr-chips static">${(w.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}</span>`).join('')}${(w.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`).join('')}${(w.cur || []).map(c => `<span class="wr-chip curse" data-tip="${esc(`${c.name} · ${c.left}층 남음\n${c.desc || ''}`)}">${esc(c.name)} ${c.left}</span>`).join('')}</div>` : ''}
-    ${buffChips(w, w.floor) ? `<div class="wr-chips static">${buffChips(w, w.floor)}</div>` : ''}
+    ${(w.mechs || []).length || (w.tangles || []).length ? `<div class="wr-chips static">${(w.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}</span>`).join('')}${(w.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`).join('')}</div>` : ''}
     ${(w.due || []).map(d => `<p class="wl-due">${icon('bolt', 14)}<span>${esc(d.text)}</span></p>`).join('')}
     ${gmHtml(w)}
     ${(w.adds || []).length ? `<p class="wl-adds">${icon('bolt', 14)}<span>${(w.adds || []).map(x => `${esc(x.name)} ${x.h}/${x.hp}`).join(' · ')}</span></p>` : ''}

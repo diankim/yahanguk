@@ -6639,3 +6639,16 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .wl-deep { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; font-size: calc(13px * var(--fz, 1)); cursor: pointer; }
 .wl-deep input { margin: 0; width: 16px; height: 16px; flex: none; }
 .wr-chip.buff { border-color: var(--ok); color: var(--ok); }
+.wfx-row { display: inline-flex; flex-wrap: wrap; gap: 3px; margin-left: 5px; vertical-align: middle; }
+.wfx { display: inline-flex; align-items: center; gap: 1px; height: 18px; padding: 0 3px; border-radius: 4px; border: 1px solid; cursor: help; font-style: normal; line-height: 1; }
+.wfx i { font-style: normal; font-size: calc(10px * var(--fz, 1)); font-weight: 700; }
+.wfx.bad { color: var(--hp, #d55); border-color: color-mix(in srgb, var(--hp, #d55) 55%, transparent); background: color-mix(in srgb, var(--hp, #d55) 14%, transparent); }
+.wfx.good { color: var(--ok, #5b5); border-color: color-mix(in srgb, var(--ok, #5b5) 50%, transparent); background: color-mix(in srgb, var(--ok, #5b5) 12%, transparent); }
+.wfx.arm { border-style: dashed; }
+.wfx .ico { width: 12px; height: 12px; }
+.mem-top .wfx-row { margin-left: 3px; }
+.raid-wrap .mem-pick > .mem-top:has(.wfx-row) { max-width: none; }
+.raid-wrap .mem-top .wfx-row { flex-wrap: nowrap; gap: 2px; margin-left: 4px; }
+.raid-wrap .mem-top .wfx { height: 15px; padding: 0 2px; }
+.raid-wrap .mem-top .wfx .ico, .raid-wrap .mem-top .wfx svg { width: 10px; height: 10px; filter: none; }
+.raid-wrap .mem-top .wfx i { font-size: calc(9px * var(--fz, 1)); }

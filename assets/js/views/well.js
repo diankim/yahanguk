@@ -3,7 +3,7 @@ import { loading, errorBox, chip } from './common.js';
 import { resultBox, settleFight, jobName, logRow } from './fightui.js';
 import { helpQ } from '../tips.js';
 import { WELL } from '../rules.js';
-import { roomHtml, roomKey, handHtml, toolCard, WELL_TOP, seen, markSeen, crumbleStone, toolIcon, dirText } from './wellroom.js';
+import { roomHtml, roomKey, handHtml, toolCard, WELL_TOP, seen, markSeen, crumbleStone, toolIcon, dirText, wellFx } from './wellroom.js';
 
 const R = WELL.rules;
 let el = null, rid = null, snap = null, timer = null, sending = false, pickTools = [], pickStance = null, pickDeep = false;
@@ -195,8 +195,8 @@ function draw() {
     </div></section>
     <section class="panel"><header class="panel-head"><h2>${icon('users', 16)} 함께 내려간 이 ${(s.members || []).length}명</h2></header><div class="panel-body">
       <ul class="bj-mem wr-mem">${(s.members || []).map(m => `<li class="${m.id === c.owner_id ? 'me' : ''} ${m.out ? 'out' : ''}">
-        <span class="bj-mn"><b>${esc(m.name)}</b>${m.leader ? `<small data-tip="길잡이 · 어귀에서 출발을 정합니다">${icon('crown', 12)}</small>` : ''}</span>
-        <small class="wr-mstat"><span>${esc(jobName(m.job))}</span><span data-tip="체력">${icon('heart', 11)}${m.hp}</span><span data-tip="우물 기운">${icon('spark', 11)}${m.aura}</span><span data-tip="손에 든 도구">${icon('bag', 11)}${m.tools}</span>${(m.cur || []).map(cc => `<span class="bad" data-tip="${esc(`${WELL.curse(cc.k).name} · ${cc.left}층 남음\n${WELL.curse(cc.k).desc || ''}`)}">${esc(WELL.curse(cc.k).name)}</span>${active && m.id !== c.owner_id && !me.untied && WELL.curse(cc.k).mate && !(me.cur || []).some(x => x.k === 'toad' || x.k === 'bound') ? `<button type="button" class="btn small" data-untie="${esc(`${m.id}|${cc.k}`)}" data-tip="풀어 주기 · 층마다 한 사람">풀기</button>` : ''}`).join('')}${m.out ? `<span class="bad">${esc(WELL.out[m.out] || m.out)}</span>` : ''}${active && m.out === 'fallen' ? `<button type="button" class="btn small primary" data-raise="${esc(m.id)}" ${s.phase === 'fight' ? `disabled title="${esc(WELL.raiseFight)}"` : `data-tip="${esc(WELL.raise)}"`}>일으키기</button>` : ''}${m.here ? '' : '<span class="muted">자리 비움</span>'}</small></li>`).join('')}</ul></div></section>
+        <span class="bj-mn"><b>${esc(m.name)}</b>${m.leader ? `<small data-tip="길잡이 · 어귀에서 출발을 정합니다">${icon('crown', 12)}</small>` : ''}${wellFx(m, s.floor)}</span>
+        <small class="wr-mstat"><span>${esc(jobName(m.job))}</span><span data-tip="체력">${icon('heart', 11)}${m.hp}</span><span data-tip="우물 기운">${icon('spark', 11)}${m.aura}</span><span data-tip="손에 든 도구">${icon('bag', 11)}${m.tools}</span>${(m.cur || []).map(cc => `${active && m.id !== c.owner_id && !me.untied && WELL.curse(cc.k).mate && !(me.cur || []).some(x => x.k === 'toad' || x.k === 'bound') ? `<button type="button" class="btn small" data-untie="${esc(`${m.id}|${cc.k}`)}" data-tip="${esc(`${WELL.curse(cc.k).name} 풀어 주기 · 층마다 한 사람`)}">${esc(WELL.curse(cc.k).name)} 풀기</button>` : ''}`).join('')}${m.out ? `<span class="bad">${esc(WELL.out[m.out] || m.out)}</span>` : ''}${active && m.out === 'fallen' ? `<button type="button" class="btn small primary" data-raise="${esc(m.id)}" ${s.phase === 'fight' ? `disabled title="${esc(WELL.raiseFight)}"` : `data-tip="${esc(WELL.raise)}"`}>일으키기</button>` : ''}${m.here ? '' : '<span class="muted">자리 비움</span>'}</small></li>`).join('')}</ul></div></section>
     <section class="panel"><header class="panel-head"><h2>${icon('scroll', 16)} 기록</h2></header><div class="panel-body">
       <ol class="raid-log bj-log">${[...(s.log || [])].reverse().map(l => logRow('no-time', esc(l))).join('') || '<li class="muted">아직 기록이 없습니다.</li>'}</ol></div></section></div>`;
   const slot = $('#wr-slot', el);

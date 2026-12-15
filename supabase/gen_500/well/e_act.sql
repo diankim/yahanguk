@@ -120,6 +120,7 @@ begin
     'members', (select coalesce(jsonb_agg(jsonb_build_object('id', m.owner_id, 'name', m.name, 'job', ch.job_key, 'hp', ch.health, 'sp', ch.spiritual_power, 'leader', m.owner_id = r.leader_id,
         'entered', m.entered, 'out', m.well ->> 'out', 'aura', coalesce((m.well ->> 'aura')::int, 0),
         'cur', (select coalesce(jsonb_agg(jsonb_build_object('k', cz.key, 'left', cz.value::int)), '[]'::jsonb) from jsonb_each_text(coalesce(m.well -> 'cur', '{}'::jsonb)) cz), 'tools', jsonb_array_length(coalesce(m.well -> 'hand', '[]'::jsonb)),
+        'buf', coalesce(m.well -> 'buf', '{}'::jsonb), 'arm', coalesce(m.well -> 'arm', '{}'::jsonb), 'blade', coalesce((m.well ->> 'blade')::int, 0), 'armor', coalesce((m.well ->> 'armor')::int, 0),
         'picked', jsonb_typeof(m.well -> 'offer') is distinct from 'array', 'here', public.world_bijang_here(m.owner_id, r.region_id)) order by m.joined_at), '[]'::jsonb)
       from public.world_bijang_members m join public.world_characters ch on ch.owner_id = m.owner_id where m.run_id = r.run_id),
     'marks', case when w ->> 'phase' not in ('end', 'gather') then (select coalesce(jsonb_agg(jsonb_build_object('id', k.id, 'name', k.name, 'words', k.words, 'votes', k.votes,

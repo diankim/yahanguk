@@ -61,6 +61,9 @@ begin
         'at', w -> 'at', 'gm', gmv, 'grow', coalesce((w ->> 'grow')::int, 0), 'stance', case when hs is not null then (hs - 'no') || jsonb_build_object('k', w ->> 'stance') end,
         'cursed', (select count(distinct z) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z where b.run_id = rid and b.entered and b.well ->> 'out' is null),
         'curse_cap', (ru -> 'curse_cap' ->> 'n')::int,
+        'mates', (select coalesce(jsonb_object_agg(b.owner_id, jsonb_build_object('cur', (select coalesce(jsonb_agg(jsonb_build_object('k', cz.key, 'left', cz.value::int)), '[]'::jsonb) from jsonb_each_text(coalesce(b.well -> 'cur', '{}'::jsonb)) cz),
+            'buf', coalesce(b.well -> 'buf', '{}'::jsonb), 'arm', coalesce(b.well -> 'arm', '{}'::jsonb), 'blade', coalesce((b.well ->> 'blade')::int, 0), 'armor', coalesce((b.well ->> 'armor')::int, 0))), '{}'::jsonb)
+          from public.world_bijang_members b where b.run_id = rid and b.entered),
         'next_fight', (select r.fight_id from public.world_bijang_runs r where r.run_id = rid and r.fight_id is distinct from p_fight and r.well ->> 'phase' = 'fight'),
         'revived', coalesce((w ->> 'revived')::int, 0),
         'fx', (select coalesce(jsonb_agg(jsonb_build_object('k', x, 'name', ru -> 'floorfx' -> x ->> 'name', 'desc', ru -> 'floorfx' -> x ->> 'desc', 'good', (ru -> 'floorfx' -> x ->> 'good')::boolean,

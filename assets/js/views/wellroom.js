@@ -1,4 +1,4 @@
-import { esc } from '../core.js';
+import { esc, icon } from '../core.js';
 import { WELL } from '../rules.js';
 
 const R = WELL.rules;
@@ -198,7 +198,7 @@ export function roomHtml(s, ui) {
     ...(s.lure ? [`<span class="wr-chip curse" data-tip="${esc(WELL.lureTip(s.lure))}">${esc(WELL.lureLine(s.lure))}</span>`] : []),
     ...(s.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''} ${m.week ? 'week' : ''}" data-tip="${esc([m.desc, m.off ? '꺼짐' : '', m.week ? '이번 주 물살 · 징표 +1' : ''].filter(Boolean).join('\n'))}">${esc(m.name)}</span>`),
     ...(s.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`)].join('');
-  const curs = (me.cur || []).map(c => { const d = WELL.curse(c.k); return `<span class="wr-chip curse" data-tip="${esc(`${d.name} · ${c.left}층 남음\n${d.desc || ''}`)}">${esc(d.name)} ${c.left}</span>`; }).join('') + buffChips(me, s.floor);
+  const curs = '';
   const pop = popHtml(s, ui);
   return `<div class="wr-room ${big ? 'boss' : ''} ${s.rest ? 'rest' : ''} ph-${esc(ph || '')}">
     <svg class="wr-bg" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true">${ROOM}${deco.back}</svg>
@@ -301,4 +301,16 @@ export function buffChips(me, floor) {
   for (const [k, until] of Object.entries(me.buf || {})) { const left = +until - (+floor || 0) + 1; if (left > 0 && T[k]) o.push(`<span class="wr-chip buff" data-tip="${esc(`${T[k].name} · ${left}층 남음\n${T[k].desc || ''}`)}">${esc(T[k].name)} ${left}</span>`); }
   for (const [k, on] of Object.entries(me.arm || {})) if (on && T[k]) o.push(`<span class="wr-chip buff" data-tip="${esc(`${T[k].name} · 준비됨\n${T[k].desc || ''}`)}">${esc(T[k].name)}</span>`);
   return o.join('');
+}
+
+const CURSE_ICON = { toad: 'bubble', blind: 'fog', bound: 'chain', frail: 'down', heavy: 'hourglass', small: 'updown' };
+const fxBadge = (cls, ico, n, tip) => `<span class="wfx ${cls}" data-tip="${esc(tip)}">${ico}${n != null ? `<i>${n}</i>` : ''}</span>`;
+export function wellFx(m, floor) {
+  if (!m) return '';
+  const R = WELL.rules || {}, T = R.tools || {}, bad = [], good = [];
+  for (const c of m.cur || []) { const d = WELL.curse(c.k); bad.push(fxBadge('bad', icon(CURSE_ICON[c.k] || 'spiral', 12), c.left, `${d.name} · ${c.left}층 남음\n${d.desc || ''}`)); }
+  for (const k of ['blade', 'armor']) if (m[k] > 0) good.push(fxBadge('good', icon(k === 'blade' ? 'sword' : 'shield', 12), m[k], `${WELL.temperLine(k, m[k])} · ${WELL.temperFx(k, m[k])}\n${WELL.temper}`));
+  for (const [k, until] of Object.entries(m.buf || {})) { const left = +until - (+floor || 0) + 1; if (left > 0 && T[k]) good.push(fxBadge('good', toolIcon(k, 12), left, `${T[k].name} · ${left}층 남음\n${T[k].desc || ''}`)); }
+  for (const [k, on] of Object.entries(m.arm || {})) if (on && T[k]) good.push(fxBadge('good arm', toolIcon(k, 12), null, `${T[k].name} · 준비됨\n${T[k].desc || ''}`));
+  return bad.length + good.length ? `<span class="wfx-row">${bad.join('')}${good.join('')}</span>` : '';
 }
