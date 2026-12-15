@@ -9,7 +9,7 @@ const FUR = {}; for (const [k, v] of Object.entries(SHELTER)) FUR[k] = { grade: 
 const room = makeRoom(N, { FUR, WALL: {}, PAPER: { p: { name: 'p', c: '#888', l: '#999' } }, GROUND: { g: { name: 'g', a: '#7cb258', b: '#70a650' } }, topPad: 120 });
 const L = [['b_trough', 1, 1], ['b_brush', 4, 1], ['b_stall1', 7, 1], ['b_stall2', 9, 1], ['b_stall3', 11, 1], ['b_stall4', 7, 3], ['b_stall5', 9, 3], ['b_stall6', 11, 3],
   ['b_tent1', 13, 1], ['b_tent2', 13, 4], ['b_fire', 3, 4], ['b_log', 5.36, 5.57], ['b_log', 3.50, 6.65], ['b_log', 1.64, 5.57], ['b_log', 1.64, 3.42], ['b_log', 3.50, 2.35], ['b_log', 5.36, 3.42],
-  ['b_table', 8, 7], ['b_pyeong', 7, 11], ['b_scope', 15, 13], ['b_onsen', 11, 8], ['b_kinder', 0, 9], ['y_play_tub', 2, 13], ['y_straw_nest', 3, 13], ['y_yak_bed', 4, 12], ['b_ladder', 4, 15]];
+  ['b_table', 8, 7], ['b_pyeong', 7, 12], ['b_scope', 15, 13], ['b_onsen', 11, 8], ['b_kinder', 0, 9], ['y_play_tub', 2, 13], ['y_straw_nest', 3, 13], ['y_yak_bed', 4, 12], ['b_ladder', 4, 15]];
 const ITEMS = L.map(([k, x, y]) => ({ k, x, y, r: 0 }));
 const LIT = { b_stall4: [1, 1, 22], b_table: [1, 1, 14], b_tent1: [1.6, 2.2, 6], b_tent2: [1.6, 2.2, 6] };
 export const SPOTS = {
@@ -17,7 +17,7 @@ export const SPOTS = {
   brush: [[4.6, 2.4], [5.6, 1.8], [5.2, 3.2]],
   fire: [[5.36, 5.57], [3.50, 6.65], [1.64, 5.57], [1.64, 3.42], [3.50, 2.35], [5.36, 3.42]],
   table: [[8.4, 8.2], [9.6, 8.2], [8.2, 6.4], [9.6, 6.4]],
-  bench: [[7.55, 12.45], [8.45, 11.55]],
+  bench: [[8.1, 11.9], [8.0, 13.55]],
   onsen: [[12.5, 9.3], [13.8, 9], [15, 9.4], [12.8, 10.6], [14.1, 10.6], [15.2, 10.8]],
   rail: [[14.4, 13.4], [14.6, 14.6], [13.6, 13.8], [15.2, 15.2]],
   walk: [[9.8, 5.6], [8.4, 9.4], [10.2, 13.4], [2.4, 7.6], [10.4, 5.6], [11, 14.6], [7.4, 9.4], [11.4, 11.6]]
@@ -61,12 +61,11 @@ function bathe(put, p, X, Y) {
 
 function lie(put, p, X, Y) {
   const px = [];
-  drawAvatar((x, y, v) => px.push([x, y, v]), p.f.look, 'stand', 0, 0, false, p.f.job);
-  if (!px.length) return;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const [x, y] of px) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  const L = y1 - y0, flip = p.i % 2 === 0, base = Y - 6;
-  for (const [x, y, v] of px) { const t = y - y0, nx = flip ? X + Math.round(L / 2) - t : X - Math.round(L / 2) + t; put(nx, base - (x1 - x), v); }
+  drawAvatar((x, y, v) => { px.push([x, y, v]); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }, p.f.look, 'stand', 0, 0, false, p.f.job);
+  if (!px.length) return;
+  const L = y1 - y0 + 1, Wd = x1 - x0 + 1, base = Y - 10;
+  for (const [x, y, v] of px) { const t = y - y0 - L / 2, nx = Math.round(t), ny = Math.round(x - x0 - Wd / 2 + t * .5); put(X + nx, base + ny, v); }
 }
 
 export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [] } = {}) {

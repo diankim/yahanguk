@@ -116,7 +116,7 @@ function bubble(s, text, kind = '') {
   box.appendChild(b); setTimeout(() => b.remove(), kind === 'say' ? 5000 : 2600);
 }
 
-const HOTS = { feed: [1.6, 1.6], brush: [5.2, 2.3], stall: [9.6, 2.6], fire: [3.5, 4.5], table: [8.8, 7.4], onsen: [13.6, 9.9], bench: [7.9, 11.9], kinder: [2.6, 11.8], rail: [14.6, 14.2] };
+const HOTS = { feed: [1.6, 1.6], brush: [5.2, 2.3], stall: [9.6, 2.6], fire: [3.5, 4.5], table: [8.8, 7.4], onsen: [13.6, 9.9], bench: [8.4, 13.4], kinder: [2.6, 11.8], rail: [14.6, 14.2] };
 const fold = (key, title, body, { sum = '', open = false, help = '' } = {}) =>
   `<details class="panel fold bs-fold" data-fold="${key}" ${foldOpen(key, open) ? 'open' : ''}><summary class="panel-head"><h2>${esc(title)}${sum ? ` <small class="muted">${esc(sum)}</small>` : ''}${help ? helpQ(help, title + ' 안내') : ''}</h2></summary><div class="panel-body">${body}</div></details>`;
 
