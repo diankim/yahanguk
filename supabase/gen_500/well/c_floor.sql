@@ -79,9 +79,9 @@ begin
       return jsonb_build_object('floor', n, 'mechs', to_jsonb(ms), 'boss', true);
     end if;
     for i in 1 .. 12 loop
-      ms := array(select q from jsonb_object_keys(ru -> 'mechs') q
-        order by -ln(greatest(random(), 1e-9)) / (case when q = any(wkm) then (ru ->> 'week_w')::numeric else 1 end) limit k);
-      if (select count(*) from unnest(ms) q where ru -> 'mechs' -> q ->> 'kind' = 'room') > 1 then continue; end if;
+      ms := array(select b.q from (select a.q, a.wt, row_number() over (partition by ru -> 'mechs' -> a.q ->> 'kind' = 'room' order by a.wt) rn
+          from (select q, -ln(greatest(random(), 1e-9)) / (case when q = any(wkm) then (ru ->> 'week_w')::numeric else 1 end) wt from jsonb_object_keys(ru -> 'mechs') q) a) b
+        where ru -> 'mechs' -> b.q ->> 'kind' <> 'room' or b.rn = 1 order by b.wt limit k);
       if n < (ru -> 'hard' ->> 'free_below')::int and exists (select 1 from jsonb_array_elements(ru -> 'tangles') g
         where (g ->> 'hard')::boolean and g ->> 'a' = any(ms) and g ->> 'b' = any(ms)) then continue; end if;
       exit;
