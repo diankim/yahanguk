@@ -108,7 +108,8 @@ begin
           for i in 1 .. 2 loop
             select r.well -> 'pz' into pz from public.world_bijang_runs r where r.run_id = p_run;
             select x into g from generate_series(1, (pz ->> 'n')::int) x where not (pz -> 'pulled') @> to_jsonb(x) and not (pz -> 'info') ? x::text order by random() limit 1;
-            exit when g is null or exists (select 1 from jsonb_each_text(pz -> 'info') z where z.value = 'right');
+            exit when g is null or exists (select 1 from jsonb_each_text(pz -> 'info') z where z.value = 'right')
+              or (select c.health from public.world_characters c where c.owner_id = m.owner_id) <= 50;
             perform public.yh_w_try(m.owner_id, 'pz', jsonb_build_object('run', p_run, 'do', 'feel', 'n', g));
           end loop;
         end loop;
@@ -514,6 +515,8 @@ begin
       elsif k = 'gold' and 'seal' = any(public.world_well_on(w)) and not exists (select 1 from public.world_bijang_members b, jsonb_array_elements_text(coalesce(b.well -> 'hand', '[]'::jsonb)) h
           where b.run_id = rid and b.entered and b.well ->> 'out' is null and h = 'clearw' and not coalesce(b.well -> 'used', '[]'::jsonb) ? 'clearw') then k := 'chest_skip';
       elsif k = 'gold' then k := case when ohp >= 60 then 'chest_open' else 'chest_skip' end;
+      elsif k = 'silver' and (select min(c.health) from public.world_characters c join public.world_bijang_members b on b.owner_id = c.owner_id
+          where b.run_id = rid and b.entered and b.well ->> 'out' is null and c.downed_at is null) <= (public.world_well_num(ru, (w ->> 'floor')::int) ->> 'boom_dmg')::int then k := 'chest_skip';
       else k := 'chest_open'; end if;
       err := public.yh_w_try(coalesce(opener, u), k, jsonb_build_object('run', rid));
       cnt := cnt || jsonb_build_object(k || '_' || (w -> 'chest' ->> 'tier'), coalesce((cnt ->> (k || '_' || (w -> 'chest' ->> 'tier')))::int, 0) + 1);
