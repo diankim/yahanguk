@@ -20,7 +20,7 @@ const onsen = (W, D) => {
     const a = k / n * Math.PI * 2 + (k % 3) * .05, jit = ((k * 7) % 5) / 5, r = 4.6 + ((k * 5) % 4) * .9, [x, y] = at(Math.cos(a) * (RX + 2 + jit * 1.5), Math.sin(a) * (RY + 1.5 + jit * .8));
     rocks.push({ t: 'ell', x, y, z: .05, rx: r, ry: r * .6, c: ROCK[k % 4] }, { t: 'ell', x: x - .03, y: y - .03, z: .05 + r * .028, rx: r * .78, ry: r * .38, c: k % 2 ? '#e6e0e4' : '#d4ccd2', flat: 1 });
   }
-  const steam = [[-RX * .3, -RY * .1, 8], [RX * .15, RY * .05, 7], [-RX * .1, RY * .2, 6], [RX * .35, -RY * .25, 6]].map(([dx, dy, r]) => { const [x, y] = at(dx, dy); return { x, y, r }; });
+  const steam = [[-RX * .7, -RY * .05, 7], [-RX * .4, -RY * .5, 6], [-RX * .35, RY * .45, 7], [-RX * .05, -RY * .2, 8], [RX * .05, RY * .6, 6], [RX * .3, -RY * .55, 6], [RX * .4, RY * .25, 7], [RX * .72, -RY * .1, 6]].map(([dx, dy, r]) => { const [x, y] = at(dx, dy); return { x, y, r }; });
   const [bx, by] = at(RX * .7, RY * .55);
   return { name: '등 위 온천', W, D, parts: [...water, ...ripples, ...rocks, box(bx, by, .26, .26, .2, .05, S.wdD), box(bx + .03, by + .03, .2, .2, .02, .25, S.wdL)], steam };
 };
