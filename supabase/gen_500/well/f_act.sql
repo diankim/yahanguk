@@ -336,7 +336,7 @@ begin
             perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · 「' || (pz -> 'names' ->> (n - 1)) || '」은(는) 틀린 이름이었다. 몸이 오그라들려 했지만 제 이름을 붙잡고 버텼다.'));
           else
             perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · 「' || (pz -> 'names' ->> (n - 1)) || '」은(는) 틀린 이름이었다.'));
-            perform public.world_well_floor(p_run, 'curse', jsonb_build_object('uid', p_uid, 'k', 'toad'));
+            perform public.world_well_floor(p_run, 'curse', jsonb_build_object('uid', p_uid, 'k', case when (w ->> 'floor')::int >= 101 then 'toad' else 'frail' end));
           end if;
         end if;
       elsif k = 'skip' then

@@ -129,7 +129,7 @@ begin
       end if;
       if gk2 = 'name' then
         select pm.owner_id into tgt from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null order by random() limit 1;
-        if tgt is not null then perform public.world_well_floor(rid, 'curse', jsonb_build_object('uid', tgt, 'k', 'toad', 'nofail', true)); end if;
+        if tgt is not null then perform public.world_well_floor(rid, 'curse', jsonb_build_object('uid', tgt, 'k', case when (w ->> 'floor')::int >= 101 then 'toad' else 'frail' end, 'nofail', true)); end if;
       end if;
     end if;
     g := g || jsonb_build_object('judged', gd);
