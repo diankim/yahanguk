@@ -417,8 +417,8 @@ patches += [
           "          update public.world_gw_members set hp = least(100, hp + (e ->> 'heal')::int) where fight_id = p_fight and out_rounds = 0 and not rest;\n"
           "        end if;\n      when 'cover' then"),
 ]
-FM_HEAL = ("update public.world_coop_skills set effect = effect || '{\"heal\": 5}'::jsonb, description = '동료 하나에게 보호막 25를 둘러 주고 체력 5를 채웁니다.' where skill_id = 'fm_point';\n"
-           "update public.world_coop_skills set effect = effect || '{\"heal\": 5}'::jsonb, description = '모두에게 보호막 20을 둘러 주고 체력 5를 채웁니다.' where skill_id = 'fm_nine';\n")
+FM_HEAL = ("update public.world_coop_skills set effect = effect || '{\"heal\": 5}'::jsonb, description = '동료 하나에게 보호막 25를 둘러 주고 체력 5를 채웁니다. 묵흔처럼 회복하면 지워지는 수법도 지웁니다.' where skill_id = 'fm_point';\n"
+           "update public.world_coop_skills set effect = effect || '{\"heal\": 5}'::jsonb, description = '모두에게 보호막 20을 둘러 주고 체력 5를 채웁니다. 묵흔처럼 회복하면 지워지는 수법도 지웁니다.' where skill_id = 'fm_nine';\n")
 import sys
 sys.path.insert(0, HERE)
 import d_reward

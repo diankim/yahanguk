@@ -34,6 +34,7 @@ export const HORSE_KIN = {
   mist_deer: ['안개 사슴', 2, pal({ ...coat('#e2e8ee', '#b8c4d0', '#909eae', '#6a788a', '#a8b4c2', '#8e9aa8', '#76828f', '#5a6572'), antler: ['#f2f0e8', '#cfccc0'], tailw: '#ffffff', muzzle: '#d8dee6', mist: '#f4f8fc', mist2: '#dfe7ef', mist3: '#c8d2dc', spot: '#eef2f6', cloth: '#7e98b0', clothd: '#5c7690', clothh: '#a8bcd0', gold: '#e8eef4', goldd: '#a8b8c8' }), { deer: true, ears: 'antler', spots: true, decor: (g, P, f) => mist(g, P, f) }],
   moon_elk: ['월광록', 4, pal({ ...coat('#f4f6fb', '#ccd4e4', '#a2aec6', '#7a88a4', '#b8c2d6', '#9ca8c0', '#8490aa', '#66728c'), antler: ['#f8f4dc', '#d8d0a8'], antlerGlow: '#fff8c0', tailw: '#ffffff', muzzle: '#e0e6f0', cloth: '#3c4a7c', clothd: '#28325a', clothh: '#5c6ca0', gold: '#f0e0a0', goldd: '#a8985a' }), { deer: true, ears: 'antler', seat4: true }],
   rb_mount_jaebit: ['흑단 뿔 사슴', 4, pal({ ...BLACK, nose: '#0c0b10', antler: ['#3a3640', '#26232c'], antlerGlow: '#d8dce6', tailw: '#5a5666', muzzle: '#3e3a48', cloth: '#4a5a4a', clothd: '#2e3a30', clothh: '#6a7c68', gold: '#c8ccd4', goldd: '#7c8088' }), { deer: true, ears: 'antler', seat4: true }],
+  gr_cloud_horse: ['구름 갈기 산말', 3, pal({ ...coat('#e8e8ec', '#b8bcc6', '#8e94a2', '#646a78', '#a8acb6', '#8e929e', '#747a86', '#525866'), mane: ['#ffffff', '#e8eef6', '#c4ccda', '#98a2b4'], muzzle: '#8e8a90', cloth: '#a82a2a', clothd: '#6e1a1a', clothh: '#d85a4a', gold: '#e8c060', goldd: '#a67e38' }), { decor: tassel }],
 };
 
 export const kinFn = id => { const [, , P, o] = HORSE_KIN[id]; return f => (o.deer ? deer : horse2)(f, P, o); };

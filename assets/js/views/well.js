@@ -3,18 +3,20 @@ import { loading, errorBox, chip } from './common.js';
 import { resultBox, settleFight, jobName, logRow } from './fightui.js';
 import { helpQ } from '../tips.js';
 import { WELL } from '../rules.js';
+import { bgroup, bclear } from '../rtb.js';
 import { roomHtml, roomKey, handHtml, toolCard, WELL_TOP, seen, markSeen, crumbleStone, toolIcon, dirText, wellFx } from './wellroom.js';
 
 const R = WELL.rules;
 let el = null, rid = null, snap = null, timer = null, sending = false, pickTools = [], pickStance = null, pickDeep = false;
 const openSets = new Set();
+let rtRun = null, rtLive = false, sigT = null;
 
 export async function render(root, sub) {
   el = root; rid = sub || null; snap = null; pickTools = [];
   el.innerHTML = `${head()}${loading()}`;
   await refresh();
 }
-export function destroy() { clearTimeout(timer); el = null; }
+export function destroy() { clearTimeout(timer); clearTimeout(sigT); rtWatch(true); el = null; }
 document.addEventListener('visibilitychange', () => { if (el && !document.hidden) refresh(); });
 
 const head = (s = null) => `<div class="view-head"><div><p class="eyebrow">${icon('compass', 14)} 깊은 우물${s && !s.lobby ? ` · ${s.size || 1}명` : ''}</p><h1>${s && !s.lobby && s.floor ? `${s.floor}층${s.boss ? ' · 우두머리 방' : s.rest ? ' · 쉬는 방' : ''}` : '밤울림골 마른 우물'}</h1></div>
@@ -38,12 +40,26 @@ function show(next, prev) {
   draw(); plan();
   if (prev && !prev.lobby && prev.phase !== 'fight' && snap.phase === 'fight' && snap.fight?.mine) window.yahangGo('pfight', snap.fight.id);
 }
+function rtWatch(off) {
+  const id = !off && el && snap ? (snap.lobby ? snap.party_run?.run_id : snap.status !== 'end' ? snap.run_id : null) || null : null;
+  if (id === rtRun) return;
+  rtRun = id; rtLive = false;
+  if (!id) { bclear('well'); return; }
+  bgroup('well', [`well:${id}`], 'change', onSignal, live => { const was = rtLive; rtLive = live; if (live && !was && el) refresh(); else if (!live && was) plan(); });
+}
+function onSignal(p) {
+  if (!el || !p || p.run !== rtRun) return;
+  if (p.who && p.who === store.character?.owner_id) return;
+  clearTimeout(sigT); sigT = setTimeout(() => { if (sending) { sigT = setTimeout(refresh, 600); return; } refresh(); }, 250);
+}
 function plan() {
+  rtWatch();
   if (!snap || document.hidden || !el) return;
-  if (snap.lobby) { if (snap.party_run) timer = setTimeout(refresh, 4000); return; }
+  if (snap.lobby && !snap.party_run) return;
   if (snap.status === 'end') return;
-  const solo = (snap.size || (snap.members || []).length || 1) <= 1 && snap.phase !== 'gather';
-  timer = setTimeout(refresh, solo ? 20000 : snap.phase === 'gather' || snap.phase === 'trap' ? 2000 : snap.phase === 'fight' || snap.pz ? 3000 : 4000);
+  if (rtLive) { timer = setTimeout(refresh, 90000); return; }
+  if (snap.lobby) { timer = setTimeout(refresh, 4000); return; }
+  timer = setTimeout(refresh, snap.phase === 'gather' || snap.phase === 'trap' ? 2000 : snap.phase === 'fight' || snap.pz ? 3000 : 4000);
 }
 const left = t => t ? Math.max(0, Math.ceil((new Date(t) - Date.now()) / 1000)) : null;
 
