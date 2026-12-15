@@ -106,12 +106,28 @@ begin
      where b.run_id = p_run and b.entered;
     stone := least(coalesce(stone, 0), greatest(0, coalesce((w ->> 'from')::int, stone)));
     stone := stone - stone % (ru ->> 'stone')::int;
+    if coalesce((w ->> 'deep_go')::boolean, false) then
+      if exists (select 1 from public.world_bijang_members b left join public.world_well_state s on s.owner_id = b.owner_id
+         where b.run_id = p_run and b.entered and coalesce(s.deep, 0) < (ru -> 'deep_start' ->> 'need')::int) then
+        w := w - 'deep_go';
+        perform public.world_bijang_say(p_run, jsonb_build_array('아직 ' || (ru -> 'deep_start' ->> 'need') || '층 우두머리를 넘기지 못한 사람이 있어 ' || (ru -> 'deep_start' ->> 'floor') || '층부터 내려갈 수 없다.'));
+      else
+        stone := (ru -> 'deep_start' ->> 'floor')::int - 1;
+      end if;
+    end if;
     for m in select b.owner_id, b.well from public.world_bijang_members b where b.run_id = p_run and b.entered loop
       insert into public.world_well_state(owner_id) values (m.owner_id) on conflict do nothing;
       select * into st from public.world_well_state where owner_id = m.owner_id for update;
       aura := least((ru -> 'aura' ->> 'max')::int, coalesce((m.well ->> 'aura')::int, 0) + st.aura_next);
+      if coalesce((w ->> 'deep_go')::boolean, false) then
+        aura := least((ru -> 'aura' ->> 'max')::int, (ru -> 'deep_start' ->> 'aura')::int + st.aura_next);
+        m.well := m.well || jsonb_build_object('hand', coalesce(m.well -> 'hand', '[]'::jsonb) || (select coalesce(jsonb_agg(z.tk), '[]'::jsonb) from (
+          select q.tk from jsonb_object_keys(ru -> 'tools') q(tk) where coalesce((ru -> 'tool_from' ->> q.tk)::int, 1) <= stone + 1 and not coalesce(m.well -> 'hand', '[]'::jsonb) ? q.tk
+           order by random() limit (ru -> 'deep_start' ->> 'tools')::int) z));
+        update public.world_bijang_members set well = well || jsonb_build_object('hand', m.well -> 'hand') where run_id = p_run and owner_id = m.owner_id;
+      end if;
       update public.world_well_state set aura_next = 0, lap = lap || jsonb_build_object('stone', stone, 'hand', coalesce(m.well -> 'hand', '[]'::jsonb), 'aura', aura), updated_at = now() where owner_id = m.owner_id;
-      update public.world_bijang_members set well = well || jsonb_build_object('aura', aura, 'aura0', aura = 0,
+      update public.world_bijang_members set well = well || jsonb_build_object('aura', aura, 'aura0', aura = 0, 'blade', st.blade, 'armor', st.armor,
           'snap', (select jsonb_build_object('hp', c.health, 'mn', c.mental, 'sp', c.spiritual_power, 'er', c.erosion, 'down', c.downed_at,
             'st', (select coalesce(jsonb_agg(to_jsonb(x)), '[]'::jsonb) from public.world_character_statuses x where x.owner_id = c.owner_id))
             from public.world_characters c where c.owner_id = m.owner_id))
@@ -512,6 +528,15 @@ begin
       'aura', least((ru -> 'aura' ->> 'max')::int, coalesce((well ->> 'aura')::int, 0) + coalesce((ru -> 'chest' -> 'aura' ->> k)::int, 0)))
      where run_id = p_run and entered and well ->> 'out' is null;
     perform public.world_bijang_say(p_run, jsonb_build_array((ru -> 'chest' -> 'names' ->> k) || '를 열었다. 저마다 하나씩 챙길 수 있다.'));
+    if k = 'silver' and random() * 100 < (ru -> 'temper' ->> 'chest_pct')::numeric then
+      j := case when random() < 0.5 then 0 else 1 end;
+      update public.world_well_state s set blade = least((ru -> 'temper' ->> 'max')::int, blade + case when j = 0 then 1 else 0 end),
+          armor = least((ru -> 'temper' ->> 'max')::int, armor + case when j = 1 then 1 else 0 end), updated_at = now()
+       from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and s.owner_id = b.owner_id;
+      update public.world_bijang_members b set well = b.well || jsonb_build_object('blade', s.blade, 'armor', s.armor)
+       from public.world_well_state s where b.run_id = p_run and b.entered and b.well ->> 'out' is null and s.owner_id = b.owner_id;
+      perform public.world_bijang_say(p_run, jsonb_build_array('상자 바닥에 우물 물이 고여 있었다 — 모두의 ' || case when j = 0 then '우물 날' else '우물 갑' end || '이 한 단계 벼려졌다.'));
+    end if;
     return;
   end if;
 
@@ -740,7 +765,7 @@ begin
       raise exception '파티원이 이미 우물 길을 모으고 있습니다. 그 길에 함께하세요.'; end if;
     insert into public.world_bijang_runs(map_id, leader_id, party_id, tier, region_id, status, kind, well)
     values (null, uid, coalesce(pid, uid), 0, ru ->> 'region', 'room', 'well',
-      jsonb_build_object('phase', 'gather', 'from', (p_arg ->> 'from')::int, 'ends', now() + make_interval(secs => (ru ->> 'gather_s')::int))
+      jsonb_build_object('phase', 'gather', 'from', (p_arg ->> 'from')::int, 'deep_go', coalesce((p_arg ->> 'deep')::boolean, false), 'ends', now() + make_interval(secs => (ru ->> 'gather_s')::int))
       || case when public.world_hold_rules() -> 'stances' ? (p_arg ->> 'stance') then jsonb_build_object('stance', p_arg ->> 'stance') else '{}'::jsonb end) returning run_id into rid;
     insert into public.world_bijang_members(run_id, owner_id, name, is_owner, well)
     select rid, uid, c.character_name, true, public.world_well_act_hand(uid, p_arg) from public.world_characters c where c.owner_id = uid;
@@ -753,6 +778,18 @@ begin
       perform public.world_well_act_in(rid, uid, 'go', '{}'::jsonb);
     end if;
     return public.world_well_view(rid);
+  end if;
+  if p_act = 'temper' then
+    if p_arg ->> 'k' not in ('blade', 'armor') then raise exception '고를 수 없는 강화입니다.'; end if;
+    insert into public.world_well_state(owner_id) values (uid) on conflict do nothing;
+    select * into wst from public.world_well_state where owner_id = uid for update;
+    n := case p_arg ->> 'k' when 'blade' then wst.blade else wst.armor end;
+    if n >= (ru -> 'temper' ->> 'max')::int then raise exception '이미 끝까지 벼렸습니다.'; end if;
+    cost := (ru -> 'temper' ->> 'cost')::int + n + 1;
+    if wst.tokens < cost then raise exception '우물 징표가 모자랍니다(% 필요, 지금 %).', cost, wst.tokens; end if;
+    if p_arg ->> 'k' = 'blade' then update public.world_well_state set blade = blade + 1, tokens = tokens - cost, updated_at = now() where owner_id = uid;
+    else update public.world_well_state set armor = armor + 1, tokens = tokens - cost, updated_at = now() where owner_id = uid; end if;
+    return public.world_well_view(null);
   end if;
   if p_act = 'reset' then
     if exists (select 1 from public.world_bijang_members b join public.world_bijang_runs x on x.run_id = b.run_id where b.owner_id = uid and x.kind = 'well' and x.status <> 'end' and b.well ->> 'out' is null) then

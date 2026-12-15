@@ -21,6 +21,8 @@ create table if not exists public.world_well_state (
   updated_at timestamptz not null default now());
 alter table public.world_well_state add column if not exists got jsonb not null default '{}'::jsonb;
 alter table public.world_well_state add column if not exists bought jsonb not null default '[]'::jsonb;
+alter table public.world_well_state add column if not exists blade int not null default 0;
+alter table public.world_well_state add column if not exists armor int not null default 0;
 create table if not exists public.world_well_records (
   week date not null, owner_id uuid not null, size smallint not null, floor int not null, at timestamptz not null default now(),
   primary key (week, owner_id, size));

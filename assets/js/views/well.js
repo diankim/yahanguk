@@ -6,7 +6,7 @@ import { WELL } from '../rules.js';
 import { roomHtml, roomKey, handHtml, toolCard, WELL_TOP, seen, markSeen, crumbleStone, toolIcon, dirText } from './wellroom.js';
 
 const R = WELL.rules;
-let el = null, rid = null, snap = null, timer = null, sending = false, pickTools = [], pickStance = null;
+let el = null, rid = null, snap = null, timer = null, sending = false, pickTools = [], pickStance = null, pickDeep = false;
 const openSets = new Set();
 
 export async function render(root, sub) {
@@ -69,6 +69,11 @@ function lobbyHtml(s) {
       <div class="wr-carry"><p class="small">${icon('bag', 14)} ${saved ? '저장된 손' : `들고 갈 도구 ${pickTools.length} / ${R.carry}`} ${helpQ(WELL.tools, '우물 도구')}</p>
         <div class="wr-hand-row">${saved ? ((st.hand || []).map(k => toolCard(k, 'held', { noUse: true, off: true })).join('') || '<span class="muted small">빈손</span>')
           : box.length ? box.map(t => toolCard(t, 'pick', { on: pickTools.includes(t.k ?? t), noUse: true })).join('') : '<span class="wr-tool empty wide" data-tip="상자에서 고른 도구는 나올 때 도구함에 넣어 둡니다">도구함이 비어 있음</span>'}</div></div>
+      <div class="wl-temper"><p class="small">${icon('sword', 14)} 우물 벼림 ${helpQ(WELL.temper, '우물 날·우물 갑')}</p>
+        ${['blade', 'armor'].map(k => { const n = st[k] || 0, max = R.temper?.max ?? 30, c = WELL.temperCost(n), full = n >= max;
+          return `<div class="wl-trow"><b>${esc(WELL.temperLine(k, n))}</b><small class="muted">${esc(WELL.temperFx(k, n))}</small>
+            <button type="button" class="btn small" data-wtemper="${k}" ${full || (st.tokens || 0) < c ? 'disabled' : ''}>${full ? '다 벼림' : `벼리기 · 징표 ${fmt.num(c)}`}</button></div>`; }).join('')}</div>
+      ${(st.deep || 0) >= (R.deep_start?.need ?? 100) ? `<label class="wl-deep"><input type="checkbox" id="wl-deep" ${pickDeep ? 'checked' : ''}> ${icon('down', 14)} ${R.deep_start?.floor ?? 101}층부터 시작 ${helpQ(WELL.deepStart, '깊은 곳부터')}</label>` : ''}
       ${stones.length > 1 ? `<label class="wl-from">${icon('flag', 14)} 시작할 층 <select id="wl-from">${stones.map(f => `<option value="${f}" ${f === st.stone ? 'selected' : ''}>${f + 1}층${f ? ` (${f}층 쉼돌)` : ''}</option>`).join('')}</select></label>` : ''}
       ${stanceHtml(s.stance, pickStance, 'lstance')}
       ${s.why ? `<p class="hint warn small">${esc(s.why)}</p>` : ''}
@@ -245,7 +250,9 @@ function bind() {
       pickTools = pickTools.includes(k) ? pickTools.filter(x => x !== k) : pickTools.length < R.carry ? [...pickTools, k] : pickTools;
       draw();
     });
-    const base = () => ({ tools: pickTools, from: $('#wl-from', el) ? Number($('#wl-from', el).value) : undefined, stance: pickStance || undefined });
+    const base = () => ({ tools: pickTools, from: $('#wl-from', el) ? Number($('#wl-from', el).value) : undefined, stance: pickStance || undefined, deep: pickDeep || undefined });
+    const dp = $('#wl-deep', el); if (dp) dp.onchange = () => { pickDeep = dp.checked; };
+    $$('[data-wtemper]', el).forEach(b => b.onclick = () => run(b, () => act('world_well_act', { p_act: 'temper', p_arg: { k: b.dataset.wtemper } })));
     $$('[data-lstance]', el).forEach(b => b.onclick = () => { pickStance = pickStance === b.dataset.lstance ? null : b.dataset.lstance; draw(); });
     on('#wl-enter', b => run(b, () => act('world_well_act', { p_act: 'enter', p_arg: base() })));
     on('#wl-solo', b => run(b, () => act('world_well_act', { p_act: 'enter', p_arg: { ...base(), solo: true } })));

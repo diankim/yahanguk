@@ -330,7 +330,7 @@ begin
   select coalesce(sum(tokens), 0) into tok0 from public.world_well_state where owner_id = any(p_ids);
   select coalesce(sum(coalesce((inventory ->> 'banyo_salve')::int, 0) + coalesce((inventory ->> 'grand_pill')::int, 0) + coalesce((inventory ->> 'rejuv_pill')::int, 0)), 0) into inv0 from public.world_characters where owner_id = any(p_ids);
   hand := array(select k2 from public.world_well_state s, jsonb_array_elements_text(s.box) k2 where s.owner_id = p_ids[1] order by public.yh_w_toolrank(k2) limit 2);
-  err := public.yh_w_try(p_ids[1], 'enter', jsonb_build_object('solo', n = 1, 'fresh', p_fresh, 'tools', to_jsonb(coalesce(hand, '{}')))
+  err := public.yh_w_try(p_ids[1], 'enter', jsonb_build_object('solo', n = 1, 'fresh', p_fresh, 'deep', coalesce(current_setting('yh.sim_deep', true), '') = '1', 'tools', to_jsonb(coalesce(hand, '{}')))
     || case when not exists (select 1 from public.world_characters c, jsonb_array_elements_text((public.world_hold_rules() -> 'shields') || (public.world_hold_rules() -> 'healers')) j
       where c.owner_id = any(p_ids) and c.job_key = j) then '{"stance": "hold"}'::jsonb else '{}'::jsonb end);
   if err is not null then res := jsonb_build_object('error', 'enter: ' || err); return; end if;

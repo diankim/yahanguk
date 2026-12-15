@@ -368,7 +368,7 @@ begin
       lines := lines || jsonb_build_array(nm || ' · 작아진 몸이라 힘이 반밖에 안 들었다.');
     end if;
     if dm > 0 then
-      d := round(dm * aura * (ru -> 'aura' ->> 'dealt')::numeric / 100) + case when coalesce((arm ->> 'morph')::boolean, false) then round(dm * (num ->> 'morph')::numeric / 100) else 0 end
+      d := round(dm * aura * (ru -> 'aura' ->> 'dealt')::numeric / 100) + round(dm * coalesce((mw ->> 'blade')::int, 0) * (ru -> 'temper' ->> 'blade')::numeric / 100) + case when coalesce((arm ->> 'morph')::boolean, false) then round(dm * (num ->> 'morph')::numeric / 100) else 0 end
         + round(dm * coalesce((hs ->> 'dmg')::numeric, 0) / 100);
       if d <> 0 then mh := greatest(case when gh then 1 else 0 end, least(mb, mh - d)); end if;
     end if;
@@ -385,6 +385,7 @@ begin
       end if;
       if coalesce((mw ->> 'trapped')::boolean, false) then xd := xd + round(d * (num ->> 'trap_taken')::numeric / 100); end if;
       if aura > 0 then hp := hp + round(d * aura * (ru -> 'aura' ->> 'taken')::numeric / 100); end if;
+      if coalesce((mw ->> 'armor')::int, 0) > 0 then hp := hp + round(d * (mw ->> 'armor')::int * (ru -> 'temper' ->> 'armor')::numeric / 100); end if;
     elsif hp > hb and 'reverse' = any(mon) and hash then
       lines := lines || jsonb_build_array(nm || ' · 치유하는 손이 거꾸로 선 물을 바로 세워, 채운 체력이 그대로 들었다.');
     elsif hp > hb and 'reverse' = any(mon) then
