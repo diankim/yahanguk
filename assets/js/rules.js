@@ -1031,6 +1031,8 @@ export const MASIL = {
   guest: who => `${who}님의 동무 · 마실 손님`,
 };
 const YD = GD.houseRooms?.yard || {};
+export const STORE_KINDS = [['all', '전체'], ['both', '공용', '별채·마당·배 객실 가운데 두 곳 넘게 놓을 수 있는 가구'], ['in', '실내', '별채 방 안에만 놓는 가구'], ['cabin', '객실', '배 객실에만 놓는 가구'], ['yard', '마당', '마당에만 놓는 가구']];
+export const storeKindOf = t => t?.ship_only ? 'cabin' : t?.yard === 'only' ? 'yard' : (t?.cabin || t?.yard) ? 'both' : 'in';
 export const YARD = {
   name: '마당',
   help: '마당은 지붕 없는 바깥 칸입니다. 벽 장식은 걸 수 없고, 담장과 마당 땅을 고르고 마당 가구·동무 가구·밖에 둘 수 있는 일부 가구를 놓습니다. 하늘과 빛깔은 본부 정청의 시간대와 날씨를 따릅니다.',

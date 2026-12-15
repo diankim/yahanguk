@@ -6667,3 +6667,13 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .raid-wrap .mem-pick > .mem-st.now { color: var(--accent); }
 .raid-wrap .mem-pick > .mem-top b .pf-no { -webkit-text-stroke: 0; }
 .raid-wrap .mem-pick > .mem-st.bad { color: var(--bad); }
+.hs-st-kinds { margin: 6px 0 8px; flex-wrap: wrap; }
+.hs-fgrid li[hidden] { display: none; }
+.hs-fth { display: flex; align-items: flex-end; justify-content: center; height: 52px; }
+.hs-fth:empty::before { content: ''; width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--line); opacity: .4; }
+.hs-fth img, .hs-dc img { max-height: 52px; max-width: 100%; image-rendering: pixelated; }
+.hs-fth .fpic-sw, .hs-dc .fpic-sw { width: 40px; height: 40px; }
+.hs-dc { display: flex; align-items: center; gap: 10px; }
+.hs-dc-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.hs-st-col .hs-fgrid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.hs-fgrid li > span .btn { white-space: nowrap; padding-inline: 6px; }

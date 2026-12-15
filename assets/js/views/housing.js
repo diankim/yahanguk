@@ -1,6 +1,6 @@
 import { rpc, act, store, on, esc, icon, $, $$, toast, guard, ask, openModal, openLayer, closeModal, nameOf, GRADES, userScrolledSince } from '../core.js';
 import { loading, errorBox, panel, catItem } from './common.js';
-import { listFilterHtml, bindListFilter } from './itempick.js';
+import { listFilterHtml, bindListFilter, qtyHtml, bindQty, qtyOf } from './itempick.js';
 import { makeRoom, TW, TH, WALLH, ZU, PAD, fishIcon } from '../housing/render.js';
 import { FUR, WALL, PAPER, GROUND } from '../housing/furniture.js';
 import { PETS, PET_SKINS, drawPet, drawEffect, petImage } from '../housing/petsprite.js';
@@ -18,7 +18,8 @@ import { kinLook, kinFace, kinTalk, kinGreet, kinWear, kinRoom, kinGift } from '
 import { KIN } from '../rules.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { loadBond } from '../bond.js';
-import { BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL } from '../rules.js';
+import { BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL, STORE_KINDS, storeKindOf } from '../rules.js';
+import { furnPic } from '../housing/thumbs.js';
 import { yardDefs, yardEnv, paintYard, paintIndoor } from '../housing/yardscene.js';
 
 const DEFS = { FUR, WALL, PAPER, GROUND };
@@ -641,7 +642,7 @@ async function save() {
   return { content: `${HEAD_NAME()}을(를) 저장했습니다.` };
 }
 
-let storeTab = 'store';
+let storeTab = 'store', storeKind = 'all';
 async function openTank(it) {
   const args = { p_room: cur, p_x: it.x, p_y: it.y, p_owner: snap.owner_id };
   let v;
@@ -699,15 +700,29 @@ async function openTank(it) {
     const t = e.target.closest('[data-tk-take]'); if (t) { const i = Number(t.dataset.tkTake); return run(t, { p_act: 'take', p_idx: i }, v.fish[i]?.id); }
   });
 }
+function askDiscard(id, have) {
+  if (have <= 1) return ask(`${furName(id)} 하나를 버릴까요? 되돌릴 수 없습니다.`, { title: '가구 버리기', ok: '버리기', danger: true }).then(v => v ? 1 : 0);
+  return new Promise(resolve => {
+    const max = Math.min(99, have);
+    const ly = openLayer({ title: '가구 버리기', body: `<div class="hs-dc">${furnPic(id)}<p><b>${esc(furName(id))}</b> <small class="muted">곳간 ×${have}</small></p></div>
+      <p class="muted small">몇 개를 버릴지 고르세요. 버린 가구는 되돌릴 수 없습니다.</p>
+      <div class="hs-dc-row">${qtyHtml({ key: 'dc', min: 1, max, value: 1, all: true, label: '버릴 수량' })}<button class="btn danger" data-dc-ok>버리기</button></div>`, confirmClose: async () => { resolve(0); return true; } });
+    bindQty(ly);
+    $('[data-dc-ok]', ly)?.addEventListener('click', () => { const n = qtyOf(ly, 'dc'); ly.close?.(); resolve(n); });
+  });
+}
 async function openStore() {
-  const storeLi = (id, n) => `<li data-fid="${esc(id)}"><p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span>${/^hf_fd\d+$/.test(id) ? '' : `<button class="btn small" data-here="곳간 정리" data-st="take:${id}">꺼내기</button>`}<button class="btn small danger" data-here="곳간 정리" data-st="discard:${id}">버리기</button></span></li>`;
-  const bagLi = (id, n) => `<li data-fid="${esc(id)}"><p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span><button class="btn small" data-here="곳간 정리" data-st="put:${id}">곳간에 넣기</button></span></li>`;
+  const kindOf = id => storeKindOf(catItem(id)?.equipment_traits);
+  const th = id => `<span class="hs-fth" data-th="${esc(id)}"></span>`;
+  const storeLi = (id, n) => `<li data-fid="${esc(id)}" data-k="${kindOf(id)}" ${storeKind === 'all' || storeKind === kindOf(id) ? '' : 'hidden'}>${th(id)}<p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span>${/^hf_fd\d+$/.test(id) ? '' : `<button class="btn small" data-here="곳간 정리" data-st="take:${id}">꺼내기</button>`}<button class="btn small danger" data-here="곳간 정리" data-st="discard:${id}">버리기</button></span></li>`;
+  const bagLi = (id, n) => `<li data-fid="${esc(id)}" data-k="${kindOf(id)}" ${storeKind === 'all' || storeKind === kindOf(id) ? '' : 'hidden'}>${th(id)}<p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span><button class="btn small" data-here="곳간 정리" data-st="put:${id}">곳간에 넣기</button></span></li>`;
   const EMPTY = { store: '<li class="muted small empty">비어 있습니다.</li>', bag: '<li class="muted small empty">가방에 가구가 없습니다.</li>' };
   const nums = () => { const st = Object.values(snap.store || {}).filter(n => n > 0); return { used: st.reduce((a, n) => a + n, 0), st: st.length, bag: Object.values(snap.bag || {}).filter(n => n > 0).length }; };
   const drawStore = () => {
     const st = Object.entries(snap.store || {}).filter(([, n]) => n > 0), bag = Object.entries(snap.bag || {}).filter(([, n]) => n > 0), c = nums();
     return `<p class="muted small">거둔 가구가 들어가는 곳입니다. 곳간 <span data-used>${c.used}</span>/${snap.store_cap}칸 · 꺼내면 가방으로 갑니다. 넣기·꺼내기는 안전지대에서, 버리기는 어디서나 됩니다. 곳간이 차면 새로 얻은 가구는 가방으로 갑니다.${snap.edit_block ? ` <b class="bad-text">넣기·꺼내기: ${esc(snap.edit_block)}</b>` : ''}</p>
       <div class="seg-mini hs-st-tabs" role="tablist"><button class="${storeTab === 'store' ? 'on' : ''}" data-st-tab="store">곳간 <span data-kinds="store">${c.st}</span></button><button class="${storeTab === 'bag' ? 'on' : ''}" data-st-tab="bag">가방 <span data-kinds="bag">${c.bag}</span></button></div>
+      <div class="seg-mini hs-st-kinds" role="tablist">${STORE_KINDS.map(([k, n, tip]) => `<button class="${storeKind === k ? 'on' : ''}" data-st-kind="${k}" ${tip ? `title="${esc(tip)}"` : ''}>${esc(n)}</button>`).join('')}</div>
       <div class="hs-st-cols" data-tab="${storeTab}">
         <section class="hs-st-col" data-col="store"><h4>곳간 <small class="muted"><span data-used>${c.used}</span>/${snap.store_cap}칸</small></h4><ul class="hs-fgrid">${st.map(([id, n]) => storeLi(id, n)).join('') || EMPTY.store}</ul></section>
         <section class="hs-st-col" data-col="bag"><h4>가방의 가구</h4><ul class="hs-fgrid">${bag.map(([id, n]) => bagLi(id, n)).join('') || EMPTY.bag}</ul></section>
@@ -720,7 +735,14 @@ async function openStore() {
     if (li) { const f = $('[data-fn]', li); if (f) f.textContent = `×${n}`; return; }
     const em = ul.querySelector('.empty'); if (em) em.outerHTML = '';
     ul.insertAdjacentHTML('beforeend', (col === 'store' ? storeLi : bagLi)(id, n));
+    fillThumbs(ul);
   };
+  const fillThumbs = rootEl => {
+    const todo = $$('[data-th]:empty', rootEl);
+    const step = () => { const t0 = performance.now(); while (todo.length && performance.now() - t0 < 12) { const x = todo.shift(); if (x.isConnected) x.innerHTML = furnPic(x.dataset.th); } if (todo.length) setTimeout(step, 0); };
+    step();
+  };
+  const applyKind = r => $$('.hs-st-col li[data-k]', r).forEach(li => { li.hidden = storeKind !== 'all' && li.dataset.k !== storeKind; });
   const bump = (root, dir, id, moved) => {
     snap.store = snap.store || {}; snap.bag = snap.bag || {};
     const ds = dir === 'put' ? moved : -moved, db = dir === 'put' ? -moved : dir === 'take' ? moved : 0;
@@ -732,15 +754,19 @@ async function openStore() {
   };
   const m = openModal({ title: '곳간', wide: true, body: drawStore() });
   const root = $('#modal');
+  if (root) fillThumbs(root);
   root?.addEventListener('click', e => {
+    const k = e.target.closest('[data-st-kind]');
+    if (k) { storeKind = k.dataset.stKind; $$('[data-st-kind]', root).forEach(x => x.classList.toggle('on', x === k)); applyKind(root); return; }
     const t = e.target.closest('[data-st-tab]');
     if (t) { storeTab = t.dataset.stTab; $$('[data-st-tab]', root).forEach(x => x.classList.toggle('on', x === t)); const c = $('.hs-st-cols', root); if (c) c.dataset.tab = storeTab; return; }
     const b = e.target.closest('[data-st]'); if (!b) return;
     const [dir, id] = b.dataset.st.split(':');
     guard(b, async () => {
-      if (dir === 'discard' && !(await ask(`${furName(id)} 하나를 버릴까요? 되돌릴 수 없습니다.`, { title: '가구 버리기', ok: '버리기', danger: true }))) return;
-      const r = await act('world_housing_store_move', { p_item: id, p_qty: 1, p_dir: dir });
-      bump(root, dir, id, Number(r?.moved ?? 1));
+      let q = 1;
+      if (dir === 'discard') { q = await askDiscard(id, Number(snap.store?.[id] || 0)); if (!q) return; }
+      const r = await act('world_housing_store_move', { p_item: id, p_qty: q, p_dir: dir });
+      bump(root, dir, id, Number(r?.moved ?? q));
       if (editing) draw();
       return r;
     });
