@@ -130,6 +130,7 @@ w(open(os.path.join(HERE, 'c_titles.sql')).read())
 w(f"""insert into public.world_title_catalog(title_key, title_name, icon, description, condition_text, bonus, active, hidden, rule, sort, category, grade, retired)
 select x.k, x.n, x.i, x.d, x.c, '{{}}'::jsonb, true, false, x.r, x.s, '별채', x.g, false from jsonb_to_recordset({J(TITLES)}) as x(k text, n text, i text, d text, c text, r jsonb, s int, g int)
 on conflict (title_key) do nothing;""")
+w(open(os.path.join(HERE, 'd_move.sql')).read())
 
 dst = os.path.join(HERE, '..', 'out', 'm_yard.sql')
 os.makedirs(os.path.dirname(dst), exist_ok=True)

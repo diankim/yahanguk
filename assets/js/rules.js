@@ -1031,6 +1031,14 @@ export const MASIL = {
   guest: who => `${who}님의 동무 · 마실 손님`,
 };
 const YD = GD.houseRooms?.yard || {};
+export const HOUSE_MOVE = {
+  title: '별채 이사',
+  help: (cd, ask) => `별채를 본부 객사나 세력 거점의 안전지대로 옮길 수 있습니다. 옮겨 갈 곳에 서서 「여기로 옮기기」를 누르면, 가구·곳간·방·마당·동무·뒤뜰 밭이 그대로 따라갑니다. 옮긴 뒤로 마당 하늘의 날씨는 그 고장 날씨를 따릅니다(시간대는 어디나 같음). 효과는 꾸미기뿐이고 능력치·회복 덤은 없습니다. 처음 한 번은 값을 받지 않고, 그 뒤로는 별채 크기만큼 전과 재료가 듭니다. 한 번 옮기면 ${cd}시간 뒤에 다시 옮길 수 있습니다. 한 지붕에 살면 한 사람이 옮기자고 하고 다른 사람이 ${ask}시간 안에 그곳에서 받아야 옮겨 가며, 전은 둘이 반씩 냅니다(재료는 받는 사람이 냅니다).`,
+  costLine: c => c?.free ? '처음 한 번은 값 없음' : [`${Number(c?.gil || 0).toLocaleString()}전`, ...Object.entries(c?.items || {}).map(([k, n]) => `${(GD.houseMove?.item_names || {})[k] || k} ×${n}`)].join(' · '),
+  ask: n => `정인이 ${n}(으)로 옮기자고 합니다. ${n}에 서서 「받아 옮기기」를 누르면 옮겨 갑니다.`,
+  waiting: n => `${n}(으)로 옮기자고 정인에게 전했습니다. 정인이 그곳에서 받기를 기다립니다.`,
+  notHere: '옮겨 갈 곳(본부 객사·세력 거점 안전지대)에 서 있어야 옮길 수 있습니다.',
+};
 export const STORE_KINDS = [['all', '전체'], ['both', '공용', '별채·마당·배 객실 가운데 두 곳 넘게 놓을 수 있는 가구'], ['in', '실내', '별채 방 안에만 놓는 가구'], ['cabin', '객실', '배 객실에만 놓는 가구'], ['yard', '마당', '마당에만 놓는 가구']];
 export const storeKindOf = t => t?.ship_only ? 'cabin' : t?.yard === 'only' ? 'yard' : (t?.cabin || t?.yard) ? 'both' : 'in';
 export const YARD = {

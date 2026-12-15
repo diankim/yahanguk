@@ -1,5 +1,5 @@
 import { rpc, act, store, on, esc, icon, $, $$, toast, guard, ask, openModal, openLayer, closeModal, nameOf, GRADES, userScrolledSince } from '../core.js';
-import { loading, errorBox, panel, catItem } from './common.js';
+import { loading, errorBox, panel, catItem, foldPanel } from './common.js';
 import { listFilterHtml, bindListFilter, qtyHtml, bindQty, qtyOf } from './itempick.js';
 import { makeRoom, TW, TH, WALLH, ZU, PAD, fishIcon } from '../housing/render.js';
 import { FUR, WALL, PAPER, GROUND } from '../housing/furniture.js';
@@ -18,7 +18,7 @@ import { kinLook, kinFace, kinTalk, kinGreet, kinWear, kinRoom, kinGift } from '
 import { KIN } from '../rules.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { loadBond } from '../bond.js';
-import { BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL, STORE_KINDS, storeKindOf } from '../rules.js';
+import { BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL, STORE_KINDS, storeKindOf, HOUSE_MOVE } from '../rules.js';
 import { furnPic } from '../housing/thumbs.js';
 import { yardDefs, yardEnv, paintYard, paintIndoor } from '../housing/yardscene.js';
 
@@ -182,7 +182,7 @@ function draw() {
       ${!editing ? `<div data-hs-rows style="display:contents">${rowsHtml()}</div>` : ''}
     </div>
     ${me && !editing && !cabin ? ownerPanel() : ''}
-    ${me && !editing && !cabin ? mergePanel() : ''}
+    ${me && !editing && !cabin ? `<div class="grid-2">${movePanel()}${mergePanel()}</div>` : ''}
     ${cabin ? cabinFoot() : guestbook()}`;
   cv = $('#hs-cv'); fit(); paint(true); loop();
   bind();
@@ -446,13 +446,27 @@ function petBar(p) {
 function ownerPanel() {
   const cr = curRoom(), nx = cr.next && !cr.next.open ? cr.next : null, rs = roomsOf(), many = rs.filter(r => r.open).length > 1;
   const nm = r => esc(rs[r || 0]?.name || '안채');
-  return `<div class="grid-2">${panel('대문', `<div class="chips">${GATE.map(([k, l, d]) => `<button class="chip-btn ${snap.gate === k ? 'on' : ''}" data-gate="${k}" title="${esc(d)}">${esc(l)}</button>`).join('')}</div>
-      <p class="muted small">닫아 두면 나(와 혼례를 올린 정인)만 들어옵니다. 차단한 사람은 늘 들어오지 못합니다.</p>`, { ico: 'home' })}
-    ${panel(`넓히기 · ${esc(cr.name || '안채')}`, nx ? `<p>${cr.size}×${cr.size} → <b>${nx.size}×${nx.size}</b> · 놓을 수 있는 가구 ${cr.cap} → ${cr.cap + (capOfSize(nx.size, cur) - capOfSize(cr.size, cur)) * roomMul()} · 곳간 +${HR.store?.per_size || 0}칸</p>
+  return `<div class="grid-2">${foldPanel('hs-gate', '대문', `<div class="chips">${GATE.map(([k, l, d]) => `<button class="chip-btn ${snap.gate === k ? 'on' : ''}" data-gate="${k}" title="${esc(d)}">${esc(l)}</button>`).join('')}</div>
+      <p class="muted small">닫아 두면 나(와 혼례를 올린 정인)만 들어옵니다. 차단한 사람은 늘 들어오지 못합니다.</p>`, { ico: 'home', open: false, sum: GATE.find(g => g[0] === snap.gate)?.[1] || '' })}
+    ${foldPanel('hs-expand', `넓히기 · ${cr.name || '안채'}`, nx ? `<p>${cr.size}×${cr.size} → <b>${nx.size}×${nx.size}</b> · 놓을 수 있는 가구 ${cr.cap} → ${cr.cap + (capOfSize(nx.size, cur) - capOfSize(cr.size, cur)) * roomMul()} · 곳간 +${HR.store?.per_size || 0}칸</p>
       <p class="muted small">Lv${nx.level} · ${nx.gil.toLocaleString()}전 · ${Object.entries(nx.items).map(([i, n]) => `${esc(nameOf(i))} ×${n}`).join(' · ')}</p><button class="btn small" id="hs-expand">넓히기</button>`
-      : `<p class="muted small">가장 넓은 9×9 ${esc(cr.name || '안채')}입니다.</p>`, { ico: 'up' })}
-    ${many ? panel('방 쓰임', `<p class="muted small">내 모습은 ${nm(snap.look_room)}에 머뭅니다. 별채 동무는 동무마다 머무는 방이 따로이고, 다른 방에 있는 동무 칸의 「이 방으로」로 데려옵니다.</p>
-      <div class="btn-row"><button class="btn small" data-roomset="look" ${(snap.look_room || 0) === cur ? 'disabled' : ''}>내 모습을 이 방에</button></div>`, { ico: 'home' }) : ''}</div>`;
+      : `<p class="muted small">가장 넓은 9×9 ${esc(cr.name || '안채')}입니다.</p>`, { ico: 'up', open: false, sum: `${cr.size}×${cr.size}` })}
+    ${many ? foldPanel('hs-rooms', '방 쓰임', `<p class="muted small">내 모습은 ${nm(snap.look_room)}에 머뭅니다. 별채 동무는 동무마다 머무는 방이 따로이고, 다른 방에 있는 동무 칸의 「이 방으로」로 데려옵니다.</p>
+      <div class="btn-row"><button class="btn small" data-roomset="look" ${(snap.look_room || 0) === cur ? 'disabled' : ''}>내 모습을 이 방에</button></div>`, { ico: 'home', open: false }) : ''}</div>`;
+}
+function movePanel() {
+  const m = snap.move; if (!m) return '';
+  const R = GAMEDATA.houseMove || {}, nm = k => (R.names || {})[k] || k, ask = m.ask;
+  const left = m.until && new Date(m.until) > new Date() ? Math.ceil((new Date(m.until) - Date.now()) / 60000) : 0;
+  const leftTxt = left ? (left >= 60 ? `${Math.floor(left / 60)}시간 ${left % 60}분` : `${left}분`) : '';
+  const sites = (R.sites || []).map(k => `<span class="chip ${k === m.site ? 'on' : ''}">${esc(nm(k))}</span>`).join('');
+  const accept = ask && !ask.mine && m.here === ask.to;
+  const btn = left ? `<p class="muted small">옮긴 지 얼마 안 되었습니다. ${esc(leftTxt)} 뒤에 다시 옮길 수 있습니다.</p>`
+    : m.can_here ? `<div class="btn-row"><button class="btn small ${accept ? 'primary' : ''}" data-move="${esc(m.here)}" data-here="별채 이사">${accept ? '받아 옮기기' : esc(`${nm(m.here)}(으)로 옮기기`)}</button><small class="muted">${esc(HOUSE_MOVE.costLine(m.cost))}${m.mate && !m.cost?.free ? ' · 전은 둘이 반씩' : ''}</small></div>`
+    : `<p class="muted small">${esc(HOUSE_MOVE.notHere)}</p><p class="muted small">옮길 때 드는 것: ${esc(HOUSE_MOVE.costLine(m.cost))}</p>`;
+  const askLine = ask ? `<p class="${ask.mine ? 'muted small' : ''}">${esc(ask.mine ? HOUSE_MOVE.waiting(ask.name) : HOUSE_MOVE.ask(ask.name))}</p>` : '';
+  return foldPanel('hs-move', HOUSE_MOVE.title, `<p>지금 별채가 선 곳: <b>${esc(nm(m.site))}</b></p>
+    <div class="chips hs-move-sites">${sites}</div>${askLine}${btn}`, { ico: 'home', open: !!(ask && !ask.mine), dot: !!(ask && !ask.mine), sum: nm(m.site), help: HOUSE_MOVE.help(R.cd_h || 24, R.ask_h || 24) });
 }
 function mergePanel() {
   const m = snap.merge; if (!m) return '';
@@ -475,7 +489,7 @@ function mergePanel() {
       <div class="btn-row">${m.my_house ? '<button class="btn small primary" data-merge="mine">내 별채로 합치자고 하기</button>' : ''}${m.partner_house ? `<button class="btn small" data-merge="theirs">${esc(m.partner_name)}님 별채로 합치자고 하기</button>` : ''}</div>
       ${!m.my_house && !m.partner_house ? '<p class="muted small">둘 중 한 사람에게 별채가 있어야 합칠 수 있습니다.</p>' : ''}`;
   } else return '';
-  return panel('한 지붕', body, { ico: 'heart' });
+  return foldPanel('hs-merge', '한 지붕', body, { ico: 'heart', open: !!m.ask_in, dot: !!m.ask_in });
 }
 async function mergeAct(b, k) {
   if (k === 'split' && !(await ask('각자 별채로 돌아갈까요? 정인이 들여온 가구는 정인의 곳간으로 돌아가고, 다시 합치려면 제안부터 다시 해야 합니다.', { title: '한 지붕', ok: '각자 별채로', danger: true }))) return;
@@ -486,9 +500,9 @@ async function mergeAct(b, k) {
 }
 function guestbook() {
   const g = snap.guestbook || [], left3 = Math.max(0, 3 - (snap.wrote_today || 0));
-  return panel('방명록', `<form class="hs-gb-form" id="hs-gb"><input maxlength="80" name="body" placeholder="한 줄 남기기 (80자 · 오늘 ${left3}개 더)" ${left3 ? '' : 'disabled'} autocomplete="off"><button class="btn small primary" ${left3 ? '' : 'disabled'}>남기기</button></form>
+  return foldPanel('hs-gb', '방명록', `<form class="hs-gb-form" id="hs-gb"><input maxlength="80" name="body" placeholder="한 줄 남기기 (80자 · 오늘 ${left3}개 더)" ${left3 ? '' : 'disabled'} autocomplete="off"><button class="btn small primary" ${left3 ? '' : 'disabled'}>남기기</button></form>
     <ul class="hs-gb">${g.map(x => `<li><div>${cardName(x.writer_id, x.writer)} <small class="muted">${esc(new Date(x.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }))}</small>${x.can_delete ? `<button class="linkish small" data-gbdel="${x.id}">지우기</button>` : ''}</div><p>${esc(x.body)}</p></li>`).join('') || '<li class="muted small">아직 남긴 글이 없습니다.</li>'}</ul>
-    <p class="muted small">별채마다 최근 20개를 남깁니다.</p>`, { ico: 'letter' });
+    <p class="muted small">별채마다 최근 20개를 남깁니다.</p>`, { ico: 'letter', sum: `${g.length}개` });
 }
 
 function bind() {
@@ -544,6 +558,15 @@ function bind() {
     });
   });
   $$('[data-merge]', el).forEach(b => b.addEventListener('click', () => guard(b, () => mergeAct(b, b.dataset.merge))));
+  $$('[data-move]', el).forEach(b => b.addEventListener('click', () => guard(b, async () => {
+    const R = GAMEDATA.houseMove || {}, to = (R.names || {})[b.dataset.move] || b.dataset.move, m = snap.move || {};
+    const accept = m.ask && !m.ask.mine && m.ask.to === b.dataset.move;
+    const msg = m.mate && !accept ? `${to}(으)로 옮기자고 정인에게 전할까요? 정인이 ${R.ask_h || 24}시간 안에 ${to}에서 받으면 옮겨 갑니다.`
+      : `별채를 ${to}(으)로 옮길까요?\n드는 것: ${HOUSE_MOVE.costLine(m.cost)}${m.mate && !m.cost?.free ? '(전은 둘이 반씩)' : ''}\n옮긴 뒤 ${R.cd_h || 24}시간은 다시 옮길 수 없습니다.`;
+    if (!(await ask(msg, { title: HOUSE_MOVE.title, ok: m.mate && !accept ? '전하기' : '옮기기' }))) return;
+    const r = await act('world_housing_move', { p_site: b.dataset.move });
+    await reload(); return r;
+  })));
   $('#hs-pets')?.addEventListener('click', openPets);
   petsFocus();
   bindRows(el);

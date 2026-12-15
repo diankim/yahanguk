@@ -6,7 +6,7 @@ import { MAJOR_FACTIONS } from './common.js';
 import { bindSearch } from './itempick.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
-import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE, WELL, DICE } from '../rules.js';
+import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE, WELL, DICE, HOUSE_MOVE } from '../rules.js';
 import { FOCUS, QUEST_CAP, WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, BOT, MERIT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
@@ -2253,6 +2253,19 @@ const S = [
           <li>들어온 정인의 별채는 그대로 남습니다.</li>
           <li>갈라서면 들어온 정인이 들여온 가구만큼 그 사람 곳간으로 돌아갑니다. 곳간 → ${hrN(1)} → ${hrN(2)} → ${hrN(0)} 순서로 거둡니다.</li>
           <li>동무는 두 사람이 저마다 자기 동무 자리만큼 둡니다.</li></ul></li>
+    </ul>
+    <h4>${HOUSE_MOVE.title}</h4>
+    <ul>
+      <li>옮겨 갈 수 있는 곳: ${(GD.houseMove?.sites || []).map(k => (GD.houseMove?.names || {})[k] || k).join(' · ')}. 옮겨 갈 곳에 서서 별채 아래 「${HOUSE_MOVE.title}」 칸에서 옮깁니다(가 본 적 있고 열린 곳만).</li>
+      <li>가구·곳간·방·마당·동무·뒤뜰 밭은 그대로 따라가고, 마당 하늘의 날씨는 그 고장 날씨를 따릅니다(시간대는 어디나 같음). 효과는 꾸미기뿐입니다.</li>
+      <li>드는 것: 처음 한 번은 없음. 그 뒤로 안채 ${Number(GD.houseMove?.base?.gil || 0).toLocaleString()}전과 ${HOUSE_MOVE.costLine({ items: GD.houseMove?.base?.items })}, 연 방(옆방·2층·2층 둘째 방) 하나마다 +${Number(GD.houseMove?.per_room?.gil || 0).toLocaleString()}전·${HOUSE_MOVE.costLine({ items: GD.houseMove?.per_room?.items })}, 마당을 열었으면 +${Number(GD.houseMove?.yard?.gil || 0).toLocaleString()}전·${HOUSE_MOVE.costLine({ items: GD.houseMove?.yard?.items })}.</li>
+      <li>한 번 옮기면 ${GD.houseMove?.cd_h || 24}시간 뒤에 다시 옮길 수 있습니다.</li>
+      <li>한 지붕이면 한 사람이 옮기자고 하고 다른 사람이 ${GD.houseMove?.ask_h || 24}시간 안에 그곳에 서서 받아야 옮겨 갑니다. 전은 둘이 반씩, 재료는 받는 사람이 냅니다.</li>
+    </ul>
+    <h4>곳간</h4>
+    <ul>
+      <li>곳간 가구는 그림으로 미리 보이고, 「공용·실내·객실·마당」으로 나눠 볼 수 있습니다(공용 = 두 곳 넘게 놓을 수 있는 가구, 실내 = 별채 방 안에만, 객실 = 배 객실에만, 마당 = 마당에만).</li>
+      <li>같은 가구가 여럿이면 버릴 때 몇 개를 버릴지 고릅니다.</li>
     </ul>`],
   ['look', '내 모습', `
     <p>캐릭터 › 「내 모습」에서 조사원의 피부·머리·눈·입과 옷·장신구를 고릅니다. 능력치 효과는 없는 꾸미기입니다.</p>

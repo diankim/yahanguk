@@ -174,6 +174,8 @@ def build(dsn):
         'weave', (select jsonb_object_agg(e.key, jsonb_build_object('level', r.minimum_level, 'mats', (select jsonb_agg(jsonb_build_array(i.item_name, m.value::int) order by i.item_name) from jsonb_each_text(r.ingredients) m join world_item_catalog i on i.item_id = m.key)))
           from jsonb_each_text(world_outfit_rules() -> 'design' -> 'weave') e join world_crafting_recipes r on r.recipe_id = e.value))""")
     d['furn'] = q(dsn, "select world_furn_rules() || jsonb_build_object('mat_names', (select jsonb_object_agg(i.item_id, i.item_name) from world_item_catalog i where i.item_id in (select jsonb_object_keys(world_furn_rules() -> 'mats'))))")
+    d['houseMove'] = q(dsn, """select world_housing_move_rules() || jsonb_build_object('names', (select jsonb_object_agg(r.region_id, r.region_name) from world_map_regions r where r.region_id in (select jsonb_array_elements_text(world_housing_move_rules() -> 'sites'))),
+        'item_names', (select jsonb_object_agg(i.item_id, i.item_name) from world_item_catalog i where i.item_id in ('lumber', 'river_reed', 'reinforced_lumber')))""")
     d['houseRooms'] = q(dsn, """select world_housing_room_rules() || jsonb_build_object('item_names', (select jsonb_object_agg(i.item_id, i.item_name) from world_item_catalog i
         where i.item_id in (select m.key from jsonb_array_elements(world_housing_room_rules() -> 'rooms') r, jsonb_each(r -> 'steps') s, jsonb_each(s.value -> 'items') m)
            or i.item_id = 'hf_' || (world_housing_room_rules() ->> 'stair')))""")

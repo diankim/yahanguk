@@ -5,6 +5,7 @@ import { baseOf } from '../hq.js';
 import { hit } from '../changes.js';
 import { forgetHome } from '../housing/count.js';
 import { dropSources } from '../sources.js';
+import { helpQ } from '../tips.js';
 
 const inflight = new Map();
 const cacheAt = new Map();
@@ -185,6 +186,8 @@ export const MAJOR_FACTIONS = {
 for (const [k, f] of Object.entries(MAJOR_FACTIONS)) f.base = GAMEDATA.factionHome?.[k]?.[0] || f.base;
 registerNames(Object.entries(MAJOR_FACTIONS).map(([k, v]) => [k, v.name]));
 
+export const foldPanel = (key, title, body, { ico, sum = '', dot = false, open = true, help = '', cls = '' } = {}) =>
+  `<details class="panel fold pt-fold ${cls}" data-fold="${key}" ${foldOpen(key, open) ? 'open' : ''}><summary class="panel-head"><h2>${ico ? icon(ico, 16) : ''}${esc(title)}${sum ? ` <small class="muted">${esc(sum)}</small>` : ''}${dot ? '<i class="pt-dot"></i>' : ''}${help ? helpQ(help, title + ' 안내') : ''}</h2></summary><div class="panel-body">${body}</div></details>`;
 export function foldOpen(k, d = true) { try { const v = localStorage.getItem('yh-fold-' + k); return v == null ? d : v !== '0'; } catch { return d; } }
 document.addEventListener('toggle', e => { const d = e.target; if (d?.dataset?.fold) try { localStorage.setItem('yh-fold-' + d.dataset.fold, d.open ? '1' : '0'); } catch {} }, true);
 export function panel(title, body, { ico, extra = '', cls = '', id = '' } = {}) {

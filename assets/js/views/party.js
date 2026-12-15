@@ -12,12 +12,10 @@ import { helpQ } from '../tips.js';
 const ago = t => fmt.ago(t, '알 수 없음');
 import { gmBadge, ask, store, on, act, nameOf, esc, icon, guard, $, $$, fmt, empty } from '../core.js';
 import { face, syncNotes } from '../people.js';
-import { load, panel, chip, loading, errorBox, foldOpen } from './common.js';
+import { load, panel, chip, loading, errorBox, foldOpen, foldPanel as fpanel } from './common.js';
 import { hit } from '../changes.js';
 
 const LOOT = [['contribution', '기여도순'], ['designated', '지정순'], ['equal', '균등 분배']];
-const fpanel = (key, title, body, { ico, sum = '', dot = false, open = true, help = '', cls = '' } = {}) =>
-  `<details class="panel fold pt-fold ${cls}" data-fold="${key}" ${foldOpen(key, open) ? 'open' : ''}><summary class="panel-head"><h2>${ico ? icon(ico, 16) : ''}${esc(title)}${sum ? ` <small class="muted">${esc(sum)}</small>` : ''}${dot ? '<i class="pt-dot"></i>' : ''}${help ? helpQ(help, title + ' 안내') : ''}</h2></summary><div class="panel-body">${body}</div></details>`;
 let el, off = [], poll = null;
 
 export async function render(root) {
