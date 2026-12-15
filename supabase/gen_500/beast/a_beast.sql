@@ -272,7 +272,7 @@ begin
     inv := case when (inv ->> it)::int <= 1 then inv - it else jsonb_set(inv, array[it], to_jsonb((inv ->> it)::int - 1)) end;
     update public.world_characters set inventory = inv where owner_id = uid;
     perform public.world_title_award_check(uid, 'beast');
-    return jsonb_build_object('ok', true, 'inventory', inv, 'total', (select count(*) from public.world_beast_feeds));
+    return jsonb_build_object('ok', true, 'inventory', inv, 'total', public.world_beast_care_gift());
   elsif p_act = 'kinder_put' then
     it := p_arg ->> 'pet';
     perform public.world_travel_guard('동무 맡기기');

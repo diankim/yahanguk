@@ -12,7 +12,7 @@ GENS = ['world', 'boss', 'yard', 'masil', 'lantern_pack', 'village', 'well', ('s
 UNITS = [
     ('land', ['out/a_land.sql']),
     ('boss', ['out/b_boss.sql']),
-    ('beast', ['beast/a_beast.sql', 'beast/b_hooks.sql', 'beast/c_chat.sql', 'beast/e_titles.sql', 'beast/d_grants.sql']),
+    ('beast', ['beast/a_beast.sql', 'beast/b_hooks.sql', 'beast/c_chat.sql', 'beast/e_titles.sql', 'beast/f_yard.sql', 'beast/d_grants.sql']),
     ('yard', ['out/m_yard.sql']),
     ('masil', ['out/n_masil.sql']),
     ('lantern_pack', ['out/p_lantern_pack.sql']),
