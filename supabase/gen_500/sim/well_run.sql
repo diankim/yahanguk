@@ -26,8 +26,11 @@ begin
      where b.run_id = p_run and b.entered and b.well ->> 'out' is null and not coalesce(b.well -> 'cur', '{}'::jsonb) ?| array['toad', 'heavy'] order by random() limit 1;
     if k = 'sluice' then
       if best then
-        for m in select b.owner_id from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and not coalesce(pz -> 'heard', '{}'::jsonb) ? b.owner_id::text loop
-          perform public.yh_w_try(m.owner_id, 'pz', jsonb_build_object('run', p_run, 'do', 'listen'));
+        for m in select b.owner_id from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null loop
+          for i in 1 .. 2 loop
+            exit when exists (select 1 from public.world_bijang_runs r, jsonb_each(r.well -> 'pz' -> 'heard') h where r.run_id = p_run and (h.value ->> 'step')::int = (r.well -> 'pz' ->> 'step')::int and h.value ->> 'gate' is not null and not (h.value ->> 'gate')::int = any(wrong));
+            perform public.yh_w_try(m.owner_id, 'pz', jsonb_build_object('run', p_run, 'do', 'listen'));
+          end loop;
         end loop;
         select r.well -> 'pz' into pz from public.world_bijang_runs r where r.run_id = p_run;
         if coalesce((pz ->> 'lit')::boolean, false) then g := (pz -> 'sec' -> 'order' ->> (pz ->> 'step')::int)::int;

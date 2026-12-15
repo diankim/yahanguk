@@ -2,7 +2,7 @@ create or replace function public.world_well_act_in(p_run uuid, p_uid uuid, p_ac
  returns void language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
 declare ru jsonb := public.world_well_rules(); num jsonb; tools jsonb; r public.world_bijang_runs%rowtype; w jsonb; me public.world_bijang_members%rowtype; mw jsonb;
   m record; mon text[]; tg text[]; k text; pz jsonb; cu jsonb; v numeric; j int; tu uuid; t jsonb; n int; lo int; hp int; lines jsonb := '[]'::jsonb; stone int; st public.world_well_state%rowtype; aura int;
-  today date := (now() at time zone 'Asia/Seoul')::date; cnt int; cell int; push uuid; per numeric; ok boolean; hand jsonb; tl jsonb; seg int;
+  today date := (now() at time zone 'Asia/Seoul')::date; cnt int; cell int; push uuid; per numeric; ok boolean; hand jsonb; tl jsonb; seg int; i int;
 begin
   num := ru -> 'num'; tools := ru -> 'tools';
   select * into r from public.world_bijang_runs where run_id = p_run;
@@ -257,11 +257,12 @@ begin
 
   if p_act = 'peek' then
     if w ->> 'phase' <> 'mimic' then raise exception '살필 상자가 없습니다.'; end if;
-    if w -> 'mimic' -> 'seen' ? p_uid::text then raise exception '이미 살펴보았습니다.'; end if;
+    i := (select count(*) from jsonb_object_keys(coalesce(w -> 'mimic' -> 'seen', '{}'::jsonb)) q where split_part(q, '#', 1) = p_uid::text);
+    if i >= coalesce((w -> 'mimic' ->> 'tries')::int, 1) then raise exception '이미 살펴보았습니다.'; end if;
     if 'fog_mimic' = any(tg) then raise exception '안개가 짙어 살펴서는 알 수 없습니다. 거울이 있어야 합니다.'; end if;
     per := coalesce((public.world_combat_stats(p_uid) -> 'stats' ->> 'perception')::numeric, 0);
     ok := random() * 100 < (num ->> 'peek_pct')::numeric + per * (num ->> 'peek_per')::numeric;
-    w := jsonb_set(w, array['mimic', 'seen', p_uid::text], 'true');
+    w := jsonb_set(w, array['mimic', 'seen', p_uid::text || case when i > 0 then '#' || (i + 1) else '' end], 'true');
     if ok then w := jsonb_set(w, '{mimic,lit}', 'true'); end if;
     update public.world_bijang_runs set well = w where run_id = p_run;
     perform public.world_bijang_say(p_run, jsonb_build_array(me.name || case when not ok then ' · 상자를 살폈지만 알 수 없었다.'
@@ -325,11 +326,12 @@ begin
     if k in ('listen', 'read', 'feel') and cu ? 'blind' then raise exception '눈이 멀어 낌새를 살필 수 없습니다.'; end if;
     if pz ->> 'k' = 'sluice' then
       if k = 'listen' then
-        if pz -> 'heard' ? p_uid::text then raise exception '이미 귀를 기울였습니다.'; end if;
+        i := (select count(*) from jsonb_object_keys(coalesce(pz -> 'heard', '{}'::jsonb)) q where split_part(q, '#', 1) = p_uid::text);
+        if i >= coalesce((pz ->> 'tries')::int, 1) then raise exception '이미 귀를 기울였습니다.'; end if;
         ok := random() * 100 < least((num ->> 'listen_cap')::numeric, coalesce((public.world_combat_stats(p_uid) -> 'stats' ->> 'perception')::numeric, 0));
         j := (pz -> 'sec' -> 'order' ->> (pz ->> 'step')::int)::int;
         if ok and 'echo_sluice' = any(tg) and random() < 0.5 then j := 1 + (j + floor(random() * 2)::int) % (num ->> 'gates')::int; end if;
-        pz := jsonb_set(pz, array['heard', p_uid::text], jsonb_build_object('step', (pz ->> 'step')::int, 'gate', case when ok then j end));
+        pz := jsonb_set(pz, array['heard', p_uid::text || case when i > 0 then '#' || (i + 1) else '' end], jsonb_build_object('step', (pz ->> 'step')::int, 'gate', case when ok then j end));
         update public.world_bijang_runs set well = jsonb_set(well, '{pz}', pz) where run_id = p_run;
         perform public.world_bijang_say(p_run, jsonb_build_array(me.name || case when ok then ' · 물소리에 귀를 기울였다. 어느 수문 뒤에서 물이 우는지 들렸다.' else ' · 귀를 기울였지만 물소리가 뒤섞여 알 수 없었다.' end));
       elsif k = 'pull' then
@@ -360,10 +362,11 @@ begin
       else raise exception '수문 방에서 할 수 없는 일입니다.'; end if;
     elsif pz ->> 'k' = 'tablet' then
       if k = 'read' then
-        if pz -> 'read' ? p_uid::text then raise exception '이미 살펴 읽었습니다.'; end if;
+        i := (select count(*) from jsonb_object_keys(coalesce(pz -> 'read', '{}'::jsonb)) q where split_part(q, '#', 1) = p_uid::text);
+        if i >= coalesce((pz ->> 'tries')::int, 1) then raise exception '이미 살펴 읽었습니다.'; end if;
         ok := random() * 100 < least((num ->> 'read_cap')::numeric, coalesce((public.world_combat_stats(p_uid) -> 'stats' ->> 'perception')::numeric, 0));
         select g into j from generate_series(1, jsonb_array_length(pz -> 'names')) g where g <> (pz -> 'sec' ->> 'true')::int and not (pz -> 'gone') @> to_jsonb(g) order by random() limit 1;
-        pz := jsonb_set(pz, array['read', p_uid::text], 'true');
+        pz := jsonb_set(pz, array['read', p_uid::text || case when i > 0 then '#' || (i + 1) else '' end], 'true');
         if ok and j is not null then pz := jsonb_set(pz, '{gone}', (pz -> 'gone') || to_jsonb(j)); end if;
         update public.world_bijang_runs set well = jsonb_set(well, '{pz}', pz) where run_id = p_run;
         perform public.world_bijang_say(p_run, jsonb_build_array(me.name || case when ok and j is not null then ' · 이끼를 걷어 보니 「' || (pz -> 'names' ->> (j - 1)) || '」은(는) 나중에 덧새긴 가짜였다.' else ' · 돌판을 살폈지만 알아낸 것이 없다.' end));
@@ -473,7 +476,7 @@ begin
       if (pz -> 'pulled') @> to_jsonb(n) then raise exception '이미 당긴 손잡이입니다.'; end if;
       if k = 'feel' then
         if 'fog_dark' = any(tg) then raise exception '안개가 짙어 손끝으로는 알 수 없습니다.'; end if;
-        if coalesce((pz -> 'felt' ->> p_uid::text)::int, 0) >= (num ->> 'feels')::int then raise exception '더 더듬을 수 없습니다(사람마다 %번).', num ->> 'feels'; end if;
+        if coalesce((pz -> 'felt' ->> p_uid::text)::int, 0) >= (num ->> 'feels')::int * coalesce((pz ->> 'tries')::int, 1) then raise exception '더 더듬을 수 없습니다(사람마다 %번).', (num ->> 'feels')::int * coalesce((pz ->> 'tries')::int, 1); end if;
         ok := random() * 100 < least((num ->> 'feel_cap')::numeric, coalesce((public.world_combat_stats(p_uid) -> 'stats' ->> 'perception')::numeric, 0));
         pz := jsonb_set(pz, array['felt', p_uid::text], to_jsonb(coalesce((pz -> 'felt' ->> p_uid::text)::int, 0) + 1));
         if ok then pz := jsonb_set(pz, array['info', n::text], to_jsonb(case when (pz -> 'sec' -> 'traps') @> to_jsonb(n) then 'trap' else 'safe' end)); end if;

@@ -188,7 +188,8 @@ begin
     elsif not (w ->> 'boss')::boolean and 'lock' = any(ms) then
       w := w || jsonb_build_object('phase', 'lock', 'lock', jsonb_build_object('found', 0, 'tries', 0, 'ends', case when 'suffocate' = any(ms) then now() + make_interval(secs => (num ->> 'lock_s')::int) end));
     elsif not (w ->> 'boss')::boolean and 'mimic' = any(ms) then
-      w := w || jsonb_build_object('phase', 'mimic', 'mimic', jsonb_build_object('is', random() * 100 < (num ->> 'mimic')::numeric, 'seen', '{}'::jsonb));
+      w := w || jsonb_build_object('phase', 'mimic', 'mimic', jsonb_build_object('is', random() * 100 < (num ->> 'mimic')::numeric, 'seen', '{}'::jsonb,
+        'tries', case when (select count(*) from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null) = 2 then 2 else 1 end));
     elsif not (w ->> 'boss')::boolean and exists (select 1 from unnest(ms) q where (ru -> 'rooms') ? q) then
       select q into x from unnest(ms) q where (ru -> 'rooms') ? q limit 1;
       tg_on := array(select g ->> 'k' from jsonb_array_elements(ru -> 'tangles') g where g ->> 'a' = any(ms) and g ->> 'b' = any(ms));
@@ -207,7 +208,7 @@ begin
           from (select o, (array['left', 'right', 'up', 'down'])[1 + floor(random() * 4)::int] d
             from generate_series(1, (num ->> 'steps')::int + case when n >= (num ->> 'steps_deep')::int then 1 else 0 end + case when 'shadow_mirror' = any(tg_on) then 1 else 0 end) o) q)
         end;
-      w := w || jsonb_build_object('phase', x, 'pz', sn || jsonb_build_object('k', x));
+      w := w || jsonb_build_object('phase', x, 'pz', sn || jsonb_build_object('k', x, 'tries', case when cnt = 2 then 2 else 1 end));
       lines := lines || jsonb_build_array(case x when 'sluice' then '물이 발목까지 스며든다. 수문을 차례대로 당겨야 한다.' when 'tablet' then '돌판의 이름 가운데 하나를 불러야 길이 열린다.'
         when 'plates' then '발판 둘에 무게를 맞춰 서야 문이 열린다.' when 'bridge' then '저마다 디딤돌을 건너야 한다.' when 'dark' then '어둠 속 손잡이 가운데 문을 여는 것을 찾아야 한다.'
         else '물거울 속 그림자의 걸음을 좌우를 바꿔 따라 디뎌야 한다.' end);
@@ -306,7 +307,8 @@ begin
     df := round(lv * 0.6 * case when mon.mechanic_key = 'armored' then 2 else 1 end);
     v_intent := case when mon.mechanic_key = 'ambush' then 'strike' else public.world_battle_intent_k(mon.kind, lv, mon.mechanic_key, 1, rk) end;
     cnt := array_length(mates, 1);
-    mul := (1 + (ru -> 'guard' ->> 'join')::numeric * (cnt - 1)) * coalesce((p_arg ->> 'hp_pct')::numeric, 100) / 100;
+    mul := coalesce((ru -> 'size' -> cnt::text ->> 'hp')::numeric, 1 + (ru -> 'guard' ->> 'join')::numeric * (cnt - 1)) * coalesce((p_arg ->> 'hp_pct')::numeric, 100) / 100;
+    v_atk := round(v_atk * coalesce((ru -> 'size' -> cnt::text ->> 'atk')::numeric, 1));
     select character_name into nm from public.world_characters where owner_id = lead;
     insert into public.world_pfights(party_id, region_id, leader_id, monster_id, monster_name, rank, mlevel, base_hp, max_hp, hp, intent, fx, gather_ends, log)
     values (r.party_id, ru ->> 'region', lead, mon.monster_id, mon.monster_name, rk, lv, hp, round(hp * (1 + (ru -> 'guard' ->> 'join')::numeric * (cnt - 1))), greatest(1, round(hp * mul)), v_intent, '{}'::jsonb, now(),
@@ -330,7 +332,7 @@ begin
       w := w || jsonb_build_object('lured', jsonb_build_object('phase', w -> 'phase', 'fought', coalesce((w ->> 'fought')::boolean, false)),
         'adds', jsonb_build_object('kind', 'lure', 'r', 1, 'age', 0, 'list', (select coalesce(jsonb_agg(jsonb_build_object('name', q.monster_name, 'h', k, 'hp', k, 'dmg', round(v_atk * (ru -> 'adds' ->> 'lure_atk')::numeric / 100))), '[]'::jsonb)
           from (select x.monster_name from public.world_region_monsters x where abs(x.min_level - lv) <= (ru -> 'pool' ->> 'span')::int and x.role in ('common', 'main') and x.monster_id <> mon.monster_id
-            order by random() limit (ru -> 'adds' ->> 'lure_min')::int + floor(random() * ((ru -> 'adds' ->> 'lure_max')::int - (ru -> 'adds' ->> 'lure_min')::int + 1))::int) q)));
+            order by random() limit greatest(1, round(((ru -> 'adds' ->> 'lure_min')::int + floor(random() * ((ru -> 'adds' ->> 'lure_max')::int - (ru -> 'adds' ->> 'lure_min')::int + 1))) * least(cnt, 4) / 4.0))::int) q)));
     end if;
     update public.world_bijang_runs set status = 'fight', fight_id = fid, well = w || jsonb_build_object('phase', 'fight', 'fought', gk <> 'lure' or coalesce((w ->> 'fought')::boolean, false)) - 'pick', updated_at = now() where run_id = p_run;
     perform public.world_pfight_start(fid, true);
