@@ -168,14 +168,12 @@ export function showMemDetail(box, m, o, onClose) {
   box.innerHTML = memDetailHtml(m, o);
   const x = box.querySelector('[data-md-close]'); if (x) x.onclick = onClose;
 }
-const memMobile = () => matchMedia('(max-width: 1099px)').matches;
 let popId = null, tapId = null, tapAt = 0, popEl = null, popBorn = 0;
 function memPopClose() { popId = null; popEl?.remove(); popEl = null; }
 if (typeof document !== 'undefined' && !window.__yhMemPop) {
   window.__yhMemPop = 1;
   document.addEventListener('pointerdown', () => { if (popEl && performance.now() - popBorn > 60) memPopClose(); }, true);
   document.addEventListener('click', e => {
-    if (!memMobile()) return;
     const b = e.target.closest('.raid-mem [data-pick]'); if (!b) return;
     const id = b.dataset.pick, t = performance.now();
     if (tapId === id && t - tapAt < 400) { popId = id; tapId = null; popBorn = t; } else { tapId = id; tapAt = t; }
@@ -190,11 +188,9 @@ function memPop(list, opts) {
   popEl.innerHTML = memDetailHtml(m, opts(m));
 }
 export function showSelected(box, list, sel, opts, onClose) {
-  if (memMobile()) { if (box) { box.hidden = true; box.innerHTML = ''; } memPop(list, opts); return null; }
-  const m = (list || []).find(x => x.id === sel);
-  const o = m && opts(m);
-  showMemDetail(box, m, o, onClose);
-  return m ? { sel: m.id, m, html: memDetailHtml(m, o), onClose } : null;
+  if (box) { box.hidden = true; box.innerHTML = ''; }
+  memPop(list, opts);
+  return null;
 }
 export const fightNums = m => [['준 피해', fmt.num(m.dmg || 0)], ['받은 피해', fmt.num(m.taken || 0)], ['회복', fmt.num(m.heal || 0)]];
 
