@@ -6653,12 +6653,12 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .raid-wrap .mem-top .wfx { width: 16px; height: 16px; }
 .raid-wrap .mem-top .wfx .wfx-g { width: 11px; height: 11px; filter: none; }
 @media (max-width: 1099px) {
-  .raid-wrap .raid-mem:not(:has(> li:nth-child(5))) .mem-top b { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; row-gap: 2px; white-space: normal; }
-  .raid-wrap .raid-mem:not(:has(> li:nth-child(5))) .mem-top .fx-icons { flex: 0 1 auto; display: flex; min-width: 0; }
-  .raid-wrap .raid-mem:not(:has(> li:nth-child(5))) .mem-top .wfx-row { margin: 0; gap: 3px; flex-wrap: wrap; }
+  .raid-wrap .raid-mem:not(:has(> li:nth-child(5))) .mem-top b { display: flex; flex-wrap: nowrap; align-items: center; column-gap: 4px; white-space: nowrap; overflow: hidden; }
+  .raid-wrap .raid-mem:not(:has(> li:nth-child(5))) .mem-top .fx-icons { flex: 0 1 auto; display: flex; min-width: 0; overflow: hidden; }
+  .raid-wrap .raid-mem:not(:has(> li:nth-child(5))) .mem-top .wfx-row { margin: 0; gap: 3px; flex-wrap: nowrap; padding: 3px 3px 2px 0; }
   .raid-wrap .raid-mem:has(> li:nth-child(5)) .mem-top .wfx-row { display: none; }
   .raid-wrap.playing .raid-mem:not(:has(> li:nth-child(5))) { max-height: none !important; overflow: visible !important; }
-  .raid-wrap .raid-mem:not(:has(> li:nth-child(5))) .mem-pick > .mem-top { padding-right: 28px; }
+  .raid-wrap .raid-mem:not(:has(> li:nth-child(5))) .mem-pick > .mem-top { padding-right: 18px; }
   .raid-wrap .raid-mem:not(:has(> li:nth-child(5))) .mem-top .wfx { width: 14px; height: 14px; border-radius: 2px; }
   .raid-wrap .raid-mem:not(:has(> li:nth-child(5))) .mem-top .wfx .wfx-g { width: 10px; height: 10px; }
   .raid-wrap .raid-mem:not(:has(> li:nth-child(5))) .mem-top .wfx::before { border-width: 4px 4px 0 0; }
@@ -6666,3 +6666,4 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 }
 .raid-wrap .mem-pick > .mem-st.now { color: var(--accent); }
 .raid-wrap .mem-pick > .mem-top b .pf-no { -webkit-text-stroke: 0; }
+.raid-wrap .mem-pick > .mem-st.bad { color: var(--bad); }
