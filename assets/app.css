@@ -5884,12 +5884,18 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .raid-wrap.playing .raid-members > .panel-body { padding: 0 0 4px !important; }
 }
 
-.mo-anchor { position: relative; height: 0; }
-.mo-anchor > .mo-gear { position: absolute; right: 4px; bottom: 2px; top: auto; }
+.raid-members:has(.mo-anchor) { position: relative; z-index: 2; }
+.mo-anchor { position: static; height: 0; }
+.raid-members .mo-anchor > .mo-gear { position: absolute; top: 7px; right: 8px; bottom: auto; }
+.raid-members > .panel-body:has(> .mo-anchor) > .raid-mem { padding-bottom: 0 !important; padding-right: 0 !important; }
+.raid-members:has(.mo-anchor) > .panel-head { padding-right: 34px; }
 @media (max-width: 1099px) {
-  .mo-anchor > .mo-gear { bottom: auto; top: 2px; right: 6px; }
-  .raid-wrap.playing .raid-members > .panel-body:has(> .mo-anchor) { padding-bottom: 20px !important; }
-  .raid-members > .panel-body:has(> .mo-anchor) { padding-bottom: 20px; }
+  .raid-wrap.playing .raid-members .mo-anchor > .mo-gear { top: auto; bottom: -17px; right: 2px; z-index: 4; width: 20px; height: 20px; background: var(--bg); }
+  .raid-wrap.playing .raid-members > .panel-body:has(> .mo-anchor) { padding-bottom: 4px !important; row-gap: 0 !important; }
+  .raid-wrap.playing .raid-members > .panel-body > .mo-anchor { display: contents; }
+  .raid-wrap.playing .raid-members:has(.mo-anchor) { overflow: visible !important; }
+  .raid-wrap.playing .raid-members > .panel-body > .mem-detail { margin-top: 8px; }
+  .raid-members > .panel-body:has(> .mo-anchor) { padding-bottom: 0; }
 }
 
 .guide2 { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; }
@@ -5952,5 +5958,8 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .gw-band > .gw-note.bad { color: var(--hp); }
 @media (max-width: 899px) {
   body:has(.raid-wrap.playing) .toasts { top: calc(var(--top-h, 56px) + 8px + env(safe-area-inset-top, 0px)); bottom: auto; }
-  body:has(.raid-wrap.playing) .toast { pointer-events: none; opacity: .9; }
+  body:has(.raid-wrap.playing) .toast { pointer-events: none; background: color-mix(in srgb, var(--surface-2) 62%, transparent); text-shadow: 0 0 3px var(--bg), 0 0 2px var(--bg); }
 }
+.du-core text { fill: #f0cf72; } .du-core.due text { fill: #ff7a6a; }
+.gg-scale-t { fill: #ff8a7a; }
+.dh-rift text { fill: #9cc0ff; } .dh-rift.due text { fill: #ff7a6a; }
