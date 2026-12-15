@@ -6013,3 +6013,9 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .raid-wrap.playing .hb-grid > .hb-cell { line-height: 1.1; }
   .raid-wrap.playing .hb-cell.sp-atk svg:not(.ico) { width: 22px; height: 22px; }
 }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .raid-wrap.playing .hb-grid > .hb-cell small, .raid-wrap.playing .hb-grid > .hb-cell.hb-item small { display: block !important; flex: none; font-size: calc(9px * var(--fz, 1)); line-height: 1; color: var(--muted); }
+  .raid-wrap.playing .hb-grid > .hb-cell.hb-item { flex-direction: column !important; gap: 1px !important; }
+  .raid-wrap.playing .hb-grid > .hb-cell.hb-item > b { flex-direction: column !important; gap: 1px !important; }
+  .raid-wrap.playing .hb-grid > .hb-cell.hb-act.primary small { color: color-mix(in srgb, var(--accent-ink) 75%, transparent); }
+}
