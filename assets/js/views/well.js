@@ -180,13 +180,14 @@ function draw() {
   const s = snap, c = store.character || {};
   if (s.lobby) { roomNode = null; roomStr = ''; el.innerHTML = `${head(s)}${lobbyHtml(s)}`; bind(); return; }
   const me = s.me || {}, ended = s.status === 'end', active = me.entered && !me.out && !ended;
-  const showRoom = !ended && !me.out;
+  const showRoom = !ended && (!me.out || me.out === 'fallen');
   const ui = uiOf(s), key = showRoom ? roomKey(s, ui) : '';
   const stat = (ic, txt, tip) => `<span ${tip ? `data-tip="${esc(tip)}"` : ''}>${icon(ic, 13)}${txt}</span>`;
   el.innerHTML = `${head(s)}<div class="wl-wrap">
     <section class="panel wl-main"><div class="panel-body">
       <div class="wr-stats">${stat('down', `${s.floor || 0}<small>/${s.bottom}층</small>`, `${s.start || 1}층에서 내려옴 · 바닥 ${s.bottom}층\n${WELL.floor}`)}${stat('flag', `쉼돌 ${s.state?.stone || 0}`, WELL.save)}${stat('token', fmt.num(s.state?.tokens || 0), WELL.token)}${active ? `<span class="${s.cursed >= (s.curse_cap || 3) - 1 ? 'bad' : ''}" data-tip="${esc(`${WELL.curseCap}\n${WELL.curseClear}`)}">${icon('bolt', 13)}${esc(WELL.curseLine(s.cursed || 0, s.curse_cap || 3))}</span>` : ''}${active && s.grow ? `<span class="bad" data-tip="${esc(WELL.grow)}">${icon('flame', 13)}${esc(WELL.growLine(s.grow))}</span>` : ''}${s.stance?.mine ? `<span data-tip="${esc(WELL.stanceFx(WELL.stances().find(x => x.k === s.stance.mine) || {}))}">${icon('shield', 13)}${esc(WELL.stanceLine(WELL.stances().find(x => x.k === s.stance.mine)))}</span>` : ''}
         ${active ? `<button type="button" class="wr-exit" id="wl-exit" title="우물을 나서기 · 쉼돌·도구·기운은 저장">${icon('logout', 14)}<span>나서기</span></button>` : ''}</div>
+      ${me.out === 'fallen' ? `<p class="hint warn">${icon('heart', 14)} ${esc(WELL.fallenMe)}</p>` : ''}
       ${showRoom ? `<div id="wr-slot"></div><p class="wr-cap">${capHtml(s)}</p>` : endHtml(s)}
       ${active && s.phase !== 'gather' ? handHtml(me, s, { flame: icon('flame', 14) }) : ''}
       ${(s.marks || []).length ? `<div class="wl-floor-marks"><p class="small muted">${icon('scroll', 13)} 이 층에 남은 표시 ${helpQ(WELL.mark, '남은 표시')}</p><ul class="wl-marks">${s.marks.map(m => `<li><span>${esc(m.words)}</span> <small class="muted">${esc(m.name)} · ${icon('heart', 11)}${m.votes}</small>
@@ -195,7 +196,7 @@ function draw() {
     <section class="panel"><header class="panel-head"><h2>${icon('users', 16)} 함께 내려간 이 ${(s.members || []).length}명</h2></header><div class="panel-body">
       <ul class="bj-mem wr-mem">${(s.members || []).map(m => `<li class="${m.id === c.owner_id ? 'me' : ''} ${m.out ? 'out' : ''}">
         <span class="bj-mn"><b>${esc(m.name)}</b>${m.leader ? `<small data-tip="길잡이 · 어귀에서 출발을 정합니다">${icon('crown', 12)}</small>` : ''}</span>
-        <small class="wr-mstat"><span>${esc(jobName(m.job))}</span><span data-tip="체력">${icon('heart', 11)}${m.hp}</span><span data-tip="우물 기운">${icon('spark', 11)}${m.aura}</span><span data-tip="손에 든 도구">${icon('bag', 11)}${m.tools}</span>${(m.cur || []).map(cc => `<span class="bad" data-tip="${esc(`${WELL.curse(cc.k).name} · ${cc.left}층 남음\n${WELL.curse(cc.k).desc || ''}`)}">${esc(WELL.curse(cc.k).name)}</span>${active && m.id !== c.owner_id && !me.untied && WELL.curse(cc.k).mate && !(me.cur || []).some(x => x.k === 'toad' || x.k === 'bound') ? `<button type="button" class="btn small" data-untie="${esc(`${m.id}|${cc.k}`)}" data-tip="풀어 주기 · 층마다 한 사람">풀기</button>` : ''}`).join('')}${m.out ? `<span class="bad">${esc(WELL.out[m.out] || m.out)}</span>` : ''}${m.here ? '' : '<span class="muted">자리 비움</span>'}</small></li>`).join('')}</ul></div></section>
+        <small class="wr-mstat"><span>${esc(jobName(m.job))}</span><span data-tip="체력">${icon('heart', 11)}${m.hp}</span><span data-tip="우물 기운">${icon('spark', 11)}${m.aura}</span><span data-tip="손에 든 도구">${icon('bag', 11)}${m.tools}</span>${(m.cur || []).map(cc => `<span class="bad" data-tip="${esc(`${WELL.curse(cc.k).name} · ${cc.left}층 남음\n${WELL.curse(cc.k).desc || ''}`)}">${esc(WELL.curse(cc.k).name)}</span>${active && m.id !== c.owner_id && !me.untied && WELL.curse(cc.k).mate && !(me.cur || []).some(x => x.k === 'toad' || x.k === 'bound') ? `<button type="button" class="btn small" data-untie="${esc(`${m.id}|${cc.k}`)}" data-tip="풀어 주기 · 층마다 한 사람">풀기</button>` : ''}`).join('')}${m.out ? `<span class="bad">${esc(WELL.out[m.out] || m.out)}</span>` : ''}${active && m.out === 'fallen' ? `<button type="button" class="btn small primary" data-raise="${esc(m.id)}" ${s.phase === 'fight' ? `disabled title="${esc(WELL.raiseFight)}"` : `data-tip="${esc(WELL.raise)}"`}>일으키기</button>` : ''}${m.here ? '' : '<span class="muted">자리 비움</span>'}</small></li>`).join('')}</ul></div></section>
     <section class="panel"><header class="panel-head"><h2>${icon('scroll', 16)} 기록</h2></header><div class="panel-body">
       <ol class="raid-log bj-log">${[...(s.log || [])].reverse().map(l => logRow('no-time', esc(l))).join('') || '<li class="muted">아직 기록이 없습니다.</li>'}</ol></div></section></div>`;
   const slot = $('#wr-slot', el);
@@ -348,6 +349,7 @@ function bind() {
   $$('[data-offer]', el).forEach(b => b.onclick = async () => { const d = await chooseDrop(b); if (d === null) return; run(b, () => a('pick', { tool: b.dataset.offer, ...(d ? { drop: d } : {}) })); });
   $$('[data-take]', el).forEach(b => b.onclick = async () => { const d = await chooseDrop(b); if (d === null) return; run(b, () => a('swap', { take: b.dataset.take, ...(d ? { drop: d } : {}) })); });
   $$('[data-untie]', el).forEach(b => b.onclick = () => { const [target, k] = b.dataset.untie.split('|'); run(b, () => a('untie', { target, k })); });
+  $$('[data-raise]', el).forEach(b => b.onclick = () => run(b, () => a('raise', { uid: b.dataset.raise })));
   $$('[data-vote]', el).forEach(b => b.onclick = () => run(b, () => act('world_well_act', { p_act: 'vote', p_arg: { id: Number(b.dataset.vote), run: rid } })));
 }
 

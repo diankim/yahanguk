@@ -156,6 +156,29 @@ begin
 
   if not me.entered or mw ->> 'out' is not null then raise exception '이 우물 길에서 이미 빠졌습니다.'; end if;
 
+  if p_act = 'raise' then
+    tu := (p_arg ->> 'uid')::uuid;
+    select b.* into m from public.world_bijang_members b where b.run_id = p_run and b.owner_id = tu;
+    if not found or m.well ->> 'out' is distinct from 'fallen' then raise exception '일으킬 동료가 아닙니다.'; end if;
+    if r.status = 'fight' or r.fight_id is not null then raise exception '싸우는 동안에는 쓰러진 동료를 일으킬 수 없습니다. 싸움이 끝난 뒤 이 층을 넘기기 전에 일으키세요.' using hint = 'raise_fight'; end if;
+    if (select job_key from public.world_characters where owner_id = p_uid) = any(array(select jsonb_array_elements_text(ru -> 'heal_jobs'))) and coalesce((mw ->> 'raised')::int, 0) <> (w ->> 'floor')::int then
+      update public.world_bijang_members set well = well || jsonb_build_object('raised', (w ->> 'floor')::int) where run_id = p_run and owner_id = p_uid;
+      t := jsonb_build_object('how', 'skill');
+    else
+      hand := coalesce(mw -> 'hand', '[]'::jsonb);
+      if not hand ? 'feather' then raise exception '되살림 깃이 있어야 일으킬 수 있습니다(의무관·진법가는 층마다 한 번 깃 없이 일으킴).' using hint = 'raise_need'; end if;
+      if cu ? 'bound' then raise exception '손이 묶여 깃을 쓸 수 없습니다.'; end if;
+      if 'seal' = any(mon) then raise exception '봉한 물 — 이 층에서는 깃을 쓸 수 없습니다.'; end if;
+      hand := (select coalesce(jsonb_agg(x order by o), '[]'::jsonb) from jsonb_array_elements_text(hand) with ordinality z(x, o) where o <> (select min(o2) from jsonb_array_elements_text(hand) with ordinality z2(x2, o2) where x2 = 'feather'));
+      update public.world_bijang_members set well = well || jsonb_build_object('hand', hand) where run_id = p_run and owner_id = p_uid;
+      t := jsonb_build_object('how', 'feather');
+    end if;
+    update public.world_bijang_members set well = (well - 'out') - 'fell' where run_id = p_run and owner_id = tu;
+    update public.world_characters set health = (num ->> 'feather')::int, downed_at = null, updated_at = now() where owner_id = tu;
+    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) ' || case when t ->> 'how' = 'skill' then '손을 써서' else '되살림 깃을 태워' end || ' 쓰러진 ' || m.name || '을(를) 일으켰다(체력 ' || (num ->> 'feather') || ').'));
+    return;
+  end if;
+
   if p_act = 'trap_go' then
     if w ->> 'phase' <> 'trap' then return; end if;
     if 'tide_trap' = any(tg) then

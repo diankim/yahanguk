@@ -142,6 +142,7 @@ begin
   end if;
 
   if p_step = 'enter' then
+    perform public.world_well_fallen(p_run, (p_arg ->> 'floor')::int);
     t := p_arg;
     n := (t ->> 'floor')::int;
     w := (w - 'trap' - 'lock' - 'mimic' - 'next' - 'acts' - 'revived' - 'shown' - 'reveal' - 'called' - 'boss' - 'rest' - 'skip' - 'pz' - 'more' - 'lost' - 'gm' - 'failed'
@@ -580,12 +581,25 @@ begin
       perform public.world_bijang_say(p_run, jsonb_build_array(m.name || ' · 되살림 깃이 타올라 다시 일어섰다.'));
       return jsonb_build_object('alive', true, 'feather', true);
     end if;
+    if exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and b.owner_id <> u) then
+      update public.world_bijang_members set well = well || jsonb_build_object('out', 'fallen', 'fell', (w ->> 'floor')::int) where run_id = p_run and owner_id = u;
+      update public.world_characters set health = 0, updated_at = now() where owner_id = u;
+      if r.fight_id is not null then
+        update public.world_pfight_members set out_reason = 'down' where fight_id = r.fight_id and owner_id = u and out_reason is null;
+        update public.world_active_encounters set fled = true, result = coalesce(result, jsonb_build_object('outcome', 'defeat'))
+         where owner_id = u and not defeated and not coalesce(fled, false) and coalesce((pfx ->> 'well')::boolean, false);
+      end if;
+      perform public.world_bijang_say(p_run, jsonb_build_array(m.name || '이(가) 쓰러져 물가에 누웠다. 싸움이 끝난 뒤 이 층을 넘기기 전에 일으켜야 한다.'));
+      return jsonb_build_object('alive', false, 'fallen', true);
+    end if;
+    perform public.world_well_fallen(p_run, null);
     perform public.world_well_floor(p_run, 'out', jsonb_build_object('uid', u, 'why', 'down'));
     return jsonb_build_object('alive', false);
   end if;
 
   if p_step = 'end' then
     if r.status = 'end' then return null; end if;
+    perform public.world_well_fallen(p_run, null);
     if p_arg ->> 'result' = 'bottom' then
       for m in select b.* from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null loop
         select * into st from public.world_well_state where owner_id = m.owner_id for update;
@@ -616,4 +630,15 @@ begin
     return null;
   end if;
   return null;
+end $f$;
+
+create or replace function public.world_well_fallen(p_run uuid, p_floor int)
+ returns void language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
+declare m record;
+begin
+  for m in select b.owner_id from public.world_bijang_members b where b.run_id = p_run and b.well ->> 'out' = 'fallen'
+      and (p_floor is null or coalesce((b.well ->> 'fell')::int, 0) < p_floor) loop
+    update public.world_bijang_members set well = (well - 'out') - 'fell' where run_id = p_run and owner_id = m.owner_id;
+    perform public.world_well_floor(p_run, 'out', jsonb_build_object('uid', m.owner_id, 'why', 'down', 'last', false));
+  end loop;
 end $f$;

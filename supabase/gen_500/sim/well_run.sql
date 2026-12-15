@@ -140,6 +140,15 @@ begin
   select job_key, health into j, hp from public.world_characters where owner_id = u;
   tank := public.yh_bot_role(j) = 'tank';
   if p_pol = 'none' then return 0; end if;
+  if r.status <> 'fight' and r.fight_id is null and mw ->> 'out' is null then
+    for k in select b.owner_id::text from public.world_bijang_members b where b.run_id = p_run and b.well ->> 'out' = 'fallen' loop
+      if (j = any(array(select jsonb_array_elements_text(public.world_well_rules() -> 'heal_jobs'))) and coalesce((mw ->> 'raised')::int, 0) <> (w ->> 'floor')::int)
+         or coalesce(mw -> 'hand', '[]'::jsonb) ? 'feather' then
+        if public.yh_w_try(u, 'raise', jsonb_build_object('run', p_run, 'uid', k)) is null then n := n + 1; end if;
+        select well into mw from public.world_bijang_members where run_id = p_run and owner_id = u;
+      end if;
+    end loop;
+  end if;
   if r.status = 'fight' and jsonb_typeof(w -> 'gm') = 'object' and not coalesce((w -> 'gm' ->> 'clear')::boolean, false) and w -> 'gm' -> 'list' ->> (w -> 'gm' ->> 'i')::int = 'name'
      and coalesce((w -> 'gm' ->> 'called')::int, 0) < (w -> 'gm' ->> 'at')::int and not coalesce(mw -> 'cur', '{}'::jsonb) ? 'toad'
      and (select f.round from public.world_pfights f where f.fight_id = r.fight_id) between (w -> 'gm' ->> 'at')::int and (w -> 'gm' ->> 'due')::int
