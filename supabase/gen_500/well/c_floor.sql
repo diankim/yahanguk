@@ -308,8 +308,9 @@ begin
     end loop;
     insert into public.world_bijang_fights(fight_id, run_id, room) values (fid, p_run, coalesce((w ->> 'floor')::int, 0));
     if gk = 'lure' then
+      k := hp / 2;
       w := w || jsonb_build_object('lured', jsonb_build_object('phase', w -> 'phase', 'fought', coalesce((w ->> 'fought')::boolean, false)),
-        'adds', jsonb_build_object('kind', 'lure', 'r', 1, 'age', 0, 'list', (select coalesce(jsonb_agg(jsonb_build_object('name', q.monster_name, 'h', hp / 2, 'hp', hp / 2, 'dmg', round(v_atk * (ru -> 'adds' ->> 'lure_atk')::numeric / 100))), '[]'::jsonb)
+        'adds', jsonb_build_object('kind', 'lure', 'r', 1, 'age', 0, 'list', (select coalesce(jsonb_agg(jsonb_build_object('name', q.monster_name, 'h', k, 'hp', k, 'dmg', round(v_atk * (ru -> 'adds' ->> 'lure_atk')::numeric / 100))), '[]'::jsonb)
           from (select x.monster_name from public.world_region_monsters x where abs(x.min_level - lv) <= (ru -> 'pool' ->> 'span')::int and x.role in ('common', 'main') and x.monster_id <> mon.monster_id
             order by random() limit (ru -> 'adds' ->> 'lure_min')::int + floor(random() * ((ru -> 'adds' ->> 'lure_max')::int - (ru -> 'adds' ->> 'lure_min')::int + 1))::int) q)));
     end if;

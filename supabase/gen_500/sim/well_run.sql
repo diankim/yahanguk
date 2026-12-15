@@ -137,7 +137,7 @@ begin
   select job_key, health into j, hp from public.world_characters where owner_id = u;
   tank := public.yh_bot_role(j) = 'tank';
   if p_pol = 'none' then return 0; end if;
-  if r.status = 'fight' and jsonb_typeof(w -> 'gm') = 'object' and not coalesce((w -> 'gm' ->> 'clear')::boolean, false) and (w -> 'gm' -> 'list' ->> (w -> 'gm' ->> 'i')::int = 'name' or public.world_well_rules() -> 'gm' -> (w -> 'gm' -> 'list' ->> (w -> 'gm' ->> 'i')::int) -> 'need' ->> 't' = 'call')
+  if r.status = 'fight' and jsonb_typeof(w -> 'gm') = 'object' and not coalesce((w -> 'gm' ->> 'clear')::boolean, false) and w -> 'gm' -> 'list' ->> (w -> 'gm' ->> 'i')::int = 'name'
      and coalesce((w -> 'gm' ->> 'called')::int, 0) < (w -> 'gm' ->> 'at')::int and not coalesce(mw -> 'cur', '{}'::jsonb) ? 'toad'
      and (select f.round from public.world_pfights f where f.fight_id = r.fight_id) between (w -> 'gm' ->> 'at')::int and (w -> 'gm' ->> 'due')::int
      and (not ('fog' = any(public.world_well_on(w)) and not coalesce((w ->> 'shown')::boolean, false) and not coalesce((w ->> 'reveal')::boolean, false))
@@ -212,7 +212,7 @@ end $f$;
 
 create or replace function public.yh_w_pickact(na jsonb, skill_ok boolean, itm text, mo boolean) returns text language sql stable as $f$
   select x from jsonb_array_elements_text(na) with ordinality z(x, o)
-   where x in ('guard', 'attack') or (x = 'skill' and skill_ok) or (x = 'item' and itm is not null and not mo)
+   where x in ('guard', 'attack', 'call', 'back', 'hold', 'counter') or (x = 'skill' and skill_ok) or (x = 'item' and itm is not null and not mo)
    order by o limit 1
 $f$;
 
@@ -257,7 +257,9 @@ begin
     elsif see and (public.world_well_rules() -> 'gm' -> gk) ? 'need' then
       nd := public.world_well_rules() -> 'gm' -> gk -> 'need';
       nt := nd ->> 't'; na := coalesce(nd -> 'acts', '[]'::jsonb); mo := coalesce((mw -> 'arm' ->> 'morph')::boolean, false);
-      if nt = 'tgt' and gm ->> 'tgt' = u::text and f.round between (gm ->> 'at')::int and (gm ->> 'due')::int then
+      if nt in ('call', 'doom') and f.round between (gm ->> 'at')::int and (gm ->> 'due')::int and coalesce((gm ->> 'called')::int, 0) < (gm ->> 'at')::int and not coalesce(mw -> 'cur', '{}'::jsonb) ? 'toad' then
+        act := 'call'; lockact := true;
+      elsif nt = 'tgt' and gm ->> 'tgt' = u::text and f.round between (gm ->> 'at')::int and (gm ->> 'due')::int then
         if not na ? act then act := coalesce(public.yh_w_pickact(na, skill_ok, itm, mo), act); end if; lockact := true;
       elsif nt = 'tgt_not' and gm ->> 'tgt' = u::text and f.round = (gm ->> 'due')::int then
         if na ? act then act := coalesce(public.yh_w_pickact('["attack", "skill", "item", "guard"]'::jsonb - array(select jsonb_array_elements_text(na)), skill_ok, itm, mo), act); end if; lockact := true;

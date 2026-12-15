@@ -115,6 +115,10 @@ end $f$;
 create or replace function public.yh_w_fact(u uuid, fid uuid, p_act text, p_item text) returns text language plpgsql as $f$
 begin
   perform public.yh_w_as(u);
+  if p_act in ('call', 'back', 'hold', 'counter') then
+    perform public.world_well_act('call', jsonb_build_object('run', (select bf.run_id from public.world_bijang_fights bf where bf.fight_id = fid), 'k', p_act));
+    return null;
+  end if;
   perform public.world_pfight_act(fid, p_act, p_item);
   return null;
 exception when others then return sqlerrm;

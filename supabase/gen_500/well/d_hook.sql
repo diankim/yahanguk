@@ -124,7 +124,7 @@ begin
         end if;
       end loop;
       if (gp -> 'hit' ->> 'heal')::int > 0 then
-        update public.world_pfights set hp = least(max_hp, hp + round(max_hp * (gp -> 'hit' ->> 'heal')::numeric / 100)) where fight_id = p_fight;
+        update public.world_pfights pf set hp = least(pf.max_hp, pf.hp + round(max_hp * (gp -> 'hit' ->> 'heal')::numeric / 100)) where fight_id = p_fight;
         update public.world_active_encounters e set current_hp = x.hp from public.world_pfights x where x.fight_id = p_fight and e.owner_id in (select owner_id from public.world_pfight_members where fight_id = p_fight and out_reason is null);
       end if;
       if gk2 = 'name' then
@@ -175,7 +175,7 @@ begin
       g := g || jsonb_build_object('pr', f.round);
       update public.world_bijang_runs set well = jsonb_set(well, '{gm,pr}', to_jsonb(f.round)) where run_id = rid;
       if g ->> 'pas' = 'regen' and f.hp < f.max_hp and f.round > 1 then
-        update public.world_pfights set hp = least(max_hp, hp + round(max_hp * (gp ->> 'pct')::numeric / 100)) where fight_id = p_fight;
+        update public.world_pfights pf set hp = least(pf.max_hp, pf.hp + round(max_hp * (gp ->> 'pct')::numeric / 100)) where fight_id = p_fight;
         lines := lines || jsonb_build_array(replace(gp ->> 'line', '{who}', f.monster_name || '의'));
       elsif g ->> 'pas' = 'charge' and f.round = 1 then
         select pm.owner_id into tgt from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null order by random() limit 1;
