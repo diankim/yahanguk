@@ -293,6 +293,8 @@ import gen_skill
 out += gen_skill.SQL
 w(open(os.path.join(HERE, '..', '..', 'gen_portrait', 'items.sql'), encoding='utf-8').read())
 w(open(os.path.join(HERE, 'lantern_bonus.sql'), encoding='utf-8').read())
+w(open(os.path.join(HERE, 'task_more.sql'), encoding='utf-8').read())
+w("select public.world_quest_label_refresh();")
 if errors:
     print('\n'.join('오류: ' + e for e in errors))
     sys.exit(1)

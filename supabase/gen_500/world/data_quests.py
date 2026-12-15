@@ -156,6 +156,18 @@ def task(piece, ch, sc):
     if m: return {'t': 'lantern', 'r': [place(m.group(1))], 'n': int(m.group(2))}
     m = re.match(r'^(.+?)에서 교역품 (\d+) 팔기$', p)
     if m: return {'t': 'tradesale', 'r': [place(m.group(1))], 'n': int(m.group(2))}
+    m = re.match(r'^큰 짐승에게 먹이 주기$', p)
+    if m: return {'t': 'beast', 'k': 'feed', 'n': 1}
+    m = re.match(r'^큰 짐승 타고 가기$', p)
+    if m: return {'t': 'beast', 'k': 'ride', 'n': 1}
+    m = re.match(r'^큰 짐승 동무 유치원에 동무 맡기기$', p)
+    if m: return {'t': 'beast', 'k': 'kinder', 'n': 1}
+    m = re.match(r'^동무 마실 보내기$', p)
+    if m: return {'t': 'masil', 'n': 1}
+    m = re.match(r'^깊은 우물에 들어가기$', p)
+    if m: return {'t': 'well', 'n': 1}
+    m = re.match(r'^마을 일 돕기$', p)
+    if m: return {'t': 'village', 'n': 1}
     m = re.match(r'^나루 잔칫상에 요리 (\d+) 올리기$', p)
     if m: return {'t': 'hfeast', 'n': int(m.group(1))}
     m = re.match(r'^(.+?) 잔칫상에 요리 (\d+) 올리기$', p)
