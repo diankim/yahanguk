@@ -272,7 +272,7 @@ begin
     if gk in ('elite', 'boss') then
       sn := coalesce(nullif(p_arg -> 'sigd', 'null'::jsonb), public.world_well_sigs(ru, mon.monster_name, n, rk = 'guardian'));
       gl := sn -> 'list';
-      gkc := (ru -> 'gk' -> gk) || jsonb_build_object('limit', 2 * jsonb_array_length(gl) + (ru -> 'gk' -> gk ->> 'limit')::int - 2);
+      gkc := (ru -> 'gk' -> gk) || jsonb_build_object('limit', (select coalesce(sum(1 + coalesce((ru -> 'gm' -> q ->> 'span')::int, 1)), 0)::int from jsonb_array_elements_text(gl) q) + (ru -> 'gk' -> gk ->> 'limit')::int - 2);
     elsif ru -> 'gk' ? gk then
       gkc := ru -> 'gk' -> gk;
       select jsonb_agg(q) into gl from (select q from jsonb_array_elements_text(gkc -> 'pool') q order by random() limit (gkc ->> 'n')::int) z;

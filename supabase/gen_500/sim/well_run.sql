@@ -263,8 +263,8 @@ begin
         act := coalesce(public.yh_w_pickact(case when gm ->> 'tgt' = u::text then nd -> 'tgt' else nd -> 'rest' end, skill_ok, itm, mo), act); lockact := true;
       elsif nt = 'pair' and f.round = (gm ->> 'due')::int then
         act := coalesce(public.yh_w_pickact(case when gm ->> 'tgt' = u::text then nd -> 'tgt' else nd -> 'rest' end, skill_ok, itm, mo), act); lockact := true;
-      elsif nt = 'seq' and f.round in ((gm ->> 'at')::int, (gm ->> 'due')::int) then
-        act := coalesce(public.yh_w_pickact(case when f.round = (gm ->> 'at')::int then nd -> 'first' else nd -> 'then' end, skill_ok, itm, mo), act); lockact := true;
+      elsif nt = 'seq' and f.round in ((gm ->> 'due')::int - 1, (gm ->> 'due')::int) then
+        act := coalesce(public.yh_w_pickact(case when f.round < (gm ->> 'due')::int then nd -> 'first' else nd -> 'then' end, skill_ok, itm, mo), act); lockact := true;
       elsif nt = 'distinct' and f.round = (gm ->> 'due')::int then
         dacts := coalesce(gm -> 'acts' -> (gm ->> 'due'), '{}'::jsonb);
         act := coalesce((select x from unnest(array['attack', 'guard', 'back', 'hold', 'counter', 'call']) x where not exists (select 1 from jsonb_each_text(dacts) v where v.value = x) limit 1), act); lockact := true;

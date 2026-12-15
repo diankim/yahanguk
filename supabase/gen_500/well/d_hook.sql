@@ -90,7 +90,7 @@ begin
         when 'call' then coalesce((g ->> 'called')::int, 0) between ga and gd
         when 'adds' then true
         when 'split' then not exists (select 1 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null and not case when pm.owner_id::text = g ->> 'tgt' then gp -> 'need' -> 'tgt' else gp -> 'need' -> 'rest' end ? coalesce(gacts ->> pm.owner_id::text, 'guard'))
-        when 'seq' then not exists (select 1 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null and (not (gp -> 'need' -> 'first') ? coalesce(g -> 'acts' -> ga::text ->> pm.owner_id::text, 'guard') or not (gp -> 'need' -> 'then') ? coalesce(gacts ->> pm.owner_id::text, 'guard')))
+        when 'seq' then not exists (select 1 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null and (not (gp -> 'need' -> 'first') ? coalesce(g -> 'acts' -> (gd - 1)::text ->> pm.owner_id::text, 'guard') or not (gp -> 'need' -> 'then') ? coalesce(gacts ->> pm.owner_id::text, 'guard')))
         when 'distinct' then (select count(distinct coalesce(gacts ->> pm.owner_id::text, 'guard')) = count(*) from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null)
         when 'pair' then g ->> 'tgt' is null or not exists (select 1 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null and pm.owner_id::text = g ->> 'tgt')
           or ((gp -> 'need' -> 'tgt') ? coalesce(gacts ->> (g ->> 'tgt'), 'guard')
@@ -228,7 +228,7 @@ begin
       g := g || jsonb_build_object('said', f.round);
       if gp -> 'need' ->> 't' = 'adds' and f.round = (g ->> 'at')::int and not w ? 'adds' then
         ad := jsonb_build_object('kind', gk2, 'r', f.round, 'age', 0, 'list', (select jsonb_agg(jsonb_build_object('name', ru -> 'adds' ->> 'boss_name',
-            'h', round(f.max_hp * (ru -> 'adds' ->> 'hp_pct')::numeric / 100), 'hp', round(f.max_hp * (ru -> 'adds' ->> 'hp_pct')::numeric / 100), 'dmg', (ru -> 'adds' ->> 'dmg')::int))
+            'h', greatest(1, round(f.max_hp * (ru -> 'adds' ->> 'hp_pct')::numeric / 100)), 'hp', greatest(1, round(f.max_hp * (ru -> 'adds' ->> 'hp_pct')::numeric / 100)), 'dmg', (ru -> 'adds' ->> 'dmg')::int))
           from generate_series(1, (select count(*)::int from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null) + (ru -> 'adds' ->> 'n_extra')::int)));
         w := w || jsonb_build_object('adds', ad);
         update public.world_bijang_runs set well = well || jsonb_build_object('adds', ad) where run_id = rid;

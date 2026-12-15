@@ -54,7 +54,7 @@ PAS={
 BS={
  'adds': S('새끼 부르기',2,1,'{who} 물속에서 새끼들을 불러낸다.','새끼들이 물 위로 몰려 올라온다!',A('adds'),H('none',0),'새끼들이 우두머리 곁을 둘러쌌다.','새끼들이 우두머리 곁을 둘러쌌다.',boss=True),
  'adds_wipe': S('새끼 떼',3,101,'{who} 물속에서 새끼 떼를 불러낸다.','새끼 떼가 물 위로 몰려 올라온다!',A('adds'),H('none',0),'새끼 떼가 우두머리 곁을 둘러쌌다.','새끼 떼가 우두머리 곁을 둘러쌌다.',boss=True),
- 'field': S('끓는 웅덩이',2,1,'{who} 한 사람의 발밑에 넓은 웅덩이를 편다.','웅덩이가 끓는다!',A('tgt','item','skill'),H('tgt',55),'웅덩이를 벗어났다.','웅덩이 위에서 물이 끓어 살을 파고들었다.',tgt=True,boss=True),
+ 'field': S('끓는 웅덩이',2,1,'{who} 한 사람의 발밑에 넓은 웅덩이를 편다.','웅덩이가 끓는다!',A('tgt','back','item'),H('tgt',55),'웅덩이를 벗어났다.','웅덩이 위에서 물이 끓어 살을 파고들었다.',tgt=True,boss=True),
  'push': S('밀쳐 내기',2,1,'{who} 커다란 물덩이를 모은다.','물덩이가 터지며 모두를 밀쳐 낸다!',A('all','guard'),H('bad',40,curse='heavy'),'모두 발을 디디고 버텼다.','밀려난 이들이 벽에 부딪혔다.',boss=True),
  'fear': S('검은 물안개',2,1,'{who} 배 밑으로 검은 안개가 피어오른다.','안개가 방을 덮는다!',A('all','hold'),H('bad',35,curse='bound'),'안개를 들이마신 사람이 없었다.','안개를 들이마신 이들이 손을 놓았다.',boss=True),
  'blast': S('큰 폭발',3,1,'{who} 온몸의 물을 한 점으로 모으기 시작한다.','한 점으로 모인 물이 터지려 한다!',A('call'),H('all',60),'이름을 불러 기운을 끊었다.','큰 폭발이 모두를 휩쓸었다.',boss=True),
@@ -73,14 +73,14 @@ KITS=[
  ['adds','heavy','ring','field','death'],
 ]
 y=obj({'sig':{**SIG,**BS},'pas':PAS,'kits':{'list':KITS,'deep_swap':{'adds':'adds_wipe'},'deep_add':['gaze','lull','stun','pull','gaze','stun','lull','gaze','stun',''],'shallow_swap':{'poison':'field','pull':'push','death':'blast','para':'fear','jeer':'fear'}},
-       'adds':{'n_extra':1,'hp_pct':5,'dmg':12,'limit':4,'boom':20,'lure_min':2,'lure_max':3,'lure_atk':50,'boss_name':'새끼','bite':'{n}이(가) 달려들어 {tgt}을(를) 물어뜯었다.','boom_line':'남은 {name} {n}마리가 한꺼번에 터졌다!','wipe_line':'남은 {name} 떼가 한데 모여 모두를 집어삼켰다!','down':'{name} 하나를 쓰러뜨렸다(남은 {n}).','block':'공격이 {name}에게 가로막혔다.','clear':'곁을 지키던 무리를 모두 쓰러뜨렸다.'},
+       'adds':{'n_extra':1,'hp_pct':0,'dmg':12,'limit':4,'boom':20,'lure_min':2,'lure_max':3,'lure_atk':50,'boss_name':'새끼','bite':'{n}이(가) 달려들어 {tgt}을(를) 물어뜯었다.','boom_line':'남은 {name} {n}마리가 한꺼번에 터졌다!','wipe_line':'남은 {name} 떼가 한데 모여 모두를 집어삼켰다!','down':'{name} 하나를 쓰러뜨렸다(남은 {n}).','block':'공격이 {name}에게 가로막혔다.','clear':'곁을 지키던 무리를 모두 쓰러뜨렸다.'},
        'sp':{'call':{'name':'이름 부르기','line':'동료들의 이름을 또렷이 불렀다.','tip':'내 차례에 공격·방어 대신 동료들의 이름을 부릅니다.'},'back':{'name':'물러서기','line':'뒤로 물러서 거리를 벌렸다.','tip':'내 차례에 공격·방어 대신 뒤로 물러섭니다.'},'hold':{'name':'숨 참기','line':'숨을 참고 눈을 질끈 감았다.','tip':'내 차례에 공격·방어 대신 숨을 참고 눈을 감습니다.'},'counter':{'name':'맞받아치기','line':'틈을 노려 맞받아쳤다.','cut':50,'tip':'내 차례에 틈을 노려 칩니다. 평소 공격보다 약합니다.'}},
        'roster':{'n':10,'span':6,'deep':101,'deep_mul':1.5,'sigs':[[1,1],[51,2],[151,3]],'pas_pct':45,'recent':60,'preb_now':50}})
 y2=obj({'mech_from':{'mimic':1,'lock':1,'trap':1,'bridge':1,'slide':1,'plates':11,'fork':21,'dark':21,'sluice':31,'tablet':41,'mirror':61,
                     'fast':21,'poison':21,'tide':31,'fog':41,'stagnant':51,'suffocate':51,'drought':61,'echo':71,'shadow':81,'blur':91,'revive':101,'reverse':121,'collapse':141},
        'gm_wipe_lo':40,
        'worst':{'from':181,'to':190},
-       'tools_add':{'haze':{'name':'요기 흐리기','use':'once','pct':60,'desc':'싸우는 요괴의 요기를 흐려 체력·공격을 크게 깎고 품은 수법을 흩는다(우두머리 빼고).'},
+       'tools_add':{'incense':{'off':['poison'],'use':'floor','cure':['toad','frail','grudge'],'name':'정화 향','desc':'그 층의 독기를 지우고, 내 「두꺼비」·「약해짐」·「앙심」을 푼다(두꺼비여도 쓸 수 있음).'},'haze':{'name':'요기 흐리기','use':'once','pct':60,'desc':'싸우는 요괴의 요기를 흐려 체력·공격을 크게 깎고 품은 수법을 흩는다(우두머리 빼고).'},
                     'ebb':{'name':'요기 줄이기','use':'once','desc':'다음 층으로 올라오는 요기를 잦아들게 해 파수꾼 하나와 수법 하나를 줄인다.'}},
        'pool_add':{'silver':['ebb'],'gold':['haze']},
        'tool_from':{'haze':21,'ebb':21,'cake':1,'spring':1,'bell':1,'water':1,'thread':1,'stake':1,'rope':1,'mirror':1,'incense':1,'might':1,'steel':1,'clearw':1,
