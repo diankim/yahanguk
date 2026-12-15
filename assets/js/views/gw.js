@@ -1,9 +1,9 @@
 import { rpc, store, esc, icon, fmt, $, $$, toast, nameOf, spOf, myWeaponStyle, openLayer, JOB_ORDER } from '../core.js';
 import { fightFx } from '../inkfx.js';
-import { GW_DAILY, UG_RESULT, SEA_BOSS, BOT } from '../rules.js';
+import { GW_DAILY, UG_RESULT, SEA_BOSS, BOT, BAD_TIP, MEM_ORDER } from '../rules.js';
 import { loading, errorBox, chip } from './common.js';
-import { spearRing, spearInner, spearTitle, isSpear, memTok } from './fightui.js';
-import { byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemListHtml, itemGroups, itemTray, resultBox,
+import { spearRing, spearInner, spearTitle, isSpear, memTok, TOP_BAND, weakIcon, badIcon, openMemberOrder } from './fightui.js';
+import { hudMeter, hudClear, byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemListHtml, itemGroups, itemTray, resultBox,
   reloadCharacter, ammoHtml, ammoWarn, settleFight, tickUntil, serverClock, mobileLog, newestFirst, keepLogScroll, logRow, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, askPartySize, partyHere, drawLater } from './fightui.js';
 import { clearFightNotes } from '../settings.js';
 import { bgroup, bclear } from '../rtb.js';
@@ -14,9 +14,10 @@ import { GAMEDATA as GD } from '../gamedata.js';
 import { hexOn, hexBoard, hexGim } from './gw_hex.js';
 import { seaOn, seaBoard, seaGim, seaMemTag, seaState, seaFell, seaDue, seaMoves, mbOn } from './gw_sea.js';
 import { mkugCells, mkugMimic, mkugMemTag, mkugGim, mkugCue } from './gw_mkug.js';
-import { telSnap, telPlay } from './telfx.js';
+import { telSnap, telPlay, TEL_DEFS, telWave } from './telfx.js';
 import { jobIcon } from '../jobicon.js';
 import { portraitImg } from '../portrait_book.js';
+import { mountHotbar, unmountHotbar } from '../hotbar.js';
 
 const BOSS = {
   gwiheo: { name: '귀허의 주인', arc: '본편 · 요인록', place: '귀허', PHASE: { 1: '두 얼굴', 2: '사슬 넷', 3: '이름 빼앗기', 4: '귀허의 소용돌이' }, last: '소용돌이', mechs: ['chain', 'name', 'vortex'],
@@ -86,7 +87,7 @@ export async function render(root, sub) {
   clearInterval(tick); tick = setInterval(countdown, 250);
   await refresh();
 }
-export function destroy() { el?.classList.remove('mk-live'); document.body.classList.remove('fight-wide', 'hud-peek'); rtWatch(true); clearTimeout(timer); clearInterval(tick); unfitFight(); hideTip(); tray.close(); el = null; }
+export function destroy() { hudClear(); unmountHotbar(el); el?.classList.remove('mk-live'); document.body.classList.remove('fight-wide', 'hud-peek'); rtWatch(true); clearTimeout(timer); clearInterval(tick); unfitFight(); hideTip(); tray.close(); el = null; }
 const HEAL_ITEMS = GW_HEAL;
 window.addEventListener('yh-battle-item', e => {
   const f = snap?.fight;
@@ -171,12 +172,11 @@ function roundBand(s) {
   const chosen = (s.members || []).filter(m => !m.out && !m.resting && m.acted).length, alive = (s.members || []).filter(m => !m.out && !m.resting).length;
   const myAct = s.my_act ? actName(s, s.my_act) : null;
   const me = (s.members || []).find(m => m.id === s.me), fresh = Date.now() < freshUntil;
-  const turn = !s.joined || !me || me.out || mech.k === 'rest' ? '' : s.my_act ? `<span class="gw-turn done">${icon('check', 13)}<span>${esc(myAct)}</span></span>` : '<span class="gw-turn todo">내 행동 고르기</span>';
+  const turn = !s.joined || !me || me.out || mech.k === 'rest' ? '' : s.my_act ? `<span class="gw-turn done" data-tip="${esc(myAct)}">${icon('check', 13)}</span>` : `<span class="gw-turn todo" title="내 행동을 아직 고르지 않았습니다">${icon('hourglass', 13)}</span>`;
   return `<div class="gw-band ${gim ? 'gim' : ''} ${mech.aoe ? 'aoe' : ''} ${fresh ? 'fresh' : ''}">
     <div class="gw-band-top"><span class="gw-round"><b>${f.round}</b>라운드</span>${fresh ? chip('새 라운드', 'warn') : ''}${turn}${gim ? chip('수법', 'bad') : mech.aoe ? chip('기를 모음', 'warn') : ''}${mech.mimic ? chip(mech.stuck ? `${MIMIC[mech.mimic]} · 멈추지 않는 붓` : MIMIC[mech.mimic], mech.mimic === 'hesit' ? 'good' : 'warn') : ''}
-      ${story() ? '' : `<span class="gw-band-time">${icon('hourglass', 13)}<b data-until="${esc(f.round_ends_at)}" data-sec="1">…</b></span>`}
       <span class="gw-chosen muted small">고른 사람 ${chosen}/${alive}</span></div>
-    ${story() ? `<p class="muted small gw-calm">${alive > 1 ? '모두 고르면 다음 라운드로 넘어갑니다 · 1분 안에 안 고르면 방어' : '고르면 다음 라운드로 넘어갑니다 · 마감 없음'}</p>` : '<div class="bar gw-round-bar"><span></span></div>'}
+    ${story() ? `<p class="muted small gw-calm">${alive > 1 ? '모두 고르면 다음 라운드로 넘어갑니다 · 1분 안에 안 고르면 방어' : '고르면 다음 라운드로 넘어갑니다 · 마감 없음'}</p>` : `<div class="bar gw-round-bar"><span></span><em class="bar-time">${icon('hourglass', 12)}<b data-until="${esc(f.round_ends_at)}" data-sec="1">…</b></em></div>`}
     ${s.board?.ugmk ? mkugCue(s) || `<p class="gw-tell">${esc(bossOf().calm)}</p>` : `<p class="gw-tell ${tellSize(mech.tell)}">${esc(mech.tell || bossOf().calm)}</p>`}
     ${mech.k === 'chain' ? `<p class="small">내 손목의 사슬 · <b class="${COLOR[mech.mine] || ''}">${esc(mech.mine || '없음')}</b></p>` : ''}
     <div class="chips raid-bfx">${fxChips(f.bfx)}</div>
@@ -199,14 +199,18 @@ function draw() {
   if (s.none) return drawLobby(s);
   const f = s.fight, me = (s.members || []).find(m => m.id === s.me) || {};
   const pct = f.max_hp ? Math.max(0, Math.min(100, f.hp / f.max_hp * 100)) : 100;
+  const bossName = ult() ? esc(s.board?.ug?.board_name || bossOf().name) : bossOf().name;
+  const hpRow = `<div class="boss-title">${bossName}</div><div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><em class="hp-in"><b>${fmt.num(f.hp)} / ${fmt.num(f.max_hp)}</b>${f.status === 'fight' && f.phase ? `<i>${f.phase}단계</i>` : ''}</em></div></div>`;
   const done = ended(), fight = f.status === 'fight';
   if (s.joined || done) clearFightNotes(['gw_invite'], 'fight_id', f.id);
   const cap = s.falls_cap, solo = (s.members || []).length === 1;
   const endState = m => seaState(s, m) || (m.out || m.resting ? '쓰러짐' : '끝까지 버팀');
   const top = mobileLog() && !done, restoreLog = keepLogScroll(el, top);
-  const B = bossOf(), mk = s.boss === 'mukjeok', gg = s.boss === 'gapgwi', by = s.boss === 'baekya', mapped = mk || gg || by || hexOn(s) || seaOn(s);
+  const B = bossOf(), mk = s.boss === 'mukjeok', gg = s.boss === 'gapgwi', by = s.boss === 'baekya', gwm = (s.boss || 'gwiheo') === 'gwiheo' && !ult() && !hexOn(s), mapped = mk || gg || by || gwm || hexOn(s) || seaOn(s);
+  const landPhone = window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
+  const topBand = mapped && fight && s.joined && !landPhone, side = topBand || (mapped && fight && s.joined && window.matchMedia('(min-width: 900px)').matches);
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('flag', 14)} ${ult() ? `${esc(GD.ultimate?.mode_name || '무용담')}${ugPlace() ? ` · ${esc(ugPlace())}` : ''}` : `${B.arc} · ${B.place}`}</p>
-      <h1>${ult() ? esc(s.board?.ug?.board_name || B.name) : B.name} ${chip(ult() ? (GD.boss?.gwiheo?.modes?.ultimate || '무용담') : modeName(), story() ? 'ok' : 'bad')} <small>${f.status === 'wait' ? '모이는 중' : fight ? (mbStory() ? `${mbStory().i}단계 · ${esc(mbStory().list[mbStory().i - 1])}` : `${f.phase}단계 · ${esc(PHASE[f.phase] || '')}`) : f.status === 'won' ? B.wonTag || '쓰러뜨림' : B.lostTag || '물러남'}</small></h1></div>
+      <h1><span class="bn">${ult() ? esc(s.board?.ug?.board_name || B.name) : B.name}<span class="bn-mode">${chip(ult() ? (GD.boss?.gwiheo?.modes?.ultimate || '무용담') : modeName(), story() ? 'ok' : 'bad')}</span></span> ${chip(ult() ? (GD.boss?.gwiheo?.modes?.ultimate || '무용담') : modeName(), story() ? 'ok' : 'bad')}${s.solo ? soloAidHtml(s.solo.dmg, s.solo.guard, s.solo.falls) : ''}${syncHtml(s.sync)} <small>${f.status === 'wait' ? '모이는 중' : fight ? (mbStory() ? `${mbStory().i}단계 · ${esc(mbStory().list[mbStory().i - 1])}` : `${f.phase}단계 · ${esc(PHASE[f.phase] || '')}`) : f.status === 'won' ? B.wonTag || '쓰러뜨림' : B.lostTag || '물러남'}</small></h1></div>
       <div class="head-actions">${mk && s.board && f.status !== 'wait' ? chip(`빛나는 칸 ${(s.board.lit || []).length}/8 · 이름 획 ${s.board.strokes}/${s.board.max}`, s.board.strokes <= 3 ? 'bad' : 'good') : ''}${f.enrage ? chip(`분노 ${f.enrage}`, 'bad') : ''}${fight ? `<span class="muted small">전체 남은 시간 <span data-until="${esc(f.ends_at)}">…</span></span>` : ''}${s.joined && (fight || f.status === 'wait') ? `<button class="btn small danger keep-label" id="gw-forfeit">${icon('back', 15)}<span>포기</span></button>` : ''}</div></div>
     ${!done ? forfeitVoteHtml(s.vote) : ''}
     ${done ? resultHtml(f, s) : ''}
@@ -214,26 +218,29 @@ function draw() {
       ${fightCol('l', `<section class="panel raid-boss"><div class="panel-body">
         ${f.status === 'wait' ? `<p class="raid-time">${icon('hourglass', 14)} <span data-until="${esc(f.start_at)}">…</span> 뒤 시작 · 같은 곳의 파티원이 합류할 수 있습니다(4명까지)</p>
             ${f.leader === s.me ? `<button class="btn primary" id="gw-begin">${icon('sword', 16)}<span>지금 시작하기</span></button>` : !s.joined ? `<button class="btn primary" id="gw-join">${icon('flag', 16)}<span>합류하기</span></button>` : `<p class="hint good">${icon('check', 14)} 합류했습니다. 곧 시작합니다.</p>`}${s.joined && s.hold ? holdBox(s.hold) : ''}` : ''}
-        ${f.status === 'wait' ? '' : `<div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span></div><b>${fmt.num(f.hp)} / ${fmt.num(f.max_hp)}</b></div>${ladder(f.phase)}`}
-        ${ult() && f.status !== 'wait' ? ugBar(s, f.status === 'fight') : ''}
-        ${mapped && f.status !== 'wait' ? `<div class="mk-duo">${fight ? roundBand(s) : ''}${mapHtml(s, fight && s.joined)}</div>` : fight ? roundBand(s) : ''}
+        ${f.status === 'wait' ? '' : `${hpRow}${side ? '' : ladder(f.phase)}`}
+        ${!side && ult() && f.status !== 'wait' ? ugBar(s, f.status === 'fight') : ''}
+        ${mapped && f.status !== 'wait' ? `<div class="mk-duo ${side ? 'side' : ''} ${topBand ? 'top' : ''}">${side ? `<div class="gw-side">${ult() ? ugBar(s, true) : ''}${roundBand(s)}</div>` : fight ? roundBand(s) : ''}${mapHtml(s, fight && s.joined)}</div>` : fight ? roundBand(s) : ''}
         ${s.boss === 'sealed_lord' && fight && s.board?.pair ? `<p class="small warn">${icon('chain', 13)} 봉인 사슬에 묶인 두 사람: ${(s.board.pair || []).map(id => esc(nameOfMember(s, id))).join(' · ')}</p>` : ''}
       </div></section>
       ${fight && s.joined ? actHtml(s, me) : ''}
       ${logBox(`<h2>${icon('scroll', 16)} ${done ? '전투 기록 · 라운드별로 되짚어 보기' : '전투 기록'}</h2>`, logHtml(s, me, done))}`)}
       ${fightCol('r', `<section class="panel raid-members"><header class="panel-head"><h2>${icon('users', 16)} 함께 선 이 ${(s.members || []).length}명</h2>${fight && s.joined ? '<small class="muted gw-pick-hint">이름을 누르면 기술·이름 부르기·회복품 대상</small>' : ''}</header><div class="panel-body">
-        <ul class="raid-mem pf-mem" id="gw-mem">${byRole(s.members).map(m => memberLi(m, { cls: `${fight && s.joined && m.id === (target || s.me) ? 'pick' : ''} ${m.nameless ? 'tgt' : ''}`, me: m.id === s.me, sel: m.id === sel, out: m.out || m.resting, fx: m.fx,
+        <ul class="raid-mem pf-mem" id="gw-mem">${byRole(s.members, s.me).map(m => memberLi(m, { cls: `${fight && s.joined && m.id === (target || s.me) ? 'pick' : ''} ${m.nameless ? 'tgt' : ''}`, me: m.id === s.me, tag: badTags(s, m, { by, fight }), sel: m.id === sel, out: m.out || m.resting, fx: m.fx,
           state: done ? endState(m) : seaState(s, m) ? seaState(s, m) : m.out ? `물러남 ${m.out}라운드` : m.resting ? '쉬는 중' : fight ? (m.acted ? '골랐음' : '고르는 중') : '',
-          sub: [esc(jobName(m.job)), mk && m.pos ? `「${CELL[m.pos]}」 칸` : '', s.board?.ugmk ? mkugMemTag(s, m) : '', by && m.pos ? `${m.pos}번 칸` : '', hexOn(s) && m.pos ? `${m.pos}번 칸` : '', seaMemTag(s, m), by && m.fade ? `<b class="warn">바램 ${m.fade}</b>` : '', gg && m.val != null ? `<b>${m.val}섬</b>` : '', gg && m.pos ? `${m.pos}번 칸` : '', m.bound ? '<b class="bad">먹에 묶임</b>' : '', m.nameless ? '<b class="bad">이름 잃음</b>' : '', fight && story() && f.mech?.blur === m.id ? '<b class="warn">이름 흐림</b>' : '', fight && story() && f.mech?.s === 'chain1' && f.mech.target === m.id ? '<b class="warn">사슬에 감김</b>' : '', solo && cap ? `쓰러짐 ${Math.min(m.falls || 0, cap)}/${cap}` : '', fight && f.mech?.k === 'vortex' && f.mech.tank === m.id ? '물살이 쏠림' : '', `피해 ${fmt.num(m.dmg)}`].filter(Boolean).join(' · ') })).join('')}</ul>
+          sub: [esc(jobName(m.job)), mk && m.pos ? `「${CELL[m.pos]}」 칸` : '', s.board?.ugmk ? mkugMemTag(s, m) : '', by && m.pos ? `${m.pos}번 칸` : '', hexOn(s) && m.pos ? `${m.pos}번 칸` : '', seaMemTag(s, m), gg && m.val != null ? `<b>${m.val}섬</b>` : '', gg && m.pos ? `${m.pos}번 칸` : '', solo && cap ? `쓰러짐 ${Math.min(m.falls || 0, cap)}/${cap}` : '', fight && f.mech?.k === 'vortex' && f.mech.tank === m.id ? '물살이 쏠림' : '', `피해 ${fmt.num(m.dmg)}`].filter(Boolean).join(' · ') })).join('')}</ul>
         <div class="mem-detail" id="gw-memdetail" hidden></div>
 ${f.status === 'wait' ? '' : '<div class="dm-host" id="gw-meter"></div>'}</div></section>`)}
     </div>
     ${tipsHtml(s.tips)}`;
   el.classList.toggle('mk-live', mapped && fight && !!s.joined);
-  document.body.classList.toggle('fight-wide', mapped && fight && !!s.joined); if (!document.body.classList.contains('fight-wide')) document.body.classList.remove('hud-peek');
+  document.body.classList.toggle('fight-wide', fight && !!s.joined); if (!document.body.classList.contains('fight-wide')) document.body.classList.remove('hud-peek');
   mountMeter($('#gw-meter', el), (s.members || []).map(m => ({ ...m, me: m.id === s.me })), 0, memDetail(s)); tray.redraw();
-  if (!done) { fitFight(el); restoreLog(); }
+  if (fight && s.joined && mapped) hoistHints(el);
   bind(); countdown();
+  if (fight && s.joined) mountHotbar(el, hbOpts); else unmountHotbar(el);
+  hudMeter(el, fight && s.joined);
+  if (!done) { fitFight(el); restoreLog(); } else unfitFight();
   inkFight(s, me);
   if (f.round !== telRound) { if (telRound != null && f.round > telRound && f.id === telFight) telPlay(el, telBefore); telRound = f.round; telFight = f.id; }
   const was = shownStatus; shownStatus = f.status;
@@ -248,7 +255,22 @@ function inkFight(s, me) {
   fxPrev = cur; fxLog = all.length ? all[all.length - 1].id : fxLog;
 }
 
-const mapHtml = (s, live) => seaOn(s) ? seaBoard(s, live, moveTo) : s.boss === 'mukjeok' ? boardHtml(s, live) : s.boss === 'gapgwi' ? ggHtml(s, live) : s.boss === 'baekya' ? byBoard(s, live) : hexBoard(s, live, moveTo);
+function gwBoard(s) {
+  const f = s.fight || {}, mech = f.mech || {}, ms = (s.members || []).filter(m => !seaFell(s, m.id));
+  const gim = bossOf().mechs.includes(mech.k), due = !!mech.due || (gim && !mech.left);
+  const slots = [[216, 52], [326, 52], [216, 148], [326, 148]];
+  let fx = '';
+  if (mech.aoe) fx += `<g class="gwb-fx wave">${[70, 100, 130].map(y => `<g transform="translate(264 ${y}) scale(1.6)">${telWave(0, 0, 0, due)}</g>`).join('')}</g>`;
+  if (mech.k === 'vortex') fx += `<g class="gwb-fx vortex"><circle class="rip in" cx="264" cy="100" r="70"/><circle class="rip in r2" cx="264" cy="100" r="70"/></g>`;
+  if (mech.k === 'chain') fx += `<g class="gwb-fx chain">${ms.slice(0, 4).map((m, i) => `<path class="hx-chain ${due ? 'due' : ''}" d="M118 100 L${slots[i][0]} ${slots[i][1]}"/>`).join('')}</g>`;
+  if (mech.k === 'name' && mech.target) { const i = ms.slice(0, 4).findIndex(m => m.id === mech.target); if (i >= 0) fx += `<g class="gwb-fx name"><circle class="rip" cx="${slots[i][0]}" cy="${slots[i][1]}" r="22"/><circle class="rip r2" cx="${slots[i][0]}" cy="${slots[i][1]}" r="22"/></g>`; }
+  const toks = ms.slice(0, 4).map((m, i) => { const [x, y] = slots[i]; return `<g data-mid="${esc(m.id)}" class="gw-tok jb-${esc(m.job || '')} ${m.id === s.me ? 'me' : ''} ${m.out || m.resting ? 'rest' : ''}"><circle cx="${x}" cy="${y}" r="13"/>${memTok(m, x, y, 19)}<title>${esc(m.name)}</title></g>`; }).join('');
+  return `<div class="gwb-wrap"><svg class="gw-map ${gim ? 'gim' : ''} ${due ? 'due' : ''}" viewBox="0 0 360 200" role="img" aria-label="${esc(bossOf().place)}">${TEL_DEFS}
+    <rect class="gwb-cell boss" x="6" y="6" width="166" height="188" rx="10"/><rect class="gwb-cell party" x="188" y="6" width="166" height="188" rx="10"/>
+    <circle class="gwb-core" cx="89" cy="92" r="42"/>${icon('oni', 34).replace('<svg ', '<svg x="72" y="66" ').replace('class="ico"', 'class="ico boss-oni"')}<text class="gwb-name" x="89" y="122">${esc(PHASE[f.phase] || '')}</text>
+    ${fx}${toks}</svg></div>`;
+}
+const mapHtml = (s, live) => (s.boss || 'gwiheo') === 'gwiheo' && !ult() && !hexOn(s) ? gwBoard(s) : seaOn(s) ? seaBoard(s, live, moveTo) : s.boss === 'mukjeok' ? boardHtml(s, live) : s.boss === 'gapgwi' ? ggHtml(s, live) : s.boss === 'baekya' ? byBoard(s, live) : hexBoard(s, live, moveTo);
 
 function logHtml(s, me, done) {
   const rows = s.log || [];
@@ -279,7 +301,7 @@ function actHtml(s, me) {
   const outBox = seaFell(s, me.id) ? `<div class="raid-out"><b>${icon('close', 14)} ${esc(SEA_BOSS.common.fellLong)}</b></div>` : resting ? `<div class="raid-out rest"><b>${icon('hourglass', 14)} 막 사이 · 숨을 고르는 중 · 다음 막이 곧 시작됩니다</b></div>` : me.out ? `<div class="raid-out"><b>${icon('hourglass', 14)} 물러나 숨을 고르는 중 · ${me.out}라운드</b><span>물러남이 끝나면 체력 30으로 쉬는 중이 됩니다. 저절로 돌아가지 않으니, 준비되면 행동을 골라 돌아가세요.</span></div>`
     : me.resting ? `<div class="raid-out rest"><b>${icon('check', 14)} 쉬는 중 · 준비되면 행동해서 돌아가세요</b><span>주인이 나를 노리지 않고 수법에서도 빠집니다. <b>공격·방어·버티기·기술·물품</b> 가운데 하나를 고르면 이번 라운드부터 다시 싸웁니다(먼저 <b>방어</b>나 <b>물품</b>이 안전합니다).</span></div>` : '';
   return `<section class="panel raid-act ${a ? '' : 'my-turn'}"><div class="panel-body">
-    <div class="raid-me">${vitHtml('체력', hp, 'hp', hp < 35)}${vitHtml(spOf()[0], sp, spOf()[1])}${vitHtml('정신', c.mental, 'mp')}${ammoHtml(s.ammo)}${s.solo ? soloAidHtml(s.solo.dmg, s.solo.guard, s.solo.falls) : ''}${syncHtml(s.sync)}
+    <div class="raid-me">${vitHtml('체력', hp, 'hp', hp < 35)}${vitHtml(spOf()[0], sp, spOf()[1])}${ammoHtml(s.ammo)}
       <div class="raid-mine"><span class="rm-txt">대상 <b>${esc(tName)}</b>${a ? ` · 이번 라운드 <b>${esc(actName(s, a))}</b>` : ''}</span><span class="rm-fx">${fxChips(me.fx)}</span></div></div>
     <div class="raid-buttons gw-btns">
       ${isSpear() ? `<button class="btn primary sp-atk ${on('attack')}" data-gw="attack" ${off} title="${esc(spearTitle(s.spch))}">${spearRing(s.spch, spearInner('공격', s.spch))}</button>`
@@ -299,6 +321,13 @@ function actHtml(s, me) {
     ${outBox}
   </div></section>`;
 }
+const hbOpts = {
+  get job() { return store.character?.job_key; },
+  inv: () => snap?.items || {},
+  items: () => HEAL_ITEMS,
+  off: () => snap?.items_left != null && Number(snap.items_left) <= 0,
+  useItem: id => { const b = document.createElement('button'); b.dataset.use = id; run(b, () => act({ p_action: 'item', p_target: target || snap.me, p_item: id })); },
+};
 const tray = itemTray({ title: () => bossOf().tray, bodyId: 'gw-items-body', fill: fillItems });
 function fillItems(box) {
   if (!snap?.fight) return;
@@ -365,6 +394,7 @@ function drawLobby(s) {
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('flag', 14)} ${B.arc} · ${B.place}</p><h1>${B.name}</h1></div></div>
     <section class="panel"><div class="panel-body">
       <p class="desc">${B.desc}</p>
+      <div class="gw-mo-row"><button type="button" class="btn small ghost" id="gw-mo">${icon('gear', 14)}<span>${esc(MEM_ORDER.lobby)}</span></button></div>
       ${s.invite ? `<button class="btn primary" id="gw-join-inv">${icon('flag', 16)}<span>파티원의 도전에 합류</span></button>` : ''}
       ${s.story ? `<div class="gw-mode"><p class="small">${esc(B.story)}</p><p class="small muted">${B.killed || '쓰러뜨린 횟수'} ${s.story.kills}번</p>
         ${s.story.can_open ? `<button class="btn primary" id="gw-open-story">${icon('sword', 16)}<span>${esc(modeName('story'))}에 서기</span></button>` : `<p class="hint">${icon('pin', 14)} ${esc(s.story.why || '지금은 설 수 없습니다.')}</p>`}</div>` : ''}
@@ -381,6 +411,7 @@ function drawLobby(s) {
     </div></section>${tipsHtml(s.tips)}`;
   const o = $('#gw-open', el); if (o) o.onclick = async () => { const n = await partyHere(), hm = Number(BOSS_RULES()?.hard_min || 1); if (n < hm) { toast(SEA_BOSS.common.solo(hm), 'warn'); return; } if (!(await askPartySize(B.ask, n))) return; run(o, () => rpc('world_gw_open', s.boss && s.boss !== 'gwiheo' ? { p_boss: s.boss } : {})); };
   const bo = $('#gw-open-bot', el); if (bo) bo.onclick = () => pickBots(s.boss || 'gwiheo', bo);
+  const mo = $('#gw-mo', el); if (mo) mo.onclick = async () => { if (!(await openMemberOrder())) toast(MEM_ORDER.noParty, 'warn'); };
   const so = $('#gw-open-story', el); if (so) so.onclick = () => run(so, () => rpc('world_gw_open', { p_boss: s.boss, p_mode: 'story' }));
   const uo = $('#gw-open-ult', el); if (uo) uo.onclick = async () => { if (!(await askPartySize('ug', await partyHere()))) return; run(uo, () => rpc('world_gw_open', { p_boss: s.boss || 'gwiheo', p_mode: 'ultimate' })); };
   const j = $('#gw-join-inv', el); if (j) j.onclick = () => run(j, () => rpc('world_gw_join', { p_fight: s.invite }));
@@ -451,7 +482,7 @@ function boardHtml(s, live) {
     const center = n === 5, st = center ? 'center' : lit.has(n) ? 'lit' : 'blank';
     const cls = ['mk-cell', st, ink.has(n) ? 'ink' : '', cells.has(n) ? 'mk-line' : '', marked.has(n) ? 'mk-mark' : '', moves.has(n) ? 'mk-step' : '', n === dest ? 'dest' : '', n === here ? 'here' : '', ...(ug?.[n]?.cls || [])].filter(Boolean).join(' ');
     const ppl = (who[n] || []).slice(0, 4).map(m => { const mi = ug && mkugMimic(s, m.id); return `<span data-mid="${esc(m.id)}" class="mk-who jb-${esc(m.job || '')} ${m.id === s.me ? 'me' : ''} ${m.out || m.resting ? 'out' : ''} ${mi ? `ug-mim${mi.due ? ' due' : ''}` : ''}" title="${esc(m.name)}${mi ? ` · 흉내 ${mi.n}` : ''}">${jobIcon(m.job, 12)}${mi ? `<i>${mi.n}</i>` : ''}</span>`; }).join('');
-    const tag = center ? `<span class="mk-strokes" title="이름 획 ${b.strokes}/${b.max}">${ticks}</span>` : `<small>${st === 'lit' ? '빛남' : '빈칸'}${ink.has(n) ? (story() ? ' · 웅덩이' : ' · 먹 자국') : ''}${marked.has(n) ? ' · 점' : ''}</small>`;
+    const tag = center ? `<span class="mk-oni">${icon('oni', 18)}</span><span class="mk-strokes" title="이름 획 ${b.strokes}/${b.max}">${ticks}</span>` : `<small>${st === 'lit' ? '빛남' : '빈칸'}${ink.has(n) ? (story() ? ' · 웅덩이' : ' · 먹 자국') : ''}${marked.has(n) ? ' · 점' : ''}</small>`;
     const label = `${CELL[n]} 칸${center ? ' · 이름' : st === 'lit' ? ' · 빛남' : ' · 빈칸'}${cells.has(n) ? (story() ? ' · 먹이 떨어짐' : ' · 먹줄') : ''}${marked.has(n) ? ' · 지우려는 칸(서 있으면 막음)' : ''}${ug?.[n] ? ` · ${ug[n].tips.join(' · ')}` : ''}${moves.has(n) ? ' · 눌러서 옮겨 서기' : ''}`;
     return `<button type="button" class="${cls}" ${moves.has(n) || (live && n === here) ? `data-mk-step="${n}"` : 'disabled'} aria-label="${esc(label)}" title="${esc(label)}">${ug?.[n]?.tags.length ? `<span class="ug-tags">${center ? tag : ''}${ug[n].tags.join('')}</span>` : tag}<span class="mk-ppl">${ppl}</span>${n === dest ? '<b class="mk-arrow">→</b>' : ''}</button>`;
   }).join('')}</div>
@@ -500,7 +531,7 @@ function ggHtml(s, live) {
       g += `<g data-mid="${esc(m.id)}" class="gg-tok jb-${esc(m.job || '')} ${m.id === s.me ? 'me' : ''}"><circle cx="${x + dx}" cy="${y + dy}" r="14"/>${memTok(m, x + dx, y + dy, 19)}<text class="v" x="${x + dx}" y="${y + dy + 24}">${m.val ?? ''}섬</text><title>${esc(m.name)} · ${m.val ?? '?'}섬</title></g>`;
     });
   }
-  g += `<rect class="gg-scale" x="320" y="88" width="54" height="62" rx="6"/><text class="gg-scale-t" x="347" y="123">값귀</text>`;
+  g += `<rect class="gg-scale" x="320" y="88" width="54" height="62" rx="6"/>${icon('oni', 22).replace('<svg ', '<svg x="336" y="96" ').replace('class="ico"', 'class="ico boss-oni"')}<text class="gg-scale-t" x="347" y="137">값귀</text>`;
   const bg = hz.find(h => h.k === 'bargain'), mine = b.mine, cap = b.bargain?.cap, mul = b.bargain && mine != null && cap == null ? (b.bargain.base + b.bargain.k * mine) : null;
   return `<div class="gg-wrap"><svg class="gg-map" viewBox="0 0 380 230" role="img" aria-label="붉은 사당 골목 장터">${g}</svg>
     <p class="mk-hint muted small">${cw ? `<b class="wm-name">「${esc(cw.name || '')}」</b> · ` : ''}${mine != null ? `내 값 <b>${mine}섬</b>` : ''}${bg ? ` · <span class="gg-hot ${due(bg) ? 'due' : ''}">바가지 ${num(bg)}</span>${mul != null ? ` (지금 맞으면 ×${mul.toFixed(2)})` : ''}${cap != null ? ` (${cap}섬을 넘으면 맞음)` : ''}` : ''}${led ? ` · 장부 합 <b>${led.t}</b> · 지금 <b>${led.sum ?? 0}</b>` : ''}${closed.size ? ` · 닫힌 줄 ${closed.size}/${b.close_max || 4}` : ''}</p>
@@ -516,16 +547,69 @@ function ggGim(s, me, a) {
     <button class="btn ${a?.a === 'call' ? 'on' : ''}" data-gw="call" ${t ? `data-t="${esc(t)}"` : 'disabled'} title="${t ? (near ? `${esc(tm.name)}의 값을 ${b.price ?? 3}섬 올려 줍니다(바로 옆 칸일 때만)` : '바로 옆 칸에 선 동료만 값을 매겨 줄 수 있습니다') : '값을 매겨 줄 동료의 이름을 누르세요'}">${icon('users', 16)}<span>값 매기기${t ? ` · ${esc(tm.name)} ${tm.val ?? '?'}→${up}섬` : ''}</span></button>
   </div>`;
 }
-function weakLine(s, w) {
-  const ids = Object.keys(w || {}).filter(id => w[id]?.n);
-  if (!ids.length) return '';
-  const nm = id => id === s.me ? '나' : ((s.members || []).find(m => m.id === id)?.name || '');
-  return `<p class="small">${ids.map(id => { const x = w[id]; return `<b class="${x.strong || id === s.me ? 'bad' : ''}" data-tip="${esc(`수법을 놓친 사람에게만 붙고, 놓칠 때마다 한 겹 쌓여 ${x.strong ? '' : '세 겹이면 더 큰 약화로 바뀝니다. '}겹마다 몇 라운드 뒤 하나씩 풀립니다. 주는 피해 ×${Number(x.deal).toFixed(2)} · 받는 피해 ×${Number(x.take).toFixed(2)} · 다음 풀림까지 ${x.left}라운드`)}">${esc(nm(id))} 「${esc(x.name)}」 ${x.n}겹</b>`; }).join(' · ')}</p>`;
+const STAT = [
+  [/수법을 놓친/, null],
+  [/켜진 등 (\d+\/\d+)/, 'lantern', 1], [/^등 (\d+\/\d+)/, 'lantern', 1],
+  [/내 바램 (\d+\/\d+)/, 'bad:fade', 1],
+  [/꼼짝 못/, 'bad:stun'],
+  [/주는 피해 ×([\d.]+)/, 'sword', 1], [/받는 피해 ×([\d.]+)/, 'shield', 1],
+  [/체력 (\d+)%까지 (\d+)라운드/, 'hourglass', m => `${m[1]}% · ${m[2]}R`],
+  [/(\d+)라운드 남음/, 'hourglass', m => `${m[1]}R`], [/이번 라운드 끝/, 'hourglass', () => '이번'],
+  [/내 값 (\d+)섬/, 'coin', m => `${m[1]}섬`], [/바가지 ?(\S+)/, 'coin', 1],
+  [/장부 합 (\d+) · 지금 (\d+)/, 'scroll', m => `${m[2]}/${m[1]}`],
+  [/닫힌 줄 (\d+\/\d+)/, 'close', 1], [/기억 조각 (\d+\/\d+)/, 'scroll', 1],
+  [/흰 밤/, 'moon', () => '흰 밤'], [/(사람|요괴) 얼굴/, 'mask', 1]
+];
+function statChip(html) {
+  const d = document.createElement('span'); d.innerHTML = html;
+  const text = d.textContent.replace(/\s+/g, ' ').trim(); if (!text) return '';
+  const bad = !!d.querySelector('.bad, .warn, .due, .wm-name');
+  for (const [re, ic, lab] of STAT) {
+    const m = text.match(re); if (!m) continue;
+    if (!ic) return '';
+    const l = typeof lab === 'function' ? lab(m) : lab ? m[lab] : '';
+    if (ic.startsWith('bad:')) return badIcon(ic.slice(4), l, text, true);
+    return `<span class="gw-st ${bad ? 'bad' : ''}" data-tip="${esc(text)}">${icon(ic, 14)}${l ? `<b>${esc(l)}</b>` : ''}</span>`;
+  }
+  return `<span class="gw-st txt ${bad ? 'bad' : ''}" data-tip="${esc(text)}"><b>${esc(text)}</b></span>`;
+}
+function hoistHints(root) {
+  const duo = $('.mk-duo', root); if (!duo) return;
+  const band = $('.gw-band', duo) || $('.gw-band', root); if (!band) return;
+  const parts = [];
+  for (const p of duo.querySelectorAll('.mk-hint, .hx-line, .wm-seq, .hx-charge')) {
+    if (p.classList.contains('mk-hint')) {
+      if (/옮겨 섭|옮길 수 없/.test(p.textContent)) { p.remove(); continue; }
+      for (const seg of p.innerHTML.split(/\s·\s/)) parts.push(statChip(seg));
+      p.remove();
+    } else band.appendChild(p);
+  }
+  for (const x of duo.querySelectorAll('.hx-info')) if (!x.children.length) x.remove();
+  const long = x => x.includes('gw-st txt') && (x.match(/data-tip="([^"]*)"/)?.[1] || '').length > 16;
+  const bad = parts.filter(x => x.startsWith('<i class="wk-ico')), row = parts.filter(x => x && !x.startsWith('<i class="wk-ico') && !long(x)).join('');
+  const notes = parts.filter(long).map(x => x.replace(/^<span class="gw-st txt( bad)?"/, (m, b) => `<p class="gw-note${b || ''}"`).replace(/<\/span>$/, '</p>'));
+  if (row) band.insertAdjacentHTML('beforeend', `<div class="gw-stat">${row}</div>`);
+  if (notes.length) band.insertAdjacentHTML('beforeend', notes.join(''));
+  const mine = $('.raid-act .rm-fx', root); if (mine && bad.length) mine.insertAdjacentHTML('afterbegin', bad.join(''));
+}
+function badTags(s, m, o) {
+  const b = s.board || {}, f = s.fight || {}, cap = b.fade_stun || 3, T = BAD_TIP;
+  return [ult() ? weakTag(s, m) : '',
+    o.by && m.fade ? badIcon('fade', m.fade, T.fade(m.fade, cap), m.fade >= cap - 1) : '',
+    o.by && (m.id === s.me ? b.stunned : m.fade >= cap) ? badIcon('stun', '', T.stun, true) : '',
+    m.bound ? badIcon('bound', '', T.bound, true) : '',
+    m.nameless ? badIcon('nameless', '', T.nameless, true) : '',
+    o.fight && story() && f.mech?.blur === m.id ? badIcon('blur', '', T.blur) : '',
+    o.fight && story() && f.mech?.s === 'chain1' && f.mech.target === m.id ? badIcon('chain', '', T.chain, true) : ''].join('');
+}
+function weakTag(s, m) {
+  const x = s.board?.ug?.weak?.[m.id]; if (!x?.n) return '';
+  return weakIcon(x, `「${x.name}」 ${x.n}겹 — 수법을 놓친 사람에게만 붙고, 놓칠 때마다 한 겹 쌓여 ${x.strong ? '' : '세 겹이면 「넋이 나감」으로 바뀝니다. '}겹마다 몇 라운드 뒤 하나씩 풀립니다. 주는 피해 ×${Number(x.deal).toFixed(2)} · 받는 피해 ×${Number(x.take).toFixed(2)} · 다음 풀림까지 ${x.left}라운드`);
 }
 function ugBar(s, live = true) {
   const u = s.board?.ug || {}, acts = Array.isArray(u.acts) ? u.acts : Array.from({ length: Number(u.acts) || 0 }, (_, i) => i + 1 === u.act ? u.act_name || '' : GD.boss?.[u.board || s.boss]?.ultimate?.acts?.[i]?.name || ''), cut = u.next_cut;
   return `<div class="gw-ug"><div class="chips">${acts.map((n, i) => chip(`${i + 1}막 ${n}`, i + 1 === u.act ? 'bad' : i + 1 < u.act ? 'ok' : '')).join('')}</div>
-    <p class="small">${!live ? `<b>${esc(u.act_name || '')}</b> · ${u.act_round ?? 0}라운드` : u.rest ? `<b>막 사이 · 숨 고르는 중</b> · ${u.rest}라운드` : `<b>${esc(u.act_name || '')}</b> · ${u.act_round ?? 0}라운드 · 이 막 전멸까지 <b class="${(u.wipe_left ?? 99) <= 4 ? 'bad' : ''}">${u.wipe_left ?? '?'}라운드</b>${cut ? ` · 체력 ${cut.pct}%까지 ${cut.left}라운드` : ''}${u.wm ? ` · <b class="bad wm-name">「${esc(u.wm.name || '')}」</b>` : ''}`}</p>${live ? weakLine(s, u.weak) : ''}</div>`;
+    <p class="small">${!live ? `<b>${esc(u.act_name || '')}</b> · ${u.act_round ?? 0}라운드` : u.rest ? `<b>막 사이 · 숨 고르는 중</b> · ${u.rest}라운드` : `<b>${esc(u.act_name || '')}</b> · 전멸까지 <b class="ug-wipe ${(u.wipe_left ?? 99) <= 4 ? 'bad' : ''}">${u.act_round ?? 0}라운드<small>/${(u.act_round ?? 0) + (u.wipe_left ?? 0)}</small></b>${cut ? ` · 체력 ${cut.pct}%까지 ${cut.left}라운드` : ''}${u.wm ? ` · <b class="bad wm-name">「${esc(u.wm.name || '')}」</b>` : ''}`}</p></div>`;
 }
 const BY_HZ = { arrow: '화살', big: '굵은 화살', gust: '꺼져 가는 등', brush: '붉은 붓', stack: '물방울', spread: '흰 가루', tower: '기둥', clock: '모래시계', num: '차례 화살', sdrop: '물방울', flick: '흔들리는 등' };
 function bySector(c) { return ((c - 1) % 7) + 1; }
@@ -588,7 +672,7 @@ function byBoard(s, live) {
     const m = -Math.PI / 2 + (Number(x.c) - 1) * 2 * Math.PI / 7, lx = 180 + 176 * Math.cos(m), ly = 180 + 176 * Math.sin(m);
     lampDots += `<g class="wm-n ${x.n <= dj.lit ? 'done' : ''}"><circle cx="${lx.toFixed(0)}" cy="${ly.toFixed(0)}" r="12"/><text x="${lx.toFixed(0)}" y="${(ly + 5).toFixed(0)}">${x.n}</text></g>`;
   }
-  return `<div class="by-wrap"><svg class="by-map" viewBox="-14 -14 388 388" role="img" aria-label="맹약 마당">${cells}${lampDots}<circle class="by-core" cx="180" cy="180" r="40"/><text class="by-core-t" x="180" y="185">백야</text>${marks}${tokens}</svg>
+  return `<div class="by-wrap"><svg class="by-map" viewBox="-5 -5 370 370" role="img" aria-label="맹약 마당">${cells}${lampDots}<circle class="by-core" cx="180" cy="180" r="40"/>${icon('oni', 26).replace('<svg ', '<svg x="167" y="150" ').replace('class="ico"', 'class="ico boss-oni"')}<text class="by-core-t" x="180" y="194">백야</text>${marks}${tokens}</svg>
     <p class="mk-hint muted small">${dj ? `<b class="wm-name">「${esc(dj.name || '')}」</b> · 등 ${dj.lit}/7 · ${dj.left}라운드 남음 · ` : ''}${wn ? `<b>흰 밤</b> · 등 ${wn.lit}/${wn.need}${wn.left != null ? ` · ${wn.left > 0 ? `${wn.left}라운드 남음` : '이번 라운드 끝'}` : ''}` : `켜진 등 ${lamps.size}/7 · 주는 피해 ×${Number(b.dmg_mul || 1).toFixed(2)} · 받는 피해 ×${Number(b.hurt_mul || 1).toFixed(2)}`}${myFade ? ` · <b class="warn">내 바램 ${myFade}/${b.fade_stun || 3}</b>` : ''}${b.stunned ? ' · <b class="bad">이번 라운드 꼼짝 못 함</b>' : ''}</p>
     ${live ? `<p class="mk-hint muted small">${moveTo ? `${moveTo}번 칸으로 옮겨 섭니다 · 내 칸을 누르면 취소` : '점선 칸을 누르면 이번 라운드에 옮겨 섭니다(행동과 따로)'}</p>` : ''}</div>`;
 }

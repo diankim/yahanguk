@@ -122,13 +122,18 @@ export const CONTRIB = {
   act: CB.act ? `합동 토벌은 여기에 싸움 동안 한 행동 수의 몫(성실 몫)을 ${pc(CB.act)}% 무게로 섞습니다` : '',
   guard: ((CB.guard_mul || {}).formation || 1) !== 1 ? `진법가가 막아 준 피해는 버팀 갈래에서 ${(CB.guard_mul || {}).formation}배로 셉니다(방패처럼 도발로 맞지 않고 보호막·결계로 미리 막기 때문)` : '',
   hit1: CB.hit1_mul && CB.hit1_mul !== 1 ? `버팀 갈래에서 나를 노린 공격을 직접 받아 낸 피해는 ${CB.hit1_mul}배로 셉니다(막아 준 피해보다 수치가 작게 잡혀서)` : '',
+  leech: Object.keys(CB.leech_mul || {}).length ? `혈기사가 피흡으로 채운 체력은 버팀 갈래에서 ${(CB.leech_mul || {}).bloodknight}배로 셉니다(맞고 피흡으로 버티는 방패라서)` : '',
   deal: `공격 갈래 안에서 실제로 깎은 피해는 약 ${pc(CB.result)}%, 내 공격력에 비해 얼마나 꾸준히 쳤나는 약 ${pc(1 - CB.result)}%로 셉니다`,
 };
+const RM = GD.raidMap || { names: ['북', '동', '남', '서'], swing: { every: 7, mul: 2, warn: 2 }, brand: { splash: 0.25 } };
 export const SHADOW = {
   hp: '그림자의 체력은 모인 조사원들의 공격력 합에 맞춰져, 다 함께 쳐도 10~15분쯤 걸립니다',
   hit: `그림자의 공격은 맞는 사람의 레벨과 공격력에 맞춰 세기가 바뀝니다(레벨에 비해 공격력이 높을수록 세게, 약 ${SH.pow_lo}~${SH.pow_hi}배)`,
   charge: `기운 모으기를 끊는 데 드는 피해는 최근 2분 동안 싸운 조사원들 공격력 합의 ${SH.charge_mul}배입니다`,
   miss: (() => { const m = (SH.mk2 || {}).miss || {}; return `검은 낙인을 방어하지 않고 받거나 기운 모으기를 끊지 못해 터질 때 방어하지 않았으면, 그 한 방은 받는 피해 감소가 ${pc(1 - (m.pierce ?? 0.25))}%만 듣고 그림자의 체력이 ${m.regrow ?? 1}%(터질 때 아무도 방어하지 않았으면 ${m.regrow_none ?? 2}%) 다시 엉깁니다`; })(),
+  zone: `싸우는 동안 모두가 보스를 둘러싼 네 구역(${(RM.names || []).join('·')}) 가운데 하나에 섭니다. 이웃한 구역을 누르면 행동 한 번으로 옮겨 서고, 마주 보는 구역은 두 번 옮겨야 닿습니다`,
+  swing: `크게 휘두르기는 약 ${(RM.swing?.every ?? 7) * 2}초마다 모두를 덮치되, 구역 하나를 정면으로 칩니다 — 그 구역에 선 사람은 ${RM.swing?.mul ?? 2}배를 맞습니다. 휘두르기 ${(RM.swing?.warn ?? 2) * 2}초 전부터 맵에 그 구역이 붉게 뜹니다`,
+  brandZone: `검은 낙인이 내리꽂힐 때 받는 이와 같은 구역에 선 사람도 그 한 방의 ${pc(RM.brand?.splash ?? 0.25)}%를 맞습니다. 낙인을 받을 방패만 남기고 다른 구역으로 비켜서세요`,
   stay: `토벌 시간의 ${pc(SH.stay_full)}% 넘게 함께했으면 기본 보상을 다 받고, 레벨 ${SH.gil_lv} 아래는 전을 레벨만큼 덜 받습니다`,
 };
 const NL = GD.neol || { name: '엉긴 너울', short: '너울', news: '너울 소식', mk2: {}, result: { win: { here: {}, near: {} }, fail: { here: {}, near: {} } } };
@@ -137,12 +142,12 @@ const fxLine = o => Object.entries(o || {}).map(([k, v]) => `${({ gather_qty_pct
 export const NEOL = {
   name: NL.name, short: NL.short, news: NL.news,
   winName: NL.result?.win?.name || '흐름이 돌아옴', failName: NL.result?.fail?.name || '마름',
-  weight: `약 ${(NW.every || 12) * 2}초마다 이목이 가장 높은 이의 머리 위에 물이 고이고, ${NW.delay || 6}초 뒤 떨어집니다. 그동안 방어를 고른 사람이 함께 나눠 받습니다(호위 무사·혈기사는 ${NW.tank_n || 2}사람 몫). 혼자 받으면 ${NW.solo || 1.5}배가 됩니다`,
+  weight: `약 ${(NW.every || 12) * 2}초마다 이목이 가장 높은 이의 머리 위에 물이 고이고, ${NW.delay || 6}초 뒤 떨어집니다. 그때 그 사람과 같은 구역에 선 사람이 모두 함께 나눠 받습니다(호위 무사·혈기사는 ${NW.tank_n || 2}사람 몫, 표적 본인은 방어해야 덜 아픔). 혼자 받으면 ${NW.solo || 1.5}배가 됩니다`,
   stiffTip: `마른 몸이 굳어 주는 피해가 한 겹마다 ${ND.stiff || 15}% 줄었다(${ND.stiff_cap || 2}겹까지). 한 겹마다 ${ND.stiff_s || 60}초가 지나거나 체력을 다시 ${ND.line || 90} 넘게 채우면 한 겹씩 풀린다.`,
   dry: `${ND.from_phase || 2}단계부터 크게 덮치는 공격에 맞은 이 가운데 ${ND.pick || 3}명이 마릅니다. 체력을 ${ND.line || 90} 넘게 채우면 풀리고, 못 풀면 2초마다 체력 −${ND.dmg || 3}, ${(ND.beats || 8) * 2}초 뒤 굳어 주는 피해가 ${ND.stiff || 15}%씩(${ND.stiff_cap || 2}겹까지) 줄어듭니다. 굳음은 한 겹마다 ${ND.stiff_s || 60}초가 지나거나, 굳은 뒤 체력을 다시 ${ND.line || 90} 넘게 채우면 한 겹씩 풀립니다`,
   core: `${NC.from_phase || 3}단계부터 약 ${(NC.every || 20) * 2}초마다 고임 심이 ${NC.secs || 8}초 드러납니다. 그 사이 최근 2분 동안 싸운 이들 공격력 합의 ${NC.mul || 4}배(최소 ${NC.min || 0})를, 서로 다른 ${NC.hits || 3}명 넘게 함께 쳐야 트입니다. 트이면 ${NC.open_s || 12}초 동안 너울이 받는 피해 +${NC.open_pct || 20}%, 못 트면 체력이 ${NC.regrow || 3}% 되살아나고 다음 고임 무게가 ${NC.relock || 1.3}배`,
-  tide: `약 ${(NT.every || 9) * 2}초마다 물이 빠져 나간 뒤 ${NT.tell || 4}초 뒤 첫 물이 덮칩니다(방어하면 줄어듦). ${NT.gap || 2}초 뒤 되밀려 오는 물은 방어를 고른 채로 있으면 휩쓸리고(${NT.ebb || 1.5}배·피해 줄임 없음), 공격·물품·기술을 고른 사람은 무사합니다`,
-  miss: `고임 무게를 ${NW.team || 2}명 이상(그 판에 그보다 적으면 모두가) 함께 나눠 지지 못하거나, 기운 모으기를 끊지 못해 터질 때 방어하지 않았거나, 해일의 첫 물을 방어하지 않고 맞거나 되밀린 물에 휩쓸리면 놓친 것입니다. 놓친 한 방은 받는 피해 감소가 ${Math.round((1 - (NX.pierce ?? 0.25)) * 100)}%만 듣고, ${NL.short || '너울'}의 체력이 ${NX.regrow ?? 1}% 다시 엉깁니다(무게를 혼자 받았거나 해일에 모두가 맞았으면 ${NX.regrow_none ?? 2}%)${NX.cap ? ` — 한 판에 되살아나는 몫은 고임 심까지 합쳐 최대 체력의 ${NX.cap}%까지` : ''}${NM.one ? `. 수법은 한 번에 하나씩만 옵니다 — 해일·무게·심·기운 모으기는 앞 수법이 끝나고 ${NM.one.gap ?? 2}초 뒤에 다음 것이 시작되고, 크게 휘두르기도 수법이 걸린 동안은 미룹니다` : ''}`,
+  tide: `약 ${(NT.every || 9) * 2}초마다 물이 빠져 나가고 ${NT.tell || 4}초 뒤 첫 물이 이웃한 두 구역을 덮칩니다. ${NT.gap || 2}초 뒤 물은 나머지 두 구역으로 되밀려 옵니다(${NT.ebb || 1.5}배·피해 줄임 없음). 첫 물이 올 구역에서 비켜섰다가, 첫 물이 지나가면 물이 지나간 구역으로 옮겨 서세요`,
+  miss: `고임 무게를 ${NW.team || 2}명 이상(그 판에 그보다 적으면 모두가) 함께 나눠 지지 못하거나, 기운 모으기를 끊지 못해 터질 때 방어하지 않았거나, 해일의 첫 물이나 되밀린 물이 덮치는 구역에 서 있으면 놓친 것입니다. 놓친 한 방은 받는 피해 감소가 ${Math.round((1 - (NX.pierce ?? 0.25)) * 100)}%만 듣고, ${NL.short || '너울'}의 체력이 ${NX.regrow ?? 1}% 다시 엉깁니다(무게를 혼자 받았거나 해일에 모두가 맞았으면 ${NX.regrow_none ?? 2}%)${NX.cap ? ` — 한 판에 되살아나는 몫은 고임 심까지 합쳐 최대 체력의 ${NX.cap}%까지` : ''}${NM.one ? `. 수법은 한 번에 하나씩만 옵니다 — 해일·무게·심·기운 모으기는 앞 수법이 끝나고 ${NM.one.gap ?? 2}초 뒤에 다음 것이 시작되고, 크게 휘두르기도 수법이 걸린 동안은 미룹니다` : ''}`,
   win: `${(NL.result?.win?.name) || '흐름이 돌아옴'} — 나타난 곳 ${fxLine(NL.result?.win?.here)}, 같은 땅 이웃 ${fxLine(NL.result?.win?.near)}`,
   fail: `${(NL.result?.fail?.name) || '마름'} — 나타난 곳 ${fxLine(NL.result?.fail?.here)}, 같은 땅 이웃 ${fxLine(NL.result?.fail?.near)}`,
   when: `사슬 벗은 그림자와 번갈아, 그림자가 지난 뒤 ${NL.gap_h || 36}~${(NL.gap_h || 36) + (NL.jitter_h || 12)}시간 안에 한국 시각 ${NL.from || '12:00'}~${NL.to || '23:00'} 사이 건넛누리 바깥 지역 한 곳에 고여 일어섭니다(그 지역을 연 조사원이 ${NL.min_open || 3}명 아래인 곳은 빼고)`,
@@ -164,7 +169,7 @@ export const idleGain = (k, h) => Math.floor(h * (k === 'rest' ? ID.rest_h : ID.
 export const idleXp = (k, h, level) => Math.floor(h * expHourXp(level) * (ID.xp_pct[k] ?? ID.xp_pct.rest) / 100);
 
 const JC = GD.jobChange || { cd_min: 15 };
-export const IDENTITY_NOTE = `이름과 소속은 바꿀 수 없습니다. 직업은 안전지대 상점에서 파는 「환골탈태 서첩」으로 바꿀 수 있습니다(쓴 뒤 ${JC.cd_min}분 동안은 다시 쓸 수 없음).`;
+export const IDENTITY_NOTE = `이름과 소속은 바꿀 수 없습니다. 직업은 아래 「직업 바꾸기」로 값 없이 바꿀 수 있습니다(바꾼 뒤 ${JC.cd_min}분 동안은 다시 바꿀 수 없고, 싸우는 동안에는 못 바꿈).`;
 const ACT_NAME = { combat: '토벌', explore: '탐색', gather: '채집', craft: '제작', travel: '이동', investigation: '조사', training: '수련', rest: '쉬기', rescue: '구조', story: '이야기' };
 const ACT_ORDER = Object.keys(ACT_NAME);
 export const statusActs = key => { const l = GD.statusActs?.[key]; return l?.length ? [...l].sort((a, b) => ACT_ORDER.indexOf(a) - ACT_ORDER.indexOf(b)).map(k => ACT_NAME[k] || k).join('·') : ''; };
@@ -639,6 +644,43 @@ const DHB = GD.boss?.dohaesu || {}, DUB = GD.boss?.ttangul || {}, DHb = DHB.boar
 const SEA_PH = B => Object.fromEntries((B.phases || []).map((p, i) => [i + 1, p]));
 export const TOURNEY_TEAM = '팀전은 혼자 신청하고, 경기 직전에 그날 나서는 사람끼리 무작위로 두 사람씩 짝을 짓습니다(같은 파티끼리 함께 신청하는 길은 없습니다). 사람이 홀수면 남은 한 사람은 그 회차 참가자 평균 능력의 동료 봇과 짝이 됩니다.';
 
+export const RAID_MAP = {
+  label: '보스를 둘러싼 네 구역',
+  boss: '보스',
+  me: '나',
+  hint: '이웃한 구역을 누르면 옮겨 섭니다(행동 한 번).',
+  move: n => `${n}쪽 구역으로 옮겨 서기`,
+  swing: (s, mul) => `휘두르기 ${s}초 · ${mul}배`,
+  wave1: s => `첫 물 ${s}초`,
+  wave2: s => s == null ? '다음 되밀림' : `되밀림 ${s}초`,
+  weight: '무게 · 모이세요',
+  brand: s => `낙인 ${s}초 · 방패만 남기`,
+  tide1: z => `첫 물 · ${z} 구역 — 비키세요`,
+  tide2: z => `되밀린 물 · ${z} 구역 — 물 지난 쪽으로`,
+  weightBand: (who, n) => `고임 무게 · ${who} · 같은 구역 ${n}명`,
+};
+export const HOTBAR = {
+  partyKeysNote: '싸움 화면 파티 명단의 n번째 사람(나 맨 위)을 고릅니다. 협동 기술·물품의 대상이 됩니다. 브라우저 단축키보다 먼저 받습니다(F11·F12처럼 브라우저가 넘기지 않는 키는 못 씁니다). 계정에 저장됩니다.',
+  notHere: '이 싸움에서는 쓸 수 없는 물품',
+  noneLeft: '지금 쓸 수 없습니다(가진 것이 없거나 다 썼음)',
+  editTitle: '단축 막대 배치 바꾸기',
+  editTip: '칸 둘을 차례로 누르면 자리가 바뀝니다 · 같은 칸을 두 번 누르면 넣을 것을 고릅니다',
+  chooseNote: '특수 칸에는 그 판에서만 쓰는 행동(이번만·값·명부 등)이 차례로 들어옵니다. 특수 칸보다 행동이 많으면 남는 빈칸에 이어서 들어옵니다.',
+  pickNote: '체력·정신·영력 회복품만 싸움에서 쓸 수 있습니다(귀허류 싸움은 체력 회복품만). 「물품 1~5」 칸은 상태판 단축 칸을 따릅니다.',
+  specialName: n => `특수 ${n}`,
+  specialTip: '그 판에서만 쓰는 행동이 나오면 여기에 뜹니다',
+  keysNote: '칸을 누른 뒤 쓸 키를 누르세요. Shift·Ctrl·Alt와 함께 눌러도 됩니다. Esc는 그만두기, Backspace는 키 지우기. 글자를 치는 칸에 있을 때는 단축키가 듣지 않습니다. Esc·Enter·Tab·F5·F11·F12·Ctrl+W/T/N/R 같은 브라우저 키는 쓸 수 없습니다.',
+  pressKey: '키를 누르세요',
+  blocked: k => `「${k}」는 브라우저나 게임이 쓰는 키라 지정할 수 없습니다.`,
+  swapAsk: (k, a, b) => `「${k}」 키는 이미 ${a}에 쓰고 있습니다.\n${b}과(와) 서로 키를 바꿀까요?`,
+  mobileNote: '휴대폰에서 싸울 때 보이는 모양 그대로입니다. 오른쪽 아래가 엄지에 가장 가까운 칸입니다. 칸 둘을 차례로 누르면 서로 바뀌고, 같은 칸을 두 번 누르면 넣을 것(가방 물품 포함)을 고릅니다. 지금 직업 기준으로 계정에 저장되며, 싸움 화면 톱니바퀴에서도 바꿀 수 있습니다.',
+  copyLabel: '다른 직업 배치 불러오기',
+  copyPick: '배치를 저장해 둔 직업입니다. 고르면 그 배치를 지금 직업에 덮어씁니다.',
+  copyAsk: (job, dev) => `${job}에 저장해 둔 ${dev} 배치를 지금 직업에 그대로 덮어씁니다. 협동 기술 칸은 지금 직업의 기술로 바뀌어 보입니다. 불러온 뒤 따로 고칠 수 있습니다.`,
+  copied: job => `${job} 배치를 불러왔습니다.`,
+  slotNote: '아래 이름을 누르면 칸 자리 바꾸기, 같은 이름을 두 번 누르면 넣을 것 고르기(가방 물품 포함)입니다. 물품은 그 물품을 쓸 수 있는 싸움에서만 눌립니다.',
+  resetKeysAsk: '모든 단축키를 처음 키(1~8, Q~I)로 돌립니다.',
+};
 export const PARTY_ORDER = ['artificer', 'bloodknight', 'medic', 'formation', 'analyst', 'spearman', 'scout', 'tamer', 'exorcist', 'sealmaster'];
 export const BOT = (() => {
   const b = GD.bot || {}, roles = b.roles || {}, comp = b.comp || { tank: 1, heal: 1, dps: 2 };
@@ -997,3 +1039,19 @@ export const VILLAGE = {
   mapLine: (stage, max, cur) => `마을 ${stage}/${max}단계${cur ? ` · 지금 ${cur}의 집을 짓는 중` : ''}`,
   fieldTip: b => b?.hq ? `지금 ${b.cur?.name || '주민'}의 집을 짓는 중 · 정청에서는 뱃짐만 보탭니다` : `${b?.name} ${b?.stage}/${b?.stages}단계 · 주민 ${b?.n || 0}명${b?.cur ? ` · ${b.cur.name}의 집 ${b.cur.pct}%` : ''}`,
 };
+
+export const BAD_TIP = {
+  fade: (n, cap) => `바램 ${n}/${cap} — 흰 가루를 맞을 때마다 한 겹씩 쌓이고, ${cap}겹이면 한 라운드 꼼짝 못 합니다.`,
+  stun: '꼼짝 못 함 — 이번 라운드에는 움직이지도 행동하지도 못합니다.',
+  bound: '먹에 묶임 — 발이 묶여 이번 라운드에는 칸을 옮길 수 없습니다.',
+  nameless: '이름 잃음 — 동료가 이름을 불러 줘야 돌아옵니다.',
+  blur: '이름 흐림 — 공격이 절반만 들어갑니다. 누구든 이름을 불러 주면 풀립니다.',
+  chain: '사슬에 감김 — 누구든 「사슬 끊기」로 풀어 줘야 합니다.'
+};
+export const ROTATE = { tip: '화면 가로·세로 바꾸기', fail: '이 기기에서는 게임이 화면을 돌릴 수 없습니다. 화면 회전 잠금을 풀고 폰을 돌려 주세요.' };
+export const LOG_JUMP = '최신 기록으로';
+export const COL_TIP = '끌어서 칸 너비 바꾸기';
+export const SWAP_TIP = '파티 칸과 피해 기록판 자리 바꾸기';
+export const EDGE_TIP = '끌어서 위·아래 여백 바꾸기 (두 번 누르면 처음대로)';
+
+export const MEM_ORDER = { title: '파티원 정렬', note: '나는 늘 맨 위입니다. 위·아래로 옮기면 싸움 화면 명단과 파티원 고르기 키(F1~F8) 차례가 그대로 바뀝니다. 이 기기에 저장됩니다.', meFixed: '나 · 늘 맨 위', reset: '직업 순서대로', noParty: '함께 있는 파티원이 없습니다. 파티를 맺은 뒤 정할 수 있습니다.', lobby: '파티원 정렬' };

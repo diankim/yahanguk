@@ -1,12 +1,13 @@
 import { JOB_PATHS } from '../jobicon.js';
+import { setFightLog } from '../chat.js';
 import { esc, icon, fmt, nameOf, JOBS, brief, $, $$, emit, loadCharacter, openLayer, spOf, scrollAfterModal, ask, store, userScrolledSince } from '../core.js';
 import { itemDesc, catItem, catalogList, load } from './common.js';
 import { USABLE, fxHtml } from './item.js';
 import { baseOf, isHq, haveOf } from '../hq.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { weakNote } from './battle.js';
-import { SEA_BOSS, LV_SYNC, NEOL } from '../rules.js';
-import { partyOrder } from '../partyorder.js';
+import { SEA_BOSS, BOT, LV_SYNC, NEOL, ROTATE, LOG_JUMP, COL_TIP, SWAP_TIP, EDGE_TIP, MEM_ORDER } from '../rules.js';
+import { partyOrder, memberOrder, setMemberOrder } from '../partyorder.js';
 const SURE = GD.coopRules?.sure_crit || 2;
 const SP_MAX = GD.spear?.max ?? 5, SP_NAME = GD.spear?.name || '창끝 기세';
 export const isSpear = () => store.character?.job_key === 'spearman';
@@ -37,16 +38,22 @@ export const SKILL_ICON = { art_mend: 'vital', art_supply: 'crosshair', art_shie
   tm_fetch: 'heart', tm_guard: 'hand', tm_herd: 'spiral', tm_pack: 'bolt' };
 
 const BAD = new Set(['bound', 'brand', 'grip', 'ink', 'nw', 'dry', 'stiff']);
+const FX_KIND = { ward: 'gd', guard: 'gd', gward: 'gd', taunt: 'gd', cover: 'gd', break: 'gd', evade: 'gd', smoke: 'gd', block: 'gd',
+  shield: 'hl', pet_fetch: 'hl',
+  might: 'at', crit: 'at', crit_next: 'at', critnext: 'at', expose: 'at', pet_x2: 'at', nopen: 'at', stagger: 'at',
+  brand: 'db', grip: 'db', ink: 'db', dry: 'db', nw: 'db', weight: 'db', ebb: 'db', bound: 'cs', stiff: 'cs' };
+const kindOf = k => `fxk-${FX_KIND[k] || 'nt'}`;
 const tipOf = k => `${FX_NAME[k]} — ${FX_TIP[k] || ''}`;
 export const fxKeys = keys => (keys || []).filter(k => FX_NAME[k]);
-export const fxIcons = keys => fxKeys(keys).map(k => `<i class="fx-i ${BAD.has(k) ? 'bad' : ''}" data-tip="${esc(tipOf(k))}" aria-label="${esc(FX_NAME[k])}">${icon(FX_ICON[k] || 'spark', 12)}</i>`).join('');
-export const fxChip = (k, kind = 'ok') => `<span class="chip fx-chip ${BAD.has(k) ? 'bad' : kind}" data-tip="${esc(tipOf(k))}">${icon(FX_ICON[k] || 'spark', 12)}<span class="fx-nm">${esc(FX_NAME[k])}</span></span>`;
-export const fxChips = (keys, kind) => fxKeys(keys).sort((a, b) => BAD.has(b) - BAD.has(a)).map(k => fxChip(k, kind)).join('');
+export const fxIcons = keys => fxKeys(keys).map(k => fxTile(k, 'sm')).join('');
+export const fxTile = (k, sz = '') => `<i class="fx-tile ${sz} ${kindOf(k)} ${BAD.has(k) ? 'bad' : 'gd'}" data-tip="${esc(tipOf(k))}" aria-label="${esc(FX_NAME[k])}">${icon(FX_ICON[k] || 'spark', sz ? 11 : 14)}</i>`;
+export const fxChip = (k, kind = 'ok') => `<span class="chip fx-chip ${kindOf(k)} ${BAD.has(k) ? 'bad' : kind}" data-tip="${esc(tipOf(k))}">${icon(FX_ICON[k] || 'spark', 12)}<span class="fx-nm">${esc(FX_NAME[k])}</span></span>`;
+export const fxChips = keys => fxKeys(keys).sort((a, b) => BAD.has(b) - BAD.has(a)).map(k => fxTile(k)).join('');
 
 export { bindTips, hideTip } from '../tips.js';
 
 export const jobName = j => JOBS[j]?.name || nameOf(j);
-const hpBar = (hp, label = hp, big = false) => `<span class="bar mem-hp ${big ? 'big' : ''} ${hp < 35 ? 'low' : ''}"><span style="width:${Math.max(0, Math.min(100, Number(hp) || 0))}%"></span><em>${label}</em></span>`;
+const hpBar = (hp, label = hp, big = false) => { const p = Math.max(0, Math.min(100, Number(hp) || 0)); return `<span class="bar mem-hp ${big ? 'big' : ''} ${hp < 35 ? 'low' : ''}" style="--p:${p}%"><span style="width:${p}%"></span><em>${label}</em></span>`; };
 let pressing = false;
 const later = new Set();
 const release = () => {
@@ -64,15 +71,87 @@ export function drawLater(fn) {
   return true;
 }
 const MEM_MARK = { brand: '낙인', grip: '손아귀', nw: '무게', dry: '마름' };
-export const byRole = list => { const o = partyOrder(), r = j => { const i = o.indexOf(j); return i < 0 ? o.length : i; };
-  return (list || []).map((m, i) => [m, i]).sort(([a, i], [b, k]) => r(a.job) - r(b.job) || i - k).map(([m]) => m); };
+export const byRole = (list, meId) => { const o = partyOrder(), mo = memberOrder(), r = m => { const k = mo.indexOf(m.id); if (k >= 0) return k; const i = o.indexOf(m.job); return 1000 + (i < 0 ? o.length : i); }, mine = m => (m.me || (meId && m.id === meId)) ? 0 : 1;
+  return (list || []).map((m, i) => [m, i]).sort(([a, i], [b, k]) => mine(a) - mine(b) || r(a) - r(b) || i - k).map(([m]) => m); };
+function memOrderPop(list, meId, onDone) {
+  const me = list.find(m => m.me || (meId && m.id === meId)), rest = byRole(list, meId).filter(m => m !== me);
+  const rows = () => `${me ? `<li class="mo-row me jb-${esc(me.job || '')}"><span class="mo-n"><b>1</b>${esc(me.name)}<small class="muted">${esc(MEM_ORDER.meFixed)}</small></span></li>` : ''}${rest.map((m, i) => `<li class="mo-row jb-${esc(m.job || '')}"><span class="mo-n"><b>${i + (me ? 2 : 1)}</b>${esc(m.name)}<small class="muted">${esc(jobName(m.job))}</small></span><span class="mo-btns"><button type="button" class="btn small ghost" data-mo-up="${i}" ${i ? '' : 'disabled'} aria-label="위로">${icon('up', 14)}</button><button type="button" class="btn small ghost" data-mo-dn="${i}" ${i < rest.length - 1 ? '' : 'disabled'} aria-label="아래로">${icon('down', 14)}</button></span></li>`).join('')}`;
+  const layer = openLayer({ title: MEM_ORDER.title, body: `<p class="muted small">${esc(MEM_ORDER.note)}</p><ol class="mo-list">${rows()}</ol><div class="row-btns"><button type="button" class="btn small ghost" data-mo-reset>${esc(MEM_ORDER.reset)}</button></div>` });
+  const redraw = () => { const ol = layer.querySelector('.mo-list'); if (ol) ol.innerHTML = rows(); onDone?.(); };
+  layer.addEventListener('click', e => {
+    const u = e.target.closest('[data-mo-up]'), d = e.target.closest('[data-mo-dn]'), z = e.target.closest('[data-mo-reset]');
+    if (u) { const i = +u.dataset.moUp; [rest[i - 1], rest[i]] = [rest[i], rest[i - 1]]; setMemberOrder(rest.map(m => m.id)); redraw(); }
+    else if (d) { const i = +d.dataset.moDn; [rest[i + 1], rest[i]] = [rest[i], rest[i + 1]]; setMemberOrder(rest.map(m => m.id)); redraw(); }
+    else if (z) { setMemberOrder([], rest.map(m => m.id)); const o = partyOrder(), jr = m => { const k = o.indexOf(m.job); return k < 0 ? o.length : k; }; rest.sort((a, b) => jr(a) - jr(b)); redraw(); }
+  });
+  return layer;
+}
+const memName = b => { const nm = b?.querySelector('.mem-top b'); if (!nm) return ''; const t = [...nm.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(); return t || nm.textContent.trim(); };
+const domMembers = root => $$('.raid-mem > li', root).map(li => { const b = li.querySelector('.mem-pick'); return b && { id: b.dataset.pick, name: memName(b), job: ([...li.classList].find(c => c.startsWith('jb-')) || '').slice(3), me: li.classList.contains('me'), li }; }).filter(Boolean);
+function reorderDom(root) {
+  const ul = root.querySelector('.raid-mem'); if (!ul) return;
+  byRole(domMembers(root)).forEach(m => ul.append(m.li));
+}
+function orderGear(root) {
+  const ul = root?.querySelector('.raid-members > .panel-body > .raid-mem'); if (!ul || ul.nextElementSibling?.classList.contains('mo-anchor')) return;
+  ul.insertAdjacentHTML('afterend', `<div class="mo-anchor"><button type="button" class="mo-gear" title="${esc(MEM_ORDER.title)}" aria-label="${esc(MEM_ORDER.title)}">${icon('gear', 15)}</button></div>`);
+  ul.nextElementSibling.querySelector('.mo-gear').onclick = () => { const list = domMembers(root); if (list.length) memOrderPop(list, null, () => reorderDom(root)); };
+}
+export async function openMemberOrder() {
+  const p = await load('world_party_overview', undefined, { maxAge: 30000 }).catch(() => null), me = store.character?.owner_id;
+  const list = (p?.members || []).map(m => ({ id: m.owner_id, name: m.character_name, job: m.job_key || m.job || '', me: m.owner_id === me }));
+  if (list.length < 2) return false;
+  memOrderPop(list, me); return true;
+}
+const stateMark = st => !st ? '<span class="mem-st"></span>' : /^(골랐음|행동함|내 차례 끝)$/.test(st) ? `<span class="mem-st ok" title="${esc(st)}">${icon('check', 13)}</span>` : /^(고르는 중|기다림|차례 기다림)$/.test(st) ? `<span class="mem-st wait" title="${esc(st)}">${icon('hourglass', 12)}</span>` : `<span class="mem-st txt" title="${esc(st)}">${esc(st)}</span>`;
+const BAD_SVG = {
+  weak: '<path class="wk-g" d="M10 4.2c2.6 0 4.4 1.9 4.4 4.3v5.2l-1.5-1-1.4 1.1-1.5-1.1-1.5 1.1-1.4-1.1-1.5 1V8.5c0-2.4 1.8-4.3 4.4-4.3z"/><path class="wk-e" d="M7.6 9.2l1.4.6M12.4 9.2l-1.4.6"/><path class="wk-d" d="M3.5 15.5l13-11"/>',
+  strong: '<path class="wk-g" d="M10 3.2c2.8 0 4.7 2 4.7 4.6v6.6l-1.6-1.2-1.5 1.3-1.6-1.3-1.6 1.3-1.5-1.3-1.6 1.2V7.8c0-2.6 1.9-4.6 4.7-4.6z"/><circle class="wk-x" cx="8.2" cy="8.4" r="1.1"/><circle class="wk-x" cx="11.8" cy="8.4" r="1.1"/><path class="wk-e" d="M8.6 11.4h2.8"/>',
+  fade: '<circle class="wk-g" cx="10" cy="7" r="3"/><path class="wk-g" d="M4.5 16c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5"/><path class="wk-d" d="M3 3.5l14 13" stroke-dasharray="2 2"/>',
+  stun: '<circle class="wk-g" cx="10" cy="12" r="3.6"/><path class="wk-e" d="M4.5 6.2l1.2-1.2M7 4.2l.4-1.5M10 3.6V2M13 4.2l-.4-1.5M15.5 6.2l-1.2-1.2"/><path class="wk-e" d="M8.2 11.2l1.2 1.2M11.8 11.2l-1.2 1.2"/>',
+  bound: '<path class="wk-g" d="M10 3c2.3 3 3.8 5.2 3.8 7.2A3.8 3.8 0 0 1 6.2 10.2C6.2 8.2 7.7 6 10 3z"/><path class="wk-d" d="M3 13.5h14M3 16h14"/>',
+  nameless: '<rect class="wk-g" x="3.5" y="6" width="13" height="8" rx="1.5"/><path class="wk-e" d="M6 10h8"/><path class="wk-d" d="M3.5 16.5l13-13"/>',
+  chain: '<rect class="wk-g" x="3" y="7.5" width="7" height="5" rx="2.5"/><rect class="wk-g" x="10" y="7.5" width="7" height="5" rx="2.5"/>',
+  blur: '<rect class="wk-g" x="3.5" y="6" width="13" height="8" rx="1.5" stroke-dasharray="2 1.5"/><path class="wk-e" d="M6 10h8" stroke-dasharray="1.5 1.5"/>'
+};
+export function badIcon(k, n, tip, hot = false) {
+  if (!BAD_SVG[k]) return '';
+  return `<i class="wk-ico wk-${k} ${hot ? 'hot' : ''}" data-tip="${esc(tip)}"><svg viewBox="0 0 20 20" aria-hidden="true"><rect class="wk-f" x="1" y="1" width="18" height="18" rx="3"/>${BAD_SVG[k]}</svg>${n ? `<b>${esc(String(n))}</b>` : ''}</i>`;
+}
+export function weakIcon(x, tip) {
+  if (!x?.n) return '';
+  return badIcon(x.strong ? 'strong' : 'weak', x.n > 1 ? x.n : '', tip, !!x.strong);
+}
+const ROT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="14" rx="1.6"/><path d="M11 14.5h2"/><path d="M3.5 13a8.5 8.5 0 0 0 7 8"/><path d="M8.6 21.6l2-.6-.7-2"/><path d="M20.5 11a8.5 8.5 0 0 0-3-6.2"/></svg>';
+function rotBtn() {
+  const h = document.querySelector('.view-host > .view-head h1'); if (!h || h.querySelector('.rot-btn')) return;
+  if (!window.matchMedia('(hover: none)').matches) return;
+  h.insertAdjacentHTML('afterbegin', `<button type="button" class="rot-btn" data-rot title="${ROTATE.tip}" aria-label="${ROTATE.tip}">${ROT_SVG}</button>`);
+}
+let rotBound = false;
+function bindRot() {
+  if (rotBound) return; rotBound = true;
+  document.addEventListener('click', async e => {
+    if (!e.target.closest('[data-rot]')) return;
+    e.preventDefault();
+    const o = screen.orientation, land = window.matchMedia('(orientation: landscape)').matches;
+    try {
+      if (!o?.lock) throw new Error('no');
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+      await o.lock(land ? 'portrait' : 'landscape');
+    } catch {
+      try { if (document.fullscreenElement) await document.exitFullscreen(); } catch { }
+      const t = document.createElement('div'); t.className = 'rot-toast'; t.textContent = ROTATE.fail; document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
+    }
+  });
+}
 export function memberLi(m, o = {}) {
   const mk = Object.keys(MEM_MARK).filter(k => (o.fx || []).includes(k));
   return `<li class="jb-${esc(m.job || '')} ${o.cls || ''} ${o.me ? 'me' : ''} ${o.tgt ? 'tgt' : ''} ${o.sel ? 'sel' : ''} ${o.out ? 'out' : ''} ${o.turn ? 'turn' : ''} ${mk.map(k => `mk-${k}`).join(' ')}">
     <button type="button" class="mem-pick" data-pick="${esc(m.id)}" title="${esc(o.title || `${m.name} · ${m.level ? `Lv${m.level} ` : ''}${jobName(m.job)}`)}">
-      <span class="mem-top"><b>${o.pre || ''}${esc(m.name)}<span class="fx-icons">${fxIcons((o.fx || []).filter(k => !MEM_MARK[k]))}</span></b>${o.state ? `<small>${esc(o.state)}</small>` : ''}</span>
-      ${hpBar(o.hp ?? m.hp)}
-      <small class="mem-sub">${o.sub ?? esc(jobName(m.job))}</small>${mk.length ? `<span class="mem-mark">${mk.map(k => `<em class="mm-${k}" title="${esc(FX_NAME[k])}">${MEM_MARK[k]}</em>`).join('')}</span>` : ''}</button></li>`;
+      <span class="mem-top"><b>${o.pre || ''}${esc(m.name)}<span class="fx-icons">${o.tag || ''}${fxIcons((o.fx || []).filter(k => !MEM_MARK[k]))}</span></b></span>
+      ${hpBar(o.hp ?? m.hp)}${stateMark(o.state)}<span class="fx-buffs">${fxIcons((o.fx || []).filter(k => !MEM_MARK[k] && !BAD.has(k)))}</span>
+      <small class="mem-sub">${m.bot ? `${BOT.tag} · ` : ''}${o.sub ?? esc(jobName(m.job))}</small>${mk.length ? `<span class="mem-mark">${mk.map(k => `<em class="mm-${k}" title="${esc(FX_NAME[k])}">${MEM_MARK[k]}</em>`).join('')}</span>` : ''}</button></li>`;
 }
 export function memDetailHtml(m, o = {}) {
   const fx = fxKeys(o.fx);
@@ -99,7 +178,7 @@ export const fightNums = m => [['준 피해', fmt.num(m.dmg || 0)], ['받은 피
 
 export const ammoHtml = a => a ? `<div class="raid-ammo ${Number(a.n) > 0 ? (Number(a.n) <= 10 ? 'low' : '') : 'out'}" title="남은 ${esc(nameOf(a.id))} · 다 떨어지면 공격 피해가 절반으로 줄어듭니다"><span>${esc(nameOf(a.id))}</span><b>${fmt.num(a.n ?? 0)}</b></div>` : '';
 export const ammoWarn = a => { if (a && !(Number(a.n) > 0)) weakNote('ammo'); };
-export const vitHtml = (label, v, kind, low = false) => `<div class="raid-vit ${kind} ${low ? 'low' : ''}"><span>${esc(label)}</span><b>${fmt.num(v ?? 0)}</b><i class="bar"><i style="width:${Math.max(0, Math.min(100, Number(v) || 0))}%"></i></i></div>`;
+export const vitHtml = (label, v, kind, low = false) => `<div class="raid-vit ${kind} ${low ? 'low' : ''}"><span>${esc(label)}</span><i class="bar"><i style="width:${Math.max(0, Math.min(100, Number(v) || 0))}%"></i><b>${fmt.num(v ?? 0)}</b></i></div>`;
 
 export const coopBtn = (k, data = '') => `<button type="button" class="coop-btn ${!k.unlocked ? 'locked' : ''} ${k.on ? 'on' : ''}" ${data} ${k.why ? 'data-lock="1" disabled' : ''} title="${esc(k.desc || '')}">
   <b>${icon(SKILL_ICON[k.id] || 'spark', 13)}<span class="cb-n">${esc(k.name)}</span></b><small>${esc(k.why || `${spOf()[0]} ${k.cost}`)}${k.target === 'ally' ? ' · 동료' : k.target === 'all' ? ' · 모두' : k.target === 'boss' ? ' · 요괴' : ''}</small></button>`;
@@ -144,9 +223,9 @@ export function soloAidHtml(dmg, guard, falls) {
   if (Number(dmg)) parts.push(`주는 피해 ${pct(Number(dmg))}`);
   if (Number(guard)) parts.push(`받는 피해 ${pct(-Number(guard))}`);
   if (Number(falls)) parts.push(`쓰러짐 ${Number(falls) > 0 ? '+' : '−'}${Math.abs(Number(falls))}`);
-  return parts.length ? `<p class="solo-aid" title="혼자 도전할 때만 붙는 직업 보정">혼자 도전 보정 · ${parts.join(' · ')}</p>` : '';
+  return parts.length ? `<span class="chip solo-aid hd-chip" data-tip="${esc(`혼자 도전할 때만 붙는 직업 보정 · ${parts.join(' · ')}`)}">혼자 보정</span>` : '';
 }
-export const syncHtml = lv => lv ? `<p class="solo-aid" title="${esc(LV_SYNC.tip(lv))}">${esc(LV_SYNC.line(lv))}</p>` : '';
+export const syncHtml = lv => lv ? `<span class="chip solo-aid hd-chip" data-tip="${esc(LV_SYNC.tip(lv))}">${esc(LV_SYNC.line(lv))}</span>` : '';
 export async function reloadCharacter() { try { await loadCharacter(); } catch {} }
 export async function settleFight(name, before) { await reloadCharacter(); before?.(); emit('changed', { name }); }
 
@@ -170,8 +249,8 @@ export const askForfeitVote = (what, v) => ask(`${v.by}이(가) ${what}을(를) 
 export const newestFirst = (list, top) => top ? [...list].reverse() : list;
 export const atLogEdge = (log, top) => top ? log.scrollTop < 24 : log.scrollHeight - log.scrollTop - log.clientHeight < 24;
 export function keepLogScroll(root, top) {
-  const old = $('.raid-log', root), edge = !old || atLogEdge(old, top), y = old?.scrollTop || 0;
-  return () => { const log = $('.raid-log', root); if (log) log.scrollTop = edge ? (top ? 0 : log.scrollHeight) : y; };
+  const find = () => $('.raid-log', root) || $('#chat-col .raid-log'), old = find(), edge = !old || atLogEdge(old, top), y = old?.scrollTop || 0;
+  return () => { const log = find(); if (log) log.scrollTop = edge ? (top ? 0 : log.scrollHeight) : y; };
 }
 export const logRow = (cls, body, pre = '') => `<li class="${cls}">${pre}<span>${body}</span></li>`;
 export function fitLog(log) {
@@ -185,6 +264,55 @@ export function fitLog(log) {
   if (over > 0 && window.scrollY < 4) log.style.height = Math.max(92, log.offsetHeight - over) + 'px';
 }
 
+function hudFitMap(wrap) {
+  const body = wrap.querySelector('.raid-boss > .panel-body'), duo = body?.querySelector('.mk-duo'); if (!duo) return;
+  const map = duo.querySelector('.gg-map, .by-map, .hx-map, .sea-map, .mk-board'); const mr = map?.getBoundingClientRect(); if (!mr?.width) return;
+  const ratio = mr.height / mr.width || 1, cs = getComputedStyle(body);
+  const box = body.parentElement.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const ds = getComputedStyle(duo), side = ds.display === 'flex' && ds.flexDirection === 'row', gap = parseFloat(side ? ds.columnGap : ds.rowGap) || 0;
+  const peers = [...duo.children].filter(x => !x.contains(map) && getComputedStyle(x).position !== 'absolute');
+  const others = [...body.children].filter(x => x !== duo && !x.contains(duo)).reduce((a, x) => a + x.getBoundingClientRect().height, 0)
+    + (side ? 0 : peers.reduce((a, x) => a + x.getBoundingClientRect().height + gap, 0));
+  const across = side ? peers.reduce((a, x) => a + x.getBoundingClientRect().width + gap, 0) : 0;
+  const rest = map.parentElement === duo ? 0 : [...map.parentElement.children].filter(x => x !== map).reduce((a, x) => a + x.getBoundingClientRect().height, 0);
+  const w = Math.floor(Math.max(180, Math.min(duo.clientWidth - across - 4, (box - others - rest - 12) / ratio, 980)));
+  duo.style.setProperty('--hudw', w + 'px');
+}
+export function hudClear() { document.body.classList.remove('fight-full'); setFightLog(null); document.querySelectorAll('#chat-col .raid-log-box').forEach(x => x.remove()); document.getElementById('chat-col')?.classList.remove('has-flog'); }
+export function hudMeter(root, on) {
+  const wrap = root?.querySelector?.('.raid-wrap'); if (!wrap) return;
+  const host = wrap.querySelector('.dm-host'), mq = q => window.matchMedia(q).matches;
+  const wide = !!on && !!host && mq('(min-width: 1100px)'), right = false;
+  document.body.classList.toggle('fight-full', wide);
+  const chatCol = document.getElementById('chat-col'), inChat = wide && !!chatCol && getComputedStyle(chatCol).display !== 'none' && !document.body.classList.contains('chat-out');
+  let log = wrap.querySelector('.raid-log-box');
+  const stray = [...document.querySelectorAll('#chat-col .raid-log-box')];
+  if (!log && stray.length) log = stray.pop();
+  stray.forEach(x => { if (x !== log) x.remove(); });
+  let sec = wrap.querySelector('.hud-meter'), rcol = wrap.querySelector(':scope > .hud-right');
+  if (wide) {
+    if (!sec) { sec = document.createElement('section'); sec.className = 'panel hud-meter'; sec.innerHTML = `<header class="panel-head"><h2>${icon('scroll', 16)} 피해 기록판</h2></header><div class="panel-body"></div>`; }
+    const b = sec.querySelector('.panel-body'); if (host.parentElement !== b) b.append(host);
+    if (right) {
+      if (!rcol) { rcol = document.createElement('div'); rcol.className = 'hud-right'; wrap.append(rcol); }
+      if (sec.parentElement !== rcol) rcol.prepend(sec);
+      if (log && !(inChat && setFightLog(log))) { setFightLog(null); if (log.parentElement !== rcol) rcol.append(log); }
+    } else {
+      if (sec.parentElement !== wrap) wrap.append(sec);
+      rcol?.remove();
+      const home = wrap.querySelector('.fight-col-l');
+      if (log && !(inChat && setFightLog(log))) { setFightLog(null); if (home && log.parentElement !== home) home.append(log); }
+    }
+  } else {
+    const back = wrap.querySelector('.raid-members > .panel-body'); if (back && host && host.parentElement !== back) back.append(host);
+    sec?.remove(); rcol?.remove();
+    setFightLog(null); const home = wrap.querySelector('.fight-col-l'); if (log && home && log.parentElement !== home) home.append(log);
+  }
+  chatCol?.classList.toggle('has-flog', !!chatCol?.querySelector('.raid-log-box'));
+  wrap.classList.toggle('hud', wide);
+  wrap.classList.toggle('hud-r', right);
+  wrap.classList.toggle('hud-c', wide && !right && inChat);
+}
 export const fightCol = (side, html) => `<div class="fight-col fight-col-${side}">${html}</div>`;
 const LOG_KEY = 'yh-fold-fight-log', LOG_MIN = 110;
 let logAuto = false;
@@ -193,21 +321,135 @@ const logShut = () => { const v = logPref(); return v == null ? logAuto : v === 
 export const logBox = (head, body) => `<section class="panel raid-log-box ${logShut() ? 'shut' : ''}"><header class="panel-head" data-log-fold>${head}<i class="lg-chev" aria-hidden="true">${icon('chevron', 14)}</i></header><div class="panel-body">${body}</div></section>`;
 document.addEventListener('click', e => {
   const h = e.target.closest?.('[data-log-fold]');
-  if (!h || !window.matchMedia('(min-width: 900px)').matches || !h.closest('.raid-wrap.playing')) return;
+  if (!h || !window.matchMedia('(min-width: 900px)').matches || !(h.closest('.raid-wrap.playing') || h.closest('#chat-col'))) return;
   const sec = h.closest('.raid-log-box'), shut = !sec.classList.contains('shut');
   sec.classList.toggle('shut', shut);
   try { localStorage.setItem(LOG_KEY, shut ? '0' : '1'); } catch { }
   fitSoon();
 });
 let fitRoot = null, fitRO = null, fitT = null;
+const COL_KEY = 'yh-fight-cols';
+function colLoad() { try { const v = JSON.parse(localStorage.getItem(COL_KEY) || '{}'); for (const k of ['pc', 'rc', 'ph', 'pt', 'pb']) if (v[k]) document.body.style.setProperty(`--${k}`, v[k] + 'px'); document.body.classList.toggle('cols-swap', !!v.swap); } catch { } }
+function colSave(k, px) { try { const v = JSON.parse(localStorage.getItem(COL_KEY) || '{}'); v[k] = px; localStorage.setItem(COL_KEY, JSON.stringify(v)); } catch { } }
+let colLoaded = false;
+function colDrag(wrap) {
+  if (!colLoaded) { colLoaded = true; colLoad(); }
+  const on = document.body.classList.contains('fight-full') && window.matchMedia('(min-width: 1100px) and (hover: hover)').matches;
+  const mid = wrap.querySelector('.raid-boss');
+  for (const k of ['pc', 'rc']) {
+    let h = document.querySelector(`.col-drag[data-col="${k}"]`);
+    if (!on || !mid) { h?.remove(); continue; }
+    if (!h) {
+      h = document.createElement('div'); h.className = 'col-drag'; h.dataset.col = k; h.title = COL_TIP;
+      h.addEventListener('pointerdown', e => {
+        e.preventDefault(); h.setPointerCapture(e.pointerId);
+        const x0 = e.clientX, m = mid.getBoundingClientRect(), w = wrap.getBoundingClientRect(), start = k === 'pc' ? m.left - w.left - 12 : w.right - m.right - 12;
+        const move = ev => { const px = Math.max(180, Math.min(560, Math.round(k === 'pc' ? start + (ev.clientX - x0) : start - (ev.clientX - x0)))); document.body.style.setProperty(`--${k}`, px + 'px'); h.dataset.w = px; };
+        const up = () => { h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); if (h.dataset.w) colSave(k, +h.dataset.w); fitFight(fitRoot); };
+        h.addEventListener('pointermove', move); h.addEventListener('pointerup', up);
+      });
+      document.body.appendChild(h);
+    }
+    const r = mid.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+    h.style.left = Math.round(k === 'pc' ? r.left - 7 : r.right + 1) + 'px';
+    h.style.top = Math.round(wr.top) + 'px'; h.style.height = Math.round(wr.height) + 'px';
+  }
+  const party = wrap.querySelector('.raid-members'), meter = wrap.querySelector('.hud-meter');
+  let v = document.querySelector('.row-drag');
+  if (!on || !party || !meter) { v?.remove(); document.querySelectorAll('.edge-drag').forEach(x => x.remove()); return; }
+  const topEl = () => { const a = wrap.querySelector('.raid-members'), b = wrap.querySelector('.hud-meter'); return document.body.classList.contains('cols-swap') ? [b, a] : [a, b]; };
+  if (!v) {
+    v = document.createElement('div'); v.className = 'row-drag'; v.title = COL_TIP;
+    v.innerHTML = `<button type="button" class="row-swap" title="${SWAP_TIP}" aria-label="${SWAP_TIP}">${icon('updown', 14)}</button>`;
+    v.querySelector('.row-swap').addEventListener('pointerdown', e => e.stopPropagation());
+    v.querySelector('.row-swap').addEventListener('click', () => { const on2 = !document.body.classList.contains('cols-swap'); document.body.classList.toggle('cols-swap', on2); colSave('swap', on2 ? 1 : 0); fitFight(fitRoot); });
+    v.addEventListener('pointerdown', e => {
+      e.preventDefault(); v.setPointerCapture(e.pointerId);
+      const y0 = e.clientY, [t] = topEl(), start = t ? t.getBoundingClientRect().height : 200;
+      const move = ev => { const px = Math.max(90, Math.min(window.innerHeight - 220, Math.round(start + (ev.clientY - y0)))); document.body.style.setProperty('--ph', px + 'px'); v.dataset.h = px; const [q] = topEl(); if (q) v.style.top = Math.round(q.getBoundingClientRect().bottom + 2) + 'px'; };
+      const up = () => { v.removeEventListener('pointermove', move); v.removeEventListener('pointerup', up); if (v.dataset.h) colSave('ph', +v.dataset.h); fitFight(fitRoot); };
+      v.addEventListener('pointermove', move); v.addEventListener('pointerup', up);
+    });
+    document.body.appendChild(v);
+  }
+  const [t, bt] = topEl(), pr = t.getBoundingClientRect(), mr = bt.getBoundingClientRect();
+  v.style.left = Math.round(pr.left) + 'px'; v.style.width = Math.round(pr.width) + 'px'; v.style.top = Math.round((pr.bottom + mr.top) / 2 - 3) + 'px';
+  for (const [k, top] of [['pt', true], ['pb', false]]) {
+    let e = document.querySelector(`.edge-drag[data-k="${k}"]`);
+    if (!e) {
+      e = document.createElement('div'); e.className = 'edge-drag'; e.dataset.k = k; e.title = EDGE_TIP;
+      e.addEventListener('dblclick', () => { document.body.style.removeProperty(`--${k}`); colSave(k, 0); fitFight(fitRoot); });
+      e.addEventListener('pointerdown', ev => {
+        ev.preventDefault(); e.setPointerCapture(ev.pointerId);
+        const y0 = ev.clientY, start = parseFloat(getComputedStyle(document.body).getPropertyValue(`--${k}`)) || 0;
+        const room = () => { const [a, b] = topEl(); return Math.max(0, start + b.getBoundingClientRect().height - 140); };
+        const lim = room();
+        const move = m => { const d = Math.round(top ? m.clientY - y0 : y0 - m.clientY), px = Math.max(0, Math.min(lim, start + d)); document.body.style.setProperty(`--${k}`, px + 'px'); e.dataset.h = px; place(); };
+        const up = () => { e.removeEventListener('pointermove', move); e.removeEventListener('pointerup', up); if (e.dataset.h) colSave(k, +e.dataset.h); fitFight(fitRoot); };
+        e.addEventListener('pointermove', move); e.addEventListener('pointerup', up);
+      });
+      document.body.appendChild(e);
+    }
+  }
+  place();
+  function place() {
+    const [a, b] = topEl(), ar = a.getBoundingClientRect(), br = b.getBoundingClientRect();
+    const et = document.querySelector('.edge-drag[data-k="pt"]'), eb = document.querySelector('.edge-drag[data-k="pb"]');
+    if (et) { et.style.left = Math.round(ar.left) + 'px'; et.style.width = Math.round(ar.width) + 'px'; et.style.top = Math.round(ar.top - 7) + 'px'; }
+    if (eb) { eb.style.left = Math.round(br.left) + 'px'; eb.style.width = Math.round(br.width) + 'px'; eb.style.top = Math.round(br.bottom + 1) + 'px'; }
+    v.style.top = Math.round((ar.bottom + br.top) / 2 - 3) + 'px';
+  }
+}
+const barP = sp => { const b = sp.parentElement; if (b && sp.style.width) b.style.setProperty('--p', sp.style.width); };
+let barRoot = null, barMO = null;
+function barInk(root) {
+  if (!root) return;
+  root.querySelectorAll('.bar > span[style*="width"]').forEach(barP);
+  if (barRoot === root) return;
+  barMO?.disconnect(); barRoot = root;
+  barMO = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'attributes') { if (m.target.matches?.('.bar > span')) barP(m.target); } else m.target.querySelectorAll?.('.bar > span[style*="width"]').forEach(barP); } });
+  barMO.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
+}
+let logUp = false;
+export function logStick(root) {
+  if (mobileLog()) return;
+  const logs = [...(root || document).querySelectorAll('.raid-log'), ...document.querySelectorAll('#chat-col .raid-log')];
+  for (const log of logs) {
+    if (log.dataset.stick) continue;
+    log.dataset.stick = '1';
+    const box = log.parentElement; if (!box) continue;
+    box.classList.add('log-stick-box');
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'log-jump'; btn.hidden = true;
+    btn.innerHTML = `${icon('down', 14)}<span>${LOG_JUMP}</span>`;
+    box.appendChild(btn);
+    let stuck = !logUp;
+    const show = () => { btn.hidden = stuck; };
+    btn.addEventListener('click', () => { log.scrollTop = log.scrollHeight; stuck = true; logUp = false; show(); });
+    log.addEventListener('scroll', () => { stuck = atLogEdge(log, false); logUp = !stuck; show(); }, { passive: true });
+    new MutationObserver(() => { if (stuck) log.scrollTop = log.scrollHeight; else btn.hidden = false; }).observe(log, { childList: true, subtree: true });
+    if (stuck) requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+    show();
+  }
+}
 function fitNow() {
+  fitLay();
+  if (fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing')) tokFit(fitRoot);
+}
+function fitLay() {
+  if (fitRoot?.isConnected) orderGear(fitRoot);
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
-  if (!wrap) return;
+  if (!wrap) { document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); return; }
+  hudMeter(fitRoot, true);
+  placeHandles(); rotBtn(); bindRot(); colDrag(wrap); bandFit(fitRoot); logStick(fitRoot); barInk(fitRoot);
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
+  document.body.style.setProperty('--ft', Math.max(0, Math.round(wrap.getBoundingClientRect().top)) + 'px');
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));
   wrap.style.setProperty('--fit-h', fit + 'px');
+  if (wrap.classList.contains('hud')) { hudFitMap(wrap); const lg = wrap.querySelector('.raid-log-box') || document.querySelector('#chat-col .raid-log-box'); if (lg && logPref() == null) lg.classList.remove('shut'); return; }
   const col = wrap.querySelector(':scope > .fight-col-l'), log = col?.querySelector(':scope > .raid-log-box');
   if (!log) return;
+  if (getComputedStyle(log).position === 'fixed') { if (logPref() == null) log.classList.remove('shut'); return; }
   const gap = parseFloat(getComputedStyle(col).rowGap) || 0;
   const used = [...col.children].filter(x => x !== log).reduce((a, x) => a + x.getBoundingClientRect().height + gap, 0);
   logAuto = fit - used < LOG_MIN;
@@ -215,6 +457,57 @@ function fitNow() {
 }
 const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fitNow, 120); };
 window.addEventListener('resize', fitSoon);
+const TOK_SEL = '.by-tok, .gg-tok, .hx-tok, .rr-tok, .gw-tok';
+export const TOP_BAND = '(min-width: 900px) and (min-height: 860px)';
+export function tellFit(root) {
+  for (const bd of (root || document).querySelectorAll('.gw-band')) {
+    const t = bd.querySelector('.gw-tell'); if (!t) continue;
+    t.style.fontSize = '';
+    const box = [bd, bd.closest('.gw-side'), bd.closest('.panel-body')].find(x => x && x.clientHeight && x.scrollHeight > x.clientHeight + 1);
+    if (!box) continue;
+    let fs = parseFloat(getComputedStyle(t).fontSize) || 14;
+    while (box.scrollHeight > box.clientHeight + 1 && fs > 10) { fs -= 1; t.style.fontSize = fs + 'px'; t.style.lineHeight = '1.35'; }
+  }
+}
+export function bandFit(root) {
+  const r = root || document;
+  tellFit(r);
+  for (const d of r.querySelectorAll('.mk-duo.top')) {
+    const b = d.querySelector(':scope > .gw-side'); if (b) d.style.setProperty('--bh', (b.offsetHeight + 8) + 'px');
+    if (window.matchMedia('(max-width: 899px)').matches) {
+      const act = r.querySelector('.raid-act'), top = d.getBoundingClientRect().top + (b ? b.offsetHeight + 8 : 0) + window.scrollY;
+      const left = window.innerHeight - (top - window.scrollY) - (act ? act.offsetHeight : 0) - 22;
+      d.style.setProperty('--mapw', Math.max(200, Math.min(d.clientWidth, Math.round(left * 0.94))) + 'px');
+    }
+  }
+  const top = window.matchMedia(TOP_BAND).matches;
+  for (const pb of r.querySelectorAll('.raid-wrap.hud.playing:not(.gw-wrap) .raid-boss > .panel-body')) {
+    const ring = pb.querySelector(':scope > .raid-ring'); if (!ring) continue;
+    pb.classList.toggle('top', top);
+    if (top) pb.style.setProperty('--bh', Math.max(0, ring.getBoundingClientRect().top - pb.getBoundingClientRect().top + 8) + 'px');
+  }
+}
+export function tokFit(root) {
+  const pc = window.matchMedia('(min-width: 900px)').matches;
+  for (const b of (root || document).querySelectorAll('.mk-board')) { const w = b.getBoundingClientRect().width; ((root && root !== document && root.contains(b)) ? root : b).style.setProperty('--mkw', (pc ? Math.max(26, Math.min(64, Math.round(w / 14))) : Math.max(20, Math.min(30, Math.round(w / 13)))) + 'px'); }
+  for (const svg of (root || document).querySelectorAll('svg.by-map, svg.gg-map, svg.hx-map, svg.sea-map, svg.rr-svg, svg.gw-map')) {
+    const c = svg.querySelector(`:is(${TOK_SEL}) circle`); if (!c) continue;
+    const bw = Math.min(svg.getBoundingClientRect().width, svg.getBoundingClientRect().height * 1.2), want = pc ? Math.max(26, Math.min(64, Math.round(bw / 14))) : Math.max(20, Math.min(30, Math.round(bw / 13)));
+    const host = root && root !== document && root.contains(svg) ? root : svg.parentElement;
+    const k = svg.getScreenCTM()?.a, w = 2 * Number(c.getAttribute('r') || 0) * (k || 0); if (!w) continue;
+    svg.style.removeProperty('--tks');
+    host.style.setProperty('--tks', (want / w).toFixed(3));
+  }
+}
+function placeHandles() {
+  const h = document.querySelector('.view-host > .view-head h1'); if (!h) return;
+  const r = document.createRange(); r.selectNodeContents(h);
+  const hr = h.getBoundingClientRect(), mid = window.matchMedia('(min-width: 900px), (orientation: landscape) and (max-height: 500px)').matches && !!h.querySelector(':scope > .bn');
+  const lead = mid ? Math.max(hr.left, ...[...h.children].filter(c => !c.classList.contains('bn')).map(c => c.getBoundingClientRect()).filter(b => b.width).map(b => b.right)) : 0;
+  const gap = h.querySelector(':scope > .rot-btn') ? 22 : 8, x = mid ? lead + gap : Math.min(r.getBoundingClientRect().right, hr.right) + 8;
+  document.body.style.setProperty('--hdx', Math.round(x) + 'px');
+  document.body.style.setProperty('--hdy', Math.round(hr.top + hr.height / 2) + 'px');
+}
 export function fitFight(root) {
   fitRoot = root; fitNow();
   fitRO?.disconnect(); fitRO = null;
@@ -222,7 +515,7 @@ export function fitFight(root) {
   fitRO = new ResizeObserver(fitSoon);
   for (const e of root.querySelectorAll('.raid-wrap.playing > .fight-col > section:not(.raid-log-box), :scope > .view-head')) fitRO.observe(e);
 }
-export function unfitFight() { fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
+export function unfitFight() { barMO?.disconnect(); barMO = null; barRoot = null; document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); document.body.style.removeProperty('--hdx'); document.body.style.removeProperty('--ft'); fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
 
 const BOSS_ASK = {
   dh: SEA_BOSS.dohaesu.ask,
@@ -291,4 +584,4 @@ export function askPartySize(kind, n, begin = false) {
 
 export const memShort = m => m?.bot ? String(m.name || '').split(' ').pop() : String(m?.name || '');
 export const memTok = (m, cx, cy, s = 14) => { const h = s / 2, x = (+cx - h).toFixed(1), y = (+cy - h).toFixed(1);
-  return `<svg class="tok-ico" x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><title>${esc(m.name || '')}</title><path d="${JOB_PATHS[m.job] || JOB_PATHS.artificer}"/></svg>`; };
+  return `<g class="tok-ico" transform="translate(${x} ${y}) scale(${(s / 24).toFixed(4)})" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${JOB_PATHS[m.job] || JOB_PATHS.artificer}"/></g>`; };

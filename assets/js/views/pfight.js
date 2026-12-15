@@ -3,7 +3,7 @@ import { loading, errorBox, chip } from './common.js';
 import { byRole, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, itemSectionsHtml, itemTray, resultBox, settleFight, tickUntil, serverClock,
   mobileLog, newestFirst, keepLogScroll, logRow, jobName, fightCol, logBox, fitFight, unfitFight, drawLater } from './fightui.js';
 import { INTENT, SKILL, trayList, weakNote } from './battle.js';
-import { spearRing, spearInner, spearTitle } from './fightui.js';
+import { spearRing, spearInner, spearTitle, hudClear } from './fightui.js';
 import { mountMeter } from './meter.js';
 import { clearFightNotes } from '../settings.js';
 import { fightFx } from '../inkfx.js';
@@ -27,7 +27,7 @@ export async function render(root, sub) {
   clearInterval(tick); tick = setInterval(countdown, 250);
   await refresh();
 }
-export function destroy() { unfitFight(); clearTimeout(timer); clearInterval(tick); hideTip(); tray.close(); el = null; }
+export function destroy() { hudClear(); document.body.classList.remove('fight-wide', 'hud-peek'); unfitFight(); clearTimeout(timer); clearInterval(tick); hideTip(); tray.close(); el = null; }
 window.addEventListener('yh-battle-item', e => {
   if (!el?.isConnected || !fid || snap?.status !== 'fight' || !snap?.me) return;
   e.detail.handled = true;
@@ -94,6 +94,7 @@ function draw() {
   const members = s.members || [], byId = Object.fromEntries(members.map(m => [m.id, m]));
   const tgt = byId[s.target_id], cur = byId[s.turn_id];
   const fight = s.status === 'fight', playing = fight && me && !me.out;
+  document.body.classList.toggle('fight-wide', !!playing); if (!playing) document.body.classList.remove('hud-peek');
   const top = mobileLog(), restoreLog = keepLogScroll(el, top);
   const head = s.status === 'gather' ? '동료를 기다리는 중' : fight ? `${s.round}라운드` : s.status === 'won' ? '쓰러뜨림' : s.status === 'cancelled' ? '혼자 싸우기로' : '싸움이 끝남';
   const order = (s.order || []).filter(id => byId[id]);
@@ -117,7 +118,7 @@ function draw() {
       ${playing ? actHtml(s, b, c) : ''}
       ${logBox(`<h2>${icon('scroll', 16)} 전투 기록</h2>`, `<ol class="raid-log">${newestFirst(lg, top).map(l => logRow(`no-time${/^—/.test(l) ? ' k-round' : ''}${l.startsWith(`${c.character_name} · `) ? ' mine' : ''}`, esc(l))).join('') || '<li class="muted">아직 기록이 없습니다.</li>'}</ol>`)}`)}
       ${fightCol('r', `<section class="panel raid-members"><header class="panel-head"><h2>${icon('users', 16)} 함께 선 이 ${members.length}명</h2></header><div class="panel-body">
-        <ul class="raid-mem pf-mem" id="pf-mem">${byRole(members).map(m => { const oi = order.indexOf(m.id);
+        <ul class="raid-mem pf-mem" id="pf-mem">${byRole(members, typeof me === 'object' ? me?.id : me).map(m => { const oi = order.indexOf(m.id);
           return memberLi({ ...m, hp: m.health }, { me: m.id === c.owner_id, turn: m.id === s.turn_id, tgt: m.id === s.target_id && fight, sel: m.id === sel, out: !!m.out,
             pre: oi >= 0 && fight ? `<i class="pf-no">${oi + 1}</i>` : '', state: stateOf(m), title: `${m.name} · ${jobName(m.job)}${m.spd != null ? ` · 속도 ${m.spd}` : ''}`,
             sub: `${esc(jobName(m.job))}${m.id === s.target_id && fight ? ' · <b class="bad">노림받음</b>' : ''}` }); }).join('')}</ul>

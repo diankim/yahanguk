@@ -57,7 +57,7 @@ export function hexBoard(s, live, moveTo) {
     }
   }
   const [cx0, cy0] = at(0), face = b.face;
-  const core = `<g class="hx-core ${vortex || sea?.vortex ? 'spin' : ''} ${(vortex && due(vortex)) || sea?.vortex ? 'due' : ''}"><circle cx="${cx0}" cy="${cy0}" r="24"/>${sea?.vortex ? `<text class="n" x="${cx0}" y="${cy0 + 6}">!</text>` : vortex ? `<text class="n" x="${cx0}" y="${cy0 + 6}">${num(vortex)}</text>` : `<text x="${cx0}" y="${cy0 + 4}">${face ? (face === 'human' ? '사람' : '요괴') : sea?.due ? '?' : s.boss === 'gwiheo' ? '주인' : '봉주'}</text>`}</g>`;
+  const core = `<g class="hx-core ${vortex || sea?.vortex ? 'spin' : ''} ${(vortex && due(vortex)) || sea?.vortex ? 'due' : ''}"><circle cx="${cx0}" cy="${cy0}" r="24"/>${sea?.vortex ? `<text class="n" x="${cx0}" y="${cy0 + 6}">!</text>` : vortex ? `<text class="n" x="${cx0}" y="${cy0 + 6}">${num(vortex)}</text>` : `${icon('oni', 18).replace('<svg ', `<svg x="${cx0 - 9}" y="${cy0 - 18}" `).replace('class="ico"', 'class="ico boss-oni"')}<text class="hx-bn" x="${cx0}" y="${cy0 + 13}">${face ? (face === 'human' ? '사람' : '요괴') : sea?.due ? '?' : s.boss === 'gwiheo' ? '주인' : '봉주'}</text>`}</g>`;
   const who = {};
   for (const m of s.members || []) if (m.pos != null && !m.out) (who[m.pos] = who[m.pos] || []).push(m);
   const named = new Map(hz.filter(h => h.k === 'name').map(h => [h.t, h]));
@@ -73,7 +73,7 @@ export function hexBoard(s, live, moveTo) {
   if (dest) { const [x, y] = at(dest); tokens += `<polygon class="hx-destmark" points="${hexPath(x, y, S - 6)}"/>`; }
   const charge = hz.find(h => h.k === 'charge');
   const mechs = (b.mechs || []).map(k => HZ_NAME[k] || k).join(' · ');
-  return `<div class="hx-wrap"><svg class="hx-map" viewBox="0 0 320 292" role="img" aria-label="구중 봉연 벌집 칸">${TEL_DEFS}${cells}${marks}${core}${tokens}</svg>
+  return `<div class="hx-wrap"><svg class="hx-map" viewBox="22 16 276 260" role="img" aria-label="구중 봉연 벌집 칸">${TEL_DEFS}${cells}${marks}${core}${tokens}</svg>
     <div class="hx-info">
       ${charge ? `<div class="hx-charge ${due(charge) ? 'due' : ''}"><span>${icon('spark', 13)} 기운 모으기 · ${due(charge) ? '이번 라운드 끝' : `${charge.left}라운드 뒤`}</span><div class="bar"><span style="width:${Math.min(100, Number(charge.dmg || 0) / Math.max(1, Number(charge.need || 1)) * 100).toFixed(0)}%"></span></div></div>` : ''}
       ${b.line ? `<p class="hx-line">${esc(b.line)}</p>` : ''}

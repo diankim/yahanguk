@@ -50,7 +50,7 @@ const mainStatsHtml = () => `<table class="guide-table"><tr><th>직업</th><th>�
 const hanulCaps = () => { const v = Object.values(GD.domains || {}).filter(d => d.realm === 'hanul').flatMap(d => [d.mon_cap, ...Object.values(d.mon_caps || {})]).filter(Boolean).map(Number), lo = Math.min(...v), hi = Math.max(...v); return !v.length ? `Lv${GD.level.cap}` : lo === hi ? `Lv${lo}` : `Lv${lo}(「수결전」 지역 Lv${hi})`; };
 const toolRankTable = () => { const st = (GD.toolRank?.steps || []).slice(0, 10); return st.length ? `<table class="guide-table"><tr><th>생활 도구 단계</th>${st.map((_, i) => `<td>${i + 1}</td>`).join('')}</tr><tr><th>필요 기술·숙련 단계</th>${st.map(r => `<td>${r}</td>`).join('')}</tr></table>` : ''; };
 const weaponRankTable = () => `<table class="guide-table"><tr><th>무기·방어구 장착 레벨</th>${WEAPON_RANK.steps.map(([l], i, a) => `<td>${l}${a[i + 1] ? `~${a[i + 1][0] - 1}` : '~'}</td>`).join('')}</tr><tr><th>직업 기술 단계</th>${WEAPON_RANK.steps.map(([, r]) => `<td>${r}</td>`).join('')}</tr></table>`;
-const scrollText = () => { const r = GD.jobChange || {}; return `「환골탈태 서첩」은 모든 안전지대 상점에서 늘 팝니다(값 ${r.price_lv ? `${r.price_base}전 + 레벨×${r.price_lv}전` : `${r.price_base ?? 500}전`}, 거래 불가). 쓰면 직업만 새로 고르고, 레벨로 받은 능력치는 새 직업의 주 능력치에 맞게 저절로 놓입니다. 소속·레벨·기술 단계·대세력은 그대로입니다. 쓴 뒤 ${r.cd_min || 15}분은 다시 쓸 수 없고, 남은 시간은 가방의 서첩 단추에 보입니다. 싸움(합동 토벌·우두머리·파티 토벌·비장고)에 참가하는 동안에는 쓸 수 없고, 합동 토벌은 「나가기」로 나온 뒤 바꿔 다시 참가하면 새 직업으로 싸웁니다(기여도 직업 보정은 직업마다 한 행동 수로 나눠 셈).`; };
+const scrollText = () => { const r = GD.jobChange || {}; return `직업은 캐릭터 › 성장 › 신원의 「직업 바꾸기」에서 값 없이 바꿉니다. 직업만 새로 고르고, 처음 해 보는 직업이면 레벨로 받은 능력치가 새 직업의 주 능력치에 맞게 저절로 놓이고, 해 본 직업이면 그 직업에서 마지막으로 찍어 둔 능력치가 되살아납니다(그 뒤 레벨이 올라 생긴 포인트는 남겨 두니 직접 나누세요). 소속·레벨·기술 단계·대세력은 그대로입니다. 바꾼 뒤 ${r.cd_min ?? 1}분은 다시 바꿀 수 없고, 남은 시간은 그 단추에 보입니다. 싸우는 동안(현장 토벌·합동 토벌·우두머리·파티 토벌·비장고)에는 바꿀 수 없고, 합동 토벌은 「나가기」로 나온 뒤 바꿔 다시 참가하면 새 직업으로 싸웁니다(기여도 직업 보정은 직업마다 한 행동 수로 나눠 셈).`; };
 function coopTableHtml() {
   const band = k => `<tr class="g-band"><th colspan="4">${esc(JOBS[k].name)} · ${esc(JOBS[k].trait)}</th></tr>` +
     GD.coop.filter(c => c.job === k).sort((a, b) => a.rank - b.rank)
@@ -1091,7 +1091,7 @@ const S = [
           <li>조사: 탐사</li></ul></li>
       <li><b>전투 기술 경험은 직업 계열에</b> 쌓입니다(든 무기와 상관없이). 토벌 승리·원정 귀환의 전투 경험 절반·자율 수련이 모두 직업 계열로 갑니다.</li>
       <li><b>무기는 직업마다 정해진 두 갈래만</b> 듭니다(아래 표). 물품 정보 「장착 조건」에 적혀 있습니다.</li>
-      <li><b>환골탈태 서첩</b>으로 직업을 바꾸면 새 직업의 계열만 쓰입니다. 지난 직업의 전투 계열은 단계가 남지만 효과·고유 동작·전투 숙련에 들지 않습니다(같은 계열이 드는 조합 기술도). ${esc(scrollText())}</li>
+      <li>직업을 바꾸면 새 직업의 계열만 쓰입니다. 지난 직업의 전투 계열은 단계가 남지만 효과·고유 동작·전투 숙련에 들지 않습니다(같은 계열이 드는 조합 기술도). ${esc(scrollText())}</li>
       <li>그 행동을 할 때만 경험이 쌓입니다: 전투 행동 +10 · 채집·채광 +8 · 낚시 한 번 +8 · 제작·분해 +12 · 탐색 +5 · 이야기 +10 · 이동 +3</li>
       <li><b>토벌 행동 경험</b>: 토벌에서 쓴 행동도 함께 셉니다. 한 전투에 행동마다 +8이고, 종류마다 3번까지입니다.
         <ul><li>요괴가 수법 낌새를 보인 턴에 행동하기(암영 검객은 「약점 간파」도) → 분석. 누구나 오릅니다.</li>
@@ -1239,7 +1239,7 @@ const S = [
     <ul>
       <li>대세력과는 별개로 늘 붙는 <b>소속 효과</b>가 있습니다.</li>
       <li>하루 한 번 받는 <b>소속 보급</b>과 소속 전용 <b>소속 임무</b>가 소속마다 다릅니다. 둘 다 캐릭터 › 세력에 있습니다.</li>
-      <li>소속은 한 번 고르면 바꿀 수 없습니다(환골탈태 서첩은 직업만 바꿉니다).</li>
+      <li>소속은 한 번 고르면 바꿀 수 없습니다(직업 바꾸기는 직업만 바꿉니다).</li>
     </ul>
     <table class="guide-table"><tr><th>소속</th><th>소속 효과</th><th>하루 보급과 소속 임무</th></tr>
       <tr><td>본부 직속</td><td>제작 품질 +4<br>회복량 +5%<br>상점 판매 한도 +500전</td><td><b>보급</b> 야령초 2 · 황지 2 · 청심환 1<br><b>임무</b> 본부 보급 검수, 제작 2번</td></tr>
@@ -1298,7 +1298,7 @@ const S = [
       <li>무기는 직업마다 정해진 두 갈래만 듭니다.</li></ul>${weaponFormsHtml()}<ul>
       <li>기본 능력치는 합이 모두 30이고, 직업마다 배분이 다릅니다.</li>
       <li>능력치 포인트는 직업의 <b>주 능력치 셋</b>에만 넣고, 한 능력치의 상한은 <b>직업 기본값 + 레벨×1.5</b>입니다. 직업을 바꾸면 레벨로 받은 몫이 새 직업의 주 능력치에 저절로 놓입니다.</li>
-      <li>이름·소속은 만든 뒤 바꿀 수 없습니다. 직업은 「환골탈태 서첩」으로 다시 고를 수 있습니다 — ${esc(scrollText())}</li>
+      <li>이름·소속은 만든 뒤 바꿀 수 없습니다. 직업은 다시 고를 수 있습니다 — ${esc(scrollText())}</li>
     </ul>
     ${jobTableHtml()}
     <p class="muted small">기본 능력치는 높은 순으로 적었고, 나머지 능력치는 3~4입니다. 원정 기술이 하는 일은 「직업별 원정 기술」에 있습니다.</p>
@@ -1308,7 +1308,7 @@ const S = [
     <h4>시작 장비</h4>
     <table class="guide-table"><tr><th>직업</th><th>시작 장비</th></tr>
       ${JOB_ORDER.map(k => `<tr><td>${esc(JOBS[k].name)}</td><td>${esc(JOBS[k].kit || '')}</td></tr>`).join('')}</table>
-    <ul><li>모든 직업이 현장 채집도·월철 곡괭이를 가지고 시작합니다.</li><li>환골탈태 서첩으로 조련사가 되면 서첩 창에서 데리고 다닐 동무를 고릅니다 — 동무가 없으면 첫 동무 넷 가운데 하나를 받고, 있으면 가진 동무 가운데 하나를 고릅니다. 가진 조련사 무기(원거리)가 있으면 저절로 끼고, 없으면 맨손이니 미리 마련해 두세요.</li></ul>
+    <ul><li>모든 직업이 현장 채집도·월철 곡괭이를 가지고 시작합니다.</li><li>직업 바꾸기로 조련사가 되면 그 창에서 데리고 다닐 동무를 고릅니다 — 동무가 없으면 첫 동무 넷 가운데 하나를 받고, 있으면 가진 동무 가운데 하나를 고릅니다. 가진 조련사 무기(원거리)가 있으면 저절로 끼고, 없으면 맨손이니 미리 마련해 두세요.</li></ul>
     <h4>조련사와 동무</h4>
     <ul>
       <li>조련사는 공격하는 차례(공격·휘파람·공격이 되는 협동 기술)마다 <b>데리고 다니는 동무</b>가 한 번 덧붙어 싸웁니다. 별채에 둔 동무는 싸우지 않습니다.</li>
@@ -1445,7 +1445,7 @@ const S = [
       <li><b>공훈으로 사업 보태기</b>: ${MERIT.project}.</li>
     </ul>
     <table class="guide-table"><tr><th>등급</th><th>세력마다 하나씩 있는 비고 물품</th></tr>
-      <tr><td>2등급</td><td>세력 칭호 · 세심단(공훈 300)</td></tr>
+      <tr><td>2등급</td><td>세력 칭호</td></tr>
       <tr><td>3등급</td><td>세력 테두리 · 세력 장비. 장비는 4단계이고 거래할 수 없습니다.</td></tr>
       <tr><td>4등급</td><td>채팅 이름 색</td></tr>
       <tr><td>5등급</td><td>세력 탈것</td></tr></table>
@@ -1527,8 +1527,8 @@ const S = [
       <li><b>잠금</b>: 잠글 때 지킬 수를 고릅니다(처음엔 가방·창고에 가진 수 전부). 지킬 수만큼은 팔거나 버리거나 거래할 수 없고, 넘게 가진 몫만 내줄 수 있습니다. 강화한 것·장착 중인 것·덜 닳은 것이 먼저 지켜지고, 새로 얻은 것은 잠기지 않습니다. 사용·제작 재료로는 쓸 수 있습니다. 장착 중인 장비의 마지막 한 개도 팔거나 버릴 수 없습니다.</li>
       <li><b>버리기</b>: 필요 없는 물품을 수량을 정해 버립니다. 버린 물품은 되찾을 수 없고, 임무 물품은 버릴 수 없습니다.</li>
       <li><b>다시 시작하는 물품</b>: 귀속 물품이라 거래할 수 없고, 창고에는 맡길 수 있습니다.
-        <ul><li><b>환골탈태 서첩</b>: ${esc(scrollText())} 새 직업이 못 드는 장비는 벗겨지고, 무기 칸이 비면 가진 새 직업 무기 가운데 가장 높은 단계를 저절로 낍니다. 새 직업 무기가 하나도 없으면 맨손이 됩니다(무기는 따로 주지 않음). 한 사람에 한 번, 대장간에서 강화한 무기의 강화를 같은 단계거나 그 밑 단계의 다른 무기로 옮길 수 있습니다.</li>
-        <li><b>세심단</b>: 직업은 그대로 두고 능력치 포인트를 모두 돌려받아 다시 나눕니다. 대세력 비고에서 2등급부터 공훈 300으로 삽니다.</li>
+        <ul><li><b>직업 바꾸기</b>: ${esc(scrollText())} 새 직업이 못 드는 장비는 벗겨지고, 무기 칸이 비면 가진 새 직업 무기 가운데 가장 높은 단계를 저절로 낍니다. 새 직업 무기가 하나도 없으면 맨손이 됩니다(무기는 따로 주지 않음). 한 사람에 한 번, 대장간에서 강화한 무기의 강화를 같은 단계거나 그 밑 단계의 다른 무기로 옮길 수 있습니다.</li>
+        <li><b>세심단</b>: 직업은 그대로 두고 능력치 포인트를 모두 돌려받아 다시 나눕니다. 모든 안전지대 상점에서 늘 팝니다(${GD.jobChange?.price_base ?? 500}전, 거래 불가). 싸우는 동안에는 쓸 수 없습니다.</li>
           <li>이름은 바꿀 수 없습니다.</li></ul></li>
     </ul>`],
   ['economy', '경제와 거래', `
@@ -1550,7 +1550,7 @@ const S = [
       <li>가격은 0전이 안 되고, 기준 시세의 10배를 넘을 수 없습니다. 범위 밖이면 가장 가까운 값으로 고쳐 줍니다.</li>
       <li><b>거래할 수 없는 것</b>: 물품 정보에 「거래 불가」로 적힌 것만입니다.
         <ul><li>이야기·토벌·세력 비고·사업에서 받은 장비와 가구·옷</li>
-          <li>환골탈태 서첩 · 낙성 떡처럼 그 사람에게 묶인 소모품</li>
+          <li>세심단 · 낙성 떡처럼 그 사람에게 묶인 소모품</li>
           <li>임무 물품과 이야기에서만 쓰는 재료</li></ul></li>
       <li>희귀 재료(응축 영핵·봉연 파편·성진사·요핵 등)·동무 정표·명어(명어로 만든 것 포함)도 거래소·직접 거래·정인 선물·서신으로 주고받을 수 있습니다. 명어 칭호는 직접 낚아야 얻습니다.</li>
     </ul>
@@ -1852,6 +1852,7 @@ const S = [
       <li><b>늦은 합류</b>: <b>토벌 도중에도 그 지역에 가면 바로 합류</b>할 수 있습니다. 늦게 합류하면 남은 시간만큼 그림자의 체력이 늘고, 기여도는 합류한 뒤부터 쌓입니다.</li>
       <li><b>퇴장</b>: 토벌 화면 위 「퇴장」으로 언제든 나올 수 있습니다. 그때까지 쌓은 기여도는 남아 <b>토벌이 끝날 때 그 몫만큼 보상</b>을 받습니다(기여 1% 이상). 나간 동안은 요괴가 노리지 않고 가방 물품도 씁니다. 「다시 참가」하면 그림자 체력을 더 늘리지 않고 쉬는 중으로 돌아옵니다. 모집 중의 퇴장은 신청을 거두는 것입니다.</li>
       <li>레벨과 상관없이 누구나 들 수 있습니다. 요괴는 지역 레벨 +3으로 치고, 기여도는 레벨로 깎지 않습니다. 레벨이 낮아도 성실하게 싸우면 기여 1등을 할 수 있습니다.</li>
+      <li><b>네 구역</b>: ${SHADOW.zone}. ${SHADOW.swing}. ${SHADOW.brandZone}.</li>
       <li><b>세기</b>: ${SHADOW.hp}. ${SHADOW.hit}. ${SHADOW.charge}.</li>
       <li><b>놓쳤을 때</b>: ${SHADOW.miss}.</li>
     </ul>
@@ -1859,11 +1860,12 @@ const S = [
     <ul>
       <li><b>정체</b>: 마른 해에 요기가 흐르지 못하고 한곳에 고여 굳은 거대한 덩이입니다. 이름도 바탕도 없어서, 쓰러뜨리는 것이 아니라 <b>흩어 보내면</b> 요기가 땅과 물로 돌아갑니다. 파도너울성 보조 퀘스트 「흩어 보내는 사람들」에서 처음 이야기를 듣습니다(참가 조건은 아님).</li>
       <li><b>나타나는 때</b>: ${esc(NEOL.when)}. 모임 30분 뒤 2시간 동안 흩어 보내고, 도중에도 그 지역에 가면 합류합니다. 알림은 전체 채팅 「${esc(NEOL.news)}」과 알림으로 그림자와 같은 때(24·12·6·3시간 전)에 옵니다.</li>
-      <li><b>고임 무게</b>(방패의 일): ${esc(NEOL.weight)}. 방패 하나로는 버겁습니다 — 둘째 방패나 곁의 동료가 방어를 골라 함께 지세요.</li>
+      <li><b>고임 무게</b>(방패의 일): ${esc(NEOL.weight)}. 방패 하나로는 버겁습니다 — 둘째 방패나 곁의 동료가 그 구역으로 모여 함께 지세요.</li>
       <li><b>마름</b>(치유의 일): ${esc(NEOL.dry)}. 체력 막대 위 금이 그 선입니다.</li>
       <li><b>고임 심</b>(공격의 일): ${esc(NEOL.core)}. 혼자 몰아쳐서는 트이지 않습니다.</li>
-      <li><b>엇박 해일</b>(모두의 일): ${esc(NEOL.tide)}. 띠에 「첫 물 · 방어!」, 「되밀린 물 · 방어 풀기!」가 크게 뜹니다.</li>
+      <li><b>엇박 해일</b>(모두의 일): ${esc(NEOL.tide)}. 맵에 물이 올 구역과 남은 초가 뜨고, 띠에 「첫 물 · 동·남 구역 — 비키세요」처럼 크게 뜹니다.</li>
       <li><b>놓쳤을 때</b>: ${esc(NEOL.miss)}.</li>
+      <li><b>네 구역</b>: ${esc(SHADOW.zone)}. 너울에는 크게 휘두르기의 정면 구역이 없습니다.</li>
       <li>그림자의 반격·크게 휘두르기·사슬·기운 모으기도 그대로 섞여 나옵니다. 받는 피해·기여도·물러남·퇴장은 그림자와 같습니다.</li>
       <li><b>흩어 보낸 뒤</b>: 이기면 ${esc(NEOL.win)}. 지면 ${esc(NEOL.fail)}. 다음 ${esc(NEOL.short)}까지 이어지고, 이웃은 같은 땅 안에서만 셉니다.</li>
       <li><b>보상</b>: 그림자처럼 기여도 1% 이상이면 받습니다. 전·경험치는 그림자와 같은 식이고, 재료 「흩은 너울 방울」(거래 가능)이 기여에 따라 나옵니다. 9단계 너울 노리개·호패·탈(Lv53, 거래 불가)은 이길 때 확률로 나오거나, 흩은 너울 방울 12개와 흐름 맺힌 정 2개로 달맞이성에서 만듭니다.</li>
@@ -1872,10 +1874,10 @@ const S = [
     <ul>
       <li><b>기여도</b>: 합동 토벌·결전·귀허의 주인·파티 토벌이 모두 같은 셈법을 씁니다. 네 갈래에서 각자 차지한 몫을 따로 재어 합칩니다.
         <ul><li><b>공격</b>(가장 큼): 준 피해. 실제로 깎은 피해도 조금 보지만, 대부분은 <b>내 공격력으로 얼마나 성실히 쳤나</b>로 셉니다. 레벨·장비가 앞선 사람은 같은 노력이면 조금 앞서고, 덜 싸우면 뒤집힙니다.</li>
-          <li><b>버팀</b>: 나를 노린 공격을 받아 낸 피해와 동료 대신 막아 준 피해(결계 · 연막 · 대신 막기 · 퇴마 결계, 봉인 사슬과 흐름 끊기로 요괴가 놓친 반격, 철벽 수호 등). 모두가 함께 맞는 광역은 셈하지 않습니다.</li>
+          <li><b>버팀</b>: 나를 노린 공격을 받아 낸 피해와 동료 대신 막아 준 피해(결계 · 연막 · 대신 막기 · 퇴마 결계, 봉인 사슬과 흐름 끊기로 요괴가 놓친 반격, 철벽 수호 등), 혈기사가 피흡으로 버틴 체력. 모두가 함께 맞는 광역은 셈하지 않습니다.</li>
           <li><b>치유</b>: 동료를 회복시킨 양. 자기 회복은 셈하지 않습니다.</li>
           <li><b>북돋움</b>: 내 기술로 늘어난 동료의 피해와 채워 준 영력. 그 몫은 때린 사람이 아니라 기술을 건 사람에게 갑니다.</li></ul></li>
-      <li>갈래 무게는 대략 ${CONTRIB.weights}입니다. ${CONTRIB.deal}.${CONTRIB.guard ? ` ${CONTRIB.guard}.` : ''}${CONTRIB.hit1 ? ` ${CONTRIB.hit1}.` : ''}${CONTRIB.act ? ` ${CONTRIB.act}.` : ''}</li>
+      <li>갈래 무게는 대략 ${CONTRIB.weights}입니다. ${CONTRIB.deal}.${CONTRIB.guard ? ` ${CONTRIB.guard}.` : ''}${CONTRIB.hit1 ? ` ${CONTRIB.hit1}.` : ''}${CONTRIB.leech ? ` ${CONTRIB.leech}.` : ''}${CONTRIB.act ? ` ${CONTRIB.act}.` : ''}</li>
       <li>요괴가 거의 아프게 치지 않은 싸움에서는 버팀·치유 갈래가 작게, 많이 친 싸움에서는 크게 셈합니다. 북돋움도 동료가 실제로 친 만큼만 셉니다. 그래서 방패·의무관도 제 몫을 다하면 기여 1등을 할 수 있습니다.</li>
       <li>「내 기여」와 피해 기록판의 「기여」 칸에 보입니다.</li>
       <li><b>피해 기록판</b>: 합동 토벌·파티 토벌·귀허의 주인 화면에서 참가자마다 준 피해·받은 피해·회복을 수치·몫·막대로 봅니다. 갈래 단추로 정렬하고, 휴대폰은 오른쪽 끝 손잡이로 펼칩니다.</li>
@@ -2744,47 +2746,73 @@ const GROUPS = [
   ['eco', '가방·경제', 'coin', ['bag', 'economy', 'trade', 'commission', 'regular', 'kin', 'cproject']],
   ['social', '교류·사건', 'users', ['case', 'party', 'mentor', 'chat', 'letter', 'lantern', 'hfeast', 'yeonri', 'wedding', 'tourney']],
 ];
-let gsel = 'basic', gq = '';
+let gsel = 'basic', gq = '', gid = null, gpage = 0;
+const GPAGE = 6;
 const plain = html => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
-export function render(el, { standalone = false } = {}) {
+export function render(el, arg) {
+  const standalone = !!(arg && typeof arg === 'object' && arg.standalone), want = typeof arg === 'string' ? decodeURIComponent(arg) : '';
   if (!RAID_ON) { const i = S.findIndex(x => x[0] === 'raid'); if (i >= 0) S.splice(i, 1); GROUPS.forEach(g => { const j = g[3].indexOf('raid'); if (j >= 0) g[3].splice(j, 1); }); }
   const byId = Object.fromEntries(S.map(x => [x[0], x]));
   const grouped = new Set(GROUPS.flatMap(g => g[3]));
   const rest = S.filter(x => !grouped.has(x[0])).map(x => x[0]);
   const groups = rest.length ? [...GROUPS, ['etc', '그 밖', 'help', rest]] : GROUPS;
+  const groupOf = id => groups.find(g => g[3].includes(id));
+  if (want && byId[want]) { gid = want; gsel = groupOf(want)?.[0] || gsel; gq = ''; }
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('help', 14)} 조사원 수첩</p><h1>도움말</h1></div>
       ${standalone ? '<div class="head-actions"><a class="btn" href="maintenance.html">' + icon('back', 16) + '<span>대기 화면으로</span></a></div>' : `<div class="head-actions grid4"><a class="btn" href="#/patch">${icon('scroll', 16)}<span>패치노트</span></a><button class="btn" id="tut-again">${icon('spark', 16)}<span>처음 안내 보기</span></button><button class="btn" id="fs-again">${icon('check', 16)}<span>첫 걸음 목록</span></button><button class="btn" id="bug-open">${icon('flag', 16)}<span>제보·소감</span></button></div>`}</div>
     <div class="guide2">
-      <label class="search guide-search"><span>${icon('search', 16)}</span><input id="g-q" type="search" placeholder="궁금한 것을 찾아보세요 (예: 원정, 침식, 칭호 묶음)" value="${esc(gq)}"></label>
-      <nav class="guide-cats" aria-label="도움말 묶음">${groups.map(([k, n, ic, ids]) => `<button class="guide-cat" data-gk="${k}">${icon(ic, 20)}<b>${esc(n)}</b><small>${ids.map(id => esc(byId[id]?.[1] || '')).join(' · ')}</small></button>`).join('')}</nav>
-      <p class="muted small" id="g-info"></p>
-      <div class="guide-list" id="g-list"></div>
+      <section class="panel gb-list">
+        <label class="search guide-search"><span>${icon('search', 16)}</span><input id="g-q" type="search" placeholder="궁금한 것을 찾아보세요 (예: 원정, 침식, 칭호 묶음)" value="${esc(gq)}"></label>
+        <nav class="gb-cats" aria-label="도움말 묶음">${groups.map(([k, n, ic]) => `<button class="chip-btn gb-cat" data-gk="${k}">${icon(ic, 14)}<span>${esc(n)}</span></button>`).join('')}</nav>
+        <p class="muted small" id="g-info"></p>
+        <ol class="gb-rows" id="g-rows"></ol>
+        <div class="pb-pager" id="g-pager"></div>
+      </section>
+      <article class="panel gb-post" id="g-post"></article>
     </div>`;
-  const sec = ([id, t, body], open) => `<details class="guide-item" id="g-${id}" ${open ? 'open' : ''}><summary><span>${esc(t)}</span>${icon('chevron', 16)}</summary><div class="guide-sec">${body}</div></details>`;
-  const paint = () => {
-    const q = gq.trim().toLowerCase(), list = $('#g-list', el), info = $('#g-info', el);
-    $$('[data-gk]', el).forEach(b => b.classList.toggle('on', !q && b.dataset.gk === gsel));
-    if (q) {
-      const hits = S.filter(([, t, b]) => (t + ' ' + plain(b)).toLowerCase().includes(q));
-      info.textContent = hits.length ? `「${gq.trim()}」 찾은 항목 ${hits.length}개` : `「${gq.trim()}」에 맞는 항목이 없습니다. 다른 말로 찾아보세요.`;
-      list.innerHTML = hits.map(x => sec(x, true)).join('');
-      mark(list, q);
-    } else {
-      const g = groups.find(x => x[0] === gsel) || groups[0];
-      info.textContent = '';
-      list.innerHTML = g[3].map(id => byId[id]).filter(Boolean).map((x, i) => sec(x, i === 0)).join('');
-    }
-    if (!standalone && $('[data-gw-can]', list)) import('./item.js').then(m => m.fillGwWhen(list)).catch(() => {});
+  const ids = () => {
+    const q = gq.trim().toLowerCase();
+    if (q) return S.filter(([, t, b]) => (t + ' ' + plain(b)).toLowerCase().includes(q)).map(x => x[0]);
+    return ((groups.find(x => x[0] === gsel) || groups[0])[3]).filter(id => byId[id]);
   };
-  bindSearch($('#g-q', el), v => { gq = v; paint(); });
-  el.addEventListener('click', e => { if (e.target.closest('[data-credits]')) import('../credits.js').then(m => m.openCredits()); });
-  $$('[data-gk]', el).forEach(b => b.onclick = () => { gsel = b.dataset.gk; gq = ''; $('#g-q', el).value = ''; paint(); $('#g-list', el)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  const paint = (scroll, keepPage) => {
+    const q = gq.trim().toLowerCase(), list = ids(), rows = $('#g-rows', el), info = $('#g-info', el), post = $('#g-post', el);
+    $$('[data-gk]', el).forEach(b => b.classList.toggle('on', !q && b.dataset.gk === gsel));
+    if (!list.includes(gid)) gid = list[0] || null;
+    const pages = Math.max(1, Math.ceil(list.length / GPAGE));
+    if (gid && Math.floor(list.indexOf(gid) / GPAGE) !== gpage && keepPage !== true) gpage = Math.floor(list.indexOf(gid) / GPAGE);
+    gpage = Math.min(Math.max(0, gpage), pages - 1);
+    const pg = $('#g-pager', el);
+    pg.hidden = pages < 2;
+    pg.innerHTML = `<button class="btn small ghost" data-gpg="-1" ${gpage <= 0 ? 'disabled' : ''}>${icon('back', 14)}<span>이전</span></button><small class="muted">${gpage + 1} / ${pages}</small><button class="btn small ghost" data-gpg="1" ${gpage >= pages - 1 ? 'disabled' : ''}><span>다음</span>${icon('chevron', 14)}</button>`;
+    info.textContent = q ? (list.length ? `「${gq.trim()}」 찾은 항목 ${list.length}개` : `「${gq.trim()}」에 맞는 항목이 없습니다. 다른 말로 찾아보세요.`) : '';
+    rows.innerHTML = list.slice(gpage * GPAGE, gpage * GPAGE + GPAGE).map((id, k, _, i = gpage * GPAGE + k) => `<li><button class="gb-row ${id === gid ? 'on' : ''}" data-gid="${esc(id)}"><span class="gb-n">${i + 1}</span><b>${esc(byId[id][1])}</b>${q ? `<small class="muted">${esc(groupOf(id)?.[1] || '')}</small>` : ''}</button></li>`).join('');
+    if (!gid) { post.hidden = true; post.innerHTML = ''; return; }
+    post.hidden = false;
+    const k = list.indexOf(gid), pv = list[k - 1], nx = list[k + 1], g = groupOf(gid);
+    post.innerHTML = `<header class="gb-head"><span class="gb-kind">${icon(g?.[2] || 'help', 13)}${esc(g?.[1] || '')}</span><h2>${esc(byId[gid][1])}</h2></header>
+      <div class="guide-sec" id="g-${esc(gid)}">${byId[gid][2]}</div>
+      <nav class="pb-nav">${pv ? `<button class="btn small ghost" data-gid="${esc(pv)}">${icon('back', 14)}<span>이전 · ${esc(byId[pv][1])}</span></button>` : '<span></span>'}${nx ? `<button class="btn small ghost" data-gid="${esc(nx)}"><span>다음 · ${esc(byId[nx][1])}</span>${icon('chevron', 14)}</button>` : '<span></span>'}</nav>`;
+    if (q) mark(post, q);
+    if (!standalone && $('[data-gw-can]', post)) import('./item.js').then(m => m.fillGwWhen(post)).catch(() => {});
+    if (scroll) post.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const narrow = () => !window.matchMedia('(min-width: 900px)').matches;
+  bindSearch($('#g-q', el), v => { gq = v; gid = null; gpage = 0; paint(); });
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-credits]')) { import('../credits.js').then(m => m.openCredits()); return; }
+    const pb = e.target.closest('[data-gpg]'); if (pb) { gpage += Number(pb.dataset.gpg); paint(false, true); return; }
+    const r = e.target.closest('[data-gid]'); if (!r) return;
+    gid = r.dataset.gid; if (!standalone) window.history.replaceState(null, '', `#/guide/${encodeURIComponent(gid)}`);
+    paint(!r.closest('.gb-list') || narrow());
+  });
+  $$('[data-gk]', el).forEach(b => b.onclick = () => { gsel = b.dataset.gk; gq = ''; gid = null; gpage = 0; $('#g-q', el).value = ''; paint(); });
   if (standalone) { paint(); return; }
   $('#tut-again', el).onclick = () => startTutorial(0);
   $('#bug-open', el).onclick = () => window.dispatchEvent(new CustomEvent('yh-open-bug'));
   $('#fs-again', el).onclick = () => { reopenChecklist(); toast('현장 화면에 첫 걸음 목록을 다시 띄웠습니다.', 'ok'); window.yahangGo?.('home'); };
-  paint();
+  paint(!!want && narrow());
 }
 function mark(root, q) {
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];

@@ -12,7 +12,7 @@ import { PETS, petImage } from '../housing/petsprite.js';
 import { FIRST_PETS, petGroupOf, petGroupLine } from '../petpick.js';
 import { helpLine, helpQ } from '../tips.js';
 
-const USE_SPECIAL = { reset_identity: '직업 다시 고르기 · 능력치는 새 직업에 맞게 저절로 놓임', reset_stats: '능력치를 처음으로 · 포인트 돌려받기',
+const USE_SPECIAL = { reset_stats: '능력치를 처음으로 · 포인트 돌려받기',
   revival_charm: '전투불능에서 일어나기', gwiryeong_cho: '요화 풀기 · 침식 −20',
   trail_map: '지금 있는 지역의 비경을 3시간 동안 엶(채집량 +50% · 희귀품·단서 +10%)', sealed_bundle: '열면 장비·회복약·전 가운데 하나',
   hair_pattern: '머리 모양과 색을 마음대로 그려 도안첩에 담음 · 내 모습에서 바로 씀(한 장 씀)',
@@ -412,7 +412,7 @@ export async function useItem(id, btn, n = 1) {
     if (!(await ask('능력치를 모두 직업 기본값으로 되돌리고 쓴 포인트를 돌려받을까요? 세심단 하나를 씁니다.', { title: '세심단', ok: '쓰기' }))) return;
     return guard(btn, () => act('world_reset_stats'));
   }
-  if (id === 'reset_identity') return openResetIdentity();
+  if (id === 'reset_identity') return openJobChange();
   if (id === 'hair_pattern') {
     const [{ openFreeEditor }, snap] = await Promise.all([import('./outfitdesign.js'), load('world_avatar_get', undefined, { maxAge: 600000 })]);
     if (snap) openFreeEditor('hair', snap, () => {});
@@ -429,10 +429,10 @@ export async function useItem(id, btn, n = 1) {
 export const USE_ONE = new Set(['reset_stats', 'reset_identity', 'hair_pattern', 'furn_pattern', ...BIJANG.maps.map(m => m.id)]);
 export const useMaxOf = (id, have) => USABLE[id] ? (USE_ONE.has(baseOf(id)) ? 1 : Math.min(50, have)) : 0;
 export const useQtyHtml = (id, have, key, small = true) => USABLE[id] && !USE_ONE.has(baseOf(id)) && have > 1 ? qtyHtml({ key, min: 1, max: Math.min(50, have), value: 1, all: true, small, label: '쓸 수량' }) : '';
-function openResetIdentity() {
+export function openJobChange() {
   const c = store.character || {};
-  const m = openModal({ title: '환골탈태 서첩', body: `
-    ${helpLine(`직업을 새로 고릅니다. 레벨로 받은 능력치는 새 직업의 주 능력치에 맞게 저절로 놓이고, 소속·레벨·기술 단계·대세력·물품·전·칭호는 그대로입니다. 새 직업이 들 수 없는 장비는 벗고, 무기 칸이 비면 가진 새 직업 무기 가운데 가장 높은 단계를 저절로 낍니다. 새 직업 무기가 하나도 없으면 맨손이 되니 미리 마련해 두세요. 전투 기술은 새 직업의 계열만 쓰고, 지난 직업의 전투 계열은 단계만 남고 효과가 없습니다. 쓴 뒤 ${GD.jobChange?.cd_min || 60}분은 다시 쓸 수 없습니다.`, '환골탈태 안내')}
+  const m = openModal({ title: '직업 바꾸기', body: `
+    ${helpLine(`직업을 새로 고릅니다. 처음 해 보는 직업이면 레벨로 받은 능력치가 새 직업의 주 능력치에 맞게 저절로 놓이고, 해 본 직업이면 그 직업에서 마지막으로 찍어 둔 능력치가 되살아납니다(그 뒤 생긴 포인트는 남겨 둠). 그 밖에 소속·레벨·기술 단계·대세력·물품·전·칭호는 그대로입니다. 새 직업이 들 수 없는 장비는 벗고, 무기 칸이 비면 가진 새 직업 무기 가운데 가장 높은 단계를 저절로 낍니다. 새 직업 무기가 하나도 없으면 맨손이 되니 미리 마련해 두세요. 전투 기술은 새 직업의 계열만 쓰고, 지난 직업의 전투 계열은 단계만 남고 효과가 없습니다. 쓴 뒤 ${GD.jobChange?.cd_min || 60}분은 다시 쓸 수 없습니다.`, '직업 바꾸기 안내')}
     <p class="hint" data-jobcd hidden></p>
     <h3 class="sub-h">직업</h3>
     <div class="choice-grid ri-grid">${JOB_ORDER.map(k => [k, JOBS[k]]).map(([k, j]) => `<label class="choice"><input type="radio" name="rj" value="${k}" ${k === c.job_key ? 'checked' : ''}><span><b>${esc(j.name)}</b><small>${esc(j.trait || '')}</small></span></label>`).join('')}</div>
@@ -464,7 +464,7 @@ function openResetIdentity() {
     if (job === 'tamer' && !pet) return toast('데리고 다닐 꼬마 동무를 고르세요.', 'error');
     const petName = pet ? (pets.mine || []).find(p => p.id === pet)?.nick || PETS[pet]?.name || pet : '';
     const armed = Object.entries(c.inventory || {}).some(([id, n]) => Number(n) > 0 && catItem(id)?.category === 'weapon' && weaponJobs(catItem(id)).includes(job));
-    if (!(await ask(`${JOBS[job]?.name}(으)로 직업을 바꿀까요?${petName ? ` ${petName}와(과) 함께 다닙니다.` : ''} 서첩 하나를 쓰고, ${GD.jobChange?.cd_min || 60}분 동안은 다시 바꿀 수 없습니다.${armed ? '' : `\n\n가방에 ${JOBS[job]?.name} 무기가 없습니다. 바꾸면 맨손이 되니, 무기를 먼저 마련해 두는 것이 좋습니다.`}`, { title: '환골탈태', ok: '바꾸기', alarm: !armed }))) return;
+    if (!(await ask(`${JOBS[job]?.name}(으)로 직업을 바꿀까요?${petName ? ` ${petName}와(과) 함께 다닙니다.` : ''} ${GD.jobChange?.cd_min ?? 1}분 동안은 다시 바꿀 수 없습니다.${armed ? '' : `\n\n가방에 ${JOBS[job]?.name} 무기가 없습니다. 바꾸면 맨손이 되니, 무기를 먼저 마련해 두는 것이 좋습니다.`}`, { title: '환골탈태', ok: '바꾸기', alarm: !armed }))) return;
     await guard(e.currentTarget, async () => { const out = await act('world_reset_identity', { p_job: job, p_faction: fac, p_pet: pet }); closeModal();
       if (out?.no_weapon && await ask(`${JOBS[job]?.name}이(가) 들 수 있는 무기가 없어 지금은 맨손입니다. 상점·제작·거래소에서 무기를 마련해 가방 › 장비에서 끼우세요.`, { title: '무기가 없습니다', ok: '장비 보기', cancel: '닫기', alarm: true })) location.hash = '#/bag/equip';
       else if (RAID_ON) rebirthScene(job, fac); return out; });

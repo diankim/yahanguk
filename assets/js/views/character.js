@@ -4,7 +4,7 @@ import { load, invalidate, panel, chip, loading, errorBox, MAJOR_FACTIONS, items
 import { openStatus, yohwaOf, yohwaLine, yohwaDowned } from '../hud.js';
 import { focusRegion } from './map.js';
 import { paintTitleDot, markTitlesSeen, dotSeen } from '../titledot.js';
-import { SLOTS, USABLE, openItemInfo, weaponRank } from './item.js';
+import { SLOTS, USABLE, openItemInfo, weaponRank, openJobChange } from './item.js';
 import { factionColor } from '../geo.js';
 import { loadBond, bindTokenRow } from '../bond.js';
 import { hit } from '../changes.js';
@@ -17,6 +17,7 @@ import { helpQ, helpLine } from '../tips.js';
 import { baseOf, isHq, hqCount, hqOf } from '../hq.js';
 import { lookTab } from './look.js';
 import { realmTab } from './realmbond.js';
+import { SKILL_ICON } from './fightui.js';
 
 const SUBS = [['status', '상태', 'heart'], ['growth', '성장', 'spark'], ['faction', '세력', 'flag'], ['realm', '권역', 'hand'], ['skills', '기술', 'target'], ['idle', '자율', 'hourglass'], ['titles', '칭호', 'knot'], ['look', '내 모습', 'hat'], ['house', '별채', 'home']];
 const STATS = [
@@ -326,7 +327,9 @@ async function growth(body) {
     </div>
     ${panel('신원', `<dl class="kv"><div><dt>이름</dt><dd>${esc(c.character_name)}</dd></div><div><dt>직업</dt><dd>${esc(nameOf(c.job_key))} · ${esc(JOBS[c.job_key]?.trait || '')}</dd></div>
       <div><dt>소속</dt><dd>${esc(nameOf(c.faction_key))}</dd></div><div><dt>대세력</dt><dd>${c.major_faction_id ? `${esc(nameOf(c.major_faction_id))} · 평판 ${fmt.num(c.faction_reputation)}` : '미가입'}</dd></div></dl>
-      <p class="muted small">${esc(IDENTITY_NOTE)}</p>`, { ico: 'idcard' })}`;
+      <p class="muted small">${esc(IDENTITY_NOTE)}</p>
+      <p class="hint" data-jobcd hidden></p>
+      <button class="btn" id="job-change" data-here="직업 바꾸기" data-jobcd="btn" data-jobcd-text="직업 바꾸기">${icon('refresh', 16)}<span>직업 바꾸기</span></button>`, { ico: 'idcard' })}`;
   const sync = () => {
     const left = pts - allocSum(pend);
     $('#al-left', body).textContent = left;
@@ -363,7 +366,7 @@ async function growth(body) {
   const ok = $('#al-ok', body);
   ok.onclick = async () => {
     const list = STATS.filter(([k]) => pend[k]).map(([k, n]) => `${n} +${pend[k]}`).join(' · ');
-    if (!(await ask(`능력치를 이대로 올릴까요? ${list} (포인트 ${allocSum(pend)}점) 한 번 올린 능력치는 환골탈태 서첩 없이는 되돌릴 수 없습니다.`, { title: '능력치 확정', ok: '확정' }))) return;
+    if (!(await ask(`능력치를 이대로 올릴까요? ${list} (포인트 ${allocSum(pend)}점) 한 번 올린 능력치는 세심단 없이는 되돌릴 수 없습니다.`, { title: '능력치 확정', ok: '확정' }))) return;
     guard(ok, async () => {
       const spent = { ...pend };
       pend = {}; saveAlloc(c, pend);
@@ -374,6 +377,7 @@ async function growth(body) {
     });
   };
   sync();
+  const jc = $('#job-change', body); if (jc) jc.onclick = () => openJobChange();
   const save = $('#prof-save', body);
   save.onclick = async () => { if (await ask('전문화를 이대로 정할까요? 3일 동안 다시 바꿀 수 없습니다.', { title: '생활 전문화', ok: '정하기' })) guard(save, () => act('world_set_life_profession_v2', { p_gathering: $('#g-prof', body).value, p_crafting: $('#c-prof', body).value })); };
 }
@@ -454,7 +458,7 @@ async function skills(body) {
       return `<li class="${x.unlocked && !x.off ? 'on' : ''}${x.off ? ' cb-off' : ''}"><div class="cb-head"><b>${esc(x.skill_name)}</b>${x.unlocked ? `${chip(x.off ? '꺼 둠' : '익힘', x.off ? '' : 'ok')}<button type="button" class="btn small ghost cb-tg" data-cb="${esc(x.skill_id)}" data-on="${x.off ? 1 : 0}" aria-pressed="${!x.off}">${x.off ? '켜기' : '끄기'}</button>` : ''}</div><small>${esc(String(x.description || '').replace(/^조합 기술\([^)]*\) · /, ''))}</small><small>${req}</small></li>`; }).join('')}</ul>
       <p class="muted small">두 계열이 모두 18단계에 닿으면 열립니다. 계열마다 조합은 하나씩입니다. 익힌 조합 기술은 「끄기」로 꺼 두면 다시 켤 때까지 저절로 걸리지 않습니다.</p>`, { ico: 'knot' }) : ''}
     ${(coop || []).length ? panel(`협동 기술 · 전투 숙련 ${fmt.num(c.combat_rank || 1)}단계`, `<ul class="combo-list coop-list">${coop.map(x => `<li class="${x.unlocked ? 'on' : ''}">
-        <b>${esc(x.name)}</b>${x.unlocked ? chip('익힘', 'ok') : chip(`전투 숙련 ${x.rank}단계`)}
+        <b class="coop-name">${icon(SKILL_ICON[x.id] || 'spark', 15)}${esc(x.name)}</b>${x.unlocked ? chip('익힘', 'ok') : chip(`전투 숙련 ${x.rank}단계`)}
         <small>${esc(x.desc || '')}</small><small>${x.target === 'ally' ? '동료 한 명' : x.target === 'all' ? '참가자 모두' : x.target === 'boss' ? '요괴' : '나'} · 영력 ${x.cost} · 다시 쓰기 ${x.cooldown}초</small></li>`).join('')}</ul>
       <p class="muted small">합동 토벌(10장 결전·사슬 벗은 그림자)과 귀허의 주인에서만 그 턴의 행동으로 고릅니다. 같은 지역 파티 원정의 합동 전투에서는 열린 기술이 확률로 저절로 나옵니다.</p>`, { ico: 'users' }) : ''}
     ${helpLine(`전투 기술 경험은 든 무기가 아니라 직업의 계열에 쌓이고, 무기는 직업마다 정해진 두 갈래만 들 수 있습니다. 직업을 바꿔도 계열마다 쌓은 단계는 그대로 남고, 새 직업의 계열은 따로 키웁니다(「다른 직업 기술」에서 볼 수 있습니다). 직업 계열의 피해·치명타는 공격에 늘 더해집니다(치명타는 분석·조합 기술도 더함). 그 밖의 효과(주는 피해·채집량·희귀품·단서·회복·제작 품질·받는 피해·정신·침식·이동·요괴 조우)는 익히는 즉시 늘 적용되며, 효과마다 상한이 있습니다. 택일 기술은 처음 고르기는 무료, 바꾸기는 13단계 1,000전·24단계 2,000전·30단계 3,000전·43단계 5,000전입니다.`, '기술 안내')}`;

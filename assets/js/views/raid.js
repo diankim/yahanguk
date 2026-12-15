@@ -2,14 +2,16 @@ import { rpc, act, store, emit, esc, icon, fmt, $, $$, toast, ask, openModal, na
 import { fightFx } from '../inkfx.js';
 import { sceneHtml, mountScene } from '../scene.js';
 import { feastBandRow, bindFeastBand } from '../feast.js';
-import { SPAR_WATCH, NEOL, FINAL_PACE } from '../rules.js';
+import { SPAR_WATCH, NEOL, FINAL_PACE, RAID_MAP } from '../rules.js';
 import { load, invalidate, loading, errorBox, chip } from './common.js';
 import { bgroup, bclear } from '../rtb.js';
 import { mountMeter } from './meter.js';
 import { spearRing, spearInner, spearTitle, spearSet, isSpear } from './fightui.js';
-import { byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, FX_NAME, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemSectionsHtml, battleItems, itemTray,
-  resultBox, reloadCharacter, ammoHtml, ammoWarn, settleFight, untilText, tickUntil, mobileLog, newestFirst, atLogEdge, logRow, fitLog, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, drawLater } from './fightui.js';
+import { hudMeter, hudClear, byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, FX_NAME, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemSectionsHtml, battleItems, itemTray,
+  resultBox, reloadCharacter, ammoHtml, ammoWarn, settleFight, untilText, tickUntil, mobileLog, newestFirst, atLogEdge, logRow, fitLog, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, drawLater, tokFit, bandFit } from './fightui.js';
 import { catItem } from './common.js';
+import { mountHotbar, unmountHotbar } from '../hotbar.js';
+import { ringSvg, pair, finalBoard } from './raidmap.js';
 import { clearFightNotes } from '../settings.js';
 import { baseOf } from '../hq.js';
 const CREDIT = [['dmg', '피해'], ['guard', '막아 줌'], ['shield', '그중 보호막'], ['hit1', '받아 냄'], ['heal', '회복'], ['heal_self', '자기 회복'], ['boost', '북돋움']];
@@ -35,7 +37,7 @@ export async function render(root, sub) {
   subscribe();
   clearInterval(tick); tick = setInterval(countdown, 1000);
 }
-export function destroy() { scene?.stop(); scene = null; unfitFight(); hideTip(); clearTimeout(chargeT); clearTimeout(nlT); bclear('raid'); clearInterval(tick); clearTimeout(timer); el = null; tray.close(); }
+export function destroy() { hudClear(); unmountHotbar(el); document.body.classList.remove('fight-wide', 'hud-peek'); scene?.stop(); scene = null; unfitFight(); hideTip(); clearTimeout(chargeT); clearTimeout(nlT); bclear('raid'); clearInterval(tick); clearTimeout(timer); el = null; tray.close(); }
 
 let scene = null;
 async function refresh() {
@@ -117,25 +119,27 @@ function build() {
     : fight ? `${icon('hourglass', 14)} 남은 시간 · <span data-until="${esc(r.ends_at)}">${left(r.ends_at)}</span>`
     : `${icon('check', 14)} ${r.ended_at ? new Date(r.ended_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''} 끝남`;
   const playing = me.joined && !me.left && fight;
+  document.body.classList.toggle('fight-wide', !!playing); if (!playing) document.body.classList.remove('hud-peek');
   el.innerHTML = `<div class="view-head raid-head"><div><p class="eyebrow">${icon('flag', 14)} ${r.kind === 'final' ? '10장 최종 결전' : '서버 토벌'}${r.region ? ` · ${esc(r.region)}` : ''}</p>
-      <h1>${esc(r.boss)} <small>${esc((r.boss_key === 'neol' && NL_STATUS[r.status]) || STATUS[r.status] || '')}</small></h1></div>
+      <h1><span class="bn">${esc(r.boss)}</span>${me.solo ? soloAidHtml(me.solo.final_dmg ?? me.solo.solo_dmg, me.solo.final_guard ?? 0, me.solo.solo_falls) : ''}${syncHtml(me.sync)} <small>${esc((r.boss_key === 'neol' && NL_STATUS[r.status]) || STATUS[r.status] || '')}</small></h1></div>
       <div class="head-actions">${me.joined ? '' : chip('관전 중')}${me.joined && r.kind === 'final' && (fight || r.status === 'signup') ? `<button class="btn small danger raid-forfeit keep-label" id="raid-forfeit">${icon('back', 15)}<span>포기</span></button>` : ''}${me.joined && !me.left && r.kind === 'world' && (fight || r.status === 'signup') ? `<button class="btn small keep-label" id="raid-leave" title="${fight ? '토벌에서 나가기(기여도는 남음)' : '참가 신청 거두기'}" aria-label="${fight ? '토벌에서 퇴장' : '신청 거두기'}">${icon('back', 15)}<span>${fight ? '퇴장' : '신청 거두기'}</span></button>` : ''}${r.kind === 'world' ? `<a class="btn small ghost" href="#/guide">${icon('help', 15)}<span>도움말</span></a>` : ''}</div></div>
     <div class="raid-wrap ${playing ? 'playing' : ''}">
       ${fightCol('l', `<section class="panel raid-boss"><div class="panel-body">
         <p class="raid-time">${timeLine}</p>
         ${r.status === 'signup' && r.kind === 'world' ? sceneHtml() : ''}
-        ${r.status === 'announced' ? '' : `<div class="raid-hp"><div class="bar boss"><span id="raid-hpbar"></span></div><b id="raid-hpnum"></b><span id="raid-phase"></span></div>`}
+        ${r.status === 'announced' ? '' : `<div class="boss-title">${esc(r.boss)}</div><div class="raid-hp"><div class="bar boss"><span id="raid-hpbar"></span><em class="hp-in"><b id="raid-hpnum"></b><i id="raid-phase"></i></em></div></div>`}
         ${r.status === 'announced' || ended ? '' : '<div class="raid-says" id="raid-says" aria-live="polite"></div>'}
+        ${fight && (r.kind === 'world' || r.kind === 'final') ? `<div class="raid-ring ${r.kind === 'final' ? 'fin' : ''}" id="raid-ring"></div>` : ''}
         ${forfeitVoteHtml(s.vote)}
         ${joinHtml(r, me)}
-        ${r.kind === 'final' && r.status === 'signup' ? `<p class="hint">${icon('hourglass', 14)} <b>${esc(FINAL_PACE.title)}</b> — ${esc(FINAL_PACE.text)}</p>` : ''}
+        ${r.kind === 'final' && r.status === 'signup' ? `<p class="hint">${icon('hourglass', 14)}<span><b>${esc(FINAL_PACE.title)}</b> — ${esc(FINAL_PACE.text)}</span></p>` : ''}
         ${ended ? resultHtml(r, s.members) : ''}
       </div></section>
       ${playing ? actionsShell(me) : ''}
       ${logBox(`<h2>${icon('scroll', 16)} 전투 기록</h2><span class="raid-legend"><i class="lg-out"></i>내가 준 피해<i class="lg-in"></i>받은 피해</span>`, '<ol class="raid-log" id="raid-log"></ol>')}`)}
       ${fightCol('r', `<section class="panel raid-members"><header class="panel-head"><h2>${icon('users', 16)} 참가자 <span id="raid-mcount"></span></h2>${playing ? '<small class="muted">이름을 누르면 협동 기술 대상</small>' : ''}</header><div class="panel-body"><ul class="raid-mem" id="raid-mem"></ul><div class="mem-detail" id="raid-memdetail" hidden></div>${r.status === 'announced' ? '' : '<div class="dm-host" id="raid-meter"></div>'}</div></section>`)}
     </div>
-    ${locksHtml(s.locks)}${flowsHtml(s.flows)}`;
+    ${playing || r.kind !== 'world' ? '' : locksHtml(s.locks) + flowsHtml(s.flows)}`;
   logCount = 0;
   scene?.stop(); scene = null;
   const sb = $('.scene-box', el); if (sb) scene = mountScene(sb, r.boss_key === 'neol' ? 'raid_neol' : 'raid');
@@ -150,23 +154,26 @@ function patch() {
   const hb = $('#raid-hpbar', el); if (hb) hb.style.width = pct + '%';
   const hn = $('#raid-hpnum', el); if (hn) hn.textContent = r.max_hp ? `${fmt.num(r.hp)} / ${fmt.num(r.max_hp)}` : '모이는 중';
   $('.raid-hp .bar', el)?.toggleAttribute('hidden', !r.max_hp);
-  const ph = $('#raid-phase', el); if (ph) ph.innerHTML = r.phase > 1 ? chip(`${r.phase}단계`, 'bad') : '';
+  const ph = $('#raid-phase', el); if (ph) ph.textContent = r.phase > 1 ? `${r.phase}단계` : '';
   const sy = $('#raid-says', el);
   if (sy) {
     const fx = fxChips((r.boss_fx || []).filter(k => BOSS_FX.includes(k)));
     sy.innerHTML = `<p class="raid-intent ${r.intent ? 'on' : ''}">${icon('flame', 14)}<span>${r.intent ? esc(r.intent) : '요괴가 숨을 고르는 중'}</span></p>
       <div class="raid-charge ${r.charge ? 'on' : ''} ${r.charge?.secs != null ? 'timed' : ''}">${r.charge ? `${r.charge.secs != null ? '<i class="ch-time"></i>' : ''}<span title="${fmt.num(r.charge.need)} 넘게 몰아치면 끊깁니다">${icon('flame', 14)} 기운 모으기 ${r.charge.secs != null ? '<span class="ch-left"><b class="ch-sec"></b>초 남음</span>' : `${r.charge.left}번 남음`} · 끊기까지 ${fmt.num(Math.max(0, r.charge.need - (r.charge.got || 0)))}</span><div class="bar"><span style="width:${Math.min(100, (r.charge.got || 0) / Math.max(1, r.charge.need) * 100)}%"></span></div>` : ''}</div>
-      ${r.neol ? neolBand(r.neol, members) : ''}
+      ${r.neol ? neolBand(r.neol, members, s.map) : ''}
       <div class="chips raid-bfx">${fx}</div>`;
     sy.classList.toggle('nl', !!r.neol);
     chargeEnd = r.charge?.secs != null ? Date.now() + r.charge.secs * 1000 : 0; chargeDur = (r.charge?.dur || 8) * 1000;
     chargeTick(); nlTick();
   }
+  const rg = $('#raid-ring', el); if (rg && r.kind === 'final') { rg.innerHTML = finalBoard(r, byRole(members), r.boss); bandFit(el); tokFit(rg); } else if (rg) rg.innerHTML = ringSvg(s.map, members, !!(me.joined && !me.left && r.status === 'fight'), r.boss_key === 'neol' ? '너울' : '그림자', r.boss_key === 'neol' ? 'ring' : 'square'); bandFit(el); tokFit(rg);
   const mc = $('#raid-mcount', el); if (mc) mc.textContent = `${members.length}명`;
   const ml = $('#raid-mem', el); if (ml) ml.innerHTML = membersHtml(members);
   mountMeter($('#raid-meter', el), members, 0, memDetail(members));
   patchActions(me, members);
-  const log = $('#raid-log', el);
+  if (me.joined && !me.left && r.status === 'fight') mountHotbar(el, hbOpts); else unmountHotbar(el);
+  hudMeter(el, !!(me.joined && !me.left && r.status === 'fight'));
+  const log = $('#raid-log', el) || document.getElementById('raid-log');
   if (log) {
     const all = s.log || [], top = mobileLog(), myName = members.find(m => m.me)?.name || '';
     const lastId = all.length ? all[all.length - 1].id : 0, fresh = all.filter(l => l.id > logCount);
@@ -203,13 +210,14 @@ function chargeTick() {
   box.classList.toggle('urgent', ms < 3000);
   if (ms > 0) chargeT = setTimeout(chargeTick, 100);
 }
-function neolBand(n, members) {
+function neolBand(n, members, map) {
+  const names = map?.names || ['북', '동', '남', '서'], zn = (z, w) => pair(z, w).map(x => names[x - 1]).join('·');
   const t0 = Date.now(), end = x => t0 + (Number(x?.secs) || 0) * 1000;
   const sec = x => `<b class="nl-sec" data-end="${end(x)}" data-dur="${(Number(x?.dur) || 1) * 1000}">${(Number(x?.secs) || 0).toFixed(1)}</b>`;
   const who = id => members.find(m => m.id === id)?.name || '누군가';
   const rows = [];
-  if (n.tide) rows.push(`<div class="nl-tide ${esc(n.tide.stage)}" title="${esc(NEOL.tide)}"><i class="nl-time"></i>${icon('wind', 16)}<strong>${n.tide.stage === 'tell' ? '첫 물 · 방어!' : '되밀린 물 · 방어 풀기!'}</strong><span>${sec(n.tide)}초</span></div>`);
-  if (n.weight) rows.push(`<div class="nl-row nl-weight" title="${esc(NEOL.weight)}">${icon('target', 14)}<span>고임 무게 · <b>${esc(who(n.weight.tgt))}</b> · ${sec(n.weight)}초 · 지금 방어 <b>${n.weight.guarding}</b>명</span></div>`);
+  if (n.tide) rows.push(`<div class="nl-tide ${esc(n.tide.stage)}" title="${esc(NEOL.tide)}"><i class="nl-time"></i>${icon('wind', 16)}<strong>${map?.tide?.z ? esc(n.tide.stage === 'tell' ? RAID_MAP.tide1(zn(map.tide.z, 1)) : RAID_MAP.tide2(zn(map.tide.z, 2))) : (n.tide.stage === 'tell' ? '첫 물' : '되밀린 물')}</strong><span>${sec(n.tide)}초</span></div>`);
+  if (n.weight) rows.push(`<div class="nl-row nl-weight" title="${esc(NEOL.weight)}">${icon('target', 14)}<span>고임 무게 · <b>${esc(who(n.weight.tgt))}</b> · ${sec(n.weight)}초${map?.weight ? ` · 같은 구역 <b>${Object.values(map.zones || {}).filter(z => z === map.weight.z).length}</b>명` : ''}</span></div>`);
   if (n.core) rows.push(`<div class="nl-row nl-core" title="${esc(NEOL.core)}">${icon('spiral', 14)}<span>고임 심 · 친 사람 <b>${n.core.hit_n}/${n.hits}</b> · ${fmt.num(Math.round(n.core.got))}/${fmt.num(Math.round(n.core.need))} · ${sec(n.core)}초</span><div class="bar"><span style="width:${Math.min(100, n.core.got / Math.max(1, n.core.need) * 100)}%"></span></div></div>`);
   if (n.open) rows.push(`<div class="nl-row nl-open">${icon('spiral', 14)}<span>물길 트임 · 받는 피해 +${n.open.pct}% · ${sec(n.open)}초</span></div>`);
   return rows.length ? `<div class="nl-band">${rows.join('')}</div>` : '';
@@ -290,7 +298,7 @@ function patchActions(me, members) {
   const tName = members.find(m => m.id === tgt)?.name || '나';
   const mine = members.find(m => m.me), spName = spOf()[0];
   const so = me.solo;
-  box.innerHTML = `${vitHtml('체력', me.hp, 'hp', me.hp < 35)}${vitHtml(spName, me.sp, spOf()[1])}${ammoHtml(me.ammo)}${so ? soloAidHtml(so.final_dmg ?? so.solo_dmg, so.final_guard ?? 0, so.solo_falls) : ''}${syncHtml(me.sync)}
+  box.innerHTML = `${vitHtml('체력', me.hp, 'hp', me.hp < 35)}${vitHtml(spName, me.sp, spOf()[1])}${ammoHtml(me.ammo)}
     <div class="raid-mine"><span class="rm-txt">${mine ? `내 피해 <b>${fmt.num(mine.dmg || 0)}</b> · 기여 <b>${mine.share}%</b>${creditLine(mine.credits)}` : ''}</span><span class="rm-fx">${fxChips(Object.keys(me.fx || {}))}</span></div>`;
   outBox(me);
   const cb = $('#raid-coopbox', el);
@@ -315,6 +323,16 @@ function outBox(me = snap?.me || {}) {
     : outNow ? `체력이 1이 되어 물러났습니다. 1분 동안 숨을 고른 뒤에도 <b>저절로 돌아가지 않으니</b>, 그사이 <b>「물품」·가방·퀵슬롯</b>으로 회복하거나 거점에 가서 쉬고 오세요(자리를 비운 동안도 물러난 것으로 셉니다).`
     : `요괴가 나를 노리지 않습니다. 가방·퀵슬롯으로 마저 회복하고, 준비가 되면 <b>공격·방어·기술</b>을 눌러 돌아가세요(「물품」 창의 물품도 쉬는 동안은 행동이 되지 않습니다). 돌아가면 먼저 <b>방어</b>가 안전합니다.`;
 }
+const hbOpts = {
+  get job() { return store.character?.job_key; },
+  inv: () => store.character?.inventory || {},
+  items: () => { const fin = snap?.raid?.kind === 'final', left = snap?.me?.items_left; return battleItems().filter(k => !(fin && !left && catItem(baseOf(k))?.fx?.hp > 0)); },
+  useItem: k => {
+    const b = document.createElement('button'); b.dataset.use = k;
+    if (snap?.raid?.kind !== 'final' && (outUntil > Date.now() || away || resting)) run(b, async () => { await act('world_use_item', { p_item_id: k }); return rpc('world_raid_snapshot', { p_raid: snap.raid.id }); }, false);
+    else run(b, () => rpc('world_raid_action', { p_raid: snap.raid.id, p_action: 'item', p_item: k }), true);
+  },
+};
 const tray = itemTray({ title: '토벌에서 쓸 물품', bodyId: 'raid-items-body', fill: fillItems });
 function fillItems(box) {
   const inv = store.character?.inventory || {}, out = outUntil > Date.now() || away || resting;
@@ -395,6 +413,8 @@ function bind() {
   if (ml) ml.onclick = e => { const b = e.target.closest('[data-pick]'); if (!b) return; const id = b.dataset.pick; sel = sel === id ? null : id; if (snap?.me?.joined && snap?.raid?.status === 'fight') target = id; patch(); };
   $$('.raid-buttons [data-act]', el).forEach(b => b.onclick = () => { if (b.dataset.act === 'attack') ammoWarn(snap?.me?.ammo); return run(b, () => rpc('world_raid_action', { p_raid: r.id, p_action: b.dataset.act }), true); });
   const ib = $('#raid-items', el); if (ib) ib.onclick = tray.open;
+  const rg = $('#raid-ring', el);
+  if (rg) rg.onclick = e => { const z = e.target.closest('[data-zone]'); if (!z) return; const b = document.createElement('button'); run(b, () => rpc('world_raid_move', { p_raid: r.id, p_zone: Number(z.dataset.zone) }), true); };
   const co = $('#raid-coop-open', el); if (co) co.onclick = () => { const w = $('.raid-act', el); w?.classList.toggle('coop-open'); co.classList.toggle('on', !!w?.classList.contains('coop-open')); };
 }
 
