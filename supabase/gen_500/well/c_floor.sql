@@ -135,10 +135,11 @@ begin
       perform public.world_well_floor(p_run, 'stairs');
       return null;
     end if;
+    num := public.world_well_num(ru, (w ->> 'floor')::int);
     if not (w ->> 'boss')::boolean and 'trap' = any(ms) then
       w := w || jsonb_build_object('phase', 'trap', 'trap', jsonb_build_object('cells', (select jsonb_agg(c) from (select c from generate_series(1, (num ->> 'trap_cells')::int) c order by random() limit (num ->> 'traps')::int) z),
         'ends', now() + make_interval(secs => (num ->> 'trap_s')::int), 'picks', '{}'::jsonb));
-      lines := lines || jsonb_build_array('바닥 돌 다섯 칸 · 10초 안에 저마다 한 칸을 고르세요.');
+      lines := lines || jsonb_build_array('바닥 돌 ' || (num ->> 'trap_cells') || '칸 · ' || (num ->> 'trap_s') || '초 안에 저마다 한 칸을 고르세요.');
       update public.world_bijang_members b set well = b.well || jsonb_build_object('hint', w -> 'trap' -> 'cells' -> 0)
        where b.run_id = p_run and b.entered and b.well ->> 'out' is null
          and coalesce((public.world_combat_stats(b.owner_id) -> 'stats' ->> 'agility')::numeric, 0) + coalesce((public.world_combat_stats(b.owner_id) -> 'stats' ->> 'perception')::numeric, 0) >= (num ->> 'trap_agile')::numeric;

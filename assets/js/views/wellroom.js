@@ -146,12 +146,12 @@ export function roomHtml(s, ui) {
     if (blur) objs.push(obj('wr-call', [dr[0] + dr[2] + 26, 92, 52, 52], ART.call, 'id="wl-call" data-tip="이름 부르기"'));
   } else {
     const locked = ph === 'lock', open = canDown, pzd = PZ_DOOR[ph];
-    const tip = ph === 'gather' ? (lead ? '지금 내려가기' : tipLead) : locked ? `잠긴 문 · 누르면 부수기(문지기와 싸움 · 문지기 공격 +${R.num?.gate_atk ?? 20}%)` : pzd ? `${pzd}${lead ? '' : `\n${tipLead}`}` : open ? '내려가기' : (ph === 'chest' || ph === 'rest') ? tipLead : '이 층을 넘기면 열립니다';
+    const tip = ph === 'gather' ? (lead ? '지금 내려가기' : tipLead) : locked ? `잠긴 문 · 누르면 부수기(문지기와 싸움 · 문지기 공격 +${(s.num || R.num)?.gate_atk ?? 20}%)` : pzd ? `${pzd}${lead ? '' : `\n${tipLead}`}` : open ? '내려가기' : (ph === 'chest' || ph === 'rest') ? tipLead : '이 층을 넘기면 열립니다';
     const act = ph === 'gather' ? (lead ? 'go' : '') : locked ? 'force' : pzd ? (lead ? 'pzdoor' : '') : open ? 'down' : '';
     objs.push(obj(`wr-door ${big ? 'boss' : ''} ${act ? 'live' : ''}`, dr, doorSvg(false, locked ? LOCK : ''), `${act ? `data-wr="${act}"` : 'disabled'} data-tip="${esc(tip)}"`));
   }
   if (s.trap && (ph === 'trap' || ph === 'chest')) {
-    const t = s.trap || {}, n = t.n || R.num?.trap_cells || 5, lit = t.lit || [], w = 360 / n, on = ph === 'trap';
+    const t = s.trap || {}, n = t.n || (s.num || R.num)?.trap_cells || 5, lit = t.lit || [], w = 360 / n, on = ph === 'trap';
     for (let i = 1; i <= n; i++) {
       const x = 20 + (i - 1) * w, isLit = lit.includes(i), mine = t.mine === i, hint = t.hint === i;
       objs.push(obj(`wr-step ${mine ? 'mine' : ''} ${isLit ? 'trap' : ''} ${hint ? 'hint' : ''}`, [x + (w - Math.min(w - 6, 47)) / 2, 197, Math.min(w - 6, 47), 47],
@@ -162,7 +162,7 @@ export function roomHtml(s, ui) {
   if (ph === 'lock') {
     const l = s.lock || {}, tries = l.tries || 0, max = l.max || 6;
     const spots = [['jar', [20, 160, 54, 76]], ['crack', [36, 68, 50, 54]], ['pebbles', [92, 196, 54, 48]], ['slab', [176, 202, 50, 44]], ['niche', [312, 70, 50, 54]], ['bucket', [318, 168, 56, 70]]].slice(0, max);
-    spots.forEach(([a, box], i) => objs.push(obj(`wr-search wr-s-${a} ${i < tries ? 'done' : ''}`, box, ART[a], `data-wr="key" ${tries >= max || i < tries ? 'disabled' : ''} data-tip="${esc(i < tries ? '이미 뒤졌다' : `뒤져 열쇠 조각 찾기 · 헛짚으면 체력 −${R.num?.key_dmg ?? 10}`)}"`, undefined, hot())));
+    spots.forEach(([a, box], i) => objs.push(obj(`wr-search wr-s-${a} ${i < tries ? 'done' : ''}`, box, ART[a], `data-wr="key" ${tries >= max || i < tries ? 'disabled' : ''} data-tip="${esc(i < tries ? '이미 뒤졌다' : `뒤져 열쇠 조각 찾기 · 헛짚으면 체력 −${(s.num || R.num)?.key_dmg ?? 10}`)}"`, undefined, hot())));
   }
   if (s.pz && ph === s.pz.k) objs.push(...pzObjs(s, ui));
   if (ph === 'mimic') {
@@ -197,7 +197,8 @@ const PZ_DOOR = { sluice: '물을 헤엄쳐 지나가기 · 모두 우물 기운
 function pzObjs(s, ui) {
   const z = s.pz, me = s.me || {}, o = [], cur = new Set((me.cur || []).map(c => c.k)), stuck = cur.has('toad') || cur.has('heavy');
   if (z.k === 'sluice') {
-    const boxes = [[26, 104, 50, 88], [96, 112, 46, 80], [320, 104, 50, 88]];
+    const gn = z.gates || 3, gl = Math.ceil(gn / 2), gw = gn > 4 ? 38 : 46, gs = gn > 4 ? 44 : 70;
+    const boxes = Array.from({ length: gn }, (_, i) => i < gl ? [20 + i * gs, 108, gw, 84] : [380 - gw - (gn - 1 - i) * gs, 108, gw, 84]);
     boxes.forEach((b, i) => {
       const n = i + 1, ord = z.order ? z.order.indexOf(n) + 1 : 0, heard = z.heard === n;
       o.push(obj(`wr-gate ${heard ? 'hint' : ''} ${ord && ord <= z.step ? 'done' : ''}`, b, `${ART.gate}${ord ? `<text x="20" y="27" class="wr-num">${ord}</text>` : heard ? '<text x="20" y="27" class="wr-num">?</text>' : ''}`,
@@ -224,7 +225,8 @@ function pzObjs(s, ui) {
     const info = z.info || {}, pulled = z.pulled || [];
     for (let i = 1; i <= (z.n || 5); i++) {
       const v = info[i], done = pulled.includes(i);
-      o.push(obj(`wr-lever ${v || ''} ${done ? 'done' : ''}`, [52 + (i - 1) * 62, 178, 48, 60], `${ART.lever}<text x="20" y="40" class="wr-num">${v === 'trap' ? '!' : v === 'right' ? '★' : v === 'safe' ? '○' : ''}</text>`,
+      const ln = z.n || 5, lsp = Math.min(62, 340 / ln), lw = Math.min(48, lsp - 6);
+      o.push(obj(`wr-lever ${v || ''} ${done ? 'done' : ''}`, [Math.round(200 - (ln * lsp - (lsp - lw)) / 2 + (i - 1) * lsp), 178, Math.round(lw), 60], `${ART.lever}<text x="20" y="40" class="wr-num">${v === 'trap' ? '!' : v === 'right' ? '★' : v === 'safe' ? '○' : ''}</text>`,
         `data-wr="lever" data-n="${i}" ${done ? 'disabled' : ''} data-tip="${esc(`${i}번 손잡이${v === 'trap' ? ' · 덫' : v === 'right' ? ' · 문을 여는 손잡이' : v === 'safe' ? ' · 덫은 아님' : ''}${done ? ' · 당겼음' : ''}`)}"`, undefined, hot()));
     }
   }

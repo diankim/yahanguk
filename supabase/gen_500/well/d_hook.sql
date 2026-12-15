@@ -8,7 +8,7 @@ begin
   select b.run_id into rid from public.world_bijang_fights b join public.world_bijang_runs r on r.run_id = b.run_id where b.fight_id = p_fight and r.kind = 'well';
   if rid is null then return case when p_stage = 'view' then p_ctx end; end if;
   ru := public.world_well_rules(); num := ru -> 'num';
-  select r.well into w from public.world_bijang_runs r where r.run_id = rid;
+  select r.well into w from public.world_bijang_runs r where r.run_id = rid; num := public.world_well_num(ru, (w ->> 'floor')::int);
   mon := public.world_well_on(w);
   tg_on := array(select x ->> 'k' from jsonb_array_elements(ru -> 'tangles') x where x ->> 'a' = any(mon) and x ->> 'b' = any(mon));
   g := case when jsonb_typeof(w -> 'gm') = 'object' then w -> 'gm' end;

@@ -6,7 +6,7 @@ declare ru jsonb := public.world_well_rules(); num jsonb; tools jsonb; r public.
 begin
   num := ru -> 'num'; tools := ru -> 'tools';
   select * into r from public.world_bijang_runs where run_id = p_run;
-  w := r.well;
+  w := r.well; num := public.world_well_num(ru, (w ->> 'floor')::int);
   mon := public.world_well_on(w);
   tg := array(select g ->> 'k' from jsonb_array_elements(ru -> 'tangles') g where g ->> 'a' = any(mon) and g ->> 'b' = any(mon));
   select * into me from public.world_bijang_members where run_id = p_run and owner_id = p_uid;

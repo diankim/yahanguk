@@ -36,7 +36,7 @@ begin
     'num', jsonb_build_object('turn_s', 30, 'fast_s', 8, 'fog_fast_s', 6, 'stagnant', 25, 'poison', 5, 'blur', 35, 'shadow', 50, 'shadow_blur', 70,
       'blur_step', 10, 'shadow_every', 3, 'revive_burst', 35, 'revive_hp', 40, 'revive_max', 1, 'revive_dry_hp', 60, 'collapse_r', 6, 'collapse_rv', 3, 'suffocate_s', 180, 'suffocate', 8, 'lock_s', 90, 'dry_cost', 5) || jsonb_build_object('collapse_every', 4, 'collapse_dmg', 50, 'breath_every', 3, 'breath_dmg', 25,
       'small', 50, 'toad_rounds', 3, 'gates', 3, 'rise_max', 3, 'listen_cap', 85, 'names', 4, 'read_cap', 85, 'will_cap', 60, 'bridge_base', 40, 'bridge_agi', 1, 'bridge_cap', 95, 'bridge_pull', 30, 'bridge_stake', 30,
-      'bridge_heavy', 30, 'bridge_tide', 20, 'bridge_dmg', 20, 'levers', 5, 'feels', 2, 'feel_cap', 85, 'steps', 3, 'steps_deep', 100,
+      'bridge_heavy', 30, 'bridge_tide', 20, 'bridge_dmg', 20, 'levers', 5, 'feels', 2, 'feel_cap', 85, 'steps', 3, 'steps_deep', 999,
       'trap_cells', 5, 'traps', 2, 'trap_s', 10, 'trap_dmg', 40, 'trap_taken', 10, 'trap_agile', 40, 'keys', 3, 'key_tries', 6, 'key_pct', 40, 'key_per', 1, 'key_dmg', 10, 'gate_atk', 20, 'mimic_guard', 'mimic',
       'mimic', 50, 'peek_pct', 30, 'peek_per', 1, 'bell', 10, 'cake', 35, 'morph', 30, 'feather', 30),
     'boss', jsonb_build_array(jsonb_build_array('fog', 'poison'), jsonb_build_array('tide', 'revive'), jsonb_build_array('stagnant', 'fast', 'blur')),
@@ -54,12 +54,12 @@ begin
       'collapse', jsonb_build_object('name', '무너지는 바닥', 'kind', 'fight', 'hint', '바닥에 금이 쩍쩍 간다.', 'desc', '넷째 라운드마다 바닥이 꺼진다. 그 라운드에 「방어」를 고른 사람만 버티고, 나머지는 체력 −50.', 'solve', '꺼지는 라운드에 방어'),
       'suffocate', jsonb_build_object('name', '숨 막힘', 'kind', 'fight', 'hint', '숨 쉴 바람이 점점 줄어든다.', 'desc', '셋째 라운드마다 숨이 막힌다. 그 라운드에 「방어」나 「물품」을 고른 사람은 숨을 고르고, 나머지는 체력 −25.', 'solve', '막히는 라운드에 방어·물품 · 바람 부채'),
       'echo', jsonb_build_object('name', '메아리 방', 'kind', 'fight', 'hint', '소리가 몇 겹으로 되울린다.', 'desc', '한 라운드에 누가 이미 고른 행동(방어 빼고)을 또 고르면 헛것이 된다.', 'solve', '서로 다른 행동 나눠 고르기'),
-      'trap', jsonb_build_object('name', '숨은 덫', 'kind', 'room', 'hint', '바닥 돌 몇 개가 미세하게 들떠 있다.', 'desc', '칸 다섯 가운데 둘이 덫. 10초 안에 사람마다 한 칸을 고른다. 덫을 밟으면 체력 −40, 다음 층 싸움 동안 받는 피해 +10%.', 'solve', '길 찾는 실 · 높은 기민(낌새 한 줄) · 여는 물', 'fail', '체력 −40 · 다음 층 싸움 받는 피해 +10%'),
+      'trap', jsonb_build_object('name', '숨은 덫', 'kind', 'room', 'hint', '바닥 돌 몇 개가 미세하게 들떠 있다.', 'desc', '칸 가운데 몇이 덫. 정해진 초 안에 사람마다 한 칸을 고른다. 덫을 밟으면 체력이 깎이고 다음 층 싸움 동안 받는 피해 +10%. 깊을수록 칸·덫이 늘고 고를 시간이 줄고 더 아프다.', 'solve', '길 찾는 실 · 높은 기민(낌새 한 줄) · 여는 물', 'fail', '체력 깎임 · 다음 층 싸움 받는 피해 +10%'),
       'lock', jsonb_build_object('name', '잠긴 문', 'kind', 'room', 'hint', '앞길을 돌문이 막고 있다.', 'desc', '열쇠 조각 셋을 찾아 열거나, 문지기와 싸워 부순다. 헛짚을 때마다 체력 −10, 부수면 깨어난 문지기의 공격 +20%(문지기는 수법을 풀어야 쓰러진다).', 'solve', '여는 물 · 열쇠 찾기(감각) · 부수기'),
       'mimic', jsonb_build_object('name', '흉내 상자', 'kind', 'room', 'hint', '덩그러니 놓인 상자가 숨을 쉬는 것 같다.', 'desc', '열면 도구가 나오거나 상자가 덤빈다(흉내 상자는 수법을 풀어야 쓰러진다). 그냥 지나가도 된다.', 'solve', '비춰 보는 거울 · 살피기(감각)'),
       'fork', jsonb_build_object('name', '갈림길', 'kind', 'stairs', 'hint', '계단 아래 길이 둘로 갈라진다.', 'desc', '어려운 길(수법 하나 더)을 넘기면 우물 기운 한 겹과 상자 한 번을 더 얻는다.', 'solve', '길 고르기'),
       'slide', jsonb_build_object('name', '우물 바닥 물결', 'kind', 'stairs', 'hint', '바닥 아래로 물결이 일렁인다.', 'desc', '상자를 버리고 물결을 타면 한 층을 건너뛴다.', 'solve', '고르기'),
-      'sluice', jsonb_build_object('name', '차오르는 물', 'kind', 'room', 'hint', '벽에 수문 셋이 나란히 박혀 있고 발밑으로 물이 스며든다.', 'desc', '수문 셋을 정해진 차례대로 당겨야 물이 빠진다. 틀릴 때마다 물이 한 단 차오르고, 세 단이 차면 떠밀려 넘어가며 모두 무거워지고 다음 층에 수법 하나가 더 걸린다.', 'solve', '귀 기울이기(감각) · 메아리 돌 · 여는 물 · 헤엄쳐 지나가기(모두 우물 기운 한 겹)', 'fail', '모두 「무거워짐」 · 다음 층 수법 하나 더'),
+      'sluice', jsonb_build_object('name', '차오르는 물', 'kind', 'room', 'hint', '벽에 수문 여럿이 나란히 박혀 있고 발밑으로 물이 스며든다.', 'desc', '수문 여럿(얕은 층 셋, 깊을수록 늘어남)을 정해진 차례대로 당겨야 물이 빠진다. 틀릴 때마다 물이 한 단 차오르고, 세 단이 차면 떠밀려 넘어가며 모두 무거워지고 다음 층에 수법 하나가 더 걸린다.', 'solve', '귀 기울이기(감각) · 메아리 돌 · 여는 물 · 헤엄쳐 지나가기(모두 우물 기운 한 겹)', 'fail', '모두 「무거워짐」 · 다음 층 수법 하나 더'),
       'tablet', jsonb_build_object('name', '이름 새긴 돌판', 'kind', 'room', 'hint', '이끼 낀 돌판에 이름 몇이 새겨져 있다.', 'desc', '돌판의 이름 가운데 이 우물에 빠진 이의 이름 하나를 불러야 문이 열린다. 틀린 이름을 부른 사람은 두꺼비가 된다(의지로 버틸 수 있음).', 'solve', '살펴 읽기(감각, 사람마다 한 번 · 가짜 하나 지움) · 메아리 돌 · 의지 · 그냥 지나가기(다음 층 수법 하나 더)', 'fail', '부른 사람 「두꺼비」'),
       'plates', jsonb_build_object('name', '무게 발판', 'kind', 'room', 'hint', '바닥 발판 둘에 숫자가 새겨져 있다.', 'desc', '발판 둘에 새긴 무게만큼 사람이 서거나 도구를 올려놓고 누르면 문이 열린다. 사람 한 명·도구 하나가 무게 하나(무거워진 사람과 쇠말뚝은 둘). 무게가 틀린 채 누르면 서 있던 사람이 작아진다.', 'solve', '나눠 서기 · 도구 올려놓기(사라짐) · 쇠말뚝(무게 둘, 남음) · 문 부수기(문지기 싸움)', 'fail', '서 있던 사람 「작아짐」'),
       'bridge', jsonb_build_object('name', '흐르는 다리', 'kind', 'room', 'hint', '거센 물살 위로 미끄러운 디딤돌이 이어진다.', 'desc', '사람마다 한 번 디딤돌을 건넌다. 미끄러지면 떠내려가 체력 −20에 손의 도구 하나를 잃는다. 먼저 건넌 사람이 끌어 주면 뒷사람이 덜 미끄러진다.', 'solve', '기민 · 끌어 주기(먼저 건넌 동료) · 쇠말뚝 · 길 찾는 실(모두 무사) · 묶는 줄(떨어져도 도구를 안 잃음)', 'fail', '체력 −20 · 도구 한 칸 잃음'),
@@ -119,5 +119,15 @@ begin
       jsonb_build_object('k', 'shell', 'name', '마른 우렁이 껍데기'), jsonb_build_object('k', 'map', 'name', '물길 그린 가죽 지도'),
       jsonb_build_object('k', 'flute', 'name', '물소리 내는 피리'), jsonb_build_object('k', 'stone', 'name', '바닥의 둥근 돌')),
     'titles_at', jsonb_build_array(10, 30, 50, 100, 150, 200),
-    'laps_at', jsonb_build_array(1, 3, 5, 10)) || jsonb_build_object('heal_jobs', jsonb_build_array('medic', 'formation')));
+    'laps_at', jsonb_build_array(1, 3, 5, 10)) || jsonb_build_object('heal_jobs', jsonb_build_array('medic', 'formation'),
+    'room_depth', jsonb_build_array(
+      jsonb_build_object('from', 50, 'name', '얕은 바닥 아래', 'num', jsonb_build_object('trap_cells', 6, 'traps', 3, 'trap_s', 9, 'trap_dmg', 50, 'key_pct', 35, 'key_dmg', 15, 'gates', 4, 'names', 5, 'read_cap', 75, 'levers', 6, 'feel_cap', 75, 'listen_cap', 75, 'bridge_base', 35, 'bridge_dmg', 25, 'steps', 4, 'mimic', 55)),
+      jsonb_build_object('from', 100, 'name', '깊은 물길', 'num', jsonb_build_object('trap_cells', 7, 'traps', 3, 'trap_s', 8, 'trap_dmg', 60, 'keys', 4, 'key_pct', 30, 'key_dmg', 20, 'gates', 5, 'names', 6, 'read_cap', 65, 'levers', 7, 'feel_cap', 65, 'listen_cap', 65, 'bridge_base', 30, 'bridge_dmg', 30, 'steps', 5, 'mimic', 60)),
+      jsonb_build_object('from', 150, 'name', '바닥 가까이', 'num', jsonb_build_object('trap_cells', 7, 'traps', 4, 'trap_s', 7, 'trap_dmg', 70, 'keys', 4, 'key_pct', 25, 'key_dmg', 25, 'gates', 6, 'names', 7, 'read_cap', 55, 'levers', 8, 'feel_cap', 55, 'listen_cap', 55, 'bridge_base', 25, 'bridge_dmg', 35, 'steps', 6, 'mimic', 65)))));
 end $f$;
+
+create or replace function public.world_well_num(p_ru jsonb, p_floor int)
+ returns jsonb language sql immutable set search_path to 'pg_catalog', 'public' as $f$
+  select (p_ru -> 'num') || coalesce((select d -> 'num' from jsonb_array_elements(p_ru -> 'room_depth') d where (d ->> 'from')::int <= coalesce(p_floor, 1) order by (d ->> 'from')::int desc limit 1), '{}'::jsonb)
+$f$;
+revoke all on function public.world_well_num(jsonb, int) from public, anon, authenticated;
