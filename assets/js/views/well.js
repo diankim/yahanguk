@@ -132,7 +132,7 @@ function capHtml(s) {
   if (s.pz && ph === s.pz.k) return `${pzCap(s)}<span class="wr-tap t">${esc(WELL.tapHint.touch)}</span><span class="wr-tap m">${esc(WELL.tapHint.mouse)}</span>`;
   if (ph === 'mimic') { const m = s.mimic || {}; return `${icon('chest', 14)} 수상한 상자${m.known === true ? ' · <b class="bad">흉내 상자!</b>' : m.known === false ? ' · 그냥 상자' : ''}`; }
   if (ph === 'pick') return `${icon('sword', 14)} 계단 앞 파수꾼 ${(s.pick || []).length} 중 하나 고르기 ${lead ? '<small>파수꾼을 누르기</small>' : '<small>길잡이가 고릅니다</small>'}`;
-  if (ph === 'chest' && s.chest && !s.chest.open) return `${icon('chest', 14)} ${esc(s.chest.name || '상자')} ${lead ? '<small>상자를 눌러 열거나 지나가기</small>' : '<small>길잡이가 정합니다</small>'}`;
+  if (ph === 'chest' && s.chest && !s.chest.open) return `${icon('chest', 14)} ${esc(s.chest.name || '상자')} <small>누구든 상자를 눌러 열 수 있음</small>`;
   if (ph === 'chest') return me.offer ? `${icon('chest', 14)} 상자를 열어 도구 고르기` : lead ? `${icon('down', 14)} 문을 눌러 내려가기` : `${icon('down', 14)} 길잡이를 기다리는 중`;
   if (ph === 'rest') return `${icon('heart', 14)} 쉬는 방 ${lead ? '· 문을 눌러 내려가기' : ''}`;
   return '';
@@ -316,7 +316,7 @@ function bind() {
     },
     tchest: async b => {
       const t = snap.chest?.tier;
-      const k = await popMenu(b, [{ k: 'chest_open', label: '열기', icon: 'chest', primary: true }, { k: 'chest_skip', label: '지나가기', icon: 'chevron' }], WELL.chestTip(t));
+      const k = await popMenu(b, [{ k: 'chest_open', label: '내가 열기', icon: 'chest', primary: true }, { k: 'chest_skip', label: '열지 않기', icon: 'chevron', off: !lead }], WELL.chestTip(t));
       if (k) { if (k === 'chest_open') b.classList.add('open'); run(b, () => a(k)); }
     },
     mimic: async b => {

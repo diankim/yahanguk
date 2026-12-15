@@ -488,11 +488,11 @@ begin
 
   if p_act in ('chest_open', 'chest_skip') then
     if w ->> 'phase' <> 'chest' or jsonb_typeof(w -> 'chest') <> 'object' or coalesce((w -> 'chest' ->> 'open')::boolean, false) then raise exception '열 상자가 없습니다.'; end if;
-    if p_uid <> r.leader_id then raise exception '상자는 길잡이가 정합니다.'; end if;
+    if p_act = 'chest_skip' and p_uid <> r.leader_id then raise exception '상자를 두고 가는 것은 길잡이가 정합니다.'; end if;
     k := w -> 'chest' ->> 'tier';
     update public.world_bijang_runs set well = jsonb_set(well, '{chest,open}', 'true') where run_id = p_run;
     if p_act = 'chest_skip' then
-      perform public.world_bijang_say(p_run, jsonb_build_array((ru -> 'chest' -> 'names' ->> k) || '를 그대로 두고 지나가기로 했다.'));
+      perform public.world_bijang_say(p_run, jsonb_build_array((ru -> 'chest' -> 'names' ->> k) || '를 열지 않고 두기로 했다.'));
       return;
     end if;
     if k = 'silver' and random() * 100 < (num ->> 'boom')::numeric then
@@ -507,10 +507,8 @@ begin
     end if;
     if k = 'gold' and random() * 100 < (num ->> 'mimic_gold')::numeric then
       update public.world_bijang_runs set well = jsonb_set(well, '{chest,mimic}', 'true') where run_id = p_run;
-      perform public.world_bijang_say(p_run, jsonb_build_array('금 상자가 입을 쩍 벌렸다 — 흉내 상자다! 원한 어린 소리가 모두에게 들러붙는다.'));
-      for m in select b.owner_id from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null loop
-        perform public.world_well_floor(p_run, 'curse', jsonb_build_object('uid', m.owner_id, 'k', 'grudge', 'nofail', true));
-      end loop;
+      perform public.world_bijang_say(p_run, jsonb_build_array('금 상자가 입을 쩍 벌렸다 — 흉내 상자다! 원한 어린 소리가 상자를 연 ' || me.name || '에게 들러붙는다.'));
+      perform public.world_well_floor(p_run, 'curse', jsonb_build_object('uid', p_uid, 'k', 'grudge', 'nofail', true));
       perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('mult', num ->> 'mimic_guard'));
       return;
     end if;
