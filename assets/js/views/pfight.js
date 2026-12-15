@@ -187,7 +187,7 @@ function gmHtml(w) {
     : done ? `<p class="wl-gm-do ok"><span class="wl-gm-when ok">${esc(WELL.gmDone)}</span><b>${esc(c.name)}</b></p>`
     : c.do ? `<p class="wl-gm-do" data-tip="${esc(c.solve || '')}"><span class="wl-gm-when ${c.now ? 'now' : ''}">${esc(WELL.gmWhen(c.when, left, c.now))}</span><b>${esc(c.do)}</b>${who}</p>
       ${c.miss ? `<p class="wl-gm-miss">${esc(WELL.gmMiss(c.miss))}</p>` : ''}`
-    : `<p class="wl-gm-do"><span class="wl-gm-when">${esc(WELL.gmWhen(null, left, c.now))}</span><b>${esc(WELL.gmHidden)}</b></p>`;
+    : `<p class="wl-gm-do"><span class="wl-gm-when ${c.now ? 'now' : ''}">${esc(WELL.gmWhen(null, left, c.now))}</span><b>${esc(c.k ? WELL.gmText(c.tell, w.fight_name || g.kname || '파수꾼') || c.name : WELL.gmHidden)}</b>${who}</p>`;
   return `<div class="wl-gm ${g.clear ? 'clear' : done ? 'done' : c?.now ? 'due' : ''}">
     <div class="wl-gm-head" data-tip="${esc(WELL.guard)}"><b>${esc(WELL.gmOf(g.kname))}</b><ol class="wl-gm-steps">${steps}</ol><span class="wl-gm-rd">${g.round}/${g.limit}라운드</span></div>
     ${body}

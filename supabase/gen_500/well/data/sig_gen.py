@@ -1,0 +1,73 @@
+import json
+def q(s): return "'" + s.replace("'", "''") + "'"
+def arr(v):
+    return 'jsonb_build_array('+', '.join(q(x) if isinstance(x,str) else obj(x) if isinstance(x,dict) else arr(x) if isinstance(x,list) else str(x) for x in v)+')'
+def obj(d):
+    parts=[]
+    for k,v in d.items():
+        if isinstance(v,dict): vv=obj(v)
+        elif isinstance(v,list): vv=arr(v)
+        elif isinstance(v,bool): vv='true' if v else 'false'
+        elif isinstance(v,(int,float)): vv=str(v)
+        else: vv=q(v)
+        parts.append(q(k)+', '+vv)
+    return 'jsonb_build_object('+', '.join(parts)+')'
+def S(name, sev, frm, tell, due, need, hit, ok, fail, tgt=False, boss=False):
+    d={'name':name,'sev':sev,'from':frm,'tell':tell,'due':due,'need':need,'hit':hit,'ok':ok,'fail':fail}
+    if tgt: d['tgt']=True
+    if boss: d['boss']=True
+    return d
+A=lambda t,*acts: {'t':t,'acts':list(acts)} if acts else {'t':t}
+H=lambda who,dmg=0,**kw: dict({'who':who,'dmg':dmg},**kw)
+SIG={
+ 'heavy': S('강타',1,1,'{who} 몸을 낮추고 한 사람을 노려본다.','{who} 몸을 날린다!',A('tgt','guard'),H('tgt',45),'노려진 사람이 받아 냈다.','노려진 사람이 고스란히 얻어맞았다.',tgt=True),
+ 'sweep': S('휩쓸기',1,1,'{who} 꼬리를 크게 뒤로 젖힌다.','{who} 꼬리로 바닥을 쓸어 온다!',A('all','guard'),H('bad',35),'모두 버텨 냈다.','버티지 못한 이들이 나뒹굴었다.'),
+ 'ring': S('물기둥',1,1,'{who} 발밑의 물이 소용돌이치며 솟구칠 채비를 한다.','{who} 주위로 물기둥이 터져 오른다!',A('none','attack','skill'),H('bad',35),'모두 물러나 있었다.','달라붙어 치던 이들이 물기둥에 튕겨 났다.'),
+ 'puddle': S('발밑 웅덩이',1,1,'한 사람의 발밑에 검은 물이 고이기 시작한다.','발밑 물이 끓어오른다!',A('tgt_not','guard'),H('tgt',45),'발밑을 노린 물이 빈자리를 때렸다.','버티고 서 있던 자리에서 물이 터졌다.',tgt=True),
+ 'leech': S('흡혈',1,1,'{who} 입을 벌려 물기를 빨아들이기 시작한다.','{who} 목을 꿀렁이며 물을 들이켠다.',A('any','skill'),H('none',0,heal=20),'빨아들이던 물줄기가 끊겼다.','물기를 다 빨아들여 상처가 아물었다.'),
+ 'poison': S('독물',2,1,'{who} 한 사람에게 검푸른 물을 뱉었다.','검푸른 물이 살갗을 파고든다.',A('tgt','item'),H('tgt',50),'독물을 씻어 냈다.','독물이 번져 맞은 사람이 크게 상했다.',tgt=True),
+ 'jeer': S('비웃음',1,11,'{who} 한 사람을 향해 낄낄거리며 비웃는다.','비웃음이 귀에 들러붙는다.',A('call'),H('tgt',10,curse='frail'),'이름을 불러 주자 비웃음이 흩어졌다.','비웃음에 맞은 사람의 기가 꺾였다.',tgt=True),
+ 'lull': S('자장가',2,21,'{who} 낮게 웅얼거리는 노래를 시작한다.','노랫소리에 눈꺼풀이 무거워진다.',A('call'),H('all',15,curse='bound'),'이름이 불려 모두 정신을 차렸다.','모두 잠결에 손이 풀렸다.'),
+ 'para': S('저림',2,21,'{who} 꼬리 끝에서 찌릿한 물빛이 튄다.','찌릿한 물이 한 사람에게 날아든다!',A('tgt','guard','item'),H('tgt',30,curse='bound'),'몸을 웅크려 저림을 흘려보냈다.','맞은 사람의 손발이 저려 굳었다.',tgt=True),
+ 'gaze': S('마안',3,51,'{who} 두 눈을 물빛으로 번쩍이기 시작한다.','{who} 번쩍이는 눈으로 방 안을 훑는다!',A('none','attack','skill'),H('bad',70,curse='blind'),'아무도 눈을 마주치지 않았다.','눈을 마주친 이들이 얼어붙었다.'),
+ 'stun': S('물보라 떨림',3,51,'{who} 몸을 부르르 떨며 물방울을 머금는다.','{who} 물방울을 사방으로 터뜨린다!',A('all','guard','item'),H('bad',30,curse='frail'),'모두 몸을 웅크려 물보라를 흘려보냈다.','물보라를 맞은 이들이 휘청이며 약해졌다.'),
+ 'burst': S('부풀어 터짐',2,31,'{who} 몸이 물을 머금고 둥글게 부풀어 오른다.','{who} 금방이라도 터질 듯 부르르 떤다!',A('half','attack','skill'),H('all',60),'터지기 전에 몰아쳐 꺼뜨렸다.','부풀던 몸이 터져 모두를 덮쳤다.'),
+ 'pull': S('소용돌이',3,101,'{who} 주위의 물을 소용돌이치게 끌어당긴다.','소용돌이 한가운데로 몸이 끌려간다!',A('none','guard'),H('bad',70,curse='heavy'),'버티지 않고 물살을 타 빠져나왔다.','버티던 이들이 소용돌이에 짓눌렸다.'),
+ 'death': S('물의 선고',3,151,'{who} 한 사람을 손가락으로 가리키며 무언가를 읊는다.','선고가 끝나 간다!',A('tgt','guard'),H('tgt',999),'선고를 받아 냈다.','선고받은 사람이 물에 잠겼다.',tgt=True),
+}
+PAS={
+ 'regen':{'name':'물 먹는 살갗','from':1,'pct':5,'line':'{who} 상처가 물을 머금고 아문다.'},
+ 'charge':{'name':'돌진','from':1,'dmg':30,'line':'{who} 싸움이 열리자마자 한 사람에게 들이받았다.'},
+ 'thorns':{'name':'가시 비늘','from':11,'dmg':8,'line':'가시 비늘에 찔렸다.'},
+ 'frog':{'name':'두꺼비 사냥','from':11,'line':'{who} 두꺼비가 된 {tgt}을(를) 한입에 삼켰다!'},
+ 'skin':{'name':'돌 껍질','from':21,'every':3,'cut':80,'line':'{who} 온몸에 돌 껍질을 둘렀다 — 칼이 잘 들지 않는다.'},
+ 'rage':{'name':'끓어오름','from':21,'round':5,'atk':50,'line':'{who} 길게 울부짖는다 — 기세가 끓어오른다.'},
+ 'preb':{'name':'먹이 삼키기','from':31,'atk':40,'cue':'{who} 무언가를 우물우물 삼키는 중이다.','line':'{who} 배를 채운 기운이 넘친다.'},
+ 'evade':{'name':'몸 사리기','from':41,'every':4,'line':'{who} 몸을 잔뜩 웅크린다 — 칼끝이 미끄러질 것이다.'},
+ 'sting':{'name':'마지막 독침','from':51,'round':7,'dmg':60,'line':'{who} 오래 끈 싸움 끝에 마지막 독침을 쏘았다!'},
+ 'doom':{'name':'마지막 해일','boss':True,'below':15,'every':3,'pct':80,'line':'{who} 남은 물을 모두 끌어올려 쏟아붓는다!'},
+}
+BS={
+ 'adds': S('새끼 부르기',2,1,'{who} 물속에서 새끼들을 불러낸다.','새끼들이 몸을 부풀린다!',A('half','attack','skill'),H('all',50),'새끼들을 모두 쓸어 냈다.','살아남은 새끼들이 한꺼번에 덮쳤다.',boss=True),
+ 'adds_wipe': S('새끼 떼',3,101,'{who} 물속에서 새끼 떼를 불러낸다.','새끼 떼가 한데 모여 소용돌이친다!',A('half','attack','skill'),H('all',999),'새끼 떼를 흩어 냈다.','새끼 떼가 모두를 집어삼켰다.',boss=True),
+ 'field': S('슬픔의 웅덩이',2,1,'{who} 한 사람의 발밑에 넓은 웅덩이를 편다.','웅덩이가 끓는다!',A('tgt','item','skill'),H('tgt',55),'웅덩이를 벗어났다.','웅덩이 위에서 물이 끓어 살을 파고들었다.',tgt=True,boss=True),
+ 'push': S('밀쳐 내기',2,1,'{who} 커다란 물덩이를 모은다.','물덩이가 터지며 모두를 밀쳐 낸다!',A('all','guard'),H('bad',40,curse='heavy'),'모두 발을 디디고 버텼다.','밀려난 이들이 벽에 부딪혔다.',boss=True),
+ 'fear': S('공포의 안개',2,1,'{who} 배 밑으로 검은 안개가 피어오른다.','안개가 방을 덮는다!',A('all','item','guard'),H('bad',35,curse='bound'),'안개를 참아 넘겼다.','안개를 들이마신 이들이 손을 놓았다.',boss=True),
+ 'blast': S('큰 폭발',3,1,'{who} 온몸의 물을 한 점으로 모으기 시작한다.','한 점으로 모인 물이 터지려 한다!',A('any','call'),H('all',99),'이름을 불러 기운을 끊었다.','큰 폭발이 모두를 휩쓸었다.',boss=True),
+ 'roar': S('호령',2,1,'{who} 방 끝으로 물러나 숨을 크게 들이쉰다.','{who} 방을 가로지르는 호령을 내지른다!',A('none','item'),H('bad',40),'모두 맞서 버텼다.','물러나 숨던 이들이 호령에 휩쓸렸다.',boss=True),
+}
+KITS=[
+ ['heavy','sweep','ring','puddle','poison'],
+ ['heavy','ring','puddle','adds','sweep'],
+ ['heavy','field','fear','heavy','field','fear'],
+ ['puddle','adds','sweep','ring','fear'],
+ ['leech','ring','jeer','fear'],
+ ['heavy','field','push','heavy','field','push'],
+ ['ring','para','pull','heavy'],
+ ['sweep','pull','roar','sweep'],
+ ['adds','ring','heavy','blast'],
+ ['adds','heavy','ring','field','death'],
+]
+y=obj({'sig':{**SIG,**BS},'pas':PAS,'kits':{'list':KITS,'deep_swap':{'adds':'adds_wipe'}},
+       'roster':{'n':10,'span':6,'deep':101,'deep_mul':1.5,'sigs':[[1,1],[51,2],[151,3]],'pas_pct':45,'preb_now':50}})
+print(y)

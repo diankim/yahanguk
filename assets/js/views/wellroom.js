@@ -144,7 +144,7 @@ export function roomHtml(s, ui) {
     gs.forEach((g, i) => {
       const x = 20 + i * gw + (gw - 70) / 2;
       objs.push(obj('wr-guard', [x, 120, 70, 86], ART.monster, `data-wr="guard" data-i="${g.i}" ${lead ? '' : 'disabled'} data-tip="${esc(`${g.name} · ${g.kname || ''}${lead ? '' : `\n${tipLead}`}`)}"`, undefined, hot()));
-      objs.push(`<span class="wr-gname" style="${P(x - 20, 208, 110, 34)}"><b>${esc(g.name)}</b><small>${esc(g.kname || '')}</small></span>`);
+      objs.push(`<span class="wr-gname" style="${P(x - 20, 208, 110, 34)}"><b>${esc(g.name)}</b><small>${esc(g.cue || g.kname || '')}</small></span>`);
     });
   } else if (ph === 'fight') {
     const f = s.fight || {}, blur = (s.mechs || []).some(m => m.k === 'blur' && !m.off);

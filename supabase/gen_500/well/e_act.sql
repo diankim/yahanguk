@@ -86,7 +86,7 @@ begin
     'num', public.world_well_num(ru, (w ->> 'floor')::int),
     'fx', (select coalesce(jsonb_agg(jsonb_build_object('k', x, 'name', ru -> 'floorfx' -> x ->> 'name', 'desc', ru -> 'floorfx' -> x ->> 'desc', 'good', (ru -> 'floorfx' -> x ->> 'good')::boolean,
         'off', coalesce(w -> 'off', '[]'::jsonb) ? x)), '[]'::jsonb) from jsonb_array_elements_text(coalesce(w -> 'fx', '[]'::jsonb)) x),
-    'pick', case when w ->> 'phase' = 'pick' then (select jsonb_agg((g - 'danger') || jsonb_build_object(
+    'pick', case when w ->> 'phase' = 'pick' then (select jsonb_agg((g - 'danger' - 'sigd' - 'pre') || jsonb_build_object('cue', case when coalesce((g ->> 'pre')::boolean, false) then replace(ru -> 'pas' -> 'preb' ->> 'cue', '{who}', public.world_josa(g ->> 'name', '이', '가')) end,
         'kname', coalesce((select k.kind_name from public.world_monster_kinds k where k.kind_key = g ->> 'kind'), g ->> 'kind')) order by (g ->> 'i')::int) from jsonb_array_elements(w -> 'pick') g) end,
     'lure', coalesce((w ->> 'lure')::int, 0), 'traps_off', coalesce((w ->> 'traps_off')::boolean, false),
     'chest', case when jsonb_typeof(w -> 'chest') = 'object' then jsonb_build_object('tier', w -> 'chest' ->> 'tier', 'name', ru -> 'chest' -> 'names' ->> (w -> 'chest' ->> 'tier'),
