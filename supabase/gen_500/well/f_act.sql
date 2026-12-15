@@ -500,7 +500,7 @@ begin
     end if;
     if k = 'gold' and random() * 100 < (num ->> 'mimic_gold')::numeric then
       update public.world_bijang_runs set well = jsonb_set(well, '{chest,mimic}', 'true') where run_id = p_run;
-      perform public.world_bijang_say(p_run, jsonb_build_array('금 상자가 입을 쩍 벌렸다 — 흉내 상자다! 원한 어린 소리가 상자를 연 ' || me.name || '에게 들러붙는다.'));
+      perform public.world_bijang_say(p_run, jsonb_build_array('금 상자가 입을 쩍 벌렸다 — 흉내 상자다! 앙심 어린 소리가 상자를 연 ' || me.name || '에게 들러붙는다.'));
       perform public.world_well_floor(p_run, 'curse', jsonb_build_object('uid', p_uid, 'k', 'grudge', 'nofail', true));
       perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('mult', num ->> 'mimic_guard'));
       return;

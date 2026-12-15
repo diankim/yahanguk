@@ -292,7 +292,7 @@ begin
       if d <> 0 then mh := greatest(case when gh then 1 else 0 end, least(mb, mh - d)); end if;
     end if;
     if hp > hb and a = 'item' and 'dry' = any(mon) then hp := hb + (hp - hb) / 2; end if;
-    if hp > hb and a = 'item' and cur ? 'grudge' then hp := hb; lines := lines || jsonb_build_array(nm || ' · 원한이 들러붙어 물품이 듣지 않았다.'); end if;
+    if hp > hb and a = 'item' and cur ? 'grudge' then hp := hb; lines := lines || jsonb_build_array(nm || ' · 앙심이 들러붙어 물품이 듣지 않았다.'); end if;
     if hb > hp then
       d := hb - hp;
       if 'thin' = any(mon) then xd := xd + round(d * 0.3); end if;
@@ -359,7 +359,7 @@ begin
       update public.world_bijang_members set well = well || jsonb_build_object('ps', ps, 'sf', sf) where run_id = rid and owner_id = p_uid;
     end if;
     if coalesce((arm ->> 'spring')::int, 0) > 0 and cur ? 'grudge' then
-      lines := lines || jsonb_build_array(nm || ' · 원한이 샘물을 막았다.');
+      lines := lines || jsonb_build_array(nm || ' · 앙심이 샘물을 막았다.');
       update public.world_bijang_members set well = jsonb_set(well, '{arm,spring}', to_jsonb((arm ->> 'spring')::int - 1)) where run_id = rid and owner_id = p_uid;
     elsif coalesce((arm ->> 'spring')::int, 0) > 0 then
       d := round((num ->> 'spring')::numeric * case when 'dry' = any(mon) then 0.5 else 1 end);
