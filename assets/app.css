@@ -6664,3 +6664,5 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .raid-wrap .raid-mem:not(:has(> li:nth-child(5))) .mem-top .wfx::before { border-width: 4px 4px 0 0; }
   .raid-wrap .raid-mem:not(:has(> li:nth-child(5))) .mem-top .wfx i { right: -3px; top: auto; bottom: -2px; min-width: 9px; height: 9px; padding: 0 1px; font-size: 7px; line-height: 9px; }
 }
+.raid-wrap .mem-pick > .mem-st.now { color: var(--accent); }
+.raid-wrap .mem-pick > .mem-top b .pf-no { -webkit-text-stroke: 0; }
