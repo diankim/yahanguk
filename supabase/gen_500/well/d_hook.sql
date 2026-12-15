@@ -137,10 +137,10 @@ begin
       g := (g - 'called' - 'washed' - 'said') || jsonb_build_object('at', gd + 1, 'due', gd + 1 + coalesce((ru -> 'gm' -> (g -> 'list' ->> (g ->> 'i')::int) ->> 'span')::int, 1), 'acts', '{}'::jsonb,
         'tgt', case when g -> 'list' ->> (g ->> 'i')::int = 'wash' or coalesce((ru -> 'gm' -> (g -> 'list' ->> (g ->> 'i')::int) ->> 'tgt')::boolean, false) then (select pm.owner_id::text from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null order by random() limit 1) end);
       if gd + 2 > (g ->> 'limit')::int then
-        lines := lines || jsonb_build_array('물이 우물 목까지 차올랐다 — 수법을 다 풀지 못해 파수꾼의 물이 모두를 삼켰다.');
+        lines := lines || jsonb_build_array(case when (w ->> 'floor')::int >= (ru -> 'roster' ->> 'deep')::int then '물이 우물 목까지 차올랐다 — 수법을 다 풀지 못해 파수꾼의 물이 모두를 삼켰다.' else '물이 가슴까지 차올랐다 — 수법을 다 풀지 못해 거센 물살이 모두를 덮쳤다.' end);
         for pm2 in select pm.owner_id from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null loop
-          if pm2.owner_id::text = p_ctx ->> 'who' then gself := gself + (ru ->> 'gm_wipe')::int; perform set_config('yh.well_wipe', '1', true);
-          else perform public.world_well_floor(rid, 'hurt', jsonb_build_object('uid', pm2.owner_id, 'dmg', (ru ->> 'gm_wipe')::int, 'sure', true)); end if;
+          if pm2.owner_id::text = p_ctx ->> 'who' then gself := gself + (case when (w ->> 'floor')::int >= (ru -> 'roster' ->> 'deep')::int then (ru ->> 'gm_wipe')::int else (ru ->> 'gm_wipe_lo')::int end); if (w ->> 'floor')::int >= (ru -> 'roster' ->> 'deep')::int then perform set_config('yh.well_wipe', '1', true); end if;
+          else perform public.world_well_floor(rid, 'hurt', jsonb_build_object('uid', pm2.owner_id, 'dmg', (case when (w ->> 'floor')::int >= (ru -> 'roster' ->> 'deep')::int then (ru ->> 'gm_wipe')::int else (ru ->> 'gm_wipe_lo')::int end), 'sure', true)); end if;
         end loop;
       end if;
     end if;
