@@ -233,10 +233,10 @@ ${f.status === 'wait' ? '' : '<div class="dm-host" id="gw-meter"></div>'}</div><
   document.body.classList.toggle('fight-wide', fight && !!s.joined); if (!document.body.classList.contains('fight-wide')) document.body.classList.remove('hud-peek');
   mountMeter($('#gw-meter', el), (s.members || []).map(m => ({ ...m, me: m.id === s.me })), 0, memDetail(s)); tray.redraw();
   if (fight && s.joined && mapped) hoistHints(el);
-  if (!done) { fitFight(el); restoreLog(); } else unfitFight();
   bind(); countdown();
   if (fight && s.joined) mountHotbar(el, hbOpts); else unmountHotbar(el);
   hudMeter(el, fight && s.joined);
+  if (!done) { fitFight(el); restoreLog(); } else unfitFight();
   inkFight(s, me);
   if (f.round !== telRound) { if (telRound != null && f.round > telRound && f.id === telFight) telPlay(el, telBefore); telRound = f.round; telFight = f.id; }
   const was = shownStatus; shownStatus = f.status;
@@ -581,8 +581,11 @@ function hoistHints(root) {
     } else band.appendChild(p);
   }
   for (const x of duo.querySelectorAll('.hx-info')) if (!x.children.length) x.remove();
-  const bad = parts.filter(x => x.startsWith('<i class="wk-ico')), row = parts.filter(x => x && !x.startsWith('<i class="wk-ico')).join('');
+  const long = x => x.includes('gw-st txt') && (x.match(/data-tip="([^"]*)"/)?.[1] || '').length > 16;
+  const bad = parts.filter(x => x.startsWith('<i class="wk-ico')), row = parts.filter(x => x && !x.startsWith('<i class="wk-ico') && !long(x)).join('');
+  const notes = parts.filter(long).map(x => x.replace(/^<span class="gw-st txt( bad)?"/, (m, b) => `<p class="gw-note${b || ''}"`).replace(/<\/span>$/, '</p>'));
   if (row) band.insertAdjacentHTML('beforeend', `<div class="gw-stat">${row}</div>`);
+  if (notes.length) band.insertAdjacentHTML('beforeend', notes.join(''));
   const mine = $('.raid-act .rm-fx', root); if (mine && bad.length) mine.insertAdjacentHTML('afterbegin', bad.join(''));
 }
 function badTags(s, m, o) {

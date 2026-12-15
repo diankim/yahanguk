@@ -433,11 +433,15 @@ export function logStick(root) {
   }
 }
 function fitNow() {
+  fitLay();
+  if (fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing')) tokFit(fitRoot);
+}
+function fitLay() {
   if (fitRoot?.isConnected) orderGear(fitRoot);
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
   if (!wrap) { document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); return; }
   hudMeter(fitRoot, true);
-  placeHandles(); rotBtn(); bindRot(); colDrag(wrap); bandFit(fitRoot); tokFit(fitRoot); logStick(fitRoot); barInk(fitRoot);
+  placeHandles(); rotBtn(); bindRot(); colDrag(wrap); bandFit(fitRoot); logStick(fitRoot); barInk(fitRoot);
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
   document.body.style.setProperty('--ft', Math.max(0, Math.round(wrap.getBoundingClientRect().top)) + 'px');
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));
@@ -485,13 +489,14 @@ export function bandFit(root) {
 }
 export function tokFit(root) {
   const pc = window.matchMedia('(min-width: 900px)').matches;
-  for (const b of (root || document).querySelectorAll('.mk-board')) { const w = b.getBoundingClientRect().width; b.style.setProperty('--mkw', (pc ? Math.max(26, Math.min(64, Math.round(w / 14))) : Math.max(20, Math.min(30, Math.round(w / 13)))) + 'px'); }
+  for (const b of (root || document).querySelectorAll('.mk-board')) { const w = b.getBoundingClientRect().width; ((root && root !== document && root.contains(b)) ? root : b).style.setProperty('--mkw', (pc ? Math.max(26, Math.min(64, Math.round(w / 14))) : Math.max(20, Math.min(30, Math.round(w / 13)))) + 'px'); }
   for (const svg of (root || document).querySelectorAll('svg.by-map, svg.gg-map, svg.hx-map, svg.sea-map, svg.rr-svg, svg.gw-map')) {
     const c = svg.querySelector(`:is(${TOK_SEL}) circle`); if (!c) continue;
     const bw = Math.min(svg.getBoundingClientRect().width, svg.getBoundingClientRect().height * 1.2), want = pc ? Math.max(26, Math.min(64, Math.round(bw / 14))) : Math.max(20, Math.min(30, Math.round(bw / 13)));
-    svg.style.setProperty('--tks', '1');
-    const w = c.getBoundingClientRect().width; if (!w) continue;
-    svg.style.setProperty('--tks', (want / w).toFixed(3));
+    const host = root && root !== document && root.contains(svg) ? root : svg.parentElement;
+    const k = svg.getScreenCTM()?.a, w = 2 * Number(c.getAttribute('r') || 0) * (k || 0); if (!w) continue;
+    svg.style.removeProperty('--tks');
+    host.style.setProperty('--tks', (want / w).toFixed(3));
   }
 }
 function placeHandles() {

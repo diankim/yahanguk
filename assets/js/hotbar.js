@@ -143,6 +143,7 @@ function apply() {
     el.insertAdjacentHTML('afterbegin', kb);
     return el;
   }));
+  mirrorWatch(grid);
   const cols = Math.max(1, (getComputedStyle(grid).gridTemplateColumns || '').split(' ').filter(Boolean).length), kids = [...grid.children];
   if (mobile()) {
     const shown = x => !x.classList.contains('hb-empty') && !(x.classList.contains('hb-item') && x.classList.contains('off'));
@@ -164,6 +165,27 @@ function apply() {
   } else bar?.remove();
 }
 export function repaint() { if (cur) apply(); }
+let mirrorMO = null;
+function mirrorSync(cell) {
+  const real = cell._real; if (!real?.isConnected) return;
+  const fresh = cloneBtn(real), kb = cell.querySelector(':scope > .hb-k');
+  cell.disabled = real.disabled;
+  cell.replaceChildren(...fresh.childNodes);
+  if (kb) cell.prepend(kb);
+  for (const c of ['on', 'busy', 'locked', 'off']) cell.classList.toggle(c, real.classList.contains(c));
+  if (fresh.title) cell.title = fresh.title;
+}
+function mirrorWatch(grid) {
+  mirrorMO?.disconnect();
+  const cells = [...grid.children].filter(c => c._real);
+  if (!cells.length) { mirrorMO = null; return; }
+  mirrorMO = new MutationObserver(list => {
+    const hit = new Set();
+    for (const m of list) for (const c of cells) if (c._real === m.target || c._real.contains(m.target)) hit.add(c);
+    hit.forEach(c => { if (c.isConnected) mirrorSync(c); });
+  });
+  for (const c of cells) mirrorMO.observe(c._real, { attributes: true, attributeFilter: ['disabled', 'class', 'title', 'data-sp'], subtree: true, childList: true, characterData: true });
+}
 
 function onPanelClick(e) {
   const o = cur; if (!o) return;
@@ -242,7 +264,7 @@ export function mountHotbar(root, o) {
   if (!root._hbBound) { root._hbBound = true; root.addEventListener('click', e => { if (e.target.closest('.raid-act .panel-body') && (e.target.closest('.hb-grid, .hb-gear, .hb-tools'))) onPanelClick(e); }, true); }
   apply();
 }
-export function unmountHotbar(root) { if (!cur || cur.root === root) { cur = null; editing = false; picked = null; } }
+export function unmountHotbar(root) { if (!cur || cur.root === root) { cur = null; editing = false; picked = null; mirrorMO?.disconnect(); mirrorMO = null; } }
 
 const TOK_NAME = { attack: '공격', guard: '방어', brace: '버티기', items: '물품 창', '': '빈칸' };
 export function tokLabel(t) {

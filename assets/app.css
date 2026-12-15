@@ -5229,6 +5229,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 }
 .rr-svg.sq .rr-zone > path { stroke-linejoin: round; }
 .rr-svg.sq .rr-boss { fill: color-mix(in srgb, #000 55%, var(--surface)); stroke: color-mix(in srgb, var(--hp, #d9534f) 70%, var(--line)); stroke-width: 2; }
+.rr-svg.sq .rr-bname { fill: #f3e6da; }
 .rr-chain { stroke: color-mix(in srgb, var(--muted) 70%, transparent); stroke-width: 2.4; stroke-dasharray: 6 3; stroke-linecap: round; fill: none; pointer-events: none; }
 .rr-svg.rd .rr-zone > path { fill: color-mix(in srgb, #3c8fd8 9%, var(--surface-2)); }
 .rr-svg.rd .rr-zone.sw > path { fill: color-mix(in srgb, var(--hp, #d9534f) 38%, var(--surface-2)); }
@@ -5653,7 +5654,7 @@ body:has(.raid-wrap.playing) .main { padding-top: 6px; }
 .gw-map.due .gwb-cell.party { stroke: var(--hp); stroke-width: 2.5; animation: tel-cell-due .6s steps(2, jump-none) infinite; }
 .gw-map .gwb-core { fill: #120c10; stroke: var(--hp); stroke-width: 2.5; }
 .gw-map .boss-oni { color: var(--hp); }
-.gw-map .gwb-name { fill: var(--text); font-size: 13px; font-weight: 700; text-anchor: middle; }
+.gw-map .gwb-name { fill: #f3e6da; paint-order: stroke; stroke: #120c10; stroke-width: 3px; font-size: 13px; font-weight: 700; text-anchor: middle; }
 .gw-map .gw-tok circle { fill: var(--jt, #4a4450); stroke: var(--bg); stroke-width: 1.5; }
 .gw-map .gw-tok.me circle { stroke: var(--gold); stroke-width: 2.5; }
 .gw-map .gw-tok.rest { opacity: .45; }
@@ -5946,3 +5947,10 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .hb-cell.sp-atk .sp-ring circle.on { stroke: color-mix(in srgb, var(--gold) 80%, #7a4a00); }
 .hb-cell.sp-atk .sp-ring > .sp-in { position: absolute; inset: 0; justify-content: center; }
 @media (max-width: 1099px) { .hb-cell.sp-atk .sp-ring { top: 1px; bottom: 1px; } .hb-cell.sp-atk .sp-in b { font-size: calc(10.5px * var(--fz, 1)); } .hb-cell.sp-atk .sp-in .sp-n { font-size: calc(9px * var(--fz, 1)); } }
+.gw-band > .gw-note { margin: 0; font-size: calc(13px * var(--fz, 1)); line-height: 1.45; cursor: help; }
+.gw-band > .gw-note b { font-weight: 700; }
+.gw-band > .gw-note.bad { color: var(--hp); }
+@media (max-width: 899px) {
+  body:has(.raid-wrap.playing) .toasts { top: calc(var(--top-h, 56px) + 8px + env(safe-area-inset-top, 0px)); bottom: auto; }
+  body:has(.raid-wrap.playing) .toast { pointer-events: none; opacity: .9; }
+}
