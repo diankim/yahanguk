@@ -5997,3 +5997,5 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 @media (max-width: 1099px) and (orientation: portrait) {
   .raid-wrap.playing:not(.gw-wrap) .raid-boss .raid-says.nl { height: 52px !important; min-height: 52px !important; max-height: 52px !important; overflow: hidden; }
 }
+.mem-pop { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); width: min(92vw, 340px); z-index: 80; margin: 0; pointer-events: none; background: color-mix(in srgb, var(--panel, var(--bg)) 86%, transparent); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.mem-pop .md-x { display: none; }

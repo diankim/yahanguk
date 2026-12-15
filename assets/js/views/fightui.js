@@ -168,7 +168,29 @@ export function showMemDetail(box, m, o, onClose) {
   box.innerHTML = memDetailHtml(m, o);
   const x = box.querySelector('[data-md-close]'); if (x) x.onclick = onClose;
 }
+const memMobile = () => matchMedia('(max-width: 1099px)').matches;
+let popId = null, tapId = null, tapAt = 0, popEl = null, popBorn = 0;
+function memPopClose() { popId = null; popEl?.remove(); popEl = null; }
+if (typeof document !== 'undefined' && !window.__yhMemPop) {
+  window.__yhMemPop = 1;
+  document.addEventListener('pointerdown', () => { if (popEl && performance.now() - popBorn > 60) memPopClose(); }, true);
+  document.addEventListener('click', e => {
+    if (!memMobile()) return;
+    const b = e.target.closest('.raid-mem [data-pick]'); if (!b) return;
+    const id = b.dataset.pick, t = performance.now();
+    if (tapId === id && t - tapAt < 400) { popId = id; tapId = null; popBorn = t; } else { tapId = id; tapAt = t; }
+  }, true);
+  window.addEventListener('hashchange', memPopClose);
+}
+function memPop(list, opts) {
+  const m = popId && (list || []).find(x => x.id === popId);
+  if (!m) { if (popEl) memPopClose(); return; }
+  if (!popEl) { popEl = document.createElement('div'); document.body.appendChild(popEl); }
+  popEl.className = `mem-detail mem-pop jb-${m.job || ''}`;
+  popEl.innerHTML = memDetailHtml(m, opts(m));
+}
 export function showSelected(box, list, sel, opts, onClose) {
+  if (memMobile()) { if (box) { box.hidden = true; box.innerHTML = ''; } memPop(list, opts); return null; }
   const m = (list || []).find(x => x.id === sel);
   const o = m && opts(m);
   showMemDetail(box, m, o, onClose);
