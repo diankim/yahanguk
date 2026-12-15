@@ -450,7 +450,7 @@ function ownerPanel() {
       <p class="muted small">닫아 두면 나(와 혼례를 올린 정인)만 들어옵니다. 차단한 사람은 늘 들어오지 못합니다.</p>`, { ico: 'home', open: false, sum: GATE.find(g => g[0] === snap.gate)?.[1] || '' })}
     ${foldPanel('hs-expand', `넓히기 · ${cr.name || '안채'}`, nx ? `<p>${cr.size}×${cr.size} → <b>${nx.size}×${nx.size}</b> · 놓을 수 있는 가구 ${cr.cap} → ${cr.cap + (capOfSize(nx.size, cur) - capOfSize(cr.size, cur)) * roomMul()} · 곳간 +${HR.store?.per_size || 0}칸</p>
       <p class="muted small">Lv${nx.level} · ${nx.gil.toLocaleString()}전 · ${Object.entries(nx.items).map(([i, n]) => `${esc(nameOf(i))} ×${n}`).join(' · ')}</p><button class="btn small" id="hs-expand">넓히기</button>`
-      : `<p class="muted small">가장 넓은 9×9 ${esc(cr.name || '안채')}입니다.</p>`, { ico: 'up', open: false, sum: `${cr.size}×${cr.size}` })}
+      : `<p class="muted small">가장 넓은 9×9 ${esc(cr.name || '안채')}입니다.</p>`, { ico: 'hammer', open: false, sum: `${cr.size}×${cr.size}` })}
     ${many ? foldPanel('hs-rooms', '방 쓰임', `<p class="muted small">내 모습은 ${nm(snap.look_room)}에 머뭅니다. 별채 동무는 동무마다 머무는 방이 따로이고, 다른 방에 있는 동무 칸의 「이 방으로」로 데려옵니다.</p>
       <div class="btn-row"><button class="btn small" data-roomset="look" ${(snap.look_room || 0) === cur ? 'disabled' : ''}>내 모습을 이 방에</button></div>`, { ico: 'home', open: false }) : ''}</div>`;
 }
@@ -459,7 +459,7 @@ function movePanel() {
   const R = GAMEDATA.houseMove || {}, nm = k => (R.names || {})[k] || k, ask = m.ask;
   const left = m.until && new Date(m.until) > new Date() ? Math.ceil((new Date(m.until) - Date.now()) / 60000) : 0;
   const leftTxt = left ? (left >= 60 ? `${Math.floor(left / 60)}시간 ${left % 60}분` : `${left}분`) : '';
-  const sites = (R.sites || []).map(k => `<span class="chip ${k === m.site ? 'on' : ''}">${esc(nm(k))}</span>`).join('');
+  const sites = (R.sites || []).map(k => `<span class="chip ${k === m.site ? 'on' : ''}">${k === m.site ? `<b>${esc(nm(k))} · 지금</b>` : esc(nm(k))}</span>`).join('');
   const accept = ask && !ask.mine && m.here === ask.to;
   const btn = left ? `<p class="muted small">옮긴 지 얼마 안 되었습니다. ${esc(leftTxt)} 뒤에 다시 옮길 수 있습니다.</p>`
     : m.can_here ? `<div class="btn-row"><button class="btn small ${accept ? 'primary' : ''}" data-move="${esc(m.here)}" data-here="별채 이사">${accept ? '받아 옮기기' : esc(`${nm(m.here)}(으)로 옮기기`)}</button><small class="muted">${esc(HOUSE_MOVE.costLine(m.cost))}${m.mate && !m.cost?.free ? ' · 전은 둘이 반씩' : ''}</small></div>`
