@@ -112,7 +112,7 @@ begin
        'hand', (select coalesce(jsonb_agg(jsonb_build_object('k', h, 'name', tools -> h ->> 'name', 'use', tools -> h ->> 'use', 'desc', tools -> h ->> 'desc', 'used', coalesce(me.well -> 'used', '[]'::jsonb) ? h)), '[]'::jsonb)
          from jsonb_array_elements_text(coalesce(me.well -> 'hand', '[]'::jsonb)) h),
        'offer', (select jsonb_agg(jsonb_build_object('k', h, 'name', tools -> h ->> 'name', 'use', tools -> h ->> 'use', 'desc', tools -> h ->> 'desc')) from jsonb_array_elements_text(case when jsonb_typeof(me.well -> 'offer') = 'array' then me.well -> 'offer' else '[]'::jsonb end) h),
-       'aura', coalesce((me.well ->> 'aura')::int, 0), 'arm', coalesce(me.well -> 'arm', '{}'::jsonb), 'untied', coalesce((me.well ->> 'untied')::boolean, false),
+       'aura', coalesce((me.well ->> 'aura')::int, 0), 'arm', coalesce(me.well -> 'arm', '{}'::jsonb), 'buf', coalesce(me.well -> 'buf', '{}'::jsonb), 'blade', coalesce((me.well ->> 'blade')::int, 0), 'armor', coalesce((me.well ->> 'armor')::int, 0), 'untied', coalesce((me.well ->> 'untied')::boolean, false),
        'cur', (select coalesce(jsonb_agg(jsonb_build_object('k', cz.key, 'left', cz.value::int)), '[]'::jsonb) from jsonb_each_text(coalesce(me.well -> 'cur', '{}'::jsonb)) cz), 'tk', coalesce((me.well ->> 'tk')::int, 0), 'paid', (me.well ->> 'paid')::int,
        'down_floor', (me.well ->> 'down_floor')::int, 'marked', coalesce((me.well ->> 'marked')::boolean, false), 'swapped', coalesce((me.well ->> 'swapped')::boolean, false),
        'box', coalesce(st.box, '[]'::jsonb), 'can_burn', coalesce((me.well ->> 'aura')::int, 0) >= (ru -> 'aura' ->> 'burn')::int and not coalesce((w ->> 'boss')::boolean, false)

@@ -51,7 +51,7 @@ begin
         'tangles', (select coalesce(jsonb_agg(jsonb_build_object('k', gx ->> 'k', 'name', gx ->> 'name', 'desc', gx ->> 'desc')), '[]'::jsonb) from jsonb_array_elements(ru -> 'tangles') gx where gx ->> 'k' = any(tg_on) and shown),
         'hand', (select coalesce(jsonb_agg(jsonb_build_object('k', h, 'name', tools -> h ->> 'name', 'use', tools -> h ->> 'use', 'desc', tools -> h ->> 'desc',
             'used', coalesce(mw -> 'used', '[]'::jsonb) ? h)), '[]'::jsonb) from jsonb_array_elements_text(coalesce(mw -> 'hand', '[]'::jsonb)) h),
-        'aura', coalesce((mw ->> 'aura')::int, 0), 'arm', coalesce(mw -> 'arm', '{}'::jsonb), 'called', coalesce((w ->> 'called')::boolean, false),
+        'aura', coalesce((mw ->> 'aura')::int, 0), 'arm', coalesce(mw -> 'arm', '{}'::jsonb), 'buf', coalesce(mw -> 'buf', '{}'::jsonb), 'blade', coalesce((mw ->> 'blade')::int, 0), 'armor', coalesce((mw ->> 'armor')::int, 0), 'called', coalesce((w ->> 'called')::boolean, false),
         'cur', (select coalesce(jsonb_agg(jsonb_build_object('k', cz.key, 'name', ru -> 'curses' -> cz.key ->> 'name', 'desc', ru -> 'curses' -> cz.key ->> 'desc', 'left', cz.value::int)), '[]'::jsonb)
           from jsonb_each_text(coalesce(mw -> 'cur', '{}'::jsonb)) cz),
         'due', (select coalesce(jsonb_agg(jsonb_build_object('k', d.k, 'text', d.t)), '[]'::jsonb) from (select 'collapse' k, '이번 라운드에 바닥이 꺼진다 — 「방어」로 버텨야 한다.' t, (num ->> 'collapse_every')::int e union all select 'suffocate', '이번 라운드에 숨이 막힌다 — 「방어」나 「물품」으로 숨을 골라야 한다.', (num ->> 'breath_every')::int) d

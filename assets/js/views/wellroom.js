@@ -198,7 +198,7 @@ export function roomHtml(s, ui) {
     ...(s.lure ? [`<span class="wr-chip curse" data-tip="${esc(WELL.lureTip(s.lure))}">${esc(WELL.lureLine(s.lure))}</span>`] : []),
     ...(s.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''} ${m.week ? 'week' : ''}" data-tip="${esc([m.desc, m.off ? '꺼짐' : '', m.week ? '이번 주 물살 · 징표 +1' : ''].filter(Boolean).join('\n'))}">${esc(m.name)}</span>`),
     ...(s.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`)].join('');
-  const curs = (me.cur || []).map(c => { const d = WELL.curse(c.k); return `<span class="wr-chip curse" data-tip="${esc(`${d.name} · ${c.left}층 남음\n${d.desc || ''}`)}">${esc(d.name)} ${c.left}</span>`; }).join('');
+  const curs = (me.cur || []).map(c => { const d = WELL.curse(c.k); return `<span class="wr-chip curse" data-tip="${esc(`${d.name} · ${c.left}층 남음\n${d.desc || ''}`)}">${esc(d.name)} ${c.left}</span>`; }).join('') + buffChips(me, s.floor);
   const pop = popHtml(s, ui);
   return `<div class="wr-room ${big ? 'boss' : ''} ${s.rest ? 'rest' : ''} ph-${esc(ph || '')}">
     <svg class="wr-bg" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true">${ROOM}${deco.back}</svg>
@@ -293,4 +293,12 @@ export function crumbleStone(b) {
     box.append(p);
   }
   b.append(box); b.classList.add('wr-fall');
+}
+
+export function buffChips(me, floor) {
+  const R = WELL.rules || {}, T = R.tools || {}, o = [];
+  for (const k of ['blade', 'armor']) if (me[k] > 0) o.push(`<span class="wr-chip buff" data-tip="${esc(`${WELL.temperLine(k, me[k])} · ${WELL.temperFx(k, me[k])}\n${WELL.temper}`)}">${esc(WELL.temperLine(k, me[k]).replace(/\/\d+$/, ''))}</span>`);
+  for (const [k, until] of Object.entries(me.buf || {})) { const left = +until - (+floor || 0) + 1; if (left > 0 && T[k]) o.push(`<span class="wr-chip buff" data-tip="${esc(`${T[k].name} · ${left}층 남음\n${T[k].desc || ''}`)}">${esc(T[k].name)} ${left}</span>`); }
+  for (const [k, on] of Object.entries(me.arm || {})) if (on && T[k]) o.push(`<span class="wr-chip buff" data-tip="${esc(`${T[k].name} · 준비됨\n${T[k].desc || ''}`)}">${esc(T[k].name)}</span>`);
+  return o.join('');
 }
