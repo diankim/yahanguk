@@ -8,7 +8,7 @@ import { beastChatOn } from '../chat.js';
 import { openItemPick, pickRows } from './itempick.js';
 import { registerDesigns } from '../housing/avatarsprite.js';
 import { PETS } from '../housing/petsprite.js';
-import { loadBeast, paintShelter, paintLie, LIE, placeFolks, iso, CROP, paintHot, hotAt } from '../housing/shelter.js';
+import { loadBeast, paintShelter, paintLie, LIE, placeFolks, iso, CROP, paintHot, hotAt, paintSteam } from '../housing/shelter.js';
 
 const PH = { dawn: 'dawn', noon: 'day', dusk: 'dusk', night: 'night' };
 const WX = { clear: 'clear', cloudy: 'cloudy', rain: 'rain', drizzle: 'drizzle', fog: 'fog', snow: 'snow', wind: 'wind', bloodmist: 'blood' };
@@ -94,6 +94,17 @@ function folkAt(px, py, r = 1) {
 
 function seatOf(f) { return snap.seats?.[f.id] || 'walk'; }
 
+let steamT = null, steamEnv = null;
+function steamGo(phase, wx) {
+  steamEnv = [phase, wx]; if (steamT) return;
+  const tick = () => {
+    const sc = cv?.parentNode?.querySelector('.bs-steam');
+    if (!sc || !sc.isConnected) { steamT = null; return; }
+    if (!document.hidden) try { paintSteam(sc.getContext('2d'), steamEnv[0], steamEnv[1], performance.now()); } catch (e) { console.error(e); steamT = null; return; }
+    steamT = setTimeout(tick, 100);
+  };
+  tick();
+}
 function paint() {
   if (!cv || !snap?.open) return;
   const wait = paintAt + 1200 - Date.now();
@@ -102,6 +113,7 @@ function paint() {
   fx = fx.filter(e => e.until > Date.now()).slice(-8);
   spots = placeFolks(snap.folks?.list || [], seatOf);
   const phase = PH[store.env?.phase?.key] || 'dusk', wx = WX[store.env?.weather?.key] || 'clear';
+  steamGo(phase, wx);
   try { paintShelter(cv.getContext('2d'), phase, wx, { folks: spots, pets: snap.kinder || [], fx }); const lc = cv.parentNode?.querySelector('.bs-lie'); if (lc) paintLie(lc.getContext('2d'), phase, wx, spots); } catch (e) { console.error(e); }
   const tags = $('.bs-tags', el);
   if (tags) tags.innerHTML = spots.filter(s => s.f.me || s.f.id === target).map(s => { const [x, y] = iso(s.x + .5, s.y + .5); return `<span class="scene-nm${s.f.me ? ' me' : ' cp'}" style="left:${(x / CROP.w * 100).toFixed(2)}%;top:${((y - 44) / CROP.h * 100).toFixed(2)}%">${s.f.me ? '나' : esc(s.f.name)}</span>`; }).join('');
@@ -174,7 +186,7 @@ function draw() {
   const where = `${BEAST.where(snap.region_name, untilText(snap.leave_at))}${snap.mirror_name ? ' ' + BEAST.mirrorLine(snap.mirror_name) : ''}`;
   el.innerHTML = head(snap.region_name, [snap.here ? '' : BEAST.far, BEAST.nextLine((snap.next || []).map(x => x.name || nameOf(x))), BEAST.hotTip].filter(Boolean).join(' '), snap.here ? (me.inside ? `<button class="btn small danger keep-label" data-bs="leave" title="${esc(BEAST.leaveTip)}">${icon('back', 15)}<span>${esc(BEAST.leave)}</span></button>` : `<button class="btn small primary keep-label" data-bs="enter" title="${esc(BEAST.enterTip)}">${icon('route', 15)}<span>${esc(BEAST.enter)}</span></button>`) : '') + `
     <div class="bs-wrap">
-      <div class="bs-scene${zoomOn() ? ' zoom' : ''}" style="${zoomStyle()}"><div class="bs-zoom"><canvas width="${CROP.w}" height="${CROP.h}"></canvas><canvas class="bs-lie" width="${CROP.w * LIE.sub}" height="${CROP.h * LIE.sub}"></canvas><canvas class="bs-hl" width="${CROP.w}" height="${CROP.h}"></canvas><div class="bs-tags"></div><div class="bs-hots">${hots}</div></div></div>
+      <div class="bs-scene${zoomOn() ? ' zoom' : ''}" style="${zoomStyle()}"><div class="bs-zoom"><canvas width="${CROP.w}" height="${CROP.h}"></canvas><canvas class="bs-lie" width="${CROP.w * LIE.sub}" height="${CROP.h * LIE.sub}"></canvas><canvas class="bs-steam" width="${CROP.w}" height="${CROP.h}"></canvas><canvas class="bs-hl" width="${CROP.w}" height="${CROP.h}"></canvas><div class="bs-tags"></div><div class="bs-hots">${hots}</div></div></div>
       <div class="bs-bar">
         <span class="bs-where">${esc(where)}</span>
         ${snap.here ? '' : `<button class="btn small" data-bs-map="${esc(snap.region)}">${esc(BEAST.toMap)}</button>`}

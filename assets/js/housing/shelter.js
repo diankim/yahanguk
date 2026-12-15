@@ -167,3 +167,19 @@ export function paintHot(ctx, key) {
   const e = key && hotMask(key)?.edge; if (!e) return;
   for (let i = 0; i < e.length; i += 3) { ctx.fillStyle = e[i + 2] === 1 ? '#ffd76a' : 'rgba(120, 80, 20, .55)'; ctx.fillRect(e[i], e[i + 1], 1, 1); }
 }
+
+export function paintSteam(ctx, phase, wx, now) {
+  const tint = sceneTint(phase, wx, true), [r, g, b] = tint([238, 244, 248]), it = ITEMS.find(i => i.k === 'b_onsen'), src = SHELTER.b_onsen.steam || [];
+  const ox = W / 2 - room.O.x - CROP.x, oy = OY - room.O.y - CROP.y, PER = 3600, RISE = 30;
+  ctx.clearRect(0, 0, CROP.w, CROP.h);
+  src.forEach((s, i) => {
+    const [bx, by] = room.iso(it.x + s.x, it.y + s.y, 10);
+    for (let k = 0; k < 3; k++) {
+      const t = ((now / PER + i * .27 + k / 3) % 1 + 1) % 1, a = .3 * Math.min(1, t / .12) * (1 - t);
+      if (a <= .01) continue;
+      const cx = Math.round(bx + ox + Math.sin(t * 5 + i * 2 + k) * 2.5), cy = Math.round(by + oy - t * RISE), rx = s.r * (.55 + .65 * t), ry = rx * .7;
+      ctx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`;
+      for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) { const dy = (y + .5 - cy) / ry; if (Math.abs(dy) > 1) continue; const dx = Math.round(rx * Math.sqrt(1 - dy * dy)); ctx.fillRect(cx - dx, y, dx * 2, 1); }
+    }
+  });
+}
