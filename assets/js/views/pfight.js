@@ -3,7 +3,7 @@ import { loading, errorBox, chip } from './common.js';
 import { byRole, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, itemSectionsHtml, itemTray, resultBox, settleFight, tickUntil, serverClock,
   mobileLog, newestFirst, keepLogScroll, logRow, jobName, fightCol, logBox, fitFight, unfitFight, drawLater } from './fightui.js';
 import { INTENT, SKILL, trayList, weakNote } from './battle.js';
-import { spearRing, spearInner, spearTitle } from './fightui.js';
+import { spearRing, spearInner, spearTitle, hudClear } from './fightui.js';
 import { mountMeter } from './meter.js';
 import { clearFightNotes } from '../settings.js';
 import { fightFx } from '../inkfx.js';
@@ -25,7 +25,7 @@ export async function render(root, sub) {
   clearInterval(tick); tick = setInterval(countdown, 250);
   await refresh();
 }
-export function destroy() { document.body.classList.remove('fight-wide', 'hud-peek'); unfitFight(); clearTimeout(timer); clearInterval(tick); hideTip(); tray.close(); el = null; }
+export function destroy() { hudClear(); document.body.classList.remove('fight-wide', 'hud-peek'); unfitFight(); clearTimeout(timer); clearInterval(tick); hideTip(); tray.close(); el = null; }
 window.addEventListener('yh-battle-item', e => {
   if (!el?.isConnected || !fid || snap?.status !== 'fight' || !snap?.me) return;
   e.detail.handled = true;
