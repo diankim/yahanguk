@@ -231,8 +231,7 @@ begin
                    order by y.monster_name, y.monster_id) q
            order by md5('roster:' || (((n - 1) % 100) / 10) || ':' || q.monster_name) limit (ru -> 'roster' ->> 'n')::int) x
        where not exists (select 1 from jsonb_array_elements(gl) g where g ->> 'name' = x.monster_name)
-         and not (i = k and x.sg ->> 'danger' = 'deadly' and not exists (select 1 from jsonb_array_elements(gl) g where g ->> 'danger' <> 'deadly'))
-       order by -ln(greatest(random(), 1e-9)) / (t ->> case x.sg ->> 'danger' when 'easy' then 1 when 'warn' then 2 else 3 end)::numeric limit 1;
+       order by (i = k and x.sg ->> 'danger' = 'deadly' and not exists (select 1 from jsonb_array_elements(gl) g where g ->> 'danger' <> 'deadly')), -ln(greatest(random(), 1e-9)) / (t ->> case x.sg ->> 'danger' when 'easy' then 1 when 'warn' then 2 else 3 end)::numeric limit 1;
       gl := gl || jsonb_build_array(jsonb_build_object('i', i, 'mon', m.monster_id, 'name', m.monster_name, 'kind', m.kind, 'danger', m.sg ->> 'danger', 'sigd', m.sg,
         'pre', m.sg ->> 'pas' = 'preb' and random() * 100 < (ru -> 'roster' ->> 'preb_now')::numeric));
     end loop;
