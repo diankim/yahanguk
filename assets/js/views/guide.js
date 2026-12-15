@@ -1750,6 +1750,9 @@ const S = [
   ['well', '깊은 우물', `${(() => { const W = WELL.rules || {}, m = Object.values(W.mechs || {}), t = Object.values(W.tools || {}), g = W.tangles || []; return `
     <p>밤울림골 마을 한가운데 마른 우물 밑으로 끝없이 내려가는 층이 있습니다. 무엇이 기다리는지는 내려가 보아야 압니다.</p>
     <ul><li>${esc(WELL.rule)}</li><li>${esc(WELL.saveOnly)}</li><li>${esc(WELL.restore)}</li>${WELL.stanceRule(k => JOBS[k]?.name || k) ? `<li>${esc(WELL.stanceRule(k => JOBS[k]?.name || k))}</li>` : ''}<li>${esc(WELL.mark)}</li><li>${esc(WELL.noLoot)}</li></ul>
+    <h4>${esc(WELL.depthHead)}</h4>
+    <ul>${(WELL.depth || []).map(([a, b]) => `<li><b>${esc(a)}</b>: ${esc(b)}</li>`).join('')}</ul>
+    <p>${esc(WELL.playtime)}</p>
     <p class="muted">${esc(WELL.noBook)}</p>
     <h4>우물 징표와 교환</h4>
     <ul><li><b>징표 얻기</b>: ${esc(WELL.token)}</li><li><b>교환</b>: ${esc(WELL.shopRule)} 교환은 우물 어귀 「우물 징표 교환」 칸에서 묶음(세트)마다 펼쳐 고르고, 바꾸기 전에 한 번 묻습니다.</li>
