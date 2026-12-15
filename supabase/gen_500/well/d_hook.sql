@@ -274,7 +274,7 @@ begin
     end if;
     if cur ? 'toad' and a in ('attack', 'skill', 'item') then a := 'guard'; lines := lines || jsonb_build_array(nm || ' · 두꺼비 몸이라 개굴거릴 뿐 — 버티기만 했다.');
     elsif cur ? 'bound' and a = 'item' then a := 'guard'; lines := lines || jsonb_build_array(nm || ' · 손이 묶여 물품을 쥘 수 없다 — 버티기만 했다.'); end if;
-    if push = p_uid and not coalesce((arm ->> 'stake')::boolean, false) and a <> 'guard' then
+    if push = p_uid and not coalesce((arm ->> 'stake')::boolean, false) and a in ('attack', 'skill', 'item') then
       a := 'guard'; lines := lines || jsonb_build_array(nm || ' · 밀물에 밀려 자리를 놓쳤다 — 버티기만 했다.');
     end if;
     if 'blur' = any(mon) and not coalesce((w ->> 'called')::boolean, false) and a <> 'guard'
@@ -282,7 +282,7 @@ begin
       a := 'guard'; lines := lines || jsonb_build_array(nm || ' · 이름이 물에 번져 손이 헛돌았다.');
     end if;
     if 'echo' = any(mon) then
-      if (a <> 'guard' or 'echo_fast' = any(tg_on)) and coalesce(w -> 'acts' -> f.round::text, '[]'::jsonb) ? a then
+      if a not in ('call', 'back', 'hold', 'counter') and (a <> 'guard' or 'echo_fast' = any(tg_on)) and coalesce(w -> 'acts' -> f.round::text, '[]'::jsonb) ? a then
         lines := lines || jsonb_build_array(nm || ' · 같은 행동이 메아리에 겹쳐 흩어졌다.'); a := 'guard';
         update public.world_bijang_runs set well = jsonb_set(well, '{echoed}', to_jsonb(true)) where run_id = rid;
       else
