@@ -25,7 +25,7 @@ update public.world_quests q set summary = v.s from (values
   ('rb_pado_5', $s$물꼬가 배 밑을 새로 갈고 다시 띄우려는데, 물살에 부러진 노가 넷이다.$s$)
 ) v(id, s) where q.quest_id = v.id;
 
-update public.world_patch_notes set body = body || E'- [퀘스트] 권역 인연 이야기의 퀘스트 소개 글이 길게 나오던 것을 짧게 줄였습니다.\n'
+update public.world_patch_notes set body = body || E'- [싸움 화면] PC에서도 파티원을 한 번 누르면 대상만 고르고, 두 번 누르면 비치는 정보 창이 뜹니다.\n- [퀘스트] 권역 인연 이야기의 퀘스트 소개 글이 길게 나오던 것을 짧게 줄였습니다.\n'
   where note_id = '4.0.0';
 
 do $$
