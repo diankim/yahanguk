@@ -112,7 +112,7 @@ begin
         w := w - 'deep_go';
         perform public.world_bijang_say(p_run, jsonb_build_array('아직 ' || (ru -> 'deep_start' ->> 'need') || '층 우두머리를 넘기지 못한 사람이 있어 ' || (ru -> 'deep_start' ->> 'floor') || '층부터 내려갈 수 없다.'));
       else
-        stone := (ru -> 'deep_start' ->> 'floor')::int - 1;
+        stone := greatest(stone, (ru -> 'deep_start' ->> 'floor')::int - 1);
       end if;
     end if;
     for m in select b.owner_id, b.well from public.world_bijang_members b where b.run_id = p_run and b.entered loop
