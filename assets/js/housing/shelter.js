@@ -94,6 +94,13 @@ export function paintLie(ctx, phase, wx, folks) {
   for (const { bx, by, px } of list) for (const [x, y] of px) sc.fillRect(bx + x + S, by + y + 2 * S, 1, 1);
   if (list.length) { ctx.save(); ctx.globalAlpha = LIE.alpha; ctx.filter = `blur(${LIE.blur}px)`; ctx.drawImage(lieShade, 0, 0); ctx.restore(); }
   for (const { bx, by, px } of list) for (const [x, y, v] of px) { ctx.fillStyle = col(v); ctx.fillRect(bx + x, by + y, 1, 1); }
+  if (!list.length) return;
+  const deep = Math.min(...folks.filter(f => f.seat === 'bench').map(f => f.x + f.y));
+  for (const f of folks) {
+    if (f.seat === 'bench' || f.seat === 'onsen' || f.x + f.y <= deep) continue;
+    const [X, Y] = iso(f.x + .5, f.y + .5);
+    drawAvatar((x, y) => ctx.clearRect(x * S, y * S, S, S), f.f.look, f.frame || 'stand', Math.round(X), Math.round(Y) + 4, !!f.flip, f.f.job);
+  }
 }
 
 export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [] } = {}) {
