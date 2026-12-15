@@ -6652,3 +6652,13 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .raid-wrap .mem-top .wfx-row { flex-wrap: nowrap; gap: 4px; margin-left: 4px; }
 .raid-wrap .mem-top .wfx { width: 16px; height: 16px; }
 .raid-wrap .mem-top .wfx .wfx-g { width: 11px; height: 11px; filter: none; }
+@media (max-width: 1099px) {
+  .raid-wrap .raid-mem .mem-pick { position: relative; }
+  .raid-wrap .raid-mem .mem-pick > .mem-top, .raid-wrap .raid-mem .mem-pick > .mem-top b, .raid-wrap .raid-mem .mem-top .fx-icons { position: static; }
+  .raid-wrap .raid-mem .mem-pick > .mem-top:has(.wfx-row) { max-width: 100%; }
+  .raid-wrap .raid-mem .mem-top .wfx-row { position: absolute; top: auto; bottom: 4px; left: 5px; right: auto; z-index: 2; margin: 0; gap: 2px; max-width: calc(100% - 4px); overflow: visible; pointer-events: auto; }
+  .raid-wrap .raid-mem .mem-top .wfx { width: 12px; height: 12px; border-radius: 2px; }
+  .raid-wrap .raid-mem .mem-top .wfx .wfx-g { width: 9px; height: 9px; }
+  .raid-wrap .raid-mem .mem-top .wfx::before { border-width: 3px 3px 0 0; }
+  .raid-wrap .raid-mem .mem-top .wfx i { right: -2px; bottom: -3px; min-width: 8px; height: 8px; padding: 0 1px; font-size: 6.5px; line-height: 8px; }
+}
