@@ -58,8 +58,8 @@ const V = {
   return s+R(0,146,640,4,'s3');}},
 };
 export const VILLAGE_SC = Object.fromEntries(Object.entries(V).map(([k, v]) => [k, v.sc]));
-export function villageArt(name, st) {
+export function villageArt(name, st, wide) {
   const v = V[name]; if (!v) return '';
   const s = Math.max(0, Math.min(v.n, Number(st) || 0));
-  return `<svg class="vg-art${s ? '' : ' off'}" viewBox="200 0 440 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="--sc:${v.sc}">${v.draw(s)}</svg>`;
+  return `<svg class="vg-art${s ? '' : ' off'}" viewBox="${wide ? '120 0 520 150' : '200 0 440 150'}" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="--sc:${v.sc}">${v.draw(s)}</svg>`;
 }
