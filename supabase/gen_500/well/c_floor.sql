@@ -441,7 +441,7 @@ begin
         from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and c.owner_id = b.owner_id and c.downed_at is null and c.health > 0 and not coalesce(b.well -> 'cur', '{}'::jsonb) ? 'grudge';
       lines := lines || jsonb_build_array('넘치는 샘물에 모두 숨을 돌렸다.');
     end if;
-    lines := lines || jsonb_build_array('계단 곁에 ' || (ru -> 'chest' -> 'names' ->> x) || '가 놓여 있다.' || case when x = 'bronze' then '' when x = 'silver' then ' 열면 터질 수도 있다.' else ' 흉내 상자일 수도 있다.' end);
+    lines := lines || jsonb_build_array('계단 곁에 ' || (ru -> 'chest' -> 'names' ->> x) || '가 놓여 있다.' );
     if coalesce((w ->> 'failed')::boolean, false) then
       gr := least((ru -> 'grow' ->> 'max')::int, coalesce((w ->> 'grow')::int, 0) + (ru -> 'grow' ->> 'fail')::int);
       w := w || jsonb_build_object('grow', gr);

@@ -181,7 +181,7 @@ export function roomHtml(s, ui) {
   }
   const tier = s.chest?.tier || '';
   if (ph === 'chest' && s.chest && !s.chest.open) {
-    objs.push(obj(`wr-chest tier-${esc(tier)} glow`, [280, 168, 86, 72], ART.chest, `data-wr="tchest" data-tip="${esc(`${s.chest.name}\n${WELL.chestTip(tier)}`)}"`, undefined, hot()));
+    objs.push(obj(`wr-chest tier-${esc(tier)} glow`, [280, 168, 86, 72], ART.chest, `data-wr="tchest" data-tip="${esc(s.chest.name)}"`, undefined, hot()));
   }
   if (ph === 'chest' && me.offer) {
     const opened = ui.open;

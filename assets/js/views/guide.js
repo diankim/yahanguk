@@ -1748,15 +1748,15 @@ const S = [
       <li>피해 기록판에 각자 준 피해·받은 피해·회복이 보입니다.</li>
     </ul>`],
   ['well', '깊은 우물', `${(() => { const W = WELL.rules || {}, m = Object.values(W.mechs || {}), t = Object.values(W.tools || {}), g = W.tangles || []; return `
-    <p>밤울림골 마을 한가운데 마른 우물 밑으로 끝없이 내려가는 층이 있습니다. 층마다 물의 수법이 걸리고, 우물 안에서만 쓰는 도구로 헤쳐 나갑니다.</p>
-    <ul><li>${esc(WELL.rule)}</li><li>${esc(WELL.floor)}</li><li>${esc(WELL.tools)}</li><li>${esc(WELL.depth)}</li><li>${esc(WELL.pickRule)}</li><li>${esc(WELL.chestRule)}</li><li>${esc(WELL.fxRule)}</li><li>${esc(WELL.trapRule)}</li><li>${esc(WELL.save)}</li><li>${esc(WELL.restore)}</li><li>${esc(WELL.aura)}</li><li>${esc(WELL.rooms)}</li><li>${esc(WELL.curses)}</li><li>${esc(WELL.curseCap)}</li>${WELL.curseClear ? `<li>${esc(WELL.curseClear)}</li>` : ''}${WELL.stanceRule(k => JOBS[k]?.name || k) ? `<li>${esc(WELL.stanceRule(k => JOBS[k]?.name || k))}</li>` : ''}<li>${esc(WELL.grow)}</li><li>${esc(WELL.mark)}</li>
-      <li>층을 지키는 파수꾼과는 파티 토벌과 같은 차례 싸움을 합니다(혼자여도 됩니다). 싸움 화면에서 우물 도구를 쓸 수 있습니다. ${esc(WELL.noLoot)}</li><li>${esc(WELL.guard)}</li></ul>
+    <p>밤울림골 마을 한가운데 마른 우물 밑으로 끝없이 내려가는 층이 있습니다. 무엇이 기다리는지는 내려가 보아야 압니다.</p>
+    <ul><li>${esc(WELL.rule)}</li><li>${esc(WELL.saveOnly)}</li><li>${esc(WELL.restore)}</li>${WELL.stanceRule(k => JOBS[k]?.name || k) ? `<li>${esc(WELL.stanceRule(k => JOBS[k]?.name || k))}</li>` : ''}<li>${esc(WELL.mark)}</li><li>${esc(WELL.noLoot)}</li></ul>
+    <p class="muted">${esc(WELL.noBook)}</p>
     <h4>우물 징표와 교환</h4>
     <ul><li><b>징표 얻기</b>: ${esc(WELL.token)}</li><li><b>교환</b>: ${esc(WELL.shopRule)} 교환은 우물 어귀 「우물 징표 교환」 칸에서 묶음(세트)마다 펼쳐 고르고, 바꾸기 전에 한 번 묻습니다.</li>
       <li><b>물빛 들이기</b>: 교환 칸 아래에서 가진 우물 옷과 물빛을 골라 「들이기」(징표 ${W.dye?.price ?? 0}개). 처음 옷은 그대로 두고 색이 다른 한 벌을 옷장에 더 받습니다.</li>
       <li><b>유물첩</b>: ${esc(WELL.relicBook)}</li><li><b>징표 주머니</b>: ${esc(WELL.pouch)} 캐릭터 › 상태 화면에 있습니다.</li>
       <li><b>깊이 기념</b>: ${WELL.firsts().map(f => esc(WELL.firstLine(f))).join(' · ')}</li></ul>
-    <p class="muted">${esc(WELL.noBook)}</p>`; })()}`],
+`; })()}`],
   ['bijang', '비장도와 비장고', `${(() => { const B = GD.bijang || {}, maps = B.maps || [], f = B.final || {}, t = B.titles || [1, 5, 20]; return `
     <p>명부 정리 전에 사람들이 이름을 지키려 재물과 함께 흙에 묻은 곳간을 비장고(祕藏庫), 그 자리를 그린 옛 그림을 비장도(祕藏圖)라 합니다.</p>
     <ul>
