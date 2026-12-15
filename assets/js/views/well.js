@@ -56,7 +56,7 @@ function lobbyHtml(s) {
   const sizes = Object.keys(board).sort();
   const stat = (ic, label, v, tip) => `<div ${tip ? `data-tip="${esc(tip)}"` : ''}>${icon(ic, 14)}<dt>${label}</dt><dd>${v}</dd></div>`;
   return `<div class="wl-wrap wl-lobby"><div class="wl-col">
-    <section class="panel wl-main"><header class="panel-head"><h2>${icon('compass', 16)} 마른 우물 어귀 ${helpQ([WELL.rule, WELL.floor, WELL.depth, WELL.danger, WELL.tools, WELL.save, WELL.restore].join('\n\n'), '깊은 우물')}</h2></header><div class="panel-body">
+    <section class="panel wl-main"><header class="panel-head"><h2>${icon('compass', 16)} 마른 우물 어귀 ${helpQ([WELL.rule, WELL.floor, WELL.depth, (WELL.depthGuide || []).map(([a, b]) => `${a}: ${b}`).join('\n'), WELL.playtime, WELL.danger, WELL.tools, WELL.save, ...(WELL.party || []), WELL.restore].join('\n\n'), '깊은 우물')}</h2></header><div class="panel-body">
       <div class="wr-lobby">
         <div class="wr-lobby-art">${WELL_TOP}</div>
         <div class="wr-lobby-side">
