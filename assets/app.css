@@ -6583,22 +6583,22 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .raid-wrap.playing .raid-members .mo-anchor > .mo-gear { position: sticky; bottom: 0; margin-left: auto; display: flex; }
 }
 @media (max-width: 1099px) and (orientation: portrait) {
-  .raid-wrap.playing .raid-mem { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 3px !important; max-height: 92px; }
-  .raid-wrap.playing .raid-mem .mem-pick { padding: 1px 4px; gap: 1px; }
-  .raid-wrap.playing .raid-mem .mem-st:not(.ok, .wait) { display: none; }
-  .raid-wrap.playing .raid-mem .mem-top { font-size: calc(10.5px * var(--fz, 1)); line-height: 14px; }
-  .raid-wrap.playing .raid-mem .mem-top small { display: none; }
-  .raid-wrap.playing .raid-mem .bar.mem-hp { height: 12px; }
-  .raid-wrap.playing .raid-mem .bar.mem-hp em { font-size: calc(10px * var(--fz, 1)); }
+  .raid-wrap.playing .raid-mem:has(> li:nth-child(5)) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 3px !important; max-height: 92px; }
+  .raid-wrap.playing .raid-mem:has(> li:nth-child(5)) .mem-pick { padding: 1px 4px; gap: 1px; }
+  .raid-wrap.playing .raid-mem:has(> li:nth-child(5)) .mem-st:not(.ok, .wait) { display: none; }
+  .raid-wrap.playing .raid-mem:has(> li:nth-child(5)) .mem-top { font-size: calc(10.5px * var(--fz, 1)); line-height: 14px; }
+  .raid-wrap.playing .raid-mem:has(> li:nth-child(5)) .mem-top small { display: none; }
+  .raid-wrap.playing .raid-mem:has(> li:nth-child(5)) .bar.mem-hp { height: 12px; }
+  .raid-wrap.playing .raid-mem:has(> li:nth-child(5)) .bar.mem-hp em { font-size: calc(10px * var(--fz, 1)); }
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
-  .raid-wrap.playing:not(.gw-wrap):has(> .fight-col):has(.raid-ring) { grid-template-columns: minmax(190px, 220px) minmax(0, 1fr) clamp(250px, 37vw, 300px) !important; }
-  .raid-wrap.playing > .fight-col-r > .raid-members .raid-mem { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 3px; }
-  .raid-wrap.playing .raid-mem .mem-pick { padding: 2px 4px; gap: 1px; }
-  .raid-wrap.playing .raid-mem .mem-top { font-size: calc(10.5px * var(--fz, 1)); line-height: 14px; }
-  .raid-wrap.playing .raid-mem .mem-top small { display: none; }
-  .raid-wrap.playing .raid-mem .mem-st:not(.ok, .wait) { display: none; }
-  .raid-wrap.playing .raid-mem .bar.mem-hp { height: 14px; }
+  .raid-wrap.playing:not(.gw-wrap):has(> .fight-col):has(.raid-ring):has(.raid-mem > li:nth-child(5)) { grid-template-columns: minmax(190px, 220px) minmax(0, 1fr) clamp(250px, 37vw, 300px) !important; }
+  .raid-wrap.playing > .fight-col-r > .raid-members .raid-mem:has(> li:nth-child(5)) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 3px; }
+  .raid-wrap.playing .raid-mem:has(> li:nth-child(5)) .mem-pick { padding: 2px 4px; gap: 1px; }
+  .raid-wrap.playing .raid-mem:has(> li:nth-child(5)) .mem-top { font-size: calc(10.5px * var(--fz, 1)); line-height: 14px; }
+  .raid-wrap.playing .raid-mem:has(> li:nth-child(5)) .mem-top small { display: none; }
+  .raid-wrap.playing .raid-mem:has(> li:nth-child(5)) .mem-st:not(.ok, .wait) { display: none; }
+  .raid-wrap.playing .raid-mem:has(> li:nth-child(5)) .bar.mem-hp { height: 14px; }
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
   .raid-wrap.playing:not(.gw-wrap) .raid-boss .raid-says, .raid-wrap.playing:not(.gw-wrap) .raid-boss .raid-says.nl { height: 52px !important; min-height: 52px !important; max-height: 52px !important; overflow: hidden; }
