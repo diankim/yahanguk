@@ -246,12 +246,14 @@ begin
   gm := w -> 'gm';
   if p_pol <> 'none' and jsonb_typeof(gm) = 'object' and not coalesce((gm ->> 'clear')::boolean, false) and public.yh_w_follow(p_pol) then
     gk := gm -> 'list' ->> (gm ->> 'i')::int;
-    see := not ('fog' = any(public.world_well_on(w)) and not coalesce((w ->> 'shown')::boolean, false) and not coalesce((w ->> 'reveal')::boolean, false)) or f.round >= (gm ->> 'due')::int;
+    see := not ('fog' = any(public.world_well_on(w)) and not coalesce((w ->> 'shown')::boolean, false) and not coalesce((w ->> 'reveal')::boolean, false)) or f.round >= (gm ->> 'due')::int - case when public.world_well_rules() -> 'gm' -> gk -> 'need' ->> 't' = 'seq' then 1 else 0 end;
     if see and gk = 'brace' and f.round = (gm ->> 'due')::int and not exists (select 1 from jsonb_each_text(coalesce(gm -> 'acts' -> (gm ->> 'due'), '{}'::jsonb)) v where v.value = 'guard') then
       act := 'guard'; lockact := true;
     elsif see and gk = 'still' and f.round = (gm ->> 'due')::int and act in ('attack', 'skill') then act := 'guard'; lockact := true;
     elsif see and gk = 'wash' and gm ->> 'tgt' = u::text and f.round between (gm ->> 'at')::int and (gm ->> 'due')::int and coalesce((gm ->> 'washed')::int, 0) < (gm ->> 'at')::int
       and itm is not null and not coalesce((mw -> 'arm' ->> 'morph')::boolean, false) and not coalesce(mw -> 'cur', '{}'::jsonb) ? 'bound' then act := 'item'; lockact := true;
+    elsif see and gk = 'name' and f.round between (gm ->> 'at')::int and (gm ->> 'due')::int and coalesce((gm ->> 'called')::int, 0) < (gm ->> 'at')::int and not coalesce(mw -> 'cur', '{}'::jsonb) ? 'toad' then
+      act := 'call'; lockact := true;
     elsif see and (public.world_well_rules() -> 'gm' -> gk) ? 'need' then
       nd := public.world_well_rules() -> 'gm' -> gk -> 'need';
       nt := nd ->> 't'; na := coalesce(nd -> 'acts', '[]'::jsonb); mo := coalesce((mw -> 'arm' ->> 'morph')::boolean, false);

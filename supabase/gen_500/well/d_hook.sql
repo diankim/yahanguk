@@ -30,7 +30,7 @@ begin
     if g is not null then
       select * into f from public.world_pfights where fight_id = p_fight;
       gk2 := g -> 'list' ->> (g ->> 'i')::int; gp := ru -> 'gm' -> gk2;
-      see := not coalesce(mw -> 'cur', '{}'::jsonb) ? 'blind' and (not gfog or f.round >= (g ->> 'due')::int);
+      see := not coalesce(mw -> 'cur', '{}'::jsonb) ? 'blind' and (not gfog or f.round >= ((g ->> 'due')::int - case when ru -> 'gm' -> (g -> 'list' ->> (g ->> 'i')::int) -> 'need' ->> 't' = 'seq' then 1 else 0 end));
       gmv := jsonb_build_object('kind', g ->> 'kind', 'kname', ru -> 'gk' -> (g ->> 'kind') ->> 'name', 'n', jsonb_array_length(g -> 'list'), 'done', coalesce((g ->> 'done')::int, 0),
         'clear', coalesce((g ->> 'clear')::boolean, false), 'limit', (g ->> 'limit')::int, 'round', f.round, 'at', (g ->> 'at')::int, 'due', (g ->> 'due')::int, 'hold', ru ->> 'gm_hold',
         'list', (select jsonb_agg(jsonb_build_object('name', case when o - 1 < (g ->> 'i')::int or (o - 1 = (g ->> 'i')::int and see) then ru -> 'gm' -> x ->> 'name' else '???' end,
@@ -220,9 +220,9 @@ begin
       perform public.world_well_floor(rid, 'hurt', jsonb_build_object('uid', p_uid, 'dmg', round((gp ->> 'dmg')::numeric * case when a = 'guard' then (gp ->> 'guard')::numeric / 100 else 1 end
         * case when (w ->> 'floor')::int >= (ru -> 'roster' ->> 'deep')::int then (ru -> 'roster' ->> 'deep_mul')::numeric else 1 end)));
     end if;
-    if g is not null and not coalesce((g ->> 'clear')::boolean, false) and f.round in ((g ->> 'at')::int, (g ->> 'due')::int) and coalesce((g ->> 'said')::int, 0) < f.round then
+    if g is not null and not coalesce((g ->> 'clear')::boolean, false) and f.round in ((g ->> 'at')::int, ((g ->> 'due')::int - case when ru -> 'gm' -> (g -> 'list' ->> (g ->> 'i')::int) -> 'need' ->> 't' = 'seq' then 1 else 0 end), (g ->> 'due')::int) and coalesce((g ->> 'said')::int, 0) < f.round then
       gk2 := g -> 'list' ->> (g ->> 'i')::int; gp := ru -> 'gm' -> gk2;
-      lines := lines || jsonb_build_array(case when gfog and f.round < (g ->> 'due')::int then ru ->> 'gm_fog'
+      lines := lines || jsonb_build_array(case when gfog and f.round < ((g ->> 'due')::int - case when ru -> 'gm' -> (g -> 'list' ->> (g ->> 'i')::int) -> 'need' ->> 't' = 'seq' then 1 else 0 end) then ru ->> 'gm_fog'
         else '【' || (gp ->> 'name') || '】 ' || case when f.round >= (g ->> 'due')::int then gp ->> 'due' else gp ->> 'tell' end
           || case when gk2 = 'wash' then ' (' || coalesce((select pm.name from public.world_pfight_members pm where pm.fight_id = p_fight and pm.owner_id::text = g ->> 'tgt'), '?') || ')' else '' end end);
       g := g || jsonb_build_object('said', f.round);
