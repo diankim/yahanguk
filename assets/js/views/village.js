@@ -91,7 +91,7 @@ function draw(v) {
   const folks = v.folks || [], album = v.album || [];
   el.innerHTML = `${head()}${tabs(v)}
     <div class="vg-scene${s.stage ? '' : ' off'}">${villageArt(s.name, s.stage)}<div class="vg-scene-cap"><b>${esc(s.name || '')}</b><small>${esc(VILLAGE.stageName(s.stage || 0))} · ${s.stage || 0}/${s.stages || 0}단계</small></div></div>
-    ${s.open === false ? `<p class="hint">${esc(VILLAGE.closed)}</p>` : s.why ? `<p class="muted small vg-why">${esc(s.why)}</p>` : ''}
+    ${s.open === false ? `<p class="hint">${esc(VILLAGE.closed)}</p>` : s.why && !s.stage ? `<p class="muted small vg-why">${esc(s.why)}</p>` : ''}
     <div class="vg-wrap">${houseCard(v)}
       <section class="card vg-folks"><h2>${esc(s.name || '')} 주민 <small class="muted">${folks.length}/${s.cap || 0}</small>${helpQ(VILLAGE.folkTip(), '주민')}</h2>
         ${folks.length ? `<ul class="vg-folk-list">${folks.map(f => folkCard(f, v)).join('')}</ul>` : '<p class="muted small">아직 이사 온 주민이 없습니다.</p>'}
