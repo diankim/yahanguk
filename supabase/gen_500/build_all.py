@@ -7,7 +7,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'out')
 
-GENS = ['world', 'boss', 'yard', 'masil', 'lantern_pack', 'village', 'well']
+GENS = ['world', 'boss', 'yard', 'masil', 'lantern_pack', 'village', 'well', ('side', 'gen_side.py')]
 
 UNITS = [
     ('land', ['out/a_land.sql']),
@@ -18,6 +18,7 @@ UNITS = [
     ('lantern_pack', ['out/p_lantern_pack.sql']),
     ('village', ['out/v_village.sql']),
     ('well', ['out/w_well.sql']),
+    ('side', ['out/s_side.sql']),
 ]
 
 LOCK = 'lock table public.world_characters in access exclusive mode;\n'
@@ -36,7 +37,8 @@ end $g$;
 
 def run_gens():
     for g in GENS:
-        r = subprocess.run([sys.executable, 'gen.py'], cwd=os.path.join(HERE, g), capture_output=True, text=True)
+        g, script = g if isinstance(g, tuple) else (g, 'gen.py')
+        r = subprocess.run([sys.executable, script], cwd=os.path.join(HERE, g), capture_output=True, text=True)
         if r.returncode:
             sys.exit(f'{g} 생성기 실패\n{r.stdout}\n{r.stderr}')
         print(g, (r.stdout.strip().splitlines() or [''])[-1])

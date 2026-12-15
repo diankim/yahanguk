@@ -279,5 +279,7 @@ if __name__ == '__main__':
     sql, quests, steps, npcs = emit()
     print(f"퀘스트 {len(quests)} · 장면 {len(steps)} · 할 일 {sum(len(x['need'].get('tasks', [])) for x in steps)} · 넘기기 {sum(1 for x in steps if x['need'].get('give'))} · 새 인물 {len(npcs)}")
     for e in errors: print('오류', e)
+    if errors: sys.exit(1)
+    open(os.path.join(HERE, '..', 'out', 's_side.sql'), 'w', encoding='utf-8').write(sql + "\nselect public.world_quest_label_refresh();\n")
     if '-v' in sys.argv:
         for q in quests: print(q['id'], q['cat'], q['region'], q['after'], q['items'])
