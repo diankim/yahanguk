@@ -63,7 +63,7 @@ export function bindCrop(root, onReady) {
 let notes = [], bell, notesLive = false;
 const selfSoon = throttle(() => loadCharacter({ hud: true }).catch(() => {}).then(() => emit('changed', { name: 'world_notice' })), 5000);
 const shown = new Set();
-const POP_KINDS = new Set(['ride_request', 'well', 'party_exp_offer', 'party_expedition', 'party_invite', 'expedition_done', 'bag_overflow', 'trade_offer', 'friend_request', 'circle_invite', 'bond_request', 'bond_broken', 'bond_accepted', 'spar_request', 'spar_result', 'tourney_start', 'raid_invite', 'raid_vote', 'gw_vote', 'gw_invite', 'pfight_invite', 'tourney_partner', 'bond_wedding_ask', 'wedding_invite', 'yohwa', 'guide', 'trade_board', 'trade_raid']);
+const POP_KINDS = new Set(['ride_request', 'housing_merge', 'well', 'party_exp_offer', 'party_expedition', 'party_invite', 'expedition_done', 'bag_overflow', 'trade_offer', 'friend_request', 'circle_invite', 'bond_request', 'bond_broken', 'bond_accepted', 'spar_request', 'spar_result', 'tourney_start', 'raid_invite', 'raid_vote', 'gw_vote', 'gw_invite', 'pfight_invite', 'tourney_partner', 'bond_wedding_ask', 'wedding_invite', 'yohwa', 'guide', 'trade_board', 'trade_raid']);
 export function mountNotifications(btn) {
   bell = btn;
   bell.onclick = openNotifications;
@@ -286,7 +286,7 @@ async function runAct(btn) {
     } catch {} window.yahangGo(v, sub || ''); return true; }
   return false;
 }
-const POP_ANSWER = new Set(['ride_request', 'party_exp_offer', 'party_invite', 'trade_offer', 'friend_request', 'circle_invite', 'bond_request', 'spar_request', 'raid_invite', 'raid_vote', 'gw_vote', 'gw_invite', 'pfight_invite', 'tourney_partner', 'bond_wedding_ask', 'wedding_invite', 'trade_board']);
+const POP_ANSWER = new Set(['ride_request', 'housing_merge', 'party_exp_offer', 'party_invite', 'trade_offer', 'friend_request', 'circle_invite', 'bond_request', 'spar_request', 'raid_invite', 'raid_vote', 'gw_vote', 'gw_invite', 'pfight_invite', 'tourney_partner', 'bond_wedding_ask', 'wedding_invite', 'trade_board']);
 const popKey = () => `yh-pop-closed:${store.user?.id || ''}`;
 const popClosed = () => { try { return new Set(JSON.parse(localStorage.getItem(popKey()) || '[]')); } catch { return new Set(); } };
 const closePop = id => { if (id == null) return; try { const a = [...popClosed()].filter(x => x !== String(id)); a.push(String(id)); localStorage.setItem(popKey(), JSON.stringify(a.slice(-200))); } catch {} };

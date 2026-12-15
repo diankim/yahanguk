@@ -132,6 +132,7 @@ select x.k, x.n, x.i, x.d, x.c, '{{}}'::jsonb, true, false, x.r, x.s, '별채', 
 on conflict (title_key) do nothing;""")
 w(open(os.path.join(HERE, 'd_move.sql')).read())
 w(open(os.path.join(HERE, 'e_stable.sql')).read())
+w(open(os.path.join(HERE, 'f_village.sql')).read())
 
 dst = os.path.join(HERE, '..', 'out', 'm_yard.sql')
 os.makedirs(os.path.dirname(dst), exist_ok=True)

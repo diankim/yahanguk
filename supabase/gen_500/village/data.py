@@ -1,18 +1,18 @@
 VILLAGES = [
     dict(key='gureum', name='구름성', region='gr_city', terr='gureum', kinds=['bird', 'ward', 'sky'], stages=3, cap=6, cook=['hw_barley_ball', 'hw_flatbread'],
-         area=['gr_ledge', 'gr_ridge', 'gr_cliff', 'gr_pavilion'], yard='y_v_gureum',
+         area=['gr_ledge', 'gr_ridge', 'gr_cliff', 'gr_pavilion'], yard='hf_y_v_gureum',
          why='시간이 어긋나 새벽 종과 기도 깃발 줄이 끊겼고, 높은 길이 무너져 망루가 비었습니다.'),
     dict(key='pulbaram', name='대추샘', region='rb_spring', terr='pulbaram', kinds=['shell', 'venom', 'breaker', 'giant'], stages=4, cap=8, cook=['hw_goby_crisp', 'hw_flatbread'],
-         area=['rb_salt', 'rb_glass', 'rb_shrine', 'rb_iron', 'rb_vault'], yard='y_v_pulbaram',
+         area=['rb_salt', 'rb_glass', 'rb_shrine', 'rb_iron', 'rb_vault'], yard='hf_y_v_pulbaram',
          why='대상 길이 끊겨 숙소가 비고, 샘이 말랐고, 깨진 사당 둘레가 버려졌습니다.'),
     dict(key='bamul', name='밤울림골', region='bu_town', terr='bamul', kinds=['swarm', 'shadow', 'wood'], stages=3, cap=6, cook=['hw_flatbread', 'hw_rice_cookie'],
-         area=['bu_bend', 'bu_ledge', 'bu_lab'], yard='y_v_bamul',
+         area=['bu_bend', 'bu_ledge', 'bu_lab'], yard='hf_y_v_bamul',
          why='물이 빠진 옛 물길 턱과 막힌 수로, 빛 없는 굴방만 남았습니다.'),
     dict(key='neoul', name='너울끝섬', region='nk_isle', terr='neoul', kinds=['water', 'mirror', 'ghost'], stages=3, cap=6, cook=['hw_rice_cookie', 'hw_goby_crisp'],
-         area=['nk_reed', 'nk_band', 'nk_turn', 'nk_wall'], yard='y_v_neoul',
+         area=['nk_reed', 'nk_band', 'nk_turn', 'nk_wall'], yard='hf_y_v_neoul',
          why='고향 돌을 잃은 섬 사람들이 떠났고, 부두는 물에 잠기고, 석호는 거울처럼 흐려졌습니다.'),
 ]
-YARD_ALL = 'y_v_all'
+YARD_ALL = 'hf_y_v_all'
 
 KIND_NAME = {'bird': '비금', 'ward': '금주', 'sky': '천상', 'shell': '갑각', 'venom': '독충', 'breaker': '파봉', 'giant': '거괴',
              'swarm': '군충', 'shadow': '은형', 'wood': '목령', 'water': '수귀', 'mirror': '경요', 'ghost': '영귀'}

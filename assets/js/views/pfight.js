@@ -10,6 +10,7 @@ import { fightFx } from '../inkfx.js';
 import { helpLine } from '../tips.js';
 import { WELL } from '../rules.js';
 import { toolCard, wellFx } from './wellroom.js';
+import { bgroup, bclear } from '../rtb.js';
 
 const OUT = { won: '이김', down: '쓰러짐', fled: '달아남', gone: '빠짐', done: '끝' };
 const trayIds = () => trayList({}, Infinity).map(([k]) => k);
@@ -17,6 +18,7 @@ const trayIds = () => trayList({}, Infinity).map(([k]) => k);
 let seenLog = -1, seenFid = null;
 let el = null, fid = null, snap = null, timer = null, tick = null, sending = false, sel = null;
 let queued = null;
+let rtFid = null, rtLive = false, sigT = null;
 const clock = serverClock();
 
 export async function render(root, sub) {
@@ -27,7 +29,7 @@ export async function render(root, sub) {
   clearInterval(tick); tick = setInterval(countdown, 250);
   await refresh();
 }
-export function destroy() { hudClear(); document.body.classList.remove('fight-wide', 'hud-peek'); unfitFight(); clearTimeout(timer); clearInterval(tick); hideTip(); tray.close(); el = null; }
+export function destroy() { rtWatch(true); clearTimeout(sigT); hudClear(); document.body.classList.remove('fight-wide', 'hud-peek'); unfitFight(); clearTimeout(timer); clearInterval(tick); hideTip(); tray.close(); el = null; }
 window.addEventListener('yh-battle-item', e => {
   if (!el?.isConnected || !fid || snap?.status !== 'fight' || !snap?.me) return;
   e.detail.handled = true;
@@ -59,9 +61,20 @@ function inkAfter(before, logN, act) {
 const fxOf = s => s && { boss: s.hp, mem: Object.fromEntries((s.members || []).map(m => [m.id, { hp: m.health, sp: m.sp, dmg: m.dmg, heal: m.heal, out: !!m.out }])) };
 const settle = () => settleFight('world_pfight_act');
 
+function rtWatch(off) {
+  const id = !off && el && fid && snap && !ended() ? fid : null;
+  if (id === rtFid) return;
+  rtFid = id; rtLive = false;
+  if (!id) { bclear('pfight'); return; }
+  bgroup('pfight', [`pfight:${id}`], 'change', p => {
+    if (!el || !p || p.fight !== rtFid || (p.who && p.who === store.character?.owner_id)) return;
+    clearTimeout(sigT); sigT = setTimeout(() => { if (sending) { sigT = setTimeout(refresh, 500); return; } refresh(); }, 150);
+  }, live => { const was = rtLive; rtLive = live; if (live !== was && el) { clearTimeout(timer); plan(); } });
+}
 function plan() {
+  rtWatch();
   if (!snap || ended() || document.hidden || !el) return;
-  const wait = snap.status === 'gather' ? Math.min(3000, Math.max(400, new Date(snap.gather_ends) - now() + 300)) : snap.my_turn ? 10000 : 2000;
+  const wait = snap.status === 'gather' ? Math.min(rtLive ? 30000 : 3000, Math.max(400, new Date(snap.gather_ends) - now() + 300)) : rtLive ? 31000 : snap.my_turn ? 10000 : 2000;
   timer = setTimeout(refresh, wait);
 }
 document.addEventListener('visibilitychange', () => { if (el && !document.hidden) refresh(); });
