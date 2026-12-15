@@ -51,7 +51,7 @@ begin
         'tangles', (select coalesce(jsonb_agg(jsonb_build_object('k', gx ->> 'k', 'name', gx ->> 'name', 'desc', gx ->> 'desc')), '[]'::jsonb) from jsonb_array_elements(ru -> 'tangles') gx where gx ->> 'k' = any(tg_on) and shown),
         'hand', (select coalesce(jsonb_agg(jsonb_build_object('k', h, 'name', tools -> h ->> 'name', 'use', tools -> h ->> 'use', 'desc', tools -> h ->> 'desc',
             'used', coalesce(mw -> 'used', '[]'::jsonb) ? h)), '[]'::jsonb) from jsonb_array_elements_text(coalesce(mw -> 'hand', '[]'::jsonb)) h),
-        'aura', coalesce((mw ->> 'aura')::int, 0), 'arm', coalesce(mw -> 'arm', '{}'::jsonb), 'buf', coalesce(mw -> 'buf', '{}'::jsonb), 'blade', coalesce((mw ->> 'blade')::int, 0), 'armor', coalesce((mw ->> 'armor')::int, 0), 'called', coalesce((w ->> 'called')::boolean, false),
+        'aura', coalesce((mw ->> 'aura')::int, 0), 'arm', coalesce(mw -> 'arm', '{}'::jsonb), 'buf', coalesce(mw -> 'buf', '{}'::jsonb), 'blade', coalesce((mw ->> 'blade')::int, 0), 'armor', coalesce((mw ->> 'armor')::int, 0), 'faint', mw -> 'faint', 'called', coalesce((w ->> 'called')::boolean, false),
         'cur', (select coalesce(jsonb_agg(jsonb_build_object('k', cz.key, 'name', ru -> 'curses' -> cz.key ->> 'name', 'desc', ru -> 'curses' -> cz.key ->> 'desc', 'left', cz.value::int)), '[]'::jsonb)
           from jsonb_each_text(coalesce(mw -> 'cur', '{}'::jsonb)) cz),
         'due', (select coalesce(jsonb_agg(jsonb_build_object('k', d.k, 'text', d.t)), '[]'::jsonb) from (select 'collapse' k, '이번 라운드에 바닥이 꺼진다 — 「방어」로 버텨야 한다.' t, (num ->> 'collapse_every')::int e union all select 'suffocate', '이번 라운드에 숨이 막힌다 — 「방어」나 「물품」으로 숨을 골라야 한다.', (num ->> 'breath_every')::int) d
@@ -62,7 +62,7 @@ begin
         'cursed', (select count(distinct z) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z where b.run_id = rid and b.entered and b.well ->> 'out' is null),
         'curse_cap', (ru -> 'curse_cap' ->> 'n')::int,
         'mates', (select coalesce(jsonb_object_agg(b.owner_id, jsonb_build_object('cur', (select coalesce(jsonb_agg(jsonb_build_object('k', cz.key, 'left', cz.value::int)), '[]'::jsonb) from jsonb_each_text(coalesce(b.well -> 'cur', '{}'::jsonb)) cz),
-            'buf', coalesce(b.well -> 'buf', '{}'::jsonb), 'arm', coalesce(b.well -> 'arm', '{}'::jsonb), 'blade', coalesce((b.well ->> 'blade')::int, 0), 'armor', coalesce((b.well ->> 'armor')::int, 0))), '{}'::jsonb)
+            'buf', coalesce(b.well -> 'buf', '{}'::jsonb), 'arm', coalesce(b.well -> 'arm', '{}'::jsonb), 'blade', coalesce((b.well ->> 'blade')::int, 0), 'armor', coalesce((b.well ->> 'armor')::int, 0), 'faint', b.well -> 'faint')), '{}'::jsonb)
           from public.world_bijang_members b where b.run_id = rid and b.entered),
         'next_fight', (select r.fight_id from public.world_bijang_runs r where r.run_id = rid and r.fight_id is distinct from p_fight and r.well ->> 'phase' = 'fight'),
         'revived', coalesce((w ->> 'revived')::int, 0),
@@ -340,8 +340,8 @@ begin
     if dm > 0 and 'murk' = any(mon) and a in ('attack', 'skill') and random() * 100 < (num ->> 'murk')::numeric then
       mh := mb; dm := 0; lines := lines || jsonb_build_array(nm || ' · 흐린 눈에 공격이 빗나갔다.');
     end if;
-    if dm > 0 and ('weakn' = any(mon) or cur ? 'frail' or 'swift' = any(mon) or coalesce((mw -> 'buf' ->> 'might')::int, 0) >= (w ->> 'floor')::int) then
-      d := round(dm * ((case when 'weakn' = any(mon) then 0.25 else 0 end) + (case when cur ? 'frail' then 0.3 else 0 end) - (case when 'swift' = any(mon) then 0.2 else 0 end)
+    if dm > 0 and ('weakn' = any(mon) or cur ? 'frail' or coalesce((mw -> 'faint' ->> 'left')::int, 0) > 0 or 'swift' = any(mon) or coalesce((mw -> 'buf' ->> 'might')::int, 0) >= (w ->> 'floor')::int) then
+      d := round(dm * ((case when 'weakn' = any(mon) then 0.25 else 0 end) + (case when cur ? 'frail' then 0.3 else 0 end) + (case when coalesce((mw -> 'faint' ->> 'left')::int, 0) > 0 then (ru -> 'faint' -> 'lv' -> ((mw -> 'faint' ->> 's')::int - 1) ->> 'dealt')::numeric / 100 else 0 end) - (case when 'swift' = any(mon) then 0.2 else 0 end)
         - (case when coalesce((mw -> 'buf' ->> 'might')::int, 0) >= (w ->> 'floor')::int then (ru -> 'tools' -> 'might' ->> 'pct')::numeric / 100 else 0 end))); mh := greatest(case when gh then 1 else 0 end, least(f.max_hp, mh + d)); dm := dm - d;
     end if;
     if dm > 0 and current_setting('yh.well_ctr', true) = '1' then
@@ -382,6 +382,7 @@ begin
       if 'thin' = any(mon) then xd := xd + round(d * 0.3); end if;
       if coalesce((mw -> 'buf' ->> 'steel')::int, 0) >= (w ->> 'floor')::int then hp := hp + round(d * (ru -> 'tools' -> 'steel' ->> 'pct')::numeric / 100); end if;
       if cur ? 'frail' then xd := xd + round(d * 0.3); end if;
+      if coalesce((mw -> 'faint' ->> 'left')::int, 0) > 0 then xd := xd + round(d * (ru -> 'faint' -> 'lv' -> ((mw -> 'faint' ->> 's')::int - 1) ->> 'taken')::numeric / 100); end if;
       if 'stagnant' = any(mon) and not coalesce((arm ->> 'breath')::boolean, false) and not job = any(array(select jsonb_array_elements_text(ru -> 'shield_jobs')))
          and (a <> 'guard' or (push = p_uid and 'stagnant_tide' = any(tg_on))) then
         xd := xd + round(d * (num ->> 'stagnant')::numeric / 100);

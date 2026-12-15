@@ -312,6 +312,8 @@ const FX_GLYPH = {
   small: 'M4 4l5.5 5.5M10 5v5H5M20 20l-5.5-5.5M14 19v-5h5',
   blade: 'M14.5 3.5H20.5V9.5L9 21l-3-3zM6 15l3 3M3.5 20.5l2.5-2.5',
   armor: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  faint: 'M3 6l6 6 3-3 8 8M20 11v6h-6',
+  faint2: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M8.5 9.5l2 2M10.5 9.5l-2 2M13.5 9.5l2 2M15.5 9.5l-2 2M9 16q3-2 6 0',
   might: 'M13 2L5 13h6l-1 9 8-11h-6z',
   steel: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v8M8 12h8'
 };
@@ -320,6 +322,8 @@ const fxBadge = (cls, g, n, tip) => `<span class="wfx ${cls}" data-tip="${esc(ti
 export function wellFx(m, floor) {
   if (!m) return '';
   const R = WELL.rules || {}, T = R.tools || {}, bad = [], good = [];
+  const fw = m.faint, fl = fw && +fw.left > 0 ? (R.faint?.lv || [])[(+fw.s || 1) - 1] : null;
+  if (fl) bad.push(fxBadge('bad faint', glyph(FX_GLYPH[+fw.s === 2 ? 'faint2' : 'faint']), fw.left, `약화 · ${fl.name} · ${fw.left}층 남음\n쓰러진 후유증 — 주는 피해 −${fl.dealt}%, 받는 피해 +${fl.taken}%. ${+fw.s === 2 ? '또 쓰러지면 남은 층이 다시 차오릅니다.' : `풀리기 전에 또 쓰러지면 「${(R.faint?.lv || [])[1]?.name || ''}」(주는 피해 −${(R.faint?.lv || [])[1]?.dealt}%, 받는 피해 +${(R.faint?.lv || [])[1]?.taken}%).`} 쉬는 방에서 풀림.`));
   for (const c of m.cur || []) { const d = WELL.curse(c.k); bad.push(fxBadge('bad', glyph(FX_GLYPH[c.k] || FX_GLYPH.frail), c.left, `약화 · ${d.name} · ${c.left}층 남음\n${d.desc || ''}`)); }
   for (const k of ['blade', 'armor']) if (m[k] > 0) good.push(fxBadge('good', glyph(FX_GLYPH[k]), m[k], `벼리기 · ${WELL.temperLine(k, m[k])} · ${WELL.temperFx(k, m[k])}\n${WELL.temper}`));
   for (const [k, until] of Object.entries(m.buf || {})) { const left = +until - (+floor || 0) + 1; if (left > 0 && T[k]) good.push(fxBadge('good', glyph(FX_GLYPH[k] || TOOL_ICON[k] || FX_GLYPH.armor), left, `북돋기 · ${T[k].name} · ${left}층 남음\n${T[k].desc || ''}`)); }

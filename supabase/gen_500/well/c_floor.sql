@@ -152,6 +152,7 @@ begin
         'rest', coalesce((t ->> 'rest')::boolean, false), 'week', coalesce(t -> 'week', '[]'::jsonb));
     update public.world_bijang_members set well = (well - 'used' - 'offer' - 'cured' - 'swapped' - 'cell' - 'hint' - 'trapped' - 'trap_hit' - 'ps' - 'sf' - 'untied' - 'cur')
         || jsonb_build_object('arm', coalesce(well -> 'arm', '{}'::jsonb) - 'morph' - 'breath' - 'stake', 'trapped', coalesce((well ->> 'trap_hit')::boolean, false),
+          'faint', case when coalesce((t ->> 'rest')::boolean, false) or coalesce((well -> 'faint' ->> 'left')::int, 0) <= 1 then null else jsonb_set(well -> 'faint', '{left}', to_jsonb((well -> 'faint' ->> 'left')::int - 1)) end,
           'cur', case when coalesce((t ->> 'rest')::boolean, false) then '{}'::jsonb else (select coalesce(jsonb_object_agg(cz.key, cz.value::int - 1), '{}'::jsonb)
             from jsonb_each_text(coalesce(well -> 'cur', '{}'::jsonb)) cz where cz.value::int > 1) end)
      where run_id = p_run and entered and well ->> 'out' is null;
@@ -579,11 +580,13 @@ begin
       update public.world_characters set health = (num ->> 'feather')::int, downed_at = null, updated_at = now() where owner_id = u;
       update public.world_bijang_members set well = jsonb_set(well, '{arm}', (well -> 'arm') - 'feather') where run_id = p_run and owner_id = u;
       perform public.world_bijang_say(p_run, jsonb_build_array(m.name || ' · 되살림 깃이 타올라 다시 일어섰다.'));
+      perform public.world_well_faint(p_run, u, m.name);
       return jsonb_build_object('alive', true, 'feather', true);
     end if;
     if exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and b.owner_id <> u) then
       update public.world_bijang_members set well = well || jsonb_build_object('out', 'fallen', 'fell', (w ->> 'floor')::int) where run_id = p_run and owner_id = u;
       update public.world_characters set health = 1, updated_at = now() where owner_id = u;
+      perform public.world_well_faint(p_run, u, m.name);
       if r.fight_id is not null then
         update public.world_pfight_members set out_reason = 'down' where fight_id = r.fight_id and owner_id = u and out_reason is null;
         update public.world_active_encounters set fled = true, result = coalesce(result, jsonb_build_object('outcome', 'defeat'))
