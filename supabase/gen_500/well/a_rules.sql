@@ -191,7 +191,7 @@ begin
       from jsonb_object_keys(p_ru -> 'sig') q where (p_ru -> 'sig' -> q ->> 'from')::int <= p_floor and not coalesce((p_ru -> 'sig' -> q ->> 'boss')::boolean, false)
         and not q = any(coalesce(lst, '{}'::text[]))) z where o <= k - coalesce(array_length(lst, 1), 0) order by o);
   end if;
-  if p_boss then pas := 'doom';
+  if p_boss then pas := case when p_floor >= (ro ->> 'deep')::int then 'doom' end;
   elsif ('x' || substr(md5(p_name || ':pas'), 1, 4))::bit(16)::int % 100 < (ro ->> 'pas_pct')::int or p_floor between (p_ru -> 'worst' ->> 'from')::int and (p_ru -> 'worst' ->> 'to')::int then
     select q into pas from jsonb_object_keys(p_ru -> 'pas') q where not coalesce((p_ru -> 'pas' -> q ->> 'boss')::boolean, false) and (p_ru -> 'pas' -> q ->> 'from')::int <= p_floor order by md5(p_name || ':' || q) limit 1;
   end if;

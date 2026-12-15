@@ -346,9 +346,9 @@ begin
       d := round(dm * (ru -> 'sp' -> 'counter' ->> 'cut')::numeric / 100); mh := least(f.max_hp, mh + d); dm := dm - d;
     end if;
     select r2.well into w from public.world_bijang_runs r2 where r2.run_id = rid;
-    if dm > 0 and a in ('attack', 'skill') and jsonb_array_length(coalesce(w -> 'adds' -> 'list', '[]'::jsonb)) > 0 then
+    if greatest(dm, coalesce((rr ->> 'damage')::int, 0)) > 0 and a in ('attack', 'skill') and jsonb_array_length(coalesce(w -> 'adds' -> 'list', '[]'::jsonb)) > 0 then
       ad := w -> 'adds'; gmv := ad -> 'list' -> 0; mh := mb;
-      gmv := gmv || jsonb_build_object('h', (gmv ->> 'h')::int - dm); dm := 0;
+      gmv := gmv || jsonb_build_object('h', (gmv ->> 'h')::int - greatest(dm, coalesce((rr ->> 'damage')::int, 0))); dm := 0;
       if (gmv ->> 'h')::int <= 0 then
         ad := jsonb_set(ad, '{list}', (ad -> 'list') - 0);
         lines := lines || jsonb_build_array(nm || ' · ' || replace(replace(ru -> 'adds' ->> 'down', '{name}', gmv ->> 'name'), '{n}', jsonb_array_length(ad -> 'list')::text));
