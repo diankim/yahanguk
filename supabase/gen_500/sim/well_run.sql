@@ -232,7 +232,7 @@ begin
   skill_ok := coalesce((pf ->> 'skill_ready')::int, 0) <= coalesce(e.turn_count, 0) + 1 and c.spiritual_power >= 30 and c.job_key <> 'medic';
   reverse_ := 'reverse' = any(kn) and p_pol <> 'none' and public.yh_w_follow(p_pol);
   itm := public.yh_w_heal_item(u, true);
-  if 'seal' = any(kn) or coalesce(mw -> 'cur', '{}'::jsonb) ?| array['bound', 'toad'] then itm := null; end if;
+  if 'seal' = any(kn) or coalesce(mw -> 'cur', '{}'::jsonb) ?| array['bound', 'toad'] or current_setting('yh.noitem', true) = (w ->> 'floor') then itm := null; end if;
   if 'mute' = any(kn) then skill_ok := false; end if;
   if c.health < 45 and itm is not null and not reverse_ and not coalesce((mw -> 'arm' ->> 'morph')::boolean, false) then act := 'item';
   elsif c.job_key = 'medic' and c.health < 60 and pf ->> 'med_used' is null and c.spiritual_power >= 25 and not reverse_ and not 'mute' = any(kn) then act := 'skill';
@@ -377,6 +377,11 @@ begin
           ch := public.yh_w_choose(rid, f.fight_id, f.turn_id, p_pol);
           cnt := cnt || jsonb_build_object('act_' || (ch ->> 'a'), coalesce((cnt ->> ('act_' || (ch ->> 'a')))::int, 0) + 1);
           err := public.yh_w_fact(f.turn_id, f.fight_id, ch ->> 'a', ch ->> 'i');
+          if err is not null and ch ->> 'a' = 'item' then
+            perform set_config('yh.noitem', w ->> 'floor', false);
+            ch := public.yh_w_choose(rid, f.fight_id, f.turn_id, p_pol);
+            err := public.yh_w_fact(f.turn_id, f.fight_id, ch ->> 'a', ch ->> 'i');
+          end if;
           if err is not null then
             cnt := cnt || jsonb_build_object('fact_err', coalesce((cnt ->> 'fact_err')::int, 0) + 1);
             err := public.yh_w_fact(f.turn_id, f.fight_id, 'attack', null);
