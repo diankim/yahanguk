@@ -42,9 +42,11 @@ function background(phase, wx) {
 export function placeFolks(list, seatOf) {
   const used = {}, out = [];
   for (const f of list) {
-    const seat = SPOTS[seatOf(f)] ? seatOf(f) : 'walk', arr = SPOTS[seat], i = used[seat] = (used[seat] ?? -1) + 1;
-    const [x, y] = arr[i % arr.length], ring = Math.floor(i / arr.length);
-    out.push({ f, seat, x: x + ring * .35, y: y - ring * .3 });
+    let seat = SPOTS[seatOf(f)] ? seatOf(f) : 'walk';
+    if ((used[seat] ?? -1) + 1 >= SPOTS[seat].length && seat !== 'walk') seat = 'walk';
+    const arr = SPOTS[seat], i = used[seat] = (used[seat] ?? -1) + 1;
+    const [x, y] = arr[i % arr.length], ring = Math.floor(i / arr.length), a = ring * 2.1;
+    out.push({ f, seat, x: x + (ring ? Math.cos(a) * .7 : 0), y: y + (ring ? Math.sin(a) * .7 : 0) });
   }
   return out;
 }
