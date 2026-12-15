@@ -3,7 +3,7 @@ create or replace function public.world_well_rules()
 begin
   return (select jsonb_build_object(
     'region', 'bu_town', 'mon_regions', jsonb_build_array('bu_bend', 'bu_lab', 'bu_ledge'),
-    'lv', 55, 'quest', 'hwq_15', 'party_max', 4, 'bottom', 200, 'stone', 10, 'slots', 5, 'carry', 2, 'gather_s', 60,
+    'lv', 55, 'quest', 'hwq_15', 'party_max', 4, 'bottom', 200, 'stone', 10, 'slots', 8, 'carry', 2, 'gather_s', 60,
     'mlv', 55, 'guard', jsonb_build_object('elite', jsonb_build_array(0.55, 0.8), 'boss', jsonb_build_array(0.9, 0.9), 'gate', jsonb_build_array(0.6, 0.9), 'mimic', jsonb_build_array(0.7, 0.9), 'join', 0.7),
     'gk', jsonb_build_object(
       'elite', jsonb_build_object('name', '파수꾼', 'pool', jsonb_build_array('brace', 'name', 'still', 'wash'), 'n', 1, 'limit', 4),
@@ -21,7 +21,7 @@ begin
         'solve', '검은 물을 맞은 사람이 알린 라운드나 다음 라운드에 「물품」을 쓰거나, 누구든 정화 향·바람 부채를 쓰기', 'miss', '검은 물을 맞은 사람이 쓰러짐', 'dmg', 999, 'ok', '검은 물을 씻어 냈다 — {who} 힘을 잃는다.', 'fail', '검은 물이 굳어 맞은 사람이 쓰러졌다.')),
     'gm_fog', '{who} 무언가를 꾸민다 — 낌새가 물안개에 가려 다음 라운드에야 보인다.',
     'gm_hold', '수법을 풀기 전에는 {who} 쓰러지지 않는다.', 'gm_wipe', 999,
-    'curse_cap', jsonb_build_object('n', 2, 'scope', 'party', 'clear_floor', 1),
+    'curse_cap', jsonb_build_object('n', 3, 'scope', 'party', 'clear_floor', 1),
     'stance', true,
     'grow', jsonb_build_object('fail', 1, 'rest', 1, 'max', 3),
     'depth', jsonb_build_object('gim_from', 50, 'gim_w', 1,
@@ -34,7 +34,7 @@ begin
     'aura', jsonb_build_object('max', 5, 'dealt', 2, 'taken', 2, 'burn', 3),
     'tokens', __TOKENS__, 'shop', __SHOP__, 'dye', __DYE__, 'first', __FIRST__, 'yard', __YARD__,
     'num', jsonb_build_object('turn_s', 30, 'fast_s', 8, 'fog_fast_s', 6, 'stagnant', 25, 'poison', 5, 'blur', 35, 'shadow', 50, 'shadow_blur', 70,
-      'blur_step', 10, 'shadow_every', 3, 'revive_burst', 35, 'revive_hp', 40, 'revive_max', 1, 'revive_dry_hp', 60, 'collapse_r', 6, 'collapse_rv', 3, 'suffocate_s', 180, 'suffocate', 8, 'lock_s', 90, 'dry_cost', 5) || jsonb_build_object('collapse_every', 4, 'collapse_dmg', 50, 'breath_every', 3, 'breath_dmg', 25,
+      'blur_step', 10, 'shadow_every', 3, 'revive_burst', 35, 'revive_hp', 40, 'revive_max', 1, 'revive_dry_hp', 60, 'collapse_r', 6, 'collapse_rv', 3, 'suffocate_s', 180, 'suffocate', 8, 'lock_s', 90, 'dry_cost', 5) || jsonb_build_object('collapse_every', 4, 'collapse_dmg', 50, 'breath_every', 3, 'breath_dmg', 25, 'room_trap', 5, 'mine_dmg', 30, 'boom', 15, 'boom_dmg', 40, 'mimic_gold', 30, 'mon_hp', 100, 'mon_atk', 100, 'fx_lo', 0, 'fx_hi', 1, 'fx_good', 40, 'spring', 12, 'spring_n', 5, 'brim', 25, 'calm', 15, 'murk', 15, 'lure_hp', 50, 'lure_atk', 20) || jsonb_build_object(
       'small', 50, 'toad_rounds', 3, 'gates', 3, 'rise_max', 3, 'listen_cap', 85, 'names', 4, 'read_cap', 85, 'will_cap', 60, 'bridge_base', 40, 'bridge_agi', 1, 'bridge_cap', 95, 'bridge_pull', 30, 'bridge_stake', 30,
       'bridge_heavy', 30, 'bridge_tide', 20, 'bridge_dmg', 20, 'levers', 5, 'feels', 2, 'feel_cap', 85, 'steps', 3, 'steps_deep', 999,
       'trap_cells', 5, 'traps', 2, 'trap_s', 10, 'trap_dmg', 40, 'trap_taken', 10, 'trap_agile', 40, 'keys', 3, 'key_tries', 6, 'key_pct', 40, 'key_per', 1, 'key_dmg', 10, 'gate_atk', 20, 'mimic_guard', 'mimic',
@@ -68,7 +68,7 @@ begin
     'tools', jsonb_build_object(
       'lamp', jsonb_build_object('name', '등불 가루', 'use', 'floor', 'off', jsonb_build_array('fog'), 'cure', jsonb_build_array('blind'), 'desc', '그 층의 짙은 안개를 걷고, 어둠 속 손잡이를 모두 비추고, 내 「눈멂」을 푼다.'),
       'thread', jsonb_build_object('name', '길 찾는 실', 'use', 'floor', 'desc', '숨은 덫 칸을 모두에게 비추고, 흐르는 다리에서는 모두를 무사히 건네준다.'),
-      'incense', jsonb_build_object('name', '정화 향', 'use', 'floor', 'off', jsonb_build_array('poison'), 'cure', jsonb_build_array('toad'), 'desc', '그 층의 독기를 지우고, 내 「두꺼비」를 푼다(두꺼비여도 쓸 수 있음).'),
+      'incense', jsonb_build_object('name', '정화 향', 'use', 'floor', 'off', jsonb_build_array('poison'), 'cure', jsonb_build_array('toad', 'frail'), 'desc', '그 층의 독기를 지우고, 내 「두꺼비」·「약해짐」을 푼다(두꺼비여도 쓸 수 있음).'),
       'bell', jsonb_build_object('name', '깨우는 종', 'use', 'once', 'desc', '파수꾼을 흔들어 체력 −10%, 그 층 동안 수법 예고가 안개에 가리지 않는다.'),
       'water', jsonb_build_object('name', '여는 물', 'use', 'once', 'desc', '싸움이 없는 방(덫·잠긴 문·상자·수문·돌판·발판·다리·손잡이·물거울)에서 쓰면 그 방을 바로 넘긴다(우두머리 층 빼고).'),
       'morph', jsonb_build_object('name', '몸 바꾸기', 'use', 'once', 'desc', '그 층 동안 요괴 모습 — 주는 피해 +30%, 물품을 못 쓴다.'),
@@ -81,7 +81,9 @@ begin
       'fan', jsonb_build_object('name', '바람 부채', 'use', 'floor', 'off', jsonb_build_array('poison', 'suffocate'), 'cure', jsonb_build_array('heavy'), 'desc', '독기와 막힌 숨을 바람으로 날리고, 내 「무거워짐」을 털어 낸다.'),
       'stake', jsonb_build_object('name', '쇠말뚝', 'use', 'floor', 'me', true, 'desc', '그 층 동안 나는 밀물에 밀리지 않고 흐르는 다리에서 덜 미끄러진다. 무게 발판에 박으면 무게 둘이 된다(사라지지 않음).'),
       'cake', jsonb_build_object('name', '우물 떡', 'use', 'once', 'cure', jsonb_build_array('small'), 'desc', '체력·영력(기력) +35. 메마름에도 든다. 내 「작아짐」을 푼다.'),
-      'double', jsonb_build_object('name', '겹쳐 쓰기 부적', 'use', 'once', 'desc', '다음에 쓰는 도구가 사라지지 않고 한 번 더 남는다.')),
+      'double', jsonb_build_object('name', '겹쳐 쓰기 부적', 'use', 'once', 'desc', '다음에 쓰는 도구가 사라지지 않고 한 번 더 남는다.'),
+      'spring', jsonb_build_object('name', '우물 샘물', 'use', 'once', 'desc', '싸움에서 마시면 다섯 차례 동안 내 차례가 끝날 때마다 체력 +12(마른 샘 층에서는 절반, 거꾸로 선 물에서는 도리어 깎임).'),
+      'clearw', jsonb_build_object('name', '맑게 하는 물', 'use', 'once', 'desc', '그 층에 붙은 층 효과를 모두 지운다(이로운 것도 함께).')),
     'tangles', jsonb_build_array(
       jsonb_build_object('k', 'fog_fast', 'a', 'fog', 'b', 'fast', 'name', '예고 없는 급류', 'desc', '예고가 안 보이는 채로 차례가 6초.', 'hard', false),
       jsonb_build_object('k', 'poison_reverse', 'a', 'poison', 'b', 'reverse', 'name', '거꾸로 스민 독', 'desc', '물품으로 독기가 씻기지 않는다. 방어로 버티면 독기 피해가 절반.', 'hard', false),
@@ -104,6 +106,7 @@ begin
     'tablet_names', jsonb_build_array('두레', '물순', '돌쇠', '바우', '샘이', '우렁', '고무', '방울'),
     'curses', jsonb_build_object(
       'toad', jsonb_build_object('name', '두꺼비', 'floors', 3, 'mate', true, 'desc', '공격·기술·물품과 정화 향 밖의 도구를 못 쓰고(차례는 방어로 넘어감) 방 사물도 누르지 못한다. 싸움에서는 셋째 라운드가 지나면 풀린다.', 'cure', '동료가 풀어 주기 · 정화 향 · 싸움 셋째 라운드 지남 · 쉬는 방 · 3층 지남'),
+      'frail', jsonb_build_object('name', '약해짐', 'floors', 2, 'mate', true, 'desc', '주는 피해 −30%, 받는 피해 +30%.', 'cure', '정화 향 · 동료가 풀어 주기 · 쉬는 방 · 2층 지남'),
       'small', jsonb_build_object('name', '작아짐', 'floors', 2, 'mate', false, 'desc', '주는 피해가 절반.', 'cure', '우물 떡 · 쉬는 방 · 2층 지남'),
       'blind', jsonb_build_object('name', '눈멂', 'floors', 2, 'mate', true, 'desc', '수법·예고·방의 낌새가 보이지 않고, 귀 기울이기·살펴 읽기·더듬기를 못 한다.', 'cure', '등불 가루 · 동료가 풀어 주기 · 쉬는 방 · 2층 지남'),
       'heavy', jsonb_build_object('name', '무거워짐', 'floors', 2, 'mate', false, 'desc', '방 사물을 당기거나 누르지 못하고, 발판에서는 무게 둘, 다리에서 잘 미끄러진다.', 'cure', '바람 부채 · 쉬는 방 · 2층 지남'),
@@ -120,10 +123,38 @@ begin
       jsonb_build_object('k', 'flute', 'name', '물소리 내는 피리'), jsonb_build_object('k', 'stone', 'name', '바닥의 둥근 돌')),
     'titles_at', jsonb_build_array(10, 30, 50, 100, 150, 200),
     'laps_at', jsonb_build_array(1, 3, 5, 10)) || jsonb_build_object('heal_jobs', jsonb_build_array('medic', 'formation'),
+    'stack', 3, 'rare_tools', jsonb_build_array('feather', 'double', 'morph', 'rope', 'water'),
+    'floorfx', jsonb_build_object(
+      'calm', jsonb_build_object('name', '잔잔한 물', 'good', true, 'desc', '방에서 귀 기울이기·살펴 읽기·더듬기·열쇠 찾기·다리 건너기가 15만큼 더 잘 된다.'),
+      'clearw', jsonb_build_object('name', '맑은 물', 'good', true, 'desc', '싸움에서 받는 피해 −20%.'),
+      'brim', jsonb_build_object('name', '넘치는 샘', 'good', true, 'desc', '이 층을 넘기면 모두 체력 +25.'),
+      'gleam', jsonb_build_object('name', '반짝이는 바닥', 'good', true, 'desc', '이 층의 상자가 한 단계 좋아진다.'),
+      'gloom', jsonb_build_object('name', '검은 안개', 'good', false, 'desc', '파수꾼의 공격 +25%, 체력 +20%.'),
+      'seal', jsonb_build_object('name', '봉한 물', 'good', false, 'desc', '이 층에서는 우물 도구를 쓸 수 없다.'),
+      'weakn', jsonb_build_object('name', '무른 손', 'good', false, 'desc', '싸움에서 주는 피해 −25%.'),
+      'dry', jsonb_build_object('name', '마른 샘', 'good', false, 'desc', '우물 샘물·넘치는 샘이 절반만 들고, 이 층을 넘겨도 쉬는 방 회복이 절반.'),
+      'murk', jsonb_build_object('name', '흐린 눈', 'good', false, 'desc', '싸움에서 공격이 15% 빗나간다.')),
+    'traps', jsonb_build_array(
+      jsonb_build_object('k', 'mine', 'name', '지뢰 덫', 'w', 3, 'from', 1, 'desc', '밟은 방의 모두가 체력을 크게 잃는다.'),
+      jsonb_build_object('k', 'lure', 'name', '유인 덫', 'w', 3, 'from', 1, 'desc', '계단 파수꾼이 깨어나 더 세진다(체력 +50%, 공격 +20%).'),
+      jsonb_build_object('k', 'toad', 'name', '두꺼비 덫', 'w', 2, 'from', 1, 'desc', '밟은 사람이 「두꺼비」가 된다.'),
+      jsonb_build_object('k', 'bound', 'name', '침묵 덫', 'w', 2, 'from', 20, 'desc', '밟은 사람의 「손이 묶인다」(도구·물품 못 씀).'),
+      jsonb_build_object('k', 'frail', 'name', '약화 덫', 'w', 2, 'from', 50, 'desc', '밟은 사람이 「약해진다」(주는 피해 −30%, 받는 피해 +30%).'),
+      jsonb_build_object('k', 'blind', 'name', '먹물 덫', 'w', 1, 'from', 50, 'desc', '밟은 사람의 「눈이 먼다」.'),
+      jsonb_build_object('k', 'heavy', 'name', '납 덫', 'w', 1, 'from', 100, 'desc', '밟은 사람이 「무거워진다」.')),
+    'pick', jsonb_build_object('dangers', jsonb_build_object(
+        'easy', jsonb_build_object('name', '쉬움', 'hp', 80, 'atk', 80, 'gm', false, 'chest', -1),
+        'warn', jsonb_build_object('name', '주의', 'hp', 100, 'atk', 100, 'gm', true, 'chest', 0),
+        'deadly', jsonb_build_object('name', '매우 위험', 'hp', 135, 'atk', 130, 'gm', true, 'chest', 1)),
+      'n', jsonb_build_array(jsonb_build_array(1, 2), jsonb_build_array(50, 3)),
+      'w', jsonb_build_array(jsonb_build_array(1, 60, 30, 10), jsonb_build_array(50, 45, 40, 15), jsonb_build_array(100, 30, 45, 25), jsonb_build_array(150, 20, 45, 35))),
+    'chest', jsonb_build_object('names', jsonb_build_object('bronze', '동 상자', 'silver', '은 상자', 'gold', '금 상자'),
+      'w', jsonb_build_array(jsonb_build_array(1, 70, 25, 5), jsonb_build_array(50, 55, 30, 15), jsonb_build_array(100, 45, 33, 22), jsonb_build_array(150, 35, 35, 30)),
+      'offer', jsonb_build_object('bronze', 3, 'silver', 4, 'gold', 4), 'aura', jsonb_build_object('gold', 1)),
     'room_depth', jsonb_build_array(
-      jsonb_build_object('from', 50, 'name', '얕은 바닥 아래', 'num', jsonb_build_object('trap_cells', 6, 'traps', 3, 'trap_s', 9, 'trap_dmg', 50, 'key_pct', 35, 'key_dmg', 15, 'gates', 4, 'names', 5, 'read_cap', 75, 'levers', 6, 'feel_cap', 75, 'listen_cap', 75, 'bridge_base', 35, 'bridge_dmg', 25, 'steps', 4, 'mimic', 55)),
-      jsonb_build_object('from', 100, 'name', '깊은 물길', 'num', jsonb_build_object('trap_cells', 7, 'traps', 3, 'trap_s', 8, 'trap_dmg', 60, 'keys', 4, 'key_pct', 30, 'key_dmg', 20, 'gates', 5, 'names', 6, 'read_cap', 65, 'levers', 7, 'feel_cap', 65, 'listen_cap', 65, 'bridge_base', 30, 'bridge_dmg', 30, 'steps', 5, 'mimic', 60)),
-      jsonb_build_object('from', 150, 'name', '바닥 가까이', 'num', jsonb_build_object('trap_cells', 7, 'traps', 4, 'trap_s', 7, 'trap_dmg', 70, 'keys', 4, 'key_pct', 25, 'key_dmg', 25, 'gates', 6, 'names', 7, 'read_cap', 55, 'levers', 8, 'feel_cap', 55, 'listen_cap', 55, 'bridge_base', 25, 'bridge_dmg', 35, 'steps', 6, 'mimic', 65)))));
+      jsonb_build_object('from', 50, 'name', '얕은 바닥 아래', 'num', jsonb_build_object('room_trap', 7, 'mine_dmg', 40, 'boom', 20, 'boom_dmg', 50, 'mimic_gold', 35, 'mon_hp', 115, 'mon_atk', 112, 'fx_lo', 1, 'fx_hi', 1, 'trap_cells', 6, 'traps', 3, 'trap_s', 9, 'trap_dmg', 50, 'key_pct', 35, 'key_dmg', 15, 'gates', 4, 'names', 5, 'read_cap', 75, 'levers', 6, 'feel_cap', 75, 'listen_cap', 75, 'bridge_base', 35, 'bridge_dmg', 25, 'steps', 4, 'mimic', 55)),
+      jsonb_build_object('from', 100, 'name', '깊은 물길', 'num', jsonb_build_object('room_trap', 9, 'mine_dmg', 50, 'boom', 25, 'boom_dmg', 60, 'mimic_gold', 40, 'mon_hp', 130, 'mon_atk', 125, 'fx_lo', 1, 'fx_hi', 2, 'trap_cells', 7, 'traps', 3, 'trap_s', 8, 'trap_dmg', 60, 'keys', 4, 'key_pct', 30, 'key_dmg', 20, 'gates', 5, 'names', 6, 'read_cap', 65, 'levers', 7, 'feel_cap', 65, 'listen_cap', 65, 'bridge_base', 30, 'bridge_dmg', 30, 'steps', 5, 'mimic', 60)),
+      jsonb_build_object('from', 150, 'name', '바닥 가까이', 'num', jsonb_build_object('room_trap', 11, 'mine_dmg', 60, 'boom', 30, 'boom_dmg', 70, 'mimic_gold', 45, 'mon_hp', 150, 'mon_atk', 140, 'fx_lo', 2, 'fx_hi', 3, 'trap_cells', 7, 'traps', 4, 'trap_s', 7, 'trap_dmg', 70, 'keys', 4, 'key_pct', 25, 'key_dmg', 25, 'gates', 6, 'names', 7, 'read_cap', 55, 'levers', 8, 'feel_cap', 55, 'listen_cap', 55, 'bridge_base', 25, 'bridge_dmg', 35, 'steps', 6, 'mimic', 65)))));
 end $f$;
 
 create or replace function public.world_well_num(p_ru jsonb, p_floor int)

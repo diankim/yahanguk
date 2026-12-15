@@ -1748,20 +1748,15 @@ const S = [
       <li>피해 기록판에 각자 준 피해·받은 피해·회복이 보입니다.</li>
     </ul>`],
   ['well', '깊은 우물', `${(() => { const W = WELL.rules || {}, m = Object.values(W.mechs || {}), t = Object.values(W.tools || {}), g = W.tangles || []; return `
-    <p>밤울림골 마을 한가운데 마른 우물 밑으로 끝없이 내려가는 층이 있습니다. 층마다 물의 수법이 걸리고, 우물 안에서만 쓰는 도구로 그 수법을 풉니다.</p>
-    <ul><li>${esc(WELL.rule)}</li><li>${esc(WELL.floor)}</li><li>${esc(WELL.tools)}</li><li>${esc(WELL.depth)}</li><li>${esc(WELL.danger)}</li><li>${esc(WELL.save)}</li><li>${esc(WELL.restore)}</li><li>${esc(WELL.aura)}</li><li>${esc(WELL.rooms)}</li><li>${esc(WELL.curses)}</li><li>${esc(WELL.curseCap)}</li>${WELL.curseClear ? `<li>${esc(WELL.curseClear)}</li>` : ''}${WELL.stanceRule(k => JOBS[k]?.name || k) ? `<li>${esc(WELL.stanceRule(k => JOBS[k]?.name || k))}</li>` : ''}<li>${esc(WELL.grow)}</li><li>${esc(WELL.mark)}</li>
-      <li>층을 지키는 파수꾼과는 파티 토벌과 같은 차례 싸움을 합니다(혼자여도 됩니다). 싸움 화면에서 우물 도구를 쓸 수 있습니다. ${esc(WELL.noLoot)}</li><li>${esc(WELL.guard)} 물안개가 짙으면 수법은 터지는 라운드에야 보입니다.</li></ul>
+    <p>밤울림골 마을 한가운데 마른 우물 밑으로 끝없이 내려가는 층이 있습니다. 층마다 물의 수법이 걸리고, 우물 안에서만 쓰는 도구로 헤쳐 나갑니다.</p>
+    <ul><li>${esc(WELL.rule)}</li><li>${esc(WELL.floor)}</li><li>${esc(WELL.tools)}</li><li>${esc(WELL.depth)}</li><li>${esc(WELL.pickRule)}</li><li>${esc(WELL.chestRule)}</li><li>${esc(WELL.fxRule)}</li><li>${esc(WELL.trapRule)}</li><li>${esc(WELL.save)}</li><li>${esc(WELL.restore)}</li><li>${esc(WELL.aura)}</li><li>${esc(WELL.rooms)}</li><li>${esc(WELL.curses)}</li><li>${esc(WELL.curseCap)}</li>${WELL.curseClear ? `<li>${esc(WELL.curseClear)}</li>` : ''}${WELL.stanceRule(k => JOBS[k]?.name || k) ? `<li>${esc(WELL.stanceRule(k => JOBS[k]?.name || k))}</li>` : ''}<li>${esc(WELL.grow)}</li><li>${esc(WELL.mark)}</li>
+      <li>층을 지키는 파수꾼과는 파티 토벌과 같은 차례 싸움을 합니다(혼자여도 됩니다). 싸움 화면에서 우물 도구를 쓸 수 있습니다. ${esc(WELL.noLoot)}</li><li>${esc(WELL.guard)}</li></ul>
     <h4>우물 징표와 교환</h4>
     <ul><li><b>징표 얻기</b>: ${esc(WELL.token)}</li><li><b>교환</b>: ${esc(WELL.shopRule)} 교환은 우물 어귀 「우물 징표 교환」 칸에서 묶음(세트)마다 펼쳐 고르고, 바꾸기 전에 한 번 묻습니다.</li>
       <li><b>물빛 들이기</b>: 교환 칸 아래에서 가진 우물 옷과 물빛을 골라 「들이기」(징표 ${W.dye?.price ?? 0}개). 처음 옷은 그대로 두고 색이 다른 한 벌을 옷장에 더 받습니다.</li>
       <li><b>유물첩</b>: ${esc(WELL.relicBook)}</li><li><b>징표 주머니</b>: ${esc(WELL.pouch)} 캐릭터 › 상태 화면에 있습니다.</li>
       <li><b>깊이 기념</b>: ${WELL.firsts().map(f => esc(WELL.firstLine(f))).join(' · ')}</li></ul>
-    <table class="guide-table"><thead><tr><th>수법</th><th>하는 일</th><th>푸는 길</th><th>놓치면</th></tr></thead><tbody>${m.map(x => `<tr><td>${esc(x.name)}${x.kind === 'room' ? ' · 방' : ''}</td><td>${esc(x.desc || '')}</td><td>${esc(x.solve || '')}</td><td>${esc(x.fail || '')}</td></tr>`).join('')}</tbody></table>
-    <table class="guide-table"><thead><tr><th>수법</th><th>알림 → 다음 라운드</th><th>대처</th><th>놓치면</th></tr></thead><tbody>${Object.values(W.gm || {}).map(x => `<tr><td>${esc(x.name)}</td><td>${esc(WELL.gmText(x.tell, '상대'))} → ${esc(WELL.gmText(x.due, '상대'))}</td><td>${esc(x.solve || '')}</td><td>${esc(x.miss || '')}</td></tr>`).join('')}</tbody></table>
-    <table class="guide-table"><thead><tr><th>누가</th><th>수법</th><th>시한</th></tr></thead><tbody>${WELL.gmKinds().map(x => `<tr><td>${esc(x.name)}</td><td>${(x.pool || []).map(k => esc(WELL.gm(k).name)).join(' · ')} 가운데 ${x.n}개</td><td>${x.limit}라운드</td></tr>`).join('')}</tbody></table>
-    <table class="guide-table"><thead><tr><th>우물 상태</th><th>하는 일</th><th>푸는 길</th></tr></thead><tbody>${Object.values(W.curses || {}).map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.desc || '')}</td><td>${esc(x.cure || '')}</td></tr>`).join('')}</tbody></table>
-    <table class="guide-table"><thead><tr><th>도구</th><th>쓰임</th><th>효과</th></tr></thead><tbody>${t.map(x => `<tr><td>${esc(x.name)}</td><td>${x.use === 'floor' ? '층마다 한 번' : '한 번 쓰면 사라짐'}</td><td>${esc(x.desc || '')}</td></tr>`).join('')}</tbody></table>
-    <table class="guide-table"><thead><tr><th>얽힘</th><th>겹친 수법</th><th>새 규칙</th></tr></thead><tbody>${g.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(WELL.mech(x.a).name)} + ${esc(WELL.mech(x.b).name)}${x.hard ? ' · 깊은 층' : ''}</td><td>${esc(x.desc || '')}</td></tr>`).join('')}</tbody></table>`; })()}`],
+    <p class="muted">${esc(WELL.noBook)}</p>`; })()}`],
   ['bijang', '비장도와 비장고', `${(() => { const B = GD.bijang || {}, maps = B.maps || [], f = B.final || {}, t = B.titles || [1, 5, 20]; return `
     <p>명부 정리 전에 사람들이 이름을 지키려 재물과 함께 흙에 묻은 곳간을 비장고(祕藏庫), 그 자리를 그린 옛 그림을 비장도(祕藏圖)라 합니다.</p>
     <ul>

@@ -46,7 +46,7 @@ function plan() {
 }
 const left = t => t ? Math.max(0, Math.ceil((new Date(t) - Date.now()) / 1000)) : null;
 
-const mechChip = m => `<span class="wr-chip ${m.off ? 'off' : ''} ${m.week ? 'week' : ''}" data-tip="${esc([m.desc, m.solve ? `대처 · ${m.solve}` : ''].filter(Boolean).join('\n'))}">${esc(m.name)}</span>`;
+const mechChip = m => `<span class="wr-chip ${m.off ? 'off' : ''} ${m.week ? 'week' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}</span>`;
 
 function lobbyHtml(s) {
   const st = s.state || {}, box = st.box || [], saved = st.saved;
@@ -131,6 +131,8 @@ function capHtml(s) {
   if (ph === 'lock') { const l = s.lock || {}; return `${icon('chest', 14)} 열쇠 <b>${l.found || 0}/${l.need}</b> · 뒤진 곳 ${l.tries || 0}/${l.max} ${left(l.ends) != null ? `· 숨 막힘 ${sec(left(l.ends))}` : ''}`; }
   if (s.pz && ph === s.pz.k) return `${pzCap(s)}<span class="wr-tap t">${esc(WELL.tapHint.touch)}</span><span class="wr-tap m">${esc(WELL.tapHint.mouse)}</span>`;
   if (ph === 'mimic') { const m = s.mimic || {}; return `${icon('chest', 14)} 수상한 상자${m.known === true ? ' · <b class="bad">흉내 상자!</b>' : m.known === false ? ' · 그냥 상자' : ''}`; }
+  if (ph === 'pick') return `${icon('sword', 14)} 계단 앞 파수꾼 ${(s.pick || []).length} 중 하나 고르기 ${lead ? '<small>파수꾼을 누르기</small>' : '<small>길잡이가 고릅니다</small>'}`;
+  if (ph === 'chest' && s.chest && !s.chest.open) return `${icon('chest', 14)} ${esc(s.chest.name || '상자')} ${lead ? '<small>상자를 눌러 열거나 지나가기</small>' : '<small>길잡이가 정합니다</small>'}`;
   if (ph === 'chest') return me.offer ? `${icon('chest', 14)} 상자를 열어 도구 고르기` : lead ? `${icon('down', 14)} 문을 눌러 내려가기` : `${icon('down', 14)} 길잡이를 기다리는 중`;
   if (ph === 'rest') return `${icon('heart', 14)} 쉬는 방 ${lead ? '· 문을 눌러 내려가기' : ''}`;
   return '';
@@ -307,6 +309,15 @@ function bind() {
     mirror: async b => {
       const k = await popMenu(b, ['left', 'up', 'down', 'right'].map(d => ({ k: d, label: `${dirText(d)} 디디기`, primary: false })), '다음 걸음(좌우를 바꿔서)');
       if (k) run(b, () => a('pz', { do: 'step', dir: k }));
+    },
+    guard: async b => {
+      const g = (snap.pick || []).find(x => x.i === Number(b.dataset.i)); if (!g) return;
+      if (await ask(`${g.name}(${g.dname})와(과) 싸웁니다.\n${WELL.dangerOf(g.danger)}`, { title: '파수꾼 고르기', ok: '싸우기', danger: g.danger === 'deadly' })) run(b, () => a('guard', { i: g.i }));
+    },
+    tchest: async b => {
+      const t = snap.chest?.tier;
+      const k = await popMenu(b, [{ k: 'chest_open', label: '열기', icon: 'chest', primary: true }, { k: 'chest_skip', label: '지나가기', icon: 'chevron' }], WELL.chestTip(t));
+      if (k) { if (k === 'chest_open') b.classList.add('open'); run(b, () => a(k)); }
     },
     mimic: async b => {
       const m = snap.mimic || {};

@@ -62,7 +62,10 @@ begin
         'cursed', (select count(distinct z) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z where b.run_id = rid and b.entered and b.well ->> 'out' is null),
         'curse_cap', (ru -> 'curse_cap' ->> 'n')::int,
         'next_fight', (select r.fight_id from public.world_bijang_runs r where r.run_id = rid and r.fight_id is distinct from p_fight and r.well ->> 'phase' = 'fight'),
-        'revived', coalesce((w ->> 'revived')::int, 0)));
+        'revived', coalesce((w ->> 'revived')::int, 0),
+        'fx', (select coalesce(jsonb_agg(jsonb_build_object('k', x, 'name', ru -> 'floorfx' -> x ->> 'name', 'desc', ru -> 'floorfx' -> x ->> 'desc', 'good', (ru -> 'floorfx' -> x ->> 'good')::boolean,
+            'off', coalesce(w -> 'off', '[]'::jsonb) ? x)), '[]'::jsonb) from jsonb_array_elements_text(coalesce(w -> 'fx', '[]'::jsonb)) x),
+        'danger', ru -> 'pick' -> 'dangers' -> (w ->> 'danger') ->> 'name', 'lure', coalesce((w ->> 'lure')::int, 0)));
   end if;
   select * into f from public.world_pfights where fight_id = p_fight;
   select coalesce(m.well, '{}'::jsonb), m.name into mw, nm from public.world_bijang_members m where m.run_id = rid and m.owner_id = p_uid;
@@ -205,6 +208,12 @@ begin
     if dm > 0 and 'shadow' = any(mon) and not coalesce((w ->> 'called')::boolean, false) and a in ('attack', 'skill') and random() * 100 < (case when 'shadow_blur' = any(tg_on) then (num ->> 'shadow_blur')::numeric else (num ->> 'shadow')::numeric end) then
       mh := mb; dm := 0; lines := lines || jsonb_build_array(nm || ' · 물그림자를 베었다 — 진짜는 멀쩡하다.');
     end if;
+    if dm > 0 and 'murk' = any(mon) and a in ('attack', 'skill') and random() * 100 < (num ->> 'murk')::numeric then
+      mh := mb; dm := 0; lines := lines || jsonb_build_array(nm || ' · 흐린 눈에 공격이 빗나갔다.');
+    end if;
+    if dm > 0 and ('weakn' = any(mon) or cur ? 'frail') then
+      d := round(dm * ((case when 'weakn' = any(mon) then 0.25 else 0 end) + (case when cur ? 'frail' then 0.3 else 0 end))); mh := least(f.max_hp, mh + d); dm := dm - d;
+    end if;
     if dm > 0 and cur ? 'small' then
       d := round(dm * (num ->> 'small')::numeric / 100); mh := least(f.max_hp, mh + d); dm := dm - d;
       lines := lines || jsonb_build_array(nm || ' · 작아진 몸이라 힘이 반밖에 안 들었다.');
@@ -216,6 +225,8 @@ begin
     end if;
     if hb > hp then
       d := hb - hp;
+      if 'clearw' = any(mon) then hp := hp + round(d * 0.2); end if;
+      if cur ? 'frail' then xd := xd + round(d * 0.3); end if;
       if 'stagnant' = any(mon) and not coalesce((arm ->> 'breath')::boolean, false) and not job = any(array(select jsonb_array_elements_text(ru -> 'shield_jobs')))
          and (a <> 'guard' or (push = p_uid and 'stagnant_tide' = any(tg_on))) then
         xd := xd + round(d * (num ->> 'stagnant')::numeric / 100);
@@ -275,6 +286,12 @@ begin
     end if;
     if ps <> coalesce((mw ->> 'ps')::int, 0) or sf <> coalesce((mw ->> 'sf')::int, 0) then
       update public.world_bijang_members set well = well || jsonb_build_object('ps', ps, 'sf', sf) where run_id = rid and owner_id = p_uid;
+    end if;
+    if coalesce((arm ->> 'spring')::int, 0) > 0 then
+      d := round((num ->> 'spring')::numeric * case when 'dry' = any(mon) then 0.5 else 1 end);
+      if 'reverse' = any(mon) and not hash then xd := xd + d; lines := lines || jsonb_build_array(nm || ' · 거꾸로 선 물에 샘물이 도리어 몸을 깎았다.');
+      else hp := hp + d; lines := lines || jsonb_build_array(nm || ' · 우물 샘물이 스며 체력 +' || d || '.'); end if;
+      update public.world_bijang_members set well = jsonb_set(well, '{arm,spring}', to_jsonb((arm ->> 'spring')::int - 1)) where run_id = rid and owner_id = p_uid;
     end if;
     if xd > 0 then lines := lines || jsonb_build_array(nm || ' · 우물의 수법에 체력 −' || least(xd, greatest(hp, 0))); hp := hp - xd; end if;
     hp := least(hp, 100);
