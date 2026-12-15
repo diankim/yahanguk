@@ -555,6 +555,12 @@ begin
     end if;
     cnt := cnt || jsonb_build_object('grow_max', greatest(coalesce((cnt ->> 'grow_max')::int, 0), coalesce((w ->> 'grow')::int, 0)),
       'cursed_max', greatest(coalesce((cnt ->> 'cursed_max')::int, 0), (select count(*) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z where b.run_id = rid and b.entered and b.well ->> 'out' is null)::int));
+    for m in select b.owner_id, b.name, b.well from public.world_bijang_members b where b.run_id = rid and b.entered and b.well ->> 'out' is not null
+       and not coalesce(cnt -> 'dl', '{}'::jsonb) ? b.owner_id::text loop
+      cnt := cnt || jsonb_build_object('dl', coalesce(cnt -> 'dl', '{}'::jsonb) || jsonb_build_object(m.owner_id::text, jsonb_build_object('name', m.name, 'floor', (select r2.well ->> 'floor' from public.world_bijang_runs r2 where r2.run_id = rid),
+        'why', m.well ->> 'out', 'fight', (select jsonb_agg(x) from (select x from public.world_pfights pf, jsonb_array_elements_text(pf.log) with ordinality z(x, o) where pf.fight_id = (select r2.fight_id from public.world_bijang_runs r2 where r2.run_id = rid) order by o desc limit 6) q),
+        'room', (select jsonb_agg(x) from (select x from public.world_bijang_runs r2, jsonb_array_elements_text(r2.log) with ordinality z(x, o) where r2.run_id = rid order by o desc limit 6) q))));
+    end loop;
     if sig = last then stall := stall + 1; else stall := 0; end if;
     last := sig;
     commit;
