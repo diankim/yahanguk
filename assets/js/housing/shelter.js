@@ -17,7 +17,7 @@ export const SPOTS = {
   brush: [[4.6, 2.4], [5.6, 1.8], [5.2, 3.2]],
   fire: [[5.36, 5.57], [3.50, 6.65], [1.64, 5.57], [1.64, 3.42], [3.50, 2.35], [5.36, 3.42]],
   table: [[8.4, 8.2], [9.6, 8.2], [8.2, 6.4], [9.6, 6.4]],
-  bench: [[7.1, 12.65], [8.95, 12.65]],
+  bench: [[7.3, 12.5], [8.9, 12.5]],
   onsen: [[12.5, 9.3], [13.8, 9], [15, 9.4], [12.8, 10.6], [14.1, 10.6], [15.2, 10.8]],
   rail: [[14.4, 13.4], [14.6, 14.6], [13.6, 13.8], [15.2, 15.2]],
   walk: [[9.8, 5.6], [8.4, 9.4], [10.2, 13.4], [2.4, 7.6], [10.4, 5.6], [11, 14.6], [7.4, 9.4], [11.4, 11.6]]
@@ -59,18 +59,35 @@ function bathe(put, p, X, Y) {
   for (const dx of [-15, -14, 14, 15]) put(X + dx, cut + 1, WTR[1]);
 }
 
-function lie(put, p, X, Y) {
+const LIE = { ang: Math.atan2(2, 1), scale: .88, ss: 6, lift: -9, shadow: [74, 56, 38] };
+const lieCache = new Map();
+function lieSprite(look, job) {
+  const key = JSON.stringify([look, job]);
+  if (lieCache.has(key)) return lieCache.get(key);
   const m = new Map();
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  drawAvatar((x, y, v) => { m.set(x + ',' + y, v); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }, p.f.look, 'stand', 0, 0, false, p.f.job);
-  if (!m.size) return;
-  const L = y1 - y0 + 1, Wd = x1 - x0 + 1, cu = x0 + Wd / 2, cv = y0 + L / 2, base = Y - 10;
-  const ax = -1, ay = .5, bx = .55, by = .9, det = ax * by - ay * bx, R = Math.ceil((L + Wd) / 1.6);
-  for (let sy = -R; sy <= R; sy++) for (let sx = -R - 6; sx <= R + 6; sx++) {
-    const t = (sx * by - sy * bx) / det, u = (ax * sy - ay * sx) / det;
-    const v = m.get(Math.round(cu + u - .5) + ',' + Math.round(cv + t - .5));
-    if (v !== undefined) put(X + sx, base + sy, v);
+  drawAvatar((x, y, v) => { m.set(x + ',' + y, v); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }, look, 'stand', 0, 0, false, job);
+  const cu = (x0 + x1 + 1) / 2, cv = (y0 + y1 + 1) / 2, c = Math.cos(LIE.ang), s = Math.sin(LIE.ang), k = LIE.scale, N = LIE.ss, out = [];
+  const R = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * k / 2) + 2;
+  for (let sy = -R; sy <= R; sy++) for (let sx = -R; sx <= R; sx++) {
+    const n = new Map(); let none = 0;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const qx = sx + (i + .5) / N - .5, qy = sy + (j + .5) / N - .5;
+      const u = (qx * c + qy * s) / k, w = (-qx * s + qy * c) / k;
+      const v = m.get(Math.floor(cu + u) + ',' + Math.floor(cv + w));
+      if (v === undefined) none++; else n.set(v, (n.get(v) || 0) + 1);
+    }
+    let best = null, bn = 0; for (const [v, cnt] of n) if (cnt > bn) { bn = cnt; best = v; }
+    if (best !== null && bn * 2 >= none - N) out.push([sx, sy, best]);
   }
+  if (lieCache.size > 40) lieCache.clear();
+  lieCache.set(key, out);
+  return out;
+}
+function lie(put, p, X, Y) {
+  const px = lieSprite(p.f.look, p.f.job), sh = pack(...LIE.shadow), by = Y + LIE.lift;
+  for (const [x, y] of px) put(X + x + 1, by + y + 2, sh);
+  for (const [x, y, v] of px) put(X + x, by + y, v);
 }
 
 export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [] } = {}) {
