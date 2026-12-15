@@ -259,6 +259,15 @@ begin
       nt := nd ->> 't'; na := coalesce(nd -> 'acts', '[]'::jsonb); mo := coalesce((mw -> 'arm' ->> 'morph')::boolean, false);
       if nt in ('call', 'doom') and f.round between (gm ->> 'at')::int and (gm ->> 'due')::int and coalesce((gm ->> 'called')::int, 0) < (gm ->> 'at')::int and not coalesce(mw -> 'cur', '{}'::jsonb) ? 'toad' then
         act := 'call'; lockact := true;
+      elsif nt = 'split' and f.round = (gm ->> 'due')::int then
+        act := coalesce(public.yh_w_pickact(case when gm ->> 'tgt' = u::text then nd -> 'tgt' else nd -> 'rest' end, skill_ok, itm, mo), act); lockact := true;
+      elsif nt = 'pair' and f.round = (gm ->> 'due')::int then
+        act := coalesce(public.yh_w_pickact(case when gm ->> 'tgt' = u::text then nd -> 'tgt' else nd -> 'rest' end, skill_ok, itm, mo), act); lockact := true;
+      elsif nt = 'seq' and f.round in ((gm ->> 'at')::int, (gm ->> 'due')::int) then
+        act := coalesce(public.yh_w_pickact(case when f.round = (gm ->> 'at')::int then nd -> 'first' else nd -> 'then' end, skill_ok, itm, mo), act); lockact := true;
+      elsif nt = 'distinct' and f.round = (gm ->> 'due')::int then
+        dacts := coalesce(gm -> 'acts' -> (gm ->> 'due'), '{}'::jsonb);
+        act := coalesce((select x from unnest(array['attack', 'guard', 'back', 'hold', 'counter', 'call']) x where not exists (select 1 from jsonb_each_text(dacts) v where v.value = x) limit 1), act); lockact := true;
       elsif nt = 'tgt' and gm ->> 'tgt' = u::text and f.round between (gm ->> 'at')::int and (gm ->> 'due')::int then
         if not na ? act then act := coalesce(public.yh_w_pickact(na, skill_ok, itm, mo), act); end if; lockact := true;
       elsif nt = 'tgt_not' and gm ->> 'tgt' = u::text and f.round = (gm ->> 'due')::int then

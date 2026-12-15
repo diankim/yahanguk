@@ -89,6 +89,12 @@ begin
           or exists (select 1 from jsonb_each(coalesce(g -> 'acts', '{}'::jsonb)) ra, jsonb_each_text(ra.value) v where ra.key::int between ga and gd and v.key = g ->> 'tgt' and (gp -> 'need' -> 'acts') ? v.value)
         when 'call' then coalesce((g ->> 'called')::int, 0) between ga and gd
         when 'adds' then true
+        when 'split' then not exists (select 1 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null and not case when pm.owner_id::text = g ->> 'tgt' then gp -> 'need' -> 'tgt' else gp -> 'need' -> 'rest' end ? coalesce(gacts ->> pm.owner_id::text, 'guard'))
+        when 'seq' then not exists (select 1 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null and (not (gp -> 'need' -> 'first') ? coalesce(g -> 'acts' -> ga::text ->> pm.owner_id::text, 'guard') or not (gp -> 'need' -> 'then') ? coalesce(gacts ->> pm.owner_id::text, 'guard')))
+        when 'distinct' then (select count(distinct coalesce(gacts ->> pm.owner_id::text, 'guard')) = count(*) from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null)
+        when 'pair' then g ->> 'tgt' is null or not exists (select 1 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null and pm.owner_id::text = g ->> 'tgt')
+          or ((gp -> 'need' -> 'tgt') ? coalesce(gacts ->> (g ->> 'tgt'), 'guard')
+            and ((select count(*) from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null) = 1 or exists (select 1 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null and pm.owner_id::text <> g ->> 'tgt' and (gp -> 'need' -> 'rest') ? coalesce(gacts ->> pm.owner_id::text, 'guard'))))
         when 'doom' then coalesce((g ->> 'called')::int, 0) between ga and gd or g ->> 'tgt' is null
           or not exists (select 1 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null and pm.owner_id::text = g ->> 'tgt')
           or coalesce((select c.health from public.world_characters c where c.owner_id::text = g ->> 'tgt'), 0) >= 100

@@ -584,6 +584,8 @@ begin
     if k = 'water' and (r.status = 'fight' or coalesce((w ->> 'boss')::boolean, false) or not (w ->> 'phase' in ('trap', 'lock', 'mimic') or (ru -> 'rooms') ? (w ->> 'phase'))) then
       raise exception '여는 물은 싸움이 없는 방에서 씁니다.'; end if;
     if k = 'thread' and r.status = 'fight' then raise exception '길 찾는 실은 싸움 밖에서 씁니다.'; end if;
+    if k = 'haze' and (r.status <> 'fight' or coalesce((w ->> 'boss')::boolean, false)) then raise exception '요기 흐리기는 우두머리가 아닌 요괴와 싸울 때 씁니다.'; end if;
+    if k = 'ebb' and r.status = 'fight' then raise exception '요기 줄이기는 싸움 밖에서 씁니다.'; end if;
     if tl ? 'off' then
       update public.world_bijang_runs set well = well || jsonb_build_object('off', coalesce(well -> 'off', '[]'::jsonb) || (tl -> 'off'),
         'shown', coalesce((well ->> 'shown')::boolean, false) or k = 'lamp', 'reveal', coalesce((well ->> 'reveal')::boolean, false) or k = 'echo') where run_id = p_run;
@@ -631,10 +633,23 @@ begin
       update public.world_bijang_members set well = jsonb_set(well, '{arm}', coalesce(well -> 'arm', '{}'::jsonb) || jsonb_build_object(k, true)) where run_id = p_run and owner_id = p_uid;
     end if;
     if k = 'bell' then
-      update public.world_pfights set hp = greatest(1, hp - round(max_hp * (num ->> 'bell')::numeric / 100)), updated_at = now() where fight_id = r.fight_id;
+      update public.world_pfights pf set hp = greatest(1, pf.hp - round(pf.max_hp * (num ->> 'bell')::numeric / 100)), updated_at = now() where pf.fight_id = r.fight_id;
       update public.world_bijang_runs set well = well || '{"shown": true}'::jsonb where run_id = p_run;
     end if;
     if k = 'rope' and r.status = 'fight' then update public.world_pfights set mon_done = true, updated_at = now() where fight_id = r.fight_id; end if;
+    if k = 'haze' then
+      update public.world_pfights pf set hp = greatest(1, round(pf.hp * (tl ->> 'pct')::numeric / 100)), max_hp = greatest(1, round(pf.max_hp * (tl ->> 'pct')::numeric / 100)), updated_at = now() where pf.fight_id = r.fight_id;
+      update public.world_active_encounters e set current_hp = x.hp, max_hp = x.max_hp, atk = round(e.atk * (tl ->> 'pct')::numeric / 100)
+        from public.world_pfights x where x.fight_id = r.fight_id and e.owner_id in (select owner_id from public.world_pfight_members where fight_id = r.fight_id and out_reason is null);
+      update public.world_bijang_runs set well = case when jsonb_typeof(well -> 'gm') = 'object' then jsonb_set(well, '{gm,clear}', 'true') else well end - 'adds' where run_id = p_run;
+      lines := lines || jsonb_build_array('요기가 흐려지자 파수꾼이 쪼그라들었다 — 품고 있던 수법도 흩어졌다.');
+    end if;
+    if k = 'ebb' then
+      update public.world_bijang_runs set well = well || '{"ebb_next": true}'::jsonb
+        || case when well ? 'next' then jsonb_build_object('next', (well -> 'next') || jsonb_build_object('ebb', true, 'mechs', coalesce((well -> 'next' -> 'mechs') - (jsonb_array_length(coalesce(well -> 'next' -> 'mechs', '[]'::jsonb)) - 1), '[]'::jsonb))) else '{}'::jsonb end
+       where run_id = p_run;
+      lines := lines || jsonb_build_array('아래층에서 올라오던 요기가 잦아들었다 — 다음 층은 조금 덜 붐빌 것이다.');
+    end if;
     if k = 'cake' then
       update public.world_characters set health = case when 'reverse' = any(mon) then health else least(100, health + (num ->> 'cake')::int) end,
         spiritual_power = least(100, spiritual_power + (num ->> 'cake')::int), updated_at = now() where owner_id = p_uid and health > 0;

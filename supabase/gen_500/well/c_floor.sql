@@ -10,6 +10,10 @@ declare num jsonb := public.world_well_num(p_ru, p_floor); k int; out text[] := 
 begin
   if p_floor % (p_ru -> 'rest' ->> 'every')::int = (p_ru -> 'rest' ->> 'at')::int then return '[]'::jsonb; end if;
   k := (num ->> 'fx_lo')::int + floor(random() * ((num ->> 'fx_hi')::int - (num ->> 'fx_lo')::int + 1))::int;
+  if p_floor between (p_ru -> 'worst' ->> 'from')::int and (p_ru -> 'worst' ->> 'to')::int then
+    select q into x from jsonb_object_keys(p_ru -> 'floorfx') q where not (p_ru -> 'floorfx' -> q ->> 'good')::boolean and coalesce((p_ru -> 'fx_from' ->> q)::int, 1) <= p_floor order by random() limit 1;
+    if x is not null then out := out || x; end if;
+  end if;
   for i in 1 .. k loop
     good := random() * 100 < (num ->> 'fx_good')::numeric;
     select q into x from jsonb_object_keys(p_ru -> 'floorfx') q where (p_ru -> 'floorfx' -> q ->> 'good')::boolean = good and not q = any(out) and coalesce((p_ru -> 'fx_from' ->> q)::int, 1) <= p_floor order by random() limit 1;
@@ -88,7 +92,9 @@ begin
   if p_step = 'gen' then
     n := (p_arg ->> 'floor')::int;
     select (c ->> 1)::int into k from jsonb_array_elements(ru -> 'count') c where (c ->> 0)::int <= n order by (c ->> 0)::int desc limit 1;
-    k := k + coalesce((w ->> 'more')::int, 0) + case when n % 10 = 0 then 0 else least((ru -> 'grow' ->> 'max')::int, coalesce((w ->> 'grow')::int, 0)) end;
+    k := k + coalesce((w ->> 'more')::int, 0) + case when n % 10 = 0 then 0 else least((ru -> 'grow' ->> 'max')::int, coalesce((w ->> 'grow')::int, 0)) end
+      - case when coalesce((w ->> 'ebb_next')::boolean, false) then 1 else 0 end;
+    k := greatest(0, k);
     if n % 10 = 0 then k := least(k, (ru ->> 'boss_max')::int); end if;
     if n % (ru -> 'rest' ->> 'every')::int = (ru -> 'rest' ->> 'at')::int then
       return jsonb_build_object('floor', n, 'mechs', '[]'::jsonb, 'rest', true);
@@ -99,7 +105,7 @@ begin
         select q into x from jsonb_object_keys(ru -> 'mechs') q where ru -> 'mechs' -> q ->> 'kind' = 'fight' and not q = any(ms) and coalesce((ru -> 'mech_from' ->> q)::int, 1) <= n order by random() limit 1;
         exit when x is null; ms := ms || x;
       end loop;
-      return jsonb_build_object('floor', n, 'mechs', to_jsonb(ms), 'boss', true, 'fx', public.world_well_fx_roll(ru, n));
+      return jsonb_build_object('floor', n, 'mechs', to_jsonb(ms), 'boss', true, 'fx', public.world_well_fx_roll(ru, n), 'ebb', coalesce((w ->> 'ebb_next')::boolean, false));
     end if;
     for i in 1 .. 12 loop
       ms := array(select q from (select q, -ln(greatest(random(), 1e-9)) / (case when q = any(wkm) then (ru ->> 'week_w')::numeric else 1 end) wt
@@ -121,7 +127,7 @@ begin
       select q into x from jsonb_object_keys(ru -> 'mechs') q where ru -> 'mechs' -> q ->> 'kind' = 'fight' and not q = any(ms) and coalesce((ru -> 'mech_from' ->> q)::int, 1) <= n order by random() limit 1;
       alt := array_remove(ms, 'fork') || x;
     end if;
-    return jsonb_build_object('floor', n, 'mechs', to_jsonb(array_remove(ms, 'fork')), 'alt', case when alt is not null then to_jsonb(alt) end, 'fx', public.world_well_fx_roll(ru, n),
+    return jsonb_build_object('floor', n, 'ebb', coalesce((w ->> 'ebb_next')::boolean, false), 'mechs', to_jsonb(array_remove(ms, 'fork')), 'alt', case when alt is not null then to_jsonb(alt) end, 'fx', public.world_well_fx_roll(ru, n),
       'week', (select coalesce(jsonb_agg(q), '[]'::jsonb) from unnest(ms) q where q = any(wkm)));
   end if;
 
@@ -129,8 +135,8 @@ begin
     t := p_arg;
     n := (t ->> 'floor')::int;
     w := (w - 'trap' - 'lock' - 'mimic' - 'next' - 'acts' - 'revived' - 'shown' - 'reveal' - 'called' - 'boss' - 'rest' - 'skip' - 'pz' - 'more' - 'lost' - 'gm' - 'failed'
-          - 'fx' - 'fought' - 'lure' - 'danger' - 'chest' - 'pick' - 'traps_off')
-      || jsonb_build_object('fx', coalesce(t -> 'fx', '[]'::jsonb), 'floor', n, 'mechs', case when coalesce((t ->> 'hard')::boolean, false) then t -> 'alt' else coalesce(t -> 'mechs', '[]'::jsonb) end,
+          - 'fx' - 'fought' - 'lure' - 'danger' - 'chest' - 'pick' - 'traps_off' - 'ebb' - 'ebb_next')
+      || jsonb_build_object('ebb', coalesce((t ->> 'ebb')::boolean, false), 'fx', coalesce(t -> 'fx', '[]'::jsonb), 'floor', n, 'mechs', case when coalesce((t ->> 'hard')::boolean, false) then t -> 'alt' else coalesce(t -> 'mechs', '[]'::jsonb) end,
         'hard', coalesce((t ->> 'hard')::boolean, false), 'off', '[]'::jsonb, 'at', now(), 'boss', coalesce((t ->> 'boss')::boolean, false),
         'rest', coalesce((t ->> 'rest')::boolean, false), 'week', coalesce(t -> 'week', '[]'::jsonb));
     update public.world_bijang_members set well = (well - 'used' - 'offer' - 'cured' - 'swapped' - 'cell' - 'hint' - 'trapped' - 'trap_hit' - 'ps' - 'sf' - 'untied' - 'cur')
@@ -214,6 +220,7 @@ begin
   if p_step = 'pick' then
     n := (w ->> 'floor')::int;
     select (c ->> 1)::int into k from jsonb_array_elements(ru -> 'pick' -> 'n') c where (c ->> 0)::int <= n order by (c ->> 0)::int desc limit 1;
+    if coalesce((w ->> 'ebb')::boolean, false) then k := greatest(1, k - 1); end if;
     select c into t from jsonb_array_elements(ru -> 'pick' -> 'w') c where (c ->> 0)::int <= n order by (c ->> 0)::int desc limit 1;
     gl := '[]'::jsonb;
     for i in 1 .. k loop

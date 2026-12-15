@@ -33,6 +33,10 @@ SIG={
  'stun': S('물보라 떨림',3,91,'{who} 몸을 부르르 떨며 물방울을 머금는다.','{who} 물방울을 사방으로 터뜨린다!',A('all','guard','item'),H('bad',30,curse='frail'),'모두 몸을 웅크려 물보라를 흘려보냈다.','물보라를 맞은 이들이 휘청이며 약해졌다.'),
  'burst': S('부풀어 터짐',2,41,'{who} 몸이 물을 머금고 둥글게 부풀어 오른다.','{who} 금방이라도 터질 듯 부르르 떤다!',A('half','counter'),H('all',60),'부푼 몸을 찔러 바람을 뺐다.','부풀던 몸이 터져 모두를 덮쳤다.'),
  'pull': S('소용돌이',3,101,'{who} 주위의 물을 소용돌이치게 끌어당긴다.','소용돌이 한가운데로 몸이 끌려간다!',A('all','back'),H('bad',70,curse='heavy'),'모두 물살 밖으로 빠져나왔다.','미처 빠져나오지 못한 이들이 소용돌이에 짓눌렸다.'),
+ 'split': dict(S('갈라 치기',3,161,'{who} 한 사람을 꼬리로 감아 들어 올린다.','물살이 둘로 갈라져 쏟아진다!',A('split'),H('all',50),'갈라진 물살을 저마다 받아 냈다.','갈라진 물살에 모두 휩쓸렸다.',tgt=True), need={'t':'split','tgt':['back'],'rest':['guard']}),
+ 'seq': dict(S('두 겹 물결',3,171,'{who} 숨을 두 번에 나눠 깊게 들이쉰다.','두 겹 물결이 잇달아 밀려온다!',A('seq'),H('all',50,curse='heavy'),'두 겹 물결을 차례로 넘겼다.','두 겹 물결에 몸이 짓눌렸다.'), need={'t':'seq','first':['hold'],'then':['back']}, span=2),
+ 'chorus': S('엇갈린 노래',3,181,'{who} 여러 목소리로 한꺼번에 노래하기 시작한다.','노랫소리가 한데 겹쳐 울린다!',A('distinct'),H('all',45,curse='frail'),'겹친 노래가 서로 엇갈려 흩어졌다.','겹친 노래에 모두 기가 꺾였다.'),
+ 'drag': dict(S('물밑 끌기',3,191,'{who} 한 사람의 발목을 물밑에서 움켜쥔다.','물밑으로 힘껏 끌어당긴다!',A('pair'),H('tgt',120),'끌려가던 사람을 붙잡아 끌어 올렸다.','붙잡힌 사람이 물밑 깊이 끌려갔다.',tgt=True), need={'t':'pair','tgt':['hold'],'rest':['call']}),
  'death': dict(S('망자의 호명',3,151,'{who} 한 사람의 이름을 물밑으로 부르기 시작한다 — 셋을 세면 끌려 들어간다.','물밑에서 마지막으로 이름을 부른다!',A('doom'),H('tgt',999),'불린 이름을 물 위로 되찾았다.','불린 사람이 물밑으로 끌려 들어갔다.',tgt=True), span=3),
 }
 PAS={
@@ -71,11 +75,15 @@ KITS=[
 y=obj({'sig':{**SIG,**BS},'pas':PAS,'kits':{'list':KITS,'deep_swap':{'adds':'adds_wipe'},'deep_add':['gaze','lull','stun','pull','gaze','stun','lull','gaze','stun',''],'shallow_swap':{'poison':'field','pull':'push','death':'blast','para':'fear','jeer':'fear'}},
        'adds':{'n_extra':1,'hp_pct':5,'dmg':12,'limit':4,'boom':20,'lure_min':2,'lure_max':3,'lure_atk':50,'boss_name':'새끼','bite':'{n}이(가) 달려들어 {tgt}을(를) 물어뜯었다.','boom_line':'남은 {name} {n}마리가 한꺼번에 터졌다!','wipe_line':'남은 {name} 떼가 한데 모여 모두를 집어삼켰다!','down':'{name} 하나를 쓰러뜨렸다(남은 {n}).','block':'공격이 {name}에게 가로막혔다.','clear':'곁을 지키던 무리를 모두 쓰러뜨렸다.'},
        'sp':{'call':{'name':'이름 부르기','line':'동료들의 이름을 또렷이 불렀다.','tip':'내 차례에 공격·방어 대신 동료들의 이름을 부릅니다.'},'back':{'name':'물러서기','line':'뒤로 물러서 거리를 벌렸다.','tip':'내 차례에 공격·방어 대신 뒤로 물러섭니다.'},'hold':{'name':'숨 참기','line':'숨을 참고 눈을 질끈 감았다.','tip':'내 차례에 공격·방어 대신 숨을 참고 눈을 감습니다.'},'counter':{'name':'맞받아치기','line':'틈을 노려 맞받아쳤다.','cut':50,'tip':'내 차례에 틈을 노려 칩니다. 평소 공격보다 약합니다.'}},
-       'roster':{'n':10,'span':6,'deep':101,'deep_mul':1.5,'sigs':[[1,1],[51,2],[151,3]],'pas_pct':45,'preb_now':50}})
+       'roster':{'n':10,'span':6,'deep':101,'deep_mul':1.5,'sigs':[[1,1],[51,2],[151,3]],'pas_pct':45,'recent':60,'preb_now':50}})
 y2=obj({'mech_from':{'mimic':1,'lock':1,'trap':1,'bridge':1,'slide':1,'plates':11,'fork':21,'dark':21,'sluice':31,'tablet':41,'mirror':61,
                     'fast':21,'poison':21,'tide':31,'fog':41,'stagnant':51,'suffocate':51,'drought':61,'echo':71,'shadow':81,'blur':91,'revive':101,'reverse':121,'collapse':141},
        'gm_wipe_lo':40,
-       'tool_from':{'cake':1,'spring':1,'bell':1,'water':1,'thread':1,'stake':1,'rope':1,'mirror':1,'incense':1,'might':1,'steel':1,'clearw':1,
+       'worst':{'from':181,'to':190},
+       'tools_add':{'haze':{'name':'요기 흐리기','use':'once','pct':60,'desc':'싸우는 요괴의 요기를 흐려 체력·공격을 크게 깎고 품은 수법을 흩는다(우두머리 빼고).'},
+                    'ebb':{'name':'요기 줄이기','use':'once','desc':'다음 층으로 올라오는 요기를 잦아들게 해 파수꾼 하나와 수법 하나를 줄인다.'}},
+       'pool_add':{'silver':['ebb'],'gold':['haze']},
+       'tool_from':{'haze':21,'ebb':21,'cake':1,'spring':1,'bell':1,'water':1,'thread':1,'stake':1,'rope':1,'mirror':1,'incense':1,'might':1,'steel':1,'clearw':1,
                     'lamp':21,'fan':21,'channel':21,'echo':31,'breath':51,'feather':51,'morph':51,'double':51},
        'fx_from':{'weakn':1,'thin':1,'dry':1,'swift':1,'brim':1,'murk':21,'mire':21,'seal':51,'mute':51,'gloom':101,'nopush':101}})
 print('('+y+' || '+y2+')')

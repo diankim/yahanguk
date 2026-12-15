@@ -4,6 +4,8 @@ import { WELL } from '../rules.js';
 const R = WELL.rules;
 
 export const TOOL_ICON = {
+  haze: 'M4 10q4-3 8 0t8 0M4 15q4-3 8 0t8 0M6 20h12',
+  ebb: 'M12 4v12M7 11l5 5 5-5M5 20h14',
   spring: 'M12 3c-3 5-6 8-6 11a6 6 0 0012 0c0-3-3-6-6-11zM9 15a3 3 0 003 3',
   clearw: 'M4 14q4-4 8 0t8 0M4 18q4-4 8 0t8 0M12 3v6M9 6l3 3 3-3',
   fan: 'M12 20L4 8a10 10 0 0116 0zM12 20V9M12 20L8 8.5M12 20l4-11.5',
