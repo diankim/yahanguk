@@ -6669,7 +6669,7 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .raid-wrap .mem-pick > .mem-st.bad { color: var(--bad); }
 .hs-st-kinds { margin: 6px 0 8px; flex-wrap: wrap; }
 .hs-fgrid li[hidden] { display: none; }
-.hs-fth { display: flex; align-items: flex-end; justify-content: center; height: 52px; }
+.hs-fgrid .hs-fth { display: flex; align-items: flex-end; justify-content: center; height: 52px; margin: 0; }
 .hs-fth:empty::before { content: ''; width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--line); opacity: .4; }
 .hs-fth img, .hs-dc img { max-height: 52px; max-width: 100%; image-rendering: pixelated; }
 .hs-fth .fpic-sw, .hs-dc .fpic-sw { width: 40px; height: 40px; }

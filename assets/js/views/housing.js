@@ -713,7 +713,7 @@ function askDiscard(id, have) {
 }
 async function openStore() {
   const kindOf = id => storeKindOf(catItem(id)?.equipment_traits);
-  const th = id => `<span class="hs-fth" data-th="${esc(id)}"></span>`;
+  const th = id => `<div class="hs-fth" data-th="${esc(id)}"></div>`;
   const storeLi = (id, n) => `<li data-fid="${esc(id)}" data-k="${kindOf(id)}" ${storeKind === 'all' || storeKind === kindOf(id) ? '' : 'hidden'}>${th(id)}<p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span>${/^hf_fd\d+$/.test(id) ? '' : `<button class="btn small" data-here="곳간 정리" data-st="take:${id}">꺼내기</button>`}<button class="btn small danger" data-here="곳간 정리" data-st="discard:${id}">버리기</button></span></li>`;
   const bagLi = (id, n) => `<li data-fid="${esc(id)}" data-k="${kindOf(id)}" ${storeKind === 'all' || storeKind === kindOf(id) ? '' : 'hidden'}>${th(id)}<p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span><button class="btn small" data-here="곳간 정리" data-st="put:${id}">곳간에 넣기</button></span></li>`;
   const EMPTY = { store: '<li class="muted small empty">비어 있습니다.</li>', bag: '<li class="muted small empty">가방에 가구가 없습니다.</li>' };
