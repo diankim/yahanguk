@@ -60,7 +60,7 @@ end $f$;
 
 create or replace function public.world_well_floor(p_run uuid, p_step text, p_arg jsonb default '{}'::jsonb)
  returns jsonb language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
-declare ru jsonb := public.world_well_rules(); r public.world_bijang_runs%rowtype; w jsonb; n int; k int; ms text[]; x text; t jsonb; alt text[];
+declare ru jsonb := public.world_well_rules(); r public.world_bijang_runs%rowtype; w jsonb; n int; k int; ms text[]; x text; t jsonb; alt text[]; gfx jsonb;
   wk date := public.world_merit_week(); wkm text[]; hard jsonb; m record; mon public.world_region_monsters%rowtype; lv int; hp int; v_atk int; df int; v_intent text;
   rk text; fid uuid; lead uuid; mates uuid[]; u uuid; nm text; cnt int; mul numeric; lines jsonb := '[]'::jsonb; f public.world_pfights%rowtype; tk int;
   st public.world_well_state%rowtype; rel jsonb; ok boolean; i int; psize int; num jsonb := ru -> 'num'; dep jsonb := ru -> 'depth'; sn jsonb; ch public.world_characters%rowtype; tg_on text[];
@@ -105,7 +105,12 @@ begin
         select q into x from jsonb_object_keys(ru -> 'mechs') q where ru -> 'mechs' -> q ->> 'kind' = 'fight' and not q = any(ms) and coalesce((ru -> 'mech_from' ->> q)::int, 1) <= n order by random() limit 1;
         exit when x is null; ms := ms || x;
       end loop;
-      return jsonb_build_object('floor', n, 'mechs', to_jsonb(ms), 'boss', true, 'fx', public.world_well_fx_roll(ru, n), 'ebb', coalesce((w ->> 'ebb_next')::boolean, false));
+      gfx := public.world_well_fx_roll(ru, n);
+      if gfx ? 'seal' and 'poison' = any(ms) then
+        select q into x from jsonb_object_keys(ru -> 'mechs') q where ru -> 'mechs' -> q ->> 'kind' = 'fight' and not q = any(ms) and q <> 'poison' and coalesce((ru -> 'mech_from' ->> q)::int, 1) <= n order by random() limit 1;
+        ms := array_remove(ms, 'poison') || case when x is not null then array[x] else '{}'::text[] end;
+      end if;
+      return jsonb_build_object('floor', n, 'mechs', to_jsonb(ms), 'boss', true, 'fx', gfx, 'ebb', coalesce((w ->> 'ebb_next')::boolean, false));
     end if;
     for i in 1 .. 12 loop
       ms := array(select q from (select q, -ln(greatest(random(), 1e-9)) / (case when q = any(wkm) then (ru ->> 'week_w')::numeric else 1 end) wt
@@ -123,11 +128,16 @@ begin
         and not (ru -> 'mechs' -> q ->> 'kind' = 'room' and 'room' in (ru -> 'mechs' -> (hard ->> 'a') ->> 'kind', ru -> 'mechs' -> (hard ->> 'b') ->> 'kind')));
       ms := ms[1:k];
     end if;
+    gfx := public.world_well_fx_roll(ru, n);
+    if gfx ? 'seal' and 'poison' = any(ms) then
+      select q into x from jsonb_object_keys(ru -> 'mechs') q where ru -> 'mechs' -> q ->> 'kind' = 'fight' and not q = any(ms) and q <> 'poison' and coalesce((ru -> 'mech_from' ->> q)::int, 1) <= n order by random() limit 1;
+      ms := array_remove(ms, 'poison') || case when x is not null then array[x] else '{}'::text[] end;
+    end if;
     if 'fork' = any(ms) then
       select q into x from jsonb_object_keys(ru -> 'mechs') q where ru -> 'mechs' -> q ->> 'kind' = 'fight' and not q = any(ms) and coalesce((ru -> 'mech_from' ->> q)::int, 1) <= n order by random() limit 1;
       alt := array_remove(ms, 'fork') || x;
     end if;
-    return jsonb_build_object('floor', n, 'ebb', coalesce((w ->> 'ebb_next')::boolean, false), 'mechs', to_jsonb(array_remove(ms, 'fork')), 'alt', case when alt is not null then to_jsonb(alt) end, 'fx', public.world_well_fx_roll(ru, n),
+    return jsonb_build_object('floor', n, 'ebb', coalesce((w ->> 'ebb_next')::boolean, false), 'mechs', to_jsonb(array_remove(ms, 'fork')), 'alt', case when alt is not null then to_jsonb(alt) end, 'fx', gfx,
       'week', (select coalesce(jsonb_agg(q), '[]'::jsonb) from unnest(ms) q where q = any(wkm)));
   end if;
 
