@@ -25,16 +25,19 @@ export function playDialogue(r, fid) {
   const hue = factionColor(fid);
   let i = 0;
   const m = openModal({ title: r.title || '세력', sticky: true, body: `<div class="dlg-box" tabindex="0">
-      <div class="dlg-plate" style="--fc:${hue}"></div><p class="dlg-text"></p>
+      <p class="dlg-band" hidden></p><div class="dlg-plate" style="--fc:${hue}"></div><p class="dlg-text"></p>
       <div class="dlg-foot"><button type="button" class="dlg-arrow dlg-prev" aria-label="이전 줄" title="이전 줄">${DLG_ARROW(true)}</button><small class="dlg-count"></small><button type="button" class="dlg-arrow dlg-next" aria-label="다음 줄" title="다음 줄">${DLG_ARROW(false)}</button></div></div>
       <div class="dlg-end">${r.extra || ''}${r.rank_name ? `<p class="hint good">${icon('flag', 14)} 지금 등급 · <b>${esc(r.rank_name)}</b></p>` : ''}${r.reward ? `<p class="hint">${icon('bag', 14)} 받은 것 · ${esc(r.reward)}</p>` : ''}${r.again ? `<p class="muted small">${esc(r.again)}</p>` : ''}<button class="btn primary" data-dlg-close>닫기</button></div>` });
-  const box = $('.dlg-box', m), plate = $('.dlg-plate', m), text = $('.dlg-text', m), cnt = $('.dlg-count', m), end = $('.dlg-end', m), prev = $('.dlg-prev', m), nextBtn = $('.dlg-next', m);
+  const box = $('.dlg-box', m), band = $('.dlg-band', m), plate = $('.dlg-plate', m), text = $('.dlg-text', m), cnt = $('.dlg-count', m), end = $('.dlg-end', m), prev = $('.dlg-prev', m), nextBtn = $('.dlg-next', m);
   const show = () => {
     const l = lines[i], cut = Array.isArray(l.cut) ? l.cut : null, who = l.s ? (r.cast?.[l.s]?.name || '') + (l.via ? ` · ${l.via}` : '') : '';
     plate.textContent = who; plate.hidden = !who || !!cut;
     const fill = t => esc(fillLine(t)).replace(/\u0001([^\u0002]*)\u0002/g, '<s class="name-broken">$1</s>');
     text.innerHTML = cut ? `<span class="dlg-cut${cut[0] === '다시' ? ' back' : ''}"><small>${fill(cut[0])}</small><b>${fill(cut[1] || '')}</b><span>${fill(cut[2] || '')}</span></span>` : fill(l.t);
     text.classList.toggle('narr', !l.s && !cut); text.classList.toggle('cutline', !!cut);
+    let k = i; while (k >= 0 && !Array.isArray(lines[k].cut)) k--;
+    const away = k >= 0 && lines[k].cut[0] !== '다시' ? lines[k].cut : null;
+    box.classList.toggle('away', !!away); band.hidden = !away || !!cut; band.textContent = away ? [away[1], away[2]].filter(Boolean).join(' · ') : '';
     cnt.textContent = `${i + 1} / ${lines.length}`; prev.disabled = i === 0; nextBtn.disabled = i === lines.length - 1;
     if (i === lines.length - 1) end.classList.add('on');
   };
