@@ -27,8 +27,8 @@ begin
         perform public.world_well_floor(p_run, 'end', jsonb_build_object('result', 'lost', 'line', (w ->> 'floor') || '층에서 덫에 모두 쓰러져 우물을 빠져나왔다.'));
       end if;
     elsif k = 'lure' then
-      update public.world_bijang_runs set well = well || jsonb_build_object('lure', coalesce((well ->> 'lure')::int, 0) + 1) where run_id = p_run;
-      perform public.world_bijang_say(p_run, jsonb_build_array('멀리서 무언가 깨어나는 소리가 났다 — 계단 파수꾼이 세졌다.'));
+      perform public.world_bijang_say(p_run, jsonb_build_array('사방의 물그늘에서 무언가가 우르르 몰려나왔다!'));
+      perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('gk', 'lure'));
     else
       perform public.world_well_floor(p_run, 'curse', jsonb_build_object('uid', p_uid, 'k', k));
     end if;
@@ -243,13 +243,19 @@ begin
   end if;
 
   if p_act = 'call' then
-    if cu ? 'toad' then raise exception '두꺼비 몸으로는 이름을 부를 수 없습니다.'; end if;
-    if r.status <> 'fight' or r.fight_id is null then raise exception '싸움 중에만 이름을 부를 수 있습니다.'; end if;
+    if cu ? 'toad' then raise exception '두꺼비 몸으로는 할 수 없습니다.'; end if;
+    if (r.status <> 'fight' or r.fight_id is null) and ('blur' = any(mon) or 'shadow' = any(mon)) and not coalesce((w ->> 'called')::boolean, false) then
+      update public.world_bijang_runs set well = well || '{"called": true}'::jsonb where run_id = p_run;
+      perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) 동료들의 이름을 또렷이 불렀다. 번진 이름이 다시 맺히고 물그림자가 걷혔다.'));
+      return;
+    end if;
+    if r.status <> 'fight' or r.fight_id is null then raise exception '싸움 중에만 할 수 있습니다.'; end if;
     if not exists (select 1 from public.world_pfights f where f.fight_id = r.fight_id and f.status = 'fight' and f.turn_id = p_uid) then
-      raise exception '내 차례에 이름을 부를 수 있습니다.'; end if;
+      raise exception '내 차례에만 할 수 있습니다.'; end if;
+    if not (ru -> 'sp') ? coalesce(p_arg ->> 'k', 'call') then raise exception '알 수 없는 행동입니다.'; end if;
     update public.world_bijang_runs set well = jsonb_set(well, '{callq}', coalesce(well -> 'callq', '{}'::jsonb) || jsonb_build_object(p_uid::text,
-      (select f.round from public.world_pfights f where f.fight_id = r.fight_id))) where run_id = p_run;
-    perform public.world_pfight_act(r.fight_id, 'guard');
+      jsonb_build_object('r', (select f.round from public.world_pfights f where f.fight_id = r.fight_id), 'k', coalesce(p_arg ->> 'k', 'call')))) where run_id = p_run;
+    perform public.world_pfight_act(r.fight_id, case when coalesce(p_arg ->> 'k', 'call') = 'counter' then 'attack' else 'guard' end);
     return;
   end if;
 

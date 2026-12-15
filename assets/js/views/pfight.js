@@ -167,14 +167,17 @@ function resultHtml(s) {
     `<p class="small">${s.well ? esc(WELL.noLoot) : ok ? '보상은 각자 받았습니다(기록에 적힘).' : ''}</p>${s.bijang ? `<a class="btn small primary" href="#/bijang/${esc(s.bijang)}">${icon('chest', 14)}<span>비장고로</span></a> ` : ''}${s.well ? `<a class="btn small primary" href="#/well/${esc(s.well.run)}">${icon('compass', 14)}<span>우물로</span></a> ` : ''}<a class="btn small" href="#/home">현장으로</a>`);
 }
 
+const SP_ICON = { call: 'chat', back: 'wind', hold: 'eye', counter: 'sword' };
+
 function wellBand(w) {
   const cap = w.curse_cap || 3, cn = w.cursed || 0;
   return `<div class="wl-band"><div class="wl-bhead">${icon('compass', 14)}<span>깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''}</span><span data-tip="우물 기운">${icon('spark', 12)}${w.aura}</span>${w.stance ? `<span data-tip="${esc(`${w.stance.name} · ${WELL.stanceFx(w.stance)}\n${WELL.stancePick}`)}">${icon('shield', 12)}${esc(w.stance.name)}</span>` : ''}<span class="${cn >= cap - 1 ? 'bad' : ''}" data-tip="${esc(`${WELL.curseCap}\n${WELL.curseClear}`)}">${icon('bolt', 12)}${esc(WELL.curseLine(cn, cap))}</span>${w.grow ? `<span class="bad" data-tip="${esc(WELL.grow)}">${icon('flame', 12)}${esc(WELL.growLine(w.grow))}</span>` : ''}<a href="#/well/${esc(w.run)}">우물 보기</a></div>
     ${(w.mechs || []).length || (w.tangles || []).length || (w.cur || []).length ? `<div class="wr-chips static">${(w.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}</span>`).join('')}${(w.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`).join('')}${(w.cur || []).map(c => `<span class="wr-chip curse" data-tip="${esc(`${c.name} · ${c.left}층 남음\n${c.desc || ''}`)}">${esc(c.name)} ${c.left}</span>`).join('')}</div>` : ''}
     ${(w.due || []).map(d => `<p class="wl-due">${icon('bolt', 14)}<span>${esc(d.text)}</span></p>`).join('')}
     ${gmHtml(w)}
+    ${(w.adds || []).length ? `<p class="wl-adds">${icon('bolt', 14)}<span>${(w.adds || []).map(x => `${esc(x.name)} ${x.h}/${x.hp}`).join(' · ')}</span></p>` : ''}
     <div class="wr-hand-row">${(w.hand || []).map(t => toolCard(t, 'wlu', { off: t.used, tag: w.arm?.[t.k] ? '준비됨' : '' })).join('')}
-      ${w.can_call ? `<button type="button" class="wr-tool" id="wl-call" data-tip="내 차례에 공격·방어 대신 동료들의 이름을 부릅니다.">${icon('chat', 22)}<b>이름 부르기</b></button>` : ''}</div></div>`;
+      ${(w.sp || []).map(x => `<button type="button" class="wr-tool" data-wlsp="${esc(x.k)}" data-tip="${esc(x.tip || '')}">${icon(SP_ICON[x.k] || 'spark', 22)}<b>${esc(x.name)}</b></button>`).join('')}</div></div>`;
 }
 
 function gmHtml(w) {
@@ -198,7 +201,7 @@ function gmHtml(w) {
 function bind() {
   const wl = (k, arg = {}) => async () => { await rpc('world_well_act', { p_act: k, p_arg: { run: snap.well.run, ...arg } }); return rpc('world_pfight_snapshot', { p_fight: fid }); };
   $$('[data-wlu]', el).forEach(x => x.onclick = () => run(x, wl('use', { tool: x.dataset.wlu })));
-  const wc = $('#wl-call', el); if (wc) wc.onclick = () => run(wc, wl('call'));
+  $$('[data-wlsp]', el).forEach(x => x.onclick = () => run(x, wl('call', { k: x.dataset.wlsp })));
   const b = $('#pf-begin', el); if (b) b.onclick = () => run(b, () => rpc('world_pfight_begin', { p_fight: fid }));
   const j = $('#pf-join', el); if (j) j.onclick = () => run(j, async () => { const { staminaRetry } = await import('./item.js'); await staminaRetry(() => rpc('world_pfight_join', { p_fight: fid })); return rpc('world_pfight_snapshot', { p_fight: fid }); });
   $$('[data-pf]', el).forEach(x => x.onclick = () => run(x, () => rpc('world_pfight_act', { p_fight: fid, p_action: x.dataset.pf, p_item: null })));

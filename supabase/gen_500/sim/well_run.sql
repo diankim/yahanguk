@@ -234,8 +234,10 @@ begin
   skill_ok := coalesce((pf ->> 'skill_ready')::int, 0) <= coalesce(e.turn_count, 0) + 1 and c.spiritual_power >= 30 and c.job_key <> 'medic';
   reverse_ := 'reverse' = any(kn) and p_pol <> 'none' and public.yh_w_follow(p_pol);
   itm := public.yh_w_heal_item(u, true);
+  if 'seal' = any(kn) or coalesce(mw -> 'cur', '{}'::jsonb) ?| array['bound', 'toad'] then itm := null; end if;
+  if 'mute' = any(kn) then skill_ok := false; end if;
   if c.health < 45 and itm is not null and not reverse_ and not coalesce((mw -> 'arm' ->> 'morph')::boolean, false) then act := 'item';
-  elsif c.job_key = 'medic' and c.health < 60 and pf ->> 'med_used' is null and c.spiritual_power >= 25 and not reverse_ then act := 'skill';
+  elsif c.job_key = 'medic' and c.health < 60 and pf ->> 'med_used' is null and c.spiritual_power >= 25 and not reverse_ and not 'mute' = any(kn) then act := 'skill';
   elsif shown and f.target_id = u and coalesce(f.intent, '') like 'g!%' then act := 'guard';
   elsif p_pol <> 'none' and 'poison' = any(kn) and not coalesce((mw ->> 'cured')::boolean, false) and not 'poison_reverse' = any(tg) and itm is not null
         and c.health < 85 and not coalesce((mw -> 'arm' ->> 'morph')::boolean, false) and public.yh_w_follow(p_pol) then act := 'item';

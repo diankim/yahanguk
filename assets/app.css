@@ -6567,6 +6567,7 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .raid-wrap.playing .raid-members > .panel-body:has(> .mo-anchor) { padding-bottom: 24px !important; }
 }
 .wl-due { display: flex; align-items: center; gap: 6px; margin: 6px 0; padding: 5px 8px; border: 2px solid var(--gold); color: var(--gold); font-weight: 600; font-size: 13px; }
+.wl-adds { display: flex; align-items: center; gap: 6px; margin: 6px 0; padding: 4px 8px; border: 1px solid var(--line); font-size: 12.5px; }
 .wr-chip.fx.good { border-color: var(--ok); color: var(--ok); } .wr-chip.fx.bad { border-color: var(--bad); color: var(--bad); }
 .wr-gname { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: calc(11px * var(--fz, 1)); line-height: 1.2; pointer-events: none; }
 .wr-gname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; } .wr-gname small { font-weight: 700; }

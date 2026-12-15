@@ -307,7 +307,13 @@ begin
       insert into public.world_pfight_members(fight_id, owner_id, name) select fid, u, c.character_name from public.world_characters c where c.owner_id = u;
     end loop;
     insert into public.world_bijang_fights(fight_id, run_id, room) values (fid, p_run, coalesce((w ->> 'floor')::int, 0));
-    update public.world_bijang_runs set status = 'fight', fight_id = fid, well = w || jsonb_build_object('phase', 'fight', 'fought', true, 'lure', 0) - 'pick', updated_at = now() where run_id = p_run;
+    if gk = 'lure' then
+      w := w || jsonb_build_object('lured', jsonb_build_object('phase', w -> 'phase', 'fought', coalesce((w ->> 'fought')::boolean, false)),
+        'adds', jsonb_build_object('kind', 'lure', 'r', 1, 'age', 0, 'list', (select coalesce(jsonb_agg(jsonb_build_object('name', q.monster_name, 'h', hp / 2, 'hp', hp / 2, 'dmg', round(v_atk * (ru -> 'adds' ->> 'lure_atk')::numeric / 100))), '[]'::jsonb)
+          from (select x.monster_name from public.world_region_monsters x where abs(x.min_level - lv) <= (ru -> 'pool' ->> 'span')::int and x.role in ('common', 'main') and x.monster_id <> mon.monster_id
+            order by random() limit (ru -> 'adds' ->> 'lure_min')::int + floor(random() * ((ru -> 'adds' ->> 'lure_max')::int - (ru -> 'adds' ->> 'lure_min')::int + 1))::int) q)));
+    end if;
+    update public.world_bijang_runs set status = 'fight', fight_id = fid, well = w || jsonb_build_object('phase', 'fight', 'fought', gk <> 'lure' or coalesce((w ->> 'fought')::boolean, false)) - 'pick', updated_at = now() where run_id = p_run;
     perform public.world_pfight_start(fid, true);
     insert into public.world_notifications(user_id, kind, title, content, payload)
     select b.owner_id, 'well', '깊은 우물 · ' || coalesce(w ->> 'floor', '?') || '층', mon.monster_name || '이(가) 길을 막았습니다. 싸움 화면으로 가세요.', jsonb_build_object('run_id', p_run, 'fight_id', fid)
@@ -343,6 +349,12 @@ begin
       perform public.world_bijang_say(p_run, jsonb_build_array(f.monster_name || '이(가) 물속에서 다시 일어섰다! 마지막에 몰아치지 못했다(' || (w ->> 'revived') || '번째).'));
       perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('boss', (w ->> 'boss')::boolean, 'mon', f.monster_id,
         'hp_pct', case when 'drought' = any(ms) then (num ->> 'revive_dry_hp')::int else (num ->> 'revive_hp')::int end));
+      return null;
+    end if;
+    if w ? 'lured' then
+      update public.world_bijang_runs set well = (w - 'lured' - 'adds') || jsonb_build_object('phase', w -> 'lured' -> 'phase', 'fought', w -> 'lured' -> 'fought'),
+        status = 'room', fight_id = null, updated_at = now() where run_id = p_run;
+      perform public.world_bijang_say(p_run, jsonb_build_array('덫에 몰려든 무리를 모두 물리쳤다.'));
       return null;
     end if;
     if coalesce((w -> 'chest' ->> 'mimic')::boolean, false) then

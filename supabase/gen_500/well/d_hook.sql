@@ -3,7 +3,7 @@ create or replace function public.world_well_hook(p_fight uuid, p_uid uuid, p_st
 declare rid uuid; w jsonb; mw jsonb; ru jsonb; num jsonb; mon text[]; a text; lines jsonb := '[]'::jsonb; nm text; f public.world_pfights%rowtype;
   rr jsonb; hb int; sb int; hp int; sp int; mh int; mb int; dm int; tk int; aura int; job text; push uuid; arm jsonb; d int; tg jsonb; tools jsonb; shown boolean;
   tg_on text[]; xd int := 0; cur jsonb; ps int; sf int; st jsonb; sx int; atk int; tgt uuid; hasd boolean; hash boolean;
-  g jsonb; gk2 text; gp jsonb; gacts jsonb; gok boolean; gd int; ga int; gself int := 0; gdm int; glast uuid; jr jsonb; gmv jsonb; see boolean; pm2 record; gfog boolean; gh boolean := false; hs jsonb; gwn text;
+  g jsonb; gk2 text; gp jsonb; gacts jsonb; gok boolean; gd int; ga int; gself int := 0; gdm int; glast uuid; jr jsonb; gmv jsonb; see boolean; pm2 record; ad jsonb; ai int; spk text; gfog boolean; gh boolean := false; hs jsonb; gwn text;
 begin
   select b.run_id into rid from public.world_bijang_fights b join public.world_bijang_runs r on r.run_id = b.run_id where b.fight_id = p_fight and r.kind = 'well';
   if rid is null then return case when p_stage = 'view' then p_ctx end; end if;
@@ -56,7 +56,8 @@ begin
           from jsonb_each_text(coalesce(mw -> 'cur', '{}'::jsonb)) cz),
         'due', (select coalesce(jsonb_agg(jsonb_build_object('k', d.k, 'text', d.t)), '[]'::jsonb) from (select 'collapse' k, '이번 라운드에 바닥이 꺼진다 — 「방어」로 버텨야 한다.' t, (num ->> 'collapse_every')::int e union all select 'suffocate', '이번 라운드에 숨이 막힌다 — 「방어」나 「물품」으로 숨을 골라야 한다.', (num ->> 'breath_every')::int) d
           where d.k = any(mon) and coalesce((select x.round from public.world_pfights x where x.fight_id = p_fight), 0) % d.e = 0),
-        'can_call', true,
+        'can_call', true, 'adds', (select jsonb_agg(jsonb_build_object('name', x ->> 'name', 'h', greatest(0, (x ->> 'h')::int), 'hp', (x ->> 'hp')::int)) from jsonb_array_elements(coalesce(w -> 'adds' -> 'list', '[]'::jsonb)) x),
+        'sp', (select jsonb_agg(jsonb_build_object('k', z.key, 'name', z.value ->> 'name', 'tip', z.value ->> 'tip')) from jsonb_each(ru -> 'sp') z),
         'at', w -> 'at', 'gm', gmv, 'grow', coalesce((w ->> 'grow')::int, 0), 'stance', case when hs is not null then (hs - 'no') || jsonb_build_object('k', w ->> 'stance') end,
         'cursed', (select count(distinct z) from public.world_bijang_members b, jsonb_object_keys(coalesce(b.well -> 'cur', '{}'::jsonb)) z where b.run_id = rid and b.entered and b.well ->> 'out' is null),
         'curse_cap', (ru -> 'curse_cap' ->> 'n')::int,
@@ -87,6 +88,7 @@ begin
         when 'tgt' then g ->> 'tgt' is null or not exists (select 1 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null and pm.owner_id::text = g ->> 'tgt')
           or exists (select 1 from jsonb_each(coalesce(g -> 'acts', '{}'::jsonb)) ra, jsonb_each_text(ra.value) v where ra.key::int between ga and gd and v.key = g ->> 'tgt' and (gp -> 'need' -> 'acts') ? v.value)
         when 'call' then coalesce((g ->> 'called')::int, 0) between ga and gd
+        when 'adds' then true
         when 'doom' then coalesce((g ->> 'called')::int, 0) between ga and gd or g ->> 'tgt' is null
           or not exists (select 1 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null and pm.owner_id::text = g ->> 'tgt')
           or coalesce((select c.health from public.world_characters c where c.owner_id::text = g ->> 'tgt'), 0) >= 100
@@ -218,17 +220,51 @@ begin
         else '【' || (gp ->> 'name') || '】 ' || case when f.round >= (g ->> 'due')::int then gp ->> 'due' else gp ->> 'tell' end
           || case when gk2 = 'wash' then ' (' || coalesce((select pm.name from public.world_pfight_members pm where pm.fight_id = p_fight and pm.owner_id::text = g ->> 'tgt'), '?') || ')' else '' end end);
       g := g || jsonb_build_object('said', f.round);
+      if gp -> 'need' ->> 't' = 'adds' and f.round = (g ->> 'at')::int and not w ? 'adds' then
+        ad := jsonb_build_object('kind', gk2, 'r', f.round, 'age', 0, 'list', (select jsonb_agg(jsonb_build_object('name', ru -> 'adds' ->> 'boss_name',
+            'h', round(f.max_hp * (ru -> 'adds' ->> 'hp_pct')::numeric / 100), 'hp', round(f.max_hp * (ru -> 'adds' ->> 'hp_pct')::numeric / 100), 'dmg', (ru -> 'adds' ->> 'dmg')::int))
+          from generate_series(1, (select count(*)::int from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null) + (ru -> 'adds' ->> 'n_extra')::int)));
+        w := w || jsonb_build_object('adds', ad);
+        update public.world_bijang_runs set well = well || jsonb_build_object('adds', ad) where run_id = rid;
+      end if;
+    end if;
+    if w ? 'adds' and (w -> 'adds' ->> 'r')::int < f.round then
+      ad := w -> 'adds'; ai := coalesce((ad ->> 'age')::int, 0) + 1;
+      if ad ->> 'kind' <> 'lure' and ai >= (ru -> 'adds' ->> 'limit')::int then
+        lines := lines || jsonb_build_array(replace(replace(ru -> 'adds' ->> case when ad ->> 'kind' = 'adds_wipe' then 'wipe_line' else 'boom_line' end,
+          '{name}', ru -> 'adds' ->> 'boss_name'), '{n}', jsonb_array_length(ad -> 'list')::text));
+        for pm2 in select pm.owner_id from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null loop
+          perform public.world_well_floor(rid, 'hurt', jsonb_build_object('uid', pm2.owner_id, 'dmg', case when ad ->> 'kind' = 'adds_wipe' then 999
+            else round(jsonb_array_length(ad -> 'list') * (ru -> 'adds' ->> 'boom')::numeric * case when (w ->> 'floor')::int >= (ru -> 'roster' ->> 'deep')::int then (ru -> 'roster' ->> 'deep_mul')::numeric else 1 end) end));
+        end loop;
+        w := w - 'adds';
+        update public.world_bijang_runs set well = well - 'adds' where run_id = rid;
+      else
+        for gmv in select x from jsonb_array_elements(ad -> 'list') x loop
+          select pm.owner_id, pm.name into pm2 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null order by random() limit 1;
+          exit when pm2.owner_id is null;
+          lines := lines || jsonb_build_array(replace(replace(ru -> 'adds' ->> 'bite', '{n}', gmv ->> 'name'), '{tgt}', pm2.name));
+          perform public.world_well_floor(rid, 'hurt', jsonb_build_object('uid', pm2.owner_id, 'dmg', round((gmv ->> 'dmg')::numeric
+            * case when (w ->> 'floor')::int >= (ru -> 'roster' ->> 'deep')::int and ad ->> 'kind' <> 'lure' then (ru -> 'roster' ->> 'deep_mul')::numeric else 1 end)));
+        end loop;
+        ad := ad || jsonb_build_object('r', f.round, 'age', ai);
+        w := w || jsonb_build_object('adds', ad);
+        update public.world_bijang_runs set well = well || jsonb_build_object('adds', ad) where run_id = rid;
+      end if;
     end if;
     if coalesce((arm ->> 'morph')::boolean, false) and a = 'item' then a := 'attack'; lines := lines || jsonb_build_array(nm || ' · 요괴 모습이라 물품을 쥘 수 없다 — 대신 덤벼들었다.'); end if;
     if cur ? 'toad' and f.round > (num ->> 'toad_rounds')::int then
       update public.world_bijang_members set well = well || jsonb_build_object('cur', (well -> 'cur') - 'toad') where run_id = rid and owner_id = p_uid;
       lines := lines || jsonb_build_array(nm || ' · 싸움 열기에 두꺼비 껍질이 벗겨져 제 몸으로 돌아왔다.'); cur := cur - 'toad';
     end if;
-    if (w -> 'callq' ->> p_uid::text)::int = f.round and not cur ? 'toad' then
-      a := 'call'; lines := lines || jsonb_build_array(nm || ' · 동료들의 이름을 또렷이 불렀다.');
-      update public.world_bijang_runs set well = (well #- array['callq', p_uid::text]) || case when 'blur' = any(mon) or 'shadow' = any(mon) then '{"called": true}'::jsonb else '{}'::jsonb end where run_id = rid;
-      if 'blur' = any(mon) or 'shadow' = any(mon) then w := w || '{"called": true}'::jsonb; end if;
-      if g is not null and not coalesce((g ->> 'clear')::boolean, false) and f.round between (g ->> 'at')::int and (g ->> 'due')::int then g := g || jsonb_build_object('called', f.round); end if;
+    perform set_config('yh.well_ctr', '', true);
+    if (w -> 'callq' -> p_uid::text ->> 'r')::int = f.round and not cur ? 'toad' then
+      spk := w -> 'callq' -> p_uid::text ->> 'k';
+      a := spk; lines := lines || jsonb_build_array(nm || ' · ' || (ru -> 'sp' -> spk ->> 'line'));
+      update public.world_bijang_runs set well = (well #- array['callq', p_uid::text]) || case when spk = 'call' and ('blur' = any(mon) or 'shadow' = any(mon)) then '{"called": true}'::jsonb else '{}'::jsonb end where run_id = rid;
+      if spk = 'call' and ('blur' = any(mon) or 'shadow' = any(mon)) then w := w || '{"called": true}'::jsonb; end if;
+      if spk = 'call' and g is not null and not coalesce((g ->> 'clear')::boolean, false) and f.round between (g ->> 'at')::int and (g ->> 'due')::int then g := g || jsonb_build_object('called', f.round); end if;
+      if spk = 'counter' then perform set_config('yh.well_ctr', '1', true); end if;
     end if;
     if cur ? 'toad' and a in ('attack', 'skill', 'item') then a := 'guard'; lines := lines || jsonb_build_array(nm || ' · 두꺼비 몸이라 개굴거릴 뿐 — 버티기만 했다.');
     elsif cur ? 'bound' and a = 'item' then a := 'guard'; lines := lines || jsonb_build_array(nm || ' · 손이 묶여 물품을 쥘 수 없다 — 버티기만 했다.'); end if;
@@ -252,7 +288,7 @@ begin
       update public.world_bijang_runs set well = jsonb_set(well, '{gm}', g) where run_id = rid;
       perform set_config('yh.well_hold', '1', true);
     end if;
-    return jsonb_build_object('act', case when a = 'call' then 'guard' else a end, 'lines', lines);
+    return jsonb_build_object('act', case when a in ('call', 'back', 'hold') then 'guard' when a = 'counter' then 'attack' else a end, 'lines', lines);
   end if;
   if p_stage = 'post' then
     rr := p_ctx -> 'r';
@@ -298,6 +334,28 @@ begin
     if dm > 0 and ('weakn' = any(mon) or cur ? 'frail' or 'swift' = any(mon) or coalesce((mw -> 'buf' ->> 'might')::int, 0) >= (w ->> 'floor')::int) then
       d := round(dm * ((case when 'weakn' = any(mon) then 0.25 else 0 end) + (case when cur ? 'frail' then 0.3 else 0 end) - (case when 'swift' = any(mon) then 0.2 else 0 end)
         - (case when coalesce((mw -> 'buf' ->> 'might')::int, 0) >= (w ->> 'floor')::int then (ru -> 'tools' -> 'might' ->> 'pct')::numeric / 100 else 0 end))); mh := greatest(case when gh then 1 else 0 end, least(f.max_hp, mh + d)); dm := dm - d;
+    end if;
+    if dm > 0 and current_setting('yh.well_ctr', true) = '1' then
+      perform set_config('yh.well_ctr', '', true);
+      d := round(dm * (ru -> 'sp' -> 'counter' ->> 'cut')::numeric / 100); mh := least(f.max_hp, mh + d); dm := dm - d;
+    end if;
+    select r2.well into w from public.world_bijang_runs r2 where r2.run_id = rid;
+    if dm > 0 and a in ('attack', 'skill') and jsonb_array_length(coalesce(w -> 'adds' -> 'list', '[]'::jsonb)) > 0 then
+      ad := w -> 'adds'; gmv := ad -> 'list' -> 0; mh := mb;
+      gmv := gmv || jsonb_build_object('h', (gmv ->> 'h')::int - dm); dm := 0;
+      if (gmv ->> 'h')::int <= 0 then
+        ad := jsonb_set(ad, '{list}', (ad -> 'list') - 0);
+        lines := lines || jsonb_build_array(nm || ' · ' || replace(replace(ru -> 'adds' ->> 'down', '{name}', gmv ->> 'name'), '{n}', jsonb_array_length(ad -> 'list')::text));
+      else
+        ad := jsonb_set(ad, '{list,0}', gmv);
+        lines := lines || jsonb_build_array(nm || ' · ' || replace(ru -> 'adds' ->> 'block', '{name}', gmv ->> 'name'));
+      end if;
+      if jsonb_array_length(ad -> 'list') = 0 then
+        lines := lines || jsonb_build_array(ru -> 'adds' ->> 'clear');
+        update public.world_bijang_runs set well = well - 'adds' where run_id = rid;
+      else
+        update public.world_bijang_runs set well = well || jsonb_build_object('adds', ad) where run_id = rid;
+      end if;
     end if;
     if dm > 0 and cur ? 'small' then
       d := round(dm * (num ->> 'small')::numeric / 100); mh := least(f.max_hp, mh + d); dm := dm - d;
