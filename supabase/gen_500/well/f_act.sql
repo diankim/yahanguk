@@ -245,7 +245,7 @@ begin
   if p_act = 'call' then
     j := (select f.round from public.world_pfights f where f.fight_id = r.fight_id);
     t := w -> 'gm';
-    ok := r.status = 'fight' and jsonb_typeof(t) = 'object' and not coalesce((t ->> 'clear')::boolean, false) and (t -> 'list' ->> (t ->> 'i')::int = 'name' or ru -> 'gm' -> (t -> 'list' ->> (t ->> 'i')::int) -> 'need' ->> 't' = 'call')
+    ok := r.status = 'fight' and jsonb_typeof(t) = 'object' and not coalesce((t ->> 'clear')::boolean, false) and (t -> 'list' ->> (t ->> 'i')::int = 'name' or ru -> 'gm' -> (t -> 'list' ->> (t ->> 'i')::int) -> 'need' ->> 't' in ('call', 'doom'))
       and j between (t ->> 'at')::int and (t ->> 'due')::int and coalesce((t ->> 'called')::int, 0) < (t ->> 'at')::int;
     if cu ? 'toad' then raise exception '두꺼비 몸으로는 이름을 부를 수 없습니다.'; end if;
     if not ok and (r.status <> 'fight' or not ('blur' = any(mon) or 'shadow' = any(mon)) or coalesce((w ->> 'called')::boolean, false)) then

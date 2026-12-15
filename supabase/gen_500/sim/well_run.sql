@@ -137,7 +137,7 @@ begin
   select job_key, health into j, hp from public.world_characters where owner_id = u;
   tank := public.yh_bot_role(j) = 'tank';
   if p_pol = 'none' then return 0; end if;
-  if r.status = 'fight' and jsonb_typeof(w -> 'gm') = 'object' and not coalesce((w -> 'gm' ->> 'clear')::boolean, false) and w -> 'gm' -> 'list' ->> (w -> 'gm' ->> 'i')::int = 'name'
+  if r.status = 'fight' and jsonb_typeof(w -> 'gm') = 'object' and not coalesce((w -> 'gm' ->> 'clear')::boolean, false) and (w -> 'gm' -> 'list' ->> (w -> 'gm' ->> 'i')::int = 'name' or public.world_well_rules() -> 'gm' -> (w -> 'gm' -> 'list' ->> (w -> 'gm' ->> 'i')::int) -> 'need' ->> 't' = 'call')
      and coalesce((w -> 'gm' ->> 'called')::int, 0) < (w -> 'gm' ->> 'at')::int and not coalesce(mw -> 'cur', '{}'::jsonb) ? 'toad'
      and (select f.round from public.world_pfights f where f.fight_id = r.fight_id) between (w -> 'gm' ->> 'at')::int and (w -> 'gm' ->> 'due')::int
      and (not ('fog' = any(public.world_well_on(w)) and not coalesce((w ->> 'shown')::boolean, false) and not coalesce((w ->> 'reveal')::boolean, false))
@@ -173,6 +173,11 @@ begin
       when 'fan' then 'poison' = any(kn) or 'suffocate' = any(kn) or coalesce(mw -> 'cur', '{}'::jsonb) ? 'heavy'
       when 'water' then w ->> 'phase' in ('lock') or (w ->> 'phase' = 'trap' and not coalesce((w -> 'trap' ->> 'lit')::boolean, false) and not 'thread' = any(hand))
       when 'cake' then (hp < 45 and r.status = 'fight') or coalesce(mw -> 'cur', '{}'::jsonb) ? 'small'
+      when 'might' then boss and r.status = 'fight' and coalesce((mw -> 'buf' ->> 'might')::int, 0) < (w ->> 'floor')::int
+      when 'steel' then boss and r.status = 'fight' and coalesce((mw -> 'buf' ->> 'steel')::int, 0) < (w ->> 'floor')::int
+      when 'spring' then r.status = 'fight' and hp < 50 and coalesce((arm ->> 'spring')::int, 0) = 0
+      when 'clearw' then (select count(*) from jsonb_array_elements_text(coalesce(w -> 'fx', '[]'::jsonb)) z
+        where not coalesce((public.world_well_rules() -> 'floorfx' -> z ->> 'good')::boolean, false) and not coalesce(w -> 'off', '[]'::jsonb) ? z) >= 2
       when 'rope' then (hp < 35 and r.status = 'fight') or ('revive' = any(on_) and r.status = 'fight') or (w ->> 'phase' = 'bridge' and not coalesce((w -> 'pz' ->> 'lit')::boolean, false) and not coalesce((w -> 'pz' ->> 'tied')::boolean, false))
       else false end;
     if want and public.yh_w_follow(p_pol) then
@@ -205,9 +210,16 @@ begin
   return 0;
 end $f$;
 
+create or replace function public.yh_w_pickact(na jsonb, skill_ok boolean, itm text, mo boolean) returns text language sql stable as $f$
+  select x from jsonb_array_elements_text(na) with ordinality z(x, o)
+   where x in ('guard', 'attack') or (x = 'skill' and skill_ok) or (x = 'item' and itm is not null and not mo)
+   order by o limit 1
+$f$;
+
 create or replace function public.yh_w_choose(p_run uuid, fid uuid, u uuid, p_pol text) returns jsonb language plpgsql as $f$
 declare w jsonb; f public.world_pfights%rowtype; c public.world_characters%rowtype; e public.world_active_encounters%rowtype; kn text[]; tg text[]; mw jsonb; act text := 'attack'; itm text;
   tank boolean; shown boolean; used jsonb; reverse_ boolean; skill_ok boolean; pf jsonb; gm jsonb; gk text; lockact boolean := false; see boolean;
+  nd jsonb; nt text; na jsonb; dacts jsonb; mo boolean;
 begin
   select well into w from public.world_bijang_runs where run_id = p_run;
   select * into f from public.world_pfights where fight_id = fid;
@@ -240,6 +252,25 @@ begin
     elsif see and gk = 'still' and f.round = (gm ->> 'due')::int and act in ('attack', 'skill') then act := 'guard'; lockact := true;
     elsif see and gk = 'wash' and gm ->> 'tgt' = u::text and f.round between (gm ->> 'at')::int and (gm ->> 'due')::int and coalesce((gm ->> 'washed')::int, 0) < (gm ->> 'at')::int
       and itm is not null and not coalesce((mw -> 'arm' ->> 'morph')::boolean, false) and not coalesce(mw -> 'cur', '{}'::jsonb) ? 'bound' then act := 'item'; lockact := true;
+    elsif see and (public.world_well_rules() -> 'gm' -> gk) ? 'need' then
+      nd := public.world_well_rules() -> 'gm' -> gk -> 'need';
+      nt := nd ->> 't'; na := coalesce(nd -> 'acts', '[]'::jsonb); mo := coalesce((mw -> 'arm' ->> 'morph')::boolean, false);
+      if nt = 'tgt' and gm ->> 'tgt' = u::text and f.round between (gm ->> 'at')::int and (gm ->> 'due')::int then
+        if not na ? act then act := coalesce(public.yh_w_pickact(na, skill_ok, itm, mo), act); end if; lockact := true;
+      elsif nt = 'tgt_not' and gm ->> 'tgt' = u::text and f.round = (gm ->> 'due')::int then
+        if na ? act then act := coalesce(public.yh_w_pickact('["attack", "skill", "item", "guard"]'::jsonb - array(select jsonb_array_elements_text(na)), skill_ok, itm, mo), act); end if; lockact := true;
+      elsif f.round = (gm ->> 'due')::int and nt in ('any', 'none', 'all', 'half') then
+        dacts := coalesce(gm -> 'acts' -> (gm ->> 'due'), '{}'::jsonb);
+        if nt = 'any' then
+          if not na ? act and not exists (select 1 from jsonb_each_text(dacts) v where na ? v.value) then act := coalesce(public.yh_w_pickact(na, skill_ok, itm, mo), act); end if;
+        elsif nt = 'none' then
+          if na ? act then act := coalesce(public.yh_w_pickact('["guard", "attack", "skill", "item"]'::jsonb - array(select jsonb_array_elements_text(na)), skill_ok, itm, mo), act); end if;
+        elsif not na ? act then act := coalesce(public.yh_w_pickact(na, skill_ok, itm, mo), act);
+        end if;
+        lockact := true;
+      elsif f.round < (gm ->> 'due')::int and na ? 'skill' and not na ? 'attack' and act = 'skill' and nt in ('any', 'half', 'all') then
+        act := 'attack';
+      end if;
     end if;
   end if;
   if not lockact and p_pol <> 'none' and 'echo' = any(kn) and public.yh_w_follow(p_pol) then
@@ -259,6 +290,7 @@ declare n int := array_length(p_ids, 1); u uuid; pid uuid; rid uuid; r public.wo
   secs numeric := 0; fsecs numeric := 0; cur_floor int := -1; turns int := 0; floors int := 0; ch jsonb; m record; t0 jsonb; tok0 int; tok1 int; inv0 int; inv1 int;
   deaths jsonb := '[]'::jsonb; fmech jsonb := '{}'::jsonb; start_floor int; stall int := 0; last text; sig text; cnt jsonb := '{}'::jsonb; k text; hand text[]; best text; worst text; offer text[];
   mx jsonb; cell int; safe int[]; lit boolean; hint int; done_floor text := ''; ended text; tries int; dead_why text; fd jsonb; lastlog jsonb;
+  mem jsonb := '{}'::jsonb; pend text; pend_hp int; hpnow int; ru jsonb := public.world_well_rules(); opener uuid; ohp int;
 begin
   perform setseed(p_seed);
   perform set_config('yh.sim', '1', false);
@@ -417,7 +449,50 @@ begin
         coalesce((cnt ->> ('mimic_' || k || case when lit then '_lit' else '' end || case when (w -> 'mimic' ->> 'is')::boolean then '_is' else '_no' end))::int, 0) + 1);
       err := public.yh_w_try(r.leader_id, k, jsonb_build_object('run', rid));
       secs := secs + 4;
+    elsif w ->> 'phase' = 'pick' then
+      for m in select b.owner_id from public.world_bijang_members b where b.run_id = rid and b.entered and b.well ->> 'out' is null order by b.joined_at loop
+        perform public.yh_w_tools(rid, m.owner_id, p_pol, fsecs);
+      end loop;
+      perform public.yh_w_untie(rid, p_pol);
+      select well into w from public.world_bijang_runs where run_id = rid;
+      if p_pol = 'none' or not public.yh_w_follow(p_pol) then
+        select (g ->> 'i')::int, g ->> 'name' into cell, pend from jsonb_array_elements(w -> 'pick') g order by random() limit 1;
+      else
+        select (g ->> 'i')::int, g ->> 'name' into cell, pend from jsonb_array_elements(w -> 'pick') g
+         order by coalesce((g ->> 'pre')::boolean, false), coalesce((mem ->> (g ->> 'name'))::numeric, (select avg(v::numeric) from jsonb_each_text(mem) z(kk, v)), 20) + random() * 12 limit 1;
+      end if;
+      select coalesce(sum(case when c.downed_at is null then c.health else 0 end), 0) into pend_hp from public.world_characters c join public.world_bijang_members b on b.owner_id = c.owner_id
+        where b.run_id = rid and b.entered and b.well ->> 'out' is null;
+      err := public.yh_w_try(u, 'guard', jsonb_build_object('run', rid, 'i', cell));
+      if err is not null then res := coalesce(res, '{}') || jsonb_build_object('pick_err', err); pend := null; end if;
+      cnt := cnt || jsonb_build_object('picks', coalesce((cnt ->> 'picks')::int, 0) + 1);
+      secs := secs + 4;
+    elsif w ->> 'phase' = 'chest' and jsonb_typeof(w -> 'chest') = 'object' and not coalesce((w -> 'chest' ->> 'open')::boolean, false) then
+      if pend is not null then
+        select coalesce(sum(case when c.downed_at is null then c.health else 0 end), 0) into hpnow from public.world_characters c join public.world_bijang_members b on b.owner_id = c.owner_id
+          where b.run_id = rid and b.entered and b.well ->> 'out' is null;
+        mem := mem || jsonb_build_object(pend, greatest(0, pend_hp - hpnow)); pend := null;
+      end if;
+      for m in select b.owner_id from public.world_bijang_members b where b.run_id = rid and b.entered and b.well ->> 'out' is null order by b.joined_at loop
+        perform public.yh_w_tools(rid, m.owner_id, p_pol, fsecs);
+      end loop;
+      select c.owner_id, c.health into opener, ohp from public.world_characters c join public.world_bijang_members b on b.owner_id = c.owner_id
+        where b.run_id = rid and b.entered and b.well ->> 'out' is null and c.downed_at is null order by c.health desc limit 1;
+      k := w -> 'chest' ->> 'tier';
+      if p_pol = 'none' then k := 'chest_open';
+      elsif not public.yh_w_follow(p_pol) then k := case when random() < 0.5 then 'chest_open' else 'chest_skip' end;
+      elsif k = 'gold' then k := case when ohp >= 60 then 'chest_open' else 'chest_skip' end;
+      else k := 'chest_open'; end if;
+      err := public.yh_w_try(coalesce(opener, u), k, jsonb_build_object('run', rid));
+      cnt := cnt || jsonb_build_object(k || '_' || (w -> 'chest' ->> 'tier'), coalesce((cnt ->> (k || '_' || (w -> 'chest' ->> 'tier')))::int, 0) + 1);
+      if err is not null then res := coalesce(res, '{}') || jsonb_build_object('chest_err', err); end if;
+      secs := secs + 4;
     elsif w ->> 'phase' in ('chest', 'rest') then
+      if pend is not null then
+        select coalesce(sum(case when c.downed_at is null then c.health else 0 end), 0) into hpnow from public.world_characters c join public.world_bijang_members b on b.owner_id = c.owner_id
+          where b.run_id = rid and b.entered and b.well ->> 'out' is null;
+        mem := mem || jsonb_build_object(pend, greatest(0, pend_hp - hpnow)); pend := null;
+      end if;
       perform public.yh_w_untie(rid, p_pol);
       for m in select b.owner_id from public.world_bijang_members b where b.run_id = rid and b.entered and b.well ->> 'out' is null order by b.joined_at loop
         for i in 1 .. 4 loop
@@ -425,11 +500,11 @@ begin
           exit when jsonb_typeof(mx -> 'offer') is distinct from 'array';
           offer := array(select jsonb_array_elements_text(mx -> 'offer'));
           hand := array(select jsonb_array_elements_text(coalesce(mx -> 'hand', '[]'::jsonb)));
-          select x into best from unnest(offer) x where not x = any(hand) or x in ('feather', 'cake', 'water', 'rope', 'bell', 'morph') order by public.yh_w_toolrank(x) limit 1;
+          select x into best from unnest(offer) x where (select count(*) from unnest(hand) h where h = x) < (ru ->> 'stack')::int order by public.yh_w_toolrank(x), random() limit 1;
           select x into worst from unnest(hand) x order by public.yh_w_toolrank(x) desc limit 1;
           if p_pol = 'none' or best is null or not public.yh_w_follow(p_pol) then
             err := public.yh_w_try(m.owner_id, 'pass', jsonb_build_object('run', rid));
-          elsif array_length(hand, 1) is null or array_length(hand, 1) < 5 then
+          elsif array_length(hand, 1) is null or array_length(hand, 1) < (ru ->> 'slots')::int then
             err := public.yh_w_try(m.owner_id, 'pick', jsonb_build_object('run', rid, 'tool', best));
           elsif public.yh_w_toolrank(best) < public.yh_w_toolrank(worst) then
             err := public.yh_w_try(m.owner_id, 'pick', jsonb_build_object('run', rid, 'tool', best, 'drop', worst));

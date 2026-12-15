@@ -138,7 +138,7 @@ create or replace function public.yh_w_follow(p_pol text) returns boolean langua
 $f$;
 
 create or replace function public.yh_w_toolrank(k text) returns int language sql immutable as $f$
-  select coalesce(array_position(array['feather', 'lamp', 'fan', 'mirror', 'echo', 'water', 'channel', 'incense', 'thread', 'breath', 'stake', 'bell', 'morph', 'rope', 'cake', 'double'], k), 99)
+  select coalesce(array_position(array['feather', 'might', 'steel', 'clearw', 'lamp', 'fan', 'mirror', 'echo', 'water', 'channel', 'incense', 'thread', 'breath', 'stake', 'bell', 'morph', 'rope', 'spring', 'cake', 'double'], k), 99)
 $f$;
 
 create or replace function public.yh_w_heal_item(u uuid, p_fight boolean) returns text language sql stable as $f$

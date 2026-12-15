@@ -263,7 +263,7 @@ begin
        * (select count(*) from public.world_monster_gimmicks g where g.kind_key = x.kind and (dep -> 'gim_types') ? g.gtype) else 0 end) limit 1;
     sn := null;
     if gk in ('elite', 'boss') then
-      sn := coalesce(p_arg -> 'sigd', public.world_well_sigs(ru, mon.monster_name, n, rk = 'guardian'));
+      sn := coalesce(nullif(p_arg -> 'sigd', 'null'::jsonb), public.world_well_sigs(ru, mon.monster_name, n, rk = 'guardian'));
       gl := sn -> 'list';
       gkc := (ru -> 'gk' -> gk) || jsonb_build_object('limit', 2 * jsonb_array_length(gl) + (ru -> 'gk' -> gk ->> 'limit')::int - 2);
     elsif ru -> 'gk' ? gk then
@@ -272,7 +272,7 @@ begin
     end if;
     if gl is null or jsonb_array_length(gl) = 0 then w := w - 'gm';
     else
-      w := w || jsonb_build_object('gm', jsonb_build_object('kind', gk, 'list', gl, 'i', 0, 'at', 1, 'due', 2, 'limit', (gkc ->> 'limit')::int, 'done', 0, 'acts', '{}'::jsonb,
+      w := w || jsonb_build_object('gm', jsonb_build_object('kind', gk, 'list', gl, 'i', 0, 'at', 1, 'due', 1 + coalesce((ru -> 'gm' -> (gl ->> 0) ->> 'span')::int, 1), 'limit', (gkc ->> 'limit')::int, 'done', 0, 'acts', '{}'::jsonb,
         'pas', sn ->> 'pas', 'tgt', case when gl ->> 0 = 'wash' or coalesce((ru -> 'gm' -> (gl ->> 0) ->> 'tgt')::boolean, false) then mates[1 + floor(random() * array_length(mates, 1))::int] end));
     end if;
     lv := (ru ->> 'mlv')::int;

@@ -88,6 +88,9 @@ begin
         when 'tgt' then g ->> 'tgt' is null or not exists (select 1 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null and pm.owner_id::text = g ->> 'tgt')
           or exists (select 1 from jsonb_each(coalesce(g -> 'acts', '{}'::jsonb)) ra, jsonb_each_text(ra.value) v where ra.key::int between ga and gd and v.key = g ->> 'tgt' and (gp -> 'need' -> 'acts') ? v.value)
         when 'call' then coalesce((g ->> 'called')::int, 0) between ga and gd
+        when 'doom' then coalesce((g ->> 'called')::int, 0) between ga and gd or g ->> 'tgt' is null
+          or not exists (select 1 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null and pm.owner_id::text = g ->> 'tgt')
+          or coalesce((select c.health from public.world_characters c where c.owner_id::text = g ->> 'tgt'), 0) >= 100
         when 'half' then (select count(*) from jsonb_each_text(gacts) v where (gp -> 'need' -> 'acts') ? v.value) * 2
           >= (select count(*) from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null)
         when 'tgt_not' then g ->> 'tgt' is null or not exists (select 1 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null and pm.owner_id::text = g ->> 'tgt')
@@ -130,7 +133,7 @@ begin
     end if;
     g := g || jsonb_build_object('judged', gd);
     if not coalesce((g ->> 'clear')::boolean, false) then
-      g := (g - 'called' - 'washed' - 'said') || jsonb_build_object('at', gd + 1, 'due', gd + 2, 'acts', '{}'::jsonb,
+      g := (g - 'called' - 'washed' - 'said') || jsonb_build_object('at', gd + 1, 'due', gd + 1 + coalesce((ru -> 'gm' -> (g -> 'list' ->> (g ->> 'i')::int) ->> 'span')::int, 1), 'acts', '{}'::jsonb,
         'tgt', case when g -> 'list' ->> (g ->> 'i')::int = 'wash' or coalesce((ru -> 'gm' -> (g -> 'list' ->> (g ->> 'i')::int) ->> 'tgt')::boolean, false) then (select pm.owner_id::text from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null order by random() limit 1) end);
       if gd + 2 > (g ->> 'limit')::int then
         lines := lines || jsonb_build_array('물이 우물 목까지 차올랐다 — 수법을 다 풀지 못해 파수꾼의 물이 모두를 삼켰다.');
@@ -177,11 +180,12 @@ begin
         select pm.owner_id into tgt from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null order by random() limit 1;
         lines := lines || jsonb_build_array(replace(gp ->> 'line', '{who}', public.world_josa(f.monster_name, '이', '가')));
         perform public.world_well_floor(rid, 'hurt', jsonb_build_object('uid', tgt, 'dmg', (gp ->> 'dmg')::int));
-      elsif g ->> 'pas' = 'sting' and f.round = (gp ->> 'round')::int then
-        lines := lines || jsonb_build_array(replace(gp ->> 'line', '{who}', public.world_josa(f.monster_name, '이', '가')));
-        for pm2 in select pm.owner_id from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null loop
-          perform public.world_well_floor(rid, 'hurt', jsonb_build_object('uid', pm2.owner_id, 'dmg', (gp ->> 'dmg')::int));
-        end loop;
+      elsif g ->> 'pas' = 'last' and g -> 'last' is null and f.hp * 100 < f.max_hp * (gp ->> 'below')::int then
+        select pm.owner_id, pm.name into pm2 from public.world_pfight_members pm where pm.fight_id = p_fight and pm.out_reason is null order by random() limit 1;
+        gwn := coalesce(gp -> 'moves' ->> (select x.kind from public.world_region_monsters x where x.monster_id = f.monster_id limit 1), gp ->> 'name');
+        g := g || jsonb_build_object('last', jsonb_build_object('tgt', pm2.owner_id, 'r', f.round, 'mv', gwn));
+        update public.world_bijang_runs set well = jsonb_set(well, '{gm,last}', g -> 'last') where run_id = rid;
+        lines := lines || jsonb_build_array(replace(replace(replace(gp ->> 'tell', '{who}', public.world_josa(f.monster_name, '이', '가')), '{move}', gwn), '{tgt}', pm2.name));
       elsif g ->> 'pas' in ('skin', 'evade') and f.round % (gp ->> 'every')::int = 0 then
         lines := lines || jsonb_build_array(replace(gp ->> 'line', '{who}', public.world_josa(f.monster_name, '이', '가')));
       elsif g ->> 'pas' = 'rage' and f.round = (gp ->> 'round')::int then
@@ -200,6 +204,14 @@ begin
           if pm2.health > 1 then perform public.world_well_floor(rid, 'hurt', jsonb_build_object('uid', pm2.owner_id, 'dmg', least((gp ->> 'pct')::int, pm2.health - 1))); end if;
         end loop;
       end if;
+    end if;
+    if g is not null and g -> 'last' ->> 'tgt' = p_uid::text and f.round > (g -> 'last' ->> 'r')::int and not coalesce((g -> 'last' ->> 'done')::boolean, false) then
+      gp := ru -> 'pas' -> 'last';
+      update public.world_bijang_runs set well = jsonb_set(well, '{gm,last,done}', 'true') where run_id = rid;
+      g := jsonb_set(g, '{last,done}', 'true');
+      lines := lines || jsonb_build_array(replace(replace(gp ->> 'hit', '{move}', g -> 'last' ->> 'mv'), '{tgt}', nm) || case when a = 'guard' then ' 받아 내 덜 다쳤다.' else '' end);
+      perform public.world_well_floor(rid, 'hurt', jsonb_build_object('uid', p_uid, 'dmg', round((gp ->> 'dmg')::numeric * case when a = 'guard' then (gp ->> 'guard')::numeric / 100 else 1 end
+        * case when (w ->> 'floor')::int >= (ru -> 'roster' ->> 'deep')::int then (ru -> 'roster' ->> 'deep_mul')::numeric else 1 end)));
     end if;
     if g is not null and not coalesce((g ->> 'clear')::boolean, false) and f.round in ((g ->> 'at')::int, (g ->> 'due')::int) and coalesce((g ->> 'said')::int, 0) < f.round then
       gk2 := g -> 'list' ->> (g ->> 'i')::int; gp := ru -> 'gm' -> gk2;
