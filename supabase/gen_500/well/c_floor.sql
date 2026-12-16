@@ -65,14 +65,16 @@ declare tk jsonb := public.world_well_rules() -> 'tokens'; g jsonb; ev int := (p
 begin
   insert into public.world_well_state(owner_id) values (p_uid) on conflict do nothing;
   select got into g from public.world_well_state where owner_id = p_uid for update;
-  if p_n <= coalesce((g ->> 'top')::int, 0) then return 0; end if;
-  update public.world_well_state set got = g || jsonb_build_object('top', p_n), updated_at = now() where owner_id = p_uid;
-  for i in 1 .. p_n / ev - coalesce((g ->> 'top')::int, 0) / ev loop
+  if g ? 'auto' then update public.world_well_state set got = got - 'auto' where owner_id = p_uid; end if;
+  for i in 1 .. greatest(0, p_n / ev - coalesce((g ->> 'tbest')::int, 0) / ev) loop
     update public.world_well_state set blade = blade + case when blade <= armor and blade < mx then 1 else 0 end,
         armor = armor + case when (blade > armor or blade >= mx) and armor < mx then 1 else 0 end,
         got = got || jsonb_build_object('auto', jsonb_build_object('n', p_n, 'k', case when blade <= armor and blade < mx then 'blade' when armor < mx then 'armor' end)), updated_at = now()
      where owner_id = p_uid;
   end loop;
+  if p_n > coalesce((g ->> 'tbest')::int, 0) then update public.world_well_state set got = got || jsonb_build_object('tbest', p_n) where owner_id = p_uid; end if;
+  if p_n <= coalesce((g ->> 'top')::int, 0) then return 0; end if;
+  update public.world_well_state set got = got || jsonb_build_object('top', p_n), updated_at = now() where owner_id = p_uid;
   return (tk ->> 'floor')::int + case when p_boss then (tk ->> 'boss')::int else 0 end + case when p_week then (tk ->> 'week')::int else 0 end;
 end $f$;
 
@@ -657,7 +659,7 @@ begin
         select * into st from public.world_well_state where owner_id = m.owner_id for update;
         select z into rel from jsonb_array_elements(ru -> 'relics') z where not exists (select 1 from jsonb_array_elements(st.relics) y where y ->> 'k' = z ->> 'k') order by random() limit 1;
         ok := coalesce((w ->> 'start')::int, 1) = 1;
-        update public.world_well_state set laps = laps + 1, lap = '{}'::jsonb, box = '[]'::jsonb, got = '{}'::jsonb,
+        update public.world_well_state set laps = laps + 1, lap = '{}'::jsonb, box = '[]'::jsonb, got = jsonb_strip_nulls(jsonb_build_object('tbest', got -> 'tbest')),
           relics = case when rel is null then relics else relics || jsonb_build_array(jsonb_build_object('k', rel ->> 'k', 'lap', laps + 1, 'at', now())) end,
           dash = dash + case when ok then 1 else 0 end,
           marks = (select coalesce(jsonb_agg(distinct q), '[]'::jsonb) from (select jsonb_array_elements_text(marks) q
