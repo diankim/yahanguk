@@ -5214,7 +5214,7 @@ details.trl-box[open] > summary { margin-bottom: 6px; }
 .trl-sum { font-size: calc(12px * var(--fz, 1)); font-weight: 400; margin-left: 2px; }
 details.trl-box:not([open]) { padding-top: 8px; padding-bottom: 8px; }
 details.trl-box[open] > summary .trl-sum { display: none; }
-.mr-filter .mk-q { display: none; }
+.mr-filter .mk-q, .mr-filter .sq-row { display: none; }
 .mt-bar { display: grid; gap: 6px; margin-bottom: 10px; }
 .raid-says.nl { height: auto; min-height: 128px; display: flex; flex-direction: column; gap: 4px; }
 .raid-says.nl > * { flex: none; }
