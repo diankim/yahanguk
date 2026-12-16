@@ -11,7 +11,7 @@ const TABS = [['water', '물가'], ['caught', '건진 등불'], ['sent', '띄운
 const looks = () => LANTERN.shapes.flatMap(s => LANTERN.colors.map(c => [s.key, c.key]));
 const lookKey = (s, c) => `${s}:${c}`;
 const art = (x, size, o = {}) => lanternSvg(x.shape, x.color, { size, label: x.art ? LANTERN.drawn : LANTERN.lookName(x.shape, x.color), delay: (Number(x.id) || 0) % 7 * 0.45, art: x.art, ...o });
-const mineDraws = b => (b?.mine || []).filter(d => d.s === 'N');
+const mineDraws = b => (b?.mine || []).filter(d => d.s === 'N').sort((x, y) => Number(x.id) - Number(y.id));
 const drawOf = (b, pick) => pick?.[0]?.startsWith('d:') ? mineDraws(b).find(d => `d:${d.id}` === pick[0]) || null : null;
 const pickArt = (b, pick, size, o = {}) => { const d = drawOf(b, pick); return d ? lanternSvg('round', 'red', { size, art: d, label: d.t || LANTERN.drawn, ...o }) : lanternSvg(pick[0], pick[1], { size, label: LANTERN.lookName(pick[0], pick[1]), ...o }); };
 const pickName = (b, pick) => { const d = drawOf(b, pick); return d ? (d.t || LANTERN.drawn) : LANTERN.lookName(pick[0], pick[1]); };
@@ -124,7 +124,8 @@ function headHtml(v) {
 function lookPicker(v, pick, book) {
   const open = new Set(v.book?.open || []), have = drawHave();
   const mine = mineDraws(book).map(d => `<button type="button" class="lt-look mine${pick[0] === 'd:' + d.id ? ' on' : ''}" data-lt-mine="${d.id}" role="radio" aria-checked="${pick[0] === 'd:' + d.id}" title="${esc(d.t || LANTERN.drawn)}">${lanternSvg('round', 'red', { size: 30, water: false, still: true, art: d })}</button>`).join('');
-  return `<div class="lt-looks" role="radiogroup" aria-label="등 고르기">${mine}<button type="button" class="lt-look lt-draw" data-lt-new title="${esc(LANTERN.drawTip(have))}"${have ? '' : ' disabled'}>${icon('plus', 14)}<small>그리기</small></button>${looks().filter(([s, c]) => open.has(lookKey(s, c))).map(([s, c]) => `<button type="button" class="lt-look${pick[0] === s && pick[1] === c ? ' on' : ''}" data-lt-look="${s}:${c}" role="radio" aria-checked="${pick[0] === s && pick[1] === c}" title="${esc(LANTERN.lookName(s, c))}">${lanternSvg(s, c, { size: 30, water: false, still: true })}</button>`).join('')}</div>`;
+  const base = looks().filter(([s, c]) => open.has(lookKey(s, c))).map(([s, c]) => `<button type="button" class="lt-look${pick[0] === s && pick[1] === c ? ' on' : ''}" data-lt-look="${s}:${c}" role="radio" aria-checked="${pick[0] === s && pick[1] === c}" title="${esc(LANTERN.lookName(s, c))}">${lanternSvg(s, c, { size: 30, water: false, still: true })}</button>`).join('');
+  return `<div class="lt-pickrow"><div class="lt-looks" role="radiogroup" aria-label="등 고르기">${base}${mine}</div><button type="button" class="lt-look lt-draw" data-lt-new title="${esc(LANTERN.drawTip(have))}"${have ? '' : ' disabled'}>${icon('plus', 14)}<small>그리기</small></button></div>`;
 }
 
 function waterTab(v, st) {
