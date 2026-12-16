@@ -103,9 +103,9 @@ export const GAMEDATA = {
   "questXp": {"mid":6,"band":[[1,25],[6,40],[11,40],[16,75],[21,90],[26,75],[31,100]],"grace":3,"low_pct":20,"mid_pct":50},
   "skillXp": {
     "rank": {"elite":1.8,"normal":1,"guardian":3},
-    "craft": {"per":0.5,"base":5,"floor":12},
+    "craft": {"per":0.28,"base":5,"floor":12},
     "combat": {"per":0.3,"base":4,"floor":10},
-    "gather": {"per":0.3,"base":3,"floor":8}
+    "gather": {"per":0.32,"base":3,"floor":8}
   },
   "factionSpread": {"floor":90,"steps":[[0,100],[1,75],[2,55],[3,40],[4,25]],"hold_h":48,"idle_h":24,"day_cap":90,"home_pct":150,"window_h":72,"boost_max":1.3,"active_min":60,"flip_ratio":1.25,"person_cap":60,"region_cap":40,"day_region_cap":60},
   "care": {"fx":{"healing_pct":3,"rare_loot_pct":2,"gather_qty_pct":5},"rel":{"per":30,"pair_day":10,"person_day":3},"full":150,"land":{"foe":{"encounter_pct":8,"mental_loss_pct":5},"own":{"healing_pct":5,"rare_loot_pct":3,"gather_qty_pct":8},"ally":{"healing_pct":3,"gather_qty_pct":4}},"merit":{"per":10,"week_cap":30},"map_min":30,"window_h":72,"keep_days":8},
