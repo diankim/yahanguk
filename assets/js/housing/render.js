@@ -220,7 +220,7 @@ export function makeRoom(N, defs) {
       moved = false;
       for (let i = 0; i < out.length && !moved; i++) for (let j = i + 1; j < out.length; j++) if (on(out[i], out[j])) { out.splice(j, 0, out.splice(i, 1)[0]); moved = true; break; }
     }
-    if (out.some(p => p.t !== 'box')) return out;
+    if (!f.depth && out.some(p => p.t !== 'box')) return out;
     const memo = DEPTH.get(f.parts) || {}; DEPTH.set(f.parts, memo);
     if (!memo[r]) { const sorted = depthSort(out); memo[r] = sorted.map(p => out.indexOf(p)); }
     return memo[r].map(i => out[i]);
