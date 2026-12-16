@@ -225,6 +225,7 @@ export function makeRoom(N, defs) {
   function drawBox(gx, gy, p, z0) {
     const x = gx + p.x, y = gy + p.y, z = p.z * ZU + z0, h = Math.max(1, p.h * ZU);
     const top = [iso(x, y, z + h), iso(x + p.w, y, z + h), iso(x + p.w, y + p.d, z + h), iso(x, y + p.d, z + h)];
+    if (p.flat) { fillPoly(layer, [iso(x, y, z), iso(x + p.w, y, z), iso(x + p.w, y + p.d, z), iso(x, y + p.d, z)], P(p.c)); return; }
     fillPoly(layer, [iso(x, y + p.d, z + h), iso(x + p.w, y + p.d, z + h), iso(x + p.w, y + p.d, z), iso(x, y + p.d, z)], sh(p.c, .8));
     fillPoly(layer, [iso(x + p.w, y, z + h), iso(x + p.w, y + p.d, z + h), iso(x + p.w, y + p.d, z), iso(x + p.w, y, z)], sh(p.c, .62));
     fillPoly(layer, top, P(p.c));
