@@ -6,7 +6,7 @@ import { helpQ } from '../tips.js';
 import { weaponJobs, jobGear, canStash, openItemInfo, fillGwWhen, loadLocks, isLocked, lockFree, lockTag, gearBlock, gearReqHtml, USABLE, GEAR, SLOTS, slotOf, useItem, useQtyHtml, traitText, fxHtml, fxKindsOf, FX_KINDS, buffKindsOf, matKindOf, bossUse, cabinUse, yardUse, useMaxOf, useLabel, openArmorBox } from './item.js';
 import { bindQty, qtyOf, actBox, holdRepeat, bindSearch } from './itempick.js';
 import { baseOf, hqOf } from '../hq.js';
-import { GWIRYEONG, BIJANG, WEAK_NAMES, MAT_KINDS, BUFF_KINDS, GEAR_KINDS, gearKindOf, GEAR_POCKET } from '../rules.js';
+import { PATTERN_TRADE, GWIRYEONG, BIJANG, WEAK_NAMES, MAT_KINDS, BUFF_KINDS, GEAR_KINDS, gearKindOf, GEAR_POCKET } from '../rules.js';
 import { hit } from '../changes.js';
 import { ownKind, ownSlot, fillOwned } from '../owned.js';
 import { GAMEDATA } from '../gamedata.js';
@@ -473,6 +473,7 @@ function actsHtml(id, n, it, part, ri, showUse, eqSet, stash = canStash()) {
     : it?.equipment_traits?.armor_box ? `<button class="btn small" data-abox="${esc(id)}" data-here="상자 열기" aria-label="${name} 열기" title="지금 직업이 입는 방어구를 골라 받습니다">열기</button>`
     : it?.category === 'pet' ? `<button class="btn small" data-adopt="${esc(id)}" aria-label="${name} 열기" title="바구니·알을 열어 꼬마 동무를 맞습니다">열기</button>`
     : it?.category === 'outfit' ? `<button class="btn small" data-wear="${esc(id)}" aria-label="${name} ${it.equipment_traits?.box ? '풀기' : '옷장에 넣기'}" title="${it.equipment_traits?.box ? '꾸러미를 풀어 옷 하나를 얻습니다' : '옷장에 넣어 「내 모습」에서 입습니다'}">${it.equipment_traits?.box ? '풀기' : '옷장에'}</button>`
+    : id === PATTERN_TRADE.from && (!part || part.first) && n >= PATTERN_TRADE.n ? `<button class="btn small" data-ptrade data-here="${PATTERN_TRADE.here}" title="${PATTERN_TRADE.tip}">${PATTERN_TRADE.label}</button>`
     : id === 'pet_token' && (!part || part.first) && n >= 5 ? `<button class="btn small" data-token-trade data-here="동무 정표 바꾸기" title="동무 정표 다섯 개를 빛나는 알 하나로 바꿉니다">알로 바꾸기</button>`
     : '';
   return actBox({ key, max: qmax, btns: [`<button class="btn small act-dc" data-discard="${esc(id)}" data-q="${key}" data-max="${dcMax}" ${dcMax < 1 ? 'disabled' : ''} aria-label="${name} 버리기" title="${locked && dcMax < stMax ? (dcMax < 1 ? '잠가 지키는 몫이라 버릴 수 없습니다' : `잠가 지키는 몫을 빼고 ${dcMax}개까지 버릴 수 있습니다`) : dcMax < 1 ? '장착 중인 마지막 하나는 버릴 수 없습니다' : '버린 물품은 되찾을 수 없습니다'}">버리기</button>`, right || (stash && stMax > 0 ? `<button class="btn small" data-stash="${esc(id)}" data-q="${key}" data-max="${stMax}" data-here="창고 이용" aria-label="${name} 창고에 맡기기" title="개인 창고에 맡깁니다">창고</button>` : '')] });
@@ -495,5 +496,6 @@ function bindActions(body) {
   $$('[data-abox]', body).forEach(b => b.onclick = () => openArmorBox(b.dataset.abox, store.character));
   $$('[data-wear]', body).forEach(b => b.onclick = () => guard(b, () => act('world_wardrobe_add', { p_item: b.dataset.wear })));
   $$('[data-token-trade]', body).forEach(b => b.onclick = () => guard(b, () => act('world_pet_token_trade')));
+  $$('[data-ptrade]', body).forEach(b => b.onclick = () => guard(b, () => act('world_pattern_trade')));
   $$('[data-equip]', body).forEach(b => b.onclick = () => guard(b, () => act('world_equip_item', { p_item_id: b.dataset.equip })));
 }

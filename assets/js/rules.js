@@ -1103,3 +1103,6 @@ export const LOOK_TXT = {
   accPos: '장신구 위치',
   accPosTip: `직접 그린 얼굴·머리에 맞춰 장신구를 위아래·좌우로 ${GD.accMove?.move ?? 3}칸까지 옮깁니다. 방향 단추나 키보드 방향키를 쓰거나, 큰 그림을 눌러 끌어도 됩니다. 「제자리」는 처음 자리로 되돌립니다. 크기는 그대로이고, 장신구를 바꾸면 제자리로 돌아갑니다. 「이 모습으로」를 눌러야 남습니다.`,
 };
+
+const PT = GD.accMove?.trade || { from: 'hair_pattern', n: 5, to: 'furn_pattern' };
+export const PATTERN_TRADE = { ...PT, label: '가구 도안으로 바꾸기', tip: `머리 그리기 도안 ${PT.n}장을 가구 그리기 도안 한 장으로 바꿉니다`, here: '도안 바꾸기' };

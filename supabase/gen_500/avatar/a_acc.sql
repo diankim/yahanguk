@@ -1,6 +1,6 @@
 create or replace function public.world_avatar_acc_rules()
  returns jsonb language plpgsql immutable set search_path to 'pg_catalog', 'public' as $f$
-begin return jsonb_build_object('move', 3); end $f$;
+begin return jsonb_build_object('move', 3, 'trade', jsonb_build_object('from', 'hair_pattern', 'n', 5, 'to', 'furn_pattern')); end $f$;
 revoke all on function public.world_avatar_acc_rules() from public, anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.world_avatar_set(p_look jsonb, p_home_on boolean DEFAULT NULL::boolean)
@@ -65,3 +65,19 @@ begin
   on conflict (owner_id) do update set look = excluded.look, home_on = coalesce(p_home_on, public.world_avatars.home_on), updated_at = now();
   return jsonb_build_object('ok', true, 'look', look, 'home_on', (select home_on from public.world_avatars where owner_id = uid));
 end $function$;
+
+create or replace function public.world_pattern_trade()
+ returns jsonb language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
+declare uid uuid := public.fn_owner_auth_uid(); t jsonb := public.world_avatar_acc_rules() -> 'trade'; n int := (t ->> 'n')::int; have int;
+begin
+  if uid is null then raise exception '로그인이 필요합니다.'; end if;
+  perform public.world_seal_guard();
+  perform public.world_travel_guard('도안 바꾸기');
+  select coalesce((inventory ->> (t ->> 'from'))::int, 0) into have from public.world_characters where owner_id = uid for update;
+  if have < n then raise exception '머리 그리기 도안이 %장 있습니다. %장이 있어야 가구 그리기 도안으로 바꿀 수 있습니다.', have, n using hint = 'pattern_few'; end if;
+  perform public.world_item_give_guard(uid, t ->> 'from', have, n);
+  update public.world_characters set inventory = public.world_inv_add(public.world_inv_add(inventory, t ->> 'from', -n), t ->> 'to', 1), updated_at = now() where owner_id = uid;
+  return jsonb_build_object('ok', true, 'content', format('머리 그리기 도안 %s장을 엮어 「가구 그리기 도안」 한 장으로 바꿨습니다.', n), 'left', have - n);
+end $f$;
+revoke all on function public.world_pattern_trade() from public, anon, authenticated;
+grant execute on function public.world_pattern_trade() to authenticated;

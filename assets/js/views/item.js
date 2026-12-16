@@ -5,7 +5,7 @@ import { itemSources, regionBtn, sourcesMore, SRC_KINDS, shopNow, shopNowHtml, n
 import { baseOf, isHq, pairOf, hqOf } from '../hq.js';
 import { isFurniture } from '../housing/count.js';
 import { ownRow, fillOwned } from '../owned.js';
-import { GWIRYEONG, weakSafe, gwWhen, BIJANG, weaponRankNeed, CABIN, BUFF_KINDS, SPOT_SRC, YARD } from '../rules.js';
+import { PATTERN_TRADE, GWIRYEONG, weakSafe, gwWhen, BIJANG, weaponRankNeed, CABIN, BUFF_KINDS, SPOT_SRC, YARD } from '../rules.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { qtyHtml, bindQty, qtyOf, actBox } from './itempick.js';
 import { PETS, petImage } from '../housing/petsprite.js';
@@ -323,7 +323,7 @@ function draw(box, id, inv, prices, mode) {
         ${it?.category === 'outfit' ? `<button class="btn small primary" data-do="wear">${icon('palette', 14)}<span>${it.equipment_traits?.box ? '풀기' : '옷장에 넣기'}</span></button>` : ''}
         ${it?.equipment_traits?.armor_box ? `<button class="btn small primary" data-do="abox" data-here="상자 열기">${icon('shield', 14)}<span>열기</span></button>` : ''}
         ${it?.category === 'pet' ? `<button class="btn small primary" data-do="adopt">${icon('heart', 14)}<span>열기</span></button>` : ''}
-        ${id === 'pet_token' ? `<button class="btn small ${have >= 5 ? 'primary' : ''}" data-do="token" data-here="동무 정표 바꾸기" ${have >= 5 ? '' : 'disabled'} title="동무 정표 다섯 개를 빛나는 알 하나로 바꿉니다">${icon('heart', 14)}<span>빛나는 알로 바꾸기</span></button>` : ''}
+        ${id === PATTERN_TRADE.from ? `<button class="btn small ${have >= PATTERN_TRADE.n ? 'primary' : ''}" data-do="ptrade" data-here="${PATTERN_TRADE.here}" ${have >= PATTERN_TRADE.n ? '' : 'disabled'} title="${PATTERN_TRADE.tip}">${icon('palette', 14)}<span>${PATTERN_TRADE.label}</span></button>` : ''}${id === 'pet_token' ? `<button class="btn small ${have >= 5 ? 'primary' : ''}" data-do="token" data-here="동무 정표 바꾸기" ${have >= 5 ? '' : 'disabled'} title="동무 정표 다섯 개를 빛나는 알 하나로 바꿉니다">${icon('heart', 14)}<span>빛나는 알로 바꾸기</span></button>` : ''}
         ${it?.category === 'furniture' ? `<button class="btn small" data-do="house">${icon('home', 14)}<span>별채에서 놓기</span></button>` : ''}
         ${it && GEAR.has(it.category) && slotOf(it) !== 'craft' && !equipped ? (block ? `<span class="bad small">${esc(block)}</span>` : `<button class="btn small primary" data-do="equip">${icon('shield', 14)}<span>장착</span></button>`) : ''}
         ${locked ? `<button class="btn small" data-do="unlock">${icon('check', 14)}<span>잠금 풀기</span></button>` : ''}
@@ -362,6 +362,7 @@ function draw(box, id, inv, prices, mode) {
     if (k === 'abox') { openArmorBox(id, c, closeInfo); return; }
     if (k === 'wear') { if (await run(() => act('world_wardrobe_add', { p_item: id }))) closeInfo(); return; }
     if (k === 'token') await guard(d, () => act('world_pet_token_trade'));
+    if (k === 'ptrade') await guard(d, () => act('world_pattern_trade'));
     if (k === 'house') { closeLayers(); closeModal(); window.yahangGo?.('house'); return; }
     if (k === 'equip') await guard(d, () => act('world_equip_item', { p_item_id: id }));
     if (k === 'unlock') await guard(d, async () => { const out = await act('world_item_lock', { p_item_id: id, p_locked: false }); await loadLocks(true); return out; });
