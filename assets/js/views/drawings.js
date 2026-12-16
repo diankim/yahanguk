@@ -71,7 +71,7 @@ export function openEditor(d, rules, done) {
       <div class="dr-prev"><img alt="미리 보기"><small class="muted">실제 크기 ${w}×${h}</small></div>
       <label class="field"><span>그림 이름 (${rules?.title_max || 12}자까지)</span><input name="title" maxlength="${rules?.title_max || 12}" value="${esc(title)}" autocomplete="off"></label>
       <div class="btn-row"><button class="btn primary" data-save>${icon('chest', 15)} 그림첩에 담기${s === 'N' && !d.id ? ' · 도안 1장' : ''}</button></div>
-      <p class="muted small">${d.id ? (s === 'N' ? '고친 그림은 앞으로 띄울 등불부터 바뀝니다. 이미 띄운 등불은 그대로입니다.' : '고친 그림은 걸어 둔 액자에도 바로 보입니다. 이미 보낸 사본은 그대로입니다.') : s === 'N' ? '담으면 머리 그리기 도안 한 장과 오늘 그릴 수 있는 장수 하나를 씁니다. 그림판 전체가 등불이 되고, 아래 물결과 흔들림은 띄울 때 저절로 붙습니다.' : '담으면 오늘 그릴 수 있는 장수가 하나 줄어듭니다. 담은 뒤에는 언제든 고칠 수 있습니다.'}</p>
+      <p class="muted small">${d.id ? (s === 'N' ? '고친 그림은 앞으로 띄울 등불부터 바뀝니다. 이미 띄운 등불은 그대로입니다.' : '고친 그림은 걸어 둔 액자에도 바로 보입니다. 이미 보낸 사본은 그대로입니다.') : s === 'N' ? '담으면 빈 도안 조각 한 장과 오늘 그릴 수 있는 장수 하나를 씁니다. 그림판 전체가 등불이 되고, 아래 물결과 흔들림은 띄울 때 저절로 붙습니다.' : '담으면 오늘 그릴 수 있는 장수가 하나 줄어듭니다. 담은 뒤에는 언제든 고칠 수 있습니다.'}</p>
     </div></div>` });
   const cv = $('.dr-cv', layer), g = cv.getContext('2d'), prev = $('.dr-prev img', layer);
   const swName = i => pal[i].toLowerCase() === DRAW_PAL[i] ? DRAW_NAMES[i] : `색 ${i + 1} · ${pal[i]}`;

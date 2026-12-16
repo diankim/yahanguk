@@ -116,10 +116,10 @@ function freeBlock(slot, snap) {
   const ds = Object.entries(snap.designs || {}).filter(([, d]) => d.slot === slot);
   const keep = GD.outfit?.[slot]?.keep || (slot === 'face' ? 3 : 10), has = slot === 'hair' ? hqCount(store.character?.inventory || {}, 'hair_pattern') : 1;
   const can = (ds.length < keep || isGM(store.user?.id)) && has > 0;
-  return `<p class="lk-cur">${FREE_NAME[slot]} <small class="muted">${ds.length}/${keep}${slot === 'hair' ? ` · 머리 그리기 도안 ${has}장` : ''}</small></p>
+  return `<p class="lk-cur">${FREE_NAME[slot]} <small class="muted">${ds.length}/${keep}${slot === 'hair' ? ` · 빈 도안 조각 ${has}장` : ''}</small></p>
     <div class="lk-grid">${ds.map(([id, d]) => `<button class="lk-opt${String(draft[slot + '_d'] ?? '') === id ? ' on' : ''}" data-lkf="${slot}" data-id="${esc(id)}" title="${FREE_NAME[slot]}"><img src="${designPic(d, { job: snap.job, look: draft })}" alt=""></button>`).join('')}<button class="lk-opt lk-new" data-lknew="${slot}" ${can ? '' : 'disabled'} title="${slot === 'face' ? '눈·입 그리기' : '머리 그리기'}" aria-label="${slot === 'face' ? '눈·입 그리기' : '머리 그리기'}">${icon('plus', 20)}</button></div>
     ${ds.some(([id]) => String(draft[slot + '_d'] ?? '') === id) ? `<div class="btn-row lk-free-acts"><button class="btn small" data-lkedit="${slot}">${icon('palette', 14)} 이 ${slot === 'face' ? '눈·입' : '머리'} 고치기</button><button class="btn small ghost" data-lkdel="${slot}">지우기</button></div>` : ''}
-    ${slot === 'hair' && has < 1 ? '<p class="muted small">머리를 그리려면 「머리 그리기 도안」이 있어야 합니다. 비장고에서 나오고, 거래소에서 사고팔 수 있습니다.</p>' : ''}`;
+    ${slot === 'hair' && has < 1 ? '<p class="muted small">머리를 그리려면 「빈 도안 조각」이 있어야 합니다. 비장고에서 나오고, 거래소에서 사고팔 수 있습니다.</p>' : ''}`;
 }
 
 export async function lookTab(body) {

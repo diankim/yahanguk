@@ -326,7 +326,7 @@ export const LANTERN = {
   colorName: k => LT_COLOR[k] || k,
   total: () => (LT.shapes || []).length * (LT.colors || []).length,
   tile: '글을 적은 등불 띄우기 · 건지기',
-  help: `항구 물가에서 글을 적은 등불을 띄웁니다. 등불은 물살을 타고 다른 항구로 흘러가, 그곳 물가에서 누군가 건져 읽습니다. 글은 ${LT.body_max}자까지이고, 띄운 이의 이름은 끝까지 밝혀지지 않습니다(글에 스스로 적는 것은 됩니다). 「그리기」로 등불을 직접 그려 띄울 수도 있습니다. 새로 그릴 때 머리 그리기 도안 한 장을 쓰고, 그린 등불은 그림첩에 남아 몇 번이고 띄웁니다. 하루(한국 시각)에 띄우기 ${LT.day?.send}번·건지기 ${LT.day?.catch}번이고(이야기에서 등불을 띄워야 하는 장면이면 아직 띄우지 않은 동안 하루 띄우기가 한 번 더 늘어납니다), 아무도 건지지 않은 등불은 ${LT.days}일 동안 떠돌다 꺼집니다. 건진 등불에는 답등을 한 번 띄울 수 있고${LT.reply?.counts_send ? ', 답등도 오늘 띄우기 수에 듭니다' : ''}.`,
+  help: `항구 물가에서 글을 적은 등불을 띄웁니다. 등불은 물살을 타고 다른 항구로 흘러가, 그곳 물가에서 누군가 건져 읽습니다. 글은 ${LT.body_max}자까지이고, 띄운 이의 이름은 끝까지 밝혀지지 않습니다(글에 스스로 적는 것은 됩니다). 「그리기」로 등불을 직접 그려 띄울 수도 있습니다. 새로 그릴 때 빈 도안 조각 한 장을 쓰고, 그린 등불은 그림첩에 남아 몇 번이고 띄웁니다. 하루(한국 시각)에 띄우기 ${LT.day?.send}번·건지기 ${LT.day?.catch}번이고(이야기에서 등불을 띄워야 하는 장면이면 아직 띄우지 않은 동안 하루 띄우기가 한 번 더 늘어납니다), 아무도 건지지 않은 등불은 ${LT.days}일 동안 떠돌다 꺼집니다. 건진 등불에는 답등을 한 번 띄울 수 있고${LT.reply?.counts_send ? ', 답등도 오늘 띄우기 수에 듭니다' : ''}.`,
   bookHelp: `등 모양 ${(LT.shapes || []).length}가지와 색 ${(LT.colors || []).length}가지로 ${(LT.shapes || []).length * (LT.colors || []).length}칸입니다. 처음에는 ${LT_COLOR[LT.start?.color] || ''} ${LT_SHAPE[LT.start?.shape] || ''} 하나만 열려 있고, 남이 띄운 등불을 건지면 그 등불의 모양·색이 열려 내가 띄울 때 고를 수 있습니다.`,
   away: '항구 물가에 있지 않습니다. 등불은 항구가 있는 곳의 물가에서 띄우고 건질 수 있습니다. 지난 등불과 등불첩은 어디서나 볼 수 있습니다.',
   noPool: '지금 이 물가에 흘러온 등불이 없습니다. 다른 항구에 가 보거나 조금 뒤에 다시 와 보세요.',
@@ -339,7 +339,7 @@ export const LANTERN = {
   hangerLine: (n, got) => got ? `${LT.hanger?.name || '등불 걸개'} — 받음 (별채 곳간)` : `${LT.hanger?.name || '등불 걸개'} — 등불을 ${LT.hanger?.n}번 건지면 별채 곳간에 들어옵니다 (${Math.min(n, LT.hanger?.n)}/${LT.hanger?.n})`,
   drawn: '직접 그린 등불',
   drawItem: GD.drawing?.lantern?.item || 'hair_pattern',
-  drawTip: n => `「그리기」로 등불을 직접 그립니다. 새로 그릴 때 머리 그리기 도안 한 장을 씁니다(가진 것 ${n}장). 그린 등불은 그림첩에 남아 몇 번이고 띄울 수 있습니다.`,
+  drawTip: n => `「그리기」로 등불을 직접 그립니다. 새로 그릴 때 빈 도안 조각 한 장을 씁니다(가진 것 ${n}장). 그린 등불은 그림첩에 남아 몇 번이고 띄울 수 있습니다.`,
   left: ms => { const d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000); return ms <= 0 ? '곧 꺼짐' : d > 0 ? `${d}일 ${h}시간 남음` : `${Math.max(1, h)}시간 남음`; },
 };
 
@@ -1108,4 +1108,4 @@ export const LOOK_TXT = {
 };
 
 const PT = GD.accMove?.trade || { from: 'hair_pattern', n: 5, to: 'furn_pattern' };
-export const PATTERN_TRADE = { ...PT, label: '가구 도안으로 바꾸기', tip: `머리 그리기 도안 ${PT.n}장을 가구 그리기 도안 한 장으로 바꿉니다`, here: '도안 바꾸기' };
+export const PATTERN_TRADE = { ...PT, label: '가구 도안으로 바꾸기', tip: `빈 도안 조각 ${PT.n}장을 가구 그리기 도안 한 장으로 바꿉니다`, here: '도안 바꾸기' };

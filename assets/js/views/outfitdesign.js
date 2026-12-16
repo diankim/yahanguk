@@ -198,7 +198,7 @@ export function openFreeEditor(slot, snap, done, edit = null, from = null) {
   const note = (slot === 'face'
     ? '눈·입 자리만 칠합니다. 지운 칸에는 피부가 보이고, 눈 감는 모습은 따로 없습니다.'
     : '얼굴 위에 칠한 칸은 눈·입보다 앞으로, 머리 밖으로 나간 칸은 몸 뒤로 그려집니다. 앞머리를 눈·입 칸까지 내려 그릴 수 있습니다.')
-    + (from ? ' 원래 도안은 그대로 두고 새 도안으로 담습니다.' : '') + (edit ? ' 고쳐 담으면 바로 바뀝니다.' + (slot === 'hair' ? ' 고칠 때는 머리 그리기 도안을 쓰지 않습니다.' : '') : slot === 'face' ? ' 담으면 바로 쓸 수 있습니다.' : ' 담으면 머리 그리기 도안 한 장을 쓰고, 바로 쓸 수 있습니다.');
+    + (from ? ' 원래 도안은 그대로 두고 새 도안으로 담습니다.' : '') + (edit ? ' 고쳐 담으면 바로 바뀝니다.' + (slot === 'hair' ? ' 고칠 때는 빈 도안 조각을 쓰지 않습니다.' : '') : slot === 'face' ? ' 담으면 바로 쓸 수 있습니다.' : ' 담으면 빈 도안 조각 한 장을 쓰고, 바로 쓸 수 있습니다.');
   const layer = openLayer({ title: (slot === 'face' ? '눈·입 ' : '머리 ') + (edit ? '고치기' : from ? '복사해 그리기' : '그리기'), wide: true, confirmClose, body: `<div class="od-ed">
     <div class="od-left">
       <canvas class="od-canvas" aria-label="도안 칸"></canvas>
@@ -328,9 +328,9 @@ export async function designBook(box, snap, { onWear, onDel } = {}, data = null)
       <button class="btn small primary" data-newf="face" ${faceFull ? 'disabled' : ''}>${icon('plus', 14)} 눈·입 그리기</button></div>
     ${list(faces, '눈과 입을 직접 그려 담으면 바로 쓸 수 있습니다.')}
     <h4 class="sub-h small">머리 도안</h4>
-    <div class="od-head"><span class="chip">${r.hairs || 0}/${hairRule.keep}장</span><span class="chip">머리 그리기 도안 ${hairItems}장</span>
+    <div class="od-head"><span class="chip">${r.hairs || 0}/${hairRule.keep}장</span><span class="chip">빈 도안 조각 ${hairItems}장</span>
       <button class="btn small primary" data-newf="hair" ${hairFull || hairItems < 1 ? 'disabled' : ''}>${icon('plus', 14)} 머리 그리기</button></div>
-    ${hairItems < 1 ? '<p class="muted small">머리를 그리려면 「머리 그리기 도안」이 있어야 합니다. 비장고에서 나오고, 거래소에서 사고팔 수 있습니다.</p>' : ''}
+    ${hairItems < 1 ? '<p class="muted small">머리를 그리려면 「빈 도안 조각」이 있어야 합니다. 비장고에서 나오고, 거래소에서 사고팔 수 있습니다.</p>' : ''}
     ${list(hairs, '아직 그린 머리가 없습니다.')}
     ${trash.length ? `<details class="fold od-trash"><summary>지운 도안 ${trash.length}</summary><ul class="od-list">${trash.map(d => `<li class="od-card"><img class="od-pic" src="${designPic(d, { job: snap.job, look: snap.look })}" alt=""><div class="od-meta"><b>${esc(d.t || '이름 없는 도안')}</b><small class="muted">${SLOT_NAME[d.slot]}</small></div><div class="od-acts"><button class="btn small" data-restore="${d.id}">되살리기</button></div></li>`).join('')}</ul></details>` : ''}
   </div>`;

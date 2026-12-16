@@ -24,7 +24,7 @@ select pg_temp.yh_ld('public.world_drawing_save(bigint,text,text,text,text)'::re
 $a$    insert into public.world_drawings (owner_id, author_id, author_name, title, size, px, pal) values (uid, uid, nm, t, p_size, p_px, p_pal) returning id into nid;$a$,
 $a$    if p_size = r -> 'lantern' ->> 'size' then
       if coalesce((select (c.inventory ->> (r -> 'lantern' ->> 'item'))::int from public.world_characters c where c.owner_id = uid for update), 0) < 1 then
-        raise exception '등불 그림을 새로 담으려면 머리 그리기 도안 한 장이 있어야 합니다.' using hint = 'pattern_few'; end if;
+        raise exception '등불 그림을 새로 담으려면 빈 도안 조각 한 장이 있어야 합니다.' using hint = 'pattern_few'; end if;
       update public.world_characters c set inventory = public.world_inv_add(c.inventory, r -> 'lantern' ->> 'item', -1), updated_at = now() where c.owner_id = uid;
     end if;
     insert into public.world_drawings (owner_id, author_id, author_name, title, size, px, pal) values (uid, uid, nm, t, p_size, p_px, p_pal) returning id into nid;$a$]);
@@ -80,3 +80,11 @@ $a$update public.world_lanterns set removed_at = now(), removed_by = uid, art = 
 
 update public.world_item_catalog set description = '비장고 깊은 곳에서 나온, 빈 머리 모양이 먹선으로만 그려진 도안. 가방에서 펼치면 머리 모양과 색을 마음대로 그려 도안첩에 담고, 내 모습에서 바로 쓸 수 있다. 등불 편지에서 등불을 직접 새로 그릴 때도 한 장을 쓴다. 다섯 장을 가구 그리기 도안 한 장으로 바꿀 수 있다. 쓰면 사라진다.'
  where item_id = 'hair_pattern';
+
+update public.world_item_catalog set item_name = '빈 도안 조각' where item_id = 'hair_pattern';
+do $rn$ declare r record; d text; begin
+  for r in select p.oid from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc like '%머리 그리기 도안%' loop
+    d := pg_get_functiondef(r.oid);
+    execute replace(d, '머리 그리기 도안', '빈 도안 조각');
+  end loop;
+end $rn$;
