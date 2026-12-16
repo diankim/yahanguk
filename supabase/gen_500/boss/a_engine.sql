@@ -457,6 +457,7 @@ begin
   if m.pos > coalesce((rb -> 'sub' ->> 'base')::int, 100) then return 0; end if;
   if jsonb_typeof(rb -> 'far') = 'object' and rb -> 'far' -> 'cells' @> to_jsonb(m.pos) then d := d * (rb -> 'far' ->> 'mul')::numeric; end if;
   d := d * coalesce((f.board ->> 'ob')::numeric, 1);
+  if coalesce((m.fx -> 'stifle' ->> 'u')::int, 0) >= p_round then d := d * (m.fx -> 'stifle' ->> 'd')::numeric; end if;
   d := d * power(1 - coalesce((rb -> 'mimic' ->> 'guard')::numeric, 0) / 100.0, jsonb_array_length(coalesce(f.board -> 'mimic' -> 'guard', '[]'::jsonb)));
   return d;
 end $f$;
@@ -555,7 +556,15 @@ begin
         end if;
       else
         perform public.world_gw_say(p_fight, p_round, 'bad', sp ->> 'fail');
-        if coalesce((h ->> 'wipe')::boolean, false) then
+        if coalesce((h ->> 'wipe')::boolean, false) and sp -> 'soft' is not null
+           and not exists (select 1 from public.world_gw_members y, jsonb_array_elements(h -> 'groups') gg, jsonb_array_elements(gg) qq
+                            where y.fight_id = p_fight and y.out_rounds = 0 and not y.rest and y.pos is not null and public.world_mb_dist(rb, y.pos, (qq #>> '{}')::int) <= 1) then
+          perform public.world_gw_say(p_fight, p_round, 'bad', sp -> 'soft' ->> 'say');
+          for x in select * from public.world_gw_members y where y.fight_id = p_fight and y.out_rounds = 0 and y.pos is not null loop
+            perform public.world_gw_hurt(p_fight, x.owner_id, (sp -> 'soft' ->> 'hurt')::int, p_round, coalesce(sp ->> 'why', ''));
+          end loop;
+          update public.world_gw_fights set hp = least(max_hp, hp + round(max_hp * (sp -> 'soft' ->> 'regain')::numeric / 100.0)::int) where fight_id = p_fight;
+        elsif coalesce((h ->> 'wipe')::boolean, false) then
           perform public.world_ug_wipe(p_fight, p_round, br -> 'say' ->> 'wipe_fail');
           return extra;
         end if;
@@ -638,10 +647,25 @@ end $f$;
 create or replace function public.world_mb_after(p_fight uuid, p_round integer)
  returns boolean language plpgsql security definer set search_path = pg_catalog, public
 as $f$
-declare br jsonb := public.world_boss_fight_rules(p_fight); rb jsonb := br -> 'board'; f public.world_gw_fights%rowtype; hl int;
+declare br jsonb := public.world_boss_fight_rules(p_fight); rb jsonb := br -> 'board'; f public.world_gw_fights%rowtype; hl int; sx jsonb; x record; c int;
 begin
   select * into f from public.world_gw_fights where fight_id = p_fight for update;
   if f.status <> 'fight' then return true; end if;
+  sx := rb -> 'fall' -> 'inside' -> 'spit';
+  if sx is not null and exists (select 1 from public.world_gw_members where fight_id = p_fight and out_rounds = 9000)
+     and not exists (select 1 from public.world_gw_members where fight_id = p_fight and out_rounds = 0) then
+    perform public.world_gw_say(p_fight, p_round, 'boss', sx ->> 'say');
+    for x in select * from public.world_gw_members y where y.fight_id = p_fight and y.out_rounds = 9000 order by y.joined_at loop
+      select z into c from jsonb_array_elements_text(rb -> 'fall' -> 'inside' -> 'back') with ordinality v(z0, o), lateral (select z0::int z) zz
+       where public.world_mb_kind(rb, f.board, z) = 'floor' order by (select count(*) from public.world_gw_members y where y.fight_id = p_fight and y.pos = z), o limit 1;
+      update public.world_gw_members set pos = coalesce(c, (rb -> 'start' ->> 0)::int), prev = null, out_rounds = 0, rest = false,
+        hp = greatest(1, hp - (sx ->> 'hurt')::int), fx = fx || jsonb_build_object('stifle', jsonb_build_object('u', p_round + (sx ->> 'rounds')::int, 'd', (sx ->> 'deal')::numeric))
+       where fight_id = p_fight and owner_id = x.owner_id;
+      update public.world_gw_fights set board = jsonb_set(board, '{inside}', coalesce(board -> 'inside', '{}'::jsonb) - x.owner_id::text) where fight_id = p_fight;
+      select * into f from public.world_gw_fights where fight_id = p_fight;
+    end loop;
+    update public.world_gw_fights set hp = least(max_hp, hp + round(max_hp * (sx ->> 'regain')::numeric / 100.0)::int) where fight_id = p_fight;
+  end if;
   if not exists (select 1 from public.world_gw_members where fight_id = p_fight and out_rounds < 9999) then
     if f.mode = 'ultimate' then perform public.world_ug_wipe(p_fight, p_round, br -> 'say' ->> 'all_lost'); return true; end if;
     perform public.world_gw_say(p_fight, p_round, 'bad', br -> 'say' ->> 'all_lost');
