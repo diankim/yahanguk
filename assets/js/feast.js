@@ -23,7 +23,7 @@ export function bindFeastBand(box) {
 export function openFeast() {
   return openLiveEvent({
     title: '세력 행사', cls: 'feast-box', every: 5000, scene: v => v.key,
-    read: () => rpc('world_feast_view'), over: v => !v || v.status === 'done',
+    read: () => rpc('world_feast_view'), over: v => !v || v.status === 'done', topic: v => v.feast_id ? `feast:${v.feast_id}` : '',
     draw: (ctx, v) => {
       const box = ctx.box;
       if (!v) { box.innerHTML = '<p class="muted">오늘은 열리는 행사가 없습니다.</p>'; return; }

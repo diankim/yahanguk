@@ -42,7 +42,7 @@ function cheerRow(caps, me, wait, pet) {
 export function openWedding(wedId) {
   return openLiveEvent({
     title: '혼례', every: 4000, scene: () => 'wedding',
-    read: () => rpc('world_wedding_view', { p_wed: wedId }), over: v => !v || ['done', 'cancelled'].includes(v.status),
+    read: () => rpc('world_wedding_view', { p_wed: wedId }), over: v => !v || ['done', 'cancelled'].includes(v.status), topic: v => v.wed_id ? `wed:${v.wed_id}` : '',
     draw: (ctx, v) => {
       const box = ctx.box;
       if (!v) return;

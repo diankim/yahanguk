@@ -23,6 +23,11 @@ UNITS = [
 
 LOCK = 'lock table public.world_characters in access exclusive mode;\n'
 
+FREEZE = """do $z$ declare v jsonb := public.world_domain_rules(); begin
+  execute format('create or replace function public.world_domain_rules() returns jsonb language plpgsql immutable as %L', 'begin return ' || quote_literal(v::text) || '::jsonb; end');
+  if public.world_domain_rules() is distinct from v then raise exception 'world_domain_rules 굳히기 실패'; end if;
+end $z$;
+"""
 GRANTS = """do $g$ declare r record; begin
   for r in with f as (select o.rolname owner, p.prosrc from pg_proc p join pg_roles o on o.oid = p.proowner
                        where p.prosecdef and p.pronamespace = 'public'::regnamespace and o.rolname <> 'postgres'),
@@ -66,6 +71,7 @@ def main():
         texts.append((name, body))
     fns = new_functions(t for _, t in texts)
     tail = GRANTS % ("array['" + "','".join(fns) + "']")
+    tail = FREEZE + tail
     if a.version:
         tail += f"update public.world_app_meta set value = '{a.version}' where key = 'db_version';\n"
     groups, cur, size = [], [], 0

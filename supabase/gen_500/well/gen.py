@@ -31,7 +31,7 @@ begin
     then ' begin return ' || quote_literal(p_j::text) || '::jsonb; end ' else ' select ' || quote_literal(p_j::text) || '::jsonb ' end);
 end $f$;
 """
-PARTS = ['a_rules.sql', 'b_tables.sql', 'c_floor.sql', 'd_hook.sql', 'e_act.sql', 'f_act.sql', 'g_hooks.sql', 'h_titles.sql', 'i_grants.sql', 'j_rt.sql']
+PARTS = ['a_rules.sql', 'b_tables.sql', 'c_floor.sql', 'd_hook.sql', 'e_act.sql', 'f_act.sql', 'g_hooks.sql', 'h_titles.sql', 'i_grants.sql', 'j_rt.sql', 'k_rt_event.sql']
 
 
 def J(o):

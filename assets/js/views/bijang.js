@@ -1,17 +1,18 @@
 import { rpc, act, esc, icon, fmt, $, $$, store, guard, ask, nameOf, openModal } from '../core.js';
+import { bgroup, bclear } from '../rtb.js';
 import { loading, errorBox, chip } from './common.js';
 import { resultBox, settleFight, jobName, logRow } from './fightui.js';
 import { BIJANG } from '../rules.js';
 
 const DOOR = ['一', '二', '三'];
-let el = null, rid = null, snap = null, timer = null, sending = false;
+let el = null, rid = null, snap = null, timer = null, sending = false, rtKey = '', rtLive = false, sigT = null;
 
 export async function render(root, sub) {
   el = root; rid = sub || null; snap = null;
   el.innerHTML = `${head()}${loading()}`;
   await refresh();
 }
-export function destroy() { clearTimeout(timer); el = null; }
+export function destroy() { clearTimeout(timer); clearTimeout(sigT); rtWatch(true); el = null; }
 document.addEventListener('visibilitychange', () => { if (el && !document.hidden) refresh(); });
 
 const head = (s = null) => `<div class="view-head"><div><p class="eyebrow">${icon('chest', 14)} 비장고${s ? ` · ${esc(s.name)}` : ''}</p><h1>${s ? esc(s.region_name || '') : '비장도와 비장고'}</h1></div>
@@ -36,9 +37,24 @@ async function refresh() {
     if (prev === 'room' && snap.status === 'fight' && snap.fight?.mine) window.yahangGo('pfight', snap.fight.id);
   } catch (e) { if (el) el.innerHTML = `${head()}${errorBox(e.message)}`; }
 }
+function rtWatch(off) {
+  const run = !off && el && snap && snap.status !== 'end' ? snap.run_id : null, fid = run && snap.status === 'fight' ? snap.fight?.id : null;
+  const key = run ? `${run}|${fid || ''}` : '';
+  if (key === rtKey) return;
+  rtKey = key; rtLive = false;
+  if (!run) { bclear('bijang'); return; }
+  bgroup('bijang', [`well:${run}`, ...(fid ? [`pfight:${fid}`] : [])], 'change', onSignal, live => { const was = rtLive; rtLive = live; if (live && !was && el) refresh(); else if (!live && was) plan(); });
+}
+function onSignal(p) {
+  if (!el || !p || !snap) return;
+  if (p.run ? p.run !== snap.run_id : p.fight !== snap.fight?.id) return;
+  if (p.run && p.who && p.who === store.character?.owner_id) return;
+  clearTimeout(sigT); sigT = setTimeout(() => { if (sending || showing) { sigT = setTimeout(refresh, 600); return; } refresh(); }, 250);
+}
 function plan() {
+  rtWatch();
   if (!snap || snap.status === 'end' || document.hidden || !el) return;
-  timer = setTimeout(refresh, snap.status === 'fight' ? 3000 : 4000);
+  timer = setTimeout(refresh, rtLive ? 90000 : snap.status === 'fight' ? 3000 : 4000);
 }
 
 function ladder(s) {

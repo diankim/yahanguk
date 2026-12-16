@@ -14,6 +14,8 @@ import { gmBadge, ask, store, on, act, nameOf, esc, icon, guard, $, $$, fmt, emp
 import { face, syncNotes } from '../people.js';
 import { load, panel, chip, loading, errorBox, foldOpen, foldPanel as fpanel } from './common.js';
 import { hit } from '../changes.js';
+let seenAt = Date.now();
+for (const k of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(k, () => { seenAt = Date.now(); }, { passive: true, capture: true });
 
 const LOOT = [['contribution', '기여도순'], ['designated', '지정순'], ['equal', '균등 분배']];
 let el, off = [], poll = null;
@@ -25,7 +27,7 @@ export async function render(root) {
     <button class="btn small ghost" id="party-refresh">${icon('back', 14)}<span>새로 보기</span></button></div><div id="party-body">${loading()}</div>`;
   off.forEach(f => f()); off = [on('changed', ({ name = '' }) => { if (hit('letterLocal', name)) return; draw(hit('people', name)); })];
   $('#party-refresh', el).onclick = e => guard(e.currentTarget, () => draw(true), { success: '' });
-  clearInterval(poll); poll = setInterval(() => { if (!document.hidden && el?.isConnected && !el.contains(document.activeElement?.closest('select,input'))) draw(false, true); }, 45000);
+  clearInterval(poll); poll = setInterval(() => { if (!document.hidden && Date.now() - seenAt < 300000 && el?.isConnected && !el.contains(document.activeElement?.closest('select,input'))) draw(false, true); }, 45000);
   await draw(true);
 }
 export function destroy() { off.forEach(f => f()); off = []; clearInterval(poll); poll = null; }

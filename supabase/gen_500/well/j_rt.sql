@@ -4,11 +4,9 @@ as $function$
 declare r uuid;
 begin
   if tg_table_name = 'world_bijang_runs' then
-    if new.kind is distinct from 'well' then return null; end if;
     r := new.run_id;
   else
     r := coalesce(new.run_id, old.run_id);
-    if not exists (select 1 from public.world_bijang_runs x where x.run_id = r and x.kind = 'well') then return null; end if;
   end if;
   if current_setting('yh.well_rt_' || replace(r::text, '-', ''), true) = '1' then return null; end if;
   perform set_config('yh.well_rt_' || replace(r::text, '-', ''), '1', true);
@@ -18,7 +16,7 @@ end $function$;
 revoke all on function public.world_well_rt() from public, anon, authenticated;
 drop trigger if exists trg_world_well_rt on public.world_bijang_runs;
 create constraint trigger trg_world_well_rt after update on public.world_bijang_runs deferrable initially deferred for each row
-  when (new.kind = 'well' and (new.status, new.updated_at, new.room, new.picks, new.fight_id, new.well) is distinct from (old.status, old.updated_at, old.room, old.picks, old.fight_id, old.well))
+  when ((new.status, new.updated_at, new.room, new.picks, new.fight_id, new.well) is distinct from (old.status, old.updated_at, old.room, old.picks, old.fight_id, old.well))
   execute function public.world_well_rt();
 drop trigger if exists trg_world_well_rt_m on public.world_bijang_members;
 create constraint trigger trg_world_well_rt_m after insert or delete or update on public.world_bijang_members deferrable initially deferred for each row execute function public.world_well_rt();
