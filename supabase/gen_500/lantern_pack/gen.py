@@ -8,8 +8,8 @@ PACKS = [
     {"key": "road", "name": "길 채비 꾸러미", "price": 800, "items": {"travel_ration": 4, "fish_porridge": 2, "tonic_hq": 2}, "gil": 0, "merit": 2},
     {"key": "hearty", "name": "든든 꾸러미", "price": 2000, "items": {"dried_croaker_hq": 3, "fish_porridge": 3, "tonic_hq": 4, "ward_talisman_hq": 2, "spirit_qi_pill_hq": 1}, "gil": 0, "merit": 4},
     {"key": "big", "name": "큰 꾸러미", "price": 5000, "items": {"travel_ration": 6, "dried_croaker_hq": 4, "tonic_hq": 6, "spirit_qi_pill_hq": 3, "ward_talisman_hq": 3, "revival_charm": 1, "tk_bundle": 2}, "gil": 1000, "merit": 8},
-    {"key": "rare", "name": "귀한 꾸러미", "price": 20000, "items": {"travel_ration": 10, "dried_croaker_hq": 6, "tonic_hq": 10, "spirit_qi_pill_hq": 5, "ward_talisman_hq": 5, "revival_charm": 2, "repair_kit_hq": 3, "rejuv_pill_hq": 2, "tk_bundle": 3}, "gil": 3000, "merit": 9},
-    {"key": "feast", "name": "잔칫상 꾸러미", "price": 50000, "feast": True, "n": 5, "each": "hearty", "gil": 3000, "merit": 10},
+    {"key": "rare", "name": "귀한 꾸러미", "price": 20000, "items": {"travel_ration": 10, "dried_croaker_hq": 6, "tonic_hq": 10, "spirit_qi_pill_hq": 5, "ward_talisman_hq": 5, "revival_charm": 2, "repair_kit_hq": 3, "rejuv_pill_hq": 2, "tk_bundle": 3}, "gil": 3000, "merit": 20},
+    {"key": "feast", "name": "잔칫상 꾸러미", "price": 50000, "feast": True, "n": 5, "each": "hearty", "gil": 3000, "merit": 40},
 ]
 for p in PACKS:
     if p.get("feast"):
