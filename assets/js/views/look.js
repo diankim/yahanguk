@@ -43,6 +43,16 @@ const wearable = (snap, look) => { const l = fixLook(look, snap.job);
   for (const s of WEAR) if (s !== 'acc' && !l[s + '_d'] && !owns(snap, s, l[s])) l[s] = AV.jobDefault[snap.job]?.[s] ?? l[s];
   return l; };
 
+function accPad() {
+  if (!draft.acc) return '';
+  const xy = draft.acc_xy || [0, 0], zero = !xy[0] && !xy[1];
+  const mv = (dx, dy, t, ic, cls) => { const nx = xy[0] + dx, ny = xy[1] + dy, ok = Math.abs(nx) <= ACC_MOVE && Math.abs(ny) <= ACC_MOVE;
+    return `<button type="button" class="lk-pad-${cls}" data-lkmv="${nx},${ny}" ${ok ? '' : 'disabled'} title="${t}" aria-label="${t}">${ic}</button>`; };
+  const where = zero ? '제자리' : `${xy[0] > 0 ? '→' + xy[0] : xy[0] < 0 ? '←' + -xy[0] : ''}${xy[1] > 0 ? ' ↓' + xy[1] : xy[1] < 0 ? ' ↑' + -xy[1] : ''}`.trim();
+  return `<div class="lk-accpos"><p class="small">${esc(LOOK_TXT.accPos)} <b>${esc(where)}</b>${helpQ(LOOK_TXT.accPosTip, '장신구 위치')}</p>
+    <div class="lk-pad">${mv(0, -1, '위로', '▲', 'u')}${mv(-1, 0, '왼쪽으로', '◀', 'l')}<button type="button" class="lk-pad-c" data-lkmv="0,0" ${zero ? 'disabled' : ''} title="제자리" aria-label="제자리"></button>${mv(1, 0, '오른쪽으로', '▶', 'r')}${mv(0, 1, '아래로', '▼', 'd')}</div></div>`;
+}
+
 function pickBlock([slot, table, swatch], crop, snap) {
   const keys = Object.keys(AV[table]), cur = draft[slot];
   const owned = WEAR.includes(slot) ? keys.filter(k => owns(snap, slot, k)) : keys;
@@ -52,11 +62,9 @@ function pickBlock([slot, table, swatch], crop, snap) {
     const ck = TONE_KEYS[slot]?.[0], own = ck && draft[ck];
     return `<div class="lk-sws">${opts.map(k => { const n = esc(AV[table][k].name); return `<button class="lk-sw${k === cur && !own ? ' on' : ''}" data-lk="${slot}" data-v="${esc(k)}" title="${n}" aria-label="${n}" style="--c:${AV[table][k][swatch]}"></button>`; }).join('')}${ck ? `<button class="lk-sw own${own ? ' on' : ''}" data-lkc="${ck}" data-from="${esc(AV[table][cur]?.[swatch] || '#888888')}" title="직접 고르기" aria-label="직접 고르기" style="--c:${own ? '#' + own : 'transparent'}">${own ? '' : icon('palette', 14)}</button>` : ''}</div>`;
   }
-  const dkey = OVER[slot] || slot + '_d', xy = draft.acc_xy || [0, 0], mv = (dx, dy, t, ic) => { const nx = xy[0] + dx, ny = xy[1] + dy, ok = Math.abs(nx) <= ACC_MOVE && Math.abs(ny) <= ACC_MOVE; return `<button class="btn small" data-lkmv="${nx},${ny}" ${ok ? '' : 'disabled'} title="${t}" aria-label="${t}">${ic}</button>`; };
-  const accPos = slot === 'acc' && cur ? `<div class="lk-accpos"><span class="small">${esc(LOOK_TXT.accPos)} <b>${xy[0] > 0 ? '→' + xy[0] : xy[0] < 0 ? '←' + -xy[0] : ''}${xy[1] > 0 ? ' ↓' + xy[1] : xy[1] < 0 ? ' ↑' + -xy[1] : ''}${!xy[0] && !xy[1] ? '제자리' : ''}</b></span>
-    ${mv(-1, 0, '왼쪽으로', '←')}${mv(1, 0, '오른쪽으로', '→')}${mv(0, -1, '위로', '↑')}${mv(0, 1, '아래로', '↓')}<button class="btn small ghost" data-lkmv="0,0" ${!xy[0] && !xy[1] ? 'disabled' : ''}>제자리</button>${helpQ(LOOK_TXT.accPosTip, '장신구 위치')}</div>` : '';
+  const dkey = OVER[slot] || slot + '_d';
   const woven = slot === 'top' || slot === 'bottom' ? wovenOf(snap, slot) : [];
-  return `${accPos}<div class="lk-grid">${opts.map(k => { const n = esc(AV[table][k]?.name || '없음'); return `<button class="lk-opt${k === cur && !draft[dkey] ? ' on' : ''}" data-lk="${slot}" data-v="${esc(k)}" title="${n}" aria-label="${n}"><img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></button>`; }).join('')}</div>
+  return `<div class="lk-grid">${opts.map(k => { const n = esc(AV[table][k]?.name || '없음'); return `<button class="lk-opt${k === cur && !draft[dkey] ? ' on' : ''}" data-lk="${slot}" data-v="${esc(k)}" title="${n}" aria-label="${n}"><img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></button>`; }).join('')}</div>
     ${woven.length ? `<p class="lk-cur">지은 도안</p><div class="lk-grid">${woven.map(id => { const d = snap.designs[id]; return `<button class="lk-opt${String(draft[dkey]) === id ? ' on' : ''}" data-lkd="${slot}" data-id="${esc(id)}" data-base="${esc(d.base)}" title="도안 · ${esc(AV[slot][d.base]?.name || '')}"><img src="${avatarImage(wornLook({ ...draft, [slot]: d.base, [dkey]: id }, slot), { scale: 3, crop: cropOf(slot, d.base) || CROP[crop] })}" alt=""></button>`; }).join('')}</div>` : ''}
     ${locked ? `<p class="lk-cur">아직 없는 ${slot === 'acc' ? '장신구' : '옷'} <small class="muted">${locked}${slot === 'acc' ? '가지' : '벌'} · 눌러 얻는 곳 보기</small></p>
     <div class="lk-grid">${keys.filter(k => !owned.includes(k) && !AV[table][k]?.of).map(k => { const n = AV[table][k].name, src = GD.outfit?.src?.[`${slot}:${k}`] || ''; return `<span class="lk-opt lk-lock" tabindex="0" data-tip="${esc(n)}${src ? ' — ' + esc(src) : ''}" aria-label="${esc(n)}"><img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></span>`; }).join('')}</div>
@@ -91,6 +99,7 @@ export async function lookTab(body) {
         <label class="lk-home"><input type="checkbox" id="lk-home" ${homeOn ? 'checked' : ''}> 별채에 세우기</label>
         <label class="lk-home" title="채팅·조사원 카드·목록의 얼굴을 내 모습의 얼굴로 씁니다(올린 사진 대신)"><input type="checkbox" id="lk-face" ${faceOn ? 'checked' : ''}> 얼굴로 쓰기<img class="lk-face" src="${avatarImage(draft, { scale: 1, crop: FACE_CROP })}" alt=""></label>
         <div class="lk-act"><button class="btn ghost sm" id="lk-reset" ${dirty ? '' : 'disabled'}>되돌리기</button><button class="btn primary sm" id="lk-save" ${dirty ? '' : 'disabled'}>${icon('palette', 16)} 이 모습으로</button></div>
+        ${accPad()}
       </div>
     </div>
     <div class="panel lk-pick">

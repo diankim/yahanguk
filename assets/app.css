@@ -6687,6 +6687,16 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 :root[data-theme="heukbaek"] .mt-pk { color: var(--text); }
 .hint > .src-go { flex: none; white-space: nowrap; }
 .wr-chest.spent { opacity: .45; pointer-events: none; }
-.lk-accpos { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 2px 0 8px; }
-.lk-accpos > span { margin-right: 4px; }
-.lk-accpos .btn { min-width: 32px; }
+.lk-accpos { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 12px; }
+.lk-accpos p { margin: 0; display: flex; align-items: center; gap: 4px; }
+.lk-pad { display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); grid-template-areas: ". u ." "l c r" ". d ."; }
+.lk-pad button { border: 0; margin: 0; padding: 0; background: var(--text); color: var(--bg); font-size: calc(14px * var(--fz, 1)); line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.lk-pad button:disabled { opacity: .35; cursor: default; }
+.lk-pad-u { grid-area: u; border-radius: 8px 8px 0 0; }
+.lk-pad-d { grid-area: d; border-radius: 0 0 8px 8px; }
+.lk-pad-l { grid-area: l; border-radius: 8px 0 0 8px; }
+.lk-pad-r { grid-area: r; border-radius: 0 8px 8px 0; }
+.lk-pad-c { grid-area: c; position: relative; }
+.lk-pad-c::after { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); }
+.lk-pad .lk-pad-c:disabled { opacity: 1; cursor: default; }
+.lk-pad .lk-pad-c:disabled::after { opacity: .35; }
