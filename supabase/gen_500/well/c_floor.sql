@@ -31,6 +31,34 @@ create or replace function public.world_well_chest_offer(p_ru jsonb, p_tier text
 $f$;
 revoke all on function public.world_well_chest_offer(jsonb, text, int) from public, anon, authenticated;
 
+create or replace function public.world_well_box(p_ru jsonb, p_floor int, p_bump int, p_mim boolean)
+ returns jsonb language plpgsql volatile set search_path to 'pg_catalog', 'public' as $f$
+declare t jsonb; r numeric; i int; x text; mb jsonb;
+begin
+  select c into t from jsonb_array_elements(p_ru -> 'chest' -> 'w') c where (c ->> 0)::int <= p_floor order by (c ->> 0)::int desc limit 1;
+  r := random() * ((t ->> 1)::numeric + (t ->> 2)::numeric + (t ->> 3)::numeric);
+  i := case when r < (t ->> 1)::numeric then 1 when r < (t ->> 1)::numeric + (t ->> 2)::numeric then 2 else 3 end + p_bump;
+  x := (array['bronze', 'silver', 'gold'])[greatest(1, least(3, i))];
+  mb := p_ru -> 'chest' -> 'mim' -> x;
+  return jsonb_build_object('t', x, 'open', false, 'lit', false, 'seen', '{}'::jsonb,
+    'm', p_mim and mb is not null and p_floor between (mb ->> 0)::int and (mb ->> 1)::int and random() * 100 < (mb ->> 2)::numeric);
+end $f$;
+revoke all on function public.world_well_box(jsonb, int, int, boolean) from public, anon, authenticated;
+
+create or replace function public.world_well_box_n(p_ru jsonb)
+ returns integer language plpgsql volatile set search_path to 'pg_catalog', 'public' as $f$
+declare r numeric; acc numeric := 0; i int := 0; v text;
+begin
+  r := random() * (select sum(x::numeric) from jsonb_array_elements_text(p_ru -> 'chest' -> 'place') x);
+  for v in select jsonb_array_elements_text(p_ru -> 'chest' -> 'place') loop
+    acc := acc + v::numeric;
+    if r < acc then return i; end if;
+    i := i + 1;
+  end loop;
+  return 0;
+end $f$;
+revoke all on function public.world_well_box_n(jsonb) from public, anon, authenticated;
+
 create or replace function public.world_well_got(p_uid uuid, p_n int, p_boss boolean, p_week boolean)
  returns integer language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
 declare tk jsonb := public.world_well_rules() -> 'tokens'; g jsonb;
@@ -145,7 +173,7 @@ begin
     perform public.world_well_fallen(p_run, (p_arg ->> 'floor')::int);
     t := p_arg;
     n := (t ->> 'floor')::int;
-    w := (w - 'trap' - 'lock' - 'mimic' - 'next' - 'acts' - 'revived' - 'shown' - 'reveal' - 'called' - 'boss' - 'rest' - 'skip' - 'pz' - 'more' - 'lost' - 'gm' - 'failed'
+    w := (w - 'trap' - 'lock' - 'mimic' - 'boxes' - 'mim' - 'next' - 'acts' - 'revived' - 'shown' - 'reveal' - 'called' - 'boss' - 'rest' - 'skip' - 'pz' - 'more' - 'lost' - 'gm' - 'failed'
           - 'fx' - 'fought' - 'lure' - 'danger' - 'chest' - 'pick' - 'traps_off' - 'ebb' - 'ebb_next')
       || jsonb_build_object('ebb', coalesce((t ->> 'ebb')::boolean, false), 'fx', coalesce(t -> 'fx', '[]'::jsonb), 'floor', n, 'mechs', case when coalesce((t ->> 'hard')::boolean, false) then t -> 'alt' else coalesce(t -> 'mechs', '[]'::jsonb) end,
         'hard', coalesce((t ->> 'hard')::boolean, false), 'off', '[]'::jsonb, 'at', now(), 'boss', coalesce((t ->> 'boss')::boolean, false),
@@ -216,6 +244,11 @@ begin
       w := w || jsonb_build_object('phase', 'fight');
     else
       w := w || jsonb_build_object('phase', 'pickwait');
+    end if;
+    if not (w ->> 'boss')::boolean then
+      cnt := public.world_well_box_n(ru);
+      w := w || jsonb_build_object('boxes', (select coalesce(jsonb_agg(public.world_well_box(ru, n, 0, true)), '[]'::jsonb) from generate_series(1, cnt)));
+      if cnt > 0 then lines := lines || jsonb_build_array('방 구석에 상자 ' || cnt || '개가 놓여 있다.'); end if;
     end if;
     lines := lines || coalesce((select jsonb_agg('층 효과 · 「' || (ru -> 'floorfx' -> z ->> 'name') || '」 — ' || (ru -> 'floorfx' -> z ->> 'desc')) from jsonb_array_elements_text(w -> 'fx') z), '[]'::jsonb);
     update public.world_bijang_runs set well = w, status = 'room', fight_id = null, updated_at = now() where run_id = p_run;
@@ -311,14 +344,14 @@ begin
     v_atk := round(v_atk * coalesce((ru -> 'size' -> cnt::text ->> 'atk')::numeric, 1));
     select character_name into nm from public.world_characters where owner_id = lead;
     insert into public.world_pfights(party_id, region_id, leader_id, monster_id, monster_name, rank, mlevel, base_hp, max_hp, hp, intent, fx, gather_ends, log)
-    values (r.party_id, ru ->> 'region', lead, mon.monster_id, case when gk = 'mimic' then gkc ->> 'name' else mon.monster_name end, rk, lv, hp, round(hp * (1 + (ru -> 'guard' ->> 'join')::numeric * (cnt - 1))), greatest(1, round(hp * mul)), v_intent, '{}'::jsonb, now(),
-      jsonb_build_array(coalesce(w ->> 'floor', '?') || '층 · ' || case when gk = 'mimic' then '상자가 입을 쩍 벌리고 덤벼들었다.' else mon.monster_name || '이(가) 길을 막았다.' end || case when w ? 'gm' then ' ' || replace(ru ->> 'gm_hold', '{who}', public.world_josa(gkc ->> 'name', '이', '가')) else '' end))
+    values (r.party_id, ru ->> 'region', lead, mon.monster_id, case when gk like 'mimic%' then ru -> 'gk' -> 'mimic' ->> 'name' else mon.monster_name end, rk, lv, hp, round(hp * (1 + (ru -> 'guard' ->> 'join')::numeric * (cnt - 1))), greatest(1, round(hp * mul)), v_intent, '{}'::jsonb, now(),
+      jsonb_build_array(coalesce(w ->> 'floor', '?') || '층 · ' || case when gk like 'mimic%' then '상자가 입을 쩍 벌리고 덤벼들었다.' else mon.monster_name || '이(가) 길을 막았다.' end || case when w ? 'gm' then ' ' || replace(ru ->> 'gm_hold', '{who}', public.world_josa(gkc ->> 'name', '이', '가')) else '' end))
     returning fight_id into fid;
     foreach u in array mates loop
       insert into public.world_active_encounters(owner_id, region_id, monster_id, current_hp, max_hp, defeated, fled, started_at, updated_at,
         turn_count, analysis_turns, guard_until_turn, node_id, mlevel, atk, def, rank, intent, fx, pfx, log, last_action_at, result)
-      select u, ru ->> 'region', mon.monster_id, f2.hp, f2.max_hp, false, false, now(), now(), 0, 0, 0, null, lv, v_atk, df, rk, v_intent, '{}', '{"well": true}',
-        jsonb_build_array('우물 ' || coalesce(w ->> 'floor', '?') || '층 · ' || mon.monster_name || '이(가) 일어났다.'), now() - interval '1 second', null
+      select u, ru ->> 'region', mon.monster_id, f2.hp, f2.max_hp, false, false, now(), now(), 0, 0, 0, null, lv, v_atk, df, rk, v_intent, '{}', case when gk like 'mimic%' then jsonb_build_object('well', true, 'name', ru -> 'gk' -> 'mimic' ->> 'name') else '{"well": true}'::jsonb end,
+        jsonb_build_array('우물 ' || coalesce(w ->> 'floor', '?') || '층 · ' || case when gk like 'mimic%' then '흉내 상자가' else mon.monster_name || '이(가)' end || ' 일어났다.'), now() - interval '1 second', null
         from public.world_pfights f2 where f2.fight_id = fid
       on conflict (owner_id) do update set region_id = excluded.region_id, monster_id = excluded.monster_id, current_hp = excluded.current_hp,
         max_hp = excluded.max_hp, defeated = false, fled = false, started_at = now(), updated_at = now(), turn_count = 0, analysis_turns = 0,
@@ -337,7 +370,7 @@ begin
     update public.world_bijang_runs set status = 'fight', fight_id = fid, well = w || jsonb_build_object('phase', 'fight', 'fought', gk <> 'lure' or coalesce((w ->> 'fought')::boolean, false)) - 'pick', updated_at = now() where run_id = p_run;
     perform public.world_pfight_start(fid, true);
     insert into public.world_notifications(user_id, kind, title, content, payload)
-    select b.owner_id, 'well', '깊은 우물 · ' || coalesce(w ->> 'floor', '?') || '층', mon.monster_name || '이(가) 길을 막았습니다. 싸움 화면으로 가세요.', jsonb_build_object('run_id', p_run, 'fight_id', fid)
+    select b.owner_id, 'well', '깊은 우물 · ' || coalesce(w ->> 'floor', '?') || '층', case when gk like 'mimic%' then '흉내 상자' else mon.monster_name end || '이(가) 길을 막았습니다. 싸움 화면으로 가세요.', jsonb_build_object('run_id', p_run, 'fight_id', fid)
       from public.world_bijang_members b where b.run_id = p_run and b.owner_id = any(mates) and b.owner_id <> lead;
     return jsonb_build_object('fight_id', fid);
   end if;
@@ -376,6 +409,17 @@ begin
       update public.world_bijang_runs set well = (w - 'lured' - 'adds') || jsonb_build_object('phase', w -> 'lured' -> 'phase', 'fought', w -> 'lured' -> 'fought'),
         status = 'room', fight_id = null, updated_at = now() where run_id = p_run;
       perform public.world_bijang_say(p_run, jsonb_build_array('덫에 몰려든 무리를 모두 물리쳤다.'));
+      return null;
+    end if;
+    if w ? 'mim' then
+      x := w -> 'boxes' -> ((w -> 'mim' ->> 'i')::int) ->> 't';
+      update public.world_bijang_runs set well = (w - 'mim') || jsonb_build_object('phase', w -> 'mim' -> 'phase', 'fought', w -> 'mim' -> 'fought')
+          || case when w -> 'mim' ? 'pick' then jsonb_build_object('pick', w -> 'mim' -> 'pick') else '{}'::jsonb end,
+        status = 'room', fight_id = null, updated_at = now() where run_id = p_run;
+      update public.world_bijang_members set well = well || jsonb_build_object('offer', public.world_well_chest_offer(ru, x, (w ->> 'floor')::int),
+        'aura', least((ru -> 'aura' ->> 'max')::int, coalesce((well ->> 'aura')::int, 0) + coalesce((ru -> 'chest' -> 'aura' ->> x)::int, 0)))
+       where run_id = p_run and entered and well ->> 'out' is null;
+      perform public.world_bijang_say(p_run, jsonb_build_array('흉내 상자를 쓰러뜨렸다. 뱃속에서 ' || (ru -> 'chest' -> 'names' ->> x) || '의 보물이 쏟아졌다.'));
       return null;
     end if;
     if coalesce((w -> 'chest' ->> 'mimic')::boolean, false) then
@@ -461,20 +505,20 @@ begin
       return null;
     end if;
     num := public.world_well_num(ru, n);
-    select c into t from jsonb_array_elements(ru -> 'chest' -> 'w') c where (c ->> 0)::int <= n order by (c ->> 0)::int desc limit 1;
-    mul := random() * ((t ->> 1)::numeric + (t ->> 2)::numeric + (t ->> 3)::numeric);
-    i := case when mul < (t ->> 1)::numeric then 1 when mul < (t ->> 1)::numeric + (t ->> 2)::numeric then 2 else 3 end
-      + coalesce((ru -> 'pick' -> 'dangers' -> (w ->> 'danger') ->> 'chest')::int, 0)
-      + case when (w ->> 'boss')::boolean then 1 else 0 end;
-    x := (array['bronze', 'silver', 'gold'])[greatest(1, least(3, i))];
-    w := w || jsonb_build_object('chest', jsonb_build_object('tier', x, 'open', x = 'bronze'));
+    i := coalesce((ru -> 'pick' -> 'dangers' -> (w ->> 'danger') ->> 'chest')::int, 0) + case when (w ->> 'boss')::boolean then 1 else 0 end;
+    x := null;
+    if i > 0 and not coalesce((w ->> 'slid')::boolean, false) then
+      t := public.world_well_box(ru, n, i, false);
+      x := t ->> 't';
+      w := w || jsonb_build_object('boxes', coalesce(w -> 'boxes', '[]'::jsonb) || jsonb_build_array(t));
+    end if;
     lines := jsonb_build_array(n || '층을 넘겼다.');
     if 'brim' = any(public.world_well_on(w)) then
       update public.world_characters c set health = least(100, c.health + round((num ->> 'brim')::numeric * case when 'dry' = any(public.world_well_on(w)) then 0.5 else 1 end)), updated_at = now()
         from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and c.owner_id = b.owner_id and c.downed_at is null and c.health > 0 and not coalesce(b.well -> 'cur', '{}'::jsonb) ? 'grudge';
       lines := lines || jsonb_build_array('넘치는 샘물에 모두 숨을 돌렸다.');
     end if;
-    lines := lines || jsonb_build_array('계단 곁에 ' || (ru -> 'chest' -> 'names' ->> x) || '가 놓여 있다.' );
+    if x is not null then lines := lines || jsonb_build_array('계단 곁에 ' || (ru -> 'chest' -> 'names' ->> x) || '가 놓여 있다.'); end if;
     if coalesce((w ->> 'failed')::boolean, false) then
       gr := least((ru -> 'grow' ->> 'max')::int, coalesce((w ->> 'grow')::int, 0) + (ru -> 'grow' ->> 'fail')::int);
       w := w || jsonb_build_object('grow', gr);
@@ -491,7 +535,6 @@ begin
       end if;
       if (w ->> 'hard')::boolean then t := t || jsonb_build_object('aura', least((ru -> 'aura' ->> 'max')::int, coalesce((t ->> 'aura')::int, 0) + 1)); end if;
       t := t || jsonb_build_object('tk', coalesce((t ->> 'tk')::int, 0) + tk, 'deep', n,
-        'offer', case when coalesce((w ->> 'slid')::boolean, false) or x <> 'bronze' then null else public.world_well_chest_offer(ru, 'bronze', (w ->> 'floor')::int) end,
         'extra', case when (w ->> 'hard')::boolean then 1 else 0 end);
       update public.world_bijang_members set well = t where run_id = p_run and owner_id = m.owner_id;
       psize := (select count(*) from public.world_bijang_members b2 where b2.run_id = p_run and b2.entered);

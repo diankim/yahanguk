@@ -91,6 +91,10 @@ begin
     'lure', coalesce((w ->> 'lure')::int, 0), 'traps_off', coalesce((w ->> 'traps_off')::boolean, false),
     'chest', case when jsonb_typeof(w -> 'chest') = 'object' then jsonb_build_object('tier', w -> 'chest' ->> 'tier', 'name', ru -> 'chest' -> 'names' ->> (w -> 'chest' ->> 'tier'),
         'open', coalesce((w -> 'chest' ->> 'open')::boolean, false)) end,
+    'boxes', (select coalesce(jsonb_agg(jsonb_build_object('i', o - 1, 't', x ->> 't', 'name', ru -> 'chest' -> 'names' ->> (x ->> 't'), 'open', coalesce((x ->> 'open')::boolean, false),
+        'known', case when coalesce((x ->> 'lit')::boolean, false) then (x ->> 'm')::boolean end, 'peeked', coalesce(x -> 'seen', '{}'::jsonb) ? uid::text) order by o), '[]'::jsonb)
+      from jsonb_array_elements(coalesce(w -> 'boxes', '[]'::jsonb)) with ordinality z(x, o)),
+    'box_on', w ->> 'phase' in ('pick', 'chest') and not w ? 'mim' and r.status = 'room', 'peek_fog', 'fog' = any(mon),
     'stack', (ru ->> 'stack')::int,
     'trap', case when w -> 'trap' is not null then jsonb_build_object('ends', w -> 'trap' -> 'ends', 'n', (public.world_well_num(ru, (w ->> 'floor')::int) ->> 'trap_cells')::int, 'mine', w -> 'trap' -> 'picks' -> uid::text,
        'lit', case when coalesce((w -> 'trap' ->> 'lit')::boolean, false) or w ->> 'phase' <> 'trap' then w -> 'trap' -> 'cells' end,

@@ -530,6 +530,69 @@ begin
     return;
   end if;
 
+  if p_act in ('box_peek', 'box_open') then
+    i := (p_arg ->> 'i')::int;
+    t := w -> 'boxes' -> i;
+    if r.status <> 'room' or w ->> 'phase' not in ('pick', 'chest') or w ? 'mim' then raise exception '지금은 상자를 다룰 때가 아닙니다.'; end if;
+    if t is null or coalesce((t ->> 'open')::boolean, false) then raise exception '열 상자가 없습니다.'; end if;
+    k := t ->> 't';
+    if p_act = 'box_peek' then
+      if t -> 'seen' ? p_uid::text then raise exception '이미 살펴보았습니다.'; end if;
+      if coalesce((t ->> 'lit')::boolean, false) then raise exception '이미 속을 알아낸 상자입니다.'; end if;
+      if 'fog' = any(mon) then raise exception '안개가 짙어 살펴서는 알 수 없습니다. 거울이 있어야 합니다.'; end if;
+      per := coalesce((public.world_combat_stats(p_uid) -> 'stats' ->> 'perception')::numeric, 0);
+      ok := random() * 100 < (num ->> 'peek_pct')::numeric + per * (num ->> 'peek_per')::numeric;
+      t := jsonb_set(t, array['seen', p_uid::text], 'true');
+      if ok then t := t || '{"lit": true}'::jsonb; end if;
+      update public.world_bijang_runs set well = jsonb_set(well, array['boxes', i::text], t) where run_id = p_run;
+      perform public.world_bijang_say(p_run, jsonb_build_array(me.name || ' · ' || (ru -> 'chest' -> 'names' ->> k) || case when not ok then '를 살폈지만 알 수 없었다.'
+        when (t ->> 'm')::boolean then ' 뚜껑 틈으로 이빨이 보인다 — 흉내 상자다!' else '는 그냥 상자다.' end));
+      return;
+    end if;
+    if exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and jsonb_typeof(b.well -> 'offer') = 'array') then
+      raise exception '먼저 열어 둔 상자에서 챙길 것을 고르세요.';
+    end if;
+    w := jsonb_set(w, array['boxes', i::text, 'open'], 'true');
+    if (t ->> 'm')::boolean then
+      w := w || jsonb_build_object('mim', jsonb_build_object('i', i, 'phase', w -> 'phase', 'fought', coalesce((w ->> 'fought')::boolean, false))
+        || case when w ? 'pick' then jsonb_build_object('pick', w -> 'pick') else '{}'::jsonb end);
+      update public.world_bijang_runs set well = w where run_id = p_run;
+      if k = 'gold' then
+        perform public.world_bijang_say(p_run, jsonb_build_array('금 상자가 입을 쩍 벌렸다 — 흉내 상자다! 앙심 어린 소리가 상자를 연 ' || me.name || '에게 들러붙는다.'));
+        perform public.world_well_floor(p_run, 'curse', jsonb_build_object('uid', p_uid, 'k', 'grudge', 'nofail', true));
+      else
+        perform public.world_bijang_say(p_run, jsonb_build_array((ru -> 'chest' -> 'names' ->> k) || '가 입을 쩍 벌렸다 — 흉내 상자다!'));
+      end if;
+      perform public.world_well_floor(p_run, 'spawn', jsonb_build_object('gk', case when k = 'bronze' then 'mimic_b' else 'mimic' end));
+      return;
+    end if;
+    update public.world_bijang_runs set well = w where run_id = p_run;
+    if k = 'silver' and random() * 100 < (num ->> 'boom')::numeric then
+      perform public.world_bijang_say(p_run, jsonb_build_array('은 상자가 열리자마자 터졌다! 모두 체력 −' || (num ->> 'boom_dmg') || '(우물 갑만큼 덜).'));
+      for m in select b.owner_id from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null loop
+        perform public.world_well_floor(p_run, 'hurt', jsonb_build_object('uid', m.owner_id, 'dmg', (num ->> 'boom_dmg')::int, 'room', true));
+      end loop;
+      if not exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null) then
+        perform public.world_well_floor(p_run, 'end', jsonb_build_object('result', 'lost', 'line', (w ->> 'floor') || '층에서 터진 상자에 모두 쓰러져 우물을 빠져나왔다.'));
+      end if;
+      return;
+    end if;
+    update public.world_bijang_members set well = well || jsonb_build_object('offer', public.world_well_chest_offer(ru, k, (w ->> 'floor')::int),
+      'aura', least((ru -> 'aura' ->> 'max')::int, coalesce((well ->> 'aura')::int, 0) + coalesce((ru -> 'chest' -> 'aura' ->> k)::int, 0)))
+     where run_id = p_run and entered and well ->> 'out' is null;
+    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) ' || (ru -> 'chest' -> 'names' ->> k) || '를 열었다. 저마다 하나씩 챙길 수 있다.'));
+    if k = 'silver' and random() * 100 < (ru -> 'temper' ->> 'chest_pct')::numeric then
+      j := case when random() < 0.5 then 0 else 1 end;
+      update public.world_well_state s set blade = least((ru -> 'temper' ->> 'max')::int, blade + case when j = 0 then 1 else 0 end),
+          armor = least((ru -> 'temper' ->> 'max')::int, armor + case when j = 1 then 1 else 0 end), updated_at = now()
+       from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and s.owner_id = b.owner_id;
+      update public.world_bijang_members b set well = b.well || jsonb_build_object('blade', s.blade, 'armor', s.armor)
+       from public.world_well_state s where b.run_id = p_run and b.entered and b.well ->> 'out' is null and s.owner_id = b.owner_id;
+      perform public.world_bijang_say(p_run, jsonb_build_array('상자 바닥에 우물 물이 고여 있었다 — 모두의 ' || case when j = 0 then '우물 날' else '우물 갑' end || '이 한 단계 벼려졌다.'));
+    end if;
+    return;
+  end if;
+
   if p_act in ('chest_open', 'chest_skip') then
     if w ->> 'phase' <> 'chest' or jsonb_typeof(w -> 'chest') <> 'object' or coalesce((w -> 'chest' ->> 'open')::boolean, false) then raise exception '열 상자가 없습니다.'; end if;
     k := w -> 'chest' ->> 'tier';
@@ -655,6 +718,7 @@ begin
       end if;
     end if;
     if k = 'mirror' and w ? 'mimic' then update public.world_bijang_runs set well = jsonb_set(well, '{mimic,lit}', 'true') where run_id = p_run; end if;
+    if k = 'mirror' and jsonb_typeof(w -> 'boxes') = 'array' then update public.world_bijang_runs set well = jsonb_set(well, '{boxes}', (select coalesce(jsonb_agg(x || '{"lit": true}'::jsonb order by o), '[]'::jsonb) from jsonb_array_elements(well -> 'boxes') with ordinality z(x, o))) where run_id = p_run; end if;
     if k = 'thread' and w ->> 'phase' = 'trap' then update public.world_bijang_runs set well = jsonb_set(well, '{trap,lit}', 'true') where run_id = p_run; end if;
     if pz is not null and w ->> 'phase' = pz ->> 'k' then
       if (k = 'thread' and pz ->> 'k' = 'bridge') or (k = 'echo' and pz ->> 'k' in ('sluice', 'tablet')) or (k = 'mirror' and pz ->> 'k' = 'mirror') then

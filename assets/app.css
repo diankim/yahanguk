@@ -6685,3 +6685,4 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 [data-tone=light] .mt-pk.pk-rare { color: var(--leg); } [data-tone=light] .mt-pk.pk-feast { color: #a8741a; }
 :root[data-theme="heukbaek"] .mt-pk { color: var(--text); }
 .hint > .src-go { flex: none; white-space: nowrap; }
+.wr-chest.spent { opacity: .45; pointer-events: none; }

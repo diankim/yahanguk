@@ -127,7 +127,7 @@ function nextTag(nx) {
 export function roomKey(s, ui) {
   const me = s.me || {};
   return JSON.stringify([s.run_id, s.floor, s.phase, s.boss, s.rest, s.mechs, s.tangles, s.next, s.trap && { ...s.trap, ends: 0, picked: 0 }, s.lock && { ...s.lock, ends: 0 }, s.mimic, s.pz, me.cur, s.pick, s.chest, s.fx, s.lure,
-    s.fight && [s.fight.id, s.fight.hp, s.fight.max_hp, s.fight.mine, s.fight.monster], me.offer, me.swapped, (me.box || []).length, ui.lead, ui.open, ui.menu]);
+    s.fight && [s.fight.id, s.fight.hp, s.fight.max_hp, s.fight.mine, s.fight.monster], me.offer, me.swapped, (me.box || []).length, (s.boxes || []).map(b => `${b.t}${b.open ? 1 : 0}${b.known}${b.peeked ? 1 : 0}`).join(), s.box_on, ui.lead, ui.open, ui.menu]);
 }
 
 export function roomHtml(s, ui) {
@@ -185,10 +185,18 @@ export function roomHtml(s, ui) {
   if (ph === 'chest' && s.chest && !s.chest.open) {
     objs.push(obj(`wr-chest tier-${esc(tier)} glow`, [280, 168, 86, 72], ART.chest, `data-wr="tchest" data-tip="${esc(s.chest.name)}"`, undefined, hot()));
   }
-  if (ph === 'chest' && me.offer) {
-    const opened = ui.open;
-    objs.push(obj(`wr-chest tier-${esc(tier)} ${opened ? 'open' : 'glow'}`, [280, 168, 86, 72], ART.chest, `data-wr="chest" data-tip="${esc(opened ? '상자' : '상자 열기')}"`));
-  }
+  const bxs = s.boxes || [], lastOpen = [...bxs].reverse().find(b => b.open);
+  bxs.forEach((b, i) => {
+    const box = BOX_AT[i % BOX_AT.length];
+    if (b.open) {
+      if (me.offer && b === lastOpen) objs.push(obj(`wr-chest tier-${esc(b.t)} ${ui.open ? 'open' : 'glow'}`, box, ART.chest, `data-wr="chest" data-tip="${esc(ui.open ? b.name : `${b.name} · 챙길 것 고르기`)}"`));
+      else objs.push(obj(`wr-chest tier-${esc(b.t)} open spent`, box, ART.chest, `disabled data-tip="${esc(`${b.name} · 열었음`)}"`));
+      return;
+    }
+    const cls = b.known === true ? 'bad' : b.known === false ? 'safe' : '';
+    objs.push(obj(`wr-chest tier-${esc(b.t)} ${cls}`, box, b.known === true ? ART.mimic : ART.chest,
+      `data-wr="wbox" data-i="${b.i}" ${s.box_on ? '' : 'disabled'} data-tip="${esc(`${b.name}${b.known === true ? ' · 흉내 상자다!' : b.known === false ? ' · 그냥 상자다' : ''}${s.box_on ? '' : '\n파수꾼을 고르기 전이나 층을 넘긴 뒤에 열 수 있습니다'}`)}"`, undefined, hot()));
+  });
   if (ph === 'rest') {
     objs.push(obj('wr-rest', [34, 164, 74, 76], ART.restone, 'data-tip="쉼돌 · 숨을 고르는 곳" tabindex="-1"'));
     if (!me.swapped && (me.box || []).length) objs.push(obj(`wr-chest box ${ui.open ? 'open' : 'glow'}`, [280, 168, 86, 72], ART.chest, `data-wr="box" data-tip="도구함 · 손의 도구 하나와 바꾸기"`));
@@ -209,6 +217,7 @@ export function roomHtml(s, ui) {
     ${pop}${ui.menu || ''}</div>`;
 }
 
+const BOX_AT = [[4, 150, 46, 40], [350, 150, 46, 40], [4, 104, 46, 40], [350, 104, 46, 40]];
 const PZ_DOOR = { sluice: '물을 헤엄쳐 지나가기 · 모두 우물 기운 한 겹을 잃음', tablet: '돌판을 두고 돌아 지나가기 · 다음 층 수법 하나 더', plates: '문 부수기 · 문지기와 싸움', dark: '문 밀어젖히기 · 문지기와 싸움', mirror: '돌아가기 · 길을 잃어 같은 깊이를 한 번 더 지남' };
 
 function pzObjs(s, ui) {
@@ -258,7 +267,7 @@ function pzObjs(s, ui) {
 function popHtml(s, ui) {
   const me = s.me || {};
   if (!ui.open) return '';
-  if (s.phase === 'chest' && me.offer) {
+  if ((s.phase === 'chest' || s.phase === 'pick') && me.offer) {
     const full = (me.hand || []).length >= R.slots;
     return `<div class="wr-pop"><p>하나 고르기${full ? ' · 손이 차면 하나를 버림' : ''}</p><div class="wr-pop-row">${me.offer.map(t => toolCard(t, 'offer')).join('')}</div>
       <button type="button" class="btn small" id="wl-pass">고르지 않기</button></div>`;

@@ -184,7 +184,7 @@ function endHtml(s) {
       <button class="btn small primary" id="wl-mark">남기기</button></div>` : ''}`;
 }
 
-const openKey = s => `open:${s.floor}:${s.phase}`;
+const openKey = s => `open:${s.floor}:${s.phase === 'rest' ? 'rest' : 'b' + (s.boxes || []).filter(x => x.open).length}`;
 let roomNode = null, roomStr = '';
 
 function uiOf(s) {
@@ -292,8 +292,13 @@ function bind() {
     force: async b => { if (await ask('잠긴 문을 부숩니다. 문지기가 깨어나 싸움이 벌어집니다.', { title: '문 부수기', ok: '부수기', danger: true })) run(b, () => a('force')); },
     key: async b => { b.classList.add('wr-digging'); await run(b, () => a('key')); b.classList.remove('wr-digging'); },
     fight: () => snap.fight?.mine && window.yahangGo('pfight', snap.fight.id),
-    chest: async b => { if (seen(rid, `open:${snap.floor}:${snap.phase}`)) return; b.classList.add('open'); await wait(650); markSeen(rid, `open:${snap.floor}:${snap.phase}`); draw(); },
-    box: () => { markSeen(rid, `open:${snap.floor}:${snap.phase}`); draw(); },
+    chest: async b => { const key = openKey(snap); if (seen(rid, key)) return; b.classList.add('open'); await wait(650); markSeen(rid, key); draw(); },
+    wbox: async b => {
+      const x = (snap.boxes || []).find(y => y.i === Number(b.dataset.i)); if (!x) return;
+      const k = await popMenu(b, [{ k: 'box_peek', label: '살펴보기', icon: 'eye', off: x.peeked || x.known != null || snap.peek_fog, tip: snap.peek_fog ? '안개가 짙어 살펴서는 알 수 없습니다' : '' }, { k: 'box_open', label: '열기', icon: 'chest', primary: true }], x.name);
+      if (k) { if (k === 'box_open') b.classList.add('open'); run(b, () => a(k, { i: x.i })); }
+    },
+    box: () => { markSeen(rid, openKey(snap)); draw(); },
     pzdoor: async b => {
       const z = snap.pz || {}, msg = { sluice: ['차오르는 물을 헤엄쳐 지나갑니다. 모두 우물 기운 한 겹을 잃습니다.', 'force'], tablet: ['돌판을 두고 돌아 지나갑니다. 다음 층에 수법이 하나 더 걸립니다.', 'skip'], plates: ['돌문을 부숩니다. 문지기가 깨어나 싸움이 벌어집니다.', 'force'], dark: ['어둠 속 문을 억지로 밀어젖힙니다. 문지기가 깨어나 싸움이 벌어집니다.', 'force'], mirror: ['물거울을 두고 돌아갑니다. 길을 잃어 같은 깊이를 한 번 더 지납니다.', 'skip'] }[z.k];
       if (msg && await ask(msg[0], { title: WELL.mech(z.k).name, ok: '그렇게 하기', danger: true })) run(b, () => a('pz', { do: msg[1] }));
@@ -353,7 +358,7 @@ function bind() {
   $$('[data-wr]', el).forEach(b => b.onclick = () => W[b.dataset.wr]?.(b));
   on('#wl-call', b => run(b, () => a('call')));
   on('#wl-pass', b => run(b, () => a('pass')));
-  on('#wl-shut', () => { try { const k = `yh-wl-seen:${rid}`, x = JSON.parse(sessionStorage.getItem(k) || '[]').filter(v => v !== `open:${snap.floor}:${snap.phase}`); sessionStorage.setItem(k, JSON.stringify(x)); } catch { } draw(); });
+  on('#wl-shut', () => { try { const k = `yh-wl-seen:${rid}`, x = JSON.parse(sessionStorage.getItem(k) || '[]').filter(v => v !== openKey(snap)); sessionStorage.setItem(k, JSON.stringify(x)); } catch { } draw(); });
   on('#wl-burn', async b => {
     const list = (snap.mechs || []).filter(m => !m.off && m.name !== '???');
     const k = list.length === 1 ? (await ask(`우물 기운 ${R.aura.burn}겹을 태워 「${list[0].name}」을(를) 끕니다.`, { title: '기운 태우기', ok: '태우기' }) ? list[0].k : null) : await popMenu(b, list.map(m => ({ k: m.k, label: m.name, icon: 'flame' })));

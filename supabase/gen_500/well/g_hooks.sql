@@ -162,3 +162,7 @@ select pg_temp.yh_fix('world_battle_action(text,text)', array[
 select pg_temp.yh_fix('world_pfight_round(uuid,integer)', array[
   $a$   order by public.world_cb_pick_key((public.world_combat_stats(pm.owner_id) ->> 'presence')::numeric) limit 1;$a$,
   $a$   order by public.world_cb_pick_key((public.world_combat_stats(pm.owner_id) ->> 'presence')::numeric + coalesce((public.world_well_hook(p_fight, pm.owner_id, 'pres', null) ->> 'p')::numeric, 0)) limit 1;$a$]);
+select pg_temp.yh_fix('world_battle_action(text,text)', array[
+  $a$  SELECT * INTO m FROM public.world_region_monsters WHERE monster_id = a.monster_id;$a$,
+  $a$  SELECT * INTO m FROM public.world_region_monsters WHERE monster_id = a.monster_id;
+  IF coalesce(a.pfx ->> 'name', '') <> '' THEN m.monster_name := a.pfx ->> 'name'; END IF;$a$]);
