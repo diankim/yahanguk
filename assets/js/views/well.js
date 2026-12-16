@@ -89,7 +89,8 @@ function lobbyHtml(s) {
       <div class="wl-temper"><p class="small">${icon('sword', 14)} 우물 벼림 ${helpQ(WELL.temper, '우물 날·우물 갑')}</p>
         ${['blade', 'armor'].map(k => { const n = st[k] || 0, max = R.temper?.max ?? 30, c = WELL.temperCost(n), full = n >= max;
           return `<div class="wl-trow"><b>${esc(WELL.temperLine(k, n))}</b><small class="muted">${esc(WELL.temperFx(k, n))}</small>
-            <button type="button" class="btn small" data-wtemper="${k}" ${full || (st.tokens || 0) < c ? 'disabled' : ''}>${full ? '다 벼림' : `벼리기 · 징표 ${fmt.num(c)}`}</button></div>`; }).join('')}</div>
+            ${st.tp > 0 && !full ? `<button type="button" class="btn small primary" data-wtpick="${k}">고르기 +1</button>` : ''}<button type="button" class="btn small" data-wtemper="${k}" ${full || (st.tokens || 0) < c ? 'disabled' : ''}>${full ? '다 벼림' : `벼리기 · 징표 ${fmt.num(c)}`}</button></div>`; }).join('')}
+        ${st.tp > 0 ? `<p class="small wl-tp">${esc(WELL.tpLine(st.tp))}</p>` : ''}</div>
       ${(st.deep || 0) >= (R.deep_start?.need ?? 100) ? `<label class="wl-deep"><input type="checkbox" id="wl-deep" ${pickDeep ? 'checked' : ''}> ${icon('down', 14)} ${R.deep_start?.floor ?? 101}층부터 시작 ${helpQ(WELL.deepStart, '깊은 곳부터')}</label>` : ''}
       ${stones.length > 1 ? `<label class="wl-from">${icon('flag', 14)} 시작할 층 <select id="wl-from">${stones.map(f => `<option value="${f}" ${f === st.stone ? 'selected' : ''}>${f + 1}층${f ? ` (${f}층 쉼돌)` : ''}</option>`).join('')}</select></label>` : ''}
       ${stanceHtml(s.stance, pickStance, 'lstance')}
@@ -271,6 +272,7 @@ function bind() {
     const base = () => ({ tools: pickTools, from: $('#wl-from', el) ? Number($('#wl-from', el).value) : undefined, stance: pickStance || undefined, deep: pickDeep || undefined });
     const dp = $('#wl-deep', el); if (dp) dp.onchange = () => { pickDeep = dp.checked; };
     $$('[data-wtemper]', el).forEach(b => b.onclick = () => run(b, () => act('world_well_act', { p_act: 'temper', p_arg: { k: b.dataset.wtemper } })));
+    $$('[data-wtpick]', el).forEach(b => b.onclick = () => run(b, () => act('world_well_act', { p_act: 'tpick', p_arg: { k: b.dataset.wtpick } })));
     $$('[data-lstance]', el).forEach(b => b.onclick = () => { pickStance = pickStance === b.dataset.lstance ? null : b.dataset.lstance; draw(); });
     on('#wl-enter', b => run(b, () => act('world_well_act', { p_act: 'enter', p_arg: base() })));
     on('#wl-solo', b => run(b, () => act('world_well_act', { p_act: 'enter', p_arg: { ...base(), solo: true } })));

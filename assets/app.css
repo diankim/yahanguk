@@ -6637,6 +6637,8 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .wl-temper .wl-trow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .wl-temper .wl-trow small { flex: 1 1 auto; min-width: 0; }
 .wl-temper .wl-trow .btn { margin-left: auto; }
+.wl-temper .wl-trow .btn + .btn { margin-left: 0; }
+.wl-temper .wl-tp { color: var(--gold); margin: 6px 0 0; }
 .wl-deep { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; font-size: calc(13px * var(--fz, 1)); cursor: pointer; }
 .wl-deep input { margin: 0; width: 16px; height: 16px; flex: none; }
 .wr-chip.buff { border-color: var(--ok); color: var(--ok); }

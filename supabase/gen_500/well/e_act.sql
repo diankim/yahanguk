@@ -46,7 +46,7 @@ begin
       'state', jsonb_build_object('stone', coalesce((st.lap ->> 'stone')::int, 0), 'hand', coalesce(st.lap -> 'hand', '[]'::jsonb), 'aura', coalesce((st.lap ->> 'aura')::int, 0),
         'saved', st.lap is not null and st.lap <> '{}'::jsonb, 'box', coalesce(st.box, '[]'::jsonb), 'laps', coalesce(st.laps, 0), 'deep', coalesce(st.deep, 0), 'best', coalesce(st.best, '{}'::jsonb),
         'dash', coalesce(st.dash, 0), 'relics', coalesce(st.relics, '[]'::jsonb), 'tokens', coalesce(st.tokens, 0), 'aura_next', coalesce(st.aura_next, 0),
-        'top', coalesce((st.got ->> 'top')::int, 0), 'bought', coalesce(st.bought, '[]'::jsonb), 'blade', coalesce(st.blade, 0), 'armor', coalesce(st.armor, 0),
+        'top', coalesce((st.got ->> 'top')::int, 0), 'tp', coalesce((st.got ->> 'tp')::int, 0), 'bought', coalesce(st.bought, '[]'::jsonb), 'blade', coalesce(st.blade, 0), 'armor', coalesce(st.armor, 0),
         'owned', (select coalesce(jsonb_agg(o.look_key), '[]'::jsonb) from public.world_wardrobe o where o.owner_id = uid and o.look_key like '%:well\_%')),
       'shop_here', public.world_bijang_here(uid, ru ->> 'region'),
       'party_run', (select jsonb_build_object('run_id', x.run_id, 'leader', (select character_name from public.world_characters where owner_id = x.leader_id), 'ends', x.well -> 'ends')
