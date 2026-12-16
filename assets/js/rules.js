@@ -184,6 +184,7 @@ export const RESCUE = {
 };
 
 export const MARKET_SOLD = { days: 7, max: 30 };
+export const MARKET_EXPIRED = '등록 기한이 지나 다른 조사원에게 보이지 않습니다. 등록을 취소하면 가방으로 돌아옵니다.';
 export const SHOP_CAP = (cap, bought) => `하루 ${cap}개 · 오늘 ${bought}개 삼`;
 export const GW_DAILY = '처치 인정과 보상은 하루 한 번(한국 시각 자정까지)입니다. 그 뒤에도 보상 없이 몇 번이든 다시 설 수 있고, 져도 바로 다시 도전합니다.';
 export const FIGHT_KINDS = {

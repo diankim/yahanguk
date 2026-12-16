@@ -3,7 +3,7 @@ import { hit } from '../changes.js';
 import { load, loadPrices, chip, loading, errorBox, foldOpen, rarRow, loadEnh, enhTag } from './common.js';
 import { openItemInfo, loadLocks, isLocked, lockFree, lockTag } from './item.js';
 import { helpQ, helpLine } from '../tips.js';
-import { MARKET_SOLD, SHOP_CAP, WEAK_NAMES, MOUNT_REALM, TOKEN_CAP, MAT_KINDS, GEAR_KINDS, gearKindOf, GEAR_POCKET } from '../rules.js';
+import { MARKET_SOLD, MARKET_EXPIRED, SHOP_CAP, WEAK_NAMES, MOUNT_REALM, TOKEN_CAP, MAT_KINDS, GEAR_KINDS, gearKindOf, GEAR_POCKET } from '../rules.js';
 import { ownSlot, ownKind, fillOwned } from '../owned.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { hqCount } from '../hq.js';
@@ -381,7 +381,7 @@ export async function renderMarket(box) {
     const OCOLS = 'offer_id,seller_id,item_id,quantity,unit_price,status,created_at,expires_at';
     const soldSince = new Date(Date.now() - MARKET_SOLD.days * 864e5).toISOString();
     const [{ data: openAll, error }, { data: myOpen, error: e2 }, prices, , inv, sold] = await Promise.all([
-      db.from('world_trade_offers').select(OCOLS).eq('status', 'open').order('created_at', { ascending: false }).limit(300),
+      db.from('world_trade_offers').select(OCOLS).eq('status', 'open').gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(300),
       db.from('world_trade_offers').select(OCOLS).eq('status', 'open').eq('seller_id', store.character.owner_id).order('created_at', { ascending: false }),
       loadPrices().catch(() => []), loadLocks(), load('world_inventory_snapshot', undefined, { maxAge: 30000 }).catch(() => null),
       boardTab === 'sell' ? db.from('world_economy_ledger').select('currency_delta,details,created_at').eq('owner_id', store.character.owner_id).eq('action', 'trade_sale').gte('created_at', soldSince).order('created_at', { ascending: false }).limit(MARKET_SOLD.max).then(r => r.data || [], () => []) : [],
@@ -400,7 +400,7 @@ export async function renderMarket(box) {
     const hiddenNote = untradeNote(have, ref);
     const mine = (offers || []).filter(o => o.seller_id === me), others = (offers || []).filter(o => o.seller_id !== me);
     const row = (o, own) => `<li class="r-${esc(rarOf(o.item_id))}" data-offer="${esc(o.offer_id)}" ${listRowAttrs(catMap.get(o.item_id), nameOf(o.item_id))}><div class="item-main"><b>${infoName(o.item_id)}</b>${rTag(o.item_id)}<span class="qty">×${o.quantity}</span>
-        <small class="mk-price">개당 <b>${fmt.jeon(o.unit_price)}</b> · 합계 <b>${fmt.jeon(o.unit_price * o.quantity)}</b>${ref.get(o.item_id) ? ` · 기준가 ${fmt.jeon(ref.get(o.item_id).reference_price)}` : ''}</small>${own ? '' : ownSlot(o.item_id)}${mkDesc.get(o.item_id) ? `<small class="brief">${esc(brief(mkDesc.get(o.item_id)))}</small>` : ''}</div>
+        <small class="mk-price">개당 <b>${fmt.jeon(o.unit_price)}</b> · 합계 <b>${fmt.jeon(o.unit_price * o.quantity)}</b>${ref.get(o.item_id) ? ` · 기준가 ${fmt.jeon(ref.get(o.item_id).reference_price)}` : ''}</small>${own ? (new Date(o.expires_at) <= Date.now() ? `<small class="mk-expired">${esc(MARKET_EXPIRED)}</small>` : '') : ownSlot(o.item_id)}${mkDesc.get(o.item_id) ? `<small class="brief">${esc(brief(mkDesc.get(o.item_id)))}</small>` : ''}</div>
         ${own ? actBox({ qty: false, btns: [`<button class="btn small" data-cancel="${o.offer_id}">등록 취소</button>`] }) : actBox({ key: `take:${o.offer_id}`, max: o.quantity, value: o.quantity, btns: [`<button class="btn small primary" data-here="거래소 구매" data-take="${o.offer_id}">사기</button>`] })}</li>`;
     const rules = `<details class="mk-rules"><summary>${icon('help', 14)} 거래 규칙</summary>
       <p class="muted small"><b>희귀 재료</b>(비취 파편·귀경 파편·뇌철 광석·성진사·요핵·잔화 결정·천공 깃털·각인판·강화 요수 가죽)는 거래소에서만 사고팝니다: 기준 시세 70% 이상 · 한 사람 24시간 20개까지 · 거래세 10%.</p>

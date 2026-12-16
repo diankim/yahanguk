@@ -6710,3 +6710,4 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 @media (max-width: 899px) {
   body.hd-tight .view-host > .view-head h1 .chip { display: none; }
 }
+.mk-expired { display: block; color: var(--hp); font-size: 11.5px; }
