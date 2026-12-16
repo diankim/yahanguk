@@ -204,3 +204,38 @@ on conflict (item_id) do nothing;""")
 d = os.path.dirname(os.path.abspath(__file__))
 open(os.path.join(d, 'a_mzt.sql'), 'w').write('\n'.join(out) + '\n')
 print(len(items), len(recipes), len(lines))
+
+C7 = 'drifting_name_thread'
+SEVEN = {
+    'r_h_mz_herb': {'mz_herb_j': 1, 'mz_herb_n': 1, C7: 2, 'blank_hanji': 2},
+    'r_m_mz_stone': {'mz_stone_j': 1, 'mz_stone_n': 1, C7: 2, 'mirror_shard': 2},
+    'r_m_mz_wood': {'mz_wood_j': 1, 'mz_wood_n': 1, C7: 2, 'shadow_fang': 2},
+    'r_a_mz_robe': {'mz_herb_j': 2, 'mz_herb_n': 1, C7: 3, 'moonless_silk': 4},
+    'r_a_mz_shade': {'mz_stone_j': 2, 'mz_stone_n': 1, C7: 3, 'meokgwi_lump': 4},
+    'r_k_mz_wood': {'mz_wood_j': 2, 'mz_wood_n': 1, C7: 3, 'shadow_fang': 4},
+    'r_w_form_mz': {'mz_herb_n': 2, C7: 3, 'rune_plate': 4},
+    'r_w_blood_mz': {'mz_stone_n': 2, C7: 3, 'steel_ingot': 4},
+    'r_w_ranged_mz': {'mz_wood_n': 2, C7: 3, 'meokbi_ebony': 4},
+    'r_n_mz_herb': {'mz_herb_n': 2, C7: 2, 'moonless_silk': 2},
+    'r_n_mz_iron': {'mz_stone_n': 2, C7: 2, 'gwiheo_iron': 2},
+    'r_s_mz_herb': {'mz_herb_j': 1, 'mz_herb_n': 1, C7: 2, 'reed_silk': 2},
+    'r_s_mz_stone': {'mz_stone_j': 1, 'mz_stone_n': 1, C7: 2, 'meokgwi_lump': 2},
+    'r_lt_knife_mz': {'mz_herb_n': 1, 'mz_wood_j': 2, C7: 2, 'meokbi_ebony': 3},
+    'r_lt_pick_mz': {'mz_stone_j': 2, 'mz_stone_n': 1, C7: 2, 'erased_plate': 3},
+    'r_lt_sickle_mz': {'mz_herb_j': 2, 'mz_wood_n': 1, C7: 2, 'steel_ingot': 3},
+    'r_lt_lantern_mz': {'mz_herb_n': 1, 'mz_wood_n': 1, 'mz_stone_n': 1, C7: 3, 'shad_oil': 2},
+    'r_lt_compass_mz': {'mz_stone_j': 2, 'mz_stone_n': 1, C7: 2, 'register_slip': 3},
+    'r_lt_rod_mz': {'mz_wood_j': 2, 'mz_wood_n': 1, C7: 2, 'carp_glue': 3},
+}
+seven = [{'id': k, 'ing': v} for k, v in SEVEN.items()]
+s7 = [f"""update public.world_crafting_recipes r set ingredients = x.ing, required_skill_rank = 50, recipe_difficulty = 7, required_location = '묵창 나루',
+  minimum_level = case when i.category = 'tool' then 40 else 42 end
+  from jsonb_to_recordset({J(seven)}) as x(id text, ing jsonb), public.world_item_catalog i where r.recipe_id = x.id and i.item_id = r.output_item;""",
+      f"""update public.world_item_catalog i set reference_price = greatest(i.reference_price,
+    ceil(1.2 * (select sum(m.reference_price * (x.value)::int * 1.0 / greatest(1, cr.output_qty)) from public.world_crafting_recipes cr, jsonb_each_text(cr.ingredients) x
+      join public.world_item_catalog m on m.item_id = x.key where cr.recipe_id = s.id)))
+  from jsonb_to_recordset({J(seven)}) as s(id text, ing jsonb), public.world_crafting_recipes r where r.recipe_id = s.id and i.item_id = r.output_item;
+update public.world_item_catalog h set reference_price = ceil(b.reference_price * 1.3) from public.world_item_catalog b, public.world_crafting_recipes r
+ where h.base_item_id = b.item_id and b.item_id = r.output_item and r.recipe_id in (select jsonb_array_elements_text({J(list(SEVEN))}));"""]
+open(os.path.join(d, 'b_seven.sql'), 'w').write('\n'.join(s7) + '\n')
+print('seven', len(seven))

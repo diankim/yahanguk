@@ -24,7 +24,7 @@ UNITS = [
     ('market', ['market/a_expire.sql']),
     ('skillxp', ['skillxp/a_skillxp.sql']),
     ('hwshop', ['hwshop/a_pet.sql', 'hwshop/b_home.sql']),
-    ('mzt', ['mzt/a_mzt.sql']),
+    ('mzt', ['mzt/a_mzt.sql', 'mzt/b_seven.sql']),
 ]
 
 LOCK = 'lock table public.world_characters in access exclusive mode;\n'
