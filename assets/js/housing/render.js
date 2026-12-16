@@ -293,6 +293,7 @@ export function makeRoom(N, defs) {
       let g = -1; const px = p.t === 'box' ? { x: p.x + p.w / 2, y: p.y + p.d / 2, z: p.z } : p;
       for (let k = 0; k < i; k++) if (idx.has(list[k]) && holds(list[k], px)) g = idx.get(list[k]);
       if (g < 0) for (let k = i - 1; k >= 0; k--) if (idx.has(list[k])) { g = idx.get(list[k]); break; }
+      if (g < 0 && !p.flat) for (let k = list.length - 1; k > i; k--) if (idx.has(list[k]) && holds(list[k], px)) g = idx.get(list[k]);
       if (g < 0) lead.push(p); else groups[g].push(p);
     });
     const hl = boxes.map(boxHull), after = boxes.map(() => []), deg = new Array(n).fill(0);

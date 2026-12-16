@@ -361,12 +361,12 @@ export const FUR = {
   screen_ilwol: { name: '일월오봉도 병풍', grade: 5, W: 3, D: 1, layer: 'floor', cat: '병풍', parts: [
     { x: .05, y: .1, w: 2.9, d: .3, h: .16, c: C.lacD },
     { x: .1, y: .16, w: 1, d: .1, h: 1.84, z: .16, c: '#2f5f8c' }, { x: 1.1, y: .16, w: .8, d: .1, h: 1.84, z: .16, c: '#2f5f8c' }, { x: 1.9, y: .16, w: 1, d: .1, h: 1.84, z: .16, c: '#2f5f8c' },
-    { t: 'ell', x: 0.69, y: .5, z: 0.7, rx: 5, ry: 7, c: '#3f7a4a' }, { t: 'ell', x: 0.69, y: .5, z: 1.05, rx: 3, ry: 5, c: '#3f7a4a' },
-    { t: 'ell', x: 1.06, y: .5, z: 0.8, rx: 4, ry: 8, c: '#4f8a56' }, { t: 'ell', x: 1.06, y: .5, z: 1.18, rx: 2, ry: 5, c: '#4f8a56' },
-    { t: 'ell', x: 1.74, y: .5, z: 0.9, rx: 6, ry: 10, c: '#3f7a4a' }, { t: 'ell', x: 1.74, y: .5, z: 1.4, rx: 3, ry: 7, c: '#3f7a4a' },
-    { t: 'ell', x: 2.41, y: .5, z: 0.8, rx: 4, ry: 8, c: '#4f8a56' }, { t: 'ell', x: 2.41, y: .5, z: 1.18, rx: 2, ry: 5, c: '#4f8a56' },
-    { t: 'ell', x: 2.81, y: .5, z: 0.7, rx: 5, ry: 7, c: '#3f7a4a' }, { t: 'ell', x: 2.81, y: .5, z: 1.05, rx: 3, ry: 5, c: '#3f7a4a' },
-    { t: 'ell', x: 0.7, y: .5, z: 1.66, rx: 3, ry: 3, c: '#d8402c' }, { t: 'ell', x: 2.8, y: .5, z: 1.66, rx: 3, ry: 3, c: '#f4f0e4' },
+    { t: 'ell', x: 0.69, y: .27, z: 0.7, rx: 5, ry: 7, c: '#3f7a4a' }, { t: 'ell', x: 0.69, y: .27, z: 1.05, rx: 3, ry: 5, c: '#3f7a4a' },
+    { t: 'ell', x: 1.06, y: .27, z: 0.8, rx: 4, ry: 8, c: '#4f8a56' }, { t: 'ell', x: 1.06, y: .27, z: 1.18, rx: 2, ry: 5, c: '#4f8a56' },
+    { t: 'ell', x: 1.74, y: .27, z: 0.9, rx: 6, ry: 10, c: '#3f7a4a' }, { t: 'ell', x: 1.74, y: .27, z: 1.4, rx: 3, ry: 7, c: '#3f7a4a' },
+    { t: 'ell', x: 2.41, y: .27, z: 0.8, rx: 4, ry: 8, c: '#4f8a56' }, { t: 'ell', x: 2.41, y: .27, z: 1.18, rx: 2, ry: 5, c: '#4f8a56' },
+    { t: 'ell', x: 2.81, y: .27, z: 0.7, rx: 5, ry: 7, c: '#3f7a4a' }, { t: 'ell', x: 2.81, y: .27, z: 1.05, rx: 3, ry: 5, c: '#3f7a4a' },
+    { t: 'ell', x: 0.7, y: .27, z: 1.66, rx: 3, ry: 3, c: '#d8402c' }, { t: 'ell', x: 2.8, y: .27, z: 1.66, rx: 3, ry: 3, c: '#f4f0e4' },
     { x: .1, y: .26, w: 2.8, d: .02, h: .16, z: .16, c: '#6fa8c8' },
     { x: .05, y: .12, w: 2.9, d: .2, h: .08, z: 2.0, c: C.gold }] },
   throne_dragon: { name: '금박 용상', grade: 5, W: 2, D: 2, layer: 'floor', cat: '좌석·탁자', parts: [
@@ -1648,7 +1648,7 @@ Object.assign(PAPER, MORE_PAPER); Object.assign(GROUND, MORE_GROUND);
 Object.assign(FUR, LV_FUR);
 Object.assign(FUR, YARD_FUR); Object.assign(PAPER, YARD_PAPER); Object.assign(GROUND, YARD_GROUND);
 for (const k of YARD_BOTH) if (FUR[k]) FUR[k] = { ...FUR[k], yard: true };
-for (const k of ["throne_dragon", "mz_mother_chest", "y_pavilion", "ug_empty_throne", "screen_hwajo", "cx_vault_shelf", "y_jars", "ug_rift_stone", "lv_longtable_feast", "bedding_wonang", "screen_ilwol", "sg_hand_stone", "proj_cart", "y_toetdol", "y_spring_box", "y_flower_shelf", "tank_bamboo_eel", "ug_ninefold_screen", "ug_sand_glass", "y_waterwheel", "floor_empty_throne_stool", "y_stone_table", "hw_kit_jars", "rb_dalmaji_1", "hw_kit_hearth", "rg_danbi_stall", "hw_kit_cupboard", "lv_duriban_feast", "y_out_stove", "ug_light_reel", "aquarium", "y_wondumak", "y_mum_row", "wardrobe_najeon", "gg_scale", "floor_cheong_prow", "rg_yeonseohui_kit", "hw_tank_small", "du_vein_lamp", "ug_stone_drum", "ug_ledger_chest", "ug_seven_lamps", "hw_bulssi_brazier_table", "y_mailbox", "y_pepper_rack", "y_armillary", "hw_haeoreum_table", "ug_breath_bellows", "y_bamboo_spout", "ug_great_brushrack", "neol_jar", "hw_kit_stove", "hw_pado_bench", "y_pyeongsang", "y_swing", "y_awning_deck"]) if (FUR[k]) FUR[k].depth = true;
+for (const k of ["neol_screen", "ug_kelp_screen", "throne_dragon", "mz_mother_chest", "y_pavilion", "ug_empty_throne", "screen_hwajo", "cx_vault_shelf", "y_jars", "ug_rift_stone", "lv_longtable_feast", "bedding_wonang", "screen_ilwol", "sg_hand_stone", "proj_cart", "y_toetdol", "y_spring_box", "y_flower_shelf", "tank_bamboo_eel", "ug_ninefold_screen", "ug_sand_glass", "y_waterwheel", "floor_empty_throne_stool", "y_stone_table", "hw_kit_jars", "rb_dalmaji_1", "hw_kit_hearth", "rg_danbi_stall", "hw_kit_cupboard", "lv_duriban_feast", "y_out_stove", "ug_light_reel", "aquarium", "y_wondumak", "y_mum_row", "wardrobe_najeon", "gg_scale", "floor_cheong_prow", "rg_yeonseohui_kit", "hw_tank_small", "du_vein_lamp", "ug_stone_drum", "ug_ledger_chest", "ug_seven_lamps", "hw_bulssi_brazier_table", "y_mailbox", "y_pepper_rack", "y_armillary", "hw_haeoreum_table", "ug_breath_bellows", "y_bamboo_spout", "ug_great_brushrack", "neol_jar", "hw_kit_stove", "hw_pado_bench", "y_pyeongsang", "y_swing", "y_awning_deck"]) if (FUR[k]) FUR[k].depth = true;
 for (const [k, d] of Object.entries(FUR)) if (d.cat === '동무 가구' && !d.yard) FUR[k] = { ...d, yard: true };
 export const DEFAULT_SET = {
   paper: 'dancheong', ground: 'maru',

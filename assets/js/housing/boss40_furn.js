@@ -50,11 +50,11 @@ DH_FUR.ug_kelp_screen = { name: '해초 비늘 병풍', grade: 4, W: 3, D: 1, la
   { x: .05, y: .1, w: 2.9, d: .3, h: .14, c: K.woodD },
   { x: .1, y: .16, w: .95, d: .1, h: 1.7, z: .14, c: K.paper }, { x: 1.05, y: .16, w: .9, d: .1, h: 1.7, z: .14, c: K.paper }, { x: 1.95, y: .16, w: .95, d: .1, h: 1.7, z: .14, c: K.paper },
   { x: 1.04, y: .15, w: .02, d: .12, h: 1.7, z: .14, c: K.woodL }, { x: 1.94, y: .15, w: .02, d: .12, h: 1.7, z: .14, c: K.woodL },
-  { x: .3, y: .14, w: .05, d: .1, h: 1.3, z: .2, c: K.moss }, { x: .6, y: .14, w: .05, d: .1, h: 1.0, z: .2, c: K.vein },
-  { x: 1.3, y: .14, w: .05, d: .1, h: 1.4, z: .2, c: K.moss }, { x: 1.6, y: .14, w: .05, d: .1, h: 1.1, z: .2, c: K.vein },
-  { x: 2.25, y: .14, w: .05, d: .1, h: 1.25, z: .2, c: K.moss }, { x: 2.55, y: .14, w: .05, d: .1, h: 0.9, z: .2, c: K.vein },
-  { t: 'ell', x: .5, y: .5, z: 1.4, rx: 3, ry: 2, c: K.scale }, { t: 'ell', x: 1.45, y: .5, z: 1.55, rx: 3, ry: 2, c: K.scaleD },
-  { t: 'ell', x: 2.4, y: .5, z: 1.3, rx: 3, ry: 2, c: K.scale }, { t: 'ell', x: .9, y: .5, z: .7, rx: 2, ry: 1.4, c: K.seaL }, { t: 'ell', x: 2.0, y: .5, z: .8, rx: 2, ry: 1.4, c: K.seaL },
+  { x: .3, y: .26, w: .05, d: .012, h: 1.3, z: .2, c: K.moss }, { x: .6, y: .26, w: .05, d: .012, h: 1.0, z: .2, c: K.vein },
+  { x: 1.3, y: .26, w: .05, d: .012, h: 1.4, z: .2, c: K.moss }, { x: 1.6, y: .26, w: .05, d: .012, h: 1.1, z: .2, c: K.vein },
+  { x: 2.25, y: .26, w: .05, d: .012, h: 1.25, z: .2, c: K.moss }, { x: 2.55, y: .26, w: .05, d: .012, h: 0.9, z: .2, c: K.vein },
+  { t: 'ell', x: .5, y: .27, z: 1.4, rx: 3, ry: 2, c: K.scale }, { t: 'ell', x: 1.45, y: .27, z: 1.55, rx: 3, ry: 2, c: K.scaleD },
+  { t: 'ell', x: 2.4, y: .27, z: 1.3, rx: 3, ry: 2, c: K.scale }, { t: 'ell', x: .9, y: .27, z: .7, rx: 2, ry: 1.4, c: K.seaL }, { t: 'ell', x: 2.0, y: .27, z: .8, rx: 2, ry: 1.4, c: K.seaL },
   { x: .05, y: .12, w: 2.9, d: .2, h: .06, z: 1.84, c: K.gold }] };
 
 export const DH_PAPER = { ug_tide: { name: '물때 너울 벽지', grade: 4, c: '#1d3c4c', l: '#3f8aa0', pat: 'wave' } };

@@ -17,10 +17,10 @@ export const NL_FUR = {
     { x: .05, y: .1, w: 2.9, d: .3, h: .14, c: K.lac },
     { x: .1, y: .16, w: .95, d: .1, h: 1.7, z: .14, c: K.paper }, { x: 1.05, y: .16, w: .9, d: .1, h: 1.7, z: .14, c: K.paper }, { x: 1.95, y: .16, w: .95, d: .1, h: 1.7, z: .14, c: K.paper },
     { x: 1.04, y: .15, w: .02, d: .12, h: 1.7, z: .14, c: K.lacL }, { x: 1.94, y: .15, w: .02, d: .12, h: 1.7, z: .14, c: K.lacL },
-    { t: 'ell', x: .45, y: .5, z: .5, rx: 9, ry: 3, c: K.inkL }, { t: 'ell', x: .7, y: .5, z: .62, rx: 7, ry: 2.5, c: K.teal },
-    { t: 'ell', x: 1.3, y: .5, z: .72, rx: 10, ry: 4, c: K.ink }, { t: 'ell', x: 1.62, y: .5, z: .9, rx: 7, ry: 3, c: K.teal }, { t: 'ell', x: 1.5, y: .5, z: 1.1, rx: 4, ry: 2, c: K.tealL },
-    { t: 'ell', x: 2.25, y: .5, z: .56, rx: 9, ry: 3, c: K.inkL }, { t: 'ell', x: 2.55, y: .5, z: .7, rx: 6, ry: 2.5, c: K.teal },
-    { t: 'ell', x: 1.42, y: .5, z: 1.22, rx: 2, ry: 1.2, c: K.foam }, { t: 'ell', x: .6, y: .5, z: .72, rx: 1.6, ry: 1, c: K.foam }, { t: 'ell', x: 2.4, y: .5, z: .8, rx: 1.6, ry: 1, c: K.foam },
+    { t: 'ell', x: .45, y: .27, z: .5, rx: 9, ry: 3, c: K.inkL }, { t: 'ell', x: .7, y: .27, z: .62, rx: 7, ry: 2.5, c: K.teal },
+    { t: 'ell', x: 1.3, y: .27, z: .72, rx: 10, ry: 4, c: K.ink }, { t: 'ell', x: 1.62, y: .27, z: .9, rx: 7, ry: 3, c: K.teal }, { t: 'ell', x: 1.5, y: .27, z: 1.1, rx: 4, ry: 2, c: K.tealL },
+    { t: 'ell', x: 2.25, y: .27, z: .56, rx: 9, ry: 3, c: K.inkL }, { t: 'ell', x: 2.55, y: .27, z: .7, rx: 6, ry: 2.5, c: K.teal },
+    { t: 'ell', x: 1.42, y: .27, z: 1.22, rx: 2, ry: 1.2, c: K.foam }, { t: 'ell', x: .6, y: .27, z: .72, rx: 1.6, ry: 1, c: K.foam }, { t: 'ell', x: 2.4, y: .27, z: .8, rx: 1.6, ry: 1, c: K.foam },
     { x: .05, y: .12, w: 2.9, d: .2, h: .06, z: 1.84, c: K.gold }] },
 };
 
