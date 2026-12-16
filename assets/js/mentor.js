@@ -67,11 +67,11 @@ const G = MENTOR.gift;
 
 function giftHtml(s, me) {
   const g = s.gift; if (!g || !G.packs?.length) return '';
-  const got = g.got ? `<p class="small mt-gift-got">${icon('lantern', 14)} 익명의 선배에게서 꾸러미 ${fmt.num(g.got)}개를 받았습니다${(g.recent || []).length ? ` · 최근 ${esc(G.name(g.recent[0].pack))} ${esc(ago(g.recent[0].at))}` : ''}</p>` : '';
-  return `<h3 class="sub-h">${icon('lantern', 14)} 익명 후원 · 등롱 꾸러미</h3>
+  const got = g.got ? `<p class="small mt-gift-got">${icon('gift', 14)} 익명의 선배에게서 꾸러미 ${fmt.num(g.got)}개를 받았습니다${(g.recent || []).length ? ` · 최근 ${esc(G.name(g.recent[0].pack))} ${esc(ago(g.recent[0].at))}` : ''}</p>` : '';
+  return `<h3 class="sub-h">${icon('gift', 14)} 익명 후원 · 등롱 꾸러미</h3>
     <div class="mt-gift"><p class="muted small">${esc(G.note)}</p>
       <div class="mt-gift-row"><small>오늘 꾸러미 ${g.buys}/${G.buy_day} · 잔칫상 ${g.feasts}/${G.feast_day}${g.sent ? ` · 닿은 꾸러미 ${fmt.num(g.sent)}` : ''}${g.wait ? ` · 기다리는 몫 ${g.wait}` : ''}</small>
-        <button class="btn small primary" id="mt-gift" type="button">${icon('lantern', 14)}<span>꾸러미 보내기</span></button></div></div>
+        <button class="btn small primary" id="mt-gift" type="button">${icon('gift', 14)}<span>꾸러미 보내기</span></button></div></div>
     ${got}`;
 }
 
