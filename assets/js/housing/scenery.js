@@ -405,8 +405,8 @@ const LANDS = {
   frontier: { tint: [214, 170, 110], k: .45, far: [[96, 22, 90], [210, 16, 70], [340, 26, 100]], mid: [[40, 12, 80], [250, 16, 90], [400, 10, 70]], water: false, sand: true, trees: .3 },
   north: { tint: [196, 214, 236], k: .35, far: [[96, 70, 60], [190, 56, 46], [320, 78, 66]], mid: [[40, 38, 50], [250, 44, 56], [400, 34, 46]], snow: true },
   east: { tint: [150, 196, 210], k: .2, far: [[96, 30, 90], [330, 36, 100]], mid: [[40, 16, 70], [400, 14, 60]], wide: true },
-  south: { tint: [190, 96, 70], k: .4, far: [[96, 24, 80], [220, 62, 52], [350, 28, 90]], mid: [[40, 20, 70], [300, 24, 70]], smoke: 220 },
-  heavenward: { tint: [150, 150, 210], k: .3, far: [[80, 64, 30], [180, 80, 34], [300, 70, 30], [380, 56, 28]], mid: [[40, 30, 40], [250, 36, 44], [400, 28, 40]], tower: 180 },
+  south: { tint: [190, 96, 70], k: .4, far: [[70, 30, 80], [200, 22, 110], [360, 32, 90]], mid: [[40, 20, 70], [300, 24, 70]], smoke: 220 },
+  heavenward: { tint: [150, 150, 210], k: .3, far: [[60, 64, 30], [220, 80, 34], [320, 70, 30], [400, 56, 28]], mid: [[30, 30, 40], [270, 36, 44], [410, 28, 40]], tower: 140 },
   underworld: { tint: [110, 90, 130], k: .4, far: [[96, 30, 70], [330, 40, 80]], mid: [[40, 18, 60], [400, 16, 60]], water: false, roofs: true },
 };
 export const landOf = t => LANDS[t] ? t : '';
@@ -419,23 +419,48 @@ export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'g
   drawClouds(cv, L, hz, seed + 2);
   const fog = L.W.fog || 0;
   const tl = pts => tile ? [-2, -1, 0, 1, 2].flatMap(k => pts.map(([x, a, b]) => [x + (w - 420) / 2 + k * 420, a, b])) : pts;
+  const vx = P?.smoke ? (P.smoke + (w - 420) / 2) | 0 : 0;
   const farH = peaksLayer(cv, L, 128, tl(P?.far || [[96, 46, 70], [180, 30, 50], [330, 54, 80]]), L.far, { jag: 5, to: 160, fog: .32 + fog * .5, mist: 1 });
   if (P?.snow) for (let x = 0; x < w; x++) for (let y = Math.floor(farH[x]); y < farH[x] + 7 + hash(x, 5) * 4 && y < 128; y++) put(cv, x, y, x % 3 ? [238, 242, 250] : [206, 214, 232], .85);
-  if (P?.smoke) { const sx = (P.smoke + (w - 420) / 2) | 0, top = 100, base = 140, cd = mixc(L.mid[1], [60, 30, 26], .45), cl = mixc(L.mid[0], [110, 60, 44], .4);
-    for (let y = top; y < base; y++) { const hw = 3 + Math.pow(y - top, 1.35) * .26; for (let x = -hw; x <= hw; x++) put(cv, sx + x, y, x < -hw * .2 ? cl : cd); }
-    for (let x = -4; x <= 4; x++) { put(cv, sx + x, top, [250, 140, 60]); if (Math.abs(x) < 3) put(cv, sx + x, top + 1, [255, 200, 90]); }
-    for (let y = top + 2; y < top + 22; y += 2) if (hash(sx, y) > .4) put(cv, sx + ((hash(y, 7) - .5) * (y - top)) | 0, y, [230, 90, 40], .8);
-    for (let k = 0; k < 9; k++) { const cy = top - 4 - k * 5, cx = sx + Math.sin(k * .8) * 4 + k * 2.2, r = 2.5 + k * .9; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) put(cv, cx + x, cy + y, mixc([96, 84, 82], L.horizon, k * .07), .7 - k * .04); } }
-  if (P?.tower) { const tx = (P.tower + (w - 420) / 2) | 0, c = mixc(L.mid[1], [40, 40, 70], .35), c2 = mixc(L.mid[0], [90, 90, 130], .3), g = [255, 226, 150];
-    for (let y = 128; y < 142; y++) for (let x = -16; x <= 16; x++) put(cv, tx + x, y, x < 0 ? c2 : c);
-    for (let y = 118; y < 128; y++) for (let x = -11; x <= 11; x++) put(cv, tx + x, y, x < 0 ? c2 : c);
-    for (let y = 84; y < 118; y++) for (let x = -6; x <= 6; x++) put(cv, tx + x, y, x < -1 ? c2 : c);
-    for (let y = 72; y < 84; y++) { const r = Math.sqrt(Math.max(0, 64 - (84 - y) * (84 - y) * .55)); for (let x = -r; x <= r; x++) put(cv, tx + x, y, x < 0 ? c2 : c); }
-    for (let x = -12; x <= 12; x++) put(cv, tx + x, 118, mixc(c, [0, 0, 0], .3));
-    for (const [x, y] of [[-3, 92], [3, 100], [-3, 108], [0, 122], [-7, 132], [7, 132]]) { put(cv, tx + x, y, g); put(cv, tx + x, y + 1, g, .7); }
-    for (let k = 0; k < 7; k++) put(cv, tx - 3 + k * .9, 74 - k * .9, [230, 200, 120]); }
-  peaksLayer(cv, L, 142, tl(P?.mid || [[40, 26, 60], [250, 32, 64], [400, 22, 50]]), L.mid, { jag: 4, to: 160, fog: .14 + fog * .45, mist: 1 });
-  if (P?.roofs) { const c = mixc(L.mid[1], [30, 24, 40], .4), cr = mixc(L.mid[1], [20, 16, 28], .6), lamp = [250, 196, 104]; for (let b = -10; b < w; b += 26 + ((hash(b, 3) * 8) | 0)) { const bw = 16 + ((hash(b, 9) * 8) | 0), bh = 8 + hash(b, 11) * 10, by = 152 - bh; for (let y = by; y < 154; y++) for (let x = b; x < b + bw; x++) put(cv, x, y, c); for (let r = 0; r < 5; r++) for (let x = b - 4 + r; x < b + bw + 4 - r; x++) put(cv, x, by - 1 - r, cr); put(cv, b - 4, by - 2, cr); put(cv, b + bw + 3, by - 2, cr); for (let k = 0; k < bw - 6; k += 6) if (hash(b + k, 4) > .35) { put(cv, b + 3 + k, by + 4, lamp); put(cv, b + 4 + k, by + 4, lamp); put(cv, b + 3 + k, by + 5, lamp, .7); } } }
+  const skyKeep = P?.smoke ? cv.d.slice() : null;
+  const midH = peaksLayer(cv, L, 142, tl([...(P?.mid || [[40, 26, 60], [250, 32, 64], [400, 22, 50]]), ...(P?.smoke ? [[P.smoke, 46, 72]] : [])]), L.mid, { jag: 4, to: 160, fog: .14 + fog * .45, mist: 1 });
+  if (P?.smoke) { const cap = 105, rim = mixc(L.mid[1], [40, 22, 20], .35), ember = mixc([214, 96, 48], L.mid[1], .35);
+    for (let x = vx - 40; x <= vx + 40; x++) if (x >= 0 && x < cv.w && midH[x] < cap) for (let y = Math.max(0, Math.floor(midH[x])); y < cap; y++) { const i = (y * cv.w + x) * 4; for (let k = 0; k < 4; k++) cv.d[i + k] = skyKeep[i + k]; }
+    const span = []; for (let x = vx - 40; x <= vx + 40; x++) if (midH[x] <= cap + .5) span.push(x);
+    for (const x of span) { put(cv, x, cap, rim); if (hash(x, 3) > .45) put(cv, x, cap - 1, rim, .8); if (hash(x, 8) > .5) put(cv, x, cap + 1, ember, .55); }
+    for (let k = 0; k < 4; k++) { let x = span[(span.length * (k + .5) / 4) | 0] ?? vx; for (let y = cap + 2; y < cap + 14 + k * 3; y++) { x += (hash(k, y) - .5) * 1.2; if (bay(x, y) < .55 - (y - cap) * .03) put(cv, x, y, ember, .45); } }
+    const smD = mixc(L.mid[1], [76, 68, 70], .4), smL = mixc(L.cloud[0], [160, 150, 146], .3), sd = L.sunX < .5 ? -1 : 1, rs = rng(seed + 77), C = [];
+    for (let k = 0; k < 10; k++) { const t = k / 9, cx = vx + 2 + t * t * 26 + Math.sin(k * 1.7) * 2, cy = cap - 2 - k * 3.6, r = 2.5 + t * 7;
+      C.push([cx, cy, r, t]); for (let m = 0; m < 2; m++) C.push([cx + (rs() - .5) * r * 1.4, cy + (rs() - .5) * r * .8, r * (.55 + rs() * .3), t]); }
+    const inC = (x, y) => { let best = -1; for (const [cx, cy, r, t] of C) { const q = r * (1 + (hash(x >> 1, y >> 1, 91) - .5) * .18); if ((x - cx) ** 2 + ((y - cy) * 1.1) ** 2 <= q * q) best = Math.max(best, t); } return best; };
+    for (let y = cap - 70; y < cap; y++) for (let x = vx - 16; x < vx + 56; x++) { const t = inC(x, y); if (t < 0) continue; if (bay(x, y) < t * .55) continue;
+      const lit = inC(x - sd * 2, y - 2) < 0, rimDark = inC(x, y + 2) < 0; put(cv, x, y, lit ? smL : rimDark ? mixc(smD, [0, 0, 0], .12) : smD); } }
+  if (P?.tower) { const tx = (P.tower + (w - 420) / 2) | 0, sl = L.sunX < .5, F = c0 => mixc(c0, L.fogc, .18 + fog * .45);
+    const st = F(mixc(L.mid[0], [176, 168, 150], .45)), sd = F(mixc(L.mid[1], [92, 88, 92], .45)), ln = F(mixc(L.mid[1], [60, 56, 64], .55)), win = F([40, 36, 48]), glow = [255, 222, 150];
+    const base = 141, H = 46;
+    for (let y = base; y < base + 3; y++) for (let x = -14; x <= 14; x++) put(cv, tx + x, y, (x < 0) === sl ? st : sd);
+    for (let y = base - 3; y < base; y++) for (let x = -12; x <= 12; x++) put(cv, tx + x, y, (x < 0) === sl ? st : sd);
+    for (let x = -14; x <= 14; x++) put(cv, tx + x, base - 3, ln); for (let x = -12; x <= 12; x++) put(cv, tx + x, base - 4, ln, .6);
+    for (let y = base - 4; y > base - 4 - H; y--) { const t = (base - 4 - y) / H, hw = 4.6 + 5.6 * Math.pow(1 - t, 1.9), row = base - 4 - y, sh = ((row / 3) | 0) % 2 ? 2 : 0;
+      for (let x = -hw; x <= hw; x++) { const lit = sl ? x < hw * .25 : x > -hw * .25; let col = lit ? st : sd; if (Math.abs(Math.abs(x) - hw * .25) < .6 && bay(tx + x, y) < .5) col = lit ? sd : st; put(cv, tx + x, y, col); }
+      if (row % 3 === 0) for (let x = -hw; x <= hw; x++) put(cv, tx + x, y, ln, .4); else for (let x = -hw + 1; x < hw; x++) if ((Math.round(x) + sh) % 4 === 0) put(cv, tx + x, y, ln, .3); }
+    const wy = base - 4 - Math.round(H * .48); for (let y = wy; y < wy + 5; y++) for (let x = -2; x <= 2; x++) put(cv, tx + x, y, phase === 'day' ? win : mixc(win, glow, .65));
+    const ty = base - 4 - H; for (const dy of [0, 3]) for (let x = -6; x <= 6; x++) { put(cv, tx + x, ty - dy, ln); put(cv, tx + x, ty - dy - 1, st, .9); }
+    for (const dx of [-5, 5]) for (let y = ty - 4; y <= ty; y++) put(cv, tx + dx, y, ln); }
+  if (P?.roofs) { const sl = L.sunX < .5, F = (c0, k = 0) => mixc(c0, L.fogc, .16 + k + fog * .4);
+    const house = (cx, base, hw, far) => { const k = far * .12, tile = F(mixc(L.mid[1], [44, 48, 60], .6), k), tileL = F(mixc(L.mid[0], [92, 98, 114], .5), k), ridge = F(mixc(L.mid[1], [26, 28, 38], .7), k), cap = F([206, 204, 196], k), wall = F(mixc(L.mid[0], [222, 214, 196], .5), k), post = F(mixc(L.mid[1], [70, 50, 40], .6), k), stone = F(mixc(L.mid[1], [120, 116, 110], .45), k), lamp = [250, 196, 104];
+      const rh = hw * .7, wh = hw * .46, ey = base - 2 - wh, e = hw + 5;
+      for (let y = base - 2; y < base; y++) for (let x = -hw + 1; x <= hw - 1; x++) put(cv, cx + x, y, stone);
+      for (let y = ey; y < base - 2; y++) for (let x = -hw + 3; x <= hw - 3; x++) put(cv, cx + x, y, wall);
+      for (let x = -hw + 3; x <= hw - 3; x += Math.max(4, (hw / 2) | 0)) for (let y = ey; y < base - 2; y++) put(cv, cx + x, y, post);
+      if (phase !== 'day' || L.W.fog) for (let x = -hw + 5; x < hw - 4; x += Math.max(4, (hw / 2) | 0)) { for (let y = ey + 2; y < base - 3; y++) put(cv, cx + x + 1, y, lamp, .75); }
+      for (let x = -e; x <= e; x++) { const u = Math.abs(x) / e, bot = ey + 1 - Math.pow(u, 4) * rh * .75, top = ey - rh + Math.max(0, u - .42) * rh * 1.35;
+        for (let y = Math.floor(top); y <= bot; y++) { let col = (x < 0) === sl ? tileL : tile; if (Math.abs(x) % 2 === 0 && y > top + 1 && y < bot - 1) col = mixc(col, ridge, .3); put(cv, cx + x, y, col); }
+        put(cv, cx + x, Math.round(bot), ridge); if (Math.round(bot) + 1 < base) put(cv, cx + x, Math.round(bot) + 1, ridge, .35); }
+      const rw = Math.round(e * .58); for (let x = -rw; x <= rw; x++) { put(cv, cx + x, ey - rh - 1, ridge); put(cv, cx + x, ey - rh, ridge); }
+      for (const sx of [-rw, rw]) { put(cv, cx + sx, ey - rh - 2, cap); put(cv, cx + sx + Math.sign(sx), ey - rh - 2, cap); put(cv, cx + sx, ey - rh - 3, cap, .8); } };
+    const rr = rng(seed + 61), list = []; for (let x = -6; x < w + 30; x += 50 + rr() * 30) { const far = rr() > .5 ? 1 : 0; list.push([x + rr() * 12, far ? 147 : 152, far ? 13 + rr() * 4 : 17 + rr() * 6, far]); }
+    list.sort((p, q) => p[1] - q[1]).forEach(([x, b, hw, far]) => house(x | 0, b, hw | 0, far)); }
   if (P?.water !== false) drawWater(cv, L, P?.wide ? 144 : 148, 160);
   if (fog) for (let y = 120; y < 165; y++) for (let x = 0; x < w; x++) if (fog * .55 > bay(x, y)) put(cv, x, y, L.fogc, .6);
   peaksLayer(cv, L, 158, tl([[-20, 22, 90], [70, 14, 60], [360, 18, 70], [450, 26, 90]]), L.hill, { jag: 2, to: h, skew: .6, fog: fog * .3 });
