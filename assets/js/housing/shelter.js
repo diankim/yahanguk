@@ -1,5 +1,5 @@
 import { makeRoom, pack } from './render.js';
-import { drawScene, sceneTint, sceneLights } from './scenery.js';
+import { drawScene, sceneTint, sceneLights, landOf } from './scenery.js';
 import { drawAvatar } from './avatarsprite.js';
 import { drawPet, drawEffect } from './petsprite.js';
 import { SHELTER } from './shelter_furn.js';
@@ -33,9 +33,9 @@ export async function loadBeast(src = 'assets/img/beast.png') {
 }
 
 const bgCache = new Map(); let bare = null;
-function background(phase, wx) {
-  const key = phase + '|' + wx; let bg = bgCache.get(key);
-  if (!bg) { bg = drawScene(phase, wx, { w: W, h: H, N, ground: 'fur', fence: 'rail', gate: false, beast: true, img: beastImg, oy: OY }).d; bgCache.clear(); bgCache.set(key, bg); }
+function background(phase, wx, land = '') {
+  const key = phase + '|' + wx + '|' + land; let bg = bgCache.get(key);
+  if (!bg) { bg = drawScene(phase, wx, { w: W, h: H, N, ground: 'fur', fence: 'rail', gate: false, beast: true, img: beastImg, oy: OY, land }).d; bgCache.clear(); bgCache.set(key, bg); }
   return bg;
 }
 
@@ -103,9 +103,9 @@ export function paintLie(ctx, phase, wx, folks) {
   }
 }
 
-export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [] } = {}) {
+export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [], land = '' } = {}) {
   const night = phase !== 'day', tint = sceneTint(phase, wx, true), ox = W / 2 - room.O.x, oy = OY - room.O.y;
-  const data = new Uint8ClampedArray(background(phase, wx));
+  const data = new Uint8ClampedArray(background(phase, wx, landOf(land)));
   const extra = [
     ...folks.map(p => ({ x: p.x, y: p.y, draw: c => { const [sx, sy] = c.iso(p.x + .5, p.y + .5), X = Math.round(sx), Y = Math.round(sy) + 4; if (p.seat === 'onsen') return bathe(c.put, p, X, Y); if (p.seat === 'bench') return; drawAvatar(c.put, p.f.look, p.frame || 'stand', X, Y, !!p.flip, p.f.job); } })),
     ...pets.map((p, i) => { const [x, y] = KIDS[i % KIDS.length]; return { x, y, draw: c => { const [sx, sy] = c.iso(x, y); drawPet(c.put, p.pet, !!p.adult, 'idle', sx, sy + 2, i % 2 === 1, p.skin); } }; })];

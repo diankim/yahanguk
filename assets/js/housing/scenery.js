@@ -404,12 +404,14 @@ export function sceneLights(d, W, H, pts, phase, weather, extra = []) {
 const LANDS = {
   frontier: { tint: [214, 170, 110], k: .45, far: [[96, 22, 90], [210, 16, 70], [340, 26, 100]], mid: [[40, 12, 80], [250, 16, 90], [400, 10, 70]], water: false, sand: true, trees: .3 },
   north: { tint: [196, 214, 236], k: .35, far: [[30, 40, 70], [96, 72, 78], [128, 54, 44], [196, 48, 70], [262, 62, 60], [318, 82, 86], [356, 58, 50], [410, 44, 70]], mid: [[40, 34, 60], [150, 26, 54], [250, 40, 70], [400, 30, 56]], snow: true, jag: 9 },
+  sea: { tint: [130, 186, 220], k: .25, far: [], mid: [], wide: true, trees: 0, sea: true },
   east: { tint: [150, 196, 210], k: .2, far: [[96, 30, 90], [330, 36, 100]], mid: [[40, 16, 70], [400, 14, 60]], wide: true },
   south: { tint: [190, 96, 70], k: .4, far: [[70, 30, 80], [200, 22, 110], [360, 32, 90]], mid: [[40, 20, 70], [300, 24, 70]], smoke: 220 },
   heavenward: { tint: [150, 150, 210], k: .3, far: [[60, 64, 30], [220, 80, 34], [320, 70, 30], [400, 56, 28]], mid: [[30, 30, 40], [270, 36, 44], [410, 28, 40]], tower: 140 },
   underworld: { tint: [110, 90, 130], k: .4, far: [[96, 30, 70], [330, 40, 80]], mid: [[40, 18, 60], [400, 16, 60]], water: false, roofs: true },
 };
-export const landOf = t => LANDS[t] ? t : '';
+const LAND_ALIAS = { pado: 'sea', haeoreum: 'east', neoul: 'sea', nunmaru: 'north', pulbaram: 'frontier', bamul: 'frontier', bulssi: 'south', gureum: 'heavenward' };
+export const landOf = t => LANDS[t] ? t : LAND_ALIAS[t] || '';
 export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'grass', fence = 'stone', seed = 7, gate = true, beast = false, img = null, oy: oyIn = null, bare = false, tile = false, land = '' } = {}) {
   const cv = makeCanvas(w, h), L0 = lookFor(phase, weather), hz = 150, P = LANDS[land] || null;
   const L = P ? { ...L0, far: L0.far.map(c => mixc(c, P.tint, P.k)), mid: L0.mid.map(c => mixc(c, P.tint, P.k * .8)), hill: L0.hill.map(c => mixc(c, P.tint, P.k * .5)) } : L0;
@@ -467,8 +469,9 @@ export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'g
     list.sort((p, q) => p[1] - q[1]).forEach(([x, b, hw, far]) => house(x | 0, b, hw | 0, far)); }
   if (P?.water !== false) drawWater(cv, L, P?.wide ? 144 : 148, 160);
   if (fog) for (let y = 120; y < 165; y++) for (let x = 0; x < w; x++) if (fog * .55 > bay(x, y)) put(cv, x, y, L.fogc, .6);
-  peaksLayer(cv, L, 158, tl([[-20, 22, 90], [70, 14, 60], [360, 18, 70], [450, 26, 90]]), L.hill, { jag: 2, to: h, skew: .6, fog: fog * .3 });
-  if (!P || (P.trees ?? 1) > .5) { treeline(cv, L, 160, -6, 120, seed + 20, .85, fog * .35); treeline(cv, L, 160, 300, w + 8, seed + 21, .85, fog * .35); }
+  if (!P?.sea) peaksLayer(cv, L, 158, tl([[-20, 22, 90], [70, 14, 60], [360, 18, 70], [450, 26, 90]]), L.hill, { jag: 2, to: h, skew: .6, fog: fog * .3 });
+  if (P?.sea) {}
+  else if (!P || (P.trees ?? 1) > .5) { treeline(cv, L, 160, -6, 120, seed + 20, .85, fog * .35); treeline(cv, L, 160, 300, w + 8, seed + 21, .85, fog * .35); }
   else treeline(cv, L, 160, -6, 40, seed + 20, .7, fog * .35);
   if (beast || P?.sand) sand(cv, L, 162); else meadow(cv, L, 162);
   if (!beast && !P?.sand) { treeline(cv, L, 196, -10, 40, seed + 30, 1.5, 0); treeline(cv, L, 192, w - 46, w + 10, seed + 31, 1.4, 0); }

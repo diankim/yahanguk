@@ -164,6 +164,7 @@ begin
   return jsonb_build_object('open', true, 'round', b.round, 'region', b.region_id,
     'mirror', public.world_beast_mirror(b.region_id), 'mirror_name', (select region_name from public.world_map_regions where region_id = public.world_beast_mirror(b.region_id)),
     'region_name', (select region_name from public.world_map_regions where region_id = b.region_id),
+    'land', (select territory_id from public.world_map_regions where region_id = b.region_id),
     'leave_at', b.since + make_interval(hours => (ru ->> 'stay_h')::int), 'next', public.world_beast_next(b.region_id, b.since, (ru ->> 'next_n')::int),
     'here', public.world_beast_here(uid), 'folks', public.world_scene_folks(rows), 'seats', seats,
     'more', greatest(0, (select count(*) from public.world_beast_seats s where s.round = b.round and s.inside and s.at > now() - make_interval(mins => (ru ->> 'fresh_min')::int)) - (ru ->> 'show')::int),
