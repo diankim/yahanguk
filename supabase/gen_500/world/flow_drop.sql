@@ -49,3 +49,16 @@ select pg_temp.yh_fix_all('public.world_field_gather(uuid)'::regprocedure,
   $n$  qty := greatest(1, public.world_flow_cut(it, qty, 'gather'));
   extra := public.world_flow_bag(extra, 'gather_extra');
   inv := public.world_inv_add(c.inventory, it, qty);$n$, 1);
+do $z$ declare v jsonb := public.world_bijang_rules(); it text := public.world_flow_rules() ->> 'item'; a jsonb; t text;
+begin
+  for t in select jsonb_object_keys(v -> 'chest') loop
+    select coalesce(jsonb_agg(x), '[]'::jsonb) into a from jsonb_array_elements(v -> 'chest' -> t -> 'items') x where x ->> 'id' is distinct from it;
+    v := jsonb_set(v, array['chest', t, 'items'], a);
+  end loop;
+  for t in select jsonb_object_keys(v -> 'final' -> 'tiers') loop
+    select coalesce(jsonb_agg(x), '[]'::jsonb) into a from jsonb_array_elements(v -> 'final' -> 'tiers' -> t) x where x ->> 'id' is distinct from it;
+    v := jsonb_set(v, array['final', 'tiers', t], a);
+  end loop;
+  if v::text like '%"' || it || '"%' then raise exception '비장도 규칙에 % 남음', it; end if;
+  execute format('create or replace function public.world_bijang_rules() returns jsonb language plpgsql immutable as %L', 'begin return ' || quote_literal(v::text) || '::jsonb; end');
+end $z$;
