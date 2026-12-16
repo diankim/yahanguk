@@ -104,7 +104,7 @@ export const GAMEDATA = {
   "skillXp": {
     "rank": {"elite":1.8,"normal":1,"guardian":3},
     "craft": {"per":0.5,"base":5,"floor":12},
-    "combat": {"per":0.4,"base":4,"floor":10},
+    "combat": {"per":0.3,"base":4,"floor":10},
     "gather": {"per":0.3,"base":3,"floor":8}
   },
   "factionSpread": {"floor":90,"steps":[[0,100],[1,75],[2,55],[3,40],[4,25]],"hold_h":48,"idle_h":24,"day_cap":90,"home_pct":150,"window_h":72,"boost_max":1.3,"active_min":60,"flip_ratio":1.25,"person_cap":60,"region_cap":40,"day_region_cap":60},
