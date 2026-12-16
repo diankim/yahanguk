@@ -158,7 +158,7 @@ begin
     'chest', jsonb_build_object('names', jsonb_build_object('bronze', '동 상자', 'silver', '은 상자', 'gold', '금 상자'),
       'place', jsonb_build_array(30, 45, 20, 5), 'mim', jsonb_build_object('bronze', jsonb_build_array(jsonb_build_array(1, 80, 10)), 'silver', jsonb_build_array(jsonb_build_array(41, 160, 15)), 'gold', jsonb_build_array(jsonb_build_array(121, 999, 20))),
       'w', jsonb_build_array(jsonb_build_array(1, 70, 25, 5), jsonb_build_array(50, 55, 30, 15), jsonb_build_array(100, 45, 33, 22), jsonb_build_array(150, 35, 35, 30)),
-      'offer', jsonb_build_object('bronze', 2, 'silver', 3, 'gold', 3), 'aura', jsonb_build_object('gold', 1),
+      'offer', jsonb_build_object('bronze', 2, 'silver', 3, 'gold', 3), 'aura', jsonb_build_object('gold', 1), 'tk', jsonb_build_object('bronze', 1, 'silver', 2, 'gold', 3),
       'pool', jsonb_build_object('bronze', jsonb_build_array('cake', 'spring'),
         'silver', jsonb_build_array('lamp', 'thread', 'incense', 'mirror', 'fan', 'stake', 'breath', 'echo', 'channel', 'bell', 'water', 'rope', 'spring'),
         'gold', jsonb_build_array('might', 'steel', 'clearw', 'morph', 'feather', 'double', 'might', 'steel', 'clearw'))),

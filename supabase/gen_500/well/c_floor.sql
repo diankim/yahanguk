@@ -430,15 +430,17 @@ begin
           || case when w -> 'mim' ? 'pick' then jsonb_build_object('pick', w -> 'mim' -> 'pick') else '{}'::jsonb end,
         status = 'room', fight_id = null, updated_at = now() where run_id = p_run;
       update public.world_bijang_members set well = well || jsonb_build_object('offer', public.world_well_chest_offer(ru, x, (w ->> 'floor')::int),
+        'tk', coalesce((well ->> 'tk')::int, 0) + coalesce((ru -> 'chest' -> 'tk' ->> x)::int, 0),
         'aura', least((ru -> 'aura' ->> 'max')::int, coalesce((well ->> 'aura')::int, 0) + coalesce((ru -> 'chest' -> 'aura' ->> x)::int, 0)))
        where run_id = p_run and entered and well ->> 'out' is null;
-      perform public.world_bijang_say(p_run, jsonb_build_array('흉내 상자를 쓰러뜨렸다. 뱃속에서 ' || (ru -> 'chest' -> 'names' ->> x) || '의 보물이 쏟아졌다.'));
+      perform public.world_bijang_say(p_run, jsonb_build_array('흉내 상자를 쓰러뜨렸다. 뱃속에서 ' || (ru -> 'chest' -> 'names' ->> x) || '의 보물이 쏟아졌다(징표 +' || coalesce(ru -> 'chest' -> 'tk' ->> x, '0') || ').'));
       return null;
     end if;
     if coalesce((w -> 'chest' ->> 'mimic')::boolean, false) then
       w := jsonb_set(w, '{chest,mimic}', 'false') || jsonb_build_object('phase', 'chest');
       update public.world_bijang_runs set well = w, status = 'room', fight_id = null, updated_at = now() where run_id = p_run;
       update public.world_bijang_members set well = well || jsonb_build_object('offer', public.world_well_chest_offer(ru, 'gold', (w ->> 'floor')::int),
+        'tk', coalesce((well ->> 'tk')::int, 0) + coalesce((ru -> 'chest' -> 'tk' ->> 'gold')::int, 0),
         'aura', least((ru -> 'aura' ->> 'max')::int, coalesce((well ->> 'aura')::int, 0) + (ru -> 'chest' -> 'aura' ->> 'gold')::int))
        where run_id = p_run and entered and well ->> 'out' is null;
       perform public.world_bijang_say(p_run, jsonb_build_array('흉내 상자를 쓰러뜨렸다. 뱃속에서 금 상자의 보물이 쏟아졌다.'));

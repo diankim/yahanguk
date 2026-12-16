@@ -578,9 +578,10 @@ begin
       return;
     end if;
     update public.world_bijang_members set well = well || jsonb_build_object('offer', public.world_well_chest_offer(ru, k, (w ->> 'floor')::int),
+        'tk', coalesce((well ->> 'tk')::int, 0) + coalesce((ru -> 'chest' -> 'tk' ->> k)::int, 0),
       'aura', least((ru -> 'aura' ->> 'max')::int, coalesce((well ->> 'aura')::int, 0) + coalesce((ru -> 'chest' -> 'aura' ->> k)::int, 0)))
      where run_id = p_run and entered and well ->> 'out' is null;
-    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) ' || (ru -> 'chest' -> 'names' ->> k) || '를 열었다. 저마다 하나씩 챙길 수 있다.'));
+    perform public.world_bijang_say(p_run, jsonb_build_array(me.name || '이(가) ' || (ru -> 'chest' -> 'names' ->> k) || '를 열었다. 저마다 하나씩 챙길 수 있다(징표 +' || coalesce(ru -> 'chest' -> 'tk' ->> k, '0') || ').'));
     if k = 'silver' and random() * 100 < (ru -> 'temper' ->> 'chest_pct')::numeric then
       j := case when random() < 0.5 then 0 else 1 end;
       update public.world_well_state s set blade = least((ru -> 'temper' ->> 'max')::int, blade + case when j = 0 then 1 else 0 end),
@@ -619,6 +620,7 @@ begin
       return;
     end if;
     update public.world_bijang_members set well = well || jsonb_build_object('offer', public.world_well_chest_offer(ru, k, (w ->> 'floor')::int),
+        'tk', coalesce((well ->> 'tk')::int, 0) + coalesce((ru -> 'chest' -> 'tk' ->> k)::int, 0),
       'aura', least((ru -> 'aura' ->> 'max')::int, coalesce((well ->> 'aura')::int, 0) + coalesce((ru -> 'chest' -> 'aura' ->> k)::int, 0)))
      where run_id = p_run and entered and well ->> 'out' is null;
     perform public.world_bijang_say(p_run, jsonb_build_array((ru -> 'chest' -> 'names' ->> k) || '를 열었다. 저마다 하나씩 챙길 수 있다.'));
