@@ -422,68 +422,50 @@ FSQ_BABY = dict(pal=FSQ, idle='''
 .....aa.....aa.....
 ....aaaaaaaaaaa....
 ....aieaaaaaiea....
-....aeeaaaaaeea....
 ....apaawnwaapa....
-nmm..aaawwwaaa..mmn
+nmmm.aaawwwaaa.mmmn
 .mmmmaaawwwaaammmm.
-.mmaaaaawwwaaaaamm.
 .mmmmaaawwwaaammmm.
 nmm...aaaaaaa...mmn
 ........ttt........
-.......ttttt.......
-......ttttttt......
 .......ttttt.......''', step_tail='''
 .......ttt.........
-......ttttt........
-.....ttttttt.......
 ......ttttt........''', sleep='''
 .....aa.....aa.....
 ....aaaaaaaaaaa....
-....aaaaaaaaaaa....
 ....akkaaaaakka....
 ....apaawnwaapa....
-nmm..aaawwwaaa..mmn
+nmmm.aaawwwaaa.mmmn
 .mmmmaaawwwaaammmm.
-.mmaaaaawwwaaaaamm.
 .mmmmaaawwwaaammmm.
 nmm...aaaaaaa...mmn''')
 FSQ_ADULT = dict(pal=FSQ, idle='''
-.......aa........aa......
-.......aaaaaaaaaaaa......
-......aaaaaaaaaaaaaa.....
-......aeieaaaaaeieaa.....
-......aeeeaaaaaeeeaa.....
-......apaaaawnwaaapa.....
-.nmm...aaaaawwwaaaa...mmn
-..mmmmaaaaawwwwwaaaammmm.
-..mmaaaaaawwwwwwwaaaaamm.
-..mmaaaaaawwwwwwwaaaaamm.
-..mmaaaaaawwwwwwwaaaaamm.
-..mmmmaaaaaawwwwwaaaammmm
-.nmm.....aaaaaaaaa....mmn
-..........ttttttt........
-.........ttttttttt.......
-........ttttttttttt......
-.........ttttttttt.......
-..........ttttttt........''', step_tail='''
-.........ttttttt.........
-........ttttttttt........
-.......ttttttttttt.......
-........ttttttttt........
-.........ttttttt.........''', sleep='''
-.......aa........aa......
-.......aaaaaaaaaaaa......
-......aaaaaaaaaaaaaa.....
-......aaaaaaaaaaaaaa.....
-......aakkaaaaaakkaa.....
-......apaaaawnwaaapa.....
-.nmm...aaaaawwwaaaa...mmn
-..mmmmaaaaawwwwwaaaammmm.
-..mmaaaaaawwwwwwwaaaaamm.
-..mmaaaaaawwwwwwwaaaaamm.
-..mmaaaaaawwwwwwwaaaaamm.
-..mmmmaaaaaawwwwwaaaammmm
-.nmm.....aaaaaaaaa....mmn''')
+......aa.......aa......
+.....aaaaaaaaaaaaa.....
+.....aaeiaaaaaeiaa.....
+.....aaeeaaaaaeeaa.....
+.....apaaawnwaaapa.....
+nmmm..aaaawwwaaaa..mmmn
+.mmmmaaaawwwwwaaaammmm.
+.mmmmaaaawwwwwaaaammmm.
+.mmmmmaaaawwwaaaammmmm.
+nmm.....aaaaaaa.....mmn
+.........ttttt.........
+........ttttttt........
+.........ttttt.........''', step_tail='''
+........ttttt..........
+.......ttttttt.........
+........ttttt..........''', sleep='''
+......aa.......aa......
+.....aaaaaaaaaaaaa.....
+.....aaaaaaaaaaaaa.....
+.....aakkaaaaakkaa.....
+.....apaaawnwaaapa.....
+nmmm..aaaawwwaaaa..mmmn
+.mmmmaaaawwwwwaaaammmm.
+.mmmmaaaawwwwwaaaammmm.
+.mmmmmaaaawwwaaaammmmm.
+nmm.....aaaaaaa.....mmn''')
 skin(key='masil_flying_squirrel', pet='ug_whitenight_bat', name='아기 하늘다람쥐',
      desc='흰 밤 박쥐처럼 팔다리 사이에 막을 펼치지만, 막이 보드라운 털로 덮이고 귀가 동글동글하며 납작한 꼬리를 단 아기 하늘다람쥐입니다. 까만 눈이 얼굴의 반입니다. 남의 별채 지붕에서 마당으로 휘익 미끄러져 내려와 인사합니다.',
      baby=FSQ_BABY, adult=FSQ_ADULT)
@@ -607,48 +589,48 @@ skin(key='masil_red_panda', pet='ug_brush_panda', name='아기 레서판다',
      desc='붓꼬리 판다처럼 동글동글하지만 털이 단풍처럼 붉고 눈썹과 볼이 하얗고 꼬리에 줄무늬 고리를 두른 아기 레서판다입니다. 놀라면 두 팔을 번쩍 들어 몸을 크게 보이려 합니다. 남의 별채 마루에서는 늘 꼬리를 베고 낮잠을 잡니다.',
      baby=RPD_BABY, adult=RPD_ADULT)
 
-SLP = {'a': '#f2f1ec', 'h': '#d6d4ce', 's': '#b0aca8', 'r': '#6e6c76', 'g': '#c4c2c8', 'n': '#3a3236', 'e': E, 'i': I, 'p': PK}
+SLP = {'a': '#e6e3dc', 's': '#5a5662', 'w': '#fbfaf6', 'r': '#e8a0a0', 'n': '#c8707a', 'e': E, 'i': I, 'p': PK}
 SLP_BABY = dict(pal=SLP, idle='''
-........hhhhh...
-..rar..haaaaahh.
-.araa.haraaaaaah
-.raa..hshshshshh
-.aar..hhshshshan
-raaaaraaaraaaaap
-.aaargraargraaa.
-....hh.hh.hh.hh.''', step_tail='''
-.....hh.hh.hh.h.''', sleep='''
-........hhhhh...
-.......haaaaahh.
-......haraaaaaah
-.ar...hshshshshh
-ar..haaargraaaan
-raaaaraaargraaap
-.aarraarraarraa.''')
+......a...a..
+.....ara.ara.
+.....asaaasa.
+.ss..aieaiea.
+sas..aeeaeea.
+aa...pwwnwwp.
+.assaaawwwaa.
+..aasaasaasa.
+..aa.a..a.aa.''', step_tail='''
+...aa.a.a.aa.''', sleep='''
+.......a...a.
+......ara.ara
+......asasasa
+..saaaakkakka
+.asaaapwwnwwp
+.aasaasaasaa.''')
 SLP_ADULT = dict(pal=SLP, idle='''
-..........hhhhhh....
-..rar....haaaaaahh..
-.araar..haaraaaaaah.
-.raaa...hshshshshshh
-..aar...hhshshshshan
-..raa...haaaaaaaaaap
-..aaa.haargraaaraah.
-..aaaaaaraaargraaa..
-...aaargraaaargraa..
-.....hh.hh...hh.hh..
-.....ss.ss...ss.ss..''', step_tail='''
-......hh.hh.hh..hh.
-......ss.ss.ss..ss.''', sleep='''
-..........hhhhhh....
-.........haaaaaahh..
-........haaraaaaaah.
-.ar.....hshshshshshh
-arra..haaaaaaaaaaaan
-raa.haaargraaargraap
-aaaaaaaraaargraaaaa.
-.aarraarraarraarraa.''')
+.........a...a..
+........ara.ara.
+........asaaasa.
+.ss.....aieaiea.
+sas.....aeeaeea.
+aa......pwwnwwp.
+sa.......awwwa..
+.asaaasaasaasaa.
+..aasaaasaasaaa.
+..aaaasaaaasaaa.
+...aa.aa...aa.a.
+...ss.ss...ss.s.''', step_tail='''
+....aa.aa.aa.a..
+....ss.ss.ss.s..''', sleep='''
+..........a...a.
+.........ara.ara
+.........asasasa
+..saaaaaaakkakka
+.asaasaaapwwnwwp
+.aaasaasaasaasa.
+..aaaaaaaaaaaaa.''')
 skin(key='masil_snow_leopard', pet='baby_jangsanbeom', name='아기 눈표범',
-     desc='아기 장산범처럼 하얀 앞머리 털이 눈까지 덮었지만 온몸에 잿빛 고리 무늬가 박히고 제 몸만큼 굵은 꼬리를 단 아기 눈표범입니다. 추우면 꼬리를 코끝까지 감아 목도리로 씁니다. 남의 마당 담 위를 사뿐사뿐 걷는 것을 좋아합니다.',
+     desc='온몸에 잿빛 고리 무늬가 박히고 제 몸만큼 굵은 꼬리를 말아 올린 아기 눈표범입니다. 추우면 꼬리를 코끝까지 감아 목도리로 씁니다. 남의 마당 담 위를 사뿐사뿐 걷는 것을 좋아합니다.',
      baby=SLP_BABY, adult=SLP_ADULT)
 
 PNG = {'y': '#c48e58', 'x': '#8a5a30', 'f': '#ecd0ae', 'o': '#3a2620', 'b': '#7a5236', 'e': E, 'i': I, 'p': PK}
