@@ -20,14 +20,14 @@ for (const z of [.26, .78, 1.3]) for (const x of [.14, .58, 1.02, 1.46]) SLOTS.p
 
 function shelfParts(relics) {
   const out = [{ t: 'ell', x: 1, y: .3, z: 0, rx: 26, ry: 8, c: S.st2, flat: 1, o: -9 },
-    { x: .06, y: .1, w: 1.88, d: .4, h: .2, c: S.wdD, o: 0 },
-    { x: .06, y: .1, w: .08, d: .4, h: 1.82, c: S.wd, o: .1 }, { x: 1.86, y: .1, w: .08, d: .4, h: 1.82, c: S.wd, o: 1.95 },
-    { x: .06, y: .1, w: 1.88, d: .04, h: 1.82, c: S.wdD, o: .05 }];
-  for (const z of [.24, .76, 1.28]) out.push({ x: .14, y: .14, w: 1.72, d: .34, h: .02, z, c: S.wdL, o: .3 + z });
-  out.push({ x: .02, y: .08, w: 1.96, d: .44, h: .1, z: 1.82, c: S.wdD, o: 2 }, { x: .04, y: .1, w: 1.92, d: .4, h: .03, z: 1.92, c: S.gold, o: 2.1 });
+    { x: .06, y: .1, w: 1.88, d: .4, h: .2, c: S.wdD },
+    { x: .06, y: .1, w: .08, d: .4, h: 1.82, c: S.wd }, { x: 1.86, y: .1, w: .08, d: .4, h: 1.82, c: S.wd },
+    { x: .06, y: .1, w: 1.88, d: .04, h: 1.82, c: S.wdD }];
+  for (const z of [.24, .76, 1.28]) out.push({ x: .14, y: .14, w: 1.72, d: .34, h: .02, z, c: S.wdL });
+  out.push({ x: .02, y: .08, w: 1.96, d: .44, h: .1, z: 1.82, c: S.wdD }, { x: .04, y: .1, w: 1.92, d: .4, h: .03, z: 1.92, c: S.gold });
   (relics || []).slice(0, 12).forEach((k, i) => {
     const [x, z] = SLOTS[i], parts = RELIC[k] || RELIC.stone;
-    parts.forEach((p, j) => out.push({ ...p, x: x + p.x, y: .22 + p.y, z: z + .02 + (p.z || 0), o: .5 + z + i * .01 + j * .001 }));
+    parts.forEach((p, j) => out.push({ ...p, x: x + p.x, y: .22 + p.y, z: z + .02 + (p.z || 0) }));
   });
   return out;
 }
@@ -37,8 +37,8 @@ function wellParts(stage) {
   const out = [{ t: 'ell', x: 1, y: 1, z: 0, rx: 26, ry: 13, c: S.st4 }, { x: .36, y: .36, w: 1.28, d: 1.28, h: .5, c: S.st },
     { t: 'ell', x: 1, y: 1, z: .5, rx: 22, ry: 11, c: S.st3 }, { t: 'ell', x: 1, y: 1, z: .52, rx: 16, ry: 8, c: '#1e1a16', flat: 1 },
     { t: 'ell', x: 1, y: 1, z: .53, rx: 6 + s * 2.4, ry: 3 + s * 1.2, c: deep, flat: 1 }];
-  if (s) out.push({ t: 'ell', x: .96, y: .98, z: .54, rx: 3 + s * 1.6, ry: 1.4 + s * .6, c: mid, flat: 1 });
-  if (hi) out.push({ t: 'ell', x: .88, y: .92, z: .55, rx: 1.4 + s * .5, ry: .7, c: hi, flat: 1 });
+  if (s) out.push({ t: 'ell', x: .96, y: .98, z: .54, rx: 3 + s * 1.6, ry: 1.4 + s * .6, c: mid, flat: 1, o: 2.01 });
+  if (hi) out.push({ t: 'ell', x: .88, y: .92, z: .55, rx: 1.4 + s * .5, ry: .7, c: hi, flat: 1, o: 2.02 });
   out.push({ x: .06, y: .92, w: .12, d: .12, h: 1.5, z: .5, c: S.wdD, o: 3 }, { x: 1.76, y: .92, w: .12, d: .12, h: 1.5, z: .5, c: S.wdD, o: 3.4 },
     { x: .02, y: .95, w: 1.9, d: .06, h: .08, z: 1.5, c: S.wd, o: 3.5 },
     { x: .98, y: .96, w: .02, d: .02, h: .5, z: 1.0, c: S.rope, o: 3.1 }, { x: .9, y: .9, w: .2, d: .16, h: .16, z: .86, c: S.wdL, o: 3.2 }, { x: .9, y: .9, w: .2, d: .16, h: .02, z: 1.02, c: S.wd, o: 3.21 });
@@ -50,6 +50,6 @@ function wellParts(stage) {
 }
 
 export const WELL_YARD = {
-  y_well_relic: { name: '우물 유물 진열장', W: 2, D: 1, top: 0, parts: shelfParts([]), wellParts: w => shelfParts(w?.relics), glow: w => (w?.relics || []).length >= 12, glowC: [110, 230, 220] },
+  y_well_relic: { name: '우물 유물 진열장', W: 2, D: 1, top: 0, depth: true, parts: shelfParts([]), wellParts: w => shelfParts(w?.relics), glow: w => (w?.relics || []).length >= 12, glowC: [110, 230, 220] },
   y_my_well: { name: '내 마당 우물', W: 2, D: 2, top: 0, parts: wellParts(0), wellParts: w => wellParts(w?.stage), glow: w => (w?.stage || 0) >= 3, glowC: [120, 220, 240] },
 };

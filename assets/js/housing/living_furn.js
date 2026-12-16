@@ -152,6 +152,7 @@ export const LV_FUR = {
       { x: x + .16, y: .86, w: .06, d: .02, h: .03, z: .17, c: L.brass }, { x: x + .16, y: .86, w: .06, d: .02, h: .03, z: .37, c: L.brass }])] },
   lv_shelf: { name: '장식 선반', grade: 2, W: 1, D: 1, layer: 'floor', cat: '수납', top: 1.24, parts: [
     { x: .14, y: .3, w: .06, d: .5, h: 1.24, c: L.teal }, { x: .8, y: .3, w: .06, d: .5, h: 1.24, c: L.teal },
+    { x: .2, y: .3, w: .6, d: .04, h: 1.2, z: .02, c: L.teal },
     { x: .14, y: .3, w: .72, d: .5, h: .05, z: .02, c: L.tealL }, { x: .14, y: .3, w: .72, d: .5, h: .05, z: .42, c: L.tealL },
     { x: .14, y: .3, w: .72, d: .5, h: .05, z: .82, c: L.tealL }, { x: .14, y: .3, w: .72, d: .5, h: .05, z: 1.2, c: L.teal },
     { t: 'ell', x: .36, y: .54, z: .62, rx: 3, ry: 4, c: L.jade2 }, { x: .58, y: .4, w: .16, d: .2, h: .12, z: .47, c: L.white },
