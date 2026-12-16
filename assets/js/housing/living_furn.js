@@ -242,4 +242,3 @@ export const LV_FUR = {
     ...bowl(.56, .3, .47, L.rice), ...bowl(.56, .7, .47, L.soup), ...bowl(1.42, .3, .47, L.rice), ...bowl(1.42, .7, .47, L.soup),
     ...cup(.12, .5, .47, L.white), ...cup(1.88, .5, .47, L.white), { x: 1.24, y: .46, w: .08, d: .08, h: .16, z: .47, c: L.jade }] },
 };
-for (const f of Object.values(LV_FUR)) f.parts = f.parts.map(p => !p.t && p.h <= .015 && p.z > .02 ? { ...p, flat: 1 } : p);

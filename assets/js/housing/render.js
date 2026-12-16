@@ -225,7 +225,9 @@ export function makeRoom(N, defs) {
   function drawBox(gx, gy, p, z0) {
     const x = gx + p.x, y = gy + p.y, z = p.z * ZU + z0, h = Math.max(1, p.h * ZU);
     const top = [iso(x, y, z + h), iso(x + p.w, y, z + h), iso(x + p.w, y + p.d, z + h), iso(x, y + p.d, z + h)];
-    if (p.flat) { fillPoly(layer, [iso(x, y, z), iso(x + p.w, y, z), iso(x + p.w, y + p.d, z), iso(x, y + p.d, z)], P(p.c)); return; }
+    if (p.flat || (p.h <= .015 && p.w >= .1 && p.d >= .1)) { const zt = z + p.h * ZU; fillPoly(layer, [iso(x, y, zt), iso(x + p.w, y, zt), iso(x + p.w, y + p.d, zt), iso(x, y + p.d, zt)], P(p.c)); return; }
+    if (p.d <= .015 && p.w >= .1 && p.h >= .1) { fillPoly(layer, [iso(x, y + p.d, z + h), iso(x + p.w, y + p.d, z + h), iso(x + p.w, y + p.d, z), iso(x, y + p.d, z)], sh(p.c, .8)); return; }
+    if (p.w <= .015 && p.d >= .1 && p.h >= .1) { fillPoly(layer, [iso(x + p.w, y, z + h), iso(x + p.w, y + p.d, z + h), iso(x + p.w, y + p.d, z), iso(x + p.w, y, z)], sh(p.c, .62)); return; }
     fillPoly(layer, [iso(x, y + p.d, z + h), iso(x + p.w, y + p.d, z + h), iso(x + p.w, y + p.d, z), iso(x, y + p.d, z)], sh(p.c, .8));
     fillPoly(layer, [iso(x + p.w, y, z + h), iso(x + p.w, y + p.d, z + h), iso(x + p.w, y + p.d, z), iso(x + p.w, y, z)], sh(p.c, .62));
     fillPoly(layer, top, P(p.c));
