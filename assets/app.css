@@ -6023,3 +6023,10 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .raid-wrap.playing .hb-grid > .hb-cell small { display: block !important; flex: none; font-size: calc(9.5px * var(--fz, 1)); line-height: 1.05; color: var(--muted); }
   .raid-wrap.playing .hb-grid > .hb-cell.hb-act.primary small { color: color-mix(in srgb, var(--accent-ink) 75%, transparent); }
 }
+.raid-wrap .mem-pick > .mem-st.now { color: var(--accent); }
+.raid-wrap .mem-pick > .mem-top b .pf-no { -webkit-text-stroke: 0; }
+.raid-wrap .mem-pick > .mem-st.bad { color: var(--bad); }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+.chat-list, .chat-notice, .notes, .note-pop, .letter-body, .patch-body, .bug-text, .bug-reply, .bug-answer { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+.chat-list button, .notes button, .note-pop button, .note-actions, .patch-body button { -webkit-user-select: none; user-select: none; }
