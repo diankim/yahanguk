@@ -406,11 +406,13 @@ const CAT_DESC = {
   weaving: '직조 제작법(옷·관모·노리개)으로 만들 때 오릅니다.', leatherwork: '가죽 공예 제작법(신·가죽 갑옷)으로 만들 때 오릅니다.',
   alchemy: '연금 제작법(약·영약)으로 만들 때 오릅니다.', cooking: '요리를 만들 때 오릅니다.',
 };
+const skGain = (k, what) => { const r = GAMEDATA.skillXp?.[k]; if (!r) return what; const lv = Math.ceil((r.floor - r.base) / r.per); return `${what} +${r.floor}, 대상 Lv${lv}을 넘으면 높을수록 더(Lv50 +${Math.round(r.base + 50 * r.per)}) · 내 레벨보다 낮은 대상은 줄어듦`; };
 const SKILL_GAIN = {
-  melee: '전투 행동 +10', ranged: '전투 행동 +10', sealing: '전투 행동 +10', dagger: '전투 행동 +10', exorcism: '전투 행동 +10', medicine: '전투 행동 +10', taming: '전투 행동 +10', bloodcraft: '전투 행동 +10', spear: '전투 행동 +10', formation: '전투 행동 +10', analysis: '전투 행동 +10', first_aid: '전투 행동 +10', guarding: '전투 행동 +10',
-  foraging: '채집 +8', mining: '채집 +8', fishing: '던질 때 +8',
-  smithing: '제작·분해 +12', carpentry: '제작·분해 +12', artifice: '제작·분해 +12', wardcraft: '제작·분해 +12', weaving: '제작·분해 +12', leatherwork: '제작·분해 +12',
-  alchemy: '제작 +12', cooking: '요리 +12', tracking: '탐색 +5 · 이야기 +10 · 이동 +3',
+  ...Object.fromEntries(['melee', 'ranged', 'sealing', 'dagger', 'exorcism', 'medicine', 'taming', 'bloodcraft', 'spear', 'formation'].map(k => [k, skGain('combat', '토벌 승리')])),
+  analysis: '토벌에서 그 행동마다 +8(종류마다 3번까지)', first_aid: '토벌에서 그 행동마다 +8(종류마다 3번까지)', guarding: '토벌에서 그 행동마다 +8(종류마다 3번까지)',
+  foraging: skGain('gather', '채집'), mining: skGain('gather', '채집'), fishing: '던질 때 +8',
+  ...Object.fromEntries(['smithing', 'carpentry', 'artifice', 'wardcraft', 'weaving', 'leatherwork', 'alchemy', 'cooking'].map(k => [k, skGain('craft', '제작') + (['alchemy', 'cooking'].includes(k) ? '' : ' · 분해 +12')])),
+  tracking: '탐색 +5 · 이야기 +10 · 이동 +3',
 };
 const SKILL_CAP = 55;
 const lineXp = r => { if (r <= 1) return 0; const n = Math.max(0, r - 30); return 4 * r * r + 76 * r - 80 + n * (n + 1) * (2 * n + 1); };
