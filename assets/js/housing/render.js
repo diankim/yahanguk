@@ -287,11 +287,13 @@ export function makeRoom(N, defs) {
     const boxes = [], idx = new Map(); list.forEach((p, i) => { if (p.t === 'box' && !p.flat) { idx.set(p, boxes.length); boxes.push(p); } });
     const n = boxes.length; if (n < 3 || n > 400) return list;
     const groups = boxes.map(b => [b]), lead = [];
+    const behind = (b, p) => (p.y < b.y - 1e-6 && p.x >= b.x - 1e-6 && p.x <= b.x + b.w + 1e-6) || (p.x < b.x - 1e-6 && p.y >= b.y - 1e-6 && p.y <= b.y + b.d + 1e-6);
     const holds = (b, p) => p.x >= b.x - .05 && p.x <= b.x + b.w + .05 && p.y >= b.y - .05 && p.y <= b.y + b.d + .05 && (p.z || 0) >= b.z - .05 && (p.z || 0) <= b.z + b.h + .08;
     list.forEach((p, i) => {
       if (idx.has(p)) return;
       let g = -1; const px = p.t === 'box' ? { x: p.x + p.w / 2, y: p.y + p.d / 2, z: p.z } : p;
       for (let k = 0; k < i; k++) if (idx.has(list[k]) && holds(list[k], px)) g = idx.get(list[k]);
+      if (p.t !== 'box' && !p.flat && boxes.some(b => holds(b, px) && behind(b, px))) { lead.push(p); return; }
       if (g < 0) for (let k = i - 1; k >= 0; k--) if (idx.has(list[k])) { g = idx.get(list[k]); break; }
       if (g < 0 && !p.flat) for (let k = list.length - 1; k > i; k--) if (idx.has(list[k]) && holds(list[k], px)) g = idx.get(list[k]);
       if (g < 0) lead.push(p); else groups[g].push(p);
@@ -303,7 +305,7 @@ export function makeRoom(N, defs) {
       if (fi) { after[j].push(i); deg[i]++; } else { after[i].push(j); deg[j]++; }
     }
     const out = [...lead], done = new Array(n).fill(false);
-    for (let k = 0; k < n; k++) { let pick = -1; for (let i = 0; i < n; i++) if (!done[i] && deg[i] === 0) { pick = i; break; } if (pick < 0) return list; done[pick] = true; out.push(...groups[pick]); for (const j of after[pick]) deg[j]--; }
+    for (let k = 0; k < n; k++) { let pick = -1; for (let i = 0; i < n; i++) if (!done[i] && deg[i] === 0) { pick = i; break; } if (pick < 0) for (let i = 0; i < n; i++) if (!done[i] && (pick < 0 || deg[i] < deg[pick])) pick = i; done[pick] = true; out.push(...groups[pick]); for (const j of after[pick]) deg[j]--; }
     return out;
   }
   function boxHull(p) {
