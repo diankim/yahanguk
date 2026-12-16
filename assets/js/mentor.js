@@ -81,7 +81,7 @@ function openGift(s, redraw) {
   const m = openModal({ title: '등롱 꾸러미 보내기', body: `${helpLine(G.help, '받는 사람과 하루 수', esc(G.note) + ' ')}
     <ul class="mt-shop mt-packs">${G.packs.map(p => {
       const ok = left(p) > 0 && gil >= p.price;
-      return `<li class="${p.feast ? 'feast' : ''}"><div><b>${esc(p.name)}</b><small>${p.feast ? `새내기 ${p.n}명에게 저마다 ` : ''}${esc(G.line(p))}</small><small class="muted">챙김 +${p.merit}${left(p) > 0 ? '' : ' · 오늘 다 보냄'}</small></div>
+      return `<li class="${p.feast ? 'feast' : ''}"><div><b class="mt-pk pk-${esc(p.key)}">${esc(p.name)}</b><small>${p.feast ? `새내기 ${p.n}명에게 저마다 ` : ''}${esc(G.line(p))}</small><small class="muted">챙김 +${p.merit}${left(p) > 0 ? '' : ' · 오늘 다 보냄'}</small></div>
         <span class="mt-price ug">${fmt.num(p.price)}<small>전</small></span>
         <button class="btn small ${ok ? 'primary' : ''}" data-mt-gift="${esc(p.key)}" ${ok ? '' : 'disabled'}>보내기</button></li>`;
     }).join('')}</ul>
