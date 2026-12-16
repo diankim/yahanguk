@@ -46,11 +46,10 @@ const wearable = (snap, look) => { const l = fixLook(look, snap.job);
 function accPad() {
   if (!draft.acc) return '';
   const xy = draft.acc_xy || [0, 0], zero = !xy[0] && !xy[1];
-  const mv = (dx, dy, t, ic, cls) => { const nx = xy[0] + dx, ny = xy[1] + dy, ok = Math.abs(nx) <= ACC_MOVE && Math.abs(ny) <= ACC_MOVE;
-    return `<button type="button" class="lk-pad-${cls}" data-lkmv="${nx},${ny}" ${ok ? '' : 'disabled'} title="${t}" aria-label="${t}">${ic}</button>`; };
-  const where = zero ? '제자리' : `${xy[0] > 0 ? '→' + xy[0] : xy[0] < 0 ? '←' + -xy[0] : ''}${xy[1] > 0 ? ' ↓' + xy[1] : xy[1] < 0 ? ' ↑' + -xy[1] : ''}`.trim();
-  return `<div class="lk-accpos"><p class="small">${esc(LOOK_TXT.accPos)} <b>${esc(where)}</b>${helpQ(LOOK_TXT.accPosTip, '장신구 위치')}</p>
-    <div class="lk-pad">${mv(0, -1, '위로', '▲', 'u')}${mv(-1, 0, '왼쪽으로', '◀', 'l')}<button type="button" class="lk-pad-c" data-lkmv="0,0" ${zero ? 'disabled' : ''} title="제자리" aria-label="제자리"></button>${mv(1, 0, '오른쪽으로', '▶', 'r')}${mv(0, 1, '아래로', '▼', 'd')}</div></div>`;
+  const mv = (dx, dy, t, cls) => { const nx = xy[0] + dx, ny = xy[1] + dy, ok = Math.abs(nx) <= ACC_MOVE && Math.abs(ny) <= ACC_MOVE;
+    return `<button type="button" class="btn small lk-pad-${cls}" data-lkmv="${nx},${ny}" ${ok ? '' : 'disabled'} title="${t}" aria-label="${t}">${icon('chevron', 14)}</button>`; };
+  return `<div class="lk-accpos"><p class="small muted">${esc(LOOK_TXT.accPos)}${helpQ(LOOK_TXT.accPosTip, '장신구 위치')}</p>
+    <div class="lk-pad">${mv(0, -1, '위로', 'u')}${mv(-1, 0, '왼쪽으로', 'l')}<button type="button" class="btn small lk-pad-c" data-lkmv="0,0" ${zero ? 'disabled' : ''} title="제자리" aria-label="제자리">${icon('refresh', 13)}</button>${mv(1, 0, '오른쪽으로', 'r')}${mv(0, 1, '아래로', 'd')}</div></div>`;
 }
 
 function pickBlock([slot, table, swatch], crop, snap) {

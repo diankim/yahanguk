@@ -6687,16 +6687,13 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 :root[data-theme="heukbaek"] .mt-pk { color: var(--text); }
 .hint > .src-go { flex: none; white-space: nowrap; }
 .wr-chest.spent { opacity: .45; pointer-events: none; }
-.lk-accpos { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 12px; }
+.lk-accpos { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px; }
 .lk-accpos p { margin: 0; display: flex; align-items: center; gap: 4px; }
-.lk-pad { display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); grid-template-areas: ". u ." "l c r" ". d ."; }
-.lk-pad button { border: 0; margin: 0; padding: 0; background: var(--text); color: var(--bg); font-size: calc(14px * var(--fz, 1)); line-height: 1; cursor: pointer; display: grid; place-items: center; }
-.lk-pad button:disabled { opacity: .35; cursor: default; }
-.lk-pad-u { grid-area: u; border-radius: 8px 8px 0 0; }
-.lk-pad-d { grid-area: d; border-radius: 0 0 8px 8px; }
-.lk-pad-l { grid-area: l; border-radius: 8px 0 0 8px; }
-.lk-pad-r { grid-area: r; border-radius: 0 8px 8px 0; }
-.lk-pad-c { grid-area: c; position: relative; }
-.lk-pad-c::after { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); }
-.lk-pad .lk-pad-c:disabled { opacity: 1; cursor: default; }
-.lk-pad .lk-pad-c:disabled::after { opacity: .35; }
+.lk-pad { display: grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 30px); gap: 2px; grid-template-areas: ". u ." "l c r" ". d ."; }
+.lk-pad .btn { width: 30px; height: 30px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; }
+.lk-pad-u { grid-area: u; } .lk-pad-u .ico { transform: rotate(-90deg); }
+.lk-pad-d { grid-area: d; } .lk-pad-d .ico { transform: rotate(90deg); }
+.lk-pad-l { grid-area: l; } .lk-pad-l .ico { transform: rotate(180deg); }
+.lk-pad-r { grid-area: r; }
+.lk-pad-c { grid-area: c; }
+@media (max-width: 640px) { .lk-pad { grid-template-columns: repeat(3, 28px); grid-template-rows: repeat(3, 28px); } .lk-pad .btn { width: 28px; height: 28px; } }
