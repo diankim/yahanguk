@@ -41,7 +41,7 @@ begin
   x := (array['bronze', 'silver', 'gold'])[greatest(1, least(3, i))];
   mb := p_ru -> 'chest' -> 'mim' -> x;
   return jsonb_build_object('t', x, 'open', false, 'lit', false, 'seen', '{}'::jsonb,
-    'm', p_mim and mb is not null and p_floor between (mb ->> 0)::int and (mb ->> 1)::int and random() * 100 < (mb ->> 2)::numeric);
+    'm', p_mim and coalesce((select random() * 100 < (b ->> 2)::numeric from jsonb_array_elements(coalesce(mb, '[]'::jsonb)) b where p_floor between (b ->> 0)::int and (b ->> 1)::int limit 1), false));
 end $f$;
 revoke all on function public.world_well_box(jsonb, int, int, boolean) from public, anon, authenticated;
 
