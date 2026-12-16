@@ -87,7 +87,7 @@ function lobbyHtml(s) {
         <div class="wr-hand-row">${saved ? ((st.hand || []).map(k => toolCard(k, 'held', { noUse: true, off: true })).join('') || '<span class="muted small">빈손</span>')
           : box.length ? box.map(t => toolCard(t, 'pick', { on: pickTools.includes(t.k ?? t), noUse: true })).join('') : '<span class="wr-tool empty wide" data-tip="상자에서 고른 도구는 나올 때 도구함에 넣어 둡니다">도구함이 비어 있음</span>'}</div></div>
       <div class="wl-temper"><p class="small">${icon('sword', 14)} 우물 벼림 ${helpQ(WELL.temper, '우물 날·우물 갑')}</p>
-        ${['blade', 'armor'].map(k => { const n = st[k] || 0, max = R.temper?.max ?? 30, c = WELL.temperCost(n), full = n >= max;
+        ${['blade', 'armor'].map(k => { const n = st[k] || 0, max = R.temper?.max ?? 99, c = WELL.temperCost(n), full = n >= max;
           return `<div class="wl-trow"><b>${esc(WELL.temperLine(k, n))}</b><small class="muted">${esc(WELL.temperFx(k, n))}</small>
             <button type="button" class="btn small" data-wtemper="${k}" ${full || (st.tokens || 0) < c ? 'disabled' : ''}>${full ? '다 벼림' : `벼리기 · 징표 ${fmt.num(c)}`}</button></div>`; }).join('')}</div>
       ${(st.deep || 0) >= (R.deep_start?.need ?? 100) ? `<label class="wl-deep"><input type="checkbox" id="wl-deep" ${pickDeep ? 'checked' : ''}> ${icon('down', 14)} ${R.deep_start?.floor ?? 101}층부터 시작 ${helpQ(WELL.deepStart, '깊은 곳부터')}</label>` : ''}

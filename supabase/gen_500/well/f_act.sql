@@ -880,7 +880,7 @@ begin
     select * into wst from public.world_well_state where owner_id = uid for update;
     n := case p_arg ->> 'k' when 'blade' then wst.blade else wst.armor end;
     if n >= (ru -> 'temper' ->> 'max')::int then raise exception '이미 끝까지 벼렸습니다.'; end if;
-    cost := (ru -> 'temper' ->> 'cost')::int + n + 1;
+    cost := (ru -> 'temper' ->> 'cost')::int + n / (ru -> 'temper' ->> 'cost_div')::int;
     if wst.tokens < cost then raise exception '우물 징표가 모자랍니다(% 필요, 지금 %).', cost, wst.tokens; end if;
     if p_arg ->> 'k' = 'blade' then update public.world_well_state set blade = blade + 1, tokens = tokens - cost, updated_at = now() where owner_id = uid;
     else update public.world_well_state set armor = armor + 1, tokens = tokens - cost, updated_at = now() where owner_id = uid; end if;
