@@ -740,9 +740,21 @@ function refreshPop() {
   mb.innerHTML = `<div>${p[1]}</div>`; mb.scrollTop = top; bindPop(mb);
 }
 
+const rejoinLeft = fq => fq?.rejoin_at ? new Date(fq.rejoin_at) - Date.now() : 0;
+function tickRejoin(body) {
+  const el = $('[data-rejoin-at]', body); if (!el) return;
+  const at = new Date(el.dataset.rejoinAt), b = el.querySelector('b');
+  const t = setInterval(() => {
+    if (!el.isConnected) return clearInterval(t);
+    const ms = at - Date.now();
+    if (ms <= 0) { clearInterval(t); el.innerHTML = `${icon('shield', 14)} <span>지금 다시 가입할 수 있습니다.</span>`; el.classList.replace('warn', 'ok'); return; }
+    b.textContent = fmt.remain(ms);
+  }, 1000);
+}
+
 async function faction(body) {
   const [missions, base, map, board, fq] = await Promise.all([load('world_faction_mission_snapshot', undefined, { maxAge: 60000 }), load('world_faction_base_snapshot', undefined, { maxAge: 60000 }).catch(() => null), load('world_map_snapshot', undefined, { maxAge: 30000 }).catch(() => null), load('world_faction_board', undefined, { maxAge: 60000 }).catch(() => null),
-    store.character?.major_faction_id ? load('world_faction_snapshot', undefined, { maxAge: 60000 }).catch(() => null) : null]);
+    load('world_faction_snapshot', undefined, { maxAge: 60000 }).catch(() => null)]);
   const c = store.character, here = currentRegion(map);
   const mine = (missions || []).filter(m => m.faction_key === c.faction_key || m.eligible);
   const major = c.major_faction_id;
@@ -764,6 +776,7 @@ async function faction(body) {
       <div class="act-tiles fq-tiles">${tiles}</div>
       ${supplied ? `<p class="muted small">다음 보급: ${store.hud.supply.next_at ? new Date(store.hud.supply.next_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '내일'}</p>` : ''}`, { ico: 'flag' })}
     ${major ? '' : panel('대세력', `<p class="desc">대세력은 세계의 큰 흐름을 이끄는 조직입니다. 가입하면 전용 거점·임무·보상과 세력 채팅을 이용할 수 있습니다. 가입하려면 그 세력의 거점까지 직접 가야 합니다.</p>
+        ${rejoinLeft(fq) > 0 ? `<p class="hint warn" data-rejoin-at="${esc(fq.rejoin_at)}">${icon('hourglass', 14)} <span>세력을 떠난 지 12시간이 지나야 다시 가입할 수 있습니다 · 남은 시간 <b>${fmt.remain(rejoinLeft(fq))}</b></span></p>` : ''}
         <div class="faction-grid">${Object.entries(MAJOR_FACTIONS).map(([k, f]) => {
           const at = (JOIN_AT[k] || [BASE[k]]).includes(here?.region_id);
           return `<article class="faction">
@@ -776,6 +789,11 @@ async function faction(body) {
   $$('[data-guide]', body).forEach(b => b.onclick = () => openFactionGuide(b.dataset.guide));
   $$('[data-join]', body).forEach(b => b.onclick = async () => {
     const k = b.dataset.join, row = $(`#jr-${CSS.escape(k)}`, body);
+    if (rejoinLeft(fq) > 0) {
+      row.querySelector('.join-msg')?.remove();
+      row.insertAdjacentHTML('beforeend', `<p class="join-msg hint">${icon('hourglass', 14)} 다시 가입까지 ${fmt.remain(rejoinLeft(fq))} 남았습니다.</p>`);
+      return;
+    }
     if ((store.character?.level || 1) < JOIN_LV || !(JOIN_AT[k] || [BASE[k]]).includes(here?.region_id)) {
       row.querySelector('.join-msg')?.remove();
       row.insertAdjacentHTML('beforeend', `<p class="join-msg hint">${icon('pin', 14)} ${(store.character?.level || 1) < JOIN_LV ? `레벨 ${JOIN_LV}부터 가입할 수 있습니다.` : `${esc((JOIN_AT[k] || [BASE[k]]).map(r => nameOf(r)).join('·'))} 가운데 한 곳에서 가입할 수 있습니다.`}</p>`);
@@ -783,6 +801,7 @@ async function faction(body) {
     }
     if (await ask(`${MAJOR_FACTIONS[k].name}에 가입할까요? 대세력은 하나만 들 수 있습니다.`, { title: '대세력 가입', ok: '가입하기' })) guard(b, () => act('world_join_major_faction', { p_faction_id: k }));
   });
+  tickRejoin(body);
   refreshPop();
   try { const k = sessionStorage.getItem('yh-fpop'); if (k) { sessionStorage.removeItem('yh-fpop'); openPop(k); } } catch {}
 }
