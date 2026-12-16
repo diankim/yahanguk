@@ -1,12 +1,12 @@
 const L = {
-  wood: '#8a5a32', dark: '#553420', deep: '#3e2616', pine: '#a8784a', pineL: '#c49a66', lac: '#9a3326', lacD: '#6e2219', gold: '#d8b25a', brass: '#b08a40',
-  paper: '#f1e8d4', ink: '#2a2a2e', ind: '#33467a', ind2: '#4b63a0', red: '#b84a3a', jade: '#5f9a82', jade2: '#7fb59c', cream: '#efe2c4', white: '#efebe0',
-  silkR: '#b8434a', silkRL: '#d46a6e', silkB: '#3f5a8a', silkBL: '#6a86b8', silkG: '#4f8a5a', silkY: '#d9b440', moss: '#6f7a3a',
-  cloth: '#e8dcc0', clothL: '#f6eedc', clothB: '#7a8fb5', clothBL: '#a4b6d4', rice: '#f6f2e6', soup: '#c8a06a', kimchi: '#c8482e', greens: '#5f8a3a',
-  meat: '#8a4a2e', fish: '#d8c8a0', egg: '#f0c850', tea: '#7a5a2a', black: '#24242a', stone: '#3a3a3e', stoneW: '#f2f0ea', glass: '#bcd4e0', glassD: '#8aa8b8',
-  blk: '#2e2a2c', blkL: '#45403f', nacre: '#d8ece6', nacre2: '#e8d8f0', nacre3: '#bfe0e8', odong: '#c9ae84', odongL: '#dcc49a', odongD: '#a88a60',
-  p1: '#c84a4a', p2: '#e8c050', p3: '#4a7ab0', p4: '#6aa86a', p5: '#e89ab0', p6: '#f2ead8', teal: '#2f7a78', tealL: '#4f9e98',
-  sun: '#f4d890', sunL: '#fbe9b8', mat: '#c9b27a', matD: '#a88e58',
+  wood: '#a37b55', dark: '#5c4434', deep: '#4a372b', pine: '#c4a27c', pineL: '#d4b896', lac: '#b4806a', lacD: '#946654', gold: '#b89a68', brass: '#a08660',
+  paper: '#f0ebe1', ink: '#3a3836', ind: '#66717c', ind2: '#848e98', red: '#b4806a', jade: '#93a48e', jade2: '#adbca8', cream: '#ece5d8', white: '#f2efe8',
+  silkR: '#c7957a', silkRL: '#d8b09a', silkB: '#8a958c', silkBL: '#a8b1a8', silkG: '#93a48e', silkY: '#c8aa6c', moss: '#8a9070',
+  cloth: '#e6ddcd', clothL: '#f0ebe1', clothB: '#b0a796', clothBL: '#e2dacb', rice: '#f6f2e6', soup: '#c8a06a', kimchi: '#c0583e', greens: '#6f8f4a',
+  meat: '#8a4a2e', fish: '#d8c8a0', egg: '#f0c850', tea: '#7a5a2a', black: '#2e2e30', stone: '#4a4846', stoneW: '#f2f0ea', glass: '#c4d2d8', glassD: '#98aab2',
+  blk: '#3a3836', blkL: '#4c4946', nacre: '#c8bfae', nacre2: '#d6cdbd', nacre3: '#bdb4a4', odong: '#d4b88f', odongL: '#e2cba7', odongD: '#b4956c',
+  p1: '#c7957a', p2: '#cdb07a', p3: '#8f9aa3', p4: '#9fae98', p5: '#dcc6b4', p6: '#ece6da', teal: '#7d8f7f', tealL: '#9fae9c',
+  sun: '#e6dbc6', sunL: '#f0e8d8', mat: '#cfc2a4', matD: '#ad9e80',
 };
 
 const legs = (x0, y0, x1, y1, h, c, s = .07, z = 0) => [
@@ -90,8 +90,8 @@ export const LV_FUR = {
     { x: 1.2, y: .2, w: .6, d: .6, h: .06, z: .34, c: L.p1 }, { x: 1.26, y: .26, w: .48, d: .48, h: .01, z: .4, c: L.p5 }] },
   lv_baduk: { name: '바둑판과 돌통', grade: 1, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', parts: [
     ...legs(.2, .2, .7, .7, .08, L.dark, .1),
-    { x: .16, y: .16, w: .68, d: .68, h: .22, z: .08, c: '#c89a5a' },
-    { x: .16, y: .16, w: .68, d: .68, h: .01, z: .3, c: '#d8ae6e' },
+    { x: .16, y: .16, w: .68, d: .68, h: .22, z: .08, c: '#c4a27c' },
+    { x: .16, y: .16, w: .68, d: .68, h: .01, z: .3, c: '#d4b896' },
     ...[.26, .38, .5, .62, .74].map(v => ({ x: .2, y: v, w: .6, d: .012, h: .005, z: .31, c: L.deep })),
     ...[.26, .38, .5, .62, .74].map(v => ({ x: v, y: .2, w: .012, d: .6, h: .005, z: .31, c: L.deep })),
     { t: 'ell', x: .38, y: .5, z: .325, rx: 1.4, ry: .8, c: L.black }, { t: 'ell', x: .5, y: .38, z: .325, rx: 1.4, ry: .8, c: L.stoneW },
@@ -220,7 +220,7 @@ export const LV_FUR = {
     { x: .44, y: .44, w: .12, d: .12, h: .6, z: .06, c: L.teal },
     { x: .26, y: .26, w: .48, d: .48, h: .04, z: .66, c: L.teal },
     ...legs(.27, .27, .67, .67, .5, L.lac, .06, .7),
-    { x: .3, y: .3, w: .4, d: .4, h: .44, z: .72, c: '#f6dca0' },
+    { x: .3, y: .3, w: .4, d: .4, h: .44, z: .72, c: '#f4e4c4' },
     { x: .3, y: .48, w: .4, d: .02, h: .44, z: .72, c: L.lac }, { x: .48, y: .3, w: .02, d: .4, h: .44, z: .72, c: L.lac },
     { x: .22, y: .22, w: .56, d: .56, h: .06, z: 1.2, c: L.teal },
     { x: .4, y: .4, w: .2, d: .2, h: .08, z: 1.26, c: L.gold },
@@ -236,7 +236,7 @@ export const LV_FUR = {
     ...bowl(.3, 1.0, .41, L.soup), ...bowl(1.7, 1.0, .41, L.soup)] },
   lv_longtable_feast: { name: '잔치 차린 긴 탁자', grade: 3, W: 2, D: 1, layer: 'floor', cat: '좌석·탁자', parts: [
     ...LONGT, ...LONG_CLOTH,
-    { x: .82, y: .3, w: .36, d: .36, h: .1, z: .47, c: L.brass }, { x: .86, y: .34, w: .28, d: .28, h: .14, z: .57, c: '#e8a0a8' },
+    { x: .82, y: .3, w: .36, d: .36, h: .1, z: .47, c: L.brass }, { x: .86, y: .34, w: .28, d: .28, h: .14, z: .57, c: '#e8c8b8' },
     { x: .9, y: .38, w: .2, d: .2, h: .1, z: .71, c: L.white }, { x: .96, y: .44, w: .08, d: .08, h: .05, z: .81, c: L.lac },
     ...plate(.3, .3, .47, L.meat), ...plate(.3, .68, .47, L.fish), ...plate(1.66, .3, .47, L.egg), ...plate(1.66, .68, .47, L.greens),
     ...bowl(.56, .3, .47, L.rice), ...bowl(.56, .7, .47, L.soup), ...bowl(1.42, .3, .47, L.rice), ...bowl(1.42, .7, .47, L.soup),
