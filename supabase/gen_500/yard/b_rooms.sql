@@ -28,7 +28,11 @@ select pg_temp.yh_fix('world_housing_expand', array[
   $a$  if opening and coalesce((ru -> 'rooms' -> rm ->> 'stair')::boolean, false) then$a$,
   $a$  if opening and coalesce((ru -> 'rooms' -> rm ->> 'stair')::boolean, false) and rm = 2 then$a$,
   $a$case when coalesce((ru -> 'rooms' -> rm ->> 'stair')::boolean, false) then ' 곳간에 든$a$,
-  $a$case when coalesce((ru -> 'rooms' -> rm ->> 'stair')::boolean, false) and rm = 2 then ' 곳간에 든$a$]);
+  $a$case when coalesce((ru -> 'rooms' -> rm ->> 'stair')::boolean, false) and rm = 2 then ' 곳간에 든$a$,
+  $a$'별채를 ' || sz || '×' || sz || '로 넓$a$,
+  $a$'별채를 ' || sz || '×' || sz || '(으)로 넓$a$,
+  $a$'을', '를') || ' ' || sz || '×' || sz || '로 넓$a$,
+  $a$'을', '를') || ' ' || sz || '×' || sz || '(으)로 넓$a$]);
 select pg_temp.yh_fix('world_housing_save', array[
   $a$(p_state ->> 'room')::numeric not in (0, 1, 2)$a$,
   $a$(p_state ->> 'room')::numeric not in (0, 1, 2, 3, 4)$a$,

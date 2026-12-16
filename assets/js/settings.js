@@ -287,6 +287,7 @@ async function runAct(btn) {
   return false;
 }
 const POP_ANSWER = new Set(['ride_request', 'housing_merge', 'party_exp_offer', 'party_invite', 'trade_offer', 'friend_request', 'circle_invite', 'bond_request', 'spar_request', 'raid_invite', 'raid_vote', 'gw_vote', 'gw_invite', 'pfight_invite', 'tourney_partner', 'bond_wedding_ask', 'wedding_invite', 'trade_board']);
+const popAnswer = n => POP_ANSWER.has(n.kind) && !(n.kind === 'housing_merge' && (n.payload?.moved || n.payload?.home || !n.payload?.from));
 const popKey = () => `yh-pop-closed:${store.user?.id || ''}`;
 const popClosed = () => { try { return new Set(JSON.parse(localStorage.getItem(popKey()) || '[]')); } catch { return new Set(); } };
 const closePop = id => { if (id == null) return; try { const a = [...popClosed()].filter(x => x !== String(id)); a.push(String(id)); localStorage.setItem(popKey(), JSON.stringify(a.slice(-200))); } catch {} };
@@ -297,7 +298,7 @@ function notePop(n) {
   if (!stack) { stack = document.createElement('div'); stack.className = 'note-pops'; stack.setAttribute('aria-live', 'polite'); document.body.append(stack); }
   const card = h(`<div class="note-pop" data-id="${esc(n.id)}" data-kind="${esc(n.kind)}" role="alertdialog" aria-label="${esc(n.title || '알림')}">
     ${icon(/^bond_/.test(n.kind) ? 'heart' : n.kind === 'circle_invite' ? 'chat' : /^party_/.test(n.kind) ? 'users' : n.kind === 'friend_request' ? 'heart' : n.kind === 'trade_offer' ? 'coin' : n.kind === 'letter' ? 'letter' : /^spar_|^raid_/.test(n.kind) ? 'sword' : 'flame', 20)}<div><b>${esc(n.title || '알림')}</b><span>${esc(n.content || '')}</span></div>
-    <div class="note-actions">${noteActs(n)}${POP_ANSWER.has(n.kind) ? '<button class="btn ghost small" data-pop-close aria-label="나중에">나중에</button>' : '<button class="btn ghost small" data-pop-ok aria-label="확인">확인</button>'}</div></div>`);
+    <div class="note-actions">${noteActs(n)}${popAnswer(n) ? '<button class="btn ghost small" data-pop-close aria-label="나중에">나중에</button>' : '<button class="btn ghost small" data-pop-ok aria-label="확인">확인</button>'}</div></div>`);
   card.addEventListener('click', async e => {
     const b = e.target.closest(ACT_SEL);
     if (b) { if (await runAct(b)) { closePop(n.id); card.remove(); } return; }
