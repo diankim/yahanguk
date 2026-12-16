@@ -35,7 +35,7 @@ $a$  if not public.world_lantern_look_ok(p_shape, p_color) then raise exception 
   bk := public.world_lantern_book_lock(uid);
   if not (p_shape || ':' || p_color) = any(bk) then$a$,
 $a$  if p_shape ~ '^d:[0-9]+$' then
-    select jsonb_build_object('pal', w.pal, 'px', w.px) into art from public.world_drawings w
+    select jsonb_build_object('pal', w.pal, 'px', w.px, 'o', coalesce(w.origin, w.id)) into art from public.world_drawings w
      where w.id = substr(p_shape, 3)::bigint and w.owner_id = uid and w.size = public.world_drawing_rules() -> 'lantern' ->> 'size' and w.removed_at is null;
     if art is null then raise exception '그린 등불을 찾을 수 없습니다.' using hint = 'look'; end if;
     p_shape := 'round';
@@ -52,7 +52,7 @@ $a$  if not public.world_lantern_look_ok(p_shape, p_color) then raise exception 
   bk := public.world_lantern_book_lock(uid);
   if not (p_shape || ':' || p_color) = any(bk) then$a$,
 $a$  if p_shape ~ '^d:[0-9]+$' then
-    select jsonb_build_object('pal', w.pal, 'px', w.px) into art from public.world_drawings w
+    select jsonb_build_object('pal', w.pal, 'px', w.px, 'o', coalesce(w.origin, w.id)) into art from public.world_drawings w
      where w.id = substr(p_shape, 3)::bigint and w.owner_id = uid and w.size = public.world_drawing_rules() -> 'lantern' ->> 'size' and w.removed_at is null;
     if art is null then raise exception '그린 등불을 찾을 수 없습니다.' using hint = 'look'; end if;
     p_shape := 'round';
@@ -88,3 +88,32 @@ do $rn$ declare r record; d text; begin
     execute replace(d, '머리 그리기 도안', '빈 도안 조각');
   end loop;
 end $rn$;
+
+create or replace function public.world_lantern_keep(p_id bigint)
+ returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare uid uuid := public.fn_owner_auth_uid(); r jsonb := public.world_drawing_rules(); l public.world_lanterns%rowtype; o bigint; d public.world_drawings%rowtype;
+  it text := public.world_drawing_rules() -> 'lantern' ->> 'item'; nid bigint;
+begin
+  if uid is null then raise exception '로그인이 필요합니다.'; end if;
+  perform public.world_seal_guard();
+  perform pg_advisory_xact_lock(hashtext('drawing:' || uid::text));
+  select * into l from public.world_lanterns x where x.id = p_id and x.removed_at is null and x.art is not null
+     and (x.catcher_id = uid or (x.reply_to is not null and x.to_id = uid));
+  if not found then raise exception '담을 수 있는 그린 등불이 아닙니다.' using hint = 'look'; end if;
+  o := (l.art ->> 'o')::bigint;
+  select * into d from public.world_drawings w where w.id = o;
+  if o is null or d.id is null or d.removed_at is not null then raise exception '그린 사람이 그림을 지워 담을 수 없습니다.' using hint = 'gone'; end if;
+  if exists (select 1 from public.world_drawings w where w.owner_id = uid and coalesce(w.origin, w.id) = o) then
+    raise exception '이미 그림첩에 있는 그림입니다.' using hint = 'have'; end if;
+  if (select count(*) from public.world_drawings w where w.owner_id = uid and w.removed_at is null) >= (r ->> 'keep')::int then
+    raise exception '그림첩이 가득 찼습니다(%장). 그림을 지운 뒤 다시 담아 주세요.', r ->> 'keep' using hint = 'full'; end if;
+  if coalesce((select (c.inventory ->> it)::int from public.world_characters c where c.owner_id = uid for update), 0) < 1 then
+    raise exception '그린 등불을 그림첩에 담으려면 빈 도안 조각 한 장이 있어야 합니다.' using hint = 'pattern'; end if;
+  update public.world_characters c set inventory = public.world_inv_add(c.inventory, it, -1), updated_at = now() where c.owner_id = uid;
+  insert into public.world_drawings (owner_id, origin, author_id, author_name, title, size, px, pal)
+  values (uid, o, d.author_id, d.author_name, d.title, d.size, l.art ->> 'px', l.art ->> 'pal') returning id into nid;
+  return public.world_drawing_list() || jsonb_build_object('saved', nid, 'content', '그린 등불을 그림첩에 담았습니다. 빈 도안 조각 한 장을 썼습니다.');
+end $$;
+revoke all on function public.world_lantern_keep(bigint) from public, anon, authenticated;
+grant execute on function public.world_lantern_keep(bigint) to authenticated;

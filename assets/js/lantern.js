@@ -15,6 +15,11 @@ const mineDraws = b => (b?.mine || []).filter(d => d.s === 'N');
 const drawOf = (b, pick) => pick?.[0]?.startsWith('d:') ? mineDraws(b).find(d => `d:${d.id}` === pick[0]) || null : null;
 const pickArt = (b, pick, size, o = {}) => { const d = drawOf(b, pick); return d ? lanternSvg('round', 'red', { size, art: d, label: d.t || LANTERN.drawn, ...o }) : lanternSvg(pick[0], pick[1], { size, label: LANTERN.lookName(pick[0], pick[1]), ...o }); };
 const pickName = (b, pick) => { const d = drawOf(b, pick); return d ? (d.t || LANTERN.drawn) : LANTERN.lookName(pick[0], pick[1]); };
+const keepBtn = (x, book) => {
+  const o = x.art?.o; if (!o || x.removed) return '';
+  const has = (book?.mine || []).some(d => String(d.o ?? d.id) === String(o) || String(d.id) === String(o));
+  return has ? `<span class="chip small">${icon('check', 12)} 그림첩에 있음</span>` : `<button type="button" class="btn small" data-lt-keep="${x.id}" title="${esc(LANTERN.keepTip)}"${drawHave() ? '' : ' disabled'}>${icon('chest', 14)}<span>그림첩에 담기 · 도안 1장</span></button>`;
+};
 const drawHave = () => Number(store.character?.inventory?.[LANTERN.drawItem] || 0);
 function newDrawing(st, onPick) {
   drawingBook().then(b => openEditor({ s: 'N', ...lanternStart() }, b.rules, r => { if (r?.mine) st.book = r; if (r?.saved) onPick(['d:' + r.saved, 'red']); })).catch(e => toast(e.message, 'error'));
@@ -40,7 +45,7 @@ export async function openLantern() {
     if (ta) st.draft = ta.value;
     box.innerHTML = `${headHtml(v)}
       <div class="segmented lt-tabs" style="--n:${TABS.length}">${TABS.map(([k, n]) => `<button type="button" data-lt-tab="${k}" class="${st.tab === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
-      <div class="lt-body">${st.tab === 'caught' ? caughtTab(v) : st.tab === 'sent' ? sentTab(v) : st.tab === 'book' ? bookTab(v) : waterTab(v, st)}</div>`;
+      <div class="lt-body">${st.tab === 'caught' ? caughtTab(v, st.book) : st.tab === 'sent' ? sentTab(v, st.book) : st.tab === 'book' ? bookTab(v, st.book) : waterTab(v, st)}</div>`;
     $('.lt-body', box).scrollTop = keep;
     bind();
   }
@@ -58,6 +63,8 @@ export async function openLantern() {
     $$('[data-lt-mine]', box).forEach(b => b.onclick = () => { st.pick = ['d:' + b.dataset.ltMine, 'red']; draw(); });
     $$('[data-lt-new]', box).forEach(b => b.onclick = () => newDrawing(st, p => { st.pick = p; draw(); }));
     $$('[data-lt-cell]', box).forEach(b => b.onclick = () => { st.pick = b.dataset.ltCell.split(':'); setTab('water'); });
+    $$('[data-lt-drawn]', box).forEach(b => b.onclick = () => { st.pick = ['d:' + b.dataset.ltDrawn, 'red']; setTab('water'); });
+    $$('[data-lt-keep]', box).forEach(b => b.onclick = () => guard(b, async () => { const r = await act('world_lantern_keep', { p_id: Number(b.dataset.ltKeep) }); if (r?.mine) st.book = r; draw(); return r; }));
     const sendB = $('[data-lt-send]', box);
     if (sendB) sendB.onclick = () => {
       const body = st.draft.trim();
@@ -146,7 +153,7 @@ function waterTab(v, st) {
   return `${here ? '' : `<p class="notice-line">${icon('pin', 14)} ${esc(LANTERN.away)} <span class="muted small">항구: ${esc(LANTERN.portNames())}</span></p>`}<div class="lt-cols">${send}${fish}</div>`;
 }
 
-function caughtCard(x, v) {
+function caughtCard(x, v, book) {
   const here = !!v.here, d = v.day || {}, sendLeft = Math.max(0, (d.send_cap ?? 3) - (d.sent || 0));
   const full = (v.caught || []).find(c => c.id === x.id) || x;
   return `<article class="lt-item">
@@ -156,28 +163,28 @@ function caughtCard(x, v) {
       <p class="lt-text${full.removed ? ' muted' : ''}">${esc(full.removed ? LANTERN.removed : full.body || '')}</p>
       <p class="muted small">${esc(full.from || '')}에서 띄움${full.where ? ` · ${esc(full.where)}에서 건짐` : ''} · ${esc(fmt.ago(full.caught_at || full.at))}</p>
       ${full.my_reply ? `<div class="lt-reply mine">${lanternSvg(full.my_reply.shape, full.my_reply.color, { size: 22, water: false, still: true, art: full.my_reply.art })}<span><b>내 답등</b> ${esc(full.my_reply.removed ? LANTERN.removed : full.my_reply.body || '')}</span></div>` : ''}
-      ${`<div class="lt-acts">${full.can_reply ? `<button type="button" class="btn small" data-lt-reply="${full.id}" data-here="답등 띄우기" ${!here || sendLeft <= 0 ? 'disabled' : ''} title="${esc(!here ? '항구 물가에서 띄울 수 있습니다' : sendLeft <= 0 ? '오늘은 모두 띄웠습니다' : LANTERN.replyNote)}">${icon('lantern', 14)}<span>답등 띄우기</span></button>` : ''}<button type="button" class="btn small ghost" data-lt-hide="${full.id}">숨기기</button></div>`}
+      ${`<div class="lt-acts">${full.can_reply ? `<button type="button" class="btn small" data-lt-reply="${full.id}" data-here="답등 띄우기" ${!here || sendLeft <= 0 ? 'disabled' : ''} title="${esc(!here ? '항구 물가에서 띄울 수 있습니다' : sendLeft <= 0 ? '오늘은 모두 띄웠습니다' : LANTERN.replyNote)}">${icon('lantern', 14)}<span>답등 띄우기</span></button>` : ''}${keepBtn(full, book)}<button type="button" class="btn small ghost" data-lt-hide="${full.id}">숨기기</button></div>`}
     </div></article>`;
 }
 
-function caughtTab(v) {
+function caughtTab(v, book) {
   const list = v.caught || [];
   return `<p class="muted small">${esc(`건진 등불 ${fmt.num(v.caught_n || 0)}개`)}${list.length < (v.caught_n || 0) ? ` · 최근 ${list.length}개를 보입니다` : ''} ${helpQ(LANTERN.reportTip, '제보와 숨기기')}</p>
-    ${list.length ? `<div class="lt-list">${list.map(x => caughtCard(x, v)).join('')}</div>` : `<p class="muted">아직 건진 등불이 없습니다. 항구 물가에서 「건지기」를 눌러 보세요.</p>`}`;
+    ${list.length ? `<div class="lt-list">${list.map(x => caughtCard(x, v, book)).join('')}</div>` : `<p class="muted">아직 건진 등불이 없습니다. 항구 물가에서 「건지기」를 눌러 보세요.</p>`}`;
 }
 
-function replyCard(r) {
+function replyCard(r, book) {
   return `<article class="lt-item reply">
     ${r.removed ? '' : reportFlag(`data-lt-report="${r.id}"`, '답등 제보')}
     <div class="lt-item-art">${art(r, 36)}</div>
     <div class="lt-item-main">
       <p class="lt-text${r.removed ? ' muted' : ''}"><b class="lt-tag">답등</b> ${esc(r.removed ? LANTERN.removed : r.body || '')}</p>
       <p class="muted small">${esc(r.from || '')}에서 띄움 · ${esc(fmt.ago(r.at))}${r.to ? ` · 「${esc(r.to)}」에 닿음` : ''}</p>
-      <div class="lt-acts"><button type="button" class="btn small ghost" data-lt-hide="${r.id}">숨기기</button></div>
+      <div class="lt-acts">${keepBtn(r, book)}<button type="button" class="btn small ghost" data-lt-hide="${r.id}">숨기기</button></div>
     </div></article>`;
 }
 
-function sentTab(v) {
+function sentTab(v, book) {
   const list = v.sent || [], reps = v.replies || [], used = new Set();
   const rows = list.map(x => {
     const rep = reps.find(r => r.to_id === x.id); if (rep) used.add(rep.id);
@@ -188,16 +195,16 @@ function sentTab(v) {
       <div class="lt-item-main">
         <p class="lt-text${x.removed ? ' muted' : ''}">${esc(x.removed ? LANTERN.removed : x.body || '')}</p>
         <p class="muted small">${esc(x.from)}에서 띄움 · ${esc(fmt.ago(x.at))} ${tag}</p>
-        ${rep ? replyCard(rep) : ''}
+        ${rep ? replyCard(rep, book) : ''}
       </div></article>`;
   }).join('');
   const orphan = reps.filter(r => !used.has(r.id));
   return `<p class="muted small">최근 띄운 등불입니다. 아무도 건지지 않은 등불은 ${LANTERN.days}일 뒤 꺼집니다. 누가 건졌는지는 알 수 없습니다.</p>
     ${rows ? `<div class="lt-list">${rows}</div>` : '<p class="muted">아직 띄운 등불이 없습니다.</p>'}
-    ${orphan.length ? `<h3 class="lt-sub">닿은 답등</h3><div class="lt-list">${orphan.map(replyCard).join('')}</div>` : ''}`;
+    ${orphan.length ? `<h3 class="lt-sub">닿은 답등</h3><div class="lt-list">${orphan.map(x => replyCard(x, book)).join('')}</div>` : ''}`;
 }
 
-function bookTab(v) {
+function bookTab(v, book) {
   const open = new Set(v.book?.open || []), n = v.book?.n || 0, total = v.book?.total || LANTERN.total();
   const caught = v.caught_n || 0;
   const titles = (LANTERN.titles || []).map(t => { const cur = t.by === 'book' ? n : caught, done = cur >= t.n;
@@ -209,6 +216,9 @@ function bookTab(v) {
         return on ? `<button type="button" class="lt-cell" data-lt-cell="${k}" title="${esc(`${LANTERN.lookName(s.key, c.key)} · 눌러서 띄울 등으로 고르기`)}">${lanternSvg(s.key, c.key, { size: 40, label: LANTERN.lookName(s.key, c.key), delay: (s.key.length + c.key.length) * 0.37 })}</button>`
           : `<span class="lt-cell locked" title="${esc(LANTERN.locked)}">${lanternSvg(s.key, c.key, { size: 40, locked: true, water: true })}<em>?</em></span>`; }).join('')}`).join('')}
     </div>
+    <h3 class="lt-sub">그린 등불 <small class="muted">${mineDraws(book).length}</small></h3>
+    ${mineDraws(book).length ? `<div class="lt-looks lt-drawn">${mineDraws(book).map(d => `<button type="button" class="lt-look mine" data-lt-drawn="${d.id}" title="${esc(`${d.t || LANTERN.drawn} · ${d.a || ''} · 눌러서 띄울 등으로 고르기`)}">${lanternSvg('round', 'red', { size: 30, water: false, still: true, art: d })}</button>`).join('')}</div>` : ''}
+    <p class="muted small">${esc(LANTERN.drawnNote)}</p>
     <h3 class="lt-sub">칭호와 걸개</h3>
     <ul class="lt-titles">${titles}<li class="${v.hanger?.got ? 'done' : ''}"><span class="lt-t-name">${v.hanger?.got ? icon('check', 14) : ''}${esc(LANTERN.hangerLine(caught, v.hanger?.got))}</span></li></ul>`;
 }
