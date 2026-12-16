@@ -15,24 +15,28 @@ const setBook = r => { if (r?.mine) book = r; return r; };
 const card = (d, btns = '') => `<div class="dr-card"><img class="dr-pic s${d.s}" src="${picURL(d, 4)}" alt="${esc(d.t || '그림')}">
   <b>${esc(d.t || '이름 없는 그림')}</b><small class="muted">${esc(d.a)}${d.gift ? ` · ${esc(d.gift)}님의 선물` : ''}</small>${btns ? `<span class="dr-btns">${btns}</span>` : ''}</div>`;
 
+const GAL_TABS = [['frame', '액자 그림'], ['lantern', '등불 그림']];
 export async function openGallery(onChange) {
+  let tab = 'frame';
   let b;
   try { b = await drawingBook(true); } catch (e) { return toast(e.message, 'error'); }
   const layer = openLayer({ title: '그림첩', wide: true, body: '<div class="dr-gal"></div>' });
   const box = $('.dr-gal', layer);
   const paint = () => {
     const btns = d => `${d.authored ? `<button class="btn small" data-edit="${d.id}">고치기</button>` : ''}<button class="btn small" data-give="${d.id}">보내기</button><button class="btn small danger" data-del="${d.id}">지우기</button>`;
-    const group = (name, list, note) => `<section class="dr-sec"><h3 class="dr-sh">${esc(name)} <small class="muted">${list.length}장</small></h3>
+    const group = (list, note) => `<section class="dr-sec">
       <div class="dr-grid">${list.map(d => card(d, btns(d))).join('') || '<p class="muted small">아직 그림이 없습니다.</p>'}</div><p class="muted small">${esc(note)}</p></section>`;
     const r = b.rules, mine = b.mine || [], left = Math.max(0, r.per_day - b.made_today), full = mine.length >= r.keep;
     box.innerHTML = `${helpLine(`도트 그림을 그려 그림첩에 모아 두고, 별채의 그림 액자에 걸거나 친구에게 보냅니다. 새 그림은 하루 ${r.per_day}장(오늘 ${left}장 더) · 그림첩 ${mine.length}/${r.keep}장 · 보내기 하루 ${r.give_day}장. 이미 그린 그림은 언제든 고칠 수 있고, 받은 그림은 고칠 수 없습니다.`, '그림첩 안내', `오늘 ${left}장 더 · 그림첩 ${mine.length}/${r.keep}장`)}
-      <div class="btn-row"><button class="btn small primary" data-new="S" ${left && !full ? '' : 'disabled'}>${icon('plus', 14)} ${SIZE_NAME.S} ${dimsOf('S', r).join('×')}</button><button class="btn small primary" data-new="L" ${left && !full ? '' : 'disabled'}>${icon('plus', 14)} ${SIZE_NAME.L} ${dimsOf('L', r).join('×')}</button></div>
-      ${group('액자 그림', mine.filter(d => d.s !== 'N'), '작은 그림은 「작은 그림 액자」, 큰 그림은 「큰 그림 액자」에 걸립니다. 꾸미기에서 액자를 고른 뒤 「그림 걸기」를 누르세요.')}
-      ${group('등불 그림', mine.filter(d => d.s === 'N'), '액자에는 걸리지 않습니다. 항구 물가의 등불 편지에서 「그리기」로 새로 그리고, 그곳에서 골라 띄웁니다.')}`;
+      ${tab === 'lantern' ? '' : `<div class="btn-row"><button class="btn small primary" data-new="S" ${left && !full ? '' : 'disabled'}>${icon('plus', 14)} ${SIZE_NAME.S} ${dimsOf('S', r).join('×')}</button><button class="btn small primary" data-new="L" ${left && !full ? '' : 'disabled'}>${icon('plus', 14)} ${SIZE_NAME.L} ${dimsOf('L', r).join('×')}</button></div>`}
+      <div class="chips kind-chips pb-tabs" role="group" aria-label="그림 갈래">${GAL_TABS.map(([k, n]) => `<button class="chip ${k === tab ? 'on' : ''}" data-gtab="${k}">${esc(n)} <small>${mine.filter(d => (d.s === 'N') === (k === 'lantern')).length}</small></button>`).join('')}</div>
+      ${tab === 'lantern' ? group(mine.filter(d => d.s === 'N'), '액자에는 걸리지 않습니다. 항구 물가의 등불 편지에서 「그리기」로 새로 그리고, 그곳에서 골라 띄웁니다.')
+        : group(mine.filter(d => d.s !== 'N'), '작은 그림은 「작은 그림 액자」, 큰 그림은 「큰 그림 액자」에 걸립니다. 꾸미기에서 액자를 고른 뒤 「그림 걸기」를 누르세요.')}`;
   };
   paint();
   const changed = (r, x) => { if (r?.mine) b = setBook(r); paint(); onChange?.(r, x); };
   box.addEventListener('click', e => {
+    const g = e.target.closest('[data-gtab]'); if (g) { tab = g.dataset.gtab; return paint(); }
     const t = e.target.closest('[data-new],[data-edit],[data-give],[data-del]'); if (!t) return;
     const find = id => (b.mine || []).find(x => String(x.id) === id);
     if (t.dataset.new) return openEditor({ s: t.dataset.new }, b.rules, changed);

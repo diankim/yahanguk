@@ -3375,8 +3375,7 @@ details.po-fold > summary h2 small { font-weight: 500; margin-left: 2px; min-wid
 .pet-slot > small.eyebrow { grid-column: 1 / -1; color: var(--muted); font-size: calc(11px * var(--fz, 1)); }
 .dr-gal, .dr-pick, .dr-give, .dr-view { display: grid; gap: 10px; }
 .dr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
-.dr-sec { display: grid; gap: 6px; padding-top: 10px; border-top: var(--bw, 1px) solid var(--line); }
-.dr-sh { margin: 0; font-size: calc(14px * var(--fz, 1)); }
+.dr-sec { display: grid; gap: 6px; }
 .dr-card { display: grid; justify-items: center; gap: 3px; padding: 8px 6px; border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); color: var(--text); text-align: center; min-width: 0; }
 .dr-card b { font-size: calc(12.5px * var(--fz, 1)); overflow-wrap: anywhere; }
 .dr-card small { font-size: calc(10.5px * var(--fz, 1)); }
