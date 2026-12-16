@@ -70,7 +70,7 @@ export function openEditor(d, rules, done) {
       <p class="muted small">색 칸을 고르고 「색 바꾸기」로 원하는 색을 넣습니다. 그 칸으로 칠한 곳이 모두 새 색으로 바뀝니다. 「색 더하기」로 32칸까지 늘리고, 「색 빼기」는 고른 칸을 뺍니다(16칸까지).</p>
       <div class="dr-prev"><img alt="미리 보기"><small class="muted">실제 크기 ${w}×${h}</small></div>
       <label class="field"><span>그림 이름 (${rules?.title_max || 12}자까지)</span><input name="title" maxlength="${rules?.title_max || 12}" value="${esc(title)}" autocomplete="off"></label>
-      <div class="btn-row"><button class="btn primary" data-save>${icon('chest', 15)} 그림첩에 담기</button></div>
+      <div class="btn-row"><button class="btn primary" data-save>${icon('chest', 15)} 그림첩에 담기${s === 'N' && !d.id ? ' · 도안 1장' : ''}</button></div>
       <p class="muted small">${d.id ? (s === 'N' ? '고친 그림은 앞으로 띄울 등불부터 바뀝니다. 이미 띄운 등불은 그대로입니다.' : '고친 그림은 걸어 둔 액자에도 바로 보입니다. 이미 보낸 사본은 그대로입니다.') : s === 'N' ? '담으면 머리 그리기 도안 한 장과 오늘 그릴 수 있는 장수 하나를 씁니다. 그림판 전체가 등불이 되고, 아래 물결과 흔들림은 띄울 때 저절로 붙습니다.' : '담으면 오늘 그릴 수 있는 장수가 하나 줄어듭니다. 담은 뒤에는 언제든 고칠 수 있습니다.'}</p>
     </div></div>` });
   const cv = $('.dr-cv', layer), g = cv.getContext('2d'), prev = $('.dr-prev img', layer);

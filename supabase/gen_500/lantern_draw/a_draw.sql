@@ -77,3 +77,6 @@ $a$        'shape', l.shape, 'color', l.color, 'from', public.world_lantern_port
 select pg_temp.yh_ld('public.world_lantern_remove(bigint,text)'::regprocedure, array[
 $a$update public.world_lanterns set removed_at = now(), removed_by = uid where id = p_id$a$,
 $a$update public.world_lanterns set removed_at = now(), removed_by = uid, art = null where id = p_id$a$]);
+
+update public.world_item_catalog set description = '비장고 깊은 곳에서 나온, 빈 머리 모양이 먹선으로만 그려진 도안. 가방에서 펼치면 머리 모양과 색을 마음대로 그려 도안첩에 담고, 내 모습에서 바로 쓸 수 있다. 등불 편지에서 등불을 직접 새로 그릴 때도 한 장을 쓴다. 다섯 장을 가구 그리기 도안 한 장으로 바꿀 수 있다. 쓰면 사라진다.'
+ where item_id = 'hair_pattern';
