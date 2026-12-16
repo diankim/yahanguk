@@ -6677,3 +6677,7 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .hs-dc-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .hs-st-col .hs-fgrid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .hs-fgrid li > span .btn { white-space: nowrap; padding-inline: 6px; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+.chat-list, .chat-notice, .notes, .note-pop, .letter-body, .patch-body, .bug-text, .bug-reply, .bug-answer { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+.chat-list button, .notes button, .note-pop button, .note-actions, .patch-body button { -webkit-user-select: none; user-select: none; }
