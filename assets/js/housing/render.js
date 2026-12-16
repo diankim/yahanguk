@@ -220,7 +220,10 @@ export function makeRoom(N, defs) {
       moved = false;
       for (let i = 0; i < out.length && !moved; i++) for (let j = i + 1; j < out.length; j++) if (on(out[i], out[j])) { out.splice(j, 0, out.splice(i, 1)[0]); moved = true; break; }
     }
-    return out;
+    if (out.some(p => p.t !== 'box')) return out;
+    const memo = DEPTH.get(f.parts) || {}; DEPTH.set(f.parts, memo);
+    if (!memo[r]) { const sorted = depthSort(out); memo[r] = sorted.map(p => out.indexOf(p)); }
+    return memo[r].map(i => out[i]);
   }
   function drawBox(gx, gy, p, z0) {
     const x = gx + p.x, y = gy + p.y, z = p.z * ZU + z0, h = Math.max(1, p.h * ZU);
@@ -278,6 +281,47 @@ export function makeRoom(N, defs) {
       else { alphaK = p.a || 0; drawBox(it.x, it.y, p, z0); alphaK = 0; if (p.view) drawView(it.x, it.y, p, z0); }
     }
     shx = 0;
+  }
+  const DEPTH = new WeakMap();
+  function depthSort(list) {
+    const boxes = [], idx = new Map(); list.forEach((p, i) => { if (p.t === 'box' && !p.flat) { idx.set(p, boxes.length); boxes.push(p); } });
+    const n = boxes.length; if (n < 3 || n > 400) return list;
+    const groups = boxes.map(b => [b]), lead = [];
+    const holds = (b, p) => p.x >= b.x - .05 && p.x <= b.x + b.w + .05 && p.y >= b.y - .05 && p.y <= b.y + b.d + .05 && (p.z || 0) >= b.z - .05 && (p.z || 0) <= b.z + b.h + .08;
+    list.forEach((p, i) => {
+      if (idx.has(p)) return;
+      let g = -1; const px = p.t === 'box' ? { x: p.x + p.w / 2, y: p.y + p.d / 2, z: p.z } : p;
+      for (let k = 0; k < i; k++) if (idx.has(list[k]) && holds(list[k], px)) g = idx.get(list[k]);
+      if (g < 0) for (let k = i - 1; k >= 0; k--) if (idx.has(list[k])) { g = idx.get(list[k]); break; }
+      if (g < 0) lead.push(p); else groups[g].push(p);
+    });
+    const hl = boxes.map(boxHull), after = boxes.map(() => []), deg = new Array(n).fill(0);
+    const ahead = (b, a) => b.x >= a.x + a.w - 1e-6 || b.y >= a.y + a.d - 1e-6 || b.z >= a.z + a.h - 1e-6;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const fi = ahead(boxes[i], boxes[j]), fj = ahead(boxes[j], boxes[i]); if (fi === fj || !hullsMeet(hl[i], hl[j])) continue;
+      if (fi) { after[j].push(i); deg[i]++; } else { after[i].push(j); deg[j]++; }
+    }
+    const out = [...lead], done = new Array(n).fill(false);
+    for (let k = 0; k < n; k++) { let pick = -1; for (let i = 0; i < n; i++) if (!done[i] && deg[i] === 0) { pick = i; break; } if (pick < 0) return list; done[pick] = true; out.push(...groups[pick]); for (const j of after[pick]) deg[j]--; }
+    return out;
+  }
+  function boxHull(p) {
+    const pts = []; for (const dx of [0, p.w]) for (const dy of [0, p.d]) for (const dz of [0, p.h]) { const x = p.x + dx, y = p.y + dy; pts.push([(x - y) * TW / 2, (x + y) * TH / 2 - (p.z + dz) * ZU]); }
+    pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+    for (const q of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+    for (let i = pts.length - 1; i >= 0; i--) { const q = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+  function hullsMeet(a, b) {
+    for (const h of [a, b]) for (let i = 0; i < h.length; i++) {
+      const p = h[i], q = h[(i + 1) % h.length], nx = q[1] - p[1], ny = p[0] - q[0];
+      let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+      for (const v of a) { const d = v[0] * nx + v[1] * ny; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
+      for (const v of b) { const d = v[0] * nx + v[1] * ny; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
+      if (Math.min(a1, b1) - Math.max(a0, b0) < .1 * (Math.hypot(nx, ny) || 1)) return false;
+    }
+    return true;
   }
   function drawView(gx, gy, p, z0) {
     const x = gx + p.x, y = gy + p.y, z = p.z * ZU + z0, rows = Math.max(1, Math.round(p.h * ZU)), along = p.w >= p.d, cols = Math.max(1, Math.round((along ? p.w : p.d) * TW / 2));
