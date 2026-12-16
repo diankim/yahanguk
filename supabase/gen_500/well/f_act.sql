@@ -886,19 +886,6 @@ begin
     else update public.world_well_state set armor = armor + 1, tokens = tokens - cost, updated_at = now() where owner_id = uid; end if;
     return public.world_well_view(null);
   end if;
-  if p_act = 'tpick' then
-    if p_arg ->> 'k' not in ('blade', 'armor') then raise exception '고를 수 없는 강화입니다.'; end if;
-    insert into public.world_well_state(owner_id) values (uid) on conflict do nothing;
-    select * into wst from public.world_well_state where owner_id = uid for update;
-    if coalesce((wst.got ->> 'tp')::int, 0) < 1 then raise exception '고를 수 있는 벼림이 없습니다.'; end if;
-    n := case p_arg ->> 'k' when 'blade' then wst.blade else wst.armor end;
-    if n >= (ru -> 'temper' ->> 'max')::int then raise exception '이미 끝까지 벼렸습니다.'; end if;
-    update public.world_well_state set blade = blade + case when p_arg ->> 'k' = 'blade' then 1 else 0 end, armor = armor + case when p_arg ->> 'k' = 'armor' then 1 else 0 end,
-        got = got || jsonb_build_object('tp', (got ->> 'tp')::int - 1), updated_at = now() where owner_id = uid returning * into wst;
-    update public.world_bijang_members b set well = b.well || jsonb_build_object('blade', wst.blade, 'armor', wst.armor)
-     from public.world_bijang_runs x where x.run_id = b.run_id and x.kind = 'well' and x.status <> 'end' and b.owner_id = uid and b.entered and b.well ->> 'out' is null;
-    return public.world_well_view(null);
-  end if;
   if p_act = 'reset' then
     if exists (select 1 from public.world_bijang_members b join public.world_bijang_runs x on x.run_id = b.run_id where b.owner_id = uid and x.kind = 'well' and x.status <> 'end' and coalesce(b.well ->> 'out', 'fallen') = 'fallen') then
       raise exception '우물 길에 있는 동안에는 저장을 지울 수 없습니다.'; end if;

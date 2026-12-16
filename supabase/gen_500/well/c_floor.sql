@@ -61,13 +61,18 @@ revoke all on function public.world_well_box_n(jsonb) from public, anon, authent
 
 create or replace function public.world_well_got(p_uid uuid, p_n int, p_boss boolean, p_week boolean)
  returns integer language plpgsql security definer set search_path to 'pg_catalog', 'public' as $f$
-declare tk jsonb := public.world_well_rules() -> 'tokens'; g jsonb;
+declare tk jsonb := public.world_well_rules() -> 'tokens'; g jsonb; ev int := (public.world_well_rules() -> 'temper' ->> 'every')::int; mx int := (public.world_well_rules() -> 'temper' ->> 'max')::int; i int;
 begin
   insert into public.world_well_state(owner_id) values (p_uid) on conflict do nothing;
   select got into g from public.world_well_state where owner_id = p_uid for update;
   if p_n <= coalesce((g ->> 'top')::int, 0) then return 0; end if;
-  update public.world_well_state set got = g || jsonb_build_object('top', p_n, 'tp', coalesce((g ->> 'tp')::int, 0)
-      + p_n / ((public.world_well_rules() -> 'temper' ->> 'every')::int) - coalesce((g ->> 'top')::int, 0) / ((public.world_well_rules() -> 'temper' ->> 'every')::int)), updated_at = now() where owner_id = p_uid;
+  update public.world_well_state set got = g || jsonb_build_object('top', p_n), updated_at = now() where owner_id = p_uid;
+  for i in 1 .. p_n / ev - coalesce((g ->> 'top')::int, 0) / ev loop
+    update public.world_well_state set blade = blade + case when blade <= armor and blade < mx then 1 else 0 end,
+        armor = armor + case when (blade > armor or blade >= mx) and armor < mx then 1 else 0 end,
+        got = got || jsonb_build_object('auto', jsonb_build_object('n', p_n, 'k', case when blade <= armor and blade < mx then 'blade' when armor < mx then 'armor' end)), updated_at = now()
+     where owner_id = p_uid;
+  end loop;
   return (tk ->> 'floor')::int + case when p_boss then (tk ->> 'boss')::int else 0 end + case when p_week then (tk ->> 'week')::int else 0 end;
 end $f$;
 
@@ -93,7 +98,7 @@ declare ru jsonb := public.world_well_rules(); r public.world_bijang_runs%rowtyp
   wk date := public.world_merit_week(); wkm text[]; hard jsonb; m record; mon public.world_region_monsters%rowtype; lv int; hp int; v_atk int; df int; v_intent text;
   rk text; fid uuid; lead uuid; mates uuid[]; u uuid; nm text; cnt int; mul numeric; lines jsonb := '[]'::jsonb; f public.world_pfights%rowtype; tk int;
   st public.world_well_state%rowtype; rel jsonb; ok boolean; i int; psize int; num jsonb := ru -> 'num'; dep jsonb := ru -> 'depth'; sn jsonb; ch public.world_characters%rowtype; tg_on text[];
-  gk text; gkc jsonb; gl jsonb; gr int; tpn int := 0;
+  gk text; gkc jsonb; gl jsonb; gr int;
 begin
   if p_step = 'stance' then
     select * into r from public.world_bijang_runs where run_id = p_run;
@@ -200,6 +205,11 @@ begin
       end if;
       update public.world_bijang_members b set well = b.well || jsonb_build_object('tk', coalesce((b.well ->> 'tk')::int, 0) + public.world_well_got(b.owner_id, n, false, false))
        where b.run_id = p_run and b.entered and b.well ->> 'out' is null;
+      update public.world_bijang_members b set well = b.well || jsonb_build_object('blade', s.blade, 'armor', s.armor)
+       from public.world_well_state s where b.run_id = p_run and b.entered and b.well ->> 'out' is null and s.owner_id = b.owner_id;
+      lines := lines || coalesce((select jsonb_agg(c.character_name || '의 ' || case s.got -> 'auto' ->> 'k' when 'blade' then '우물 날' else '우물 갑' end || '이 한 단계 벼려졌다(' || n || '층 처음 넘김).')
+        from public.world_bijang_members b join public.world_well_state s on s.owner_id = b.owner_id join public.world_characters c on c.owner_id = b.owner_id
+       where b.run_id = p_run and b.entered and b.well ->> 'out' is null and (s.got -> 'auto' ->> 'n')::int = n and s.got -> 'auto' ->> 'k' is not null), '[]'::jsonb);
       w := w || jsonb_build_object('phase', 'rest');
       update public.world_bijang_runs set well = w, status = 'room', fight_id = null, updated_at = now() where run_id = p_run;
       perform public.world_bijang_say(p_run, lines);
@@ -530,7 +540,7 @@ begin
     for m in select b.* from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null loop
       t := m.well;
       tk := public.world_well_got(m.owner_id, n, coalesce((w ->> 'boss')::boolean, false), jsonb_array_length(coalesce(w -> 'week', '[]'::jsonb)) > 0);
-      if tk > 0 and n % (ru -> 'temper' ->> 'every')::int = 0 then tpn := tpn + 1; end if;
+      t := t || (select jsonb_build_object('blade', s.blade, 'armor', s.armor) from public.world_well_state s where s.owner_id = m.owner_id);
       if (w ->> 'boss')::boolean then
         t := t || jsonb_build_object('aura', least((ru -> 'aura' ->> 'max')::int, coalesce((t ->> 'aura')::int, 0) + 1));
         update public.world_well_state set lap = lap || jsonb_build_object('stone', greatest(coalesce((lap ->> 'stone')::int, 0), n)), updated_at = now() where owner_id = m.owner_id;
@@ -547,7 +557,9 @@ begin
     end loop;
     if (w ->> 'boss')::boolean then lines := lines || jsonb_build_array('우두머리를 쓰러뜨렸다 · 우물 기운 한 겹 · ' || n || '층 쉼돌에 이름을 새겼다.'); end if;
     if (w ->> 'hard')::boolean then lines := lines || jsonb_build_array('어려운 길을 넘겨 우물 기운 한 겹을 얻었다.'); end if;
-    if tpn > 0 then lines := lines || jsonb_build_array(n || '층을 처음 넘겼다 — 우물 날·우물 갑 가운데 하나를 한 단계 벼릴 수 있다(어귀 「우물 벼림」).'); end if;
+    lines := lines || coalesce((select jsonb_agg(c.character_name || '의 ' || case s.got -> 'auto' ->> 'k' when 'blade' then '우물 날' else '우물 갑' end || '이 한 단계 벼려졌다(' || n || '층 처음 넘김).')
+      from public.world_bijang_members b join public.world_well_state s on s.owner_id = b.owner_id join public.world_characters c on c.owner_id = b.owner_id
+     where b.run_id = p_run and b.entered and b.well ->> 'out' is null and (s.got -> 'auto' ->> 'n')::int = n and s.got -> 'auto' ->> 'k' is not null), '[]'::jsonb);
     perform public.world_bijang_say(p_run, lines);
     perform public.world_title_award_check(b.owner_id, 'well'), public.world_well_award(b.owner_id) from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null;
     if n >= (ru ->> 'bottom')::int then
