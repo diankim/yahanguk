@@ -21,11 +21,14 @@ export async function openGallery(onChange) {
   const layer = openLayer({ title: '그림첩', wide: true, body: '<div class="dr-gal"></div>' });
   const box = $('.dr-gal', layer);
   const paint = () => {
+    const btns = d => `${d.authored ? `<button class="btn small" data-edit="${d.id}">고치기</button>` : ''}<button class="btn small" data-give="${d.id}">보내기</button><button class="btn small danger" data-del="${d.id}">지우기</button>`;
+    const group = (name, list, note) => `<section class="dr-sec"><h3 class="dr-sh">${esc(name)} <small class="muted">${list.length}장</small></h3>
+      <div class="dr-grid">${list.map(d => card(d, btns(d))).join('') || '<p class="muted small">아직 그림이 없습니다.</p>'}</div><p class="muted small">${esc(note)}</p></section>`;
     const r = b.rules, mine = b.mine || [], left = Math.max(0, r.per_day - b.made_today), full = mine.length >= r.keep;
     box.innerHTML = `${helpLine(`도트 그림을 그려 그림첩에 모아 두고, 별채의 그림 액자에 걸거나 친구에게 보냅니다. 새 그림은 하루 ${r.per_day}장(오늘 ${left}장 더) · 그림첩 ${mine.length}/${r.keep}장 · 보내기 하루 ${r.give_day}장. 이미 그린 그림은 언제든 고칠 수 있고, 받은 그림은 고칠 수 없습니다.`, '그림첩 안내', `오늘 ${left}장 더 · 그림첩 ${mine.length}/${r.keep}장`)}
       <div class="btn-row"><button class="btn small primary" data-new="S" ${left && !full ? '' : 'disabled'}>${icon('plus', 14)} ${SIZE_NAME.S} ${dimsOf('S', r).join('×')}</button><button class="btn small primary" data-new="L" ${left && !full ? '' : 'disabled'}>${icon('plus', 14)} ${SIZE_NAME.L} ${dimsOf('L', r).join('×')}</button></div>
-      <div class="dr-grid">${mine.map(d => card(d, `${d.authored ? `<button class="btn small" data-edit="${d.id}">고치기</button>` : ''}<button class="btn small" data-give="${d.id}">보내기</button><button class="btn small danger" data-del="${d.id}">지우기</button>`)).join('') || '<p class="muted small">아직 그림이 없습니다.</p>'}</div>
-      <p class="muted small">작은 그림은 「작은 그림 액자」, 큰 그림은 「큰 그림 액자」에 걸립니다. 꾸미기에서 액자를 고른 뒤 「그림 걸기」를 누르세요. 등불 그림은 항구 물가의 등불 편지에서 「그리기」로 새로 그리고, 그곳에서 골라 띄웁니다.</p>`;
+      ${group('액자 그림', mine.filter(d => d.s !== 'N'), '작은 그림은 「작은 그림 액자」, 큰 그림은 「큰 그림 액자」에 걸립니다. 꾸미기에서 액자를 고른 뒤 「그림 걸기」를 누르세요.')}
+      ${group('등불 그림', mine.filter(d => d.s === 'N'), '액자에는 걸리지 않습니다. 항구 물가의 등불 편지에서 「그리기」로 새로 그리고, 그곳에서 골라 띄웁니다.')}`;
   };
   paint();
   const changed = (r, x) => { if (r?.mine) b = setBook(r); paint(); onChange?.(r, x); };

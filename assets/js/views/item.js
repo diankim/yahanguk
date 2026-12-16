@@ -24,7 +24,7 @@ export function canStash() {
   const fsr = store.snaps['world_field_snapshotnull']?.region, weakSt = fsr?.region_id === here?.region_id && fsr?.weak ? !!fsr.weak.storage : weakSafe(here?.region_id);
   return !!here?.is_safe_zone && !weakSt && !(cc.travel_arrives_at && new Date(cc.travel_arrives_at) > Date.now());
 }
-const hasPic = it => !!(it?.equipment_traits?.look || it?.equipment_traits?.hair_pattern);
+const hasPic = it => !!it?.equipment_traits?.look;
 const useCache = new Map();
 function useText(id) {
   if (USE_SPECIAL[id]) return USE_SPECIAL[id];
