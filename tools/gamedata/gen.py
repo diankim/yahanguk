@@ -64,6 +64,7 @@ def build(dsn):
     d['partyExp'] = q(dsn, "select world_pexp_rules()")
     d['agile'] = q(dsn, "select world_agile_rules()")
     d['questXp'] = q(dsn, "select world_quest_xp_rules()")
+    d['skillXp'] = q(dsn, "select world_skill_xp_rules()")
     d['factionSpread'] = q(dsn, "select world_faction_spread_rules()")
     d['care'] = q(dsn, "select world_care_rules()")
     d['merit'] = q(dsn, "select world_merit_rules() || jsonb_build_object('names', (select jsonb_object_agg(item_id, item_name) from world_item_catalog where item_id in (select jsonb_array_elements(world_merit_rules() -> 'rare' -> 'pool') ->> 'id')))")

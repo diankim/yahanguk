@@ -22,6 +22,7 @@ UNITS = [
     ('side', ['out/s_side.sql']),
     ('avatar', ['avatar/a_acc.sql', 'lantern_draw/a_draw.sql']),
     ('market', ['market/a_expire.sql']),
+    ('skillxp', ['skillxp/a_skillxp.sql']),
 ]
 
 LOCK = 'lock table public.world_characters in access exclusive mode;\n'
