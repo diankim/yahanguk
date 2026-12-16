@@ -101,11 +101,11 @@ export const CABIN_FUR = {
     { t: 'ell', x: .5, y: .5, z: 1.08, rx: 7, ry: 3.5, c: K.sail2 },
     { x: .45, y: .44, w: .1, d: .12, h: .01, z: 1.08, c: K.red }, { x: .45, y: .56, w: .1, d: .06, h: .01, z: 1.08, c: K.ironD }] },
   cb_water_cask: { name: '물통', grade: 1, W: 1, D: 1, layer: 'floor', cat: '수납', parts: [
-    ...cyl(.5, .5, 0, .62, f => 8 + Math.sin(f * Math.PI) * 1.2, 4.2, f => (f > .12 && f < .2) || (f > .78 && f < .86) ? HOOP3 : WOOD3),
-    { t: 'ell', x: .5, y: .5, z: .64, rx: 8.4, ry: 4.2, c: K.we },
-    { t: 'ell', x: .5, y: .5, z: .65, rx: 6.8, ry: 3.3, c: K.sea },
-    { t: 'ell', x: .47, y: .53, z: .65, rx: 3.6, ry: 1.6, c: K.sea2 },
-    { x: .58, y: .36, w: .04, d: .04, h: .42, z: .56, c: K.wb }, { x: .5, y: .3, w: .14, d: .1, h: .04, z: .96, c: K.wa }] },
+    ...cyl(.5, .5, 0, .62, f => 8 + Math.sin(f * Math.PI) * 1.2, 4.2, f => (f > .12 && f < .2) || (f > .78 && f < .86) ? HOOP3 : WOOD3).map((p, i) => ({ ...p, o: 1 + i * 1e-4 })),
+    { t: 'ell', x: .5, y: .5, z: .64, rx: 8.4, ry: 4.2, c: K.we, o: 2 },
+    { t: 'ell', x: .5, y: .5, z: .65, rx: 6.8, ry: 3.3, c: K.sea, o: 2.001 },
+    { t: 'ell', x: .47, y: .53, z: .65, rx: 3.6, ry: 1.6, c: K.sea2, o: 2.002 },
+    { x: .58, y: .36, w: .04, d: .04, h: .42, z: .56, c: K.wb, o: 2.1 }, { x: .5, y: .3, w: .14, d: .1, h: .04, z: .96, c: K.wa, o: 2.11 }] },
   cb_wine_barrel: { name: '술통', grade: 2, W: 1, D: 1, layer: 'floor', cat: '수납', parts: [
     { x: .16, y: .16, w: .12, d: .68, h: .2, c: K.we }, { x: .72, y: .16, w: .12, d: .68, h: .2, c: K.we },
     ...lying(.06, .16, K.wc), ...lying(.16, .23, K.iron), ...lying(.23, .77, K.wc), ...lying(.77, .84, K.iron), ...lying(.84, .94, K.wc),

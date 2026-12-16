@@ -1154,10 +1154,11 @@ export const FUR = {
     { x: .2, y: .7, w: .2, d: .04, h: .3, z: .9, c: C.paper2 }, { x: .52, y: .7, w: .12, d: .04, h: .3, z: .9, c: C.ind2 },
     { t: 'ell', x: .5, y: .5, z: 1.56, rx: 5, ry: 2, c: '#1e1e24' }, { t: 'ell', x: .5, y: .5, z: 1.62, rx: 3, ry: 1, c: C.pink }] },
   fp_north: { name: '설산 맹약 북', grade: 3, W: 1, D: 1, layer: 'floor', cat: '장식', parts: [
-    { x: .16, y: .3, w: .08, d: .4, h: .7, c: C.dark }, { x: .76, y: .3, w: .08, d: .4, h: .7, c: C.dark },
-    { x: .16, y: .3, w: .68, d: .06, h: .06, z: .7, c: C.dark }, { x: .16, y: .64, w: .68, d: .06, h: .06, z: .7, c: C.dark },
-    { t: 'ell', x: .5, y: .5, z: .56, rx: 9, ry: 9, c: C.lac }, { t: 'ell', x: .5, y: .5, z: .56, rx: 7, ry: 7, c: C.cream },
-    { t: 'ell', x: .5, y: .5, z: .56, rx: 3, ry: 3, c: C.ind }, { t: 'ell', x: .5, y: .5, z: .56, rx: 1, ry: 1, c: C.white },
+    { x: .14, y: .3, w: .1, d: .4, h: .06, c: C.dark }, { x: .76, y: .3, w: .1, d: .4, h: .06, c: C.dark },
+    { x: .16, y: .46, w: .08, d: .08, h: .8, c: C.dark }, { x: .76, y: .46, w: .08, d: .08, h: .8, c: C.dark },
+    { x: .12, y: .45, w: .76, d: .1, h: .06, z: .8, c: C.dark },
+    ...Array.from({ length: 8 }, (_, i) => { const z = .14 + i * .065, zc = z + .0325 - .4, hw = Math.sqrt(Math.max(0, .0676 - zc * zc)), iw = hw - .035; return [{ x: .5 - hw, y: .4, w: hw * 2, d: .2, h: .065, z, c: C.lac }, ...(iw > 0 ? [.6, .39].map(y => ({ x: .5 - iw, y, w: iw * 2, d: .01, h: .065, z, c: C.cream })) : [])]; }).flat(),
+    ...[.61, .385].flatMap(y => [{ x: .44, y, w: .12, d: .005, h: .12, z: .34, c: C.ind }, { x: .48, y: y + (y > .5 ? .002 : -.002), w: .04, d: .005, h: .04, z: .38, c: C.white }]),
     { x: .24, y: .76, w: .5, d: .04, h: .04, z: .08, c: C.pine }, { x: .3, y: .8, w: .4, d: .04, h: .04, z: .08, c: C.pine }] },
   fp_river: { name: '나룻배 노 걸이', grade: 3, W: 1, D: 1, layer: 'floor', cat: '장식', parts: [
     { x: .14, y: .24, w: .72, d: .52, h: .06, c: C.dark },
