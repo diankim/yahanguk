@@ -1,11 +1,13 @@
 import { act, store, esc, icon, guard, $, $$, ask, toast, isGM } from '../core.js';
 import { load, errorBox, invalidate } from './common.js';
-import { AV, avatarImage, fixLook, registerDesigns, TONE_KEYS } from '../housing/avatarsprite.js';
+import { AV, avatarImage, fixLook, registerDesigns, TONE_KEYS, ACC_MOVE } from '../housing/avatarsprite.js';
 import { designBook, cropOf, designPic, openFreeEditor } from './outfitdesign.js';
 import { wornBar, wornLook, onWorn } from './wornbar.js';
 import { openColorPicker } from '../colorpick.js';
 import { hqCount } from '../hq.js';
 import { GAMEDATA as GD } from '../gamedata.js';
+import { helpQ } from '../tips.js';
+import { LOOK_TXT } from '../rules.js';
 
 const wornHooked = new WeakSet();
 let draft = null, draftOwner = '', draftJob = '', homeOn = true, faceOn = false, tab = 'hair';
@@ -27,7 +29,8 @@ const plain = l => { const { top_d, bottom_d, ...rest } = l || {}; return rest; 
 const pickLook = (slot, k) => { const l = { ...plain(draft), [slot]: k }; if (OVER[slot]) delete l[OVER[slot]]; return l; };
 const LOOK_KEYS = ['skin', 'hair', 'hair_color', 'eyes', 'eye_color', 'mouth', 'top', 'bottom', 'acc', 'skin_c', 'hair_c', 'eye_c'];
 const dnum = v => v == null || v === '' ? null : Number(v);
-const sameLook = (a, b) => LOOK_KEYS.every(k => (a?.[k] || '') === (b?.[k] || '')) && ['top_d', 'bottom_d', 'face_d', 'hair_d'].every(k => dnum(a?.[k]) === dnum(b?.[k]));
+const xyOf = l => (l?.acc && Array.isArray(l.acc_xy) ? l.acc_xy : [0, 0]).join(',');
+const sameLook = (a, b) => xyOf(a) === xyOf(b) && LOOK_KEYS.every(k => (a?.[k] || '') === (b?.[k] || '')) && ['top_d', 'bottom_d', 'face_d', 'hair_d'].every(k => dnum(a?.[k]) === dnum(b?.[k]));
 const OVER = { eyes: 'face_d', mouth: 'face_d', hair: 'hair_d' };
 const FREE_NAME = { face: '직접 그린 눈·입', hair: '직접 그린 머리' };
 const FREE_TAB = { face: 'eyes', hair: 'hair' };
@@ -49,8 +52,11 @@ function pickBlock([slot, table, swatch], crop, snap) {
     const ck = TONE_KEYS[slot]?.[0], own = ck && draft[ck];
     return `<div class="lk-sws">${opts.map(k => { const n = esc(AV[table][k].name); return `<button class="lk-sw${k === cur && !own ? ' on' : ''}" data-lk="${slot}" data-v="${esc(k)}" title="${n}" aria-label="${n}" style="--c:${AV[table][k][swatch]}"></button>`; }).join('')}${ck ? `<button class="lk-sw own${own ? ' on' : ''}" data-lkc="${ck}" data-from="${esc(AV[table][cur]?.[swatch] || '#888888')}" title="직접 고르기" aria-label="직접 고르기" style="--c:${own ? '#' + own : 'transparent'}">${own ? '' : icon('palette', 14)}</button>` : ''}</div>`;
   }
-  const dkey = OVER[slot] || slot + '_d', woven = slot === 'top' || slot === 'bottom' ? wovenOf(snap, slot) : [];
-  return `<div class="lk-grid">${opts.map(k => { const n = esc(AV[table][k]?.name || '없음'); return `<button class="lk-opt${k === cur && !draft[dkey] ? ' on' : ''}" data-lk="${slot}" data-v="${esc(k)}" title="${n}" aria-label="${n}"><img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></button>`; }).join('')}</div>
+  const dkey = OVER[slot] || slot + '_d', xy = draft.acc_xy || [0, 0], mv = (dx, dy, t, ic) => { const nx = xy[0] + dx, ny = xy[1] + dy, ok = Math.abs(nx) <= ACC_MOVE && Math.abs(ny) <= ACC_MOVE; return `<button class="btn small" data-lkmv="${nx},${ny}" ${ok ? '' : 'disabled'} title="${t}" aria-label="${t}">${ic}</button>`; };
+  const accPos = slot === 'acc' && cur ? `<div class="lk-accpos"><span class="small">${esc(LOOK_TXT.accPos)} <b>${xy[0] > 0 ? '→' + xy[0] : xy[0] < 0 ? '←' + -xy[0] : ''}${xy[1] > 0 ? ' ↓' + xy[1] : xy[1] < 0 ? ' ↑' + -xy[1] : ''}${!xy[0] && !xy[1] ? '제자리' : ''}</b></span>
+    ${mv(-1, 0, '왼쪽으로', '←')}${mv(1, 0, '오른쪽으로', '→')}${mv(0, -1, '위로', '↑')}${mv(0, 1, '아래로', '↓')}<button class="btn small ghost" data-lkmv="0,0" ${!xy[0] && !xy[1] ? 'disabled' : ''}>제자리</button>${helpQ(LOOK_TXT.accPosTip, '장신구 위치')}</div>` : '';
+  const woven = slot === 'top' || slot === 'bottom' ? wovenOf(snap, slot) : [];
+  return `${accPos}<div class="lk-grid">${opts.map(k => { const n = esc(AV[table][k]?.name || '없음'); return `<button class="lk-opt${k === cur && !draft[dkey] ? ' on' : ''}" data-lk="${slot}" data-v="${esc(k)}" title="${n}" aria-label="${n}"><img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></button>`; }).join('')}</div>
     ${woven.length ? `<p class="lk-cur">지은 도안</p><div class="lk-grid">${woven.map(id => { const d = snap.designs[id]; return `<button class="lk-opt${String(draft[dkey]) === id ? ' on' : ''}" data-lkd="${slot}" data-id="${esc(id)}" data-base="${esc(d.base)}" title="도안 · ${esc(AV[slot][d.base]?.name || '')}"><img src="${avatarImage(wornLook({ ...draft, [slot]: d.base, [dkey]: id }, slot), { scale: 3, crop: cropOf(slot, d.base) || CROP[crop] })}" alt=""></button>`; }).join('')}</div>` : ''}
     ${locked ? `<p class="lk-cur">아직 없는 ${slot === 'acc' ? '장신구' : '옷'} <small class="muted">${locked}${slot === 'acc' ? '가지' : '벌'} · 눌러 얻는 곳 보기</small></p>
     <div class="lk-grid">${keys.filter(k => !owned.includes(k) && !AV[table][k]?.of).map(k => { const n = AV[table][k].name, src = GD.outfit?.src?.[`${slot}:${k}`] || ''; return `<span class="lk-opt lk-lock" tabindex="0" data-tip="${esc(n)}${src ? ' — ' + esc(src) : ''}" aria-label="${esc(n)}"><img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></span>`; }).join('')}</div>
@@ -95,7 +101,8 @@ export async function lookTab(body) {
   </div>`;
   if (!wornHooked.has(body)) { wornHooked.add(body); onWorn(body, () => lookTab(body)); }
   $$('[data-lktab]', body).forEach(b => b.onclick = () => { tab = b.dataset.lktab; lookTab(body); });
-  $$('[data-lk]', body).forEach(b => b.onclick = () => { const k = b.dataset.lk; draft = { ...draft, [k]: b.dataset.v }; delete draft[OVER[k] || k + '_d']; if (TONE_KEYS[k]) delete draft[TONE_KEYS[k][0]]; lookTab(body); });
+  $$('[data-lkmv]', body).forEach(b => b.onclick = () => { const [x, y] = b.dataset.lkmv.split(',').map(Number); draft = { ...draft, acc_xy: [x, y] }; if (!x && !y) delete draft.acc_xy; lookTab(body); });
+  $$('[data-lk]', body).forEach(b => b.onclick = () => { const k = b.dataset.lk; draft = { ...draft, [k]: b.dataset.v }; if (k === 'acc') delete draft.acc_xy; delete draft[OVER[k] || k + '_d']; if (TONE_KEYS[k]) delete draft[TONE_KEYS[k][0]]; lookTab(body); });
   $$('[data-lkc]', body).forEach(b => b.onclick = async () => { const k = b.dataset.lkc, c = await openColorPicker(draft[k] ? '#' + draft[k] : b.dataset.from, { title: '직접 고르는 색' }); if (c) { draft = { ...draft, [k]: c.slice(1).toLowerCase() }; lookTab(body); } });
   $$('[data-lkf]', body).forEach(b => b.onclick = () => { draft = { ...draft, [b.dataset.lkf + '_d']: dnum(b.dataset.id) }; lookTab(body); });
   $$('[data-lkedit]', body).forEach(b => b.onclick = async () => {

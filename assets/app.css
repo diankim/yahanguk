@@ -6687,3 +6687,6 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 :root[data-theme="heukbaek"] .mt-pk { color: var(--text); }
 .hint > .src-go { flex: none; white-space: nowrap; }
 .wr-chest.spent { opacity: .45; pointer-events: none; }
+.lk-accpos { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 2px 0 8px; }
+.lk-accpos > span { margin-right: 4px; }
+.lk-accpos .btn { min-width: 32px; }
