@@ -15,7 +15,7 @@ import { helpLine, helpQ } from '../tips.js';
 const USE_SPECIAL = { reset_stats: '능력치를 처음으로 · 포인트 돌려받기',
   revival_charm: '전투불능에서 일어나기', gwiryeong_cho: '요화 풀기 · 침식 −20',
   trail_map: '지금 있는 지역의 비경을 3시간 동안 엶(채집량 +50% · 희귀품·단서 +10%)', sealed_bundle: '열면 장비·회복약·전 가운데 하나',
-  hair_pattern: '머리 모양과 색을 마음대로 그려 도안첩에 담음 · 내 모습에서 바로 씀(한 장 씀)',
+  hair_pattern: '머리 모양과 색을 마음대로 그려 도안첩에 담음 · 내 모습에서 바로 씀 · 등불 편지에서 등불을 새로 그릴 때도 씀(한 장씩)',
   furn_pattern: '가구를 직접 그려 도안첩에 담음 · 바닥 칸 하나에 한 장(1×1 한 장 · 2×1 두 장 · 2×2 네 장) · 지어서 별채 곳간에',
   ...Object.fromEntries(BIJANG.maps.map(m => [m.id, `펼치기 · Lv${m.lo}~${m.hi} 바깥 지역 하나에 묻힌 비장고가 지도에 드러남`])) };
 export const useLabel = id => BIJANG.maps.some(m => m.id === id) ? '펼치기' : id === 'hair_pattern' || id === 'furn_pattern' ? '그리기' : '사용';
