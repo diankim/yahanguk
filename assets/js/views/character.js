@@ -470,11 +470,11 @@ async function skills(body) {
       $$('.sk-node', el).forEach(x => x.classList.remove('sel'));
       if (open) { box.hidden = true; return; }
       b.classList.add('sel');
-      const t = Number(b.dataset.t), here = sk.filter(x => x.unlock_rank === t);
+      const t = Number(b.dataset.t), here = sk.filter(x => x.unlock_rank === t), top = sk.some(x => x.slot === 'base' && x.unlock_rank === 55 && x.unlocked);
       box.innerHTML = here.map(s => `<div class="sk-one ${s.slot}">
           <b>${esc(s.skill_name)}</b>${SLOT[s.slot] ? ` <small class="accent">${SLOT[s.slot]}</small>` : ''}
           <span class="chip ${s.unlocked ? 'ok' : ''}">${s.unlocked ? '익힘' : s.reached && (s.slot === 'a' || s.slot === 'b') ? '고르지 않음' : `${s.unlock_rank}단계에 익힘`}</span>
-          <p>${esc(String(s.description || '').replace(/^(추가|택일|숙달) 기술 · /, ''))}</p>
+          <p>${esc(String(s.description || '').replace(/^(추가|택일|숙달) 기술 · /, ''))}${s.slot === 'base' && s.unlock_rank === 55 && s.passive_effect ? ` <small class="muted">(${esc(effectText(s.passive_effect).join(' · '))})</small>` : ''}${top && s.slot === 'base' && s.unlock_rank < 55 ? ` <span class="chip ok">갈무리 +10%</span>` : ''}</p>
           ${!el.dataset.other && (s.slot === 'a' || s.slot === 'b') && s.reached && !s.picked ? `<button class="btn small primary" data-pick="${s.slot}" data-t="${t}">${s.free_repick ? '무료로 바꾸기' : '이 기술 고르기'}</button>` : ''}
         </div>`).join('') + `<p class="muted small">${esc(CAT_DESC[el.dataset.cat] || '')}${SKILL_GAIN[el.dataset.cat] ? ` 얻는 경험: ${esc(SKILL_GAIN[el.dataset.cat])}.` : ''}</p>`;
       box.hidden = false;

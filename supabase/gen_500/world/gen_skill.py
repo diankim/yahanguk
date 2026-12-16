@@ -33,6 +33,14 @@ SQL = [f"""insert into public.world_skill_catalog(skill_id, skill_name, category
 select x.skill_id, x.skill_name, x.category, x.description, x.passive_effect, {CAP}, 'base'
   from jsonb_to_recordset({J(rows)}) as x(skill_id text, skill_name text, category text, description text, passive_effect jsonb)
 on conflict (skill_id) do update set skill_name = excluded.skill_name, description = excluded.description, passive_effect = excluded.passive_effect, unlock_rank = excluded.unlock_rank;
+update public.world_skill_catalog t set description = '갈무리 · 앞서 익힌 기본 기술의 효과가 모두 10% 강해집니다.', passive_effect = coalesce(g.fx, '{{}}'::jsonb)
+  from (select b.category, jsonb_object_agg(b.k, b.v) fx
+          from (select s.category, e.key k, round(sum(e.value::numeric) * 0.1, 1) v
+                  from public.world_skill_catalog s, jsonb_each_text(s.passive_effect) e
+                 where s.slot = 'base' and s.unlock_rank < {CAP} and e.value ~ '^-?[0-9.]+$'
+                 group by 1, 2) b where b.v <> 0 group by 1) g
+ where t.skill_id = g.category || '_t{CAP}';
+select pg_temp.yh_fix_all('public.world_craft_item(text)'::regprocedure, 'least(40, public.world_line_base(', 'least(44, public.world_line_base(', 1);
 select pg_temp.yh_fix_all('public.world_skill_line_rank(integer)'::regprocedure, 'generate_series(30, 50)', 'generate_series(30, {CAP})', 1);
 select pg_temp.yh_fix_all('public.world_skill_add(jsonb,text,integer,jsonb)'::regprocedure, 'least(50, ', 'least({CAP}, ', 1);
 create or replace function public.world_explore_find_pct(p_uid uuid)
