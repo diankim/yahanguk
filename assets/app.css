@@ -6689,11 +6689,14 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .wr-chest.spent { opacity: .45; pointer-events: none; }
 .lk-accpos { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px; }
 .lk-accpos p { margin: 0; display: flex; align-items: center; gap: 4px; }
-.lk-pad { display: grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 30px); gap: 2px; grid-template-areas: ". u ." "l c r" ". d ."; }
+.lk-padrow { display: flex; align-items: center; gap: 10px; }
+.lk-pad { display: grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 30px); gap: 2px; grid-template-areas: ". u ." "l . r" ". d ."; }
+.lk-pad-reset { white-space: nowrap; }
+.lk-big.lk-drag { cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none; }
+.lk-big.lk-dragging { cursor: grabbing; }
 .lk-pad .btn { width: 30px; height: 30px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; }
 .lk-pad-u { grid-area: u; } .lk-pad-u .ico { transform: rotate(-90deg); }
 .lk-pad-d { grid-area: d; } .lk-pad-d .ico { transform: rotate(90deg); }
 .lk-pad-l { grid-area: l; } .lk-pad-l .ico { transform: rotate(180deg); }
 .lk-pad-r { grid-area: r; }
-.lk-pad-c { grid-area: c; }
 @media (max-width: 640px) { .lk-pad { grid-template-columns: repeat(3, 28px); grid-template-rows: repeat(3, 28px); } .lk-pad .btn { width: 28px; height: 28px; } }

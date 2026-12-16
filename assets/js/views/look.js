@@ -1,6 +1,6 @@
 import { act, store, esc, icon, guard, $, $$, ask, toast, isGM } from '../core.js';
 import { load, errorBox, invalidate } from './common.js';
-import { AV, avatarImage, fixLook, registerDesigns, TONE_KEYS, ACC_MOVE } from '../housing/avatarsprite.js';
+import { AV, avatarImage, fixLook, registerDesigns, TONE_KEYS, ACC_MOVE, AW } from '../housing/avatarsprite.js';
 import { designBook, cropOf, designPic, openFreeEditor } from './outfitdesign.js';
 import { wornBar, wornLook, onWorn } from './wornbar.js';
 import { openColorPicker } from '../colorpick.js';
@@ -43,13 +43,55 @@ const wearable = (snap, look) => { const l = fixLook(look, snap.job);
   for (const s of WEAR) if (s !== 'acc' && !l[s + '_d'] && !owns(snap, s, l[s])) l[s] = AV.jobDefault[snap.job]?.[s] ?? l[s];
   return l; };
 
+const clampXY = (x, y) => [Math.max(-ACC_MOVE, Math.min(ACC_MOVE, x)), Math.max(-ACC_MOVE, Math.min(ACC_MOVE, y))];
+const setXY = (x, y) => { const [nx, ny] = clampXY(x, y); draft = { ...draft, acc_xy: [nx, ny] }; if (!nx && !ny) delete draft.acc_xy; };
+
 function accPad() {
   if (!draft.acc) return '';
   const xy = draft.acc_xy || [0, 0], zero = !xy[0] && !xy[1];
   const mv = (dx, dy, t, cls) => { const nx = xy[0] + dx, ny = xy[1] + dy, ok = Math.abs(nx) <= ACC_MOVE && Math.abs(ny) <= ACC_MOVE;
     return `<button type="button" class="btn small lk-pad-${cls}" data-lkmv="${nx},${ny}" ${ok ? '' : 'disabled'} title="${t}" aria-label="${t}">${icon('chevron', 14)}</button>`; };
   return `<div class="lk-accpos"><p class="small muted">${esc(LOOK_TXT.accPos)}${helpQ(LOOK_TXT.accPosTip, '장신구 위치')}</p>
-    <div class="lk-pad">${mv(0, -1, '위로', 'u')}${mv(-1, 0, '왼쪽으로', 'l')}<button type="button" class="btn small lk-pad-c" data-lkmv="0,0" ${zero ? 'disabled' : ''} title="제자리" aria-label="제자리">${icon('refresh', 13)}</button>${mv(1, 0, '오른쪽으로', 'r')}${mv(0, 1, '아래로', 'd')}</div></div>`;
+    <div class="lk-padrow"><div class="lk-pad">${mv(0, -1, '위로', 'u')}${mv(-1, 0, '왼쪽으로', 'l')}${mv(1, 0, '오른쪽으로', 'r')}${mv(0, 1, '아래로', 'd')}</div>
+    <button type="button" class="btn small ghost lk-pad-reset" data-lkmv="0,0" ${zero ? 'disabled' : ''}>${icon('refresh', 13)} 제자리</button></div></div>`;
+}
+
+let keyHooked = false, keyBody = null;
+function hookKeys(body) {
+  keyBody = body;
+  if (keyHooked) return;
+  keyHooked = true;
+  document.addEventListener('keydown', e => {
+    const b = keyBody;
+    if (!b?.isConnected || !draft?.acc || !b.querySelector('.lk-pad') || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable="true"]') || document.querySelector('.modal-backdrop')) return;
+    const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const [x, y] = draft.acc_xy || [0, 0];
+    setXY(x + d[0], y + d[1]);
+    lookTab(b);
+  });
+}
+
+function hookDrag(body, img, cur) {
+  if (!draft.acc || !img) return;
+  img.classList.add('lk-drag');
+  img.onpointerdown = e => {
+    e.preventDefault();
+    const cell = img.getBoundingClientRect().width / AW, [sx, sy] = draft.acc_xy || [0, 0], x0 = e.clientX, y0 = e.clientY;
+    let last = `${sx},${sy}`;
+    try { img.setPointerCapture(e.pointerId); } catch {}
+    img.classList.add('lk-dragging');
+    img.onpointermove = m => {
+      const [nx, ny] = clampXY(sx + Math.round((m.clientX - x0) / cell), sy + Math.round((m.clientY - y0) / cell));
+      if (`${nx},${ny}` === last) return;
+      last = `${nx},${ny}`;
+      setXY(nx, ny);
+      img.src = avatarImage(wornLook(draft, cur), { scale: 6 });
+    };
+    img.onpointerup = img.onpointercancel = () => { img.onpointermove = img.onpointerup = img.onpointercancel = null; img.classList.remove('lk-dragging'); if (last !== `${sx},${sy}`) lookTab(body); };
+  };
 }
 
 function pickBlock([slot, table, swatch], crop, snap) {
@@ -109,6 +151,8 @@ export async function lookTab(body) {
   </div>`;
   if (!wornHooked.has(body)) { wornHooked.add(body); onWorn(body, () => lookTab(body)); }
   $$('[data-lktab]', body).forEach(b => b.onclick = () => { tab = b.dataset.lktab; lookTab(body); });
+  hookKeys(body);
+  hookDrag(body, $('.lk-big', body), cur[0]);
   $$('[data-lkmv]', body).forEach(b => b.onclick = () => { const [x, y] = b.dataset.lkmv.split(',').map(Number); draft = { ...draft, acc_xy: [x, y] }; if (!x && !y) delete draft.acc_xy; lookTab(body); });
   $$('[data-lk]', body).forEach(b => b.onclick = () => { const k = b.dataset.lk; draft = { ...draft, [k]: b.dataset.v }; if (k === 'acc') delete draft.acc_xy; delete draft[OVER[k] || k + '_d']; if (TONE_KEYS[k]) delete draft[TONE_KEYS[k][0]]; lookTab(body); });
   $$('[data-lkc]', body).forEach(b => b.onclick = async () => { const k = b.dataset.lkc, c = await openColorPicker(draft[k] ? '#' + draft[k] : b.dataset.from, { title: '직접 고르는 색' }); if (c) { draft = { ...draft, [k]: c.slice(1).toLowerCase() }; lookTab(body); } });
