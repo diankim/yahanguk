@@ -1,5 +1,5 @@
 create or replace function public.world_flow_rules() returns jsonb language plpgsql immutable set search_path to 'pg_catalog', 'public' as $f$
-begin return '{"item": "flow_essence", "p": {"normal": 0, "elite": 0.3, "guardian": 1}, "cut": {"search": 0.5, "exp": 0.5, "gather": 1, "gather_extra": 1}}'::jsonb; end $f$;
+begin return '{"item": "flow_essence", "p": {"normal": 0, "elite": 0.3, "guardian": 1}, "cut": {"search": 0.5, "exp": 0.5, "gather": 1, "gather_extra": 0.2}, "cap": {"gather": 5}, "spot_keep": ["dm_pool", "pd_rift", "nm_snow"]}'::jsonb; end $f$;
 create or replace function public.world_flow_ok(p_item text, p_rank text) returns boolean language plpgsql volatile set search_path to 'pg_catalog', 'public' as $f$
 declare r jsonb := public.world_flow_rules();
 begin
@@ -10,7 +10,7 @@ create or replace function public.world_flow_cut(p_item text, p_qty int, p_kind 
 declare r jsonb := public.world_flow_rules();
 begin
   if p_item is distinct from r ->> 'item' or p_qty is null or p_qty <= 0 then return p_qty; end if;
-  return floor(p_qty * coalesce((r -> 'cut' ->> p_kind)::numeric, 1) + random())::int;
+  return least(floor(p_qty * coalesce((r -> 'cut' ->> p_kind)::numeric, 1) + random())::int, coalesce((r -> 'cap' ->> p_kind)::int, 2147483647));
 end $f$;
 create or replace function public.world_flow_bag(p_bag jsonb, p_kind text) returns jsonb language plpgsql volatile set search_path to 'pg_catalog', 'public' as $f$
 declare it text := public.world_flow_rules() ->> 'item'; n int;
@@ -62,3 +62,12 @@ begin
   if v::text like '%"' || it || '"%' then raise exception '비장도 규칙에 % 남음', it; end if;
   execute format('create or replace function public.world_bijang_rules() returns jsonb language plpgsql immutable as %L', 'begin return ' || quote_literal(v::text) || '::jsonb; end');
 end $z$;
+update public.world_gathering_spots s set loot_items = array_remove(s.loot_items, public.world_flow_rules() ->> 'item')
+  from public.world_exploration_nodes n
+ where n.node_id = s.node_id and (public.world_flow_rules() ->> 'item') = any (s.loot_items)
+   and not (public.world_flow_rules() -> 'spot_keep') ? n.region_id;
+update public.world_region_sites set rare_bonus = jsonb_set(rare_bonus, '{items}',
+    (select coalesce(jsonb_agg(x), '[]'::jsonb) from jsonb_array_elements(rare_bonus -> 'items') x where x #>> '{}' is distinct from public.world_flow_rules() ->> 'item'))
+ where rare_bonus -> 'items' ? (public.world_flow_rules() ->> 'item');
+update public.world_region_profiles set signature_items = array_remove(signature_items, public.world_flow_rules() ->> 'item')
+ where (public.world_flow_rules() ->> 'item') = any (signature_items);
