@@ -221,7 +221,7 @@ begin
   if p_act not in ('kinder_take', 'ride') and not public.world_beast_here(uid) then raise exception '큰 짐승이 머무는 곳에 서 있어야 합니다.' using hint = 'beast_far'; end if;
   if p_act in ('seat', 'emote', 'quiet') then
     select * into s from public.world_beast_seats where owner_id = uid for update;
-    if s.last_at > now() - make_interval(secs => (ru ->> 'gap_s')::int) then raise exception '조금 뒤에 다시 하세요.' using hint = 'rate'; end if;
+    if p_act = 'emote' and s.last_at > now() - make_interval(secs => (ru ->> 'gap_s')::int) then raise exception '조금 뒤에 다시 하세요.' using hint = 'rate'; end if;
     if s.min_at > now() - interval '1 minute' and s.min_n >= (ru ->> 'per_min')::int then raise exception '조금 쉬었다가 다시 하세요.' using hint = 'rate'; end if;
   end if;
   if p_act = 'enter' then
@@ -237,8 +237,8 @@ begin
   elsif p_act = 'seat' then
     it := p_arg ->> 'seat';
     if not (ru -> 'seats') ? coalesce(it, '') then raise exception '고를 수 없는 자리입니다.'; end if;
-    insert into public.world_beast_seats as x (owner_id, round, seat, at, last_at, min_at, min_n, inside, place) values (uid, b.round, it, now(), now(), now(), 1, true, (select location from public.world_characters where owner_id = uid))
-    on conflict (owner_id) do update set round = b.round, seat = it, at = now(), last_at = now(), inside = true, place = excluded.place,
+    insert into public.world_beast_seats as x (owner_id, round, seat, at, last_at, min_at, min_n, inside, place) values (uid, b.round, it, now(), null, now(), 1, true, (select location from public.world_characters where owner_id = uid))
+    on conflict (owner_id) do update set round = b.round, seat = it, at = now(), inside = true, place = excluded.place,
       seat_at = case when x.round = b.round and x.inside and x.seat = it then coalesce(x.seat_at, now()) else now() end,
       min_at = case when x.min_at > now() - interval '1 minute' then x.min_at else now() end, min_n = case when x.min_at > now() - interval '1 minute' then x.min_n + 1 else 1 end;
     perform realtime.send(jsonb_build_object('k', 'seat', 'who', uid, 'seat', it, 'quiet', coalesce(s.quiet, false)), 'act', 'beast:' || b.round, true);
@@ -261,7 +261,7 @@ begin
     if (s.emotes + 1) % 10 = 0 then perform public.world_title_award_check(uid, 'beast'); end if;
     return jsonb_build_object('ok', true, 'emotes', s.emotes + 1);
   elsif p_act = 'quiet' then
-    update public.world_beast_seats set quiet = coalesce((p_arg ->> 'on')::boolean, not quiet), last_at = now() where owner_id = uid returning quiet into res;
+    update public.world_beast_seats set quiet = coalesce((p_arg ->> 'on')::boolean, not quiet) where owner_id = uid returning quiet into res;
     return jsonb_build_object('quiet', res);
   elsif p_act = 'feed' then
     it := p_arg ->> 'item';

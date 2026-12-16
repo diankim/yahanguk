@@ -66,8 +66,10 @@ update public.world_gathering_spots s set loot_items = array_remove(s.loot_items
   from public.world_exploration_nodes n
  where n.node_id = s.node_id and (public.world_flow_rules() ->> 'item') = any (s.loot_items)
    and not (public.world_flow_rules() -> 'spot_keep') ? n.region_id;
+update public.world_region_sites set loot_table = loot_table - 'flow_essence' where jsonb_typeof(loot_table) = 'array' and loot_table ? 'flow_essence';
 update public.world_region_sites set rare_bonus = jsonb_set(rare_bonus, '{items}',
     (select coalesce(jsonb_agg(x), '[]'::jsonb) from jsonb_array_elements(rare_bonus -> 'items') x where x #>> '{}' is distinct from public.world_flow_rules() ->> 'item'))
  where rare_bonus -> 'items' ? (public.world_flow_rules() ->> 'item');
 update public.world_region_profiles set signature_items = array_remove(signature_items, public.world_flow_rules() ->> 'item')
  where (public.world_flow_rules() ->> 'item') = any (signature_items);
+update public.world_region_profiles set signature_resources = array_remove(signature_resources, public.world_flow_rules() ->> 'item') where (public.world_flow_rules() ->> 'item') = any (signature_resources) and not (public.world_flow_rules() -> 'spot_keep') ? region_id;

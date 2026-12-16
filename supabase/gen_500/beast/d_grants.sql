@@ -5,3 +5,5 @@ do $g$ declare r record; begin
     where c.owner <> 'postgres' and not has_function_privilege(c.owner, q.oid, 'execute')
   loop execute format('grant execute on function %s to %I', r.fn, r.owner); end loop;
 end $g$;
+
+select public.world_beast_move(now());

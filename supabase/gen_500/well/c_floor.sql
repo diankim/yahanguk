@@ -311,8 +311,8 @@ begin
     v_atk := round(v_atk * coalesce((ru -> 'size' -> cnt::text ->> 'atk')::numeric, 1));
     select character_name into nm from public.world_characters where owner_id = lead;
     insert into public.world_pfights(party_id, region_id, leader_id, monster_id, monster_name, rank, mlevel, base_hp, max_hp, hp, intent, fx, gather_ends, log)
-    values (r.party_id, ru ->> 'region', lead, mon.monster_id, mon.monster_name, rk, lv, hp, round(hp * (1 + (ru -> 'guard' ->> 'join')::numeric * (cnt - 1))), greatest(1, round(hp * mul)), v_intent, '{}'::jsonb, now(),
-      jsonb_build_array(coalesce(w ->> 'floor', '?') || '층 · ' || mon.monster_name || '이(가) 길을 막았다.' || case when w ? 'gm' then ' ' || replace(ru ->> 'gm_hold', '{who}', public.world_josa(gkc ->> 'name', '이', '가')) else '' end))
+    values (r.party_id, ru ->> 'region', lead, mon.monster_id, case when gk = 'mimic' then gkc ->> 'name' else mon.monster_name end, rk, lv, hp, round(hp * (1 + (ru -> 'guard' ->> 'join')::numeric * (cnt - 1))), greatest(1, round(hp * mul)), v_intent, '{}'::jsonb, now(),
+      jsonb_build_array(coalesce(w ->> 'floor', '?') || '층 · ' || case when gk = 'mimic' then '상자가 입을 쩍 벌리고 덤벼들었다.' else mon.monster_name || '이(가) 길을 막았다.' end || case when w ? 'gm' then ' ' || replace(ru ->> 'gm_hold', '{who}', public.world_josa(gkc ->> 'name', '이', '가')) else '' end))
     returning fight_id into fid;
     foreach u in array mates loop
       insert into public.world_active_encounters(owner_id, region_id, monster_id, current_hp, max_hp, defeated, fled, started_at, updated_at,

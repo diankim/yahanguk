@@ -5403,7 +5403,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .vg-slot.done { border-color: color-mix(in srgb, var(--ok) 60%, var(--line)); }
 .vg-slot.far { opacity: .62; }
 .vg-slot-top { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-.vg-slot-top b { flex: 1; min-width: 0; overflow-wrap: anywhere; word-break: keep-all; font-weight: 600; }
+.vg-slot-top b { flex: 1; min-width: 0; overflow-wrap: anywhere; word-break: keep-all; font-weight: 600; text-align: left; }
 .vg-g { font-size: calc(11px * var(--fz, 1)); color: var(--muted); flex: none; }
 .vg-n { font-size: calc(12px * var(--fz, 1)); flex: none; font-variant-numeric: tabular-nums; }
 .vg-slot-sub { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: calc(11.5px * var(--fz, 1)); color: var(--muted); }
@@ -6684,3 +6684,4 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .mt-pk.pk-small { color: var(--muted); } .mt-pk.pk-road { color: var(--ok); } .mt-pk.pk-hearty { color: var(--mp); } .mt-pk.pk-big { color: var(--sp); } .mt-pk.pk-rare { color: #c8412f; } .mt-pk.pk-feast { color: var(--gold); }
 [data-tone=light] .mt-pk.pk-rare { color: var(--leg); } [data-tone=light] .mt-pk.pk-feast { color: #a8741a; }
 :root[data-theme="heukbaek"] .mt-pk { color: var(--text); }
+.hint > .src-go { flex: none; white-space: nowrap; }
