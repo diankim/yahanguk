@@ -1,15 +1,24 @@
-import { rpc, act, esc, icon, guard, ask, $, $$, fmt, openModal, openLayer, toast } from './core.js';
+import { rpc, act, store, esc, icon, guard, ask, $, $$, fmt, openModal, openLayer, toast } from './core.js';
 import { LANTERN } from './rules.js';
 import { helpQ } from './tips.js';
 import { reportFlag } from './reportflag.js';
-import { lanternSvg } from './lanternart.js';
+import { lanternSvg, lanternStart } from './lanternart.js';
+import { drawingBook, openEditor } from './views/drawings.js';
 import { foldOpen } from './views/common.js';
 
 const TAB_KEY = 'yh-lantern-tab';
 const TABS = [['water', '물가'], ['caught', '건진 등불'], ['sent', '띄운 등불'], ['book', '등불첩']];
 const looks = () => LANTERN.shapes.flatMap(s => LANTERN.colors.map(c => [s.key, c.key]));
 const lookKey = (s, c) => `${s}:${c}`;
-const art = (x, size, o = {}) => lanternSvg(x.shape, x.color, { size, label: LANTERN.lookName(x.shape, x.color), delay: (Number(x.id) || 0) % 7 * 0.45, ...o });
+const art = (x, size, o = {}) => lanternSvg(x.shape, x.color, { size, label: x.art ? LANTERN.drawn : LANTERN.lookName(x.shape, x.color), delay: (Number(x.id) || 0) % 7 * 0.45, art: x.art, ...o });
+const mineDraws = b => (b?.mine || []).filter(d => d.s === 'N');
+const drawOf = (b, pick) => pick?.[0]?.startsWith('d:') ? mineDraws(b).find(d => `d:${d.id}` === pick[0]) || null : null;
+const pickArt = (b, pick, size, o = {}) => { const d = drawOf(b, pick); return d ? lanternSvg('round', 'red', { size, art: d, label: d.t || LANTERN.drawn, ...o }) : lanternSvg(pick[0], pick[1], { size, label: LANTERN.lookName(pick[0], pick[1]), ...o }); };
+const pickName = (b, pick) => { const d = drawOf(b, pick); return d ? (d.t || LANTERN.drawn) : LANTERN.lookName(pick[0], pick[1]); };
+const drawHave = () => Number(store.character?.inventory?.[LANTERN.drawItem] || 0);
+function newDrawing(st, onPick) {
+  drawingBook().then(b => openEditor({ s: 'N', ...lanternStart() }, b.rules, r => { if (r?.mine) st.book = r; if (r?.saved) onPick(['d:' + r.saved, 'red']); })).catch(e => toast(e.message, 'error'));
+}
 
 export async function openLantern() {
   let tab = 'water';
@@ -17,16 +26,16 @@ export async function openLantern() {
   if (!TABS.some(t => t[0] === tab)) tab = 'water';
   const m = openModal({ title: '등불 편지', wide: true, body: '<div class="lt-box"><p class="muted">물가를 살피는 중…</p></div>' });
   const box = $('.lt-box', m);
-  const st = { v: null, tab, pick: null, draft: '' };
+  const st = { v: null, tab, pick: null, draft: '', book: null };
   const read = async () => {
-    try { st.v = await rpc('world_lantern_view'); } catch (e) { box.innerHTML = `<p class="bad">${esc(e.message)}</p>`; return; }
+    try { [st.v] = await Promise.all([rpc('world_lantern_view'), st.book ? null : drawingBook().then(b => { st.book = b; }).catch(() => {})]); } catch (e) { box.innerHTML = `<p class="bad">${esc(e.message)}</p>`; return; }
     draw();
   };
   const setTab = t => { st.tab = t; try { sessionStorage.setItem(TAB_KEY, t); } catch {} draw(); };
   function draw() {
     if (!box.isConnected || !st.v) return;
     const v = st.v, open = new Set(v.book?.open || []);
-    if (!st.pick || !open.has(lookKey(...st.pick))) { const s = LANTERN.start; st.pick = open.has(lookKey(s.shape, s.color)) ? [s.shape, s.color] : (v.book?.open?.[0] || 'round:red').split(':'); }
+    if (!st.pick || (!drawOf(st.book, st.pick) && !open.has(lookKey(...st.pick)))) { const s = LANTERN.start; st.pick = open.has(lookKey(s.shape, s.color)) ? [s.shape, s.color] : (v.book?.open?.[0] || 'round:red').split(':'); }
     const keep = $('.lt-body', box)?.scrollTop || 0, ta = $('[data-lt-text]', box);
     if (ta) st.draft = ta.value;
     box.innerHTML = `${headHtml(v)}
@@ -46,6 +55,8 @@ export async function openLantern() {
       ta.addEventListener('input', upd); upd();
     }
     $$('[data-lt-look]', box).forEach(b => b.onclick = () => { st.pick = b.dataset.ltLook.split(':'); draw(); });
+    $$('[data-lt-mine]', box).forEach(b => b.onclick = () => { st.pick = ['d:' + b.dataset.ltMine, 'red']; draw(); });
+    $$('[data-lt-new]', box).forEach(b => b.onclick = () => newDrawing(st, p => { st.pick = p; draw(); }));
     $$('[data-lt-cell]', box).forEach(b => b.onclick = () => { st.pick = b.dataset.ltCell.split(':'); setTab('water'); });
     const sendB = $('[data-lt-send]', box);
     if (sendB) sendB.onclick = () => {
@@ -61,7 +72,7 @@ export async function openLantern() {
       if (r?.lantern) showCaught(r);
       return null;
     });
-    $$('[data-lt-reply]', box).forEach(b => b.onclick = () => { const x = (v.caught || []).find(c => String(c.id) === b.dataset.ltReply); if (x) openReply(x, v, read); });
+    $$('[data-lt-reply]', box).forEach(b => b.onclick = () => { const x = (v.caught || []).find(c => String(c.id) === b.dataset.ltReply); if (x) openReply(x, v, read, st); });
     $$('[data-lt-hide]', box).forEach(b => b.onclick = async () => {
       if (!(await ask(LANTERN.hideAsk, { title: '등불 숨기기', ok: '숨기기' }))) return;
       guard(b, async () => {
@@ -103,21 +114,23 @@ function headHtml(v) {
     </div></div>`;
 }
 
-function lookPicker(v, pick) {
-  const open = new Set(v.book?.open || []);
-  return `<div class="lt-looks" role="radiogroup" aria-label="등 고르기">${looks().filter(([s, c]) => open.has(lookKey(s, c))).map(([s, c]) => `<button type="button" class="lt-look${pick[0] === s && pick[1] === c ? ' on' : ''}" data-lt-look="${s}:${c}" role="radio" aria-checked="${pick[0] === s && pick[1] === c}" title="${esc(LANTERN.lookName(s, c))}">${lanternSvg(s, c, { size: 30, water: false, still: true })}</button>`).join('')}</div>`;
+function lookPicker(v, pick, book) {
+  const open = new Set(v.book?.open || []), have = drawHave();
+  const mine = mineDraws(book).map(d => `<button type="button" class="lt-look mine${pick[0] === 'd:' + d.id ? ' on' : ''}" data-lt-mine="${d.id}" role="radio" aria-checked="${pick[0] === 'd:' + d.id}" title="${esc(d.t || LANTERN.drawn)}">${lanternSvg('round', 'red', { size: 30, water: false, still: true, art: d })}</button>`).join('');
+  return `<div class="lt-looks" role="radiogroup" aria-label="등 고르기">${mine}<button type="button" class="lt-look lt-draw" data-lt-new title="${esc(LANTERN.drawTip(have))}"${have ? '' : ' disabled'}>${icon('plus', 14)}<small>그리기</small></button>${looks().filter(([s, c]) => open.has(lookKey(s, c))).map(([s, c]) => `<button type="button" class="lt-look${pick[0] === s && pick[1] === c ? ' on' : ''}" data-lt-look="${s}:${c}" role="radio" aria-checked="${pick[0] === s && pick[1] === c}" title="${esc(LANTERN.lookName(s, c))}">${lanternSvg(s, c, { size: 30, water: false, still: true })}</button>`).join('')}</div>`;
 }
 
 function waterTab(v, st) {
   const d = v.day || {}, sendLeft = Math.max(0, (d.send_cap ?? 3) - (d.sent || 0)), catchLeft = Math.max(0, (d.catch_cap ?? 1) - (d.caught || 0));
-  const here = !!v.here, [ps, pc] = st.pick;
+  const here = !!v.here;
   const pool = Math.min(5, Number(v.pool) || 0);
   const mo = window.matchMedia('(max-width: 640px)').matches, sk = mo ? `lt-send-m${catchLeft > 0 ? 1 : 0}` : 'lt-send', ck = mo ? `lt-catch-m${catchLeft > 0 ? 1 : 0}` : 'lt-catch';
   const sOpen = foldOpen(sk, !mo || catchLeft <= 0), cOpen = foldOpen(ck, !mo || catchLeft > 0);
   const send = `<details class="lt-card lt-fold" data-fold="${sk}" ${sOpen ? 'open' : ''}>
     <summary><h3>${icon('lantern', 16)} 등불 띄우기</h3><small class="muted">오늘 ${sendLeft}/${d.send_cap ?? 3}</small></summary>
-    <div class="lt-pond">${lanternSvg(ps, pc, { size: 64, label: LANTERN.lookName(ps, pc) })}<small>${esc(LANTERN.lookName(ps, pc))}</small></div>
-    ${lookPicker(v, st.pick)}
+    <div class="lt-pond">${pickArt(st.book, st.pick, 64)}<small>${esc(pickName(st.book, st.pick))}</small></div>
+    ${lookPicker(v, st.pick, st.book)}
+    <p class="muted small">${esc(LANTERN.drawTip(drawHave()))}</p>
     <label class="field lt-write"><span>등불에 적을 글 <em class="lt-count" data-lt-count>0/${LANTERN.body_max}</em></span>
       <textarea data-lt-text rows="3" maxlength="${LANTERN.body_max}" placeholder="이름 모를 누군가에게 남길 말"></textarea></label>
     <p class="muted small">띄운 이의 이름은 끝까지 밝혀지지 않습니다. 등불은 다른 항구로 흘러갑니다.</p>
@@ -142,7 +155,7 @@ function caughtCard(x, v) {
     <div class="lt-item-main">
       <p class="lt-text${full.removed ? ' muted' : ''}">${esc(full.removed ? LANTERN.removed : full.body || '')}</p>
       <p class="muted small">${esc(full.from || '')}에서 띄움${full.where ? ` · ${esc(full.where)}에서 건짐` : ''} · ${esc(fmt.ago(full.caught_at || full.at))}</p>
-      ${full.my_reply ? `<div class="lt-reply mine">${lanternSvg(full.my_reply.shape, full.my_reply.color, { size: 22, water: false, still: true })}<span><b>내 답등</b> ${esc(full.my_reply.removed ? LANTERN.removed : full.my_reply.body || '')}</span></div>` : ''}
+      ${full.my_reply ? `<div class="lt-reply mine">${lanternSvg(full.my_reply.shape, full.my_reply.color, { size: 22, water: false, still: true, art: full.my_reply.art })}<span><b>내 답등</b> ${esc(full.my_reply.removed ? LANTERN.removed : full.my_reply.body || '')}</span></div>` : ''}
       ${`<div class="lt-acts">${full.can_reply ? `<button type="button" class="btn small" data-lt-reply="${full.id}" data-here="답등 띄우기" ${!here || sendLeft <= 0 ? 'disabled' : ''} title="${esc(!here ? '항구 물가에서 띄울 수 있습니다' : sendLeft <= 0 ? '오늘은 모두 띄웠습니다' : LANTERN.replyNote)}">${icon('lantern', 14)}<span>답등 띄우기</span></button>` : ''}<button type="button" class="btn small ghost" data-lt-hide="${full.id}">숨기기</button></div>`}
     </div></article>`;
 }
@@ -200,20 +213,22 @@ function bookTab(v) {
     <ul class="lt-titles">${titles}<li class="${v.hanger?.got ? 'done' : ''}"><span class="lt-t-name">${v.hanger?.got ? icon('check', 14) : ''}${esc(LANTERN.hangerLine(caught, v.hanger?.got))}</span></li></ul>`;
 }
 
-function openReply(x, v, after) {
+function openReply(x, v, after, st) {
   const open = new Set(v.book?.open || []);
   let pick = open.has(lookKey(x.shape, x.color)) ? [x.shape, x.color] : (v.book?.open?.[0] || 'round:red').split(':');
   const l = openLayer({ title: '답등 띄우기', body: `<div class="lt-replyform">
-    <div class="lt-reply to">${lanternSvg(x.shape, x.color, { size: 26, water: false, still: true })}<span>${esc(x.body || '')}</span></div>
+    <div class="lt-reply to">${art(x, 26, { water: false, still: true })}<span>${esc(x.body || '')}</span></div>
     <div class="lt-pond"><span data-lt-rp></span></div>
     <div data-lt-rlooks></div>
     <label class="field lt-write"><span>답등에 적을 글 <em class="lt-count" data-lt-rc>0/${LANTERN.body_max}</em></span><textarea rows="3" maxlength="${LANTERN.body_max}" data-lt-rt></textarea></label>
     <p class="muted small">${esc(LANTERN.replyNote)}</p>
     <div class="btn-row"><button type="button" class="btn primary" data-lt-rsend data-here="답등 띄우기">${icon('lantern', 16)}<span>답등 띄우기</span></button></div></div>` });
   const paint = () => {
-    $('[data-lt-rp]', l).innerHTML = lanternSvg(pick[0], pick[1], { size: 56 });
-    $('[data-lt-rlooks]', l).innerHTML = lookPicker(v, pick);
+    $('[data-lt-rp]', l).innerHTML = pickArt(st.book, pick, 56);
+    $('[data-lt-rlooks]', l).innerHTML = lookPicker(v, pick, st.book);
     $$('[data-lt-look]', l).forEach(b => b.onclick = () => { pick = b.dataset.ltLook.split(':'); paint(); });
+    $$('[data-lt-mine]', l).forEach(b => b.onclick = () => { pick = ['d:' + b.dataset.ltMine, 'red']; paint(); });
+    $$('[data-lt-new]', l).forEach(b => b.onclick = () => newDrawing(st, p => { pick = p; paint(); }));
   };
   paint();
   const ta = $('[data-lt-rt]', l), cnt = $('[data-lt-rc]', l);

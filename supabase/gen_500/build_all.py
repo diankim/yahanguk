@@ -19,7 +19,7 @@ UNITS = [
     ('village', ['out/v_village.sql']),
     ('well', ['out/w_well.sql']),
     ('side', ['out/s_side.sql']),
-    ('avatar', ['avatar/a_acc.sql']),
+    ('avatar', ['avatar/a_acc.sql', 'lantern_draw/a_draw.sql']),
 ]
 
 LOCK = 'lock table public.world_characters in access exclusive mode;\n'

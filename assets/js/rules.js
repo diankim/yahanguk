@@ -337,6 +337,9 @@ export const LANTERN = {
   reportTip: '불쾌한 글은 깃발로 운영진에게 알려 주세요. 제보한 등불은 내 화면에서 숨겨집니다.',
   replyNote: `건진 등불을 띄운 이에게만 닿습니다. 한 등불에 한 번만 띄울 수 있고${LT.reply?.counts_send ? ', 오늘 띄우기 수에 듭니다' : ''}. 띄운 이도 나도 서로의 이름은 알 수 없습니다.`,
   hangerLine: (n, got) => got ? `${LT.hanger?.name || '등불 걸개'} — 받음 (별채 곳간)` : `${LT.hanger?.name || '등불 걸개'} — 등불을 ${LT.hanger?.n}번 건지면 별채 곳간에 들어옵니다 (${Math.min(n, LT.hanger?.n)}/${LT.hanger?.n})`,
+  drawn: '직접 그린 등불',
+  drawItem: GD.drawing?.lantern?.item || 'hair_pattern',
+  drawTip: n => `「그리기」로 등불을 직접 그립니다. 새로 그릴 때 머리 그리기 도안 한 장을 씁니다(가진 것 ${n}장). 그린 등불은 그림첩에 남아 몇 번이고 띄울 수 있습니다.`,
   left: ms => { const d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000); return ms <= 0 ? '곧 꺼짐' : d > 0 ? `${d}일 ${h}시간 남음` : `${Math.max(1, h)}시간 남음`; },
 };
 

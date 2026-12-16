@@ -4962,6 +4962,9 @@ body.wn.wn-soft::after { opacity: .4; animation: none; }
 .lt-looks { display: flex; flex-wrap: wrap; gap: 4px; }
 .lt-look { display: grid; place-items: center; width: 40px; height: 46px; padding: 2px; border: var(--bw) solid var(--line); border-radius: var(--r-sm); background: var(--surface); cursor: pointer; }
 .lt-look.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface)); }
+.lt-look.lt-draw { gap: 0; border-style: dashed; color: var(--muted); font-size: calc(10px * var(--fz, 1)); }
+.lt-look.lt-draw:disabled { opacity: .45; cursor: default; }
+.lt-look.mine { border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); }
 .lt-write { display: grid; gap: 4px; }
 .lt-write > span { display: flex; justify-content: space-between; gap: 8px; }
 .lt-count { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }

@@ -1,3 +1,4 @@
+import { DRAW_PAL, palOf, palText } from './housing/drawing.js';
 const SHAPES = {
   round: [
     '......kkkk......',
@@ -111,11 +112,28 @@ function body(shape, color, locked) {
   cache.set(key, g);
   return g;
 }
+function artBody(art) {
+  const key = `a:${art.pal || ''}:${art.px}`;
+  if (cache.has(key)) return cache.get(key);
+  const pal = palOf(art), rows = Array.from({ length: BASE }, (_, y) => art.px.slice(y * W, y * W + W).padEnd(W, '.'));
+  const g = runs(rows, 0, ch => pal[parseInt(ch, 32)] || null);
+  if (cache.size > 300) cache.clear();
+  cache.set(key, g);
+  return g;
+}
+const START = { k: 0, f: 1, t: 2, m: 3, a: 4, o: 5, j: 6, l: 7, e: 9, w: 10, h: 11, d: 12, g: 13, s: 14 };
+export function lanternStart() {
+  const pal = DRAW_PAL.slice(0, 16);
+  Object.entries(START).forEach(([ch, i]) => { const c = colorOf(ch, 'red'); if (c) pal[i] = c; });
+  const rows = SHAPES.round, top = BASE - rows.length;
+  const px = Array.from({ length: BASE }, (_, y) => y < top ? '.'.repeat(W) : [...rows[y - top]].map(ch => ch === '.' ? '.' : START[ch].toString(32)).join('')).join('');
+  return { px, pal: palText(pal) };
+}
 const ripple = '<rect class="lt-rip" x="1" y="21" width="4" height="1"/><rect class="lt-rip" x="7" y="21" width="3" height="1"/><rect class="lt-rip" x="12" y="21" width="3" height="1"/><rect class="lt-rip b" x="3" y="22" width="3" height="1"/><rect class="lt-rip b" x="9" y="22" width="4" height="1"/>';
 export const LANTERN_SHAPES = Object.keys(SHAPES);
 export const LANTERN_COLORS = Object.keys(BODY);
 export const lanternGlow = color => BODY[color]?.a || BODY.red.a;
-export function lanternSvg(shape, color, { size = 48, water = true, locked = false, still = false, delay = 0, label = '' } = {}) {
+export function lanternSvg(shape, color, { size = 48, water = true, locked = false, still = false, delay = 0, label = '', art = null } = {}) {
   const h = Math.round(size * (water ? VH : BASE) / W);
-  return `<svg class="lt-art${still ? ' still' : ''}${locked ? ' locked' : ''}" viewBox="0 0 ${W} ${water ? VH : BASE}" width="${size}" height="${h}" shape-rendering="crispEdges" role="img" aria-label="${label.replace(/"/g, '&quot;')}" style="--lt-d:${-Number(delay) || 0}s">${water && !locked ? ripple : ''}<g class="lt-bob">${body(shape, color, locked)}</g></svg>`;
+  return `<svg class="lt-art${still ? ' still' : ''}${locked ? ' locked' : ''}" viewBox="0 0 ${W} ${water ? VH : BASE}" width="${size}" height="${h}" shape-rendering="crispEdges" role="img" aria-label="${label.replace(/"/g, '&quot;')}" style="--lt-d:${-Number(delay) || 0}s">${water && !locked ? ripple : ''}<g class="lt-bob">${art?.px && !locked ? artBody(art) : body(shape, color, locked)}</g></svg>`;
 }
