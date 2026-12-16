@@ -507,7 +507,7 @@ begin
     num := public.world_well_num(ru, n);
     i := coalesce((ru -> 'pick' -> 'dangers' -> (w ->> 'danger') ->> 'chest')::int, 0) + case when (w ->> 'boss')::boolean then 1 else 0 end;
     x := null;
-    if i > 0 and not coalesce((w ->> 'slid')::boolean, false) then
+    if i > 0 and not coalesce((w ->> 'slid')::boolean, false) and jsonb_array_length(coalesce(w -> 'boxes', '[]'::jsonb)) < jsonb_array_length(ru -> 'chest' -> 'place') - 1 then
       t := public.world_well_box(ru, n, i, false);
       x := t ->> 't';
       w := w || jsonb_build_object('boxes', coalesce(w -> 'boxes', '[]'::jsonb) || jsonb_build_array(t));

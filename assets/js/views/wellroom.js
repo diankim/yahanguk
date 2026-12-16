@@ -186,8 +186,9 @@ export function roomHtml(s, ui) {
     objs.push(obj(`wr-chest tier-${esc(tier)} glow`, [280, 168, 86, 72], ART.chest, `data-wr="tchest" data-tip="${esc(s.chest.name)}"`, undefined, hot()));
   }
   const bxs = s.boxes || [], lastOpen = [...bxs].reverse().find(b => b.open);
+  const slots = boxSlots(s.floor);
   bxs.forEach((b, i) => {
-    const box = BOX_AT[i % BOX_AT.length];
+    const box = BOX_AT[slots[i % 4]];
     if (b.open) {
       if (me.offer && b === lastOpen) objs.push(obj(`wr-chest tier-${esc(b.t)} ${ui.open ? 'open' : 'glow'}`, box, ART.chest, `data-wr="chest" data-tip="${esc(ui.open ? b.name : `${b.name} · 챙길 것 고르기`)}"`));
       else objs.push(obj(`wr-chest tier-${esc(b.t)} open spent`, box, ART.chest, `disabled data-tip="${esc(`${b.name} · 열었음`)}"`));
@@ -217,7 +218,8 @@ export function roomHtml(s, ui) {
     ${pop}${ui.menu || ''}</div>`;
 }
 
-const BOX_AT = [[34, 214, 40, 34], [326, 214, 40, 34], [84, 222, 34, 28], [282, 222, 34, 28]];
+const BOX_AT = [[127, 163, 26, 22], [247, 163, 26, 22], [72, 216, 36, 30], [292, 216, 36, 30]];
+const boxSlots = f => [0, 1, 2, 3].map(i => { let h = Math.imul(((f || 1) * 4 + i) ^ 0x9e3779b9, 2654435761); h ^= h >>> 15; h = Math.imul(h, 2246822519); return [i, (h ^ (h >>> 13)) >>> 0]; }).sort((a, b) => a[1] - b[1]).map(x => x[0]);
 const PZ_DOOR = { sluice: '물을 헤엄쳐 지나가기 · 모두 우물 기운 한 겹을 잃음', tablet: '돌판을 두고 돌아 지나가기 · 다음 층 수법 하나 더', plates: '문 부수기 · 문지기와 싸움', dark: '문 밀어젖히기 · 문지기와 싸움', mirror: '돌아가기 · 길을 잃어 같은 깊이를 한 번 더 지남' };
 
 function pzObjs(s, ui) {
