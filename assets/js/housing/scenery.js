@@ -403,7 +403,7 @@ export function sceneLights(d, W, H, pts, phase, weather, extra = []) {
 
 const LANDS = {
   frontier: { tint: [214, 170, 110], k: .45, far: [[96, 22, 90], [210, 16, 70], [340, 26, 100]], mid: [[40, 12, 80], [250, 16, 90], [400, 10, 70]], water: false, sand: true, trees: .3 },
-  north: { tint: [196, 214, 236], k: .35, far: [[96, 70, 60], [190, 56, 46], [320, 78, 66]], mid: [[40, 38, 50], [250, 44, 56], [400, 34, 46]], snow: true },
+  north: { tint: [196, 214, 236], k: .35, far: [[30, 40, 70], [96, 72, 78], [128, 54, 44], [196, 48, 70], [262, 62, 60], [318, 82, 86], [356, 58, 50], [410, 44, 70]], mid: [[40, 34, 60], [150, 26, 54], [250, 40, 70], [400, 30, 56]], snow: true, jag: 9 },
   east: { tint: [150, 196, 210], k: .2, far: [[96, 30, 90], [330, 36, 100]], mid: [[40, 16, 70], [400, 14, 60]], wide: true },
   south: { tint: [190, 96, 70], k: .4, far: [[70, 30, 80], [200, 22, 110], [360, 32, 90]], mid: [[40, 20, 70], [300, 24, 70]], smoke: 220 },
   heavenward: { tint: [150, 150, 210], k: .3, far: [[60, 64, 30], [220, 80, 34], [320, 70, 30], [400, 56, 28]], mid: [[30, 30, 40], [270, 36, 44], [410, 28, 40]], tower: 140 },
@@ -420,8 +420,12 @@ export function drawScene(phase, weather, { w = 420, h = 300, N = 8, ground = 'g
   const fog = L.W.fog || 0;
   const tl = pts => tile ? [-2, -1, 0, 1, 2].flatMap(k => pts.map(([x, a, b]) => [x + (w - 420) / 2 + k * 420, a, b])) : pts;
   const vx = P?.smoke ? (P.smoke + (w - 420) / 2) | 0 : 0;
-  const farH = peaksLayer(cv, L, 128, tl(P?.far || [[96, 46, 70], [180, 30, 50], [330, 54, 80]]), L.far, { jag: 5, to: 160, fog: .32 + fog * .5, mist: 1 });
-  if (P?.snow) for (let x = 0; x < w; x++) for (let y = Math.floor(farH[x]); y < farH[x] + 7 + hash(x, 5) * 4 && y < 128; y++) put(cv, x, y, x % 3 ? [238, 242, 250] : [206, 214, 232], .85);
+  const farH = peaksLayer(cv, L, 128, tl(P?.far || [[96, 46, 70], [180, 30, 50], [330, 54, 80]]), L.far, { jag: P?.jag ?? 5, to: 160, fog: .32 + fog * .5, mist: 1 });
+  if (P?.snow) { const sunL = L.sunX < .5, hi = mixc([246, 248, 252], L.sky[L.sky.length - 1], .18), lo = mixc([176, 190, 216], L.far[1], .35), lum = c0 => c0[0] * .3 + c0[1] * .55 + c0[2] * .15;
+    for (let x = 0; x < w; x++) { const line = 128 - 44 + (noise2(x / 14, 0, 31) - .5) * 14, top = Math.floor(farH[x]); if (top >= line) continue;
+      const streak = hash(x >> 2, 7) > .72 ? 3 + hash(x >> 2, 9) * 7 : 0, mid = (lum(L.far[0]) + lum(L.far[1])) / 2;
+      for (let y = top; y < line + streak && y < 128; y++) { const edge = (y - (line - 5)) / (5 + streak); if (edge > 0 && bay(x, y) < edge) continue;
+        const c0 = get(cv, x, y), l0 = lum(c0); put(cv, x, y, l0 >= mid ? hi : l0 >= mid - 14 ? mixc(hi, lo, .5) : lo, .92); } } }
   const skyKeep = P?.smoke ? cv.d.slice() : null;
   const midH = peaksLayer(cv, L, 142, tl([...(P?.mid || [[40, 26, 60], [250, 32, 64], [400, 22, 50]]), ...(P?.smoke ? [[P.smoke, 46, 72]] : [])]), L.mid, { jag: 4, to: 160, fog: .14 + fog * .45, mist: 1 });
   if (P?.smoke) { const cap = 105, rim = mixc(L.mid[1], [40, 22, 20], .35), ember = mixc([214, 96, 48], L.mid[1], .35);
