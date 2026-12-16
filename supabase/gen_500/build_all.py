@@ -7,13 +7,14 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'out')
 
-GENS = ['world', 'boss', 'yard', 'masil', 'lantern_pack', 'village', 'well', ('side', 'gen_side.py')]
+GENS = ['world', 'boss', 'yard', 'living', 'masil', 'lantern_pack', 'village', 'well', ('side', 'gen_side.py')]
 
 UNITS = [
     ('land', ['out/a_land.sql']),
     ('boss', ['out/b_boss.sql']),
     ('beast', ['beast/a_beast.sql', 'beast/b_hooks.sql', 'beast/c_chat.sql', 'beast/e_titles.sql', 'beast/f_yard.sql', 'beast/d_grants.sql']),
     ('yard', ['out/m_yard.sql']),
+    ('living', ['out/l_living.sql']),
     ('masil', ['out/n_masil.sql']),
     ('lantern_pack', ['out/p_lantern_pack.sql']),
     ('village', ['out/v_village.sql']),
