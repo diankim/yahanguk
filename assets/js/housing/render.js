@@ -213,7 +213,13 @@ export function makeRoom(N, defs) {
   function rotParts(f, r) {
     let Wd = f.W, ps = f.parts.map(p => Object.assign({ z: 0, t: 'box' }, p));
     for (let i = 0; i < r; i++) { ps = ps.map(p => p.t === 'ell' || p.t === 'spr' ? Object.assign({}, p, { x: p.y, y: Wd - p.x }) : Object.assign({}, p, { x: p.y, y: Wd - p.x - p.w, w: p.d, d: p.w })); Wd = i % 2 ? f.W : f.D; }
-    const key = p => p.o != null ? p.o : p.t === 'ell' || p.t === 'spr' ? p.x + p.y : p.x + p.w / 2 + p.y + p.d / 2;
+    const key0 = p => p.o != null ? p.o : Math.round((p.t === 'ell' || p.t === 'spr' ? p.x + p.y : p.x + p.w / 2 + p.y + p.d / 2) * 1e6) / 1e6;
+    const bx = ps.filter(p => p.t === 'box' && !p.flat), keys = new Map(ps.map(p => {
+      let k = key0(p);
+      if (p.t === 'ell' && p.o == null && !p.flat) { const k0 = k; for (const b of bx) if (topOf(b, p) && k0 < key0(b) - 1e-9) k = Math.max(k, key0(b) + .001 + k0 * 1e-4); }
+      return [p, k];
+    }));
+    const key = p => keys.get(p);
     const e = 1e-6, on = (hi, lo) => hi.t !== 'ell' && lo.t !== 'ell' && hi.t !== 'spr' && lo.t !== 'spr' && Math.abs(hi.z - lo.z - lo.h) < .02 && hi.x >= lo.x - e && hi.x + hi.w <= lo.x + lo.w + e && hi.y >= lo.y - e && hi.y + hi.d <= lo.y + lo.d + e;
     const out = ps.sort((a, b) => (key(a) - key(b)) || (a.z - b.z));
     for (let n = 0, moved = true; moved && n < 64; n++) {
@@ -283,6 +289,7 @@ export function makeRoom(N, defs) {
     shx = 0;
   }
   const DEPTH = new WeakMap();
+  const topOf = (b, p) => p.x >= b.x - 1e-6 && p.x <= b.x + b.w + 1e-6 && p.y >= b.y - 1e-6 && p.y <= b.y + b.d + 1e-6 && (p.z || 0) >= b.z + b.h - .03 && (p.z || 0) <= b.z + b.h + .15;
   function depthSort(list) {
     const boxes = [], idx = new Map(); list.forEach((p, i) => { if (p.t === 'box' && !p.flat) { idx.set(p, boxes.length); boxes.push(p); } });
     const n = boxes.length; if (n < 3 || n > 400) return list;
@@ -293,6 +300,7 @@ export function makeRoom(N, defs) {
       if (idx.has(p)) return;
       let g = -1; const px = p.t === 'box' ? { x: p.x + p.w / 2, y: p.y + p.d / 2, z: p.z } : p;
       for (let k = 0; k < i; k++) if (idx.has(list[k]) && holds(list[k], px)) g = idx.get(list[k]);
+      if (g < 0 && p.t !== 'box' && !p.flat) { let tz = -1; for (const b of boxes) if (topOf(b, p) && b.z + b.h > tz) { tz = b.z + b.h; g = idx.get(b); } }
       if (p.t !== 'box' && !p.flat && boxes.some(b => holds(b, px) && behind(b, px))) { lead.push(p); return; }
       if (g < 0) for (let k = i - 1; k >= 0; k--) if (idx.has(list[k])) { g = idx.get(list[k]); break; }
       if (g < 0 && !p.flat) for (let k = list.length - 1; k > i; k--) if (idx.has(list[k]) && holds(list[k], px)) g = idx.get(list[k]);
@@ -471,14 +479,14 @@ export function makeRoom(N, defs) {
   const hit = (bx, by) => { const i = Math.floor(by) * W + Math.floor(bx); return i >= 0 && i < W * H && ids[i] >= 0 ? drawn[ids[i]] : null; };
   const toGrid = (sx, sy) => { const a = (sx - O.x) / (TW / 2), b = (sy - O.y) / (TH / 2); return [(a + b) / 2, (b - a) / 2]; };
   const thumbs = {};
-  function thumb(k) {
-    if (thumbs[k]) return thumbs[k];
+  function thumb(k, r = 0) {
+    const tk = r ? k + '@' + r : k; if (thumbs[tk]) return thumbs[tk];
     const keep = main.slice(), keepIds = ids.slice(), keepEnv = env, keepSw = swayT, keepAn = animT; main.fill(0); env = null; swayT = null; animT = null;
-    begin(); if (FUR[k]) drawItem({ k, x: 1, y: 1, r: 0, demo: 1 }); else drawWallItem({ k, side: 'R', t: 2, z: 20 }); commit(0);
+    begin(); if (FUR[k]) drawItem({ k, x: 1, y: 1, r, demo: 1 }); else drawWallItem({ k, side: 'R', t: 2, z: 20 }); commit(0);
     const box = bb.slice(), w = box[2] - box[0] + 1, h = box[3] - box[1] + 1, c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h);
     const img = new ImageData(c.width, c.height); const v = new Uint32Array(img.data.buffer); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) v[y * w + x] = main[(y + box[1]) * W + x + box[0]];
     c.getContext('2d').putImageData(img, 0, 0); main.set(keep); ids.set(keepIds); env = keepEnv; swayT = keepSw; animT = keepAn;
-    return thumbs[k] = c.toDataURL();
+    return thumbs[tk] = c.toDataURL();
   }
   return { N, W, H, O, iso, dims, render, hit, toGrid, thumb, wallPoly };
 }

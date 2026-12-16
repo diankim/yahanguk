@@ -41,7 +41,7 @@ const rowsArt = (rows, pal) => cells(rows[0].length, rows.length, (u, v) => pal[
 const MESH = [];
 for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
   const x = .16 + i * .13 + (j % 2) * .06, y = .18 + j * .12, r = Math.hypot((x - .46) / .42, (y - .5) / .36);
-  if (r < .95) MESH.push({ t: 'ell', x: x + .35, y: y + .35, z: .06 + .4 * (1 - r * r) + .02 + .56, rx: 1, ry: .6, c: K.ropeD });
+  if (r < .95) MESH.push({ t: 'ell', x, y, z: .06 + .4 * (1 - r * r) + .02 + .28, rx: 1, ry: .6, c: K.ropeD });
 }
 
 export const CABIN_FUR = {
@@ -142,8 +142,8 @@ export const CABIN_FUR = {
     { t: 'ell', x: .44, y: .5, z: .34, rx: 7, ry: 3.6, c: K.net2 },
     { t: 'ell', x: .42, y: .52, z: .42, rx: 4, ry: 2.2, c: K.net3 },
     ...MESH,
-    { t: 'ell', x: .55, y: 1.01, z: .68, rx: 2, ry: 1.5, c: K.cork }, { t: 'ell', x: .71, y: 1.11, z: .7, rx: 2, ry: 1.5, c: K.cork },
-    { t: 'ell', x: .91, y: 1.09, z: .72, rx: 2, ry: 1.5, c: K.cork }, { t: 'ell', x: 1.05, y: .95, z: .76, rx: 2, ry: 1.5, c: K.cork },
+    { t: 'ell', x: .2, y: .66, z: .4, rx: 2, ry: 1.5, c: K.cork }, { t: 'ell', x: .36, y: .76, z: .42, rx: 2, ry: 1.5, c: K.cork },
+    { t: 'ell', x: .56, y: .74, z: .44, rx: 2, ry: 1.5, c: K.cork }, { t: 'ell', x: .7, y: .6, z: .48, rx: 2, ry: 1.5, c: K.cork },
     { t: 'ell', x: .84, y: .84, z: .14, rx: 4, ry: 4, c: K.red }, { t: 'ell', x: .84, y: .84, z: .14, rx: 4, ry: 1, c: K.sail2 }] },
 };
 
