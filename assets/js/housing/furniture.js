@@ -365,8 +365,8 @@ export const FUR = {
     { t: 'ell', x: 1.06, y: .27, z: 0.8, rx: 4, ry: 8, c: '#4f8a56' }, { t: 'ell', x: 1.06, y: .27, z: 1.18, rx: 2, ry: 5, c: '#4f8a56' },
     { t: 'ell', x: 1.74, y: .27, z: 0.9, rx: 6, ry: 10, c: '#3f7a4a' }, { t: 'ell', x: 1.74, y: .27, z: 1.4, rx: 3, ry: 7, c: '#3f7a4a' },
     { t: 'ell', x: 2.41, y: .27, z: 0.8, rx: 4, ry: 8, c: '#4f8a56' }, { t: 'ell', x: 2.41, y: .27, z: 1.18, rx: 2, ry: 5, c: '#4f8a56' },
-    { t: 'ell', x: 2.81, y: .27, z: 0.7, rx: 5, ry: 7, c: '#3f7a4a' }, { t: 'ell', x: 2.81, y: .27, z: 1.05, rx: 3, ry: 5, c: '#3f7a4a' },
-    { t: 'ell', x: 0.7, y: .27, z: 1.66, rx: 3, ry: 3, c: '#d8402c' }, { t: 'ell', x: 2.8, y: .27, z: 1.66, rx: 3, ry: 3, c: '#f4f0e4' },
+    { t: 'ell', x: 2.62, y: .27, z: 0.7, rx: 5, ry: 7, c: '#3f7a4a' }, { t: 'ell', x: 2.62, y: .27, z: 1.05, rx: 3, ry: 5, c: '#3f7a4a' },
+    { t: 'ell', x: 0.7, y: .27, z: 1.66, rx: 3, ry: 3, c: '#d8402c' }, { t: 'ell', x: 2.6, y: .27, z: 1.66, rx: 3, ry: 3, c: '#f4f0e4' },
     { x: .1, y: .26, w: 2.8, d: .02, h: .16, z: .16, c: '#6fa8c8' },
     { x: .05, y: .12, w: 2.9, d: .2, h: .08, z: 2.0, c: C.gold }] },
   throne_dragon: { name: '금박 용상', grade: 5, W: 2, D: 2, layer: 'floor', cat: '좌석·탁자', parts: [
