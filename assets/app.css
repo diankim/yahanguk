@@ -16,6 +16,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
+html { touch-action: manipulation; }
 body {
   font-family: var(--font); font-size: calc(14px * var(--fz, 1)); line-height: 1.5; color: var(--text); word-break: keep-all; overflow-wrap: anywhere;
   background: var(--bg);
