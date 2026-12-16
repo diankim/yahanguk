@@ -561,7 +561,7 @@ begin
                             where y.fight_id = p_fight and y.out_rounds = 0 and not y.rest and y.pos is not null and public.world_mb_dist(rb, y.pos, (qq #>> '{}')::int) <= 1) then
           perform public.world_gw_say(p_fight, p_round, 'bad', sp -> 'soft' ->> 'say');
           for x in select * from public.world_gw_members y where y.fight_id = p_fight and y.out_rounds = 0 and y.pos is not null loop
-            perform public.world_gw_hurt(p_fight, x.owner_id, (sp -> 'soft' ->> 'hurt')::int, p_round, coalesce(sp ->> 'why', ''));
+            perform public.world_gw_hurt(p_fight, x.owner_id, (sp -> 'soft' ->> 'hurt')::int, p_round, coalesce(sp -> 'soft' ->> 'why', sp ->> 'why', ''));
           end loop;
           update public.world_gw_fights set hp = least(max_hp, hp + round(max_hp * (sp -> 'soft' ->> 'regain')::numeric / 100.0)::int) where fight_id = p_fight;
         elsif coalesce((h ->> 'wipe')::boolean, false) then
