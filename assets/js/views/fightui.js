@@ -532,7 +532,10 @@ function placeHandles() {
   const r = document.createRange(); r.selectNodeContents(h);
   const hr = h.getBoundingClientRect(), mid = window.matchMedia('(min-width: 900px), (orientation: landscape) and (max-height: 500px)').matches && !!h.querySelector(':scope > .bn');
   const lead = mid ? Math.max(hr.left, ...[...h.children].filter(c => !c.classList.contains('bn')).map(c => c.getBoundingClientRect()).filter(b => b.width).map(b => b.right)) : 0;
-  const gap = h.querySelector(':scope > .rot-btn') ? 22 : 8, x = mid ? lead + gap : Math.min(r.getBoundingClientRect().right, hr.right) + 8;
+  const gap = h.querySelector(':scope > .rot-btn') ? 22 : 8;
+  let x = mid ? lead + gap : Math.min(r.getBoundingClientRect().right, hr.right) + 8;
+  const ha = document.querySelector('.view-host > .view-head .head-actions'), lim = ha && ha.getBoundingClientRect().width ? ha.getBoundingClientRect().left - 98 : Infinity;
+  if (!mid && x > lim && !document.body.classList.contains('hd-tight')) { document.body.classList.add('hd-tight'); r.selectNodeContents(h); x = Math.min(r.getBoundingClientRect().right, h.getBoundingClientRect().right) + 8; }
   document.body.style.setProperty('--hdx', Math.round(x) + 'px');
   document.body.style.setProperty('--hdy', Math.round(hr.top + hr.height / 2) + 'px');
 }
@@ -543,7 +546,7 @@ export function fitFight(root) {
   fitRO = new ResizeObserver(fitSoon);
   for (const e of root.querySelectorAll('.raid-wrap.playing > .fight-col > section:not(.raid-log-box), :scope > .view-head')) fitRO.observe(e);
 }
-export function unfitFight() { barMO?.disconnect(); barMO = null; barRoot = null; document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); document.body.style.removeProperty('--hdx'); document.body.style.removeProperty('--ft'); fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
+export function unfitFight() { barMO?.disconnect(); barMO = null; barRoot = null; document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); document.body.style.removeProperty('--hdx'); document.body.classList.remove('hd-tight'); document.body.style.removeProperty('--ft'); fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
 
 const BOSS_ASK = {
   dh: SEA_BOSS.dohaesu.ask,

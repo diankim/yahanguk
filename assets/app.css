@@ -6700,3 +6700,6 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .lk-pad-l { grid-area: l; } .lk-pad-l .ico { transform: rotate(180deg); }
 .lk-pad-r { grid-area: r; }
 @media (max-width: 640px) { .lk-pad { grid-template-columns: repeat(3, 28px); grid-template-rows: repeat(3, 28px); } .lk-pad .btn { width: 28px; height: 28px; } }
+@media (max-width: 899px) {
+  body.hd-tight .view-host > .view-head h1 .chip { display: none; }
+}
