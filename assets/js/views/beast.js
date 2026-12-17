@@ -9,7 +9,7 @@ import { beastChatOn } from '../chat.js';
 import { openItemPick, pickRows, listFilterHtml, bindListFilter } from './itempick.js';
 import { registerDesigns } from '../housing/avatarsprite.js';
 import { PETS, petImage } from '../housing/petsprite.js';
-import { loadBeast, paintShelter, paintLie, LIE, placeFolks, iso, CROP, paintHot, hotAt, paintSteam, kidsInit, kidsTick, paintKids } from '../housing/shelter.js';
+import { loadBeast, paintShelter, paintLie, LIE, placeFolks, iso, CROP, paintHot, hotAt, hotWarm, paintSteam, kidsInit, kidsTick, paintKids, walkSync, walkTick } from '../housing/shelter.js';
 
 const PH = { dawn: 'dawn', noon: 'day', dusk: 'dusk', night: 'night' };
 const WX = { clear: 'clear', cloudy: 'cloudy', rain: 'rain', drizzle: 'drizzle', fog: 'fog', snow: 'snow', wind: 'wind', bloodmist: 'blood' };
@@ -24,8 +24,8 @@ export async function render(root) {
   el.addEventListener('click', onClick);
   document.addEventListener('visibilitychange', onVis);
   window.addEventListener('yh-beast-act', onRelay); window.addEventListener('yh-beast-say', onSay); window.addEventListener('yh-beast-in', onIn);
-  try { await loadBeast(); } catch { }
-  await reload();
+  const img = loadBeast().catch(() => {});
+  await reload(img);
 }
 const onVis = () => { if (!el) return; if (document.hidden) { bclear('beast'); round = 0; } else reload(); };
 const onRelay = e => { if (el && beastChatOn()) onAct(e.detail || {}); };
@@ -35,13 +35,13 @@ function listen() {
   if (!snap?.open || beastChatOn()) { bclear('beast'); return; }
   if (snap.round !== round) { round = snap.round; bgroup('beast', [`beast:${round}`], 'act', onAct, l => { if (l) soonReload(500); }); }
 }
-export function destroy() { window.removeEventListener('yh-beast-act', onRelay); window.removeEventListener('yh-beast-say', onSay); window.removeEventListener('yh-beast-in', onIn); document.removeEventListener('visibilitychange', onVis); bclear('beast'); clearTimeout(paintT); paintT = null; round = 0; clearTimeout(reloadT); clearTimeout(fxT); clearTimeout(kidT); kidT = null; kids = []; el = null; cv = null; }
+export function destroy() { window.removeEventListener('yh-beast-act', onRelay); window.removeEventListener('yh-beast-say', onSay); window.removeEventListener('yh-beast-in', onIn); document.removeEventListener('visibilitychange', onVis); bclear('beast'); clearTimeout(paintT); paintT = null; round = 0; clearTimeout(reloadT); clearTimeout(fxT); clearTimeout(kidT); kidT = null; kids = []; walkers.clear(); warmed = false; el = null; cv = null; }
 
 const head = (sub = '', more = '', act = '') => `<div class="view-head"><div><p class="eyebrow">${icon('map', 14)} 큰 짐승${sub ? ` · ${esc(sub)}` : ''}</p><h1 class="bs-title">등 위 쉼터${helpQ([BEAST.tip(snap?.rules), more].filter(Boolean).join(' '), '쉼터 안내')}</h1></div>${act ? `<div class="head-actions">${act}</div>` : ''}</div>`;
 
-async function reload() {
+async function reload(img) {
   if (!el) return;
-  try { snap = await rpc('world_beast_view'); }
+  try { const v = rpc('world_beast_view'); if (img) await img; snap = await v; }
   catch (e) { if (el) el.innerHTML = head() + errorBox(e.message); return; }
   if (!el) return;
   registerDesigns(snap.folks?.designs || {});
@@ -51,7 +51,10 @@ async function reload() {
 }
 async function enter() {
   busy = true;
-  try { await rpc('world_beast_act', { p_act: 'enter', p_arg: {} }); emit('beastIn', snap.round); } catch (e) { leftHere = true; toast(e.message, 'error'); } finally { busy = false; }
+  let v = null;
+  try { v = await rpc('world_beast_act', { p_act: 'enter', p_arg: {} }); emit('beastIn', snap.round); } catch (e) { leftHere = true; toast(e.message, 'error'); } finally { busy = false; }
+  if (!el) return;
+  if (v?.me && 'open' in v) { snap = v; registerDesigns(snap.folks?.designs || {}); draw(); listen(); return; }
   return reload();
 }
 const soonReload = (ms = 2500) => { clearTimeout(reloadT); reloadT = setTimeout(reload, ms); };
@@ -80,7 +83,7 @@ function openEmotePop(id) {
   target = id; paint();
   const sel = $('[data-bs-to]', el); if (sel) sel.value = id;
   const on = snap.here && snap.me?.seat;
-  const lay = openLayer({ title: BEAST.toTitle(f.name), body: `<div class="bs-pop">${on ? '' : `<p class="muted small">${esc(BEAST.toNeedSeat)}</p>`}<div class="chips bs-to-chips">${emoteList(true).map(([k, e]) => `<button class="chip" data-bs-toem="${k}" ${on ? '' : 'disabled'}>${esc(e.name)}</button>`).join('')}</div></div>` });
+  const lay = openLayer({ title: BEAST.toTitle(f.name), body: `<div class="bs-pop">${on ? '' : `<p class="muted small">${esc(BEAST.toNeedSeat)}</p>`}<div class="chips bs-to-chips">${emoteList(false).concat(emoteList(true)).map(([k, e]) => `<button class="chip" data-bs-toem="${k}" ${on ? '' : 'disabled'}>${esc(e.name)}</button>`).join('')}</div></div>` });
   lay.addEventListener('click', ev => {
     const b = ev.target.closest('[data-bs-toem]'); if (!b) return;
     const k = b.dataset.bsToem; lay.close();
@@ -95,15 +98,18 @@ function folkAt(px, py, r = 1) {
 
 function seatOf(f) { return snap.seats?.[f.id] || 'walk'; }
 
-let kids = [], kidT = null, kidEnv = null;
+let kids = [], kidT = null, kidEnv = null, warmed = false; const walkers = new Map();
 function kidsGo(phase, wx) {
   kids = kidsInit(snap.kinder || [], kids); kidEnv = [phase, wx];
-  const kc = cv?.parentNode?.querySelector('.bs-kid'); if (kc && !kids.length) kc.getContext('2d').clearRect(0, 0, kc.width, kc.height);
-  if (kidT || !kids.length) return;
+  if (!warmed) { warmed = true; setTimeout(() => { try { hotWarm(); } catch {} }, 600); }
+  const busyNow = () => kids.length || spots.some(x => x.wander);
+  const kc = cv?.parentNode?.querySelector('.bs-kid'); if (kc && !busyNow()) kc.getContext('2d').clearRect(0, 0, kc.width, kc.height);
+  if (kidT || !busyNow()) return;
+  let n = 0;
   const tick = () => {
     const kc = cv?.parentNode?.querySelector('.bs-kid');
-    if (!kc || !kc.isConnected || !kids.length) { kidT = null; return; }
-    if (!document.hidden) try { kidsTick(kids); paintKids(kc.getContext('2d'), kidEnv[0], kidEnv[1], kids); } catch (e) { console.error(e); kidT = null; return; }
+    if (!kc || !kc.isConnected || !busyNow()) { kidT = null; return; }
+    if (!document.hidden) try { kidsTick(kids); const moved = walkTick(spots, walkers); paintKids(kc.getContext('2d'), kidEnv[0], kidEnv[1], kids, spots.filter(x => x.wander)); if (moved && ++n % 3 === 0) paintTags(); } catch (e) { console.error(e); kidT = null; return; }
     kidT = setTimeout(tick, 110);
   };
   tick();
@@ -125,10 +131,10 @@ function paint() {
   if (wait > 0) { if (!paintT) paintT = setTimeout(() => { paintT = null; paint(); }, wait); return; }
   paintAt = Date.now();
   fx = fx.filter(e => e.until > Date.now()).slice(-8);
-  spots = placeFolks(snap.folks?.list || [], seatOf);
+  spots = walkSync(placeFolks(snap.folks?.list || [], seatOf), walkers);
   const phase = PH[store.env?.phase?.key] || 'dusk', wx = WX[store.env?.weather?.key] || 'clear';
   steamGo(phase, wx); kidsGo(phase, wx);
-  try { paintShelter(cv.getContext('2d'), phase, wx, { folks: spots, pets: [], fx, land: snap.land }); const lc = cv.parentNode?.querySelector('.bs-lie'); if (lc) paintLie(lc.getContext('2d'), phase, wx, spots); } catch (e) { console.error(e); }
+  try { paintShelter(cv.getContext('2d'), phase, wx, { folks: spots.filter(x => !x.wander), pets: [], fx, land: snap.land }); const lc = cv.parentNode?.querySelector('.bs-lie'); if (lc) paintLie(lc.getContext('2d'), phase, wx, spots); } catch (e) { console.error(e); }
   paintTags();
   clearTimeout(fxT); if (fx.length) fxT = setTimeout(paint, Math.max(200, Math.min(...fx.map(e => e.until)) - Date.now()));
 }

@@ -230,7 +230,7 @@ begin
     on conflict (owner_id) do update set round = b.round, seat = case when x.round = b.round and x.inside and x.place = excluded.place then x.seat else 'walk' end, at = now(), inside = true, place = excluded.place,
       seat_at = case when x.round = b.round and x.inside and x.place = excluded.place then x.seat_at else now() end;
     perform realtime.send(jsonb_build_object('k', 'seat', 'who', uid, 'seat', (select seat from public.world_beast_seats where owner_id = uid), 'quiet', false), 'act', 'beast:' || b.round, true);
-    return jsonb_build_object('ok', true, 'inside', true);
+    return public.world_beast_view() || jsonb_build_object('ok', true, 'inside', true);
   elsif p_act = 'leave' then
     update public.world_beast_seats set inside = false where owner_id = uid;
     perform realtime.send(jsonb_build_object('k', 'leave', 'who', uid), 'act', 'beast:' || b.round, true);
@@ -249,7 +249,7 @@ begin
     it := p_arg ->> 'key';
     if not (ru -> 'emotes') ? coalesce(it, '') then raise exception '고를 수 없는 감정 표현입니다.'; end if;
     if not public.world_beast_inside(uid) then raise exception '먼저 쉼터에 들어가세요.'; end if;
-    if (ru -> 'emotes' -> it ->> 'to')::boolean then
+    if (ru -> 'emotes' -> it ->> 'to')::boolean or nullif(p_arg ->> 'to', '') is not null then
       to_id := nullif(p_arg ->> 'to', '')::uuid;
       if to_id is null or to_id = uid or not exists (select 1 from public.world_beast_seats y where y.owner_id = to_id and y.round = b.round and y.inside and y.at > now() - make_interval(mins => (ru ->> 'fresh_min')::int)) then raise exception '쉼터에 있는 조사원을 골라 주세요.'; end if;
       if exists (select 1 from public.world_blocks bl where (bl.owner_id = uid and bl.blocked_id = to_id) or (bl.owner_id = to_id and bl.blocked_id = uid)) then raise exception '그 조사원에게는 할 수 없습니다.'; end if;
@@ -257,7 +257,7 @@ begin
     update public.world_beast_seats set last_at = now(), last_key = it, last_to = to_id, emotes = emotes + 1, at = greatest(at, now() - interval '1 second'),
       min_at = case when min_at > now() - interval '1 minute' then min_at else now() end, min_n = case when min_at > now() - interval '1 minute' then min_n + 1 else 1 end where owner_id = uid;
     if not (s.last_key is not distinct from it and s.last_to is not distinct from to_id and s.last_at > now() - make_interval(secs => (ru ->> 'same_s')::int)) then
-      perform realtime.send(jsonb_build_object('k', 'emote', 'who', uid, 'key', it, 'to', to_id, 'quiet', s.quiet, 'en', ru -> 'emotes' -> it ->> 'name', 'at', now(), 'name', (select c.character_name from public.world_characters c where c.owner_id = uid), 'to_name', (select c.character_name from public.world_characters c where c.owner_id = to_id)), 'act', 'beast:' || b.round, true);
+      perform realtime.send(jsonb_build_object('k', 'emote', 'who', uid, 'key', it, 'to', to_id, 'quiet', s.quiet, 'en', ru -> 'emotes' -> it ->> 'name', 'at', now(), 'name', (select wc.character_name from public.world_characters wc where wc.owner_id = uid), 'to_name', (select wc.character_name from public.world_characters wc where wc.owner_id = to_id)), 'act', 'beast:' || b.round, true);
     end if;
     if (s.emotes + 1) % 10 = 0 then perform public.world_title_award_check(uid, 'beast'); end if;
     return jsonb_build_object('ok', true, 'emotes', s.emotes + 1);

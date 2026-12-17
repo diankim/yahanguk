@@ -23,6 +23,7 @@ export const SPOTS = {
   walk: [[9.8, 5.6], [8.4, 9.4], [10.2, 13.4], [2.4, 7.6], [10.4, 5.6], [11, 14.6], [7.4, 9.4], [11.4, 11.6]]
 };
 const KIDS = [[1.3, 10.3], [2.8, 11], [3.6, 10.2], [1.6, 12.1], [3.3, 12.2], [4.6, 14.6], [2.6, 14.7], [4.8, 11.2]];
+const WANDER = [[9.8, 5.6], [8.4, 9.4], [10.2, 13.4], [2.4, 7.6], [10.4, 5.6], [11, 14.6], [7.4, 9.4], [11.4, 11.6], [6.6, 6.2], [6.2, 8.6], [9.6, 10.6], [7.2, 14.4]];
 const KID_GO = [[1.3, 10.3], [2.8, 11], [3.6, 10.2], [4.8, 11.2], [1.6, 12.1], [2.2, 11.6], [3.8, 11.4]], KID_BED = [[3.5, 13.5], [4.5, 12.5], [2.5, 13.5]];
 export function kidsInit(pets, old = []) {
   return pets.map((p, i) => { const o = old.find(k => k.p.pet === p.pet && k.p.owner === p.owner && !k.used); if (o) { o.used = true; o.p = p; return o; } const [x, y] = KIDS[i % KIDS.length]; return { p, x, y, path: [], st: 'idle', next: 'idle', wait: 8 + Math.random() * 40, f: Math.floor(Math.random() * 60), flip: i % 2 === 1 }; }).map(k => { delete k.used; return k; });
@@ -41,11 +42,40 @@ export function kidsTick(kids) {
     k.path = [[t[0] + (Math.random() - .5) * .4, t[1] + (Math.random() - .5) * .4]]; k.next = sleep ? 'sleep' : 'idle';
   }
 }
-export function paintKids(ctx, phase, wx, kids) {
+export function walkSync(spots, st) {
+  const ids = new Set();
+  for (const s of spots) {
+    if (s.seat !== 'walk') continue;
+    ids.add(s.f.id); let w = st.get(s.f.id);
+    if (!w) { w = { x: s.x, y: s.y, path: [], wait: 20 + Math.random() * 80, f: Math.floor(Math.random() * 60), flip: false, walking: false }; st.set(s.f.id, w); }
+    s.wander = w; s.x = w.x; s.y = w.y; s.flip = w.flip;
+  }
+  for (const k of [...st.keys()]) if (!ids.has(k)) st.delete(k);
+  return spots;
+}
+export function walkTick(spots, st) {
+  let moved = false;
+  for (const s of spots) {
+    const w = s.wander; if (!w) continue; w.f++;
+    if (w.path.length) {
+      const [tx, ty] = w.path[0], dx = tx - w.x, dy = ty - w.y, d = Math.hypot(dx, dy), sp = 0.05;
+      if (d <= sp) { w.x = tx; w.y = ty; w.path.shift(); if (!w.path.length) { w.walking = false; w.wait = 40 + Math.random() * 120; } }
+      else { w.x += dx / d * sp; w.y += dy / d * sp; w.flip = (dx - dy) < 0; w.walking = true; }
+      s.x = w.x; s.y = w.y; s.flip = w.flip; moved = true; continue;
+    }
+    if (--w.wait > 0) continue;
+    const near = WANDER.filter(([x, y]) => Math.hypot(x - w.x, y - w.y) < 5 && Math.hypot(x - w.x, y - w.y) > .6), list = near.length ? near : WANDER, t = list[Math.floor(Math.random() * list.length)];
+    w.path = [[t[0] + (Math.random() - .5) * .5, t[1] + (Math.random() - .5) * .5]];
+  }
+  return moved;
+}
+export function paintKids(ctx, phase, wx, kids, walk = []) {
   const tint = sceneTint(phase, wx, false), memo = new Map();
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   const put = (x, y, v) => { let c = memo.get(v); if (!c) { const t = tint([v & 255, (v >>> 8) & 255, (v >>> 16) & 255]); c = `rgb(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])})`; memo.set(v, c); } ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
-  for (const k of [...kids].sort((a, b) => a.x + a.y - b.x - b.y)) {
+  const all = [...kids.map(k => ({ k, d: k.x + k.y })), ...walk.map(w => ({ w, d: w.x + w.y + 1 }))].sort((a, b) => a.d - b.d);
+  for (const { k, w } of all) {
+    if (w) { const [sx, sy] = iso(w.x + .5, w.y + .5), m = w.wander; drawAvatar(put, w.f.look, m.walking ? (Math.floor(m.f / 4) % 2 ? 'walk2' : 'walk') : (m.f % 90 < 3 ? 'blink' : 'stand'), Math.round(sx), Math.round(sy) + 4, !!m.flip, w.f.job); continue; }
     const [sx, sy] = iso(k.x, k.y), fr = k.st === 'walk' ? (Math.floor(k.f / 4) % 2 ? 'step' : 'idle') : k.st === 'sleep' ? 'sleep' : (k.f % 70 < 3 ? 'blink' : 'idle');
     drawPet(put, k.p.pet, !!k.p.adult, fr, Math.round(sx), Math.round(sy) + 2, k.flip, k.p.skin);
   }
@@ -175,17 +205,20 @@ function hotMask(key) {
   if (!bare) bare = room.render({ paper: 'p', ground: 'g', items: [], wall: [] }).data;
   const A = room.render({ paper: 'p', ground: 'g', items: ITEMS.filter(i => keys.includes(i.k)), wall: [] }).data;
   const ox = W / 2 - room.O.x - CROP.x, oy = OY - room.O.y - CROP.y, w = room.W, h = room.H, m = new Uint8Array(CROP.w * CROP.h);
-  const on = (x, y) => x >= 0 && y >= 0 && x < CROP.w && y < CROP.h && m[y * CROP.w + x];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const j = (y * w + x) * 4; if (A[j] === bare[j] && A[j + 1] === bare[j + 1] && A[j + 2] === bare[j + 2]) continue; const X = x + ox, Y = y + oy; if (X >= 0 && Y >= 0 && X < CROP.w && Y < CROP.h) m[Y * CROP.w + X] = 1; }
-  const edge = [];
+  const edge = [], dist = new Map();
   for (let y = 0; y < CROP.h; y++) for (let x = 0; x < CROP.w; x++) {
-    if (m[y * CROP.w + x]) continue;
-    let d = 9; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (on(x + dx, y + dy)) d = Math.min(d, Math.max(Math.abs(dx), Math.abs(dy)));
-    if (d <= 2) edge.push(x, y, d);
+    if (!m[y * CROP.w + x]) continue;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= CROP.w || Y >= CROP.h || m[Y * CROP.w + X]) continue;
+      const k = Y * CROP.w + X, d = Math.max(Math.abs(dx), Math.abs(dy)), o = dist.get(k); if (o == null || d < o) dist.set(k, d);
+    }
   }
+  for (const k of [...dist.keys()].sort((a, b) => a - b)) edge.push(k % CROP.w, Math.floor(k / CROP.w), dist.get(k));
   const r = { m, edge }; hotCache.set(key, r); return r;
 }
 const HOT_ORDER = Object.keys(HOT_ITEMS).sort((a, b) => Math.max(...ITEMS.filter(i => HOT_ITEMS[b].includes(i.k)).map(i => i.x + i.y + (SHELTER[i.k].W || 1) + (SHELTER[i.k].D || 1))) - Math.max(...ITEMS.filter(i => HOT_ITEMS[a].includes(i.k)).map(i => i.x + i.y + (SHELTER[i.k].W || 1) + (SHELTER[i.k].D || 1))));
+export function hotWarm() { for (const k of HOT_ORDER) hotMask(k); }
 export function hotAt(x, y) {
   x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= CROP.w || y >= CROP.h) return null;
   for (const k of HOT_ORDER) { const h = hotMask(k); if (h && h.m[y * CROP.w + x]) return k; }
