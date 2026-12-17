@@ -86,14 +86,10 @@ function draw(fresh = []) {
   host.innerHTML = `
     <section class="battle">
       <div class="foe has-bg ${b.rank !== 'normal' ? 'rank-' + esc(b.rank) : ''}" id="foe">${sceneBg()}
-        <div class="foe-top">
-          <div><h2>${foeTitle({ name: b.name, level: b.level, rank: b.rank, kindName: b.kind_name, type: w.type, job: c.job_key, infoId: 'mech-info' })}</h2></div>
-          <span class="foe-hp">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</span>
-        </div>
-        ${bar(b.hp, b.max_hp, 'enemy big')}
+        <div class="raid-hp"><div class="bar boss"><span style="width:${Math.max(0, Math.min(100, (Number(b.hp) || 0) / (b.max_hp || 1) * 100))}%"></span><i class="bar-name">${esc(b.name || '요괴')}</i></div><b class="foe-hp">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</b></div>
         <div class="chips">${Object.entries(b.fx || {}).filter(([, v]) => v).map(([k]) => chip(FX[k] || k, 'warn')).join('')}${b.pfx?.bound ? chip('붙잡힘', 'bad') : ''}</div>
         <div class="intent lvl-${intent[2]}">${icon(intent[2] >= 2 ? 'flame' : 'eye', 18)}<div><b>다음 행동 · ${esc(intent[0])}</b><span>${esc(intent[1])}</span></div></div>
-        <div class="pf-bosspic bt-pic" id="bt-pic">${monsterPic(KIND_KEY[b.kind_name])}</div>
+        <div class="pf-bosspic bt-pic" id="bt-pic"><b class="foe-name">${foeTitle({ name: b.name, level: b.level, rank: b.rank, kindName: b.kind_name, type: w.type, job: c.job_key, infoId: 'mech-info' })}</b>${monsterPic(KIND_KEY[b.kind_name])}</div>
         <div class="float-layer" id="foe-float"></div>
       </div>
       <div class="me" id="me">

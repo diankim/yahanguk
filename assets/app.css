@@ -1092,8 +1092,8 @@ a.facility { text-decoration: none; }
 @keyframes ovlFlash { from { background: color-mix(in srgb, #fff 18%, transparent); } to { background: transparent; } }
 @keyframes ovlHurt { from { background: color-mix(in srgb, var(--bad) 22%, transparent); } to { background: transparent; } }
 .raid-mem li.mem-hurt .mem-pick { animation: memHurt .42s ease-out; }
-.pf-wrap .raid-hp .bar.boss { position: relative; }
-.pf-wrap .bar-name { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; font-size: calc(13px * var(--fz, 1)); color: #fff; text-shadow: 0 0 2px rgba(0,0,0,.9), 0 1px 3px rgba(0,0,0,.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; pointer-events: none; }
+.pf-wrap .raid-hp .bar.boss, .foe .raid-hp .bar.boss { position: relative; }
+.pf-wrap .bar-name, .foe .bar-name { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; font-size: calc(13px * var(--fz, 1)); color: #fff; text-shadow: 0 0 2px rgba(0,0,0,.9), 0 1px 3px rgba(0,0,0,.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; pointer-events: none; }
 .hurt-vig { position: fixed; inset: 0; pointer-events: none; z-index: 70; box-shadow: inset 0 0 80px 18px color-mix(in srgb, var(--bad) 42%, transparent); animation: hurtVig .6s ease-out forwards; }
 .hurt-vig.big { box-shadow: inset 0 0 120px 32px color-mix(in srgb, var(--bad) 58%, transparent); background: color-mix(in srgb, var(--bad) 5%, transparent); animation-duration: .8s; }
 @keyframes hurtVig { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
@@ -6748,21 +6748,21 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .raid-boss.has-wellbg > .panel-body { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .pf-bosspic { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding-block: 8px; }
 .pf-bosspic b { font-size: 15px; color: var(--fg); text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
-.pf-bosspic svg { height: 96px; width: auto; animation: wr-sway 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
-.pf-bosspic.big svg { height: 124px; }
-@media (max-width: 640px) { .pf-bosspic svg { height: 60px; } .pf-bosspic.big svg { height: 76px; } }
+.pf-bosspic > svg { height: 96px; width: auto; animation: wr-sway 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.pf-bosspic.big > svg { height: 124px; }
+@media (max-width: 640px) { .pf-bosspic > svg { height: 60px; } .pf-bosspic.big > svg { height: 76px; } }
 .pf-bosspic .kd-s { fill: none; stroke: color-mix(in srgb, var(--bg) 20%, #000); stroke-width: 1.2; stroke-linecap: round; }
 .pf-bosspic .kd-g { fill: #c9b37a; } .pf-bosspic .kd-w { fill: none; stroke: #3f8fb8; stroke-width: 1.4; }
 .pf-bosspic .wr-meye { stroke: var(--bad); }
 .pf-bosspic { position: relative; }
-.pf-bosspic.mon-hit svg { animation: monHit .38s ease-out; } .pf-bosspic.mon-hit-big svg { animation: monHitBig .52s ease-out; }
+.pf-bosspic.mon-hit > svg { animation: monHit .38s ease-out; } .pf-bosspic.mon-hit-big > svg { animation: monHitBig .52s ease-out; }
 @keyframes monHit { 0% { transform: none; filter: none; } 12% { transform: translateX(7px) scale(.96); filter: brightness(0) invert(1); } 40% { transform: translateX(-4px); filter: brightness(.7) sepia(1) saturate(8) hue-rotate(-40deg); } 100% { transform: none; filter: none; } }
 @keyframes monHitBig { 0% { transform: none; filter: none; } 10% { transform: translate(10px, -3px) scale(.92) rotate(4deg); filter: brightness(0) invert(1) drop-shadow(0 0 4px #e04a2a); } 35% { transform: translate(-8px, 2px) rotate(-3deg); filter: brightness(.8) sepia(1) saturate(9) hue-rotate(-40deg); } 60% { transform: translate(4px, 0); } 100% { transform: none; filter: none; } }
 .pf-fieldbg { opacity: .45; filter: blur(2px) saturate(.85); }
 .pf-fieldbg > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bt-pic { padding-block: 2px 6px; }
-.bt-pic svg { height: 84px; }
-@media (max-width: 640px) { .bt-pic svg { height: 60px; } }
+.bt-pic > svg { height: 84px; }
+@media (max-width: 640px) { .bt-pic > svg { height: 60px; } }
 .foe .chips:empty { display: none; }
 .foe h2 .chip { vertical-align: middle; }
 .foe.has-bg { position: relative; overflow: hidden; }
@@ -6771,3 +6771,5 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .foe h2 .chip, .foe-name .chip, .view-head h1 .chip { vertical-align: middle; }
 .pf-bosspic b.foe-name { font-size: 19px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
 @media (max-width: 640px) { .pf-bosspic b.foe-name { font-size: 16px; } }
+.foe .raid-hp .bar.boss { height: 18px; }
+.foe .raid-hp { margin-bottom: 8px; }
