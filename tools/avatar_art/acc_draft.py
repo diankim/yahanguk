@@ -126,6 +126,26 @@ ACC.update({
         "...s...",
         "...s...",
     ], 7)),
+    'hw_poop': ('똥', {'a': '#2a160a', 'b': '#b0702e', 'c': '#e0a258', 'd': '#7a4418', 'y': '#f4e39a'}, 8, 0, _w([
+        ".....aa....",
+        "....acba...",
+        "...acbyba..",
+        "....abda...",
+        "..acbbybda.",
+        "...abbbda..",
+        ".acbbbbbyda",
+        "..aaaaaaaa.",
+    ], 11)),
+    'hw_poop_face': ('웃는 똥', {'a': '#2a160a', 'b': '#b0702e', 'c': '#e0a258', 'd': '#7a4418', 'y': '#f4e39a', 'k': '#1a0e06', 'e': '#ffffff', 'p': '#f08a8a'}, 8, 0, _w([
+        ".....aa....",
+        "....acba...",
+        "...acbyba..",
+        "....abda...",
+        "..aekbbkea.",
+        "...abkkba..",
+        ".acpbbybpda",
+        "..aaaaaaaa.",
+    ], 11)),
 })
 
 SETS = [{'name': '장신구 더 · 고글', 'full': [], 'items': [['acc', k] for k in ('well_goggles', 'well_goggles_ember', 'well_goggles_sky', 'well_goggles_peach', 'well_goggles_rainbow', 'well_goggles_black', 'well_upgog_teal', 'well_upgog_ember', 'well_upgog_black')]},
