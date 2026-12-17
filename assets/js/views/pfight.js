@@ -99,7 +99,12 @@ function stateOf(m) {
 function memDetail() {
   return showSelected(el && $('#pf-memdetail', el), (snap?.members || []).map(m => ({ ...m, hp: m.health })), sel, m => ({
     state: stateOf(m) || '', nums: [['정신', m.mental], ['영력·기력', m.sp], ['속도', m.spd ?? '-'], ...fightNums(m)] }),
-    () => { sel = null; draw(); });
+    () => { sel = null; selPaint(); });
+}
+function selPaint() {
+  if (!el) return;
+  $$('[data-pick]', el).forEach(b => b.closest('li')?.classList.toggle('sel', b.dataset.pick === sel));
+  memDetail();
 }
 
 function draw() {
@@ -238,7 +243,7 @@ function bind() {
   const j = $('#pf-join', el); if (j) j.onclick = () => run(j, async () => { const { staminaRetry } = await import('./item.js'); await staminaRetry(() => rpc('world_pfight_join', { p_fight: fid })); return rpc('world_pfight_snapshot', { p_fight: fid }); });
   $$('[data-pf]', el).forEach(x => x.onclick = () => run(x, () => rpc('world_pfight_act', { p_fight: fid, p_action: x.dataset.pf, p_item: null })));
   const ib = $('#pf-items', el); if (ib) ib.onclick = tray.open;
-  $$('[data-pick]', el).forEach(x => x.onclick = () => { const id = x.dataset.pick; sel = sel === id ? null : id; draw(); });
+  $$('[data-pick]', el).forEach(x => x.onclick = () => { const id = x.dataset.pick; sel = sel === id ? null : id; selPaint(); });
 }
 
 async function run(btn, fn) {
