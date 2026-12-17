@@ -54,7 +54,18 @@ function onSignal(p) {
   if (p.who && p.who === store.character?.owner_id) return;
   clearTimeout(sigT); sigT = setTimeout(() => { if (sending) { sigT = setTimeout(refresh, 600); return; } refresh(); }, 250);
 }
+let secT = null;
+function secTick() {
+  clearInterval(secT); secT = null;
+  if (!el || !$('[data-wend]', el)) return;
+  secT = setInterval(() => {
+    const bs = el ? $$('[data-wend]', el) : [];
+    if (!bs.length) { clearInterval(secT); secT = null; return; }
+    bs.forEach(b => { b.textContent = `${left(b.dataset.wend)}초`; });
+  }, 1000);
+}
 function plan() {
+  secTick();
   rtWatch();
   if (!snap || document.hidden || !el) return;
   if (snap.lobby && !snap.party_run) return;
@@ -150,11 +161,11 @@ const dyeOpts = (k, owned) => { const cs = R.dye?.colors || [], has = c => owned
 
 function capHtml(s) {
   const me = s.me || {}, lead = me.id === s.leader_id, ph = s.phase, t = left(s.ends);
-  const sec = n => n != null ? `<b class="wr-sec">${n}초</b>` : '';
-  if (ph === 'gather') return `${icon('users', 14)} 어귀에 모이는 중 ${sec(t)} ${lead ? '<small>문을 누르면 바로 내려갑니다</small>' : ''}`;
+  const sec = e => left(e) != null ? `<b class="wr-sec" data-wend="${esc(e)}">${left(e)}초</b>` : '';
+  if (ph === 'gather') return `${icon('users', 14)} 어귀에 모이는 중 ${sec(s.ends)} ${lead ? '<small>문을 누르면 바로 내려갑니다</small>' : ''}`;
   if (ph === 'fight') return `${icon('sword', 14)} ${esc(`${s.fight?.kname || (s.boss ? '우두머리' : '파수꾼')}와(과)`)} 싸우는 중 ${s.fight?.mine ? '<small>요괴를 누르면 싸움으로</small>' : ''}`;
-  if (ph === 'trap') { const tr = s.trap || {}; return `${icon('flame', 14)} 디딜 돌 고르기 ${sec(left(tr.ends))} <small>고른 사람 ${tr.picked || 0}</small>`; }
-  if (ph === 'lock') { const l = s.lock || {}; return `${icon('chest', 14)} 열쇠 <b>${l.found || 0}/${l.need}</b> · 뒤진 곳 ${l.tries || 0}/${l.max} ${left(l.ends) != null ? `· 숨 막힘 ${sec(left(l.ends))}` : ''}`; }
+  if (ph === 'trap') { const tr = s.trap || {}; return `${icon('flame', 14)} 디딜 돌 고르기 ${sec(tr.ends)} <small>고른 사람 ${tr.picked || 0}</small>`; }
+  if (ph === 'lock') { const l = s.lock || {}; return `${icon('chest', 14)} 열쇠 <b>${l.found || 0}/${l.need}</b> · 뒤진 곳 ${l.tries || 0}/${l.max} ${left(l.ends) != null ? `· 숨 막힘 ${sec(l.ends)}` : ''}`; }
   if (s.pz && ph === s.pz.k) return `${pzCap(s)}<span class="wr-tap t">${esc(WELL.tapHint.touch)}</span><span class="wr-tap m">${esc(WELL.tapHint.mouse)}</span>`;
   if (ph === 'mimic') { const m = s.mimic || {}; return `${icon('chest', 14)} 수상한 상자${m.known === true ? ' · <b class="bad">흉내 상자!</b>' : m.known === false ? ' · 그냥 상자' : ''}`; }
   if (ph === 'pick') return `${icon('sword', 14)} 계단 앞 파수꾼 ${(s.pick || []).length} 중 하나 고르기 <small>누구든 파수꾼을 눌러 고를 수 있음</small>`;
