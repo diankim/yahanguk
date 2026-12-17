@@ -849,6 +849,7 @@ body.chat-open .toasts { top: calc(var(--top-h) + 12px); bottom: auto; z-index: 
 .w-abyss { fill: var(--abyss); stroke: color-mix(in srgb, var(--accent) 45%, var(--abyss)); stroke-width: 1.4; }
 .w-abyss-ring { fill: none; stroke: color-mix(in srgb, var(--accent) 35%, var(--abyss)); stroke-width: 1; opacity: .8; }
 .w-rift { fill: var(--rift); stroke: color-mix(in srgb, var(--accent) 60%, var(--rift)); stroke-width: 1.2; }
+.wr-rush { filter: hue-rotate(150deg) saturate(1.6) brightness(1.1); }
 .w-whirl { fill: none; stroke: color-mix(in srgb, var(--text) 40%, var(--abyss)); stroke-width: 1.3; stroke-linecap: round; }
 .w-isle { fill: color-mix(in srgb, var(--muted) 30%, var(--surface)); stroke: color-mix(in srgb, var(--text) 35%, transparent); stroke-width: 1; }
 /* 구등대 군도 등대: 흰 탑에 붉은 띠, 금빛 불빛 방, 어두운 지붕, 가까이 볼 때 옅은 불빛 */
@@ -2576,6 +2577,13 @@ b.contest { color: var(--warn); font-weight: 600; }
 .pf-turn span { color: var(--muted); font-size: calc(12px * var(--fz, 1)); }
 .pf-turn.mine { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 .pf-turn.mine b { color: var(--accent); }
+.pf-tbar { flex: 1 0 100%; display: flex; align-items: center; gap: 6px; font-style: normal; }
+.pf-tb { flex: 1; position: relative; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--line) 70%, transparent); overflow: hidden; }
+.pf-tb em { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--gold, #d8a63a); transition: width .25s linear; }
+.pf-tbar small { min-width: 2.6em; text-align: right; font-size: calc(12px * var(--fz, 1)); color: var(--muted); font-variant-numeric: tabular-nums; }
+.pf-tbar.low em { background: var(--hp, #d24b3c); animation: pf-tbar-pulse .5s ease-in-out infinite alternate; }
+.pf-tbar.low small { color: var(--hp, #d24b3c); font-weight: 700; }
+@keyframes pf-tbar-pulse { from { opacity: 1; } to { opacity: .55; } }
 .pf-order { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .pf-order li { padding: 1px 8px; border-radius: 999px; border: var(--bw, 1px) solid var(--line); font-size: calc(11.5px * var(--fz, 1)); color: var(--muted); }
 .pf-order li + li::before { content: none; }

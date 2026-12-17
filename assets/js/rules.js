@@ -204,6 +204,8 @@ export const WELL = {
   rules: WL,
   mech: k => WL.mechs?.[k] || { name: k },
   tool: k => WL.tools?.[k] || { name: k },
+  rushTip: n => `빠른 물길 · 이미 지나 본 ${n}층을 건너뛰기\n건너뛴 층의 상자·징표·벼림은 받지 않습니다`,
+  rushAsk: n => `빠른 물길을 타면 이미 지나 본 ${n}층을 단숨에 건너뜁니다.\n건너뛴 층의 상자·징표·벼림은 받지 않습니다. 이 층에서 열지 않은 상자도 두고 갑니다.`,
   curse: k => WL.curses?.[k] || { name: k },
   chestTip: t => ({ bronze: '동 상자', silver: '은 상자', gold: '금 상자' })[t] || '',
   lureLine: n => `파수꾼 깸 ${n}`,

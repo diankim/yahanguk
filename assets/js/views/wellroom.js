@@ -203,6 +203,7 @@ export function roomHtml(s, ui) {
     if (!me.swapped && (me.box || []).length) objs.push(obj(`wr-chest box ${ui.open ? 'open' : 'glow'}`, [280, 168, 86, 72], ART.chest, `data-wr="box" data-tip="도구함 · 손의 도구 하나와 바꾸기"`));
   }
   if (nx?.slide && (ph === 'chest' || ph === 'rest')) objs.push(obj('wr-whirl', [150, 192, 100, 50], ART.whirl, `data-wr="slide" data-tip="${esc(`물결 타고 한 층 더`)}"`));
+  if (nx?.rush > 0 && (ph === 'chest' || ph === 'rest')) objs.push(obj('wr-whirl wr-rush', [36, 196, 100, 46], ART.whirl, `data-wr="rush" data-tip="${esc(WELL.rushTip(nx.rush))}"`));
   const chips = [...(s.fx || []).map(f => `<span class="wr-chip fx ${f.good ? 'good' : 'bad'} ${f.off ? 'off' : ''}" data-tip="${esc(`층 효과 · ${f.name}\n${f.desc}${f.off ? '\n지움' : ''}`)}">${esc(f.name)}</span>`),
     ...(s.lure ? [`<span class="wr-chip curse" data-tip="${esc(WELL.lureTip(s.lure))}">${esc(WELL.lureLine(s.lure))}</span>`] : []),
     ...(s.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''} ${m.week ? 'week' : ''}" data-tip="${esc([m.desc, m.off ? '꺼짐' : '', m.week ? '이번 주 물살 · 징표 +1' : ''].filter(Boolean).join('\n'))}">${esc(m.name)}</span>`),

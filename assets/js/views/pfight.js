@@ -82,6 +82,12 @@ document.addEventListener('visibilitychange', () => { if (el && !document.hidden
 function countdown() {
   if (!el || !snap) return;
   tickUntil(el, now(), true);
+  $$('[data-tend]', el).forEach(b => {
+    const len = Number(b.dataset.tlen) || 30, left = Math.max(0, (new Date(b.dataset.tend) - now()) / 1000);
+    b.querySelector('em').style.width = `${Math.min(100, left / len * 100)}%`;
+    b.querySelector('small').textContent = `${Math.ceil(left)}초`;
+    b.classList.toggle('low', left <= Math.min(5, len / 3));
+  });
 }
 
 function stateOf(m) {
@@ -123,7 +129,7 @@ function draw() {
             ${s.leader_id === c.owner_id ? `<button class="btn primary" id="pf-begin">${icon('sword', 16)}<span>지금 시작하기</span></button>` : ''}` : ''}
         ${s.can_join ? `<button class="btn primary" id="pf-join" data-here="함께 싸우기">${icon('flag', 16)}<span>합류하기 · 탐색력 1</span></button>` : ''}
         <div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div>
-        ${fight ? `<div class="pf-turn ${s.my_turn ? 'mine' : ''}">${s.my_turn ? `${icon('sword', 15)}<b>내 차례입니다</b><span>행동을 고르면 바로 풀립니다</span>` : `${icon('hourglass', 15)}<b>${esc(cur?.name || '…')}의 차례</b><span>고르기를 기다리는 중</span>`}</div>${turnLine}
+        ${fight ? `<div class="pf-turn ${s.my_turn ? 'mine' : ''}">${s.my_turn ? `${icon('sword', 15)}<b>내 차례입니다</b><span>행동을 고르면 바로 풀립니다</span>` : `${icon('hourglass', 15)}<b>${esc(cur?.name || '…')}의 차례</b><span>고르기를 기다리는 중</span>`}${s.turn_len && s.turn_ends ? `<i class="pf-tbar" data-tend="${esc(s.turn_ends)}" data-tlen="${s.turn_len}"><span class="pf-tb"><em></em></span><small></small></i>` : ''}</div>${turnLine}
           <div class="intent lvl-${intent[2]}">${icon(intent[2] >= 2 ? 'flame' : 'eye', 18)}<div><b>다음 행동 · ${esc(intent[0])}</b><span>${esc(intent[1])}${tgt ? ` · 노리는 사람: <b>${esc(tgt.name)}</b>${s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)'}` : ''}</span></div></div>` : ''}
         ${s.well && !ended() ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
