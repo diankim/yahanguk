@@ -622,7 +622,7 @@ async function loadBeast() {
 }
 function subscribeBeast() {
   if (away || !beastIn) { bclear('chatbeast'); return; }
-  bgroup('chatbeast', [`beast:${beastIn}`], 'act', p => { window.dispatchEvent(new CustomEvent('yh-beast-act', { detail: p })); if (p?.k === 'chat' && p.m) addMsg(beastMsg(p.m)); if (p?.k === 'emote' && !p.quiet && p.en && !blocked.has(p.who)) addMsg({ id: 'em:' + p.who + ':' + (p.at || Date.now()), channel_type: 'beast', sender_id: p.who, sender_name: '', emote: true, content: BEAST.emoteLine(p.en, p.name, p.to_name), created_at: p.at || new Date().toISOString() }); }, l => { if (l) loadBeast(); });
+  bgroup('chatbeast', [`beast:${beastIn}`], 'act', p => { window.dispatchEvent(new CustomEvent('yh-beast-act', { detail: p })); if (p?.k === 'chat' && p.m) addMsg(beastMsg(p.m)); if (p?.k === 'emote' && p.en && !blocked.has(p.who)) addMsg({ id: 'em:' + p.who + ':' + (p.at || Date.now()), channel_type: 'beast', sender_id: p.who, sender_name: '', emote: true, content: BEAST.emoteLine(p.en, p.name, p.to_name), created_at: p.at || new Date().toISOString() }); }, l => { if (l) loadBeast(); });
 }
 export const beastChatOn = () => !!beastIn && !away;
 export function setBeastIn(r) {
