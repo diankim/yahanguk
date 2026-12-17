@@ -286,6 +286,8 @@ export function menuHtml(anchorBox, items) {
   return `<div class="wr-menu" style="left:${anchorBox.x}%;top:${anchorBox.y}%">${items.map(it => `<button type="button" class="btn small ${it.primary ? 'primary' : ''}" data-wrm="${esc(it.k)}" ${it.off ? 'disabled' : ''} ${it.tip ? `data-tip="${esc(it.tip)}"` : ''}>${it.label}</button>`).join('')}</div>`;
 }
 
+export const monsterPic = (cls = '') => `<svg class="${cls}" viewBox="0 4 40 36" aria-hidden="true">${ART.monster}</svg>`;
+
 export const WELL_TOP = `<svg class="wr-top" viewBox="0 0 200 150" aria-hidden="true">
   <ellipse class="wr-rim-out" cx="100" cy="92" rx="80" ry="44"/><ellipse class="wr-rim" cx="100" cy="88" rx="70" ry="38"/>
   <ellipse class="wr-pit" cx="100" cy="88" rx="50" ry="26"/><g class="wr-ripple"><ellipse cx="100" cy="92" rx="12" ry="5"/><ellipse cx="100" cy="92" rx="12" ry="5"/></g>

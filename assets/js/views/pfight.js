@@ -9,7 +9,7 @@ import { clearFightNotes } from '../settings.js';
 import { fightFx } from '../inkfx.js';
 import { helpLine } from '../tips.js';
 import { WELL } from '../rules.js';
-import { toolCard, wellFx, roomHtml } from './wellroom.js';
+import { toolCard, wellFx, roomHtml, monsterPic } from './wellroom.js';
 import { bgroup, bclear } from '../rtb.js';
 
 const OUT = { won: '이김', down: '쓰러짐', fled: '달아남', gone: '빠짐', done: '끝' };
@@ -129,6 +129,7 @@ function draw() {
         ${s.status === 'gather' ? `<p class="raid-time">${icon('hourglass', 14)} <b data-until="${esc(s.gather_ends)}">…</b> 뒤 시작 · 같은 곳의 파티원이 합류할 수 있습니다(4명까지 · 탐색력 1)</p>
             ${s.leader_id === c.owner_id ? `<button class="btn primary" id="pf-begin">${icon('sword', 16)}<span>지금 시작하기</span></button>` : ''}` : ''}
         ${s.can_join ? `<button class="btn primary" id="pf-join" data-here="함께 싸우기">${icon('flag', 16)}<span>합류하기 · 탐색력 1</span></button>` : ''}
+        ${s.well && fight ? `<div class="pf-bosspic ${s.well.boss ? 'big' : ''}">${monsterPic()}</div>` : ''}
         <div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${esc(s.monster || '요괴')}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div>
         ${s.well && fight ? gmHtml(s.well) : ''}
         ${fight && !playing ? turnHtml : ''}
