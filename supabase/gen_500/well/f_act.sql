@@ -646,7 +646,7 @@ begin
         if not hand ? (p_arg ->> 'drop') then raise exception '버릴 도구가 손에 없습니다.'; end if;
         hand := (select coalesce(jsonb_agg(x order by o), '[]'::jsonb) from jsonb_array_elements_text(hand) with ordinality z(x, o) where o <> (select min(o2) from jsonb_array_elements_text(hand) with ordinality z2(x2, o2) where x2 = p_arg ->> 'drop'));
       end if;
-      if jsonb_array_length(hand) >= (ru ->> 'slots')::int then raise exception '도구 칸 %개가 찼습니다. 버릴 도구를 고르세요.', ru ->> 'slots'; end if;
+      if not hand ? k and (select count(distinct h) from jsonb_array_elements_text(hand) h) >= (ru ->> 'slots')::int then raise exception '도구 칸 %개가 찼습니다. 버릴 도구를 고르세요.', ru ->> 'slots'; end if;
       if (select count(*) from jsonb_array_elements_text(hand) h where h = k) >= (ru ->> 'stack')::int then raise exception '같은 도구는 %개까지 들 수 있습니다. 하나를 버리거나 다른 도구를 고르세요.', ru ->> 'stack'; end if;
       hand := hand || to_jsonb(k);
       insert into public.world_well_state(owner_id) values (p_uid) on conflict do nothing;
@@ -669,7 +669,7 @@ begin
       if not hand ? (p_arg ->> 'drop') then raise exception '버릴 도구가 손에 없습니다.'; end if;
       hand := (select coalesce(jsonb_agg(x order by o), '[]'::jsonb) from jsonb_array_elements_text(hand) with ordinality z(x, o) where o <> (select min(o2) from jsonb_array_elements_text(hand) with ordinality z2(x2, o2) where x2 = p_arg ->> 'drop'));
     end if;
-    if jsonb_array_length(hand) >= (ru ->> 'slots')::int then raise exception '도구 칸이 찼습니다. 버릴 도구를 고르세요.'; end if;
+    if not hand ? (p_arg ->> 'take') and (select count(distinct h) from jsonb_array_elements_text(hand) h) >= (ru ->> 'slots')::int then raise exception '도구 칸이 찼습니다. 버릴 도구를 고르세요.'; end if;
     if (select count(*) from jsonb_array_elements_text(hand) h where h = p_arg ->> 'take') >= (ru ->> 'stack')::int then raise exception '같은 도구는 %개까지 들 수 있습니다.', ru ->> 'stack'; end if;
     update public.world_bijang_members set well = well || jsonb_build_object('hand', hand || to_jsonb(p_arg ->> 'take'), 'swapped', true) where run_id = p_run and owner_id = p_uid;
     return;

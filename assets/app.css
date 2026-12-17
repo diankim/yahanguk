@@ -4452,6 +4452,7 @@ b.dried { color: #c98a2b; }
 .wr-menu .btn { justify-content: flex-start; gap: 6px; min-height: 38px; }
 .wr-tool { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 64px; padding: 6px 4px 5px; background: var(--surface-2); border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); color: var(--text); cursor: pointer; }
 .wr-tool .wr-ti { color: var(--gold); }
+.wr-tool .wr-tn { position: absolute; top: 2px; left: 3px; font-style: normal; font-size: calc(11px * var(--fz, 1)); font-weight: 800; color: var(--text); line-height: 1; }
 .wr-tool .wr-tq { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); font-style: normal; font-size: 10px; font-weight: 700; color: var(--muted); background: var(--surface); cursor: help; }
 .wr-tool b { font-size: calc(11.5px * var(--fz, 1)); font-weight: 600; line-height: 1.15; text-align: center; word-break: keep-all; }
 .wr-tool small { padding: 0 5px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: calc(9.5px * var(--fz, 1)); line-height: 1.5; }

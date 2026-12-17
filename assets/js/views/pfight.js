@@ -10,7 +10,7 @@ import { fightFx } from '../inkfx.js';
 import { helpLine } from '../tips.js';
 import { WELL } from '../rules.js';
 import { GAMEDATA } from '../gamedata.js';
-import { toolCard, wellFx, roomHtml, monsterPic } from './wellroom.js';
+import { toolCard, handGroups, wellFx, roomHtml, monsterPic } from './wellroom.js';
 import { bgroup, bclear } from '../rtb.js';
 import { sceneBg } from '../scenery.js';
 
@@ -210,7 +210,7 @@ function wellBand(w) {
     ${(w.mechs || []).length || (w.tangles || []).length ? `<div class="wr-chips static">${(w.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}</span>`).join('')}${(w.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`).join('')}</div>` : ''}
     ${(w.due || []).map(d => `<p class="wl-due">${icon('bolt', 14)}<span>${esc(d.text)}</span></p>`).join('')}
     ${(w.adds || []).length ? `<p class="wl-adds">${icon('bolt', 14)}<span>${(w.adds || []).map(x => `${esc(x.name)} ${x.h}/${x.hp}`).join(' · ')}</span></p>` : ''}
-    <div class="wr-hand-row">${(w.hand || []).map(t => toolCard(t, 'wlu', { off: t.used, tag: w.arm?.[t.k] ? '준비됨' : '' })).join('')}
+    <div class="wr-hand-row">${handGroups(w.hand).map(({ t, n }) => toolCard(t, 'wlu', { n, off: t.used, tag: w.arm?.[t.k] ? '준비됨' : '' })).join('')}
       ${(w.sp || []).map(x => `<button type="button" class="wr-tool" data-wlsp="${esc(x.k)}" data-tip="${esc(x.tip || '')}">${icon(SP_ICON[x.k] || 'spark', 22)}<b>${esc(x.name)}</b></button>`).join('')}</div></div>`;
 }
 

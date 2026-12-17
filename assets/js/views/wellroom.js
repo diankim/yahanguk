@@ -30,17 +30,23 @@ export const toolIcon = (k, size = 22) => `<svg class="ico wr-ti" width="${size}
 const useTag = t => WELL.tool(t.k ?? t).use === 'floor' ? (t.used ? '이 층에 씀' : '층마다') : '한 번';
 const toolTip = t => { const d = WELL.tool(t.k ?? t); return `${d.name}\n${d.desc || ''}\n${d.use === 'floor' ? '층마다 한 번 씁니다' : '한 번 쓰면 사라집니다'}`; };
 
+export function handGroups(hand) {
+  const g = new Map();
+  for (const t of hand || []) { const k = t.k ?? t; if (g.has(k)) g.get(k).n++; else g.set(k, { t, n: 1 }); }
+  return [...g.values()];
+}
+
 export function toolCard(t, key, opts = {}) {
   const k = t.k ?? t, d = WELL.tool(k);
   return `<button type="button" class="wr-tool ${opts.on ? 'on' : ''} ${t.used ? 'used' : ''}" data-${key}="${esc(k)}" ${opts.off ? 'disabled' : ''} title="${esc(toolTip(t))}" aria-label="${esc(d.name)}">
-    ${toolIcon(k)}<b>${esc(d.name)}</b>${opts.noUse ? '' : `<small>${opts.tag || useTag(t)}</small>`}<i class="wr-tq" data-tip="${esc(toolTip(t))}">?</i></button>`;
+    ${toolIcon(k)}<b>${esc(d.name)}</b>${opts.noUse ? '' : `<small>${opts.tag || useTag(t)}</small>`}<i class="wr-tq" data-tip="${esc(toolTip(t))}">?</i>${opts.n > 1 ? `<em class="wr-tn">×${opts.n}</em>` : ''}</button>`;
 }
 
 export function handHtml(me, s, opts = {}) {
-  const hand = me.hand || [], slots = R.slots || 5, aura = me.aura || 0, max = R.aura?.max || 5;
+  const hand = handGroups(me.hand), slots = R.slots || 5, aura = me.aura || 0, max = R.aura?.max || 5;
   const burnable = (s.mechs || []).filter(m => !m.off && m.name !== '???');
   const cells = [];
-  for (let i = 0; i < slots; i++) cells.push(hand[i] ? toolCard(hand[i], 'use') : '<span class="wr-tool empty" aria-hidden="true"></span>');
+  for (let i = 0; i < slots; i++) cells.push(hand[i] ? toolCard(hand[i].t, 'use', { n: hand[i].n }) : '<span class="wr-tool empty" aria-hidden="true"></span>');
   return `<div class="wr-hand">
     <div class="wr-hand-row">${cells.join('')}</div>
     <div class="wr-aura"><span class="wr-aura-l" data-tip="${esc(`우물 기운 ${aura}겹\n${WELL.aura}`)}">${opts.flame}</span><span class="wr-pips" data-tip="${esc(`우물 기운 ${aura}겹\n${WELL.aura}`)}">${Array.from({ length: max }, (_, i) => `<i class="${i < aura ? 'on' : ''} ${i < (R.aura?.burn || 3) ? 'burn' : ''}"></i>`).join('')}</span><b>${aura}</b>
@@ -271,7 +277,7 @@ function popHtml(s, ui) {
   const me = s.me || {};
   if (!ui.open) return '';
   if ((s.phase === 'chest' || s.phase === 'pick') && me.offer) {
-    const full = (me.hand || []).length >= R.slots;
+    const full = handGroups(me.hand).length >= R.slots;
     return `<div class="wr-pop"><p>하나 고르기${full ? ' · 손이 차면 하나를 버림' : ''}</p><div class="wr-pop-row">${me.offer.map(t => toolCard(t, 'offer')).join('')}</div>
       <button type="button" class="btn small" id="wl-pass">고르지 않기</button></div>`;
   }
