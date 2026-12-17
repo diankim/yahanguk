@@ -1,4 +1,4 @@
-import { makeRoom, pack } from './render.js';
+import { makeRoom, pack, ZU } from './render.js';
 import { drawScene, sceneTint, sceneLights, landOf } from './scenery.js';
 import { drawAvatar } from './avatarsprite.js';
 import { drawPet, drawEffect } from './petsprite.js';
@@ -14,7 +14,7 @@ const ITEMS = L.map(([k, x, y]) => ({ k, x, y, r: 0 }));
 const LIT = { b_stall4: [1, 1, 22], b_table: [1, 1, 14], b_tent1: [1.6, 2.2, 6], b_tent2: [1.6, 2.2, 6] };
 export const SPOTS = {
   head: [[2.6, 2.4], [1.4, 2.6], [3.2, 1.4], [2.2, 3.4]],
-  brush: [[4.6, 2.4], [5.6, 1.8], [5.2, 3.2]],
+  brush: [[4.0, 1.05, .14], [4.6, 2.4], [5.6, 1.8], [5.2, 3.2]],
   fire: [[5.36, 5.57], [3.50, 6.65], [1.64, 5.57], [1.64, 3.42], [3.50, 2.35], [5.36, 3.42]],
   table: [[8.4, 8.2], [9.6, 8.2], [8.2, 6.4], [9.6, 6.4]],
   bench: [[7.17, 12.68], [8.24, 12.66]],
@@ -23,6 +23,33 @@ export const SPOTS = {
   walk: [[9.8, 5.6], [8.4, 9.4], [10.2, 13.4], [2.4, 7.6], [10.4, 5.6], [11, 14.6], [7.4, 9.4], [11.4, 11.6]]
 };
 const KIDS = [[1.3, 10.3], [2.8, 11], [3.6, 10.2], [1.6, 12.1], [3.3, 12.2], [4.6, 14.6], [2.6, 14.7], [4.8, 11.2]];
+const KID_GO = [[1.3, 10.3], [2.8, 11], [3.6, 10.2], [4.8, 11.2], [1.6, 12.1], [2.2, 11.6], [3.8, 11.4]], KID_BED = [[3.5, 13.5], [4.5, 12.5], [2.5, 13.5]];
+export function kidsInit(pets, old = []) {
+  return pets.map((p, i) => { const o = old.find(k => k.p.pet === p.pet && k.p.owner === p.owner && !k.used); if (o) { o.used = true; o.p = p; return o; } const [x, y] = KIDS[i % KIDS.length]; return { p, x, y, path: [], st: 'idle', next: 'idle', wait: 8 + Math.random() * 40, f: Math.floor(Math.random() * 60), flip: i % 2 === 1 }; }).map(k => { delete k.used; return k; });
+}
+export function kidsTick(kids) {
+  for (const k of kids) {
+    k.f++;
+    if (k.path.length) {
+      const [tx, ty] = k.path[0], dx = tx - k.x, dy = ty - k.y, d = Math.hypot(dx, dy), sp = 0.045;
+      if (d <= sp) { k.x = tx; k.y = ty; k.path.shift(); if (!k.path.length) { k.st = k.next; k.wait = k.st === 'sleep' ? 160 + Math.random() * 200 : 25 + Math.random() * 70; } }
+      else { k.x += dx / d * sp; k.y += dy / d * sp; k.flip = (dx - dy) < 0; k.st = 'walk'; }
+      continue;
+    }
+    if (--k.wait > 0) continue;
+    const sleep = Math.random() < 0.15, list = sleep ? KID_BED : KID_GO, t = list[Math.floor(Math.random() * list.length)];
+    k.path = [[t[0] + (Math.random() - .5) * .4, t[1] + (Math.random() - .5) * .4]]; k.next = sleep ? 'sleep' : 'idle';
+  }
+}
+export function paintKids(ctx, phase, wx, kids) {
+  const tint = sceneTint(phase, wx, false), memo = new Map();
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  const put = (x, y, v) => { let c = memo.get(v); if (!c) { const t = tint([v & 255, (v >>> 8) & 255, (v >>> 16) & 255]); c = `rgb(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])})`; memo.set(v, c); } ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
+  for (const k of [...kids].sort((a, b) => a.x + a.y - b.x - b.y)) {
+    const [sx, sy] = iso(k.x, k.y), fr = k.st === 'walk' ? (Math.floor(k.f / 4) % 2 ? 'step' : 'idle') : k.st === 'sleep' ? 'sleep' : (k.f % 70 < 3 ? 'blink' : 'idle');
+    drawPet(put, k.p.pet, !!k.p.adult, fr, Math.round(sx), Math.round(sy) + 2, k.flip, k.p.skin);
+  }
+}
 export const iso = (gx, gy) => { const [sx, sy] = room.iso(gx, gy); return [sx + W / 2 - room.O.x - CROP.x, sy + OY - room.O.y - CROP.y]; };
 
 let beastImg = null;
@@ -45,8 +72,8 @@ export function placeFolks(list, seatOf) {
     let seat = SPOTS[seatOf(f)] ? seatOf(f) : 'walk';
     if ((used[seat] ?? -1) + 1 >= SPOTS[seat].length && seat !== 'walk') seat = 'walk';
     const arr = SPOTS[seat], i = used[seat] = (used[seat] ?? -1) + 1;
-    const [x, y] = arr[i % arr.length], ring = Math.floor(i / arr.length), a = ring * 2.1;
-    out.push({ f, seat, i, x: x + (ring ? Math.cos(a) * .7 : 0), y: y + (ring ? Math.sin(a) * .7 : 0) });
+    const [x, y, z = 0] = arr[i % arr.length], ring = Math.floor(i / arr.length), a = ring * 2.1;
+    out.push({ f, seat, i, x: x + (ring ? Math.cos(a) * .7 : 0), y: y + (ring ? Math.sin(a) * .7 : 0), z: ring ? 0 : z });
   }
   return out;
 }
@@ -107,8 +134,9 @@ export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [], l
   const night = phase !== 'day', tint = sceneTint(phase, wx, true), ox = W / 2 - room.O.x, oy = OY - room.O.y;
   const data = new Uint8ClampedArray(background(phase, wx, landOf(land)));
   const extra = [
-    ...folks.map(p => ({ x: p.x, y: p.y, draw: c => { const [sx, sy] = c.iso(p.x + .5, p.y + .5), X = Math.round(sx), Y = Math.round(sy) + 4; if (p.seat === 'onsen') return bathe(c.put, p, X, Y); if (p.seat === 'bench') return; drawAvatar(c.put, p.f.look, p.frame || 'stand', X, Y, !!p.flip, p.f.job); } })),
+    ...folks.map(p => ({ x: p.x, y: p.y, draw: c => { const [sx, sy] = c.iso(p.x + .5, p.y + .5, (p.z || 0) * ZU), X = Math.round(sx), Y = Math.round(sy) + 4; if (p.seat === 'onsen') return bathe(c.put, p, X, Y); if (p.seat === 'bench') return; drawAvatar(c.put, p.f.look, p.frame || 'stand', X, Y, !!p.flip, p.f.job); } })),
     ...pets.map((p, i) => { const [x, y] = KIDS[i % KIDS.length]; return { x, y, draw: c => { const [sx, sy] = c.iso(x, y); drawPet(c.put, p.pet, !!p.adult, 'idle', sx, sy + 2, i % 2 === 1, p.skin); } }; })];
+
   const A = room.render({ paper: 'p', ground: 'g', items: ITEMS, wall: [] }, { pets: extra });
   if (!bare) bare = room.render({ paper: 'p', ground: 'g', items: [], wall: [] }).data;
   const glow = [];
@@ -157,9 +185,10 @@ function hotMask(key) {
   }
   const r = { m, edge }; hotCache.set(key, r); return r;
 }
+const HOT_ORDER = Object.keys(HOT_ITEMS).sort((a, b) => Math.max(...ITEMS.filter(i => HOT_ITEMS[b].includes(i.k)).map(i => i.x + i.y + (SHELTER[i.k].W || 1) + (SHELTER[i.k].D || 1))) - Math.max(...ITEMS.filter(i => HOT_ITEMS[a].includes(i.k)).map(i => i.x + i.y + (SHELTER[i.k].W || 1) + (SHELTER[i.k].D || 1))));
 export function hotAt(x, y) {
   x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= CROP.w || y >= CROP.h) return null;
-  for (const k of Object.keys(HOT_ITEMS)) { const h = hotMask(k); if (h && h.m[y * CROP.w + x]) return k; }
+  for (const k of HOT_ORDER) { const h = hotMask(k); if (h && h.m[y * CROP.w + x]) return k; }
   return null;
 }
 export function paintHot(ctx, key) {

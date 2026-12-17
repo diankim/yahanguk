@@ -9,7 +9,7 @@ import { beastChatOn } from '../chat.js';
 import { openItemPick, pickRows, listFilterHtml, bindListFilter } from './itempick.js';
 import { registerDesigns } from '../housing/avatarsprite.js';
 import { PETS, petImage } from '../housing/petsprite.js';
-import { loadBeast, paintShelter, paintLie, LIE, placeFolks, iso, CROP, paintHot, hotAt, paintSteam } from '../housing/shelter.js';
+import { loadBeast, paintShelter, paintLie, LIE, placeFolks, iso, CROP, paintHot, hotAt, paintSteam, kidsInit, kidsTick, paintKids } from '../housing/shelter.js';
 
 const PH = { dawn: 'dawn', noon: 'day', dusk: 'dusk', night: 'night' };
 const WX = { clear: 'clear', cloudy: 'cloudy', rain: 'rain', drizzle: 'drizzle', fog: 'fog', snow: 'snow', wind: 'wind', bloodmist: 'blood' };
@@ -35,7 +35,7 @@ function listen() {
   if (!snap?.open || beastChatOn()) { bclear('beast'); return; }
   if (snap.round !== round) { round = snap.round; bgroup('beast', [`beast:${round}`], 'act', onAct, l => { if (l) soonReload(500); }); }
 }
-export function destroy() { window.removeEventListener('yh-beast-act', onRelay); window.removeEventListener('yh-beast-say', onSay); window.removeEventListener('yh-beast-in', onIn); document.removeEventListener('visibilitychange', onVis); bclear('beast'); clearTimeout(paintT); paintT = null; round = 0; clearTimeout(reloadT); clearTimeout(fxT); el = null; cv = null; }
+export function destroy() { window.removeEventListener('yh-beast-act', onRelay); window.removeEventListener('yh-beast-say', onSay); window.removeEventListener('yh-beast-in', onIn); document.removeEventListener('visibilitychange', onVis); bclear('beast'); clearTimeout(paintT); paintT = null; round = 0; clearTimeout(reloadT); clearTimeout(fxT); clearTimeout(kidT); kidT = null; kids = []; el = null; cv = null; }
 
 const head = (sub = '', more = '', act = '') => `<div class="view-head"><div><p class="eyebrow">${icon('map', 14)} 큰 짐승${sub ? ` · ${esc(sub)}` : ''}</p><h1 class="bs-title">등 위 쉼터${helpQ([BEAST.tip(snap?.rules), more].filter(Boolean).join(' '), '쉼터 안내')}</h1></div>${act ? `<div class="head-actions">${act}</div>` : ''}</div>`;
 
@@ -95,6 +95,19 @@ function folkAt(px, py, r = 1) {
 
 function seatOf(f) { return snap.seats?.[f.id] || 'walk'; }
 
+let kids = [], kidT = null, kidEnv = null;
+function kidsGo(phase, wx) {
+  kids = kidsInit(snap.kinder || [], kids); kidEnv = [phase, wx];
+  const kc = cv?.parentNode?.querySelector('.bs-kid'); if (kc && !kids.length) kc.getContext('2d').clearRect(0, 0, kc.width, kc.height);
+  if (kidT || !kids.length) return;
+  const tick = () => {
+    const kc = cv?.parentNode?.querySelector('.bs-kid');
+    if (!kc || !kc.isConnected || !kids.length) { kidT = null; return; }
+    if (!document.hidden) try { kidsTick(kids); paintKids(kc.getContext('2d'), kidEnv[0], kidEnv[1], kids); } catch (e) { console.error(e); kidT = null; return; }
+    kidT = setTimeout(tick, 110);
+  };
+  tick();
+}
 let steamT = null, steamEnv = null;
 function steamGo(phase, wx) {
   steamEnv = [phase, wx]; if (steamT) return;
@@ -114,8 +127,8 @@ function paint() {
   fx = fx.filter(e => e.until > Date.now()).slice(-8);
   spots = placeFolks(snap.folks?.list || [], seatOf);
   const phase = PH[store.env?.phase?.key] || 'dusk', wx = WX[store.env?.weather?.key] || 'clear';
-  steamGo(phase, wx);
-  try { paintShelter(cv.getContext('2d'), phase, wx, { folks: spots, pets: snap.kinder || [], fx, land: snap.land }); const lc = cv.parentNode?.querySelector('.bs-lie'); if (lc) paintLie(lc.getContext('2d'), phase, wx, spots); } catch (e) { console.error(e); }
+  steamGo(phase, wx); kidsGo(phase, wx);
+  try { paintShelter(cv.getContext('2d'), phase, wx, { folks: spots, pets: [], fx, land: snap.land }); const lc = cv.parentNode?.querySelector('.bs-lie'); if (lc) paintLie(lc.getContext('2d'), phase, wx, spots); } catch (e) { console.error(e); }
   paintTags();
   clearTimeout(fxT); if (fx.length) fxT = setTimeout(paint, Math.max(200, Math.min(...fx.map(e => e.until)) - Date.now()));
 }
@@ -123,12 +136,12 @@ function paint() {
 function sayBubble(who, text) { const s = spots.find(x => x.f.id === who || (who === store.user?.id && x.f.me)); if (s && text) bubble(s, text.length > 40 ? text.slice(0, 39) + '…' : text, 'say'); }
 function paintTags() {
   const tags = $('.bs-tags', el); if (!tags) return;
-  tags.innerHTML = spots.filter(s => s.f.me || s.f.id === target).map(s => { const [x, y] = iso(s.x + .5, s.y + .5); return `<span class="scene-nm${s.f.me ? ' me' : ' cp'}" style="left:${(x / CROP.w * 100).toFixed(2)}%;top:${((y - 44) / CROP.h * 100).toFixed(2)}%">${s.f.me ? '나' : esc(s.f.name)}</span>`; }).join('') + bubsHtml();
+  tags.innerHTML = spots.filter(s => s.f.me || s.f.id === target).map(s => { const [x, y] = iso(s.x + .5, s.y + .5); return `<span class="scene-nm${s.f.me ? ' me' : ' cp'}" style="left:${(x / CROP.w * 100).toFixed(2)}%;top:${((y - 32) / CROP.h * 100).toFixed(2)}%">${s.f.me ? '나' : esc(s.f.name)}</span>`; }).join('') + bubsHtml();
 }
 let bubs = [];
 function bubsHtml() {
   const now = Date.now(); bubs = bubs.filter(b => b.until > now);
-  return bubs.map(b => { const s = spots.find(x => x.f.id === b.who) || b.s; const [x, y] = iso(s.x + .5, s.y + .5); return `<span class="bs-bub${b.kind ? ' ' + b.kind : ''}" style="left:${(x / CROP.w * 100).toFixed(2)}%;top:${((y - 60) / CROP.h * 100).toFixed(2)}%">${esc(b.text)}</span>`; }).join('');
+  return bubs.map(b => { const s = spots.find(x => x.f.id === b.who) || b.s; const [x, y] = iso(s.x + .5, s.y + .5); return `<span class="bs-bub${b.kind ? ' ' + b.kind : ''}" style="left:${(x / CROP.w * 100).toFixed(2)}%;top:${((y - 32) / CROP.h * 100).toFixed(2)}%">${esc(b.text)}</span>`; }).join('');
 }
 function bubble(s, text, kind = '') {
   if (!text) return;
@@ -163,7 +176,7 @@ function section(key) {
   }
   if (key === 'kinder') {
     const k = me.kinder;
-    return k ? (k.ready ? `<button class="btn small primary" data-bs="kinder_take">${esc(BEAST.kinderTake(PETS[k.pet]?.name))}</button>` : `<p class="small">${esc(BEAST.kinderWait(PETS[k.pet]?.name, untilText(k.until)))}</p>`)
+    return k ? (k.ready ? `<button class="btn small primary" data-bs="kinder_take">${esc(BEAST.kinderTake(k.nick || PETS[k.pet]?.name))}</button>` : `<p class="small">${esc(BEAST.kinderWait(k.nick || PETS[k.pet]?.name, untilText(k.until)))}</p>`)
       : `<button class="btn small primary" data-bs="kinder_put" ${snap.here && me.kinder_left > 0 ? '' : 'disabled'} data-here="동무 맡기기">${esc(BEAST.kinderPut(r.kinder?.cost))}</button> <span class="muted small">${esc(BEAST.kinderLeft(me.kinder_left))}</span>`;
   }
   if (key === 'stall') {
@@ -178,6 +191,7 @@ function section(key) {
 const POPS = { feed: () => BEAST.careTitle, kinder: () => BEAST.kinderTitle, stall: () => BEAST.stallTitle };
 const POP_HELP = { feed: () => BEAST.careTip, kinder: () => BEAST.kinderNote(snap.rules?.kinder), stall: () => BEAST.stallNote(snap.stalls, snap.rules?.stall) };
 let pop = null;
+function pinNear(x, y, r) { let best = null, bd = r * r; for (const [k, [gx, gy]] of Object.entries(HOTS)) { const [px, py] = iso(gx, gy), d = (px - x) ** 2 + (py - y) ** 2; if (d < bd) { bd = d; best = k; } } return best; }
 function openPop(key) {
   const sk = POPS[key] ? key : 'seat:' + key, title = POPS[key] ? POPS[key]() : (snap.rules?.seats?.[key] || key);
   const lay = openLayer({ title, body: `<div class="bs-pop">${POP_HELP[key] ? `<p class="muted small">${esc(POP_HELP[key]())}</p>` : ''}<div class="bs-pop-in">${section(sk)}</div></div>` });
@@ -195,7 +209,7 @@ function draw() {
   const where = `${BEAST.where(snap.region_name, untilText(snap.leave_at))}${snap.mirror_name ? ' ' + BEAST.mirrorLine(snap.mirror_name) : ''}`;
   el.innerHTML = head(snap.region_name, [snap.here ? '' : BEAST.far, BEAST.nextLine((snap.next || []).map(x => x.name || nameOf(x))), BEAST.hotTip].filter(Boolean).join(' '), snap.here ? (me.inside ? `<button class="btn small danger keep-label" data-bs="leave" title="${esc(BEAST.leaveTip)}">${icon('back', 15)}<span>${esc(BEAST.leave)}</span></button>` : `<button class="btn small primary keep-label" data-bs="enter" title="${esc(BEAST.enterTip)}">${icon('route', 15)}<span>${esc(BEAST.enter)}</span></button>`) : '') + `
     <div class="bs-wrap">
-      <div class="bs-scene${zoomOn() ? ' zoom' : ''}" style="${zoomStyle()}"><div class="bs-zoom"><canvas width="${CROP.w}" height="${CROP.h}"></canvas><canvas class="bs-lie" width="${CROP.w * LIE.sub}" height="${CROP.h * LIE.sub}"></canvas><canvas class="bs-steam" width="${CROP.w}" height="${CROP.h}"></canvas><canvas class="bs-hl" width="${CROP.w}" height="${CROP.h}"></canvas><div class="bs-tags"></div><div class="bs-hots">${hots}</div></div><div class="hs-zoom bs-zbtn"><button type="button" class="icon-btn" data-bz="in" aria-label="크게" title="크게">${icon('plus', 16)}</button><button type="button" class="icon-btn" data-bz="out" aria-label="작게" title="작게">${icon('minus', 16)}</button><button type="button" class="icon-btn" data-bz="fit" aria-label="처음 배율" title="처음 배율">${icon('refresh', 16)}</button></div></div>
+      <div class="bs-scene${zoomOn() ? ' zoom' : ''}" style="${zoomStyle()}"><div class="bs-zoom"><canvas width="${CROP.w}" height="${CROP.h}"></canvas><canvas class="bs-lie" width="${CROP.w * LIE.sub}" height="${CROP.h * LIE.sub}"></canvas><canvas class="bs-kid" width="${CROP.w}" height="${CROP.h}"></canvas><canvas class="bs-steam" width="${CROP.w}" height="${CROP.h}"></canvas><canvas class="bs-hl" width="${CROP.w}" height="${CROP.h}"></canvas><div class="bs-tags"></div><div class="bs-hots">${hots}</div></div><div class="hs-zoom bs-zbtn"><button type="button" class="icon-btn" data-bz="in" aria-label="크게" title="크게">${icon('plus', 16)}</button><button type="button" class="icon-btn" data-bz="out" aria-label="작게" title="작게">${icon('minus', 16)}</button><button type="button" class="icon-btn" data-bz="fit" aria-label="처음 배율" title="처음 배율">${icon('refresh', 16)}</button></div></div>
       <div class="bs-bar">
         <span class="bs-where">${esc(where)}</span>
         ${snap.here ? '' : `<button class="btn small" data-bs-map="${esc(snap.region)}">${esc(BEAST.toMap)}</button>`}
@@ -223,7 +237,7 @@ function draw() {
     zm.addEventListener('mouseleave', () => set(null));
   }
   if (zm) bindView($('.bs-scene', el), zm);
-  if (zm) zm.addEventListener('click', e => { const p = at(e), who = folkAt(...p); if (who) { e.stopPropagation(); return openEmotePop(who); } if (e.target.closest('[data-bs-hot]') || !fine) return; const k = hotAt(...p); if (k) openPop(k); });
+  if (zm) zm.addEventListener('click', e => { const p = at(e), who = folkAt(...p); if (who) { e.stopPropagation(); return openEmotePop(who); } const k = hotAt(...p) || (!fine && pinNear(p[0], p[1], 16 * p[2])); if (k) openPop(k); });
   if (hl) $$('.bs-hot', el).forEach(b => { b.addEventListener('focus', () => paintHot(hl, b.dataset.bsHot)); b.addEventListener('blur', () => paintHot(hl, null)); });
   if (pop && !pop.lay.isConnected) pop = null;
   if (pop) { const box = $('.bs-pop-in', pop.lay); if (box) box.innerHTML = section(pop.key); }
@@ -241,7 +255,7 @@ function bzApply(sc, zm) {
   bz.tx = w <= W ? (W - w) / 2 - ol : Math.min(-ol, Math.max(W - w - ol, bz.tx));
   bz.ty = h <= H ? (H - h) / 2 - ot : Math.min(-ot, Math.max(H - h - ot, bz.ty));
   if (bz.z === 1 && w >= W) { bz.tx = Math.min(-ol, Math.max(W - w - ol, bz.tx)); }
-  zm.style.setProperty('--bzi', String(1 / bz.z));
+  zm.style.setProperty('--bzi', String(1 / bz.z)); zm.style.setProperty('--bzn', String(Math.pow(bz.z, -0.45)));
   zm.style.transformOrigin = '0 0'; zm.style.transform = bz.z === 1 && !bz.tx && !bz.ty ? '' : `translate(${bz.tx}px, ${bz.ty}px) scale(${bz.z})`;
   sc.querySelectorAll('[data-bz]').forEach(b => { b.disabled = b.dataset.bz === 'in' ? bz.z >= 4 - 1e-6 : b.dataset.bz === 'out' ? bz.z <= zmin + 1e-6 : bz.z === 1 && !bz.tx && !bz.ty; });
 }
@@ -299,7 +313,7 @@ async function doAct(a, arg = {}, done) {
 async function onClick(e) {
   const t = e.target;
   if (t.closest('[data-bs-map]')) { const { focusRegion } = await import('./map.js'); focusRegion(t.closest('[data-bs-map]').dataset.bsMap); location.hash = '#/map'; return; }
-  const seat = t.closest('[data-bs-seat]'); if (seat) return doAct('seat', { seat: seat.dataset.bsSeat });
+  const seat = t.closest('[data-bs-seat]'); if (seat) { if (pop?.lay?.contains(seat)) { pop.lay.close?.(); pop = null; } return doAct('seat', { seat: seat.dataset.bsSeat }); }
   const em = t.closest('[data-bs-emote]');
   if (em) { const k = em.dataset.bsEmote; return doAct('emote', { key: k, to: null }, () => { const s = spots.find(x => x.f.me); if (s) { fx.push({ key: FX_OF(k), x: s.x, y: s.y, until: Date.now() + 2400 }); if (!snap.me?.quiet) bubble(s, BEAST.emoteLine(snap.rules?.emotes?.[k]?.name, s.f.name)); paint(); } }); }
   if (t.closest('[data-bs-topop]')) return target && openEmotePop(target);
@@ -309,7 +323,7 @@ async function onClick(e) {
   const by = t.closest('[data-bs-buy]'); if (by) return buyStall(by.dataset.bsBuy);
   const b = t.closest('[data-bs]'); if (!b) return;
   const a = b.dataset.bs;
-  if (a === 'kinder_take') return doAct(a, {}, r => toast(BEAST.kinderGot(PETS[r.pet]?.name, r.item_name), 'ok', 6000));
+  if (a === 'kinder_take') return doAct(a, {}, r => toast(BEAST.kinderGot(snap?.me?.kinder?.nick || PETS[r.pet]?.name, r.item_name), 'ok', 6000));
   if (a === 'stall_take') { if (!(await ask(BEAST.stallTakeAsk))) return; return doAct(a); }
   if (a === 'ride') { const rd = snap.ride, main = rd?.side === 'main'; if (!(await ask(BEAST.rideAsk(rd?.at === 'here' ? (main ? rd.mirror_name : rd.from_name) : (main ? snap.mirror_name : snap.region_name))))) return; if (busy) return; busy = true; try { const r = await act('world_beast_travel'); toast(BEAST.rideOk(r.location), 'ok'); } catch (er) { toast(er.message, 'error'); } finally { busy = false; } return reload(); }
   if (a === 'enter') { leftHere = false; return enter(); }

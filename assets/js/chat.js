@@ -432,7 +432,7 @@ function draw() {
     if (!store.partyId) { list.innerHTML = `<li class="chat-empty">파티에 가입하면 파티 채팅을 쓸 수 있습니다.</li>`; return; }
     rows = partyMsgs.filter(m => !blocked.has(m.sender_id)).map(m => ({ ...msgOf(m, me), who: m.sender_name || m.character_name }));
   } else {
-    rows = msgs.filter(m => m.channel_type === tabType() && !blocked.has(m.sender_id)).map(m => ({ sys: SYS_CHAT[m.sender_name] || null, up: m.sender_name === '구조 알림' && /일어났습니다/.test(m.content || ''), ...msgOf(m, me), to: m.channel_type === 'whisper' && m.sender_id === me }));
+    rows = msgs.filter(m => m.channel_type === tabType() && !blocked.has(m.sender_id)).map(m => ({ sys: m.emote ? { icon: 'heart', cls: 'emote' } : SYS_CHAT[m.sender_name] || null, up: m.sender_name === '구조 알림' && /일어났습니다/.test(m.content || ''), ...msgOf(m, me), to: m.channel_type === 'whisper' && m.sender_id === me }));
   }
   list.innerHTML = rows.length ? (tab in chanNew && !(tab === 'region' && beastIn) ? topNote(tab) : '') + rows.map((r, i) => msgRow(r, rows[i - 1])).join('')
     : `<li class="chat-empty">아직 메시지가 없습니다.</li>`;
@@ -622,7 +622,7 @@ async function loadBeast() {
 }
 function subscribeBeast() {
   if (away || !beastIn) { bclear('chatbeast'); return; }
-  bgroup('chatbeast', [`beast:${beastIn}`], 'act', p => { window.dispatchEvent(new CustomEvent('yh-beast-act', { detail: p })); if (p?.k === 'chat' && p.m) addMsg(beastMsg(p.m)); }, l => { if (l) loadBeast(); });
+  bgroup('chatbeast', [`beast:${beastIn}`], 'act', p => { window.dispatchEvent(new CustomEvent('yh-beast-act', { detail: p })); if (p?.k === 'chat' && p.m) addMsg(beastMsg(p.m)); if (p?.k === 'emote' && !p.quiet && p.en && !blocked.has(p.who)) addMsg({ id: 'em:' + p.who + ':' + (p.at || Date.now()), channel_type: 'beast', sender_id: p.who, sender_name: '', emote: true, content: BEAST.emoteLine(p.en, p.name, p.to_name), created_at: p.at || new Date().toISOString() }); }, l => { if (l) loadBeast(); });
 }
 export const beastChatOn = () => !!beastIn && !away;
 export function setBeastIn(r) {

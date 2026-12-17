@@ -170,7 +170,7 @@ begin
     'more', greatest(0, (select count(*) from public.world_beast_seats s where s.round = b.round and s.inside and s.at > now() - make_interval(mins => (ru ->> 'fresh_min')::int)) - (ru ->> 'show')::int),
     'me', jsonb_build_object('inside', public.world_beast_inside(uid), 'seat', (select s.seat from public.world_beast_seats s where s.owner_id = uid and s.round = b.round and public.world_beast_inside(uid)), 'quiet', coalesce((select s.quiet from public.world_beast_seats s where s.owner_id = uid), false),
       'fed', exists (select 1 from public.world_beast_feeds f where f.owner_id = uid and f.day = today),
-      'kinder', case when k.pet_id is not null then jsonb_build_object('pet', k.pet_id, 'until', k.until, 'ready', k.until <= now()) end,
+      'kinder', case when k.pet_id is not null then jsonb_build_object('pet', k.pet_id, 'until', k.until, 'ready', k.until <= now(), 'nick', (select nullif(p.nickname, '') from public.world_pets p where p.owner_id = uid and p.pet_id = k.pet_id)) end,
       'kinder_left', (ru -> 'kinder' ->> 'per_day')::int - case when k.day = today then k.n else 0 end, 'stall', st),
     'care', jsonb_build_object('total', tot, 'stage', (select count(*) - 1 from jsonb_array_elements_text(ru -> 'stages') x where x::int <= tot)),
     'kinder', (select coalesce(jsonb_agg(jsonb_build_object('pet', y.pet_id, 'skin', p.skin, 'adult', public.world_pet_look_adult(p.affinity, p.baby_look)) order by y.at desc), '[]'::jsonb)
@@ -257,7 +257,7 @@ begin
     update public.world_beast_seats set last_at = now(), last_key = it, last_to = to_id, emotes = emotes + 1, at = greatest(at, now() - interval '1 second'),
       min_at = case when min_at > now() - interval '1 minute' then min_at else now() end, min_n = case when min_at > now() - interval '1 minute' then min_n + 1 else 1 end where owner_id = uid;
     if not (s.last_key is not distinct from it and s.last_to is not distinct from to_id and s.last_at > now() - make_interval(secs => (ru ->> 'same_s')::int)) then
-      perform realtime.send(jsonb_build_object('k', 'emote', 'who', uid, 'key', it, 'to', to_id, 'quiet', s.quiet), 'act', 'beast:' || b.round, true);
+      perform realtime.send(jsonb_build_object('k', 'emote', 'who', uid, 'key', it, 'to', to_id, 'quiet', s.quiet, 'en', ru -> 'emotes' -> it ->> 'name', 'at', now(), 'name', (select c.character_name from public.world_characters c where c.owner_id = uid), 'to_name', (select c.character_name from public.world_characters c where c.owner_id = to_id)), 'act', 'beast:' || b.round, true);
     end if;
     if (s.emotes + 1) % 10 = 0 then perform public.world_title_award_check(uid, 'beast'); end if;
     return jsonb_build_object('ok', true, 'emotes', s.emotes + 1);
