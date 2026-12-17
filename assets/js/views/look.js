@@ -59,7 +59,19 @@ function accPad() {
     <button type="button" class="btn small ghost lk-pad-reset" data-lkmv="0,0" ${zero ? 'disabled' : ''}>${icon('refresh', 13)} 제자리</button></div></div>`;
 }
 
-let keyHooked = false, keyBody = null;
+function nudge(body) {
+  const t = TABS.find(x => x[0] === tab) || TABS[1], big = $('.lk-big', body);
+  if (!big) return lookTab(body);
+  big.src = avatarImage(wornLook(draft, t[0]), { scale: 6 });
+  $$('.lk-frames img', body).forEach((im, i) => { im.src = avatarImage(wornLook(draft, t[0]), { frame: ['stand', 'blink', 'walk'][i], scale: 2 }); });
+  const pad = $('.lk-accpos', body);
+  if (pad) { pad.outerHTML = accPad(); bindPad(body); }
+  const snap = lastSnap;
+  if (snap) { const dirty = !sameLook(fixLook(snap.look, snap.job), draft) || homeOn !== (snap.home_on !== false) || faceOn !== faceNow(); for (const id of ['#lk-reset', '#lk-save']) { const b = $(id, body); if (b) b.disabled = !dirty; } }
+}
+function bindPad(body) { $$('[data-lkmv]', body).forEach(b => b.onclick = () => { const [x, y] = b.dataset.lkmv.split(',').map(Number); setXY(x, y); nudge(body); }); }
+
+let keyHooked = false, keyBody = null, lastSnap = null;
 function hookKeys(body) {
   keyBody = body;
   if (keyHooked) return;
@@ -73,7 +85,7 @@ function hookKeys(body) {
     e.preventDefault();
     const [x, y] = draft[XY()] || [0, 0];
     setXY(x + d[0], y + d[1]);
-    lookTab(b);
+    nudge(b);
   });
 }
 
@@ -93,7 +105,7 @@ function hookDrag(body, img, cur) {
       setXY(nx, ny);
       img.src = avatarImage(wornLook(draft, cur), { scale: 6 });
     };
-    img.onpointerup = img.onpointercancel = () => { img.onpointermove = img.onpointerup = img.onpointercancel = null; img.classList.remove('lk-dragging'); if (last !== `${sx},${sy}`) lookTab(body); };
+    img.onpointerup = img.onpointercancel = () => { img.onpointermove = img.onpointerup = img.onpointercancel = null; img.classList.remove('lk-dragging'); if (last !== `${sx},${sy}`) nudge(body); };
   };
 }
 
@@ -131,6 +143,7 @@ export async function lookTab(body) {
   const snap = await load('world_avatar_get', undefined, { maxAge: 600000 });
   if (!snap) { body.innerHTML = errorBox('모습을 불러오지 못했습니다.'); return; }
   registerDesigns(snap.designs);
+  lastSnap = snap;
   if (!draft || draftOwner !== c.owner_id || draftJob !== snap.job) { draft = wearable(snap, snap.look); draftJob = snap.job; draftOwner = c.owner_id; homeOn = snap.home_on !== false; faceOn = faceNow(); }
   const dirty = !sameLook(fixLook(snap.look, snap.job), draft) || homeOn !== (snap.home_on !== false) || faceOn !== faceNow();
   const cur = TABS.find(t => t[0] === tab) || TABS[1];
@@ -157,7 +170,7 @@ export async function lookTab(body) {
   $$('[data-lktab]', body).forEach(b => b.onclick = () => { tab = b.dataset.lktab; lookTab(body); });
   hookKeys(body);
   hookDrag(body, $('.lk-big', body), cur[0]);
-  $$('[data-lkmv]', body).forEach(b => b.onclick = () => { const [x, y] = b.dataset.lkmv.split(',').map(Number); setXY(x, y); lookTab(body); });
+  bindPad(body);
   $$('[data-acck]', body).forEach(b => b.onclick = () => { accK = b.dataset.acck; lookTab(body); });
   $$('[data-lk]', body).forEach(b => b.onclick = () => {
     const k = b.dataset.lk, v = b.dataset.v;
