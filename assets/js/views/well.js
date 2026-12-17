@@ -324,7 +324,7 @@ function bind() {
     slide: b => run(b, () => a('slide')),
     rush: async b => { if (await ask(WELL.rushAsk(snap.next?.rush || 0), { title: '빠른 물길', ok: '물길 타기' })) run(b, () => a('rush')); },
     force: async b => { if (await ask('잠긴 문을 부숩니다. 문지기가 깨어나 싸움이 벌어집니다.', { title: '문 부수기', ok: '부수기', danger: true })) run(b, () => a('force')); },
-    key: async b => { b.classList.add('wr-digging'); await run(b, () => a('key')); b.classList.remove('wr-digging'); },
+    key: async b => { b.classList.add('wr-digging'); await run(b, () => a('key', { spot: +b.dataset.i })); b.classList.remove('wr-digging'); },
     fight: () => snap.fight?.mine && window.yahangGo('pfight', snap.fight.id),
     chest: async b => { const key = openKey(snap); if (seen(rid, key)) return; b.classList.add('open'); await wait(650); markSeen(rid, key); draw(); },
     wbox: async b => {

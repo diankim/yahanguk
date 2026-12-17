@@ -179,7 +179,8 @@ export function roomHtml(s, ui) {
   if (ph === 'lock') {
     const l = s.lock || {}, tries = l.tries || 0, max = l.max || 6;
     const spots = [['jar', [20, 160, 54, 76]], ['crack', [36, 68, 50, 54]], ['pebbles', [92, 196, 54, 48]], ['slab', [176, 202, 50, 44]], ['niche', [312, 70, 50, 54]], ['bucket', [318, 168, 56, 70]]].slice(0, max);
-    spots.forEach(([a, box], i) => objs.push(obj(`wr-search wr-s-${a} ${i < tries ? 'done' : ''}`, box, ART[a], `data-wr="key" ${tries >= max || i < tries ? 'disabled' : ''} data-tip="${esc(i < tries ? '이미 뒤졌다' : `뒤져 열쇠 조각 찾기 · 헛짚으면 체력 −${(s.num || R.num)?.key_dmg ?? 10}`)}"`, undefined, hot())));
+    const dug = i => Array.isArray(l.spots) ? l.spots.includes(i) : i < tries;
+    spots.forEach(([a, box], i) => objs.push(obj(`wr-search wr-s-${a} ${dug(i) ? 'done' : ''}`, box, ART[a], `data-wr="key" data-i="${i}" ${tries >= max || dug(i) ? 'disabled' : ''} data-tip="${esc(dug(i) ? '이미 뒤졌다' : `뒤져 열쇠 조각 찾기 · 헛짚으면 체력 −${(s.num || R.num)?.key_dmg ?? 10}`)}"`, undefined, hot())));
   }
   if (s.pz && ph === s.pz.k) objs.push(...pzObjs(s, ui));
   if (ph === 'mimic') {
@@ -205,7 +206,7 @@ export function roomHtml(s, ui) {
       `data-wr="wbox" data-i="${b.i}" ${s.box_on ? '' : 'disabled'} data-tip="${esc(`${b.name}${b.known === true ? ' · 흉내 상자다!' : b.known === false ? ' · 그냥 상자다' : ''}${s.box_on ? '' : '\n파수꾼을 고르기 전이나 층을 넘긴 뒤에 열 수 있습니다'}`)}"`, undefined, hot()));
   });
   if (ph === 'rest') {
-    objs.push(obj('wr-rest', [34, 164, 74, 76], ART.restone, 'data-tip="쉼돌 · 숨을 고르는 곳" tabindex="-1"'));
+    objs.push(obj('wr-rest', [34, 164, 74, 76], ART.restone, `data-tip="${esc(WELL.restTip())}" tabindex="-1"`));
     if (!me.swapped && (me.box || []).length) objs.push(obj(`wr-chest box ${ui.open ? 'open' : 'glow'}`, [280, 168, 86, 72], ART.chest, `data-wr="box" data-tip="도구함 · 손의 도구 하나와 바꾸기"`));
   }
   if (nx?.slide && (ph === 'chest' || ph === 'rest')) objs.push(obj('wr-whirl', [150, 192, 100, 50], ART.whirl, `data-wr="slide" data-tip="${esc(`물결 타고 한 층 더`)}"`));

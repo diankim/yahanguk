@@ -227,6 +227,10 @@ begin
   if p_act = 'key' then
     if w ->> 'phase' <> 'lock' then raise exception '지금은 열쇠를 찾을 때가 아닙니다.'; end if;
     if (w -> 'lock' ->> 'tries')::int >= (num ->> 'key_tries')::int then raise exception '더 찾을 곳이 없습니다. 문을 부수세요.'; end if;
+    if p_arg ? 'spot' then
+      if (p_arg ->> 'spot')::int not between 0 and (num ->> 'key_tries')::int - 1 or coalesce(w -> 'lock' -> 'spots', '[]'::jsonb) @> to_jsonb((p_arg ->> 'spot')::int) then raise exception '이미 뒤진 곳입니다.'; end if;
+      w := jsonb_set(w, '{lock,spots}', coalesce(w -> 'lock' -> 'spots', '[]'::jsonb) || to_jsonb((p_arg ->> 'spot')::int));
+    end if;
     per := coalesce((public.world_combat_stats(p_uid) -> 'stats' ->> 'perception')::numeric, 0);
     ok := random() * 100 < (num ->> 'key_pct')::numeric + per * (num ->> 'key_per')::numeric;
     w := jsonb_set(w, '{lock,tries}', to_jsonb((w -> 'lock' ->> 'tries')::int + 1));
