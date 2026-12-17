@@ -65,7 +65,10 @@ let capNow = null;
 const J_AGE = 300000;
 const journalFresh = () => isFresh('world_quest_journal', J_AGE);
 const journal = () => load('world_quest_journal', undefined, { maxAge: J_AGE }).then(j => { capNow = j?.side_cap || null; return j; }).catch(() => null);
+const sceneMemo = new Map(), sceneWait = new Map();
+const sceneKey = q => `${q.quest_id}:${q.status}:${q.step}`;
 function sceneList(q, map) {
+  if (!q.scenes) { const k = sceneKey(q), got = sceneMemo.get(k); if (!got) { sceneWait.set(k, { q, map }); return `<div class="scene-wait muted small" data-scenes="${esc(k)}">${icon('scroll', 12)} 장면을 불러오는 중…</div>`; } q = { ...q, scenes: got }; }
   const cur = q.cur, next = q.status === 'done' ? null : (q.scenes || []).find(x => !x.done);
   return `<ol class="scene-line">${(q.scenes || []).map(x => {
     if (x.done) return `<li class="done">${icon('check', 12)}<div><b>장면 ${x.step} · ${esc(x.title)}</b><small>${esc(x.goal || '')}</small></div>
@@ -79,7 +82,7 @@ function sceneList(q, map) {
   }).join('')}${q.has_epilogue ? `<li class="done">${icon('moon', 12)}<div><b>결말</b><small>단서를 맞춰 세운 결론</small></div>
       <button class="btn small ghost" data-scene="${esc(q.quest_id)}:0">${icon('scroll', 12)}<span>다시 보기</span></button></li>` : ''}</ol>`;
 }
-function bindQuests(body) {
+function bindSceneBits(body) {
   $$('[data-scene]', body).forEach(b => b.onclick = () => guard(b, async () => {
     const [qid, step] = b.dataset.scene.split(':');
     const r = await rpc('world_quest_scene', { p_quest: qid, p_step: Number(step) });
@@ -88,6 +91,28 @@ function bindQuests(body) {
   }));
   $$('[data-q-report]', body).forEach(x => x.onclick = () => report(x));
   bindGo(body);
+}
+async function fillScene(el) {
+  const k = el.dataset.scenes, w = sceneWait.get(k); if (!w || el.dataset.f) return;
+  el.dataset.f = '1';
+  try {
+    if (!sceneMemo.has(k)) { const got = await rpc('world_quest_scenes', { p_quest: w.q.quest_id }); if (sceneMemo.size > 200) sceneMemo.clear(); sceneMemo.set(k, Array.isArray(got) ? got : []); }
+    if (!el.isConnected) return;
+    const t = document.createElement('template'); t.innerHTML = sceneList(w.q, w.map).trim();
+    const n = t.content.firstElementChild; if (!n) return;
+    el.replaceWith(n); bindSceneBits(n.parentElement || n);
+  } catch { delete el.dataset.f; el.textContent = '장면을 불러오지 못했습니다. 다시 펼쳐 보세요.'; }
+}
+function fillScenes(body) {
+  $$('[data-scenes]', body).forEach(el => {
+    const d = el.closest('details');
+    if (!d || d.open) { fillScene(el); return; }
+    if (!d.dataset.sw) { d.dataset.sw = '1'; d.addEventListener('toggle', () => { if (d.open) $$('[data-scenes]', d).forEach(fillScene); }); }
+  });
+}
+function bindQuests(body) {
+  bindSceneBits(body);
+  fillScenes(body);
   $$('[data-q-jump]', body).forEach(x => x.onclick = e => {
     e.preventDefault(); e.stopPropagation();
     const qid = x.dataset.qJump;
@@ -259,11 +284,13 @@ async function side(body, keep) {
 }
 const norm = t => String(t || '').toLowerCase().replace(/\s+/g, '');
 const kindOf = q => q.kind === 'main' ? MAIN_ARC : arcOf(q) ? arcName(arcOf(q)) : fieldOf(q);
+let stP = null, stAt = 0;
+const sceneText = () => { if (!stP || Date.now() - stAt > J_AGE) { stAt = Date.now(); stP = rpc('world_quest_scenes', {}).then(r => r || {}).catch(() => { stP = null; return {}; }); } return stP; };
 async function findView(body) {
   const [j, map] = await Promise.all([journal(), load('world_map_snapshot', undefined, { maxAge: 30000 })]);
   const words = findQ.trim().toLowerCase().split(/\s+/).filter(Boolean).map(norm);
-  const textOf = q => norm([q.title, q.summary, q.region_name, q.cat, kindOf(q), ...(q.cur?.at_names || []),
-    ...(q.scenes || []).filter(x => x.done).flatMap(x => [x.title, x.goal])].join(' '));
+  const st = await sceneText();
+  const textOf = q => norm([q.title, q.summary, q.region_name, q.cat, kindOf(q), ...(q.cur?.at_names || []), q.status === 'done' ? st[q.quest_id] || '' : ''].join(' '));
   const list = (j?.quests || []).filter(q => { const t = textOf(q); return words.every(w => t.includes(w)); })
     .sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.min_level - b.min_level || a.title.localeCompare(b.title, 'ko'));
   body.innerHTML = `<div class="chips">${chip(`찾은 퀘스트 ${list.length}`, 'accent')}<span class="muted small">주 이야기·본편·보조 퀘스트를 함께 찾습니다</span></div>
