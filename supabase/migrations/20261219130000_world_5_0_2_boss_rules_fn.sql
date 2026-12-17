@@ -302,4 +302,11 @@ select public.world_trade_rec_val(coalesce((select to_jsonb(t) from public.world
 end
 $function$;
 
+CREATE OR REPLACE FUNCTION public.world_pool_recycle_rules()
+ RETURNS jsonb
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'pg_catalog', 'public'
+AS $function$ select '{"age_min": 15, "idle_s": 2, "every": "*/15 * * * *"}'::jsonb $function$;
+
 update public.world_app_meta set value = '20261219130000' where key = 'db_version';
