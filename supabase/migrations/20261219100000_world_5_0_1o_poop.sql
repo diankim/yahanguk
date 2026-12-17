@@ -26,4 +26,5 @@ select r.shop_id, 'of_acc_hw_poop', 300, 0, 5, null
  where r.shop_id is not null and public.world_region_realm(r.region_id) = 'hanul'
 on conflict (shop_id, item_id) do nothing;
 
+update public.world_patch_notes set body = body || E'\n- [내 모습] 건넛누리 상점에서 새 장신구를 팝니다.\n- [싸움 화면] PC에서 수법 글이 뜨고 사라질 때 맵이 커졌다 작아지던 것을 고쳤습니다.\n- [별채] 땅거미·삼경에 조명이 아닌 가구까지 빛나던 것을 고쳤습니다.\n- [큰 짐승] 휴대폰에서 쉼터 채팅이 접혀 있어도 「대화 내역 펼치기」로 지난 대화를 볼 수 있습니다.' where note_id = '5.0.0';
 update public.world_app_meta set value = '20261219100000' where key = 'db_version';
