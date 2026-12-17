@@ -6744,7 +6744,10 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .pf-wellbg { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .4; filter: blur(2.5px) saturate(.8); }
 .pf-wellbg .wr-room { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
 .pf-wellbg .wr-room :is(.wr-mon-o, .wr-mname, .wr-hp, .wr-chips, .wr-pop, .wr-menu, .wr-hot) { display: none; }
-.pf-bosspic { display: flex; justify-content: center; margin-bottom: -2px; }
+.raid-boss.has-wellbg { display: flex; flex-direction: column; }
+.raid-boss.has-wellbg > .panel-body { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.pf-bosspic { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding-block: 8px; }
+.pf-bosspic b { font-size: 15px; color: var(--fg); text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
 .pf-bosspic svg { height: 96px; width: auto; animation: wr-sway 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
 .pf-bosspic.big svg { height: 124px; }
 @media (max-width: 640px) { .pf-bosspic svg { height: 60px; } .pf-bosspic.big svg { height: 76px; } }
