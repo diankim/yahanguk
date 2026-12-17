@@ -14,7 +14,9 @@ export function paintYard(room, renderA, renderBare, { phase, wx, fence, ground,
   const A = renderA().data, out = new Uint8ClampedArray(bg), tint = sceneTint(phase, wx, true), glow = [];
   for (let i = 0; i < A.length; i += 4) {
     if (A[i] === bare[i] && A[i + 1] === bare[i + 1] && A[i + 2] === bare[i + 2]) continue;
-    const oc = [A[i], A[i + 1], A[i + 2]], tc = tint(oc), p = i >> 2, px = p % W + ex, py = (p / W) | 0, j = (py * Wt + px) * 4;
+    const p = i >> 2, px = p % W + ex, py = (p / W) | 0, j = (py * Wt + px) * 4;
+    if (room.ids?.[p] === -1 && !room.folk?.[p]) { for (let k = 0; k < 3; k++) out[j + k] = bg[j + k] + A[i + k] - bare[i + k]; continue; }
+    const oc = [A[i], A[i + 1], A[i + 2]], tc = tint(oc);
     if (tc === oc && !room.folk?.[p]) glow.push([px, py]);
     out[j] = tc[0]; out[j + 1] = tc[1]; out[j + 2] = tc[2]; out[j + 3] = 255;
   }

@@ -490,7 +490,7 @@ export function makeRoom(N, defs) {
     c.getContext('2d').putImageData(img, 0, 0); main.set(keep); ids.set(keepIds); env = keepEnv; swayT = keepSw; animT = keepAn;
     return thumbs[tk] = c.toDataURL();
   }
-  return { N, W, H, O, iso, dims, render, hit, toGrid, thumb, wallPoly, folk };
+  return { N, W, H, O, iso, dims, render, hit, toGrid, thumb, wallPoly, folk, ids };
 }
 
 export function drawSprite(put, rows, pal, x0, y0, flip = false) {
