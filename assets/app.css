@@ -4387,7 +4387,7 @@ b.dried { color: #c98a2b; }
 .wr-gap { fill: color-mix(in srgb, var(--bg) 55%, #000); stroke: var(--wr-ink); stroke-width: 1; }
 .wr-rock { fill: var(--wr-rock); stroke: var(--wr-ink); stroke-width: 1.2; }
 .wr-search.done > svg { opacity: .4; transform: rotate(-8deg) translateY(3px); }
-.wr-search.done::before { content: ''; position: absolute; right: 8%; top: 4%; width: 10px; height: 5px; border: solid var(--ok); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+.wr-search.done::before { content: ''; position: absolute; right: 8%; top: calc(var(--art-top, 4%) + 2px); width: 10px; height: 5px; border: solid var(--ok); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
 .wr-digging > svg { animation: wr-dig .18s linear infinite; }
 @keyframes wr-dig { 25% { transform: translateX(-2px) rotate(-3deg); } 75% { transform: translateX(2px) rotate(3deg); } }
 .wr-step .wr-top { fill: color-mix(in srgb, var(--wr-rock) 70%, var(--text)); }
