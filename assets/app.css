@@ -6773,3 +6773,5 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 @media (max-width: 640px) { .pf-bosspic b.foe-name { font-size: 16px; } }
 .foe .raid-hp .bar.boss { height: 18px; }
 .foe .raid-hp { margin-bottom: 8px; }
+.foe-name button.chip { min-height: 0; height: auto; padding: 2px 9px; font-family: inherit; line-height: 20px; cursor: pointer; }
+.foe-name button.chip .ico { width: 12px; height: 12px; }
