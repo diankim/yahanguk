@@ -225,6 +225,7 @@ function gmHtml(w) {
   const who = c?.tgt ? `<span class="wl-gm-tgt">${c.tgt_me ? '<b class="bad">나</b>' : esc(c.tgt)}</span>` : '';
   const desc = g.clear ? '' : done ? `<p class="wl-gm-do ok">${icon('check', 15)}<b>${esc(WELL.gmDone)}</b></p>`
     : `${hide ? `<p class="wl-gm-desc">${esc(WELL.gmHidden)}</p>` : `<p class="wl-gm-desc">${esc(WELL.gmText(c?.tell, w.fight_name || g.kname || '파수꾼'))}${who}</p>`}
+      ${c?.k && Number(w.floor) <= WELL.hintTo && WELL.gmHint[c.k] ? `<p class="wl-gm-hint">${icon('spark', 13)}${esc(WELL.gmHint[c.k])}</p>` : ''}
       ${c?.do ? `<p class="wl-gm-do" data-tip="${esc(c.solve || '')}"><b>${esc(c.do)}</b></p>` : ''}
       ${c?.miss ? `<p class="wl-gm-miss">${esc(WELL.gmMiss(c.miss))}</p>` : ''}`;
   const rest = (g.list || []).filter(x => x.state === 'next').map(x => x.name);
