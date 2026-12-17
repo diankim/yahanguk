@@ -332,7 +332,7 @@ function paint() {
   if (isYard()) {
     const ye = snap.yard_env || { phase: store.env?.phase?.key, weather: store.env?.weather?.key }, { phase, wx, land } = yardEnv(ye), env = { phase: ye.phase, weather: ye.weather };
     const fence = PAPER[state.paper]?.scene || 'stone', ground = GROUND[state.ground]?.scene || 'grass';
-    g.putImageData(paintYard(room, () => room.render(state, { sel, bad: false, bg: '#000000', pets: drawn, env, well: wellOf(), sway: performance.now(), anim: performance.now(), glow: phase !== 'day' }), () => room.render({ paper: state.paper, ground: state.ground, items: [], wall: [] }, { bg: '#000000' }), { phase, wx, fence, ground, ex, land }), 0, 0);
+    g.putImageData(paintYard(room, () => room.render(state, { sel, bad: false, bg: '#000000', pets: drawn, env, well: wellOf(), sway: performance.now(), anim: performance.now(), glow: phase !== 'day', glowSep: true }), () => room.render({ paper: state.paper, ground: state.ground, items: [], wall: [] }, { bg: '#000000' }), { phase, wx, fence, ground, ex, land }), 0, 0);
   } else {
     const env = store.env ? { phase: store.env.phase?.key, weather: store.env.weather?.key } : null;
     if (cabin) {

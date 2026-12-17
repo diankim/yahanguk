@@ -20,6 +20,12 @@ export function paintYard(room, renderA, renderBare, { phase, wx, fence, ground,
     if (tc === oc && !room.folk?.[p]) glow.push([px, py]);
     out[j] = tc[0]; out[j + 1] = tc[1]; out[j + 2] = tc[2]; out[j + 3] = 255;
   }
+  const gk = room.gk, gc = room.gc;
+  if (gk) for (let p = 0; p < gk.length; p++) {
+    const k = gk[p]; if (!k || room.ids[p] !== -1 || room.folk?.[p]) continue;
+    const j = (((p / W) | 0) * Wt + p % W + ex) * 4, c = gc[p];
+    out[j] = out[j] * (1 - k) + (c & 255) * k; out[j + 1] = out[j + 1] * (1 - k) + (c >> 8 & 255) * k; out[j + 2] = out[j + 2] * (1 - k) + (c >> 16 & 255) * k;
+  }
   for (const [x, y] of glows) for (let n = 0; n < 4; n++) glow.push([x + ex, y]);
   sceneLights(out, Wt, H, glow, phase, wx);
   return new ImageData(out, Wt, H);

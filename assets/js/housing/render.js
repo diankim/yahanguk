@@ -434,6 +434,7 @@ export function makeRoom(N, defs) {
     for (let y = Math.floor(cy - 13); y <= cy + 13; y++) for (let x = Math.floor(cx - 26); x <= cx + 26; x++) {
       if (x < 0 || y < 0 || x >= W || y >= H) continue; const r = Math.hypot((x - cx) / 26, (y - cy) / 13); if (r > 1) continue;
       if (((x + y) & 1) && r > .55) continue; const i = y * W + x, c = main[i], k = (r > .55 ? .22 : .3) * pk;
+      if (glowSep) { const a = gk[i], t = a + k - a * k, q = c2 => c2 * a * (1 - k) / t; const o = gc[i]; gc[i] = pack(Math.round(q(o & 255) + gr * k / t), Math.round(q(o >> 8 & 255) + gg * k / t), Math.round(q(o >> 16 & 255) + gb * k / t)); gk[i] = t; continue; }
       main[i] = pack(Math.round((c & 255) * (1 - k) + gr * k), Math.round((c >> 8 & 255) * (1 - k) + gg * k), Math.round((c >> 16 & 255) * (1 - k) + gb * k));
     }
   }
@@ -458,7 +459,8 @@ export function makeRoom(N, defs) {
   }
 
   let drawn = [];
-  const folk = new Uint8Array(W * H);
+  const folk = new Uint8Array(W * H), gk = new Float32Array(W * H), gc = new Uint32Array(W * H);
+  let glowSep = false;
   function render(st, opts = {}) {
     background(st, opts.bg); drawn = []; pics = opts.drawings || {}; env = opts.env || null; wellInfo = opts.well || null; swayT = opts.sway ?? null; animT = opts.anim ?? null; VT = animT || 0;
     for (const it of st.wall || []) {
@@ -468,6 +470,7 @@ export function makeRoom(N, defs) {
     const items = (st.items || []).filter(i => FUR[i.k]);
     for (const s of items) if (FUR[s.k].layer === 'surface') { s.host = hostOf(items, s); s.z0 = s.host ? FUR[s.host.k].top : 0; }
     const order = depthOrder(items, (opts.pets || []).filter(p => p.draw));
+    glowSep = !!opts.glowSep; gk.fill(0);
     if (opts.glow !== false) for (const it of order) if (!it.draw && (typeof FUR[it.k].glow === 'function' ? FUR[it.k].glow(wellInfo) : FUR[it.k].glow)) glow(it);
     folk.fill(0);
     const ctx = { put: (x, y, c) => { put(main, x, y, c); x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < W && y < H) folk[y * W + x] = 1; }, iso, main, W, H };
@@ -490,7 +493,7 @@ export function makeRoom(N, defs) {
     c.getContext('2d').putImageData(img, 0, 0); main.set(keep); ids.set(keepIds); env = keepEnv; swayT = keepSw; animT = keepAn;
     return thumbs[tk] = c.toDataURL();
   }
-  return { N, W, H, O, iso, dims, render, hit, toGrid, thumb, wallPoly, folk, ids };
+  return { N, W, H, O, iso, dims, render, hit, toGrid, thumb, wallPoly, folk, ids, gk, gc };
 }
 
 export function drawSprite(put, rows, pal, x0, y0, flip = false) {
