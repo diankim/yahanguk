@@ -6763,3 +6763,5 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .bt-pic { padding-block: 2px 6px; }
 .bt-pic svg { height: 84px; }
 @media (max-width: 640px) { .bt-pic svg { height: 60px; } }
+.foe .chips:empty { display: none; }
+.foe h2 .chip { vertical-align: middle; }

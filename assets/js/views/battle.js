@@ -87,13 +87,13 @@ function draw(fresh = []) {
     <section class="battle">
       <div class="foe ${b.rank !== 'normal' ? 'rank-' + esc(b.rank) : ''}" id="foe">
         <div class="foe-top">
-          <div><p class="eyebrow">${esc(b.type || '요괴')} · Lv.${b.level}</p><h2>${esc(b.name)} ${RANK[b.rank] ? chip(RANK[b.rank][0], RANK[b.rank][1]) : ''}</h2></div>
+          <div><p class="eyebrow">${esc(b.type || '요괴')} · Lv.${b.level}</p><h2>${esc(b.name)} ${RANK[b.rank] ? chip(RANK[b.rank][0], RANK[b.rank][1]) : ''}${b.kind_name ? (kj => `<button class="chip mech ${kj.cls}" id="mech-info" title="${esc(kj.tip)}">${esc(b.kind_name)}${kj.mark} ${icon('help', 12)}</button>`)(kindJudge(b.kind_name, w.type, c.job_key)) : ''}</h2></div>
           <span class="foe-hp">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</span>
         </div>
-        <div class="pf-bosspic bt-pic" id="bt-pic">${monsterPic(KIND_KEY[b.kind_name])}</div>
         ${bar(b.hp, b.max_hp, 'enemy big')}
-        <div class="chips">${b.kind_name ? (kj => `<button class="chip mech ${kj.cls}" id="mech-info" title="${esc(kj.tip)}">${esc(b.kind_name)}${kj.mark} ${icon('help', 12)}</button>`)(kindJudge(b.kind_name, w.type, c.job_key)) : ''}${Object.entries(b.fx || {}).filter(([, v]) => v).map(([k]) => chip(FX[k] || k, 'warn')).join('')}${b.pfx?.bound ? chip('붙잡힘', 'bad') : ''}</div>
+        <div class="chips">${Object.entries(b.fx || {}).filter(([, v]) => v).map(([k]) => chip(FX[k] || k, 'warn')).join('')}${b.pfx?.bound ? chip('붙잡힘', 'bad') : ''}</div>
         <div class="intent lvl-${intent[2]}">${icon(intent[2] >= 2 ? 'flame' : 'eye', 18)}<div><b>다음 행동 · ${esc(intent[0])}</b><span>${esc(intent[1])}</span></div></div>
+        <div class="pf-bosspic bt-pic" id="bt-pic">${monsterPic(KIND_KEY[b.kind_name])}</div>
         <div class="float-layer" id="foe-float"></div>
       </div>
       <div class="me" id="me">
