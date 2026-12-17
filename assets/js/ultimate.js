@@ -18,7 +18,7 @@ async function myLook() {
   return [fixLook({}, job), job];
 }
 
-async function picOf(x, big) {
+export async function picOf(x, big) {
   if (isFurn(x)) { const { furnPic } = await import('./housing/thumbs.js'); return furnPic(x.id); }
   if (x.kind === 'pet' || x.kind === 'skin') {
     const { petImage } = await import('./housing/petsprite.js');
@@ -32,8 +32,8 @@ async function picOf(x, big) {
   return big ? wornImg(l, lk[0], { scale: 6, job }, 'ug-big') + wornBar(lk[0]) : wornImg(l, lk[0], { scale: 2, job, crop: CROP[lk[0]] || null }, '');
 }
 
-function openPreview(x) {
-  const layer = openLayer({ title: x.name, body: `<div class="ug-prev" data-ug-big><p class="muted small">불러오는 중…</p></div><p class="muted small ug-prev-note">${esc(kindOf(x))}${x.kind === 'outfit' ? ' · 지금 내 모습에 입혀 본 그림입니다.' : x.kind === 'pet' ? ' · 아기 모습과 다 자란 모습입니다.' : x.kind === 'skin' ? ' · 바탕 동무를 가진 사람만 동무 도감의 「무늬」에서 고를 수 있습니다.' : ''}</p>` });
+export function openPreview(x, extra = '') {
+  const layer = openLayer({ title: x.name, body: `<div class="ug-prev" data-ug-big><p class="muted small">불러오는 중…</p></div><p class="muted small ug-prev-note">${esc(kindOf(x))}${x.kind === 'outfit' ? ' · 지금 내 모습에 입혀 본 그림입니다.' : x.kind === 'pet' ? ' · 아기 모습과 다 자란 모습입니다.' : x.kind === 'skin' ? ' · 바탕 동무를 가진 사람만 동무 도감의 「무늬」에서 고를 수 있습니다.' : ''}</p>${extra}` });
   picOf(x, true).then(h => { const box = $('[data-ug-big]', layer); if (box) box.innerHTML = h || '<p class="muted small">미리 볼 그림이 없습니다.</p>'; }).catch(() => {});
 }
 

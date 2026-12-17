@@ -1,5 +1,6 @@
 import { rpc, act, esc, icon, fmt, $, $$, store, guard, ask } from '../core.js';
-import { loading, errorBox, chip } from './common.js';
+import { loading, errorBox, chip, itemDesc } from './common.js';
+import { picOf, openPreview } from '../ultimate.js';
 import { resultBox, settleFight, jobName, logRow } from './fightui.js';
 import { helpQ } from '../tips.js';
 import { WELL } from '../rules.js';
@@ -8,7 +9,7 @@ import { roomHtml, roomKey, handHtml, toolCard, WELL_TOP, seen, markSeen, crumbl
 
 const R = WELL.rules;
 let el = null, rid = null, snap = null, timer = null, sending = false, pickTools = [], pickStance = null, pickDeep = false;
-const openSets = new Set();
+let shopTab = 'top';
 let rtRun = null, rtLive = false, sigT = null;
 
 export async function render(root, sub) {
@@ -123,18 +124,20 @@ function relicHtml(st) {
     <ul class="wl-relics">${(R.relics || []).map(r => `<li class="${got.has(r.k) ? 'on' : ''}">${got.has(r.k) ? esc(r.name) : '?'}</li>`).join('')}</ul></div></section>`;
 }
 
+const list = t => (R.shop || []).filter(x => WELL.shopTab(x) === t);
 function shopHtml(s) {
   const st = s.state || {}, bought = new Set(st.bought || []), owned = new Set(st.owned || []), tk = st.tokens || 0;
-  const sets = [];
-  for (const x of R.shop || []) { let g = sets.find(a => a.name === x.set); if (!g) sets.push(g = { name: x.set, list: [] }); g.list.push(x); }
-  const why = x => bought.has(x.k) || owned.has(x.k) ? '바꿈' : x.need === 'bottom' && !(st.laps > 0) ? '바닥을 본 뒤' : !s.shop_here ? '' : tk < x.price ? '징표 모자람' : '';
-  const row = x => { const w = why(x); return `<li><span>${esc(x.name)}</span><small class="muted">${fmt.num(x.price)}개</small>
+  const tabs = WELL.shopTabs.filter(t => list(t.k).length);
+  if (!tabs.some(t => t.k === shopTab)) shopTab = tabs[0]?.k || 'top';
+  const why = x => bought.has(x.k) || owned.has(x.k) ? '바꿈' : x.need === 'bottom' && !(st.laps > 0) ? '바닥을 본 뒤' : !s.shop_here ? '' : tk < x.price ? '모자람' : '';
+  const row = x => { const w = why(x); return `<li><button type="button" class="ug-thumb" data-wpic="${esc(x.k)}" aria-label="${esc(x.name)} 크게 보기"></button><button type="button" class="wl-iname" data-wsee="${esc(x.k)}">${esc(x.name)}<small class="muted wl-setname">${esc(x.set)}</small></button><small class="muted">${fmt.num(x.price)}개</small>
     <button class="btn small" data-wbuy="${esc(x.k)}" data-here="우물 징표 교환" ${!w && s.shop_here ? '' : 'disabled'}>${esc(w || '바꾸기')}</button></li>`; };
   const dyeBase = (R.dye?.pieces || []).filter(k => owned.has(k));
   const shopName = k => WELL.shopItem(k)?.name || k;
   return `<section class="panel wl-shop"><header class="panel-head"><h2>${icon('star', 16)} 우물 징표 교환 ${helpQ(WELL.shopRule, '우물 징표 교환')}</h2></header><div class="panel-body">
     <p class="small">가진 징표 <b>${fmt.num(tk)}</b>${s.shop_here ? '' : ' · <span class="muted">밤울림골에 있을 때 바꿀 수 있습니다</span>'}</p>
-    ${sets.map(g => `<details class="wl-set" data-set="${esc(g.name)}" ${openSets.has(g.name) ? 'open' : ''}><summary>${esc(g.name)} <small class="muted">${g.list.filter(x => bought.has(x.k) || owned.has(x.k)).length} / ${g.list.length}</small></summary><ul class="wl-shoplist">${g.list.map(row).join('')}</ul></details>`).join('')}
+    <div class="chips kind-chips wl-tabs">${tabs.map(t => { const l = list(t.k), d = l.filter(x => bought.has(x.k) || owned.has(x.k)).length; return `<button class="chip ${shopTab === t.k ? 'on' : ''}" data-wtab="${t.k}">${esc(t.name)} <small>${d} / ${l.length}</small></button>`; }).join('')}</div>
+    <ul class="wl-shoplist">${list(shopTab).map(row).join('')}</ul>
     <div class="wl-dye"><p class="small">${icon('flame', 14)} 물빛 들이기 · 징표 ${fmt.num(R.dye?.price || 0)}개</p>
       ${dyeBase.length ? `<select id="wl-dye-k">${dyeBase.map(k => `<option value="${esc(k)}">${esc(shopName(k))}</option>`).join('')}</select>
       <select id="wl-dye-c">${dyeOpts(dyeBase[0], owned)}</select>
@@ -200,6 +203,7 @@ function draw() {
   const showRoom = !ended && (!me.out || me.out === 'fallen');
   const ui = uiOf(s), key = showRoom ? roomKey(s, ui) : '';
   const stat = (ic, txt, tip) => `<span ${tip ? `data-tip="${esc(tip)}"` : ''}>${icon(ic, 13)}${txt}</span>`;
+  const ol0 = $('.bj-log', el), stick = !ol0 || ol0.scrollHeight - ol0.scrollTop - ol0.clientHeight < 8, top0 = ol0?.scrollTop || 0;
   el.innerHTML = `${head(s)}<div class="wl-wrap">
     <section class="panel wl-main"><div class="panel-body">
       <div class="wr-stats">${stat('down', `${s.floor || 0}<small>/${s.bottom}층</small>`, `${s.start || 1}층에서 내려옴 · 바닥 ${s.bottom}층\n${WELL.floor}`)}${stat('flag', `쉼돌 ${s.state?.stone || 0}`, WELL.save)}${stat('token', fmt.num(s.state?.tokens || 0), WELL.token)}${active ? `<span class="${s.cursed >= (s.curse_cap || 3) - 1 ? 'bad' : ''}" data-tip="${esc(`${WELL.curseCap}\n${WELL.curseClear}`)}">${icon('bolt', 13)}${esc(WELL.curseLine(s.cursed || 0, s.curse_cap || 3))}</span>` : ''}${active && s.grow ? `<span class="bad" data-tip="${esc(WELL.grow)}">${icon('flame', 13)}${esc(WELL.growLine(s.grow))}</span>` : ''}${s.stance?.mine ? `<span data-tip="${esc(WELL.stanceFx(WELL.stances().find(x => x.k === s.stance.mine) || {}))}">${icon('shield', 13)}${esc(WELL.stanceLine(WELL.stances().find(x => x.k === s.stance.mine)))}</span>` : ''}
@@ -215,12 +219,13 @@ function draw() {
         <span class="bj-mn"><b>${esc(m.name)}</b>${m.leader ? `<small data-tip="길잡이 · 어귀에서 출발을 정합니다">${icon('crown', 12)}</small>` : ''}${wellFx(m, s.floor)}</span>
         <small class="wr-mstat"><span>${esc(jobName(m.job))}</span><span data-tip="체력">${icon('heart', 11)}${m.hp}</span><span data-tip="우물 기운">${icon('spark', 11)}${m.aura}</span><span data-tip="손에 든 도구">${icon('bag', 11)}${m.tools}</span>${(m.cur || []).map(cc => `${active && m.id !== c.owner_id && !me.untied && WELL.curse(cc.k).mate && !(me.cur || []).some(x => x.k === 'toad' || x.k === 'bound') ? `<button type="button" class="btn small" data-untie="${esc(`${m.id}|${cc.k}`)}" data-tip="${esc(`${WELL.curse(cc.k).name} 풀어 주기 · 층마다 한 사람`)}">${esc(WELL.curse(cc.k).name)} 풀기</button>` : ''}`).join('')}${m.out ? `<span class="bad">${esc(WELL.out[m.out] || m.out)}</span>` : ''}${active && m.out === 'fallen' ? `<button type="button" class="btn small primary" data-raise="${esc(m.id)}" ${s.phase === 'fight' ? `disabled title="${esc(WELL.raiseFight)}"` : `data-tip="${esc(WELL.raise)}"`}>일으키기</button>` : ''}${m.here ? '' : '<span class="muted">자리 비움</span>'}</small></li>`).join('')}</ul></div></section>
     <section class="panel"><header class="panel-head"><h2>${icon('scroll', 16)} 기록</h2></header><div class="panel-body">
-      <ol class="raid-log bj-log">${[...(s.log || [])].reverse().map(l => logRow('no-time', esc(l))).join('') || '<li class="muted">아직 기록이 없습니다.</li>'}</ol></div></section></div>`;
+      <ol class="raid-log bj-log">${(s.log || []).map(l => logRow('no-time', esc(l))).join('') || '<li class="muted">아직 기록이 없습니다.</li>'}</ol></div></section></div>`;
   const slot = $('#wr-slot', el);
   if (slot) {
     if (roomNode && roomStr === key) slot.replaceWith(roomNode);
     else { const t = document.createElement('template'); t.innerHTML = roomHtml(s, ui).trim(); roomNode = t.content.firstElementChild; roomStr = key; slot.replaceWith(roomNode); playFx(s); }
   } else { roomNode = null; roomStr = ''; }
+  const ol = $('.bj-log', el); if (ol) ol.scrollTop = stick ? ol.scrollHeight : top0;
   bind();
 }
 
@@ -276,7 +281,11 @@ function bind() {
     on('#wl-solo', b => run(b, () => act('world_well_act', { p_act: 'enter', p_arg: { ...base(), solo: true } })));
     on('#wl-join', b => run(b, () => act('world_well_act', { p_act: 'join', p_arg: { run: snap.party_run.run_id, tools: pickTools } })));
     $$('[data-wbuy]', el).forEach(b => b.onclick = async () => { const x = WELL.shopItem(b.dataset.wbuy); if (x && await ask(`${x.name}을(를) 우물 징표 ${fmt.num(x.price)}개로 바꿉니다. 같은 것은 한 번만 바꿀 수 있습니다.`, { title: '우물 징표 교환', ok: '바꾸기' })) run(b, () => act('world_well_act', { p_act: 'buy', p_arg: { k: x.k } })); });
-    $$('details.wl-set', el).forEach(d => d.ontoggle = () => { if (d.open) openSets.add(d.dataset.set); else openSets.delete(d.dataset.set); });
+    const wx = k => { const x = WELL.shopItem(k); return x && { id: x.k, kind: x.kind === 'outfit' ? 'outfit' : '', name: x.name, x }; };
+    const wsee = k => { const o = wx(k); if (o) openPreview(o, `<p class="small">${esc(o.x.set)} · 징표 ${fmt.num(o.x.price)}개</p>${itemDesc(o.id) ? `<p class="small">${esc(itemDesc(o.id))}</p>` : ''}`); };
+    $$('[data-wpic]', el).forEach(b => { const o = wx(b.dataset.wpic); if (o) picOf(o, false).then(h => { if (b.isConnected) b.innerHTML = h; }).catch(() => {}); b.onclick = () => wsee(b.dataset.wpic); });
+    $$('[data-wsee]', el).forEach(b => b.onclick = () => wsee(b.dataset.wsee));
+    $$('[data-wtab]', el).forEach(b => b.onclick = () => { shopTab = b.dataset.wtab; draw(); });
     const dk = $('#wl-dye-k', el); if (dk) dk.onchange = () => { $('#wl-dye-c', el).innerHTML = dyeOpts(dk.value, new Set(snap.state?.owned || [])); };
     on('#wl-dye', async b => { const k = $('#wl-dye-k', el).value, c = $('#wl-dye-c', el).value; if (!c || $('#wl-dye-c', el).selectedOptions[0]?.disabled) return; if (await ask(`${WELL.shopItem(k)?.name || k}에 ${WELL.dyeName(c)}을(를) 들인 옷을 한 벌 더 받습니다. 징표 ${fmt.num(R.dye?.price || 0)}개.`, { title: '물빛 들이기', ok: '들이기' })) run(b, () => act('world_well_act', { p_act: 'dye', p_arg: { k, color: c } })); });
     on('#wl-reset', async b => { if (await ask('저장된 쉼돌·손에 든 도구·우물 기운을 지우고 다음에 1층부터 시작합니다. 되돌릴 수 없습니다.', { title: '새로 시작', ok: '지우기', danger: true })) run(b, () => act('world_well_act', { p_act: 'reset' })); });

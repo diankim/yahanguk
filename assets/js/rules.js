@@ -283,6 +283,8 @@ export const WELL = {
   firstLine: f => f.kind === 'skin' ? `${f.laps}바퀴 · 동무 무늬 「${f.name}」` : `${f.deep}층 · ${f.kind === 'frame' ? '테두리' : f.kind === 'seal' ? '낙관' : '이름 색'} 「${f.name.replace(/^낙관 「|」$/g, '')}」`,
   firsts: () => [...(WL.first || [])].sort((a, b) => (a.laps ? 1e4 + a.laps : a.deep) - (b.laps ? 1e4 + b.laps : b.deep)),
   shopItem: k => (WL.shop || []).find(x => x.k === k),
+  shopTabs: [{ k: 'top', name: '윗옷' }, { k: 'bottom', name: '아랫옷' }, { k: 'acc', name: '장신구' }, { k: 'furn', name: '가구' }],
+  shopTab: x => x.kind === 'outfit' ? String(x.k).split(':')[0] : 'furn',
   dyeName: k => (WL.dye?.colors || []).find(c => c.k === k)?.name || k,
   wellStage: d => Math.max(0, (WL.yard?.steps || [0]).filter(s => (d || 0) >= s).length - 1),
   relicBook: `우물 바닥(${WL.bottom}층)에 닿을 때마다 아직 없는 유물 하나를 건져 기록에 남깁니다. 가방·창고를 차지하지 않고, 마당 가구 「우물 유물 진열장」을 놓으면 저절로 진열되며 ${(WL.relics || []).length}점을 다 모으면 진열장이 빛납니다.`,
