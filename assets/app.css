@@ -5519,6 +5519,15 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .wl-gm { display: grid; gap: 4px; padding: 8px 10px; border: var(--bw, 1px) solid color-mix(in srgb, var(--gold) 45%, var(--line)); border-radius: var(--r-sm); background: var(--surface); }
 .wl-gm.due { border: 2px solid var(--bad); }
 .wl-gm.clear, .wl-gm.done { border-color: var(--ok); }
+.wl-cast { position: relative; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 2px solid var(--gold); border-radius: var(--r-sm); background: color-mix(in srgb, var(--text) 82%, var(--surface)); overflow: hidden; cursor: help; }
+.wl-cast i { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--gold) 80%, var(--surface)); transition: width .4s ease-out; }
+.wl-cast b, .wl-cast span { position: relative; color: var(--surface); text-shadow: 0 0 2px color-mix(in srgb, var(--text) 80%, transparent); }
+.wl-cast b { font-size: calc(15px * var(--fz, 1)); font-weight: 800; letter-spacing: .02em; }
+.wl-cast span { margin-left: auto; font-size: calc(13px * var(--fz, 1)); font-variant-numeric: tabular-nums; font-weight: 700; }
+.wl-cast.due { border-color: var(--bad); } .wl-cast.due i { background: var(--bad); animation: pf-tbar-pulse .45s ease-in-out infinite alternate; }
+.wl-cast.ok { border-color: var(--ok); } .wl-cast.ok i { background: var(--ok); }
+.wl-gm-desc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: calc(14px * var(--fz, 1)); line-height: 1.4; }
+.wl-gm-next { margin: 0; font-size: calc(11.5px * var(--fz, 1)); color: var(--muted); }
 .wl-gm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: calc(12px * var(--fz, 1)); color: var(--muted); cursor: help; } .wl-gm-head > b { color: var(--text); }
 .wl-gm-steps { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; }
 .wl-gm-steps li { padding: 0 6px; border: var(--bw, 1px) solid var(--line); border-radius: 999px; font-size: calc(11px * var(--fz, 1)); color: var(--muted); }

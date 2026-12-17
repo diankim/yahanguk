@@ -158,7 +158,7 @@ function actHtml(s, b, c) {
   const ready = Number(b.pfx?.skill_ready || 0), wait = Math.max(0, ready - (Number(b.turn || 0) + 1));
   const medUsed = c.job_key === 'medic' && !!b.pfx?.med_used;
   const off = s.my_turn ? '' : 'disabled';
-  return `<section class="panel raid-act ${s.my_turn ? 'my-turn' : ''}"><header class="panel-head"><h2>${icon('sword', 16)} ${s.my_turn ? '내 차례' : '내 행동'}</h2><small class="muted">${s.my_turn ? '고르면 바로 풀립니다' : '차례가 오면 단추가 켜집니다'}</small></header><div class="panel-body">
+  return `<section class="panel raid-act ${s.my_turn ? 'my-turn' : ''}"><div class="panel-body">
     <div class="raid-me">${vitHtml('체력', c.health, 'hp', c.health < 35)}${vitHtml(spOf()[0], c.spiritual_power, spOf()[1])}${vitHtml('정신', c.mental, 'mp')}</div>
     <div class="raid-buttons pf-btns">
       ${c.job_key === 'spearman' ? `<button class="btn primary sp-atk ${on('attack')}" data-pf="attack" ${off} title="${esc(spearTitle(b.pfx?.chain))}">${spearRing(b.pfx?.chain, spearInner('공격', b.pfx?.chain))}</button>`
@@ -202,18 +202,21 @@ function wellBand(w) {
 function gmHtml(w) {
   const g = w.gm;
   if (!g) return '';
-  const c = g.cur, left = c ? Math.max(0, g.due - g.round) : 0, done = c && (c.called || c.washed);
-  const steps = (g.list || []).map(x => `<li class="${x.state}">${esc(x.name)}</li>`).join('');
+  const c = g.cur, done = c && (c.called || c.washed), hide = c && !c.k;
+  const at = Number(g.at ?? g.round), span = Math.max(1, Number(g.due ?? g.round) - at + 1), cur = Math.min(span, Math.max(0, Number(g.round) - at + 1));
+  const name = g.clear ? WELL.gmClear : !c ? '' : hide ? '???' : c.name;
+  const pct = g.clear || done ? 100 : cur / span * 100;
+  const tip = `${WELL.guard}\n${WELL.gmLimit(g.round, g.limit)}`;
   const who = c?.tgt ? `<span class="wl-gm-tgt">${c.tgt_me ? '<b class="bad">나</b>' : esc(c.tgt)}</span>` : '';
-  const body = g.clear ? `<p class="wl-gm-do ok">${icon('check', 16)}<b>${esc(WELL.gmClear)}</b></p>`
-    : done ? `<p class="wl-gm-do ok"><span class="wl-gm-when ok">${esc(WELL.gmDone)}</span><b>${esc(c.name)}</b></p>`
-    : c.do ? `<p class="wl-gm-do" data-tip="${esc(c.solve || '')}"><span class="wl-gm-when ${c.now ? 'now' : ''}">${esc(WELL.gmWhen(c.when, left, c.now))}</span><b>${esc(c.do)}</b>${who}</p>
-      ${c.miss ? `<p class="wl-gm-miss">${esc(WELL.gmMiss(c.miss))}</p>` : ''}`
-    : `<p class="wl-gm-do"><span class="wl-gm-when ${c.now ? 'now' : ''}">${esc(WELL.gmWhen(null, left, c.now))}</span><b>${esc(c.k ? WELL.gmText(c.tell, w.fight_name || g.kname || '파수꾼') || c.name : WELL.gmHidden)}</b>${who}</p>`;
+  const desc = g.clear ? '' : done ? `<p class="wl-gm-do ok">${icon('check', 15)}<b>${esc(WELL.gmDone)}</b></p>`
+    : `${hide ? `<p class="wl-gm-desc">${esc(WELL.gmHidden)}</p>` : `<p class="wl-gm-desc">${esc(WELL.gmText(c?.tell, w.fight_name || g.kname || '파수꾼'))}${who}</p>`}
+      ${c?.do ? `<p class="wl-gm-do" data-tip="${esc(c.solve || '')}"><b>${esc(c.do)}</b></p>` : ''}
+      ${c?.miss ? `<p class="wl-gm-miss">${esc(WELL.gmMiss(c.miss))}</p>` : ''}`;
+  const rest = (g.list || []).filter(x => x.state === 'next').map(x => x.name);
   return `<div class="wl-gm ${g.clear ? 'clear' : done ? 'done' : c?.now ? 'due' : ''}">
-    <div class="wl-gm-head" data-tip="${esc(WELL.guard)}"><b>${esc(WELL.gmOf(g.kname))}</b><ol class="wl-gm-steps">${steps}</ol><span class="wl-gm-rd">${g.round}/${g.limit}라운드</span></div>
-    ${body}
-    ${!g.clear && c?.tell ? `<p class="wl-gm-tell" data-tip="${esc(c.tell)}">${esc(c.tell)}</p>` : ''}
+    <div class="wl-cast ${g.clear || done ? 'ok' : c?.now ? 'due' : ''}" data-tip="${esc(tip)}"><i style="width:${pct}%"></i><b>${esc(name)}</b>${g.clear ? '' : `<span>${done ? WELL.gmDone : `${cur}/${span}`}</span>`}</div>
+    ${desc}
+    ${rest.length ? `<p class="wl-gm-next">${esc(WELL.gmNext(rest))}</p>` : ''}
   </div>`;
 }
 
