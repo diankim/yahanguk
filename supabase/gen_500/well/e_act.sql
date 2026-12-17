@@ -56,10 +56,10 @@ begin
          from (select * from public.world_well_marks where owner_id = uid order by at desc limit 10) k),
       'board', jsonb_build_object('week', (select coalesce(jsonb_object_agg(z.size, z.list), '{}'::jsonb) from (select q.size, jsonb_agg(jsonb_build_object('name', q.name, 'floor', q.floor, 'me', q.owner_id = uid) order by q.floor desc, q.at) list
            from (select rc.size, rc.floor, rc.at, rc.owner_id, ch.character_name name, row_number() over (partition by rc.size order by rc.floor desc, rc.at) rn
-                   from public.world_well_records rc join public.world_characters ch on ch.owner_id = rc.owner_id where rc.week = wk) q where q.rn <= 10 group by q.size) z),
+                   from public.world_well_records rc join public.world_characters ch on ch.owner_id = rc.owner_id where rc.week = wk and not exists (select 1 from public.world_staff sf where sf.owner_id = rc.owner_id)) q where q.rn <= 10 group by q.size) z),
         'all', (select coalesce(jsonb_object_agg(z.size, z.list), '{}'::jsonb) from (select q.size, jsonb_agg(jsonb_build_object('name', q.name, 'floor', q.floor, 'laps', q.laps, 'me', q.owner_id = uid) order by q.floor desc) list
            from (select b.key size, b.value::int floor, s.owner_id, s.laps, ch.character_name name, row_number() over (partition by b.key order by b.value::int desc) rn
-                   from public.world_well_state s cross join lateral jsonb_each_text(s.best) b join public.world_characters ch on ch.owner_id = s.owner_id) q where q.rn <= 10 group by q.size) z)));
+                   from public.world_well_state s cross join lateral jsonb_each_text(s.best) b join public.world_characters ch on ch.owner_id = s.owner_id where not exists (select 1 from public.world_staff sf where sf.owner_id = s.owner_id)) q where q.rn <= 10 group by q.size) z)));
   end if;
   w := r.well;
   mon := public.world_well_on(w);
