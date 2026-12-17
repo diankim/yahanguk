@@ -6763,8 +6763,8 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .hs-fgrid li > span .btn { white-space: nowrap; padding-inline: 6px; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
-.chat-list, .chat-notice, .notes, .note-pop, .letter-body, .patch-body, .bug-text, .bug-reply, .bug-answer { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
-.chat-list button, .notes button, .note-pop button, .note-actions, .patch-body button { -webkit-user-select: none; user-select: none; }
+.chat-list, .chat-notice, .notes, .note-pop, .letter-body, .patch-body, .bug-text, .bug-reply, .bug-answer, .guide-sec, .lt-text { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+.chat-list button, .notes button, .note-pop button, .note-actions, .patch-body button, .guide-sec button, .guide-sec summary { -webkit-user-select: none; user-select: none; }
 .mt-pk.pk-small { color: var(--muted); } .mt-pk.pk-road { color: var(--ok); } .mt-pk.pk-hearty { color: var(--mp); } .mt-pk.pk-big { color: var(--sp); } .mt-pk.pk-rare { color: #c8412f; } .mt-pk.pk-feast { color: var(--gold); }
 [data-tone=light] .mt-pk.pk-rare { color: var(--leg); } [data-tone=light] .mt-pk.pk-feast { color: #a8741a; }
 :root[data-theme="heukbaek"] .mt-pk { color: var(--text); }
