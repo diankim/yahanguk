@@ -800,7 +800,7 @@ begin
     t := w -> 'next';
     if p_act = 'slide' then
       if not 'slide' = any(mon) then raise exception '이 층에는 우물 바닥 물결이 없습니다.'; end if;
-      if (t ->> 'floor')::int + 1 > (ru ->> 'bottom')::int or ((t ->> 'floor')::int + 1) % 10 = 0 or (t ->> 'floor')::int % 10 = 0 then raise exception '쉼돌·우두머리 층은 건너뛸 수 없습니다.'; end if;
+      if (t ->> 'floor')::int + 1 > (ru ->> 'bottom')::int or ((t ->> 'floor')::int + 1) % 10 = 0 or (t ->> 'floor')::int % 10 = 0 or (t ->> 'floor')::int % (ru -> 'rest' ->> 'every')::int = (ru -> 'rest' ->> 'at')::int or ((t ->> 'floor')::int + 1) % (ru -> 'rest' ->> 'every')::int = (ru -> 'rest' ->> 'at')::int then raise exception '쉼돌·우두머리 층은 건너뛸 수 없습니다.'; end if;
       update public.world_bijang_members set well = well - 'offer' - 'extra' where run_id = p_run and entered and well ->> 'out' is null;
       perform public.world_bijang_say(p_run, jsonb_build_array('상자를 버리고 물결에 몸을 맡겨 한 층 아래로 미끄러졌다.'));
       t := public.world_well_floor(p_run, 'gen', jsonb_build_object('floor', (t ->> 'floor')::int + 1));

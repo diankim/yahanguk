@@ -150,7 +150,8 @@ begin
     end if;
     for i in 1 .. 12 loop
       ms := array(select q from (select q, -ln(greatest(random(), 1e-9)) / (case when q = any(wkm) then (ru ->> 'week_w')::numeric else 1 end) wt
-          from jsonb_object_keys(ru -> 'mechs') q where ru -> 'mechs' -> q ->> 'kind' in ('room', 'stairs') and coalesce((ru -> 'mech_from' ->> q)::int, 1) <= n) a order by wt limit 1)
+          from jsonb_object_keys(ru -> 'mechs') q where ru -> 'mechs' -> q ->> 'kind' in ('room', 'stairs') and coalesce((ru -> 'mech_from' ->> q)::int, 1) <= n
+            and (q <> 'slide' or not (n + 2 > (ru ->> 'bottom')::int or (n + 1) % 10 = 0 or (n + 2) % 10 = 0 or (n + 1) % (ru -> 'rest' ->> 'every')::int = (ru -> 'rest' ->> 'at')::int or (n + 2) % (ru -> 'rest' ->> 'every')::int = (ru -> 'rest' ->> 'at')::int))) a order by wt limit 1)
         || array(select q from (select q, -ln(greatest(random(), 1e-9)) / (case when q = any(wkm) then (ru ->> 'week_w')::numeric else 1 end) wt
           from jsonb_object_keys(ru -> 'mechs') q where ru -> 'mechs' -> q ->> 'kind' = 'fight' and coalesce((ru -> 'mech_from' ->> q)::int, 1) <= n) a order by wt limit k);
       if n < (ru -> 'hard' ->> 'free_below')::int and exists (select 1 from jsonb_array_elements(ru -> 'tangles') g
