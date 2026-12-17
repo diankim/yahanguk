@@ -643,7 +643,7 @@ function drawingChanged(r, x) {
   if (hit) paint();
 }
 function resetKeepEdit() { if (!editing) { resetState(); } draw(); }
-function redrawEdit() { const y = window.scrollY; draw(); window.scrollTo(0, y); }
+function redrawEdit() { const y = window.scrollY, pl = $('.hs-pal', el)?.scrollTop || 0; draw(); window.scrollTo(0, y); const p = $('.hs-pal', el); if (p) p.scrollTop = pl; }
 const bufXY = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width - ex, (e.clientY - r.top) * room.H / r.height]; };
 function wallAt(bx, by) {
   const O = room.O, N = room.N; let side, t;
@@ -679,14 +679,14 @@ function onCanvas(e) {
     const w = wallAt(bx, by); if (!w) return toast('벽을 눌러 거세요.', 'error');
     const d = WALL[pick.k], t = Math.max(0, Math.min(N - d.w, Math.round((w.t - d.w / 2) * 10) / 10)), z = Math.max(4, Math.min(75 - d.h, Math.round(w.z - d.h / 2)));
     const it = { k: pick.k, side: w.side, t, z };
-    if (tryChange(() => state.wall.push(it))) { if (left(idOf('wall', pick.k)) <= 0) pick = null; }
+    if (tryChange(() => state.wall.push(it))) { pick = null; sel = it; }
     return redrawEdit();
   }
   if (pick?.type === 'fur') {
     const [px, py] = gridFor(bx, by, pick.k);
     if (!(px >= 0 && py >= 0 && px < N && py < N)) return;
     const it = { k: pick.k, x: Math.floor(px), y: Math.floor(py), r: pick.r || 0 };
-    if (tryChange(() => state.items.push(it))) { if (left(idOf('fur', pick.k)) <= 0) pick = null; }
+    if (tryChange(() => state.items.push(it))) { pick = null; sel = it; }
     return redrawEdit();
   }
   const got = room.hit(bx, by);
