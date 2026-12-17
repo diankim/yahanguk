@@ -870,7 +870,9 @@ begin
     perform public.world_bijang_say(rid, jsonb_build_array(nm || '이(가) 마른 우물 어귀에 섰다.'));
     insert into public.world_notifications(user_id, kind, title, content, payload)
     select pm.owner_id, 'well', '깊은 우물', nm || '이(가) 깊은 우물로 내려가려 합니다. 60초 안에 함께하면 같이 내려갑니다.', jsonb_build_object('run_id', rid, 'join', true)
-      from public.world_party_members pm where pm.party_id = pid and pm.owner_id <> uid and public.world_bijang_here(pm.owner_id, ru ->> 'region');
+      from public.world_party_members pm where pm.party_id = pid and pm.owner_id <> uid and public.world_bijang_here(pm.owner_id, ru ->> 'region')
+        and not exists (select 1 from public.world_bijang_members b join public.world_bijang_runs x on x.run_id = b.run_id
+          where b.owner_id = pm.owner_id and x.kind = 'well' and x.status <> 'end' and coalesce(b.well ->> 'out', 'fallen') = 'fallen' and x.run_id <> rid);
     if not found or pid is null or coalesce((p_arg ->> 'solo')::boolean, false) then
       perform public.world_well_act_in(rid, uid, 'go', '{}'::jsonb);
     end if;
