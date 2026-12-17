@@ -14,7 +14,7 @@ export function bindTips(root) {
   if (!root || root.dataset.tips) return; root.dataset.tips = '1';
   root.addEventListener('mouseover', e => { const t = e.target.closest?.('[data-tip]'); if (t && root.contains(t)) showTip(t); });
   root.addEventListener('mouseout', e => { const t = e.target.closest?.('[data-tip]'); if (t && !t.contains(e.relatedTarget)) hideTip(); });
-  root.addEventListener('click', e => { const t = e.target.closest?.('[data-tip]'); if (!t) return; e.stopPropagation(); e.preventDefault(); showTip(t); clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, Math.min(7000, 1800 + (t.dataset.tip || '').length * 25)); }, true);
+  root.addEventListener('click', e => { const t = e.target.closest?.('[data-tip]'); if (!t) return; if (!t.matches('button, input, select, summary, label')) { e.stopPropagation(); e.preventDefault(); } showTip(t); clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, Math.min(7000, 1800 + (t.dataset.tip || '').length * 25)); }, true);
   window.addEventListener('scroll', hideTip, { passive: true, capture: true });
 }
 export const helpQ = (text, label = '안내') => `<i class="help-q" role="img" tabindex="0" aria-label="${esc(label)}" data-tip="${esc(text)}">?</i>`;
