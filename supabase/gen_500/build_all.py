@@ -90,8 +90,9 @@ def main():
     groups.append(cur)
     os.makedirs(os.path.dirname(a.dest) or '.', exist_ok=True)
     paths = []
+    head = ''.join(open(os.path.join(HERE, 'yard/a_head.sql'), encoding='utf-8').read().splitlines(True)[1:13])
     for i, g in enumerate(groups, 1):
-        parts = [LOCK]
+        parts = [LOCK, head]
         for name, body in g:
             parts.append(f"\nselect set_config('yh.unit', '{name}', true);\n")
             parts.append(body)
