@@ -400,7 +400,7 @@ function giftBar(g) {
 }
 function rowsHtml() {
   const dirty = keeper() ? housePets().filter(p => p.mess?.n).length : 0;
-  const ps = (dirty > 1 ? `<div class="btn-row"><button class="btn small primary" data-clean-all>어질러진 자리 모두 치우기 (${dirty}마리)</button></div>` : '') + gifts().map(giftBar).join('') + housePets().map(petBar).join('') + guests().map(guestBar).join(''), ks = houseKin().map(kinBar).join('');
+  const ps = (dirty > 0 ? `<div class="btn-row"><button class="btn small primary" data-clean-all>${dirty > 1 ? `어질러진 자리 모두 치우기 (${dirty}마리)` : "어질러진 자리 치우기"}</button></div>` : '') + gifts().map(giftBar).join('') + housePets().map(petBar).join('') + guests().map(guestBar).join(''), ks = houseKin().map(kinBar).join('');
   if (!ks || !ps) return ps + ks;
   return `<div class="hs-rows"><div class="hs-col">${ps}</div><div class="hs-col">${ks}</div></div>`;
 }
