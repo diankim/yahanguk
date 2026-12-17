@@ -34,6 +34,7 @@ async function refresh() {
   } catch (e) { if (el) el.innerHTML = `${head()}${errorBox(e.message)}<a class="btn" href="#/home">현장으로</a>`; }
 }
 function show(next, prev) {
+  if (prev && el?.childElementCount && JSON.stringify(prev) === JSON.stringify(next)) { snap = next; plan(); return; }
   snap = next;
   if (!snap.lobby && rid !== snap.run_id) { rid = snap.run_id; history.replaceState(null, '', `#/well/${rid}`); }
   if (snap.lobby && rid) { rid = null; history.replaceState(null, '', '#/well'); }
@@ -237,7 +238,7 @@ function playFx(s) {
     markSeen(s.run_id, `trap:${s.floor}`);
   } else if (t?.lit?.length) t.lit.forEach(c => $(`[data-cell="${c}"]`, roomNode)?.classList.add('wr-gone'));
   if (s.mimic?.known === true && !seen(s.run_id, `mimic:${s.floor}`)) { $('.wr-chest.mimic', roomNode)?.classList.add('wr-bite'); markSeen(s.run_id, `mimic:${s.floor}`); }
-  if (!seen(s.run_id, `in:${s.floor}`)) { roomNode.classList.add('wr-enter'); markSeen(s.run_id, `in:${s.floor}`); }
+  if (!seen(s.run_id, `in:${s.floor}`)) { const n = roomNode; n.classList.add('wr-enter'); const f = e => { if (e.target !== n) return; n.classList.remove('wr-enter'); n.removeEventListener('animationend', f); }; n.addEventListener('animationend', f); markSeen(s.run_id, `in:${s.floor}`); }
 }
 
 function popMenu(anchor, items, title = '') {
