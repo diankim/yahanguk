@@ -88,7 +88,7 @@ function num(layer, text, cls) { if (!layer) return; const s = document.createEl
 
 export function fightFx(root, a, b, o = {}) {
   if (!root || !a || !b) return;
-  const boss = root.querySelector('.raid-boss'), bl = overlay(boss);
+  const boss = root.querySelector('.raid-boss'), pic = boss?.querySelector('.pf-bosspic'), bl = overlay(pic || boss);
   const me = o.me, ma = a.mem[me], mb = b.mem[me];
   const mine = ma && mb ? Math.max(0, (mb.dmg || 0) - (ma.dmg || 0)) : 0;
   const drop = Math.max(0, (a.boss || 0) - (b.boss || 0));
@@ -99,8 +99,10 @@ export function fightFx(root, a, b, o = {}) {
     num(bl, `-${mine.toLocaleString()}`, o.crit ? 'crit' : 'dmg');
     pop(bl, 'ovl-hit', 260);
     pop(boss.querySelector('.raid-hp'), o.crit ? 'shake-big' : 'shake', o.crit ? 520 : 360);
+    pop(pic, o.crit ? 'mon-hit-big' : 'mon-hit', o.crit ? 520 : 380);
   } else if (drop > 0 && bl && o.others) {
     inkFx(bl, style === 'burst' ? 'slash' : style, { tone: 'faint' });
+    pop(pic, 'mon-hit', 380);
   }
   let hurt = 0, alive = 0, meUp = false;
   for (const [id, m] of Object.entries(b.mem)) {

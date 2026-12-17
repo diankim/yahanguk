@@ -6754,3 +6754,7 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .pf-bosspic .kd-s { fill: none; stroke: color-mix(in srgb, var(--bg) 20%, #000); stroke-width: 1.2; stroke-linecap: round; }
 .pf-bosspic .kd-g { fill: #c9b37a; } .pf-bosspic .kd-w { fill: none; stroke: #3f8fb8; stroke-width: 1.4; }
 .pf-bosspic .wr-meye { stroke: var(--bad); }
+.pf-bosspic { position: relative; }
+.pf-bosspic.mon-hit svg { animation: monHit .38s ease-out; } .pf-bosspic.mon-hit-big svg { animation: monHitBig .52s ease-out; }
+@keyframes monHit { 0% { transform: none; filter: none; } 12% { transform: translateX(7px) scale(.96); filter: brightness(0) invert(1); } 40% { transform: translateX(-4px); filter: brightness(.7) sepia(1) saturate(8) hue-rotate(-40deg); } 100% { transform: none; filter: none; } }
+@keyframes monHitBig { 0% { transform: none; filter: none; } 10% { transform: translate(10px, -3px) scale(.92) rotate(4deg); filter: brightness(0) invert(1) drop-shadow(0 0 4px #e04a2a); } 35% { transform: translate(-8px, 2px) rotate(-3deg); filter: brightness(.8) sepia(1) saturate(9) hue-rotate(-40deg); } 60% { transform: translate(4px, 0); } 100% { transform: none; filter: none; } }
