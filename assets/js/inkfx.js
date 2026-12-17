@@ -113,7 +113,7 @@ export function fightFx(root, a, b, o = {}) {
       pop(li, 'mem-hurt', 420);
       if (id === me) {
         const mbox = root.querySelector('.raid-me'), ml = overlay(mbox);
-        setTimeout(() => { inkFx(ml, 'claw', { tone: 'bad' }); num(ml, `-${d}`, 'hurt'); pop(ml, 'ovl-hurt', 380); pop(mbox, d >= 15 ? 'shake-big' : 'shake', d >= 15 ? 520 : 360); }, mine > 0 ? 220 : 0);
+        setTimeout(() => { inkFx(ml, 'claw', { tone: 'bad' }); num(ml, `-${d}`, 'hurt'); pop(ml, 'ovl-hurt', 380); pop(mbox, d >= 15 ? 'shake-big' : 'shake', d >= 15 ? 520 : 360); hurtVignette(d); }, mine > 0 ? 220 : 0);
       }
     }
     const up = Math.max(-d, o.selfHeal && id === me ? Math.max(0, (m.heal || 0) - (p.heal || 0)) : 0);
@@ -145,4 +145,10 @@ export function fixedOver(el, ms = 1300) {
   document.body.append(d);
   setTimeout(() => d.remove(), ms);
   return d;
+}
+function hurtVignette(d) {
+  const v = document.createElement('div');
+  v.className = `hurt-vig${d >= 30 ? ' big' : ''}`;
+  document.body.append(v);
+  setTimeout(() => v.remove(), d >= 30 ? 800 : 600);
 }
