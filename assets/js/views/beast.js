@@ -191,7 +191,6 @@ function section(key) {
 const POPS = { feed: () => BEAST.careTitle, kinder: () => BEAST.kinderTitle, stall: () => BEAST.stallTitle };
 const POP_HELP = { feed: () => BEAST.careTip, kinder: () => BEAST.kinderNote(snap.rules?.kinder), stall: () => BEAST.stallNote(snap.stalls, snap.rules?.stall) };
 let pop = null;
-function pinNear(x, y, r) { let best = null, bd = r * r; for (const [k, [gx, gy]] of Object.entries(HOTS)) { const [px, py] = iso(gx, gy), d = (px - x) ** 2 + (py - y) ** 2; if (d < bd) { bd = d; best = k; } } return best; }
 function openPop(key) {
   const sk = POPS[key] ? key : 'seat:' + key, title = POPS[key] ? POPS[key]() : (snap.rules?.seats?.[key] || key);
   const lay = openLayer({ title, body: `<div class="bs-pop">${POP_HELP[key] ? `<p class="muted small">${esc(POP_HELP[key]())}</p>` : ''}<div class="bs-pop-in">${section(sk)}</div></div>` });
@@ -237,7 +236,7 @@ function draw() {
     zm.addEventListener('mouseleave', () => set(null));
   }
   if (zm) bindView($('.bs-scene', el), zm);
-  if (zm) zm.addEventListener('click', e => { const p = at(e), who = folkAt(...p); if (who) { e.stopPropagation(); return openEmotePop(who); } const k = hotAt(...p) || (!fine && pinNear(p[0], p[1], 16 * p[2])); if (k) openPop(k); });
+  if (zm) zm.addEventListener('click', e => { const p = at(e), who = folkAt(...p); if (who) { e.stopPropagation(); return openEmotePop(who); } const k = hotAt(...p); if (k) openPop(k); });
   if (hl) $$('.bs-hot', el).forEach(b => { b.addEventListener('focus', () => paintHot(hl, b.dataset.bsHot)); b.addEventListener('blur', () => paintHot(hl, null)); });
   if (pop && !pop.lay.isConnected) pop = null;
   if (pop) { const box = $('.bs-pop-in', pop.lay); if (box) box.innerHTML = section(pop.key); }
