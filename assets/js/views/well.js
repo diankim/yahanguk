@@ -306,7 +306,7 @@ function bind() {
     wbox: async b => {
       const x = (snap.boxes || []).find(y => y.i === Number(b.dataset.i)); if (!x) return;
       const k = await popMenu(b, [{ k: 'box_peek', label: '살펴보기', icon: 'eye', off: x.peeked || x.known != null || snap.peek_fog, tip: snap.peek_fog ? '안개가 짙어 살펴서는 알 수 없습니다' : '' }, { k: 'box_open', label: '열기', icon: 'chest', primary: true }], x.name);
-      if (k) { if (k === 'box_open') b.classList.add('open'); run(b, () => a(k, { i: x.i })); }
+      if (k) { if (k === 'box_open') b.classList.add('open'); await run(b, () => a(k, { i: x.i })); if (k === 'box_open' && snap?.me?.offer && el) { markSeen(rid, openKey(snap)); draw(); } }
     },
     box: () => { markSeen(rid, openKey(snap)); draw(); },
     pzdoor: async b => {
@@ -357,7 +357,7 @@ function bind() {
     tchest: async b => {
       const t = snap.chest?.tier;
       const k = await popMenu(b, [{ k: 'chest_open', label: '내가 열기', icon: 'chest', primary: true }, { k: 'chest_skip', label: '열지 않기', icon: 'chevron' }], WELL.chestTip(t));
-      if (k) { if (k === 'chest_open') b.classList.add('open'); run(b, () => a(k)); }
+      if (k) { if (k === 'chest_open') b.classList.add('open'); await run(b, () => a(k)); if (k === 'chest_open' && snap?.me?.offer && el) { markSeen(rid, openKey(snap)); draw(); } }
     },
     mimic: async b => {
       const m = snap.mimic || {};

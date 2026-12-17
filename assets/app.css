@@ -4442,7 +4442,7 @@ b.dried { color: #c98a2b; }
 .wr-chip.week { border-color: var(--gold); color: var(--gold); } .wr-chip.off { opacity: .55; text-decoration: line-through; } .wr-chip.tangle { border-style: dashed; border-color: var(--gold); }
 .wr-plaque { position: absolute; z-index: 4; left: 0; right: 0; top: 23.5%; display: flex; justify-content: center; pointer-events: none; }
 .wr-next { pointer-events: auto; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 8px; background: var(--wr-wood); color: #f6ecd8; border: 1px solid var(--wr-ink); border-radius: 3px; font-size: calc(11px * var(--fz, 1)); cursor: help; }
-.wr-pop { position: absolute; z-index: 5; left: 6px; right: 6px; bottom: 6px; display: grid; gap: 6px; justify-items: center; padding: 8px; background: var(--surface); border: var(--bw, 1px) solid var(--gold); border-radius: var(--r-sm); animation: wr-enter .35s ease-out; }
+.wr-pop { position: absolute; z-index: 5; left: 6px; right: 6px; margin-inline: auto; width: max-content; max-width: calc(100% - 12px); bottom: 6px; display: grid; gap: 6px; justify-items: center; padding: 8px; background: var(--surface); border: var(--bw, 1px) solid var(--gold); border-radius: var(--r-sm); animation: wr-enter .35s ease-out; }
 .wr-pop p { margin: 0; font-size: calc(12px * var(--fz, 1)); color: var(--muted); }
 .wr-pop-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .wr-pop-row.scroll { flex-wrap: nowrap; justify-content: flex-start; max-width: 100%; overflow-x: auto; }
