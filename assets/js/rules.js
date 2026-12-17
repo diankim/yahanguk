@@ -270,6 +270,8 @@ export const WELL = {
   gmWhen: (when, left, now) => now ? '이번 라운드' : when === 'by' ? (left > 1 ? `${left}라운드 안에` : '다음 라운드까지') : left > 1 ? `${left}라운드 뒤` : '다음 라운드에',
   gmMiss: m => `놓치면 · ${m}`,
   gmDone: '대처함',
+  castLabel: '준비 중 · ',
+  castLeft: (n, now) => now || n <= 0 ? '이번 라운드에 터짐' : `${n}라운드 뒤`,
   gmLimit: (r, n) => `${n}라운드 안에 수법을 모두 풀어야 합니다 (지금 ${r}라운드)`,
   gmNext: l => `다음 수법 · ${l.join(' · ')}`,
   gmClear: '수법을 모두 풀었습니다 — 이제 쓰러뜨릴 수 있습니다',

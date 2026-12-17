@@ -6777,3 +6777,8 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .foe-name button.chip .ico { width: 12px; height: 12px; }
 .pf-bosspic > .raid-hp { align-self: stretch; margin-bottom: 4px; }
 .pf-bosspic > .raid-hp .bar-name { font-variant-numeric: tabular-nums; }
+.foe-moves { display: grid; gap: 0; border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); background: color-mix(in srgb, var(--surface) 88%, transparent); overflow: hidden; }
+.foe-moves > .intent { border: 0; border-radius: 0; margin: 0; background: transparent; }
+.foe-moves > .wl-gm { border: 0; border-top: var(--bw, 1px) dashed var(--line); border-radius: 0; background: transparent; }
+.foe-moves:has(.wl-gm.due) { border: 2px solid var(--bad); }
+.wl-cast b small { font-weight: 500; opacity: .8; font-size: .85em; }
