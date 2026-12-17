@@ -88,7 +88,7 @@ function draw(fresh = []) {
     <section class="battle">
       <div class="foe has-bg ${b.rank !== 'normal' ? 'rank-' + esc(b.rank) : ''}" id="foe">${sceneBg()}
         <div class="foe-top">
-          <div><p class="eyebrow">${esc(b.type || '요괴')} · Lv.${b.level}</p><h2>${esc(b.name)} ${RANK[b.rank] ? chip(RANK[b.rank][0], RANK[b.rank][1]) : ''}${b.kind_name ? (kj => `<button class="chip mech ${kj.cls}" id="mech-info" title="${esc(kj.tip)}">${esc(b.kind_name)}${kj.mark} ${icon('help', 12)}</button>`)(kindJudge(b.kind_name, w.type, c.job_key)) : ''}</h2></div>
+          <div><h2><small class="foe-lv">Lv.${b.level}</small> ${esc(b.name)} ${RANK[b.rank] ? chip(RANK[b.rank][0], RANK[b.rank][1]) : ''}${b.kind_name ? (kj => `<button class="chip mech ${kj.cls}" id="mech-info" title="${esc(kj.tip)}">${esc(b.kind_name)}${kj.mark} ${icon('help', 12)}</button>`)(kindJudge(b.kind_name, w.type, c.job_key)) : ''}</h2></div>
           <span class="foe-hp">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</span>
         </div>
         ${bar(b.hp, b.max_hp, 'enemy big')}

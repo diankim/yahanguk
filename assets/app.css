@@ -6767,3 +6767,4 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .foe h2 .chip { vertical-align: middle; }
 .foe.has-bg { position: relative; overflow: hidden; }
 .foe.has-bg > :not(.pf-wellbg):not(.float-layer) { position: relative; z-index: 1; }
+.foe h2 .foe-lv { font-size: .7em; color: var(--muted); font-weight: 600; }
