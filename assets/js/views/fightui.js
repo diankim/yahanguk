@@ -499,7 +499,8 @@ export function bandFit(root) {
   const r = root || document;
   tellFit(r);
   for (const d of r.querySelectorAll('.mk-duo.top')) {
-    const b = d.querySelector(':scope > .gw-side'); if (b) d.style.setProperty('--bh', (b.offsetHeight + 8) + 'px');
+    const b = d.querySelector(':scope > .gw-side'), bh = () => { if (b?.isConnected) { const v = (b.offsetHeight + 8) + 'px'; if (d.style.getPropertyValue('--bh') !== v) d.style.setProperty('--bh', v); } };
+    bh(); if (b) requestAnimationFrame(bh);
     if (window.matchMedia('(max-width: 899px)').matches) {
       const act = r.querySelector('.raid-act'), top = d.getBoundingClientRect().top + (b ? b.offsetHeight + 8 : 0) + window.scrollY;
       const left = window.innerHeight - (top - window.scrollY) - (act ? act.offsetHeight : 0) - 22;

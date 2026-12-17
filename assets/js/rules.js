@@ -1011,6 +1011,8 @@ export const BEAST = {
   hotTip: '짐승 등 그림에서 모닥불·온천·평상·식탁·난간·털 빗질 자리·여물통·동무 유치원·가판을 누르면 그 자리 창이 뜹니다.',
   zoomAll: '짐승 전체 보기',
   chatTab: '쉼터',
+  chatMore: '대화 내역 펼치기',
+  chatLess: '대화 내역 접기',
   storage: '창고', market: '거래소',
   chatHint: '같은 쉼터에 있는 조사원에게만 보입니다 · 쉼터 안에서는 지역 채팅 대신 씁니다',
   enter: '쉼터에 들어가기',

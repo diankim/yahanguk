@@ -175,7 +175,7 @@ export function paintLie(ctx, phase, wx, folks) {
 }
 
 export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [], land = '' } = {}) {
-  const night = phase !== 'day', tint = sceneTint(phase, wx, true), ox = W / 2 - room.O.x, oy = OY - room.O.y;
+  const night = phase !== 'day', tint = sceneTint(phase, wx, true), dim = sceneTint(phase, wx, false), ox = W / 2 - room.O.x, oy = OY - room.O.y;
   const data = new Uint8ClampedArray(background(phase, wx, landOf(land)));
   const extra = [
     ...folks.map(p => ({ x: p.x, y: p.y, draw: c => { const [sx, sy] = c.iso(p.x + .5, p.y + .5, (p.z || 0) * ZU), X = Math.round(sx), Y = Math.round(sy) + 4; if (p.seat === 'onsen') return bathe(c.put, p, X, Y); if (p.seat === 'bench') return; drawAvatar(c.put, p.f.look, p.frame || 'stand', X, Y, !!p.flip, p.f.job); } })),
@@ -187,7 +187,7 @@ export function paintShelter(ctx, phase, wx, { folks = [], pets = [], fx = [], l
   for (let y = 0; y < room.H; y++) for (let x = 0; x < room.W; x++) {
     const i = (y * room.W + x) * 4; if (A.data[i] === bare[i] && A.data[i + 1] === bare[i + 1] && A.data[i + 2] === bare[i + 2]) continue;
     const X = x + ox, Y = y + oy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
-    const j = (Y * W + X) * 4, oc = [A.data[i], A.data[i + 1], A.data[i + 2]], tc = tint(oc); if (tc === oc) glow.push([X, Y]);
+    const j = (Y * W + X) * 4, oc = [A.data[i], A.data[i + 1], A.data[i + 2]], p = y * room.W + x, on = !room.folk?.[p] && !!SHELTER[room.itemAt?.(room.ids[p])?.k]?.glow, tc = on ? tint(oc) : dim(oc); if (on && tc === oc) glow.push([X, Y]);
     data[j] = tc[0]; data[j + 1] = tc[1]; data[j + 2] = tc[2]; data[j + 3] = 255;
   }
   for (const [k, x, y] of L) { const l = LIT[k]; if (!l) continue; const gx = x + l[0] / 2, gy = y + l[1] / 2, X = W / 2 + (gx - gy) * 16, Y = OY + (gx + gy) * 8 - l[2]; for (let n = 0; n < 4; n++) glow.push([X, Y]); }

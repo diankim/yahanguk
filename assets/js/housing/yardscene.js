@@ -1,5 +1,6 @@
 import { drawScene, sceneTint, sceneLights, landOf } from './scenery.js';
 import { TW, PAD, WALLH } from './render.js';
+import { FUR } from './furniture.js';
 
 const PH = { noon: 'day', day: 'day', dawn: 'dawn', dusk: 'dusk', night: 'night' };
 const WX = { bloodmist: 'blood', blood: 'blood', clear: 'clear', cloudy: 'cloudy', rain: 'rain', drizzle: 'drizzle', fog: 'fog', snow: 'snow', wind: 'wind' };
@@ -11,13 +12,14 @@ export function paintYard(room, renderA, renderBare, { phase, wx, fence, ground,
   if (key !== bgKey) { bg = drawScene(phase, wx, { w: Wt, h: H, N: room.N, fence, ground, oy: room.O.y, tile: ex > 0, land }).d; bgKey = key; }
   const bk = [W, H, room.N, fence, ground].join('|');
   if (bk !== bareKey) { bare = renderBare().data; bareKey = bk; }
-  const A = renderA().data, out = new Uint8ClampedArray(bg), tint = sceneTint(phase, wx, true), glow = [];
+  const A = renderA().data, out = new Uint8ClampedArray(bg), tint = sceneTint(phase, wx, true), dim = sceneTint(phase, wx, false), glow = [], lit = new Map();
+  const lamp = id => { if (!lit.has(id)) { const g = FUR[room.itemAt?.(id)?.k]?.glow; lit.set(id, !!g); } return lit.get(id); };
   for (let i = 0; i < A.length; i += 4) {
     if (A[i] === bare[i] && A[i + 1] === bare[i + 1] && A[i + 2] === bare[i + 2]) continue;
     const p = i >> 2, px = p % W + ex, py = (p / W) | 0, j = (py * Wt + px) * 4;
     if (room.ids?.[p] === -1 && !room.folk?.[p]) { for (let k = 0; k < 3; k++) out[j + k] = bg[j + k] + A[i + k] - bare[i + k]; continue; }
-    const oc = [A[i], A[i + 1], A[i + 2]], tc = tint(oc);
-    if (tc === oc && !room.folk?.[p]) glow.push([px, py]);
+    const oc = [A[i], A[i + 1], A[i + 2]], on = !room.folk?.[p] && lamp(room.ids?.[p] ?? -1), tc = on ? tint(oc) : dim(oc);
+    if (on && tc === oc) glow.push([px, py]);
     out[j] = tc[0]; out[j + 1] = tc[1]; out[j + 2] = tc[2]; out[j + 3] = 255;
   }
   const gk = room.gk, gc = room.gc;

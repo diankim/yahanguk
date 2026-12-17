@@ -40,7 +40,7 @@ export function mountChat(colEl, fabEl) {
   col = colEl; fab = fabEl;
   panel = h(`<section class="chat" aria-label="채팅">
     <div class="chat-grip" role="separator" aria-orientation="horizontal" aria-label="채팅창 크기 조절 (위아래로 끌기)" tabindex="0"><i></i></div>
-    <header class="chat-head"><h2>${icon('chat', 15)} 통신망</h2>${canPop() ? `<button class="icon-btn chat-pop" aria-label="새 창으로 열기" title="새 창으로 열기">${icon('popout', 16)}</button>` : ''}${document.body.classList.contains('pop-win') ? `<button class="btn small chat-home" type="button" title="이 창을 닫고 게임 창의 채팅 칸으로 되돌립니다">${icon('back', 14)}<span>게임 창으로 되돌리기</span></button>` : ''}<button class="icon-btn chat-close" aria-label="채팅 닫기">${icon('close')}</button></header>
+    <header class="chat-head"><h2>${icon('chat', 15)} 통신망</h2>${canPop() ? `<button class="icon-btn chat-pop" aria-label="새 창으로 열기" title="새 창으로 열기">${icon('popout', 16)}</button>` : ''}${document.body.classList.contains('pop-win') ? `<button class="btn small chat-home" type="button" title="이 창을 닫고 게임 창의 채팅 칸으로 되돌립니다">${icon('back', 14)}<span>게임 창으로 되돌리기</span></button>` : ''}<button class="btn small chat-bsmore" type="button" aria-expanded="false">${icon('chevron', 14)}<span>${BEAST.chatMore}</span></button><button class="icon-btn chat-close" aria-label="채팅 닫기">${icon('close')}</button></header>
     <div class="segmented chat-tabs"></div>
     <div class="chat-circles" id="chat-circles" hidden></div>
     <p class="chat-hint" id="chat-hint"></p>
@@ -56,6 +56,7 @@ export function mountChat(colEl, fabEl) {
   matchMedia('(min-width: 1280px)').addEventListener('change', placePanel);
   fab.onclick = () => toggleSheet(true);
   $('.chat-close', panel).onclick = () => toggleSheet(false);
+  $('.chat-bsmore', panel).onclick = () => bsFull(!document.body.classList.contains('chat-bs-full'));
   $('.chat-pop', panel)?.addEventListener('click', () => { toggleSheet(false); window.yahangPop?.('chat'); });
   const closeOnNav = () => { if (document.body.classList.contains('chat-open')) toggleSheet(false); };
   window.addEventListener('hashchange', closeOnNav);
@@ -148,6 +149,7 @@ function fitSheetToKeyboard() {
 }
 function toggleSheet(open) {
   document.body.classList.toggle('chat-open', open);
+  if (!open) bsFull(false);
   if (matchMedia('(max-width: 1099px)').matches) lockSheetPage(open);
   if (!open) fitSheetToKeyboard();
   if (open) { unread = 0; badge(); forceEnd = true; applyHeight(); requestAnimationFrame(() => $('#chat-form', panel)?._fit?.()); loadNew(); if (matchMedia('(pointer: fine)').matches) setTimeout(() => $('#chat-form textarea', panel)?.focus({ preventScroll: true }), 50); scrollEnd(); }
@@ -179,7 +181,13 @@ export function setFightLog(el) {
   if (was) switchTab(tab);
   fightPrev = null; return false;
 }
-const bsMode = () => document.body.classList.toggle('chat-bs', tabType() === 'beast');
+const bsMode = () => { document.body.classList.toggle('chat-bs', tabType() === 'beast'); if (tabType() !== 'beast') bsFull(false); };
+function bsFull(on) {
+  document.body.classList.toggle('chat-bs-full', !!on);
+  const b = panel && $('.chat-bsmore', panel); if (!b) return;
+  b.setAttribute('aria-expanded', on ? 'true' : 'false'); b.lastElementChild.textContent = on ? BEAST.chatLess : BEAST.chatMore;
+  if (on) { stick = true; requestAnimationFrame(() => { const l = $('#chat-list', panel); if (l) l.scrollTop = l.scrollHeight; }); }
+}
 function switchTab(t) {
   tab = t; forceEnd = true; bsMode();
   panel.classList.toggle('fight-on', t === 'fight');
