@@ -307,6 +307,7 @@ select pg_temp.yh_fix('world_well_view', array[
   $a$'slide', 'slide' = any(mon)) end,$a$, $a$'slide', 'slide' = any(mon), 'rush', coalesce((nx ->> 'rush')::int, 0)) end,$a$]);
 
 select pg_temp.yh_fix('world_pfight_snapshot', array[
+  $a$'monster', f.monster_name, 'rank', f.rank,$a$, $a$'monster', f.monster_name, 'kind', (select rm.kind from public.world_region_monsters rm where rm.monster_id = f.monster_id limit 1), 'rank', f.rank,$a$,
   $a$'turn_id', f.turn_id,$a$, $a$'turn_id', f.turn_id, 'turn_ends', case when f.status = 'fight' then f.round_ends end, 'turn_len', case when f.status = 'fight' and exists (select 1 from public.world_bijang_fights bf where bf.fight_id = f.fight_id) then coalesce((public.world_well_hook(f.fight_id, null, 'secs', null) ->> 's')::int, 30) end,$a$]);
 
 do $g$ declare r record; begin

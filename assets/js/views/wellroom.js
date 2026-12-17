@@ -286,7 +286,24 @@ export function menuHtml(anchorBox, items) {
   return `<div class="wr-menu" style="left:${anchorBox.x}%;top:${anchorBox.y}%">${items.map(it => `<button type="button" class="btn small ${it.primary ? 'primary' : ''}" data-wrm="${esc(it.k)}" ${it.off ? 'disabled' : ''} ${it.tip ? `data-tip="${esc(it.tip)}"` : ''}>${it.label}</button>`).join('')}</div>`;
 }
 
-export const monsterPic = (cls = '') => `<svg class="${cls}" viewBox="0 4 40 36" aria-hidden="true">${ART.monster}</svg>`;
+const KE = (a, b, y, r = 1.5) => `<circle class="wr-meye" cx="${a}" cy="${y}" r="${r}"/><circle class="wr-meye" cx="${b}" cy="${y}" r="${r}"/>`;
+export const KIND_ART = {
+  ghost: `<path class="wr-mon" d="M10 38c0-14 2-26 10-28 8 2 10 14 10 28l-3-3-2 3-3-3-2 3-3-3-2 3-3-3z" opacity=".85"/><path class="wr-mon" d="M10 30c-4 0-6-3-6-5 2 1 4 1 6 0z" opacity=".6"/>${KE(17, 23, 20, 1.6)}`,
+  venom: `<path class="wr-mon" d="M6 40c0-6 5-10 14-10s14 4 14 10z"/><path class="wr-mon" d="M12 31c-1-7 3-12 8-12s9 5 8 12z"/><path class="wr-mon" d="M6 34l-4-2M34 34l4-2M8 38l-5 1M32 38l5 1" stroke-width="1.6" stroke="currentColor"/>${KE(17, 23, 24, 1.3)}<circle class="wr-meye" cx="20" cy="27" r=".9"/>`,
+  wood: `<path class="wr-mon" d="M14 40c1-8 0-14-3-20-3-5-1-10 3-12 1 4 3 5 5 4 0-3 2-5 4-6 1 3 2 5 4 5 3-2 5 0 5 4-2 4-4 9-4 14 0 4 1 8 2 11z"/><path class="wr-mon" d="M11 22c-3-1-6 0-8 2 3 0 5 1 7 3zM29 22c3-2 6-2 8 0-3 1-5 2-7 4z"/>${KE(17, 23, 22, 1.4)}`,
+  mirror: `<path class="wr-mon" d="M12 40l2-10c-4-3-6-8-6-13 0-7 5-12 12-12s12 5 12 12c0 5-2 10-6 13l2 10z"/><ellipse class="kd-g" cx="20" cy="17" rx="7" ry="8"/>${KE(17, 23, 17, 1.4)}`,
+  breaker: `<path class="wr-mon" d="M7 40c0-9 3-15 7-18-2-4-1-9 2-12l2 4 2-6 2 6 2-4c3 3 4 8 2 12 4 3 7 9 7 18z"/><path class="kd-s" d="M14 28l4 3-2 4 5 2M26 27l-3 4 3 3"/>${KE(17, 23, 20, 1.5)}`,
+  shadow: `<path class="wr-mon" d="M4 40c3-3 5-8 6-14 1-8 4-14 10-15 6 1 9 7 10 15 1 6 3 11 6 14-4-1-6-3-8-3-2 0-3 3-8 3s-6-3-8-3-4 2-8 3z" opacity=".9"/>${KE(16, 24, 19, 1.3)}<path class="wr-meye" d="M14 22l4 1M26 22l-4 1" stroke-width=".6"/>`,
+  swarm: `${[[10, 30, 4], [20, 26, 5], [30, 31, 4], [15, 36, 3.5], [27, 37, 3.5], [21, 35, 3]].map(([x, y, r]) => `<ellipse class="wr-mon" cx="${x}" cy="${y}" rx="${r}" ry="${r * .8}"/><circle class="wr-meye" cx="${x - r * .35}" cy="${y - r * .2}" r=".8"/><circle class="wr-meye" cx="${x + r * .35}" cy="${y - r * .2}" r=".8"/>`).join('')}`,
+  shell: `<path class="wr-mon" d="M4 40c0-12 7-20 16-20s16 8 16 20z"/><path class="kd-s" d="M8 34c3-6 7-9 12-9s9 3 12 9M12 40c2-5 5-7 8-7s6 2 8 7"/><path class="wr-mon" d="M7 30c-3-3-5-6-4-9 3 0 5 3 6 6zM33 30c3-3 5-6 4-9-3 0-5 3-6 6z"/>${KE(16, 24, 25, 1.3)}`,
+  giant: `<path class="wr-mon" d="M5 40l2-14c-2-2-3-5-2-8 2-1 5 0 7 1 1-4 4-8 8-8s7 4 8 8c2-1 5-2 7-1 1 3 0 6-2 8l2 14h-9l-1-6h-10l-1 6z"/><path class="kd-s" d="M15 25h10"/>${KE(16.5, 23.5, 19, 1.7)}`,
+  bird: `<path class="wr-mon" d="M14 23L3 9l4 1-1-4 4 3 0-4 4 5 1-2 2 9z"/><path class="wr-mon" d="M26 23L37 9l-4 1 1-4-4 3 0-4-4 5-1-2-2 9z"/><path class="wr-mon" d="M17 39l-2 1h10l-2-1 4-1c0-3-1-6-3-8 2-2 3-5 3-8 0-4-3-7-7-7s-7 3-7 7c0 3 1 6 3 8-2 2-3 5-3 8z"/><path class="kd-g" d="M18.5 20.5h3L20 24z"/>${KE(17.5, 22.5, 19, 1.2)}`,
+  sky: `<path class="wr-mon" d="M8 40c0-8 3-13 7-15-2-3-2-6 0-9 2 1 4 2 5 2s3-1 5-2c2 3 2 6 0 9 4 2 7 7 7 15z"/><path class="kd-g" d="M20 4l-3 7h4l-3 6 7-9h-4l2-4z"/><circle class="kd-g" cx="9" cy="10" r="1.2"/><circle class="kd-g" cx="32" cy="13" r="1"/>${KE(17, 23, 22, 1.4)}`,
+  ward: `<path class="wr-mon" d="M9 40l1-14c-1-6 3-14 10-14s11 8 10 14l1 14z"/><path class="kd-s" d="M8 22c4 2 8 3 12 3s8-1 12-3"/><path class="kd-g" d="M13 24l-1 5h3zM20 25l-1 5h3zM27 24l-1 5h3z"/>${KE(17, 23, 19, 1.4)}`,
+  water: `<path class="wr-mon" d="M8 40c-2-8 0-15 5-20 1-6 4-10 7-10s6 4 7 10c5 5 7 12 5 20"/><path class="wr-mon" d="M12 28c-3-1-6 0-8 3 3 0 5 0 7 1zM28 28c3-1 6 0 8 3-3 0-5 0-7 1z"/><path class="kd-w" d="M2 39c3-2 5-2 8 0s5 2 8 0 5-2 8 0 5 2 8 0 4-2 4-1"/>${KE(17, 23, 19, 1.5)}`,
+};
+
+export const monsterPic = (kind, cls = '') => `<svg class="${cls}" viewBox="0 4 40 36" aria-hidden="true">${KIND_ART[kind] || ART.monster}</svg>`;
 
 export const WELL_TOP = `<svg class="wr-top" viewBox="0 0 200 150" aria-hidden="true">
   <ellipse class="wr-rim-out" cx="100" cy="92" rx="80" ry="44"/><ellipse class="wr-rim" cx="100" cy="88" rx="70" ry="38"/>

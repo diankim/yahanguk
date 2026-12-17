@@ -133,7 +133,7 @@ function draw() {
         ${s.well && fight ? gmHtml(s.well) : ''}
         ${fight && !playing ? turnHtml : ''}
         ${fight ? `<div class="intent lvl-${intent[2]}">${icon(intent[2] >= 2 ? 'flame' : 'eye', 18)}<div><b>다음 행동 · ${esc(intent[0])}</b><span>${esc(intent[1])}${tgt ? ` · 노리는 사람: <b>${esc(tgt.name)}</b>${s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)'}` : ''}</span></div></div>` : ''}
-        ${s.well && fight ? `<div class="pf-bosspic ${s.well.boss ? 'big' : ''}"><b>${esc(s.monster || '파수꾼')}</b>${monsterPic()}</div>` : ''}
+        ${s.well && fight ? `<div class="pf-bosspic ${s.well.boss ? 'big' : ''}"><b>${esc(s.monster || '파수꾼')}</b>${monsterPic(s.kind)}</div>` : ''}
         ${s.well && !ended() && !playing ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
       </div></section>
