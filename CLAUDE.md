@@ -36,7 +36,7 @@
 
 ### 3.3 안전지대
 
-11곳: 본부 정청·본부 객사·백등 야시장·구름나루·백골 장터·잔불촌·철벽 고찰·십삼문 암시장·무극 관성대·반요촌·묵창 나루(빈약한 안전지대, §3.5·§3.5b — 목록은 world_weak_safe_rules 한 곳, 판정 world_weak_safe(지역)·world_banyo_here(uid), 화면 rules.js weakSafe ← gamedata weakSafe, 화면 문구의 장소 이름은 rules.js WEAK_NAMES ← gamedata weakSafeNames — 「반요촌 제외」처럼 이름을 박아 적지 않음). 서버가 강제한다: 빈약한 안전지대의 상점 판정은 world_weak_shop(상점) 하나(world_shop_refresh·world_shop_buy·world_smithy_snapshot), 거절 문구의 장소 이름은 world_weak_name(uid), 하루 개수(daily_cap)는 상점마다.
+11곳: 본부 정청·본부 객사·백등 야시장·구름나루·백골 장터·잔불촌·철벽 고찰·십삼문 암시장·무극 관성대·반요촌·묵창 나루(빈약한 안전지대, §3.5·§3.5b — 건넛누리 너울끝섬도 빈약한 안전지대(5.0.1k 사용자 결정 12/17, 공동 사업이 없어 풀리는 길 없음 — 6.0에 사업을 넣을 때 풀기, 그때까지 너울끝섬 마구간의 산호 날개배는 못 들임) — 목록은 world_weak_safe_rules 한 곳, 판정 world_weak_safe(지역)·world_banyo_here(uid), 화면 rules.js weakSafe ← gamedata weakSafe, 화면 문구의 장소 이름은 rules.js WEAK_NAMES ← gamedata weakSafeNames — 「반요촌 제외」처럼 이름을 박아 적지 않음). 서버가 강제한다: 빈약한 안전지대의 상점 판정은 world_weak_shop(상점) 하나(world_shop_refresh·world_shop_buy·world_smithy_snapshot), 거절 문구의 장소 이름은 world_weak_name(uid), 하루 개수(daily_cap)는 상점마다.
 - 안전지대에서는 요괴 수색·전투·원정 불가.
 - 상점과 거래소는 안전지대에만.
 - 현장 화면에는 전투 대신 상점·대장간·거래소·창고(·마구간).
