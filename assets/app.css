@@ -4320,6 +4320,7 @@ b.dried { color: #c98a2b; }
   --wr-wood: color-mix(in srgb, var(--surface) 35%, #8a6038); --wr-ink: color-mix(in srgb, var(--bg) 70%, #000); --wr-rock: color-mix(in srgb, var(--muted) 42%, var(--surface-2)); --wr-water: color-mix(in srgb, var(--bg) 40%, #3f8fb8); --wr-lit: #e8c062;
   position: relative; width: 100%; aspect-ratio: 400 / 250; overflow: hidden; border: var(--bw, 1px) solid var(--line); border-radius: var(--r); background: var(--wr-ceil); user-select: none; -webkit-user-select: none; }
 :root[data-tone="light"] .wr-room { --bg: color-mix(in srgb, #0e0c10 90%, var(--accent)); --surface: color-mix(in srgb, #18151b 90%, var(--accent)); --surface-2: color-mix(in srgb, #221e26 90%, var(--accent)); --line: #332d38; --text: #efe7da; --muted: #a2978a; color: var(--text); }
+:root[data-tone="light"] .wr-room > svg.wr-bg { filter: brightness(1.45) contrast(.72) saturate(.75); }
 :root[data-tone="light"] :is(.raid-boss.has-wellbg, .foe.has-bg) { --bg: color-mix(in srgb, #0e0c10 90%, var(--accent)); --surface: color-mix(in srgb, #18151b 90%, var(--accent)); --surface-2: color-mix(in srgb, #221e26 90%, var(--accent)); --line: #332d38; --text: #efe7da; --muted: #a2978a; background: color-mix(in srgb, var(--bad) 7%, var(--surface)); color: var(--text); }
 .wr-room.boss { --wr-back: color-mix(in srgb, var(--surface-2) 45%, #4a1c22); --wr-wall: color-mix(in srgb, var(--surface-2) 70%, #3c2424); border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
 .wr-room.rest { --wr-back: color-mix(in srgb, var(--surface-2) 62%, #3c5a48); }
