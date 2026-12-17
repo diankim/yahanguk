@@ -179,8 +179,9 @@ export function setFightLog(el) {
   if (was) switchTab(tab);
   fightPrev = null; return false;
 }
+const bsMode = () => document.body.classList.toggle('chat-bs', tabType() === 'beast');
 function switchTab(t) {
-  tab = t; forceEnd = true;
+  tab = t; forceEnd = true; bsMode();
   panel.classList.toggle('fight-on', t === 'fight');
   if (t === 'fight') { $$('.chat-tabs button', panel).forEach(b => b.classList.toggle('on', b.dataset.tab === t)); $('#chat-circles', panel).hidden = true; clearInterval(partyPoll); return; }
   if (t in chanNew) { chanNew[t] = false; paintChanDots(); }
@@ -627,7 +628,7 @@ function subscribeBeast() {
 export const beastChatOn = () => !!beastIn && !away;
 export function setBeastIn(r) {
   r = r || null; if (r === beastIn) return;
-  beastIn = r;
+  beastIn = r; bsMode();
   if (!panel) return;
   msgs = msgs.filter(m => m.channel_type !== 'beast');
   renderTabs();

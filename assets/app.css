@@ -413,6 +413,7 @@ textarea { resize: none; }
 body.chat-open .chat-col { display: block; position: fixed; z-index: 70; left: 0; right: 0; bottom: var(--kb, 0px); height: min(var(--chat-h, min(78dvh, 640px)), calc(var(--vvh, 100dvh) - 12px)); border-top: 1px solid var(--line); border-radius: var(--r-lg) var(--r-lg) 0 0; overflow: hidden; animation: rise .2s ease-out; }
 body.chat-open::after { content: ''; position: fixed; inset: 0; z-index: 65; background: rgb(0 0 0 / .5); }
 body.chat-open .chat-fab { display: none; }
+@media (max-width: 1099px) { body.chat-open.chat-bs:has(.bs-scene) .chat-col { height: auto; } body.chat-open.chat-bs:has(.bs-scene) .chat-col :is(.chat-grip, .chat-hint, .chat-list-wrap, #chat-circles) { display: none !important; } body.chat-open.chat-bs:has(.bs-scene)::after { background: transparent; pointer-events: none; } }
 
 /* ── 현장 ─────────────────────────────── */
 .action-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
