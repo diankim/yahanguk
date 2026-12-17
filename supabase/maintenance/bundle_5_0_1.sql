@@ -318,6 +318,15 @@ do $g$ declare r record; begin
   loop execute format('grant execute on function %s to %I', r.fn, r.owner); end loop;
 end $g$;
 
+do $wtx$ declare d text := pg_get_functiondef('public.world_well_rules()'::regprocedure); n text; begin
+  n := replace(replace(replace(d,
+    $a${who} 한 사람의 이름을 물밑으로 부르기 시작한다 — 셋을 세면 끌려 들어간다.$a$, $a${who} 이름 하나를 물밑으로 부른다. 셋을 세면 끌려간다.$a$),
+    $a${who} 우물물을 한껏 머금는다. 다음 라운드에 쏟아 낸다.$a$, $a${who} 우물물을 한껏 머금는다.$a$),
+    $a$맞은 사람이 「물품」 쓰기 · 누구든 정화 향·바람 부채$a$, $a$맞은 사람 「물품」 · 정화 향·바람 부채$a$);
+  if n = d or position('셋을 세면 끌려 들어간다' in n) > 0 or position('다음 라운드에 쏟아 낸다' in n) > 0 or position('맞은 사람이 「물품」 쓰기' in n) > 0 then raise exception 'well text fix failed'; end if;
+  execute n;
+end $wtx$;
+
 update public.world_patch_notes set body = body || $N$
 
 - [원정] 원정 장신구(행군 노리개·비경 호신부·야행 탈)를 끼지 않아도 됩니다. 가방에 넣어 두면 2시간 이상 원정을 끝까지 다녀왔을 때 저절로 써서, 노리개는 지금 직업의 전투 기술, 호신부는 생활 전문화 채집 기술, 탈은 생활 전문화 제작 기술에 다음 단계까지 필요한 경험의 일부(2시간 10%·4시간 15%·8시간 20%)를 채웁니다. 종류마다 하나씩, 닳은 것부터 쓰고 두 번 쓰면 부서집니다. 예전 효과(원정 경험치·비경 찾기·보급품 아끼기 등)는 없어지고, 끼고 있던 원정 장신구는 가방으로 돌아갑니다.

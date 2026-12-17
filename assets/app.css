@@ -6775,7 +6775,7 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .foe .raid-hp { margin-bottom: 8px; }
 .foe-name button.chip { min-height: 0; height: auto; padding: 2px 9px; font-family: inherit; line-height: 20px; cursor: pointer; }
 .foe-name button.chip .ico { width: 12px; height: 12px; }
-.pf-bosspic > .raid-hp { align-self: stretch; margin-bottom: 4px; }
+.pf-bosspic > .raid-hp { align-self: center; width: min(100%, 460px); margin-bottom: 4px; }
 .pf-bosspic > .raid-hp .bar-name { font-variant-numeric: tabular-nums; }
 .foe-moves { display: grid; gap: 0; border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); background: color-mix(in srgb, var(--surface) 88%, transparent); overflow: hidden; }
 .foe-moves > .intent { border: 0; border-radius: 0; margin: 0; background: transparent; }
@@ -6783,3 +6783,4 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .foe-moves:has(.wl-gm.due) { border: 2px solid var(--bad); }
 .wl-cast b small { font-weight: 500; opacity: .8; font-size: .85em; }
 .intent .it-tgt { font-weight: 600; color: var(--muted); }
+.raid-wrap .pf-bosspic > .raid-hp { width: min(100%, 460px) !important; align-self: center; }

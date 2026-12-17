@@ -86,3 +86,12 @@ do $g$ declare r record; begin
      and not has_function_privilege(o.rolname, q.oid, 'execute')
   loop execute format('grant execute on function %s to %I', r.fn, r.owner); end loop;
 end $g$;
+
+do $wtx$ declare d text := pg_get_functiondef('public.world_well_rules()'::regprocedure); n text; begin
+  n := replace(replace(replace(d,
+    $a${who} 한 사람의 이름을 물밑으로 부르기 시작한다 — 셋을 세면 끌려 들어간다.$a$, $a${who} 이름 하나를 물밑으로 부른다. 셋을 세면 끌려간다.$a$),
+    $a${who} 우물물을 한껏 머금는다. 다음 라운드에 쏟아 낸다.$a$, $a${who} 우물물을 한껏 머금는다.$a$),
+    $a$맞은 사람이 「물품」 쓰기 · 누구든 정화 향·바람 부채$a$, $a$맞은 사람 「물품」 · 정화 향·바람 부채$a$);
+  if n = d or position('셋을 세면 끌려 들어간다' in n) > 0 or position('다음 라운드에 쏟아 낸다' in n) > 0 or position('맞은 사람이 「물품」 쓰기' in n) > 0 then raise exception 'well text fix failed'; end if;
+  execute n;
+end $wtx$;
