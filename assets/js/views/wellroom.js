@@ -42,12 +42,16 @@ export function toolCard(t, key, opts = {}) {
     ${toolIcon(k)}<b>${esc(d.name)}</b>${opts.noUse ? '' : `<small>${opts.tag || useTag(t)}</small>`}<i class="wr-tq" data-tip="${esc(toolTip(t))}">?</i>${opts.n > 1 ? `<em class="wr-tn">×${opts.n}</em>` : ''}</button>`;
 }
 
+export const boundOf = cur => (cur || []).find(c => c.k === 'bound') || null;
+export const boundLine = b => `<p class="wr-bound">손이 묶여 도구를 쓸 수 없습니다${b.left ? ` · ${b.left}층 남음` : ''}</p>`;
+
 export function handHtml(me, s, opts = {}) {
   const hand = handGroups(me.hand), slots = R.slots || 5, aura = me.aura || 0, max = R.aura?.max || 5;
   const burnable = (s.mechs || []).filter(m => !m.off && m.name !== '???');
   const cells = [];
-  for (let i = 0; i < slots; i++) cells.push(hand[i] ? toolCard(hand[i].t, 'use', { n: hand[i].n }) : '<span class="wr-tool empty" aria-hidden="true"></span>');
-  return `<div class="wr-hand">
+  const bd = boundOf(me.cur);
+  for (let i = 0; i < slots; i++) cells.push(hand[i] ? toolCard(hand[i].t, 'use', { n: hand[i].n, ...(bd ? { off: true } : {}) }) : '<span class="wr-tool empty" aria-hidden="true"></span>');
+  return `<div class="wr-hand ${bd ? 'bound' : ''}">${bd ? boundLine(bd) : ''}
     <div class="wr-hand-row">${cells.join('')}</div>
     <div class="wr-aura"><span class="wr-aura-l" data-tip="${esc(`우물 기운 ${aura}겹\n${WELL.aura}`)}">${opts.flame}</span><span class="wr-pips" data-tip="${esc(`우물 기운 ${aura}겹\n${WELL.aura}`)}">${Array.from({ length: max }, (_, i) => `<i class="${i < aura ? 'on' : ''} ${i < (R.aura?.burn || 3) ? 'burn' : ''}"></i>`).join('')}</span><b>${aura}</b>
       ${me.can_burn && burnable.length ? `<button type="button" class="wr-burn" id="wl-burn" title="${esc(`기운 ${R.aura.burn}겹을 태워 이 층 수법 하나를 끕니다`)}">${opts.flame}<span>태우기</span></button>` : ''}</div></div>`;

@@ -4466,6 +4466,8 @@ b.dried { color: #c98a2b; }
 .wr-pop .wr-tool, .wr-carry .wr-tool { width: 78px; }
 .wr-hand { display: grid; gap: 6px; }
 .wr-hand-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.wr-hand.bound .wr-tool:not(.empty), .wr-hand-row.bound .wr-tool { opacity: .4; filter: grayscale(1); }
+.wr-bound { margin: 0; font-size: 12px; color: var(--bad); }
 .wr-hand .wr-hand-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .wr-aura { display: flex; align-items: center; gap: 6px; font-size: calc(12px * var(--fz, 1)); color: var(--muted); cursor: help; }
 .wr-aura-l { color: var(--gold); display: inline-flex; }
