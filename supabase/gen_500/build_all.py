@@ -25,6 +25,7 @@ UNITS = [
     ('skillxp', ['skillxp/a_skillxp.sql']),
     ('hwshop', ['hwshop/a_pet.sql', 'hwshop/b_home.sql']),
     ('mzt', ['mzt/a_mzt.sql', 'mzt/b_seven.sql']),
+    ('fix', ['fix/a_clue_replay.sql']),
 ]
 
 LOCK = 'lock table public.world_characters in access exclusive mode;\n'
