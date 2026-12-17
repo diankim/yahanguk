@@ -2,7 +2,7 @@ import { rpc, esc, icon, fmt, $, $$, toast, store, spOf, myWeaponStyle } from '.
 import { loading, errorBox, chip } from './common.js';
 import { byRole, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, itemSectionsHtml, itemTray, resultBox, settleFight, tickUntil, serverClock,
   mobileLog, newestFirst, keepLogScroll, logRow, jobName, fightCol, logBox, fitFight, unfitFight, drawLater } from './fightui.js';
-import { INTENT, SKILL, trayList, weakNote, foeTitle } from './battle.js';
+import { INTENT, SKILL, trayList, weakNote, foeTitle, intentHtml } from './battle.js';
 import { spearRing, spearInner, spearTitle, hudClear } from './fightui.js';
 import { mountMeter } from './meter.js';
 import { clearFightNotes } from '../settings.js';
@@ -134,7 +134,7 @@ function draw() {
         ${fight && !playing ? turnHtml : ''}
         ${fight ? '' : `<div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div>`}
         ${fight ? `<div class="pf-bosspic ${s.well?.boss || s.rank === 'guardian' ? 'big' : ''}"><div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: s.monster || '파수꾼', level: s.level, rank: s.rank, kindName: GAMEDATA.kinds?.[s.kind], type: myWeaponStyle(), job: c.job_key })}</b>${monsterPic(s.kind)}</div>` : ''}
-        ${fight ? `<div class="foe-moves ${s.well?.gm ? 'with-gm' : ''}"><div class="intent lvl-${intent[2]}">${icon(intent[2] >= 2 ? 'flame' : 'eye', 18)}<div><b>다음 행동 · ${esc(intent[0])}</b><span>${esc(intent[1])}${tgt ? ` · 노리는 사람: <b>${esc(tgt.name)}</b>${s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)'}` : ''}</span></div></div>${s.well ? gmHtml(s.well) : ''}</div>` : ''}
+        ${fight ? `<div class="foe-moves ${s.well?.gm ? 'with-gm' : ''}">${intentHtml(intent, tgt?.name || '', s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)')}${s.well ? gmHtml(s.well) : ''}</div>` : ''}
         ${s.well && !ended() && !playing ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
       </div></section>

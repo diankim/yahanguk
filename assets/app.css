@@ -6782,3 +6782,4 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .foe-moves > .wl-gm { border: 0; border-top: var(--bw, 1px) dashed var(--line); border-radius: 0; background: transparent; }
 .foe-moves:has(.wl-gm.due) { border: 2px solid var(--bad); }
 .wl-cast b small { font-weight: 500; opacity: .8; font-size: .85em; }
+.intent .it-tgt { font-weight: 600; color: var(--muted); }
