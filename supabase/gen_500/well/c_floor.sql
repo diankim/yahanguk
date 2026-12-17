@@ -332,13 +332,13 @@ begin
       sn := coalesce(nullif(p_arg -> 'sigd', 'null'::jsonb), public.world_well_sigs(ru, mon.monster_name, n, rk = 'guardian'));
       gl := sn -> 'list';
       gkc := (ru -> 'gk' -> gk) || jsonb_build_object('limit', (select coalesce(sum(1 + coalesce((ru -> 'gm' -> q ->> 'span')::int, 1)), 0)::int from jsonb_array_elements_text(gl) q) + (ru -> 'gk' -> gk ->> 'limit')::int - 2);
-    elsif ru -> 'gk' ? gk then
-      gkc := ru -> 'gk' -> gk;
+    else
+      gkc := ru -> 'gk' -> case when ru -> 'gk' ? gk then gk when gk = 'mimic_b' or gk ~ '^[0-9.]+$' then 'mimic' else 'gate' end;
       select jsonb_agg(q) into gl from (select q from jsonb_array_elements_text(gkc -> 'pool') q order by random() limit (gkc ->> 'n')::int) z;
     end if;
     if gl is null or jsonb_array_length(gl) = 0 then w := w - 'gm';
     else
-      w := w || jsonb_build_object('gm', jsonb_build_object('kind', gk, 'list', gl, 'i', 0, 'at', 1, 'due', 1 + coalesce((ru -> 'gm' -> (gl ->> 0) ->> 'span')::int, 1), 'limit', (gkc ->> 'limit')::int, 'done', 0, 'acts', '{}'::jsonb,
+      w := w || jsonb_build_object('gm', jsonb_build_object('kind', case when ru -> 'gk' ? gk then gk when gk = 'mimic_b' or gk ~ '^[0-9.]+$' then 'mimic' else 'gate' end, 'list', gl, 'i', 0, 'at', 1, 'due', 1 + coalesce((ru -> 'gm' -> (gl ->> 0) ->> 'span')::int, 1), 'limit', (gkc ->> 'limit')::int, 'done', 0, 'acts', '{}'::jsonb,
         'pas', sn ->> 'pas', 'tgt', case when gl ->> 0 = 'wash' or coalesce((ru -> 'gm' -> (gl ->> 0) ->> 'tgt')::boolean, false) then mates[1 + floor(random() * array_length(mates, 1))::int] end));
     end if;
     lv := (ru ->> 'mlv')::int;
