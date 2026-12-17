@@ -1763,7 +1763,7 @@ const S = [
     </ul>`],
   ['well', '깊은 우물', `${(() => { const W = WELL.rules || {}, m = Object.values(W.mechs || {}), t = Object.values(W.tools || {}), g = W.tangles || []; return `
     <p>밤울림골 마을 한가운데 마른 우물 밑으로 끝없이 내려가는 층이 있습니다. 무엇이 기다리는지는 내려가 보아야 압니다.</p>
-    <ul><li>${esc(WELL.rule)}</li><li>${esc(WELL.saveOnly)}</li><li>${esc(WELL.restore)}</li>${WELL.stanceRule(k => JOBS[k]?.name || k) ? `<li>${esc(WELL.stanceRule(k => JOBS[k]?.name || k))}</li>` : ''}<li>${esc(WELL.mark)}</li><li>${esc(WELL.noLoot)}</li></ul>
+    <ul><li>${esc(WELL.rule)}</li><li>${esc(WELL.saveOnly)}</li><li>${esc(WELL.restore)}</li>${WELL.stanceRule(k => JOBS[k]?.name || k) ? `<li>${esc(WELL.stanceRule(k => JOBS[k]?.name || k))}</li>` : ''}<li>${esc(WELL.mark)}</li><li>${esc(WELL.noLoot)}</li><li>${esc(WELL.turnHelp())}</li><li>${esc(WELL.rushHelp())}</li></ul>
     <h4>${esc(WELL.depthHead)}</h4>
     <ul>${(WELL.depthGuide || []).map(([a, b]) => `<li><b>${esc(a)}</b>: ${esc(b)}</li>`).join('')}</ul>
     <p>${esc(WELL.playtime)}</p>
