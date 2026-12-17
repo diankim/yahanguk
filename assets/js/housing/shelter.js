@@ -112,7 +112,7 @@ function background(phase, wx, land = '') {
 
 export function placeFolks(list, seatOf) {
   const used = {}, out = [];
-  for (const f of list) {
+  for (const f of [...list].sort((a, b) => String(a.id).localeCompare(String(b.id)))) {
     let seat = SPOTS[seatOf(f)] ? seatOf(f) : 'walk';
     if ((used[seat] ?? -1) + 1 >= SPOTS[seat].length && seat !== 'walk') seat = 'walk';
     const arr = SPOTS[seat], i = used[seat] = (used[seat] ?? -1) + 1;
