@@ -11,7 +11,7 @@ import { helpLine } from '../tips.js';
 import { WELL } from '../rules.js';
 import { toolCard, wellFx, roomHtml, monsterPic } from './wellroom.js';
 import { bgroup, bclear } from '../rtb.js';
-import { sceneArt } from '../scenery.js';
+import { sceneBg } from '../scenery.js';
 
 const OUT = { won: '이김', down: '쓰러짐', fled: '달아남', gone: '빠짐', done: '끝' };
 const trayIds = () => trayList({}, Infinity).map(([k]) => k);
@@ -126,7 +126,7 @@ function draw() {
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('users', 14)} 파티 토벌 · Lv.${s.level}</p><h1>${esc(s.monster || '요괴')} <small>${esc(head)}</small></h1></div>
       <div class="head-actions">${s.rank && s.rank !== 'normal' ? chip(s.well?.gm?.kname || (s.rank === 'guardian' ? '우두머리' : '정예'), s.rank === 'guardian' ? 'bad' : 'warn') : ''}</div></div>
     <div class="raid-wrap pf-wrap ${playing ? 'playing' : ''}">
-      ${fightCol('l', `<section class="panel raid-boss ${fight ? 'has-wellbg' : ''}">${fight ? (s.well ? wellBg(s) : fieldBg(s)) : ''}<div class="panel-body">
+      ${fightCol('l', `<section class="panel raid-boss ${fight ? 'has-wellbg' : ''}">${fight ? (s.well ? wellBg(s) : sceneBg(s.region_id)) : ''}<div class="panel-body">
         ${s.status === 'gather' ? `<p class="raid-time">${icon('hourglass', 14)} <b data-until="${esc(s.gather_ends)}">…</b> 뒤 시작 · 같은 곳의 파티원이 합류할 수 있습니다(4명까지 · 탐색력 1)</p>
             ${s.leader_id === c.owner_id ? `<button class="btn primary" id="pf-begin">${icon('sword', 16)}<span>지금 시작하기</span></button>` : ''}` : ''}
         ${s.can_join ? `<button class="btn primary" id="pf-join" data-here="함께 싸우기">${icon('flag', 16)}<span>합류하기 · 탐색력 1</span></button>` : ''}
@@ -192,12 +192,6 @@ function resultHtml(s) {
 }
 
 const SP_ICON = { call: 'chat', back: 'wind', hold: 'eye', counter: 'sword' };
-
-function fieldBg(s) {
-  const r = store.snaps?.['world_field_snapshotnull']?.region, e = store.env;
-  if (!r || r.region_id !== s.region_id) return '';
-  return `<div class="pf-wellbg pf-fieldbg" aria-hidden="true" inert>${sceneArt(r.theme || 'wild', e?.phase?.key || '', e?.weather?.key || '', null, r.territory_id)}</div>`;
-}
 
 function wellBg(s) {
   const w = s.well || {};

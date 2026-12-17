@@ -307,3 +307,9 @@ export function sceneArt(theme, phase, weather, deco, realm = store.env?.territo
   </svg>`;
 }
 export const sceneParts = (theme, phase, weather, realm) => ({ L: (REALM[realm]?.[theme] || LAND[theme] || LAND.default)(), sk: sky(phase, weather), TILE_X, TILE_W, SPAN });
+
+export function sceneBg(regionId) {
+  const r = store.snaps?.['world_field_snapshotnull']?.region, e = store.env;
+  if (!r || (regionId && r.region_id !== regionId)) return '';
+  return `<div class="pf-wellbg pf-fieldbg" aria-hidden="true" inert>${sceneArt(r.theme || 'wild', e?.phase?.key || '', e?.weather?.key || '', null, r.territory_id)}</div>`;
+}
