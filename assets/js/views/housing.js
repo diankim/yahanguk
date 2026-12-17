@@ -84,7 +84,7 @@ function resetState() {
   state = { items: cl(snap.items).filter(inRoom).map(it => it.f ? { ...it } : it), wall: cl(snap.wall).filter(inRoom), paper: cr.paper, ground: cr.ground };
   orig = counts(state); dirty = false; sel = null; pick = null;
   if (!cabin && snap.role === 'owner') rememberHome(snap);
-  room = makeRoom(cr.size || snap.size, isYard() ? { ...DEFS, ...yardDefs(cr.size) } : DEFS);
+  room = makeRoom(cr.size || snap.size, isYard() ? { ...DEFS, ...yardDefs(cr.size) } : cabin ? DEFS : { ...DEFS, topPad: ROOM_SKY });
   setupPet();
   setupFolks();
 }
@@ -179,7 +179,7 @@ function draw() {
     ${roomBar()}`}
     ${can && edBlock && !editing ? `<p class="muted small hs-why">${esc(edBlock)}</p>` : ''}
     <div class="hs-wrap ${editing ? 'editing' : ''}">
-      <div class="hs-stage"><div class="frame-c"><i></i><i></i><i></i><i></i></div>${isYard() ? `<div class="hs-yv" id="hs-yv"><canvas id="hs-cv" aria-label="${esc(snap.owner_name)}의 마당"></canvas><div class="hs-zoom"><button type="button" class="icon-btn" data-yz="in" aria-label="크게" title="크게">${icon('plus', 16)}</button><button type="button" class="icon-btn" data-yz="out" aria-label="작게" title="작게">${icon('minus', 16)}</button><button type="button" class="icon-btn" data-yz="fit" aria-label="처음 배율" title="처음 배율">${icon('refresh', 16)}</button></div></div>` : `<canvas id="hs-cv" aria-label="${esc(snap.owner_name)}의 별채"></canvas>`}${editing ? toolbar() : ''}${editing || !designRows().length ? '' : reportFlag('data-hrep', '도안 제보')}</div>
+      <div class="hs-stage"><div class="frame-c"><i></i><i></i><i></i><i></i></div>${zoomable() ? `<div class="hs-yv" id="hs-yv"><canvas id="hs-cv" aria-label="${esc(snap.owner_name)}의 ${isYard() ? '마당' : '별채'}"></canvas><div class="hs-zoom"><button type="button" class="icon-btn" data-yz="in" aria-label="크게" title="크게">${icon('plus', 16)}</button><button type="button" class="icon-btn" data-yz="out" aria-label="작게" title="작게">${icon('minus', 16)}</button><button type="button" class="icon-btn" data-yz="fit" aria-label="처음 배율" title="처음 배율">${icon('refresh', 16)}</button></div></div>` : `<canvas id="hs-cv" aria-label="${esc(snap.owner_name)}의 별채"></canvas>`}${editing ? toolbar() : ''}${editing || !designRows().length ? '' : reportFlag('data-hrep', '도안 제보')}</div>
       ${editing ? palette() : ''}
       ${!editing ? `<div data-hs-rows style="display:contents">${rowsHtml()}</div>` : ''}
     </div>
@@ -243,10 +243,22 @@ function fit() {
   const stage = cv.closest('.hs-stage'), cs = stage && getComputedStyle(stage);
   const box = (stage ? stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : 0) || room.W * 2;
   if (isYard()) return fitYard(box);
+  if (zoomable()) return fitRoomView(box);
   const raw = Math.min(box / room.W, (window.innerHeight * 0.72) / room.H);
   const s = raw >= 2 ? Math.min(4, Math.floor(raw)) : Math.max(1, raw);
   if (!cabin) { ex = Math.max(0, Math.floor((box / s - room.W) / 2)); cv.width = room.W + ex * 2; }
   cv.style.width = `${cv.width * s}px`; cv.style.height = `${room.H * s}px`;
+}
+const zoomable = () => isYard() || !cabin, ROOM_SKY = 110;
+function fitRoomView(box) {
+  const Hr = room.H - ROOM_SKY, raw = Math.min(box / room.W, (window.innerHeight * 0.72) / Hr);
+  const z0 = raw >= 2 ? Math.min(4, Math.floor(raw)) : Math.max(1, raw);
+  const vw = Math.floor(box), vh = Math.floor(Hr * z0), zmin = Math.min(z0, vh / room.H);
+  ex = Math.max(0, Math.ceil((vw / zmin - room.W) / 2) + 1); cv.width = room.W + ex * 2;
+  const key = ['in', cur, room.N, room.W, room.H, vw, vh].join('|'), view = cv.parentElement;
+  view.style.width = `${vw}px`; view.style.height = `${vh}px`;
+  if (!yv || yv.key !== key) yv = { key, vw, vh, z0, zmin, zmax: z0 * 3, z: z0, tx: vw / 2 - (room.O.x + ex) * z0, ty: vh - room.H * z0 };
+  yardApply();
 }
 const YARD_HEAD = 84, YARD_REF = 9;
 function fitYard(box) {
@@ -305,7 +317,7 @@ function bindYardView(view) {
     pts.set(e.pointerId, local(e)); if (pts.size > 1) moved = 99; reset();
   });
   view.addEventListener('click', e => { if (swallow > performance.now()) { swallow = 0; e.stopPropagation(); e.preventDefault(); } }, true);
-  view.addEventListener('wheel', e => { if (!yv) return; const [x, y] = local(e); if (yardZoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015)), x, y)) e.preventDefault(); }, { passive: false });
+  view.addEventListener('wheel', e => { if (!yv) return; const [x, y] = local(e); e.preventDefault(); yardZoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015)), x, y); }, { passive: false });
   view.querySelectorAll('[data-yz]').forEach(b => b.addEventListener('click', () => {
     if (!yv) return; const k = b.dataset.yz;
     if (k === 'fit') { yv.key = ''; fit(); return; }
@@ -612,7 +624,7 @@ function bind() {
     await rpc('world_housing_guest_delete', { p_id: Number(b.dataset.gbdel) }); snap.guestbook = snap.guestbook.filter(x => String(x.id) !== b.dataset.gbdel); draw(); return { content: '지웠습니다.' };
   })));
   if (cv) {
-    if (isYard()) bindYardView(cv.parentElement);
+    if (zoomable()) bindYardView(cv.parentElement);
     cv.addEventListener('click', onCanvas);
     cv.addEventListener('mousemove', e => { if (!pick || pick.type !== 'fur') return; const [gx, gy] = gridFor(...bufXY(e), pick.k); const h = { x: Math.floor(gx), y: Math.floor(gy) }; if (!hover || h.x !== hover.x || h.y !== hover.y) { hover = h; paint(); } });
     cv.addEventListener('mouseleave', () => { hover = null; paint(); });

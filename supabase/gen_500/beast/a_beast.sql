@@ -262,7 +262,7 @@ begin
     if (s.emotes + 1) % 10 = 0 then perform public.world_title_award_check(uid, 'beast'); end if;
     return jsonb_build_object('ok', true, 'emotes', s.emotes + 1);
   elsif p_act = 'quiet' then
-    update public.world_beast_seats set quiet = coalesce((p_arg ->> 'on')::boolean, not quiet) where owner_id = uid returning quiet into res;
+    update public.world_beast_seats set quiet = coalesce((p_arg ->> 'on')::boolean, not quiet) where owner_id = uid returning to_jsonb(quiet) into res;
     return jsonb_build_object('quiet', res);
   elsif p_act = 'feed' then
     it := p_arg ->> 'item';
