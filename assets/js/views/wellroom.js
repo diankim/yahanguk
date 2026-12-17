@@ -185,7 +185,7 @@ export function roomHtml(s, ui) {
   if (ph === 'chest' && s.chest && !s.chest.open) {
     objs.push(obj(`wr-chest tier-${esc(tier)} glow`, [280, 168, 86, 72], ART.chest, `data-wr="tchest" data-tip="${esc(s.chest.name)}"`, undefined, hot()));
   }
-  const bxs = s.boxes || [], lastOpen = [...bxs].reverse().find(b => b.open);
+  const bxs = s.boxes || [], lastOpen = bxs.find(b => b.open && b.last) || [...bxs].reverse().find(b => b.open);
   const slots = boxSlots(s.floor);
   bxs.forEach((b, i) => {
     const box = BOX_AT[slots[i % 4]];

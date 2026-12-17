@@ -552,7 +552,7 @@ begin
     if exists (select 1 from public.world_bijang_members b where b.run_id = p_run and b.entered and b.well ->> 'out' is null and jsonb_typeof(b.well -> 'offer') = 'array') then
       raise exception '먼저 열어 둔 상자에서 챙길 것을 고르세요.';
     end if;
-    w := jsonb_set(w, array['boxes', i::text, 'open'], 'true');
+    w := jsonb_set(w, array['boxes', i::text, 'open'], 'true') || jsonb_build_object('lbox', i);
     if (t ->> 'm')::boolean then
       w := w || jsonb_build_object('mim', jsonb_build_object('i', i, 'phase', w -> 'phase', 'fought', coalesce((w ->> 'fought')::boolean, false))
         || case when w ? 'pick' then jsonb_build_object('pick', w -> 'pick') else '{}'::jsonb end);

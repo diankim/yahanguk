@@ -92,7 +92,7 @@ begin
     'chest', case when jsonb_typeof(w -> 'chest') = 'object' then jsonb_build_object('tier', w -> 'chest' ->> 'tier', 'name', ru -> 'chest' -> 'names' ->> (w -> 'chest' ->> 'tier'),
         'open', coalesce((w -> 'chest' ->> 'open')::boolean, false)) end,
     'boxes', (select coalesce(jsonb_agg(jsonb_build_object('i', o - 1, 't', x ->> 't', 'name', ru -> 'chest' -> 'names' ->> (x ->> 't'), 'open', coalesce((x ->> 'open')::boolean, false),
-        'known', case when coalesce((x ->> 'lit')::boolean, false) then (x ->> 'm')::boolean end, 'peeked', coalesce(x -> 'seen', '{}'::jsonb) ? uid::text) order by o), '[]'::jsonb)
+        'known', case when coalesce((x ->> 'lit')::boolean, false) then (x ->> 'm')::boolean end, 'peeked', coalesce(x -> 'seen', '{}'::jsonb) ? uid::text, 'last', (w ->> 'lbox')::int = o - 1) order by o), '[]'::jsonb)
       from jsonb_array_elements(coalesce(w -> 'boxes', '[]'::jsonb)) with ordinality z(x, o)),
     'box_on', w ->> 'phase' in ('pick', 'chest') and not w ? 'mim' and r.status = 'room', 'peek_fog', 'fog' = any(mon),
     'stack', (ru ->> 'stack')::int,
