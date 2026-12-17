@@ -9,12 +9,14 @@ import { roomHtml, roomKey, handHtml, handGroups, toolCard, WELL_TOP, seen, mark
 
 const R = WELL.rules;
 let lastAct = null;
-const HAND_SELF = new Set(['use', 'pick', 'swap', 'raise']);
-function toolLoss(prev, next) {
-  if (!prev || prev.lobby || next.lobby || prev.run_id !== next.run_id || HAND_SELF.has(lastAct)) return;
-  const n = {}; for (const t of next.me?.hand || []) n[t.k] = (n[t.k] || 0) + 1;
-  const lost = new Map(); for (const t of prev.me?.hand || []) { if (n[t.k] > 0) n[t.k]--; else lost.set(t.k, (lost.get(t.k) || 0) + 1); }
-  for (const [k, c] of lost) toast(WELL.toolLost(WELL.tool(k).name, c), 'warn');
+function logToasts(prev, next) {
+  if (!prev || prev.lobby || next.lobby || prev.run_id !== next.run_id) return;
+  const a = prev.log || [], b = next.log || [];
+  if (!b.length || (a.length === b.length && a[a.length - 1] === b[b.length - 1])) return;
+  let from = 0;
+  if (a.length) { const last = a[a.length - 1]; let k = -1; for (let x = b.length - 1; x >= 0; x--) if (b[x] === last) { k = x; break; } if (k < 0) return; from = k + 1; }
+  const fresh = b.slice(from);
+  fresh.slice(-3).forEach((l, n) => setTimeout(() => toast(l, 'info'), n * 350));
 }
 let el = null, rid = null, snap = null, timer = null, sending = false, pickTools = [], pickStance = null, pickDeep = false;
 let shopTab = 'top';
@@ -43,7 +45,7 @@ async function refresh() {
 }
 function show(next, prev) {
   if (prev && el?.childElementCount && JSON.stringify(prev) === JSON.stringify(next)) { snap = next; plan(); return; }
-  toolLoss(prev, next); lastAct = null;
+  logToasts(prev, next); lastAct = null;
   snap = next;
   if (!snap.lobby && rid !== snap.run_id) { rid = snap.run_id; history.replaceState(null, '', `#/well/${rid}`); }
   if (snap.lobby && rid) { rid = null; history.replaceState(null, '', '#/well'); }
