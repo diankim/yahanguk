@@ -11,6 +11,7 @@ begin
       'elite', jsonb_build_object('name', '파수꾼', 'pool', jsonb_build_array('brace', 'name', 'still', 'wash'), 'n', 1, 'limit', 4),
       'boss', jsonb_build_object('name', '우두머리', 'pool', jsonb_build_array('brace', 'name', 'still', 'wash'), 'n', 2, 'limit', 6),
       'gate', jsonb_build_object('name', '문지기', 'pool', jsonb_build_array('brace', 'name'), 'n', 1, 'limit', 4),
+      'lure', jsonb_build_object('name', '유인 덫', 'pool', jsonb_build_array('brace', 'name'), 'n', 1, 'limit', 4),
       'mimic', jsonb_build_object('name', '흉내 상자', 'pool', jsonb_build_array('still', 'wash'), 'n', 1, 'limit', 4)),
     'gm', jsonb_build_object(
       'brace', jsonb_build_object('name', '물벼락', 'do', '한 사람 이상 「방어」', 'when', 'due', 'tell', '{who} 우물물을 한껏 머금는다. 다음 라운드에 쏟아 낸다.', 'due', '물벼락이 쏟아진다 — 누군가 방어로 받아 내야 한다.',
