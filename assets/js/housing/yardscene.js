@@ -7,10 +7,10 @@ const WX = { bloodmist: 'blood', blood: 'blood', clear: 'clear', cloudy: 'cloudy
 export const yardDefs = N => ({ topPad: Math.max(0, 200 - (WALLH + PAD + 4)), padX: Math.max(0, Math.ceil((440 - N * TW - PAD * 2) / 2)) });
 export const yardEnv = env => ({ phase: PH[env?.phase] || 'day', wx: WX[env?.weather] || 'clear', land: landOf(env?.land) });
 let bgKey = '', bg = null, bareKey = '', bare = null;
-export function paintYard(room, renderA, renderBare, { phase, wx, fence, ground, glows = [], ex = 0, land = '' }) {
+export function paintYard(room, renderA, renderBare, { phase, wx, fence, ground, glows = [], ex = 0, land = '', look = '' }) {
   const W = room.W, H = room.H, Wt = W + ex * 2, key = [W, H, room.N, phase, wx, fence, ground, ex, land].join('|');
   if (key !== bgKey) { bg = drawScene(phase, wx, { w: Wt, h: H, N: room.N, fence, ground, oy: room.O.y, tile: ex > 0, land }).d; bgKey = key; }
-  const bk = [W, H, room.N, fence, ground].join('|');
+  const bk = [W, H, room.N, room.O.x, room.O.y, fence, ground, look].join('|');
   if (bk !== bareKey) { bare = renderBare().data; bareKey = bk; }
   const A = renderA().data, out = new Uint8ClampedArray(bg), tint = sceneTint(phase, wx, true), dim = sceneTint(phase, wx, false), glow = [], lit = new Map();
   const lamp = id => { if (!lit.has(id)) { const g = FUR[room.itemAt?.(id)?.k]?.glow; lit.set(id, !!g); } return lit.get(id); };
