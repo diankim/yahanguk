@@ -1149,3 +1149,4 @@ export const LOOK_TXT = {
 
 const PT = GD.accMove?.trade || { from: 'hair_pattern', n: 5, to: 'furn_pattern' };
 export const PATTERN_TRADE = { ...PT, label: '가구 도안으로 바꾸기', tip: `빈 도안 조각 ${PT.n}장을 가구 그리기 도안 한 장으로 바꿉니다`, here: '도안 바꾸기' };
+export const PET_CLIMB = ['bird', 'sky', 'shadow', 'mirror', 'swarm', 'ghost'];

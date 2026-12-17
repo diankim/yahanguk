@@ -19,7 +19,7 @@ import { kinLook, kinFace, kinTalk, kinGreet, kinWear, kinRoom, kinGift } from '
 import { KIN } from '../rules.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { loadBond } from '../bond.js';
-import { BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL, STORE_KINDS, storeKindOf, HOUSE_MOVE } from '../rules.js';
+import { BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL, STORE_KINDS, storeKindOf, HOUSE_MOVE, PET_CLIMB } from '../rules.js';
 import { furnPic } from '../housing/thumbs.js';
 import { yardDefs, yardEnv, paintYard, paintIndoor } from '../housing/yardscene.js';
 
@@ -1090,7 +1090,7 @@ function walkable(kind) {
     const [w, d] = dimsOf(it);
     for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) {
       if (f.pet === 'bed' || f.pet === 'bowl' || f.pet === 'toy') spots[f.pet].push([x, y, f.nap || 0]); else block.add(`${x},${y}`);
-      if (f.pet === 'perch') spots.perch.push([x, y, f.top || 1]);
+      if (f.pet === 'perch' && (!kind || (f.petKind ? f.petKind === kind : PET_CLIMB.includes(kind)))) spots.perch.push([x, y, f.top || 1]);
       if (f.pet && kind && f.petKind === kind) spots.fav.push([x, y, f.pet, f.top || f.nap || 0]);
     }
   }
