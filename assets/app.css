@@ -6635,7 +6635,7 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
 .wr-chip.fx.good { border-color: var(--ok); color: var(--ok); } .wr-chip.fx.bad { border-color: var(--bad); color: var(--bad); }
 .wr-gname { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: calc(11px * var(--fz, 1)); line-height: 1.2; pointer-events: none; }
 .wr-gname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; } .wr-gname small { font-weight: 700; }
-.wr-chest.tier-bronze .wr-wood { fill: #8a5a2b; } .wr-chest.tier-silver .wr-wood { fill: #a9b4bd; } .wr-chest.tier-gold .wr-wood { fill: #d4a52a; }
+.wr-chest.tier-bronze .wr-wood { fill: #8a5a2b; } .wr-chest.tier-silver .wr-wood { fill: #eef3f7; stroke: #2e3a46; stroke-width: 1.6; } .wr-chest.tier-silver .wr-line { stroke: #2e3a46; } .wr-chest.tier-silver .wr-latch { fill: #7f93a6; stroke: #2e3a46; } .wr-chest.tier-gold .wr-wood { fill: #d4a52a; }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
   .raid-wrap.playing:not(.gw-wrap):has(> .fight-col):has(.raid-ring) { grid-template-columns: minmax(150px, 172px) minmax(0, 1fr) clamp(250px, 37vw, 300px) !important; grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "party hp act" "party band act" "party ring act"; }
   .raid-wrap.playing:not(.gw-wrap) .raid-boss .raid-says { height: auto; min-height: 18px; max-height: 48px; }
