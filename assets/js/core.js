@@ -33,6 +33,7 @@ const limitedFetch = (url, opts) => {
 export const db = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   global: { headers: { 'X-Client-Info': `supabase-js-web/2.57.0 ${BOOT_TAG}` }, fetch: limitedFetch },
+  realtime: { worker: true },
 });
 
 const listeners = new Map();
