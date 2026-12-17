@@ -69,7 +69,7 @@ function onAct(p) {
     const s = spots.find(x => x.f.id === p.who); if (!s || (s.f.me && !p.to)) return;
     fx.push({ key: FX_OF(p.key), x: s.x, y: s.y, until: Date.now() + 2400 });
     const t = p.to && spots.find(x => x.f.id === p.to); if (t) fx.push({ key: FX_OF(p.key), x: t.x, y: t.y, until: Date.now() + 2400 });
-    if (!p.quiet) bubble(s, BEAST.emoteLine(snap.rules?.emotes?.[p.key]?.name, s.f.name, t?.f.name));
+    if (!p.quiet) bubble(s, BEAST.emoteSay(p.key, snap.rules?.emotes?.[p.key]?.name, s.f.name, t?.f.name), 'emo');
     paint();
   }
 }
@@ -334,7 +334,7 @@ async function onClick(e) {
   if (t.closest('[data-bs-map]')) { const { focusRegion } = await import('./map.js'); focusRegion(t.closest('[data-bs-map]').dataset.bsMap); location.hash = '#/map'; return; }
   const seat = t.closest('[data-bs-seat]'); if (seat) { if (pop?.lay?.contains(seat)) { pop.lay.close?.(); pop = null; } return doAct('seat', { seat: seat.dataset.bsSeat }); }
   const em = t.closest('[data-bs-emote]');
-  if (em) { const k = em.dataset.bsEmote; return doAct('emote', { key: k, to: null }, () => { const s = spots.find(x => x.f.me); if (s) { fx.push({ key: FX_OF(k), x: s.x, y: s.y, until: Date.now() + 2400 }); if (!snap.me?.quiet) bubble(s, BEAST.emoteLine(snap.rules?.emotes?.[k]?.name, s.f.name)); paint(); } }); }
+  if (em) { const k = em.dataset.bsEmote; return doAct('emote', { key: k, to: null }, () => { const s = spots.find(x => x.f.me); if (s) { fx.push({ key: FX_OF(k), x: s.x, y: s.y, until: Date.now() + 2400 }); if (!snap.me?.quiet) bubble(s, BEAST.emoteSay(k, snap.rules?.emotes?.[k]?.name, s.f.name), 'emo'); paint(); } }); }
   if (t.closest('[data-bs-topop]')) return target && openEmotePop(target);
   const fd = t.closest('[data-bs-feed]'); if (fd) { if (!(await ask(BEAST.feedAsk(nameOf(fd.dataset.bsFeed))))) return; return doAct('feed', { item: fd.dataset.bsFeed }, () => toast(BEAST.fedOk, 'ok')); }
   if (t.closest('[data-bs-zoom]')) { try { localStorage.setItem('yh-bs-zoom', zoomOn() ? '0' : '1'); } catch {} bz.z = 1; bz.tx = 0; bz.ty = 0; return draw(); }

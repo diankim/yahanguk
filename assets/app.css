@@ -5401,11 +5401,12 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .bs-hot:focus-visible { outline: none; }
 @media (hover: hover) and (pointer: fine) { .bs-hot::before, .bs-hot::after { display: none; } }
 .bs-hot { pointer-events: none !important; }
+.bs-bub.emo { white-space: normal; max-width: 240px; width: max-content; line-height: 1.35; opacity: .8; }
 .bs-bub.say { white-space: normal; max-width: 240px; width: max-content; font-size: calc(11px * var(--fz, 1)); line-height: 1.35; }
 .bs-bub.say::after { content: ''; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: rgba(250, 244, 230, .94); }
 .bs-hot::before { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 19px; margin: -18px 0 0 -7px; background: var(--hot-pin) center / contain no-repeat; z-index: 1; }
 .bs-hot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 4px; margin: -2px 0 0 -6px; border-radius: 50%; background: rgba(255, 255, 255, .35); }
-@media (max-width: 640px) { .bs-hot::before { width: 11px; height: 15px; margin: -14px 0 0 -5.5px; } .bs-hot::after { width: 9px; height: 3px; margin: -1.5px 0 0 -4.5px; } .bs-hot span { font-size: 10px; } .bs-bub.say { max-width: 170px; } }
+@media (max-width: 640px) { .bs-hot::before { width: 11px; height: 15px; margin: -14px 0 0 -5.5px; } .bs-hot::after { width: 9px; height: 3px; margin: -1.5px 0 0 -4.5px; } .bs-hot span { font-size: 10px; } .bs-bub.say, .bs-bub.emo { max-width: 170px; } }
 .vg-art { display: block; width: 100%; height: 100%; }
 .vg-art .vg-s1 { fill: color-mix(in srgb, var(--sc) 20%, var(--surface)); }
 .vg-art .vg-s15 { fill: color-mix(in srgb, var(--sc) 26%, var(--surface)); }
