@@ -1178,8 +1178,7 @@ a.facility { text-decoration: none; }
 .exp-map > span { display: grid; gap: 2px; min-width: 0; }
 .exp-map em { font-style: normal; font-size: calc(12px * var(--fz, 1)); color: var(--muted); }
 .exp-map small { color: var(--muted); }
-.exp-map.warn { border-color: var(--hp); }
-.exp-map.warn em { color: var(--hp); }
+.exp-map.off { opacity: .6; cursor: default; }
 .supply-auto small { color: var(--muted); font-size: calc(12px * var(--fz, 1)); line-height: 1.45; }
 .sup-step { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; gap: 4px; }
 /* 두 칸 격자: 위 줄 − 수 +, 아래 줄 없음 · 전부 */

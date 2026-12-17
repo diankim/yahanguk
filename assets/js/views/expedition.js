@@ -37,6 +37,7 @@ const STANCE_NAME = { cautious: '신중', balanced: '균형', bold: '강행' };
 const DUR_NAME = Object.fromEntries(DURATIONS);
 let supPick = {};
 let mapOn = false;
+let mapOff = false;
 async function launch(p) {
   const sup = Object.fromEntries(Object.entries(supPick).filter(([, n]) => n >= 0));
   if (mapOn) sup.trail_map = 1;
@@ -116,7 +117,7 @@ export function renderExpedition(box, ov) {
             <span class="sup-step" data-sup="${esc(k)}" data-max="${n}" role="group" aria-label="${esc(nameOf(k))} 챙길 개수"><button type="button" class="btn small" data-op="none">없음</button><button type="button" class="btn small" data-op="minus" aria-label="하나 덜">−</button><b>${supN(k)}</b><button type="button" class="btn small" data-op="plus" aria-label="하나 더">+</button><button type="button" class="btn small" data-op="all">전부</button></span>
             <small>${esc(SUPPLY_USE[k] || '필요할 때')} 씁니다</small></li>`).join('')}</ul>`
           : `<p class="muted small">가방에 원정용 보급품이 없습니다. 청심환·약초·정화 부적·노정 건량을 챙기면 더 오래 버팁니다.</p>`}
-        <label class="exp-map"><input type="checkbox" id="exp-map" ${mapOn ? 'checked' : ''}><span><b>비경 지도 챙기기</b> <em id="exp-map-n"></em><small>원정 장신구(노리개·호신부·탈)가 더 잘 나옵니다.</small></span></label>
+        <label class="exp-map"><input type="checkbox" id="exp-map"><span><b>비경 지도 챙기기</b> <em id="exp-map-n"></em><small>원정 장신구(노리개·호신부·탈)가 더 잘 나옵니다.</small></span></label>
         <ul class="exp-notes">
           <li id="exp-fare-row">${icon('route', 14)}<span id="exp-fare"></span></li>
           ${c.level <= 10 ? `<li>${icon('spark', 14)}<span><b>신입 원정 지원</b>Lv.10까지는 원정 경험치가 30% 더 붙습니다.</span></li>` : ''}
@@ -134,9 +135,11 @@ export function renderExpedition(box, ov) {
     ${recent(ov.recent)}`;
   const maps = Number(c.inventory?.trail_map || 0);
   const hint = () => {
-    const mapNeed = Number(EXG.map_n?.[pick.minutes] || 2), mapShort = mapOn && maps < mapNeed;
-    const mn = $('#exp-map-n', box); if (mn) mn.textContent = `${mapNeed}장 씀 · 가진 것 ${maps}장${mapShort ? ' — 모자랍니다' : ''}`;
-    $('.exp-map', box)?.classList.toggle('warn', mapShort);
+    const mapNeed = Number(EXG.map_n?.[pick.minutes] || 2), mapShort = maps < mapNeed;
+    mapOn = !mapShort && !mapOff;
+    const mb = $('#exp-map', box); if (mb) { mb.checked = mapOn; mb.disabled = mapShort; }
+    const mn = $('#exp-map-n', box); if (mn) mn.textContent = `${mapNeed}장 씀 · 가진 것 ${maps}장${mapShort ? ' — 모자라 챙기지 않습니다' : ''}`;
+    $('.exp-map', box)?.classList.toggle('off', mapShort);
     const need = Math.floor(pick.minutes / 60);
     const short = need > rations();
     $('#exp-hint', box).textContent = short ? `노정 건량이 ${need - rations()}개 모자랍니다. 허기 때문에 정신이 깎이고 수확이 줄어듭니다.` : `가방 ${bagUsed(c)}/${bagLimit(c)}칸 · 전리품이 가방을 넘치면 남는 것은 두고 옵니다.`;
@@ -144,7 +147,7 @@ export function renderExpedition(box, ov) {
     const fare = fareOf(pick.node), poor = !!pick.node && tokens < fare;
     $('#exp-fare', box).textContent = pick.node ? `운임 노정패 ${fare}개 · 가진 노정패 ${tokens}개${poor ? ' — 모자랍니다' : ''}` : `가진 노정패 ${tokens}개`;
     $('#exp-fare-row', box).classList.toggle('warn', poor);
-    $('#exp-go', box).disabled = !pick.node || poor || mapShort;
+    $('#exp-go', box).disabled = !pick.node || poor;
   };
   $$('[data-node]', box).forEach(b => b.onclick = () => { pick.node = b.dataset.node; $$('[data-node]', box).forEach(x => x.classList.toggle('on', x === b)); hint(); });
   $$('[data-pick=minutes] button', box).forEach(b => b.onclick = () => { pick.minutes = Number(b.dataset.v); $$('[data-pick=minutes] button', box).forEach(x => x.classList.toggle('on', x === b)); hint(); });
@@ -155,7 +158,7 @@ export function renderExpedition(box, ov) {
     if (v === max) delete supPick[k]; else supPick[k] = v;
     $('b', g).textContent = v; g.closest('li')?.classList.toggle('off', v === 0); hint();
   });
-  const mapBox = $('#exp-map', box); if (mapBox) { mapBox.disabled = maps < 1 && !mapOn; mapBox.onchange = () => { mapOn = mapBox.checked; hint(); }; }
+  const mapBox = $('#exp-map', box); if (mapBox) mapBox.onchange = () => { mapOff = !mapBox.checked; hint(); };
   $$('[data-stance]', box).forEach(b => b.onclick = () => { pick.stance = b.dataset.stance; $$('[data-stance]', box).forEach(x => x.classList.toggle('on', x === b)); const sd = $('.stance-desc', box); if (sd) sd.textContent = (STANCES.find(x => x[0] === pick.stance) || [])[2] || ''; });
   hint();
   bindRecent(box, ov.recent);
