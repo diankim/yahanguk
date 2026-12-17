@@ -93,4 +93,14 @@ ggwgg
 ..n..
 nnn..
 nnn..'''},
+    'ask': {'pal': {'y': '#f2c230', 'w': '#fff3b0'}, 'rows': '''
+.kkkkk.
+kywyyyk
+kyykyyk
+.kkkyyk
+..kyyk.
+..kyk..
+..kkk..
+..kyk..
+..kkk..'''},
 }

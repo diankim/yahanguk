@@ -22,7 +22,7 @@ export const CHANGES = {
   skill: /skill|regular_give/,
   codex: /battle|gather|expedition|meisho_dig/,
   storage: /craft_(item|batch)|storage|mount_acquire|travel|garden_act|trade_ship_part|enhance|outfit_design_weave|furn_weave|housing_expand|housing_move|project_give|regular_give|kin_gift|beast_act|village_give|village_act/,
-  storageIfUsed: /mount_acquire$|garden_act$|trade_ship_part$|craft_(item|batch)$|outfit_design_weave$|furn_weave$|housing_expand$|housing_move$|ultimate_buy$|project_give$|regular_give$|village_give$|village_act$/,
+  storageIfUsed: /mount_acquire$|pet_masil_take$|garden_act$|trade_ship_part$|craft_(item|batch)$|outfit_design_weave$|furn_weave$|housing_expand$|housing_move$|ultimate_buy$|project_give$|regular_give$|village_give$|village_act$/,
   enh: /enhance|dismantle|sell|discard|downgrade|market|trade|letter|ucomm|reset_identity|storage|overflow|gear_set_apply|equip/,
   dismantle: /dismantle|skill|craft|level|reset_identity|regular_give/,
   avatar: /avatar|outfit|wardrobe|reset_identity|furn_|realm_bond_buy/,
@@ -59,5 +59,5 @@ export const SFX_ACTS = [
 export const TASK_ACTS = { gw: /gw_/, mj: /gw_/, gg: /gw_/, by: /gw_/, dh: /gw_/, du: /gw_/, cx: /gw_/, sg: /gw_/, win: /battle_action|raid_|pfight_|gw_|expedition_complete/, gather: /field_gather|meisho_dig|expedition_complete/, craft: /craft/, fish: /^world_fish(_at)?$/,
   clue: /field_search/, search: /field_search/, rest: /field_rest/, idle: /claim_idle/, travel: /travel/, expedition: /expedition/, sell: /shop_sell|market/, trade: /token_trade|trade_(direct|offer)|market|ucomm/, raid: /raid_/,
   hfeast: /^world_hfeast_give$/, tradesale: /^world_trade_(sell|view|status)$/, lantern: /^world_lantern_(send|reply)$/,
-  beast: /^world_beast_act$/, masil: /^world_pet_masil$/, well: /^world_well_act$/, village: /^world_village_(give|act)$/ };
+  beast: /^world_beast_act$/, masil: /^world_pet_masil(_gift|_take)?$/, well: /^world_well_act$/, village: /^world_village_(give|act)$/ };
 export const hit = (key, name) => CHANGES[key].test(name || '');

@@ -1,6 +1,7 @@
 import { rpc, act, store, on, esc, icon, $, $$, toast, guard, ask, openModal, openLayer, closeModal, nameOf, GRADES, userScrolledSince } from '../core.js';
-import { loading, errorBox, panel, catItem, foldPanel } from './common.js';
-import { listFilterHtml, bindListFilter, qtyHtml, bindQty, qtyOf } from './itempick.js';
+import { loading, errorBox, panel, catItem, foldPanel, loadPrices, catalogList } from './common.js';
+import { listFilterHtml, bindListFilter, qtyHtml, bindQty, qtyOf, openItemPick, pickRows } from './itempick.js';
+import { giveable } from './services.js';
 import { makeRoom, TW, TH, WALLH, ZU, PAD, fishIcon } from '../housing/render.js';
 import { FUR, WALL, PAPER, GROUND } from '../housing/furniture.js';
 import { PETS, PET_SKINS, drawPet, drawEffect, petImage } from '../housing/petsprite.js';
@@ -51,6 +52,7 @@ const HEAD_NAME = () => cabin ? (CABIN.name || '객실') : '별채';
 const wellOf = () => snap?.well ? { relics: snap.well.relics || [], stage: WELL.wellStage(snap.well.deep) } : null;
 const isYard = () => !cabin && !!curRoom()?.yard;
 const placeOk = id => { const t = catItem(id)?.equipment_traits; if (cabin) return !!t?.cabin; if (t?.ship_only) return false; return isYard() ? !!t?.yard : t?.yard !== 'only'; };
+const gifts = () => (cabin ? [] : snap?.gifts || []).filter(g => PETS[g.id]);
 const guests = () => (cabin ? [] : snap?.guests || []).filter(g => PETS[g.id] && (g.room ?? 0) === (curRoom()?.room ?? 0));
 let firstLoad = true;
 export async function render(root, sub) {
@@ -378,11 +380,15 @@ function palette() {
 function guestBar(g) {
   const host = snap.role === 'owner', k = esc(`${g.owner}:${g.id}`);
   return `<div class="hs-petbar"><img src="${petImage(g.id, g.adult, { scale: 2, skin: g.skin })}" alt=""><b><small class="muted">${esc(MASIL.guest(g.owner_name || ''))}</small> ${esc(g.nick || g.name)}</b>
-    ${host ? `<span class="hs-petbtn"><button class="btn small" data-masil="pat" data-mk="${k}" ${g.pat ? 'disabled' : ''}>쓰다듬기</button><button class="btn small" data-masil="feed" data-mk="${k}" ${g.fed ? 'disabled' : ''}>먹이 주기</button></span>` : ''}</div>`;
+    ${host ? `<span class="hs-petbtn"><button class="btn small" data-masil="pat" data-mk="${k}" ${g.pat ? 'disabled' : ''}>쓰다듬기</button><button class="btn small" data-masil="feed" data-mk="${k}" ${g.fed ? 'disabled' : ''}>먹이 주기</button><button class="btn small" data-masil-gift="${k}" data-here="마실 선물" ${g.gift ? 'disabled' : ''}>${g.gift ? MASIL.giftHas : MASIL.giftBtn}</button></span>` : ''}</div>`;
+}
+function giftBar(g) {
+  return `<div class="hs-petbar"><img src="${petImage(g.id, g.adult, { scale: 2, skin: g.skin })}" alt=""><b>${esc(g.name)}</b><span class="muted small">${esc(MASIL.giftBack(g.from_name, g.item_name || nameOf(g.item), g.qty))}</span>
+    <span class="hs-petbtn"><button class="btn small primary" data-gift-take="${g.vid}">받기</button></span></div>`;
 }
 function rowsHtml() {
   const dirty = keeper() ? housePets().filter(p => p.mess?.n).length : 0;
-  const ps = (dirty > 1 ? `<div class="btn-row"><button class="btn small primary" data-clean-all>어질러진 자리 모두 치우기 (${dirty}마리)</button></div>` : '') + housePets().map(petBar).join('') + guests().map(guestBar).join(''), ks = houseKin().map(kinBar).join('');
+  const ps = (dirty > 1 ? `<div class="btn-row"><button class="btn small primary" data-clean-all>어질러진 자리 모두 치우기 (${dirty}마리)</button></div>` : '') + gifts().map(giftBar).join('') + housePets().map(petBar).join('') + guests().map(guestBar).join(''), ks = houseKin().map(kinBar).join('');
   if (!ks || !ps) return ps + ks;
   return `<div class="hs-rows"><div class="hs-col">${ps}</div><div class="hs-col">${ks}</div></div>`;
 }
@@ -403,6 +409,29 @@ async function kinAct(b, what, o) {
   if (what === 'gift') return kinGift(k, () => { k.gift = false; rowsOrDraw(); });
   if (what === 'wear') return guard(b, () => kinWear(k, !k.wear, r => { k.wear = r.wear; rowsOrDraw(); }));
 }
+async function masilGift(b, g) {
+  const prices = await loadPrices().catch(() => []), ref = new Map((prices || []).map(p => [p.item_id, p]));
+  const have = store.character?.inventory || {};
+  const rows = pickRows(giveable(have, ref, true).filter(([k]) => !MASIL.giftDeny(k))
+    .map(([k, n]) => ({ id: k, have: n, max: Math.min(MASIL.giftMax, n) })), catalogList() || []);
+  const who = g.nick || g.name;
+  openItemPick({ title: MASIL.giftTitle(who), rows, many: true, kinds: 1, okText: '쥐여 보내기', note: `<p class="muted small">${esc(MASIL.giftNote)}</p>`, onDone: async picked => {
+    const [[id, n] = []] = Object.entries(picked || {}); if (!id || !n) return;
+    if (!(await ask(MASIL.giftAsk(who, g.owner_name || '', nameOf(id), n), { title: MASIL.title, ok: '쥐여 보내기' }))) return;
+    await guard(b, async () => {
+      const r = await act('world_pet_masil_gift', { p_owner: g.owner, p_pet: g.id, p_item: id, p_qty: n });
+      g.gift = true; fx.push({ key: 'heart', pk: `${g.owner}:${g.id}`, until: Date.now() + 1500 }); refreshRows(); paint(); return r;
+    });
+  } });
+}
+async function takeGift(g, b) {
+  const run = async () => {
+    const r = await act('world_pet_masil_take', { p_visit: g.vid });
+    snap.gifts = (snap.gifts || []).filter(x => x.vid !== g.vid);
+    setupPet(); fx.push({ key: 'heart', pk: petKey({ keeper: store.user?.id, id: g.id }), until: Date.now() + 1600 }); refreshRows(); paint(); return r;
+  };
+  return b ? guard(b, run) : run().then(r => r?.content && toast(r.content)).catch(e => toast(e.message, 'error'));
+}
 function refreshRows() {
   const box = el && !editing ? $('[data-hs-rows]', el) : null; if (!box) return false;
   box.innerHTML = rowsHtml(); bindRows(box); return true;
@@ -416,6 +445,10 @@ function bindRows(scope) {
     if (b.dataset.masil === 'pat') g.pat = true; else g.fed = true;
     fx.push({ key: 'heart', pk: `${g.owner}:${g.id}`, until: Date.now() + 1500 }); refreshRows(); paint(); return r;
   })));
+  $$('[data-masil-gift]', scope).forEach(b => b.addEventListener('click', () => {
+    const g = guests().find(x => `${x.owner}:${x.id}` === b.dataset.masilGift); if (g) masilGift(b, g);
+  }));
+  $$('[data-gift-take]', scope).forEach(b => b.addEventListener('click', () => { const g = gifts().find(x => String(x.vid) === b.dataset.giftTake); if (g) takeGift(g, b); }));
   $$('[data-kin]', scope).forEach(b => b.addEventListener('click', () => kinAct(b, b.dataset.kin, b.dataset.ko)));
   $$('[data-kinroom]', scope).forEach(b => b.addEventListener('click', () => guard(b, async () => {
     const k = findKin(b.dataset.kinroom); if (!k) return;
@@ -618,6 +651,7 @@ function onCanvas(e) {
   const [gx, gy] = room.toGrid(bx, by), cx = Math.floor(gx), cy = Math.floor(gy), N = room.N, onFloor = gx >= 0 && gy >= 0 && gx < N && gy < N;
   if (!editing) {
     const hitPet = onFloor && pets.find(pt => Math.abs(gx - pt.x - .5) < 1 && Math.abs(gy - pt.y - .5) < 1);
+    if (hitPet?.gift) return void takeGift(hitPet.gift);
     if (hitPet) { fx.push({ key: 'heart', pk: hitPet.key, until: Date.now() + 1200 }); paint(); return; }
     const hitMate = onFloor && bondP && folks.find(f => f.id === bondP && Math.abs(gx - f.x - .5) < 1 && Math.abs(gy - f.y - .5) < 1.4);
     if (hitMate) return openEmoteMenu(hitMate);
@@ -1053,8 +1087,14 @@ function walkable(kind) {
 }
 function setupPet() {
   pets = []; poops = [];
-  const list = housePets().filter(p => !p.out && (p.room || 0) === cur).concat(guests().map(g => ({ ...g, keeper: g.owner, guest: true }))); if (!list.length || !state) return;
+  const gl = gifts(), gid = new Set(gl.map(g => g.id)), mine = store.user?.id;
+  const list = housePets().filter(p => !p.out && (p.room || 0) === cur && !(p.keeper === mine && gid.has(p.id))).concat(guests().map(g => ({ ...g, keeper: g.owner, guest: true }))); if ((!list.length && !gl.length) || !state) return;
   const w = walkable(), taken = [];
+  const front = freeTiles(w).sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]) || Math.abs(a[0] - a[1]) - Math.abs(b[0] - b[1]));
+  for (const g of gl) {
+    const t = front.find(([x, y]) => !taken.some(([a, c]) => a === x && c === y)); if (!t) break; taken.push(t);
+    pets.push({ key: petKey({ keeper: mine, id: g.id }), d: g, id: g.id, skin: g.skin, kind: PETS[g.id]?.kind, adult: !!g.adult, x: t[0], y: t[1], path: [], state: 'idle', wait: 1e9, flip: false, f: Math.floor(Math.random() * 28), z: 0, top: 0, gift: g });
+  }
   for (const p of list) {
     const free = freeTiles(w, taken); if (!free.length) break;
     const [x, y] = free[Math.floor(Math.random() * free.length)]; taken.push([x, y]);
@@ -1088,6 +1128,7 @@ function pathTo(w, sx, sy, tx, ty) {
 }
 function tickPet(pet) {
   pet.f++;
+  if (pet.gift) return;
   if (pet.path.length) {
     const [tx, ty] = pet.path[0], dx = tx - pet.x, dy = ty - pet.y, sp = 0.14;
     if (Math.abs(dx) + Math.abs(dy) <= sp) { pet.x = tx; pet.y = ty; pet.path.shift(); if (!pet.path.length) { pet.state = pet.next || 'idle'; if (pet.state === 'perch' || (pet.state === 'sleep' && pet.top)) pet.z = pet.top * ZU; pet.wait = pet.state === 'sleep' ? 60 : pet.state === 'perch' ? 40 : pet.state === 'idle' ? 10 + Math.random() * 30 : 24; } }
@@ -1119,6 +1160,7 @@ function drawPetIn(c, pet) {
   if (st === 'sleep' && pet.f % 16 < 10) drawEffect(c.put, 'zz', sx + 6, top);
   if (st === 'eat' && pet.f % 10 < 6) drawEffect(c.put, 'bowl', sx + 8, sy + 2);
   if (pet.d?.mess?.sick && pet.f % 24 < 12) drawEffect(c.put, 'sick', sx - 7, top);
+  if (pet.gift) drawEffect(c.put, 'ask', sx, top + 5 - (pet.f % 20 < 10 ? 1 : 0));
   for (const f of fx) if (!f.pk || f.pk === pet.key) drawEffect(c.put, f.key, sx, top - 2 - Math.floor((1600 - (f.until - Date.now())) / 300));
 }
 function freeTiles(w, skip = []) {

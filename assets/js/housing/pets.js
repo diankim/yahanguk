@@ -3489,5 +3489,9 @@ export const EFFECTS = {
   note: {
     pal: { n: "#cfe3f2" },
     rows: ["..nnn", "..n.n", "..n..", "nnn..", "nnn.."]
+  },
+  ask: {
+    pal: { y: "#f2c230", w: "#fff3b0", k: "#1a120e" },
+    rows: [".kkkkk.", "kywyyyk", "kyykyyk", ".kkkyyk", "..kyyk.", "..kyk..", "..kkk..", "..kyk..", "..kkk.."]
   }
 };
