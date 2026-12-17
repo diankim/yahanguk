@@ -290,7 +290,19 @@ function memDetail(s) {
   return showSelected(el && $('#gw-memdetail', el), s.members, sel, m => ({
     state: seaState(s, m) || (ended() ? (m.out || m.resting ? '쓰러짐' : '끝까지 버팀') : m.out ? `물러남 · ${m.out}라운드` : m.resting ? '쉬는 중' : m.nameless ? '이름 잃음' : s.fight?.status === 'fight' ? '싸우는 중' : ''),
     nums: [['기여', `${m.share ?? 0}%`], ...fightNums(m), ['물러남', `${(s.members || []).length === 1 && s.falls_cap ? Math.min(m.falls || 0, s.falls_cap) : m.falls || 0}번`]],
-    fx: m.fx }), () => { sel = null; draw(); });
+    fx: m.fx }), () => { sel = null; pickPaint(); });
+}
+function pickPaint() {
+  if (!el || !snap?.fight) return draw();
+  const s = snap, fight = s.fight.status === 'fight', tid = target || s.me;
+  $$('[data-pick]', el).forEach(b => { const li = b.closest('li'); if (!li) return; li.classList.toggle('sel', b.dataset.pick === sel); li.classList.toggle('pick', fight && s.joined && b.dataset.pick === tid); });
+  memDetail(s);
+  const box = $('.raid-act', el), me = (s.members || []).find(m => m.id === s.me) || {};
+  if (box && fight && s.joined) {
+    const t = document.createElement('template'); t.innerHTML = actHtml(s, me).trim(); const n = t.content.firstElementChild; if (!n) return;
+    const wk = $$('.rm-fx .wk-ico', box), fxn = $('.rm-fx', n); if (fxn) wk.forEach(w => fxn.prepend(w));
+    box.replaceWith(n); bind(); countdown(); mountHotbar(el, hbOpts);
+  }
 }
 function actHtml(s, me) {
   const f = s.fight, mech = f.mech || {}, a = s.my_act, c = store.character || {};
@@ -425,7 +437,7 @@ function bind() {
   const fb = $('#gw-forfeit', el);
   if (fb) fb.onclick = async () => { if (await askForfeit(`${bossOf().name} 싸움`, (snap.members || []).length <= 1, snap.vote)) run(fb, () => rpc('world_gw_forfeit', { p_fight: f.id })); };
   askVote(f);
-  $$('[data-pick]', el).forEach(x => x.onclick = () => { const id = x.dataset.pick; sel = sel === id ? null : id; if (f.status === 'fight' && snap.joined) target = id; draw(); });
+  $$('[data-pick]', el).forEach(x => x.onclick = () => { const id = x.dataset.pick; sel = sel === id ? null : id; if (f.status === 'fight' && snap.joined) target = id; pickPaint(); });
   const ib = $('#gw-items', el); if (ib) ib.onclick = tray.open;
   $$('[data-gw-skill]', el).forEach(x => x.onclick = () => {
     let tgt = target || snap.me;
