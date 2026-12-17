@@ -133,7 +133,7 @@ function draw() {
         ${s.well && fight ? gmHtml(s.well) : ''}
         ${fight && !playing ? turnHtml : ''}
         ${fight ? `<div class="intent lvl-${intent[2]}">${icon(intent[2] >= 2 ? 'flame' : 'eye', 18)}<div><b>다음 행동 · ${esc(intent[0])}</b><span>${esc(intent[1])}${tgt ? ` · 노리는 사람: <b>${esc(tgt.name)}</b>${s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)'}` : ''}</span></div></div>` : ''}
-        ${s.well && !ended() ? wellBand(s.well) : ''}
+        ${s.well && !ended() && !playing ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
       </div></section>
       ${playing ? actHtml(s, b, c, turnHtml) : ''}
@@ -170,6 +170,7 @@ function actHtml(s, b, c, turnHtml = '') {
       <button class="btn ${on('item')}" id="pf-items" type="button" ${off}>${icon('heart', 16)}<span>물품</span></button>
       <button class="btn ghost ${on('flee')}" data-pf="flee" ${off}>${icon('back', 16)}<span>달아나기</span></button>
     </div>
+    ${s.well && s.status === 'fight' ? wellBand(s.well) : ''}
     <p class="muted small">${esc(skill[0])}: ${esc(skill[1])} 달아나면 이 싸움에서 빠집니다.</p>
   </div></section>`;
 }
