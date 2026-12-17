@@ -5391,6 +5391,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .bs-scene .scene-nm { transform: scale(var(--bzn, 1)) translate(-50%, -100%); transform-origin: 0 0; font-size: calc(10px * var(--fz, 1)); opacity: .72; }
 @media (max-width: 640px) { .bs-hot::before { width: 8px; height: 11px; margin: -11px 0 0 -4px; opacity: .7; } .bs-hot::after { width: 7px; height: 2px; margin: -1px 0 0 -3.5px; } .bs-scene .scene-nm { font-size: 8px; padding: 0 2px; transform: scale(var(--bzi, 1)) translate(-50%, -100%); } .bs-bub { font-size: calc(10px * var(--fz, 1)); transform: scale(var(--bzi, 1)) translate(-50%, calc(-100% - 15px)); } }
 .bs-hot { position: absolute; width: 9%; height: 8%; transform: translate(-50%, -50%); pointer-events: auto; background: transparent; border: 0; padding: 0; cursor: pointer; border-radius: 50%; }
+.bs-hot:not(.up) { visibility: hidden; }
 .bs-hot::before, .bs-hot::after { opacity: .8; transition: opacity .15s; } .bs-hot:hover::before, .bs-hot:focus-visible::before, .bs-hot:hover::after { opacity: 1; }
 .bs-hot span { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); white-space: nowrap; font-size: calc(11px * var(--fz, 1)); padding: 1px 6px; border-radius: 8px; background: rgba(20, 14, 10, .78); color: #f6ead2; opacity: 0; transition: opacity .15s; pointer-events: none; }
 .bs-hot:hover span, .bs-hot:focus-visible span, .bs-hot.on span { opacity: 1; }

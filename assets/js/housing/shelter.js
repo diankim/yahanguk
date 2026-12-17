@@ -219,6 +219,15 @@ function hotMask(key) {
 }
 const HOT_ORDER = Object.keys(HOT_ITEMS).sort((a, b) => Math.max(...ITEMS.filter(i => HOT_ITEMS[b].includes(i.k)).map(i => i.x + i.y + (SHELTER[i.k].W || 1) + (SHELTER[i.k].D || 1))) - Math.max(...ITEMS.filter(i => HOT_ITEMS[a].includes(i.k)).map(i => i.x + i.y + (SHELTER[i.k].W || 1) + (SHELTER[i.k].D || 1))));
 export function hotWarm() { for (const k of HOT_ORDER) hotMask(k); }
+export function hotTop(key, x) {
+  const h = hotMask(key); if (!h) return null; x = Math.round(x);
+  for (let y = 0; y < CROP.h; y++) for (let dx = -10; dx <= 10; dx++) { const X = x + dx; if (X >= 0 && X < CROP.w && h.m[y * CROP.w + X]) return [x, y]; }
+  let best = null;
+  for (let i = 0; i < h.m.length; i++) if (h.m[i]) { const X = i % CROP.w, Y = (i - X) / CROP.w; if (!best || Math.abs(X - x) < Math.abs(best[0] - x)) best = [X, Y]; }
+  if (!best) return null;
+  for (let y = 0; y < CROP.h; y++) if (h.m[y * CROP.w + best[0]]) return [best[0], y];
+  return null;
+}
 export function hotAt(x, y) {
   x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= CROP.w || y >= CROP.h) return null;
   for (const k of HOT_ORDER) { const h = hotMask(k); if (h && h.m[y * CROP.w + x]) return k; }

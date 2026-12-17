@@ -9,7 +9,7 @@ import { beastChatOn } from '../chat.js';
 import { openItemPick, pickRows, listFilterHtml, bindListFilter } from './itempick.js';
 import { registerDesigns } from '../housing/avatarsprite.js';
 import { PETS, petImage } from '../housing/petsprite.js';
-import { loadBeast, paintShelter, paintLie, LIE, placeFolks, iso, CROP, paintHot, hotAt, hotWarm, paintSteam, kidsInit, kidsTick, paintKids, walkSync, walkTick } from '../housing/shelter.js';
+import { loadBeast, paintShelter, paintLie, LIE, placeFolks, iso, CROP, paintHot, hotAt, hotWarm, hotTop, paintSteam, kidsInit, kidsTick, paintKids, walkSync, walkTick } from '../housing/shelter.js';
 
 const PH = { dawn: 'dawn', noon: 'day', dusk: 'dusk', night: 'night' };
 const WX = { clear: 'clear', cloudy: 'cloudy', rain: 'rain', drizzle: 'drizzle', fog: 'fog', snow: 'snow', wind: 'wind', bloodmist: 'blood' };
@@ -98,10 +98,13 @@ function folkAt(px, py, r = 1) {
 
 function seatOf(f) { return snap.seats?.[f.id] || 'walk'; }
 
+function pinsUp() {
+  for (const b of $$('.bs-hot', el)) { const k = b.dataset.bsHot, [gx, gy] = HOTS[k] || [], [x] = iso(gx, gy), t = hotTop(k, x); if (t) { b.style.left = (t[0] / CROP.w * 100).toFixed(2) + '%'; b.style.top = ((t[1] - 2) / CROP.h * 100).toFixed(2) + '%'; } b.classList.add('up'); }
+}
 let kids = [], kidT = null, kidEnv = null, warmed = false; const walkers = new Map();
 function kidsGo(phase, wx) {
   kids = kidsInit(snap.kinder || [], kids); kidEnv = [phase, wx];
-  if (!warmed) { warmed = true; setTimeout(() => { try { hotWarm(); } catch {} }, 600); }
+  if (!warmed) { warmed = true; setTimeout(() => { try { hotWarm(); pinsUp(); } catch {} }, 300); } else pinsUp();
   const busyNow = () => kids.length || spots.some(x => x.wander);
   const kc = cv?.parentNode?.querySelector('.bs-kid'); if (kc && !busyNow()) kc.getContext('2d').clearRect(0, 0, kc.width, kc.height);
   if (kidT || !busyNow()) return;
