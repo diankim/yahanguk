@@ -284,7 +284,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 async function chooseDrop(anchor, add) {
   const hand = handGroups(snap.me?.hand);
   const same = hand.find(g => g.t.k === add);
-  if (same ? same.n < (R.stack || 3) : hand.length < R.slots) return undefined;
+  if (same && same.n >= (R.stack || 3)) return null;
+  if (same || hand.length < R.slots) return undefined;
   return popMenu(anchor, hand.map(({ t }) => ({ k: t.k, label: `${WELL.tool(t.k).name} 버리기`, html: toolIcon(t.k, 16) })), '손이 차 있습니다 · 버릴 도구');
 }
 

@@ -274,16 +274,21 @@ function pzObjs(s, ui) {
   return o;
 }
 
+export function stackFull(hand, t) {
+  const k = t.k ?? t, n = (hand || []).filter(h => (h.k ?? h) === k).length, max = R.stack || 3;
+  return n >= max ? { off: true, noUse: false, tag: `${max}개 가득` } : {};
+}
+
 function popHtml(s, ui) {
   const me = s.me || {};
   if (!ui.open) return '';
   if ((s.phase === 'chest' || s.phase === 'pick') && me.offer) {
     const full = handGroups(me.hand).length >= R.slots;
-    return `<div class="wr-pop"><p>하나 고르기${full ? ' · 손이 차면 하나를 버림' : ''}</p><div class="wr-pop-row">${me.offer.map(t => toolCard(t, 'offer')).join('')}</div>
+    return `<div class="wr-pop"><p>하나 고르기${full ? ' · 손이 차면 하나를 버림' : ''}</p><div class="wr-pop-row">${me.offer.map(t => toolCard(t, 'offer', stackFull(me.hand, t))).join('')}</div>
       <button type="button" class="btn small" id="wl-pass">고르지 않기</button></div>`;
   }
   if (s.phase === 'rest' && !me.swapped && (me.box || []).length) {
-    return `<div class="wr-pop"><p>도구함에서 바꿀 것 고르기</p><div class="wr-pop-row scroll">${me.box.map(t => toolCard(t, 'take', { noUse: true })).join('')}</div>
+    return `<div class="wr-pop"><p>도구함에서 바꿀 것 고르기</p><div class="wr-pop-row scroll">${me.box.map(t => toolCard(t, 'take', { noUse: true, ...stackFull(me.hand, t) })).join('')}</div>
       <button type="button" class="btn small" id="wl-shut">닫기</button></div>`;
   }
   return '';
