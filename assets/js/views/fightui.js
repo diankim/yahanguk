@@ -252,7 +252,7 @@ export async function settleFight(name, before) { await reloadCharacter(); befor
 
 export const untilText = (t, now = Date.now(), sec = false) => { const ms = new Date(t) - now; return ms > 0 ? (sec ? `${Math.ceil(ms / 1000)}초` : fmt.remain(ms)) : '곧'; };
 let sweepRaf = 0, gapRoot = null, gapSel = '', gapUntil = 0, gapDur = 1;
-const sweepP = (b, now) => Math.max(0, Math.min(1, Math.max(b.dataset.cdEnd ? (Number(b.dataset.cdEnd) - now) / Number(b.dataset.cdDur || 1) : 0, gapSel && gapUntil > now && b.matches(gapSel) ? (gapUntil - now) / gapDur : 0)));
+const sweepP = (b, now) => { const own = b.dataset.cdEnd ? (Number(b.dataset.cdEnd) - now) / Number(b.dataset.cdDur || 1) : 0; return Math.max(0, Math.min(1, own > 0 ? own : gapSel && gapUntil > now && b.matches(gapSel) ? (gapUntil - now) / gapDur : 0)); };
 const sweepSet = (b, p) => { b.classList.toggle('cd-sweep', p > 0); if (p > 0) b.style.setProperty('--p', p.toFixed(3)); };
 function sweepStep() {
   sweepRaf = 0;
