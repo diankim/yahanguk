@@ -79,6 +79,9 @@ const INS = {
   xylophone:  { notes: [53, 59, 65, 71, 77, 83, 89], len: 1.4, sus: false, gain: 0.4, att: 0.002, rel: 0.4, pan: -0.25, send: 0.4 },
   dulcimer:   { notes: [48, 54, 60, 66, 72, 78, 84], len: 2.8, sus: false, gain: 0.38, att: 0.003, rel: 0.6, pan: 0.25, send: 0.5 },
   shanai:     { notes: [58, 62, 66, 70, 74, 78, 82, 86], len: 3.1, sus: true, gain: 0.34, att: 0.05, rel: 0.35, pan: 0.05, send: 0.5 },
+  oboe:       { notes: [58, 62, 66, 70, 74, 78, 82, 86], len: 3.1, sus: true, gain: 0.36, att: 0.06, rel: 0.4, pan: 0.04, send: 0.55 },
+  oud:        { notes: [40, 45, 50, 55, 60, 65, 70, 75, 80], len: 3.1, sus: false, gain: 0.48, att: 0.004, rel: 0.7, pan: -0.18, send: 0.45 },
+  rawap:      { notes: [48, 53, 58, 63, 68, 73, 78, 83], len: 3.1, sus: false, gain: 0.4, att: 0.003, rel: 0.6, pan: -0.12, send: 0.5 },
   sitar:      { notes: [38, 43, 48, 53, 58, 63, 68, 73, 78], len: 3.1, sus: false, gain: 0.46, att: 0.004, rel: 0.8, pan: -0.1, send: 0.5 },
   panflute:   { notes: [60, 64, 68, 72, 76, 80, 84, 88], len: 3.1, sus: true, gain: 0.44, att: 0.07, rel: 0.45, pan: 0.05, send: 0.6 },
   ocarina:    { notes: [60, 64, 68, 72, 76, 80, 84], len: 3.1, sus: true, gain: 0.42, att: 0.05, rel: 0.4, pan: 0.05, send: 0.55 },
@@ -179,7 +182,7 @@ function playDrum(t, vel, kind = 'big', kit = null) {
 }
 
 const MODES = { minor: [0, 2, 3, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11], phryg: [0, 1, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], mixo: [0, 2, 4, 5, 7, 9, 10],
-  pelog: [0, 1, 3, 6, 7, 8, 10], bhairav: [0, 1, 4, 5, 7, 8, 11], todi: [0, 1, 3, 6, 7, 8, 11] };
+  pelog: [0, 1, 3, 6, 7, 8, 10], hijaz: [0, 1, 4, 5, 7, 8, 10], bhairav: [0, 1, 4, 5, 7, 8, 11], todi: [0, 1, 3, 6, 7, 8, 11] };
 const SNAP = { penta: [0, 2, 4, 7, 9], selisir: [0, 1, 3, 7, 8], slendro: [0, 2, 5, 7, 9], himal: [0, 3, 5, 7, 10] };
 const snapMode = (m, set) => !set ? m : m.map(x => [...set, set[0] + 12].reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a));
 const PROG = {
@@ -299,6 +302,26 @@ const DRUM = {
   b_haeoreum: { main: [[0, 1, 'big'], [1, 0.45, 'mid'], [1.5, 0.35, 'small'], [2, 0.8, 'big'], [3, 0.5, 'mid'], [3.5, 0.4, 'small']],
                 alt: [[0, 1, 'big'], [0.5, 0.35, 'small'], [1.5, 0.55, 'mid'], [2.5, 0.7, 'big'], [3, 0.45, 'mid'], [3.5, 0.5, 'mid']],
                 fill: [[0, 1, 'big'], [1, 0.6, 'mid'], [2, 0.8, 'big'], [2.5, 0.7, 'mid'], [3, 0.9, 'big'], [3.5, 0.95, 'big']] },
+  doli: { main: [[0, 0.55, 'big'], [1.5, 0.3, 'small']], alt: [[0, 0.5, 'big'], [1, 0.25, 'small'], [2, 0.3, 'small']], fill: [[0, 0.55, 'big'], [1, 0.35, 'small'], [1.5, 0.35, 'small'], [2, 0.45, 'mid'], [2.5, 0.5, 'mid']] },
+  b_gureum: { main: [[0, 1, 'big'], [0.75, 0.4, 'small'], [1, 0.55, 'mid'], [2, 0.9, 'big'], [2.75, 0.4, 'small'], [3, 0.55, 'mid'], [3.5, 0.45, 'small']],
+              alt: [[0, 1, 'big'], [0.5, 0.4, 'small'], [1, 0.6, 'mid'], [1.5, 0.4, 'small'], [2, 0.9, 'big'], [3, 0.6, 'mid'], [3.5, 0.6, 'mid']],
+              fill: [[0, 1, 'big'], [1, 0.6, 'mid'], ...roll(2, 4, 0.25, 0.4, 0.9, 'mid')] },
+  maqsum: { main: [[0, 0.7, 'big'], [0.5, 0.35, 'small'], [1.5, 0.35, 'small'], [2, 0.6, 'big'], [3, 0.35, 'small']],
+            alt: [[0, 0.7, 'big'], [0.5, 0.3, 'small'], [1, 0.25, 'small'], [1.5, 0.35, 'small'], [2, 0.6, 'big'], [3, 0.35, 'small'], [3.5, 0.25, 'small']],
+            fill: [[0, 0.7, 'big'], [0.5, 0.35, 'small'], [1.5, 0.4, 'small'], [2, 0.6, 'big'], ...roll(2.5, 4, 0.25, 0.3, 0.6)] },
+  b_saidi: { main: [[0, 1, 'big'], [0.5, 0.45, 'small'], [1, 0.9, 'big'], [1.5, 0.8, 'big'], [2, 0.5, 'mid'], [3, 0.5, 'small']],
+             alt: [[0, 1, 'big'], [0.5, 0.45, 'small'], [1, 0.9, 'big'], [1.5, 0.8, 'big'], [2, 0.5, 'mid'], [2.5, 0.4, 'small'], [3, 0.55, 'mid'], [3.5, 0.45, 'small']],
+             fill: [[0, 1, 'big'], [1, 0.9, 'big'], [1.5, 0.8, 'big'], ...roll(2, 4, 0.25, 0.4, 0.95, 'mid')] },
+  dap: { main: [[0, 0.55, 'big'], [1.5, 0.3, 'small'], [2.5, 0.35, 'mid']], alt: [[0, 0.5, 'big'], [0.75, 0.25, 'small'], [2, 0.35, 'mid'], [3, 0.25, 'small']],
+         fill: [[0, 0.55, 'big'], [1.5, 0.35, 'small'], [2, 0.4, 'mid'], [2.5, 0.45, 'mid'], [3, 0.5, 'mid'], [3.5, 0.55, 'big']] },
+  b_dap: { main: [[0, 1, 'big'], [0.5, 0.4, 'small'], [0.75, 0.4, 'small'], [1.5, 0.7, 'mid'], [2, 0.9, 'big'], [2.75, 0.45, 'small'], [3, 0.6, 'mid'], [3.5, 0.5, 'small']],
+           alt: [[0, 1, 'big'], [0.75, 0.45, 'small'], [1.5, 0.7, 'mid'], [2.5, 0.85, 'big'], [3, 0.5, 'small'], [3.5, 0.65, 'mid']],
+           fill: [[0, 1, 'big'], [1, 0.7, 'mid'], ...roll(1.5, 4, 0.25, 0.4, 0.95)] },
+  bodu3: { main: [[0, 0.75, 'big'], [1.5, 0.35, 'mid'], [2, 0.45, 'mid']], alt: [[0, 0.7, 'big'], [1, 0.3, 'small'], [2, 0.5, 'mid'], [2.5, 0.3, 'small']],
+           fill: [[0, 0.75, 'big'], ...roll(1, 3, 0.25, 0.3, 0.75, 'mid')] },
+  b_bodu: { main: [[0, 1, 'big'], [0.5, 0.5, 'mid'], [1, 0.7, 'big'], [1.5, 0.5, 'mid'], [2, 1, 'big'], [2.5, 0.5, 'mid'], [3, 0.7, 'big'], [3.25, 0.45, 'small'], [3.5, 0.6, 'mid']],
+            alt: [[0, 1, 'big'], [0.75, 0.5, 'mid'], [1.5, 0.8, 'big'], [2, 1, 'big'], [2.75, 0.5, 'mid'], [3.5, 0.85, 'big']],
+            fill: [[0, 1, 'big'], ...roll(0.5, 4, 0.25, 0.4, 1, 'big')] },
 };
 const F = (s, ins, v, o = {}) => ({ s, ins, v, ...o });
 const PROFILES = {
@@ -378,6 +401,26 @@ const PROFILES = {
       drum: 'b_dalmaji', kit: 'tabla', pad: 'open', padIns: 'choir', padOct: -14, padVol: 0.6, bell: 0,
       form: [F('A', 'lead', 0.88, { oct: -7 }), F('B', 'lead2', 0.95, { oct: -7, duet: 'sitar' }), F('A2', 'lead', 0.9, { oct: -7 })] },
     form: [F('intro', 0, 0.3, { n: 2 }), F('A', 'lead', 0.5, { oct: -7 }), F('drop', 0, 0.35, { n: 1 }), F('A2', 'lead', 0.58, { oct: -7 }), F('B', 'lead2', 0.68, { oct: -7 }), F('A3', 'lead', 0.52, { oct: -7 })] },
+  gureum: { tonic: 64, mode: 'dorian', prog: 'minor', bpm: 64, meter: 3, rhy: 'slow3', lead: 'oboe', lead2: 'fiddle', counter: 'oud', arp: 'oud', accIns: 'oud', acc: 'slow3', accOct: -7,
+    bass: 'long', bassIns: 'cello', drum: 'doli', kit: 'hand', drumIn: ['B', 'A3'], pad: 'open', padIns: 'choir', padOct: -7, padVol: 0.6, bell: 0.15, bellIns: 'tinkle', soft: 0.9,
+    bt: { bpm: 112, rhy: 'battle', lead: 'fiddle', lead2: 'oboe', counter: 'oud', arp: 'oud', accIns: 'oud', acc: 'battle', accOct: -7, bass: 'drive', bassIns: 'cello', drum: 'b_gureum', kit: 'hand', pad: 'light', padIns: 'choir', bell: 0.1, bellIns: 'tinkle',
+      form: [F('A', 'lead', 0.88, { echo: 'oboe' }), F('B', 'lead2', 0.95, { duet: 'fiddle', trem: true }), F('A2', 'lead', 0.9)] },
+    form: [F('intro', 0, 0.3, { n: 2 }), F('A', 'lead', 0.55), F('A2', 'lead', 0.62, { echo: 'oud' }), F('B', 'lead2', 0.72, { duet: 'oboe' }), F('A3', 'lead', 0.58), F('bridge', 0, 0.3, { n: 1 })] },
+  pulbaram: { tonic: 62, mode: 'hijaz', prog: 'minor', bpm: 80, meter: 4, rhy: 'calm', lead: 'dulcimer', lead2: 'flute', counter: 'oud', arp: 'harp', accIns: 'oud', acc: 'sitar', accOct: -7, accLen: 0.8,
+    bass: 'long', bassIns: 'cello', drum: 'maqsum', kit: 'tabla', drumIn: ['A2', 'B', 'A3'], pad: 'light', bell: 0.2, bellIns: 'tinkle', tremIns: 'harp', soft: 0.92,
+    bt: { bpm: 116, lead: 'oboe', lead2: 'dulcimer', counter: 'oud', arp: 'harp', accIns: 'oud', acc: 'jhala', accOct: -7, accLen: 0.3, bass: 'drive', bassIns: 'cello', drum: 'b_saidi', kit: 'tabla', pad: 'light', bell: 0.15, bellIns: 'tinkle', tremIns: 'harp',
+      form: [F('A', 'lead', 0.88), F('B', 'lead2', 0.95, { duet: 'oud', trem: true }), F('A2', 'lead', 0.9, { echo: 'dulcimer' })] },
+    form: [F('intro', 0, 0.35, { n: 2 }), F('A', 'lead', 0.58), F('A2', 'lead2', 0.62, { oct: -7, echo: 'harp' }), F('B', 'oud', 0.72, { duet: 'flute', trem: true }), F('A3', 'lead', 0.6), F('bridge', 0, 0.3, { n: 1 })] },
+  bamul: { tonic: 55, mode: 'dorian', prog: 'minor', bpm: 76, meter: 4, rhy: 'calm', lead: 'rawap', lead2: 'fiddle', counter: 'kalimba', arp: 'kalimba', accIns: 'kalimba', acc: 'raindrop', accOct: 7,
+    bass: 'pedal', bassIns: 'cello', bassOct: -7, drum: 'dap', kit: 'hand', drumIn: ['A2', 'B', 'A3'], pad: 'sustain', padIns: 'strings', padOct: -7, padVol: 0.45, bell: 0.4, bellIns: 'bell', tremIns: 'rawap', soft: 0.9,
+    bt: { bpm: 112, lead: 'rawap', lead2: 'fiddle', counter: 'kalimba', arp: 'rawap', accIns: 'rawap', acc: 'sitar', accOct: -7, accLen: 0.5, bass: 'drive', bassIns: 'cello', bassOct: -7, drum: 'b_dap', kit: 'hand', pad: 'light', bell: 0.3, bellIns: 'bell', tremIns: 'rawap',
+      form: [F('A', 'lead', 0.88, { echo: 'kalimba' }), F('B', 'lead2', 0.95, { duet: 'rawap', trem: true }), F('A2', 'lead', 0.9)] },
+    form: [F('intro', 0, 0.3, { n: 2 }), F('A', 'lead', 0.55), F('A2', 'lead', 0.62, { echo: 'kalimba', trem: true }), F('B', 'lead2', 0.72, { duet: 'rawap' }), F('A3', 'lead', 0.58), F('bridge', 0, 0.3, { n: 1 })] },
+  neoul: { tonic: 65, mode: 'major', prog: 'major', bpm: 96, meter: 3, rhy: 'dance3', lead: 'flute', lead2: 'oud', counter: 'harp', arp: 'harp', accIns: 'harp', acc: 'dance3',
+    bass: 'waltz', bassIns: 'oud', bassOct: -14, drum: 'bodu3', kit: 'kendang', drumIn: ['A2', 'B', 'A3'], pad: 'none', bell: 0.3, bellIns: 'tinkle', tremIns: 'harp', soft: 0.92,
+    bt: { bpm: 128, lead: 'flute', lead2: 'oud', counter: 'harp', arp: 'harp', accIns: 'harp', acc: 'ranat16', accOct: -7, bass: 'drive', bassIns: 'oud', bassOct: -14, drum: 'b_bodu', kit: 'kendang', pad: 'none', bell: 0.2, bellIns: 'tinkle', tremIns: 'harp',
+      form: [F('A', 'lead', 0.88, { echo: 'harp' }), F('B', 'lead2', 0.95, { duet: 'flute', trem: true }), F('A2', 'lead', 0.9)] },
+    form: [F('intro', 0, 0.35, { n: 2 }), F('A', 'lead', 0.6), F('A2', 'lead', 0.66, { echo: 'oud' }), F('B', 'lead2', 0.74, { duet: 'flute' }), F('A3', 'lead', 0.62, { trem: true }), F('bridge', 0, 0.3, { n: 1 })] },
   haeoreum: { tonic: 57, mode: 'mixo', prog: 'major', bpm: 84, gain: 1.4, meter: 4, rhy: 'calm', lead: 'xylophone', lead2: 'shanai', counter: 'dulcimer', arp: 'dulcimer', accIns: 'dulcimer', acc: 'khim', accOct: -7, accLen: 0.5,
     acc2: 'ranat', acc2Ins: 'marimba', acc2Oct: -14, acc2Len: 0.45, acc2Vol: 0.6, bass: 'half', bassIns: 'marimba', bassOct: -14, gong: ['tubular', -14, 0.7], drum: 'gong', kit: 'temple', drumIn: ['A2', 'B', 'C', 'A3'],
     pad: 'none', bell: 0.4, bellIns: 'tinkle', tremIns: 'xylophone',
