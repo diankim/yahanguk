@@ -203,7 +203,7 @@ function cabinFoot() {
 }
 function roomBar() {
   const rs = roomsOf(), me = snap.role === 'owner';
-  const shown = rs.filter(r => r.open && (!r.why || me));
+  const shown = rs.filter(r => r.open && (!r.why || me)).sort((a, b) => (b.yard ? 1 : 0) - (a.yard ? 1 : 0) || a.room - b.room);
   const lock = me ? rs.find(r => !r.open && r.next) : null;
   if (shown.length < 2 && !lock) return '';
   return `<div class="chips hs-rooms">${shown.map(r => `<button class="chip-btn ${r.room === cur ? 'on' : ''}" data-room="${r.room}" title="${esc(r.why || `${r.name} ${r.size}×${r.size}`)}">${esc(r.name)} <small>${r.size}×${r.size}</small></button>`).join('')}${lock ? `<button class="chip-btn" data-roominfo="${lock.room}" title="${esc(lock.name)} 여는 값">${icon('plus', 13)} ${esc(lock.name)}</button>` : ''}</div>`;

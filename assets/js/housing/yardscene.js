@@ -15,7 +15,7 @@ export function paintYard(room, renderA, renderBare, { phase, wx, fence, ground,
   for (let i = 0; i < A.length; i += 4) {
     if (A[i] === bare[i] && A[i + 1] === bare[i + 1] && A[i + 2] === bare[i + 2]) continue;
     const oc = [A[i], A[i + 1], A[i + 2]], tc = tint(oc), p = i >> 2, px = p % W + ex, py = (p / W) | 0, j = (py * Wt + px) * 4;
-    if (tc === oc) glow.push([px, py]);
+    if (tc === oc && !room.folk?.[p]) glow.push([px, py]);
     out[j] = tc[0]; out[j + 1] = tc[1]; out[j + 2] = tc[2]; out[j + 3] = 255;
   }
   for (const [x, y] of glows) for (let n = 0; n < 4; n++) glow.push([x + ex, y]);

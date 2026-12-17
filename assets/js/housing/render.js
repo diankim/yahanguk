@@ -458,6 +458,7 @@ export function makeRoom(N, defs) {
   }
 
   let drawn = [];
+  const folk = new Uint8Array(W * H);
   function render(st, opts = {}) {
     background(st, opts.bg); drawn = []; pics = opts.drawings || {}; env = opts.env || null; wellInfo = opts.well || null; swayT = opts.sway ?? null; animT = opts.anim ?? null; VT = animT || 0;
     for (const it of st.wall || []) {
@@ -468,7 +469,8 @@ export function makeRoom(N, defs) {
     for (const s of items) if (FUR[s.k].layer === 'surface') { s.host = hostOf(items, s); s.z0 = s.host ? FUR[s.host.k].top : 0; }
     const order = depthOrder(items, (opts.pets || []).filter(p => p.draw));
     if (opts.glow !== false) for (const it of order) if (!it.draw && (typeof FUR[it.k].glow === 'function' ? FUR[it.k].glow(wellInfo) : FUR[it.k].glow)) glow(it);
-    const ctx = { put: (x, y, c) => put(main, x, y, c), iso, main, W, H };
+    folk.fill(0);
+    const ctx = { put: (x, y, c) => { put(main, x, y, c); x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < W && y < H) folk[y * W + x] = 1; }, iso, main, W, H };
     for (const it of order) {
       if (it.draw) { it.draw(ctx); continue; }
       if (opts.sel === it) { const [w, d] = dims(it), q = [iso(it.x, it.y), iso(it.x + w, it.y), iso(it.x + w, it.y + d), iso(it.x, it.y + d)], col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, q[k], q[(k + 1) % 4], col, true); }
@@ -488,7 +490,7 @@ export function makeRoom(N, defs) {
     c.getContext('2d').putImageData(img, 0, 0); main.set(keep); ids.set(keepIds); env = keepEnv; swayT = keepSw; animT = keepAn;
     return thumbs[tk] = c.toDataURL();
   }
-  return { N, W, H, O, iso, dims, render, hit, toGrid, thumb, wallPoly };
+  return { N, W, H, O, iso, dims, render, hit, toGrid, thumb, wallPoly, folk };
 }
 
 export function drawSprite(put, rows, pal, x0, y0, flip = false) {
