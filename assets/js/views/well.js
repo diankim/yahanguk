@@ -1,4 +1,4 @@
-import { rpc, act, esc, icon, fmt, $, $$, store, guard, ask } from '../core.js';
+import { rpc, act, esc, icon, fmt, $, $$, store, guard, ask, toast } from '../core.js';
 import { loading, errorBox, chip, itemDesc } from './common.js';
 import { picOf, openPreview } from '../ultimate.js';
 import { resultBox, settleFight, jobName, logRow } from './fightui.js';
@@ -8,6 +8,14 @@ import { bgroup, bclear } from '../rtb.js';
 import { roomHtml, roomKey, handHtml, handGroups, toolCard, WELL_TOP, seen, markSeen, crumbleStone, toolIcon, dirText, wellFx } from './wellroom.js';
 
 const R = WELL.rules;
+let lastAct = null;
+const HAND_SELF = new Set(['use', 'pick', 'swap', 'raise']);
+function toolLoss(prev, next) {
+  if (!prev || prev.lobby || next.lobby || prev.run_id !== next.run_id || HAND_SELF.has(lastAct)) return;
+  const n = {}; for (const t of next.me?.hand || []) n[t.k] = (n[t.k] || 0) + 1;
+  const lost = new Map(); for (const t of prev.me?.hand || []) { if (n[t.k] > 0) n[t.k]--; else lost.set(t.k, (lost.get(t.k) || 0) + 1); }
+  for (const [k, c] of lost) toast(WELL.toolLost(WELL.tool(k).name, c), 'warn');
+}
 let el = null, rid = null, snap = null, timer = null, sending = false, pickTools = [], pickStance = null, pickDeep = false;
 let shopTab = 'top';
 let rtRun = null, rtLive = false, sigT = null;
@@ -35,6 +43,7 @@ async function refresh() {
 }
 function show(next, prev) {
   if (prev && el?.childElementCount && JSON.stringify(prev) === JSON.stringify(next)) { snap = next; plan(); return; }
+  toolLoss(prev, next); lastAct = null;
   snap = next;
   if (!snap.lobby && rid !== snap.run_id) { rid = snap.run_id; history.replaceState(null, '', `#/well/${rid}`); }
   if (snap.lobby && rid) { rid = null; history.replaceState(null, '', '#/well'); }
@@ -279,7 +288,7 @@ async function chooseDrop(anchor, add) {
 
 function bind() {
   const on = (id, fn) => { const b = $(id, el); if (b) b.onclick = () => fn(b); };
-  const a = (p_act, arg = {}) => act('world_well_act', { p_act, p_arg: { run: rid, ...arg } });
+  const a = (p_act, arg = {}) => { lastAct = p_act === 'pz' && arg.do === 'lay' ? 'use' : p_act; return act('world_well_act', { p_act, p_arg: { run: rid, ...arg } }); };
   if (snap.lobby) {
     $$('[data-pick]', el).forEach(b => b.onclick = () => {
       const k = b.dataset.pick;

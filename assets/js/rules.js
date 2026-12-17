@@ -278,6 +278,7 @@ export const WELL = {
   gmNext: l => `다음 수법 · ${l.join(' · ')}`,
   gmClear: '수법을 모두 풀었습니다 — 이제 쓰러뜨릴 수 있습니다',
   gmHidden: '물안개에 가려 아직 수법이 보이지 않습니다',
+  toolLost: (n, c) => `손에 든 ${n}${c > 1 ? ` ${c}개` : ''}을(를) 놓쳤습니다.`,
   hintTo: 50,
   gmHint: {
     heavy: '노려진 사람이 몸을 막으면 덜 아플 듯하다.', sweep: '다 같이 막아 낼 채비를.', ring: '곁에 붙어 있으면 위험해 보인다.',

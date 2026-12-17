@@ -1,6 +1,6 @@
 import { act, store, esc, icon, guard, $, $$, ask, toast, isGM } from '../core.js';
 import { load, errorBox, invalidate } from './common.js';
-import { AV, avatarImage, fixLook, registerDesigns, TONE_KEYS, ACC_MOVE, AW } from '../housing/avatarsprite.js';
+import { AV, avatarImage, fixLook, registerDesigns, TONE_KEYS, ACC_MOVE, AW, ACCS } from '../housing/avatarsprite.js';
 import { designBook, cropOf, designPic, openFreeEditor } from './outfitdesign.js';
 import { wornBar, wornLook, onWorn } from './wornbar.js';
 import { openColorPicker } from '../colorpick.js';
@@ -10,7 +10,8 @@ import { helpQ } from '../tips.js';
 import { LOOK_TXT } from '../rules.js';
 
 const wornHooked = new WeakSet();
-let draft = null, draftOwner = '', draftJob = '', homeOn = true, faceOn = false, tab = 'hair';
+let draft = null, draftOwner = '', draftJob = '', homeOn = true, faceOn = false, tab = 'hair', accK = 'acc';
+const XY = () => accK + '_xy';
 const CROP = { head: [0, 0, 30, 25], face: [5, 11, 20, 12], top: [4, 22, 22, 12], legs: [5, 27, 20, 9], all: null };
 const TABS = [
   ['skin', '피부', 'face', [['skin', 'skins', 's']]],
@@ -26,10 +27,12 @@ const WEAR = ['top', 'bottom', 'acc'];
 const FACE_CROP = [2, 0, 26, 26];
 const faceNow = () => !!store.character?.profile?.avatar_px;
 const plain = l => { const { top_d, bottom_d, ...rest } = l || {}; return rest; };
-const pickLook = (slot, k) => { const l = { ...plain(draft), [slot]: k }; if (OVER[slot]) delete l[OVER[slot]]; return l; };
-const LOOK_KEYS = ['skin', 'hair', 'hair_color', 'eyes', 'eye_color', 'mouth', 'top', 'bottom', 'acc', 'skin_c', 'hair_c', 'eye_c'];
+const pickLook = (slot, k) => {
+  if (slot === 'acc') { const l = plain(draft); for (const a of ACCS) { delete l[a + '_xy']; if (a !== accK && l[a] === k) l[a] = ''; } l[accK] = k; return l; }
+  const l = { ...plain(draft), [slot]: k }; if (OVER[slot]) delete l[OVER[slot]]; return l; };
+const LOOK_KEYS = ['skin', 'hair', 'hair_color', 'eyes', 'eye_color', 'mouth', 'top', 'bottom', 'acc', 'acc2', 'acc3', 'skin_c', 'hair_c', 'eye_c'];
 const dnum = v => v == null || v === '' ? null : Number(v);
-const xyOf = l => (l?.acc && Array.isArray(l.acc_xy) ? l.acc_xy : [0, 0]).join(',');
+const xyOf = l => ACCS.map(a => (l?.[a] && Array.isArray(l[a + '_xy']) ? l[a + '_xy'] : [0, 0]).join(',')).join('|');
 const sameLook = (a, b) => xyOf(a) === xyOf(b) && LOOK_KEYS.every(k => (a?.[k] || '') === (b?.[k] || '')) && ['top_d', 'bottom_d', 'face_d', 'hair_d'].every(k => dnum(a?.[k]) === dnum(b?.[k]));
 const OVER = { eyes: 'face_d', mouth: 'face_d', hair: 'hair_d' };
 const FREE_NAME = { face: '직접 그린 눈·입', hair: '직접 그린 머리' };
@@ -44,11 +47,11 @@ const wearable = (snap, look) => { const l = fixLook(look, snap.job);
   return l; };
 
 const clampXY = (x, y) => [Math.max(-ACC_MOVE, Math.min(ACC_MOVE, x)), Math.max(-ACC_MOVE, Math.min(ACC_MOVE, y))];
-const setXY = (x, y) => { const [nx, ny] = clampXY(x, y); draft = { ...draft, acc_xy: [nx, ny] }; if (!nx && !ny) delete draft.acc_xy; };
+const setXY = (x, y) => { const [nx, ny] = clampXY(x, y); draft = { ...draft, [XY()]: [nx, ny] }; if (!nx && !ny) delete draft[XY()]; };
 
 function accPad() {
-  if (!draft.acc) return '';
-  const xy = draft.acc_xy || [0, 0], zero = !xy[0] && !xy[1];
+  if (!draft[accK]) return '';
+  const xy = draft[XY()] || [0, 0], zero = !xy[0] && !xy[1];
   const mv = (dx, dy, t, cls) => { const nx = xy[0] + dx, ny = xy[1] + dy, ok = Math.abs(nx) <= ACC_MOVE && Math.abs(ny) <= ACC_MOVE;
     return `<button type="button" class="btn small lk-pad-${cls}" data-lkmv="${nx},${ny}" ${ok ? '' : 'disabled'} title="${t}" aria-label="${t}">${icon('chevron', 14)}</button>`; };
   return `<div class="lk-accpos"><p class="small muted">${esc(LOOK_TXT.accPos)}${helpQ(LOOK_TXT.accPosTip, '장신구 위치')}</p>
@@ -63,23 +66,23 @@ function hookKeys(body) {
   keyHooked = true;
   document.addEventListener('keydown', e => {
     const b = keyBody;
-    if (!b?.isConnected || !draft?.acc || !b.querySelector('.lk-pad') || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!b?.isConnected || !draft?.[accK] || !b.querySelector('.lk-pad') || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target.closest?.('input, textarea, select, [contenteditable="true"]') || document.querySelector('.modal-backdrop')) return;
     const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
     if (!d) return;
     e.preventDefault();
-    const [x, y] = draft.acc_xy || [0, 0];
+    const [x, y] = draft[XY()] || [0, 0];
     setXY(x + d[0], y + d[1]);
     lookTab(b);
   });
 }
 
 function hookDrag(body, img, cur) {
-  if (!draft.acc || !img) return;
+  if (!draft[accK] || !img) return;
   img.classList.add('lk-drag');
   img.onpointerdown = e => {
     e.preventDefault();
-    const cell = img.getBoundingClientRect().width / AW, [sx, sy] = draft.acc_xy || [0, 0], x0 = e.clientX, y0 = e.clientY;
+    const cell = img.getBoundingClientRect().width / AW, [sx, sy] = draft[XY()] || [0, 0], x0 = e.clientX, y0 = e.clientY;
     let last = `${sx},${sy}`;
     try { img.setPointerCapture(e.pointerId); } catch {}
     img.classList.add('lk-dragging');
@@ -95,7 +98,7 @@ function hookDrag(body, img, cur) {
 }
 
 function pickBlock([slot, table, swatch], crop, snap) {
-  const keys = Object.keys(AV[table]), cur = draft[slot];
+  const keys = Object.keys(AV[table]), cur = slot === 'acc' ? draft[accK] : draft[slot];
   const owned = WEAR.includes(slot) ? keys.filter(k => owns(snap, slot, k)) : keys;
   const opts = slot === 'acc' ? ['', ...owned] : owned;
   const locked = keys.filter(k => !owned.includes(k) && !AV[table][k]?.of).length;
@@ -105,7 +108,8 @@ function pickBlock([slot, table, swatch], crop, snap) {
   }
   const dkey = OVER[slot] || slot + '_d';
   const woven = slot === 'top' || slot === 'bottom' ? wovenOf(snap, slot) : [];
-  return `<div class="lk-grid">${opts.map(k => { const n = esc(AV[table][k]?.name || '없음'); return `<button class="lk-opt${k === cur && !draft[dkey] ? ' on' : ''}" data-lk="${slot}" data-v="${esc(k)}" title="${n}" aria-label="${n}"><img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></button>`; }).join('')}</div>
+  const accBar = slot === 'acc' ? `<div class="lk-accs">${ACCS.map((a, i) => { const n = AV.acc[draft[a]]?.name; return `<button type="button" class="lk-acck${a === accK ? ' on' : ''}" data-acck="${a}"><b>${i + 1}</b><span>${esc(n || '비어 있음')}</span></button>`; }).join('')}</div>` : '';
+  return `${accBar}<div class="lk-grid">${opts.map(k => { const n = esc(AV[table][k]?.name || '없음'); return `<button class="lk-opt${k === cur && !draft[dkey] ? ' on' : ''}" data-lk="${slot}" data-v="${esc(k)}" title="${n}" aria-label="${n}">${slot === 'acc' && k && k !== cur && ACCS.indexOf(ACCS.find(a => draft[a] === k)) >= 0 ? `<em class="lk-accn">${ACCS.indexOf(ACCS.find(a => draft[a] === k)) + 1}</em>` : ''}<img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></button>`; }).join('')}</div>
     ${woven.length ? `<p class="lk-cur">지은 도안</p><div class="lk-grid">${woven.map(id => { const d = snap.designs[id]; return `<button class="lk-opt${String(draft[dkey]) === id ? ' on' : ''}" data-lkd="${slot}" data-id="${esc(id)}" data-base="${esc(d.base)}" title="도안 · ${esc(AV[slot][d.base]?.name || '')}"><img src="${avatarImage(wornLook({ ...draft, [slot]: d.base, [dkey]: id }, slot), { scale: 3, crop: cropOf(slot, d.base) || CROP[crop] })}" alt=""></button>`; }).join('')}</div>` : ''}
     ${locked ? `<p class="lk-cur">아직 없는 ${slot === 'acc' ? '장신구' : '옷'} <small class="muted">${locked}${slot === 'acc' ? '가지' : '벌'} · 눌러 얻는 곳 보기</small></p>
     <div class="lk-grid">${keys.filter(k => !owned.includes(k) && !AV[table][k]?.of).map(k => { const n = AV[table][k].name, src = GD.outfit?.src?.[`${slot}:${k}`] || ''; return `<span class="lk-opt lk-lock" tabindex="0" data-tip="${esc(n)}${src ? ' — ' + esc(src) : ''}" aria-label="${esc(n)}"><img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></span>`; }).join('')}</div>
@@ -153,8 +157,17 @@ export async function lookTab(body) {
   $$('[data-lktab]', body).forEach(b => b.onclick = () => { tab = b.dataset.lktab; lookTab(body); });
   hookKeys(body);
   hookDrag(body, $('.lk-big', body), cur[0]);
-  $$('[data-lkmv]', body).forEach(b => b.onclick = () => { const [x, y] = b.dataset.lkmv.split(',').map(Number); draft = { ...draft, acc_xy: [x, y] }; if (!x && !y) delete draft.acc_xy; lookTab(body); });
-  $$('[data-lk]', body).forEach(b => b.onclick = () => { const k = b.dataset.lk; draft = { ...draft, [k]: b.dataset.v }; if (k === 'acc') delete draft.acc_xy; delete draft[OVER[k] || k + '_d']; if (TONE_KEYS[k]) delete draft[TONE_KEYS[k][0]]; lookTab(body); });
+  $$('[data-lkmv]', body).forEach(b => b.onclick = () => { const [x, y] = b.dataset.lkmv.split(',').map(Number); setXY(x, y); lookTab(body); });
+  $$('[data-acck]', body).forEach(b => b.onclick = () => { accK = b.dataset.acck; lookTab(body); });
+  $$('[data-lk]', body).forEach(b => b.onclick = () => {
+    const k = b.dataset.lk, v = b.dataset.v;
+    if (k === 'acc') {
+      draft = { ...draft };
+      for (const a of ACCS) if (a !== accK && v && draft[a] === v) { draft[a] = ''; delete draft[a + '_xy']; }
+      draft[accK] = v; delete draft[XY()];
+      lookTab(body); return;
+    }
+    draft = { ...draft, [k]: v }; delete draft[OVER[k] || k + '_d']; if (TONE_KEYS[k]) delete draft[TONE_KEYS[k][0]]; lookTab(body); });
   $$('[data-lkc]', body).forEach(b => b.onclick = async () => { const k = b.dataset.lkc, c = await openColorPicker(draft[k] ? '#' + draft[k] : b.dataset.from, { title: '직접 고르는 색' }); if (c) { draft = { ...draft, [k]: c.slice(1).toLowerCase() }; lookTab(body); } });
   $$('[data-lkf]', body).forEach(b => b.onclick = () => { draft = { ...draft, [b.dataset.lkf + '_d']: dnum(b.dataset.id) }; lookTab(body); });
   $$('[data-lkedit]', body).forEach(b => b.onclick = async () => {

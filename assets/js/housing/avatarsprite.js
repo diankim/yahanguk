@@ -4,7 +4,8 @@ import { GAMEDATA as GD } from '../gamedata.js';
 
 const OUT = '#1a120e';
 export const ACC_MOVE = GD.accMove?.move ?? 3;
-const accPart = l => { const p = AV.acc[l.acc].part, [dx, dy] = l.acc_xy || [0, 0]; return p && (dx || dy) ? { ...p, x: p.x + dx, y: p.y + dy } : p; };
+export const ACCS = ['acc', 'acc2', 'acc3'];
+const accPart = (l, k = 'acc') => { const p = AV.acc[l[k]].part, [dx, dy] = l[k + '_xy'] || [0, 0]; return p && (dx || dy) ? { ...p, x: p.x + dx, y: p.y + dy } : p; };
 const SLOTS = [['skin', 'skins'], ['hair', 'hair'], ['hair_color', 'hairColors'], ['eyes', 'eyes'], ['eye_color', 'eyeColors'], ['mouth', 'mouth'], ['top', 'top'], ['bottom', 'bottom']];
 
 export function defaultLook(job) {
@@ -17,8 +18,11 @@ export const TONE_KEYS = { skin: ['skin_c', 'skins'], hair_color: ['hair_c', 'ha
 export function fixLook(look, job) {
   const d = defaultLook(job), l = { ...d, ...(look || {}) };
   for (const [k, t] of SLOTS) if (!AV[t][l[k]]) l[k] = d[k];
-  if (l.acc && !AV.acc[l.acc]) l.acc = '';
-  if (!l.acc || !Array.isArray(l.acc_xy) || l.acc_xy.length !== 2 || l.acc_xy.some(v => !Number.isInteger(v) || Math.abs(v) > ACC_MOVE)) delete l.acc_xy;
+  for (const k of ACCS) {
+    if (l[k] && !AV.acc[l[k]]) l[k] = '';
+    const xy = l[k + '_xy'];
+    if (!l[k] || !Array.isArray(xy) || xy.length !== 2 || xy.some(v => !Number.isInteger(v) || Math.abs(v) > ACC_MOVE)) delete l[k + '_xy'];
+  }
   for (const [c] of Object.values(TONE_KEYS)) if (l[c] != null && !/^[0-9a-f]{6}$/.test(String(l[c]))) delete l[c];
   return l;
 }
@@ -190,8 +194,8 @@ export function avatarPixels(look, frame = 'stand', { front } = {}) {
   if (fd) { if (front !== 'face') wear.face(); }
   else { put(px, AV.eyes[l.eyes][frame === 'blink' ? 'closed' : 'open'], base); put(px, AV.mouth[l.mouth].part, base); }
   if (hd) putHair(px, hd, 'front'); else if (!off.has('hair')) put(px, hair.front, base);
-  if (l.acc && !off.has('acc')) put(px, accPart(l), { ...base, ...AV.acc[l.acc].pal });
-  if (front === 'acc' && l.acc) put(px, accPart(l), { ...base, ...AV.acc[l.acc].pal });
+  for (const k of ACCS) if (l[k] && !off.has('acc')) put(px, accPart(l, k), { ...base, ...AV.acc[l[k]].pal });
+  for (const k of ACCS) if (front === 'acc' && l[k]) put(px, accPart(l, k), { ...base, ...AV.acc[l[k]].pal });
   else wear[front]?.();
   for (const [mx, my, mc] of l.marks || []) { const i = my * W + mx; if (px[i] === base.S) px[i] = mc; }
   const out = px.slice();
