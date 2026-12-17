@@ -2,13 +2,14 @@ import { rpc, esc, icon, fmt, $, $$, toast, store, spOf, myWeaponStyle } from '.
 import { loading, errorBox, chip } from './common.js';
 import { byRole, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, itemSectionsHtml, itemTray, resultBox, settleFight, tickUntil, serverClock,
   mobileLog, newestFirst, keepLogScroll, logRow, jobName, fightCol, logBox, fitFight, unfitFight, drawLater } from './fightui.js';
-import { INTENT, SKILL, trayList, weakNote } from './battle.js';
+import { INTENT, SKILL, trayList, weakNote, foeTitle } from './battle.js';
 import { spearRing, spearInner, spearTitle, hudClear } from './fightui.js';
 import { mountMeter } from './meter.js';
 import { clearFightNotes } from '../settings.js';
 import { fightFx } from '../inkfx.js';
 import { helpLine } from '../tips.js';
 import { WELL } from '../rules.js';
+import { GAMEDATA } from '../gamedata.js';
 import { toolCard, wellFx, roomHtml, monsterPic } from './wellroom.js';
 import { bgroup, bclear } from '../rtb.js';
 import { sceneBg } from '../scenery.js';
@@ -123,8 +124,8 @@ function draw() {
       const m = byId[id], st = m.out ? 'out' : id === s.turn_id ? 'now' : i < curIdx ? 'done' : '';
       return `<li class="${st} ${id === c.owner_id ? 'me' : ''}">${esc(m.name)}</li>${id === s.target_id ? `<li class="foe ${s.mon_done ? 'done' : ''}">${icon('flame', 12)}요괴</li>` : ''}`; }).join('')}</ol>` : '';
   const turnHtml = fight ? `<div class="pf-turn ${s.my_turn ? 'mine' : ''}">${s.my_turn ? `${icon('sword', 15)}<b>내 차례입니다</b><span>행동을 고르면 바로 풀립니다</span>` : `${icon('hourglass', 15)}<b>${esc(cur?.name || '…')}의 차례</b><span>고르기를 기다리는 중</span>`}${s.turn_len && s.turn_ends ? `<i class="pf-tbar" data-tend="${esc(s.turn_ends)}" data-tlen="${s.turn_len}"><span class="pf-tb"><em></em></span><small></small></i>` : ''}</div>${turnLine0}` : '';
-  el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('users', 14)} 파티 토벌 · Lv.${s.level}</p><h1>${esc(s.monster || '요괴')} <small>${esc(head)}</small></h1></div>
-      <div class="head-actions">${s.rank && s.rank !== 'normal' ? chip(s.well?.gm?.kname || (s.rank === 'guardian' ? '우두머리' : '정예'), s.rank === 'guardian' ? 'bad' : 'warn') : ''}</div></div>
+  el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('users', 14)} 파티 토벌 · ${esc(head)}</p><h1>${foeTitle({ name: s.monster, level: s.level, rank: s.rank })}</h1></div>
+      <div class="head-actions">${s.well?.gm?.kname ? chip(s.well.gm.kname, s.rank === 'guardian' ? 'bad' : 'warn') : ''}</div></div>
     <div class="raid-wrap pf-wrap ${playing ? 'playing' : ''}">
       ${fightCol('l', `<section class="panel raid-boss ${fight ? 'has-wellbg' : ''}">${fight ? (s.well ? wellBg(s) : sceneBg(s.region_id)) : ''}<div class="panel-body">
         ${s.status === 'gather' ? `<p class="raid-time">${icon('hourglass', 14)} <b data-until="${esc(s.gather_ends)}">…</b> 뒤 시작 · 같은 곳의 파티원이 합류할 수 있습니다(4명까지 · 탐색력 1)</p>
@@ -134,7 +135,7 @@ function draw() {
         ${s.well && fight ? gmHtml(s.well) : ''}
         ${fight && !playing ? turnHtml : ''}
         ${fight ? `<div class="intent lvl-${intent[2]}">${icon(intent[2] >= 2 ? 'flame' : 'eye', 18)}<div><b>다음 행동 · ${esc(intent[0])}</b><span>${esc(intent[1])}${tgt ? ` · 노리는 사람: <b>${esc(tgt.name)}</b>${s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)'}` : ''}</span></div></div>` : ''}
-        ${fight ? `<div class="pf-bosspic ${s.well?.boss || s.rank === 'guardian' ? 'big' : ''}"><b>${esc(s.monster || '파수꾼')}</b>${monsterPic(s.kind)}</div>` : ''}
+        ${fight ? `<div class="pf-bosspic ${s.well?.boss || s.rank === 'guardian' ? 'big' : ''}"><b class="foe-name">${foeTitle({ name: s.monster || '파수꾼', level: s.level, rank: s.rank, kindName: GAMEDATA.kinds?.[s.kind], type: myWeaponStyle(), job: c.job_key })}</b>${monsterPic(s.kind)}</div>` : ''}
         ${s.well && !ended() && !playing ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
       </div></section>

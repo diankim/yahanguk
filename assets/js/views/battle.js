@@ -37,15 +37,15 @@ export function kindJudge(name, type, job) {
   const v = mul * (jb ? 1.2 : 1), cls = v >= 1.15 ? 'kg-good' : v <= 0.9 ? 'kg-bad' : '';
   return { cls, mark: cls === 'kg-good' ? '▲' : cls ? '▼' : '', tip: `${STYLE[type] || '근접'} ×${mul}${jb ? ' · 내 직업 +20%' : ''}` };
 }
+export function foeTitle({ name, level, rank, kindName, type, job, infoId = '' }) {
+  const kc = kindName ? (kj => `<${infoId ? 'button' : 'span'} class="chip mech ${kj.cls}" ${infoId ? `id="${infoId}"` : ''} title="${esc(kj.tip)}">${esc(kindName)}${kj.mark}${infoId ? ` ${icon('help', 12)}` : ''}</${infoId ? 'button' : 'span'}>`)(kindJudge(kindName, type, job)) : '';
+  return `${level != null ? `<small class="foe-lv">Lv.${level}</small> ` : ''}${esc(name || '요괴')} ${RANK[rank] ? chip(RANK[rank][0], RANK[rank][1]) : ''}${kc}`;
+}
 export function kindTag(name, type, job) {
   const j = kindJudge(name, type, job);
   return j.cls ? `<b class="${j.cls}" title="${esc(j.tip)}">${esc(name)}${j.mark}</b>` : `<span title="${esc(j.tip)}">${esc(name)}</span>`;
 }
 export const petPow = p => Math.round(Number(p?.pow || 0) * 100);
-export function effectiveness(style, eff) {
-  const m = eff?.[style]; if (m == null) return null;
-  return m >= 1.2 ? ['효과 좋음', 'ok'] : m <= 0.85 ? ['효과 약함', 'bad'] : ['보통', ''];
-}
 
 let host = null, data = null, onEnd = null, cdTimer = null, nextAt = 0;
 
@@ -75,7 +75,6 @@ window.addEventListener('yh-battle-item', e => {
 function draw(fresh = []) {
   if (!host || !data?.battle) return;
   const b = data.battle, c = store.character, w = data.weapon || { type: 'melee', name: '맨손' };
-  const ef = effectiveness(w.type, b.eff);
   const intent = b.gimmick ? [b.gimmick.name, b.gimmick.burst ? '모은 기운이 터지려 한다.' : b.gimmick.tell, b.gimmick.burst ? 3 : 2] : (INTENT[b.intent] || INTENT.strike);
   const skill = SKILL[c.job_key] || ['기술', ''];
   if (c.job_key === 'tamer' && !b.pet) weakNote('pet');
@@ -88,7 +87,7 @@ function draw(fresh = []) {
     <section class="battle">
       <div class="foe has-bg ${b.rank !== 'normal' ? 'rank-' + esc(b.rank) : ''}" id="foe">${sceneBg()}
         <div class="foe-top">
-          <div><h2><small class="foe-lv">Lv.${b.level}</small> ${esc(b.name)} ${RANK[b.rank] ? chip(RANK[b.rank][0], RANK[b.rank][1]) : ''}${b.kind_name ? (kj => `<button class="chip mech ${kj.cls}" id="mech-info" title="${esc(kj.tip)}">${esc(b.kind_name)}${kj.mark} ${icon('help', 12)}</button>`)(kindJudge(b.kind_name, w.type, c.job_key)) : ''}</h2></div>
+          <div><h2>${foeTitle({ name: b.name, level: b.level, rank: b.rank, kindName: b.kind_name, type: w.type, job: c.job_key, infoId: 'mech-info' })}</h2></div>
           <span class="foe-hp">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</span>
         </div>
         ${bar(b.hp, b.max_hp, 'enemy big')}
@@ -104,7 +103,7 @@ function draw(fresh = []) {
           <div class="vital"><span>${spOf()[0]}</span><b>${c.spiritual_power}</b>${bar(c.spiritual_power, 100, spOf()[1])}</div>
         </div>
         ${myChips ? `<div class="chips me-chips">${myChips}</div>` : ''}
-        <p class="weapon-line">${icon('sword', 14)} ${esc(w.name)} · ${STYLE[w.type] || '근접'} 공격 ${ef ? chip(ef[0], ef[1]) : ''}${(data.gear_warn || []).filter(g => g.slot === 'weapon' || g.slot === 'armor').map(g => chip(`${g.slot === 'weapon' ? '무기' : '방어구'} ${g.dur > 0 ? '닳음' : '부서짐'}`, 'bad')).join('')}${w.type === 'magic' ? ' <small class="muted">술법은 영력 3을 씁니다</small>' : (w.type || 'melee') === 'melee' ? ' <small class="muted">근접 공격은 기력 2를 씁니다</small>' : ''}</p>
+        <p class="weapon-line">${icon('sword', 14)} ${esc(w.name)} · ${STYLE[w.type] || '근접'} 공격 ${(data.gear_warn || []).filter(g => g.slot === 'weapon' || g.slot === 'armor').map(g => chip(`${g.slot === 'weapon' ? '무기' : '방어구'} ${g.dur > 0 ? '닳음' : '부서짐'}`, 'bad')).join('')}${w.type === 'magic' ? ' <small class="muted">술법은 영력 3을 씁니다</small>' : (w.type || 'melee') === 'melee' ? ' <small class="muted">근접 공격은 기력 2를 씁니다</small>' : ''}</p>
         ${c.job_key === 'tamer' ? `<p class="weapon-line pet-line">${icon('heart', 14)} ${b.pet ? `${esc(b.pet.name)} · ${esc(b.pet.grp_name || '')} · 힘 ${petPow(b.pet)}% <small class="muted">공격하는 차례마다 한 번 덧붙어 싸웁니다</small>` : '<span class="bad-text">데리고 다니는 동무가 없습니다</span> <small class="muted">별채 › 동무 도감에서 「데리고 다니기」</small>'}</p>` : ''}
         <div class="float-layer" id="me-float"></div>
       </div>

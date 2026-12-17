@@ -6767,4 +6767,7 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .foe h2 .chip { vertical-align: middle; }
 .foe.has-bg { position: relative; overflow: hidden; }
 .foe.has-bg > :not(.pf-wellbg):not(.float-layer) { position: relative; z-index: 1; }
-.foe h2 .foe-lv { font-size: .7em; color: var(--muted); font-weight: 600; }
+.foe-lv { font-size: .7em; color: var(--muted); font-weight: 600; }
+.foe h2 .chip, .foe-name .chip, .view-head h1 .chip { vertical-align: middle; }
+.pf-bosspic b.foe-name { font-size: 19px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+@media (max-width: 640px) { .pf-bosspic b.foe-name { font-size: 16px; } }
