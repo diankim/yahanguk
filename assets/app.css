@@ -5354,7 +5354,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .bs-zoom { position: relative; }
 .bs-scene.zoom { aspect-ratio: var(--zr); max-width: 100%; }
 .bs-scene.zoom .bs-zoom { position: absolute; width: var(--zw); left: var(--zl); top: var(--zt); }
-.bs-bub { position: absolute; transform: scale(var(--bzn, 1)) translate(-50%, calc(-100% - 20px)); transform-origin: 0 0; font-size: calc(12px * var(--fz, 1)); padding: 2px 6px; border-radius: 8px; background: rgba(250, 244, 230, .94); color: #2a1e14; white-space: nowrap; }
+.bs-bub { position: absolute; transform: scale(var(--bzn, 1)) translate(calc(-50% + var(--dx, 0px)), calc(-100% - 20px + var(--dy, 0px))); transform-origin: 0 0; font-size: calc(12px * var(--fz, 1)); padding: 2px 6px; border-radius: 8px; background: rgba(250, 244, 230, .94); color: #2a1e14; white-space: nowrap; }
 .bs-stall { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .bs-stall input { width: 90px; }
 .beast-mark { pointer-events: none; }
@@ -5391,7 +5391,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .bs-hot::after { transform: scale(var(--bzi, 1)); }
 .bs-hot span { scale: var(--bzi, 1); transform-origin: 50% 100%; }
 .bs-scene .scene-nm { transform: scale(var(--bzn, 1)) translate(-50%, -100%); transform-origin: 0 0; font-size: calc(10px * var(--fz, 1)); opacity: .72; }
-@media (max-width: 640px) { .bs-hot::before { width: 8px; height: 11px; margin: -11px 0 0 -4px; opacity: .7; } .bs-hot::after { width: 7px; height: 2px; margin: -1px 0 0 -3.5px; } .bs-scene .scene-nm { font-size: 8px; padding: 0 2px; transform: scale(var(--bzi, 1)) translate(-50%, -100%); } .bs-bub { font-size: calc(10px * var(--fz, 1)); transform: scale(var(--bzi, 1)) translate(-50%, calc(-100% - 15px)); } }
+@media (max-width: 640px) { .bs-hot::before { width: 8px; height: 11px; margin: -11px 0 0 -4px; opacity: .7; } .bs-hot::after { width: 7px; height: 2px; margin: -1px 0 0 -3.5px; } .bs-scene .scene-nm { font-size: 8px; padding: 0 2px; transform: scale(var(--bzi, 1)) translate(-50%, -100%); } .bs-bub { font-size: calc(10px * var(--fz, 1)); transform: scale(var(--bzi, 1)) translate(calc(-50% + var(--dx, 0px)), calc(-100% - 15px + var(--dy, 0px))); } }
 .bs-hot { position: absolute; width: 9%; height: 8%; transform: translate(-50%, -50%); pointer-events: auto; background: transparent; border: 0; padding: 0; cursor: pointer; border-radius: 50%; }
 .bs-hot:not(.up) { visibility: hidden; }
 .bs-hot::before, .bs-hot::after { opacity: .8; transition: opacity .15s; } .bs-hot:hover::before, .bs-hot:focus-visible::before, .bs-hot:hover::after { opacity: 1; }
@@ -5401,11 +5401,11 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .bs-hot:focus-visible { outline: none; }
 @media (hover: hover) and (pointer: fine) { .bs-hot::before, .bs-hot::after { display: none; } }
 .bs-hot { pointer-events: none !important; }
-.bs-bub.say { white-space: normal; max-width: 34%; width: max-content; font-size: calc(11px * var(--fz, 1)); line-height: 1.35; }
+.bs-bub.say { white-space: normal; max-width: 240px; width: max-content; font-size: calc(11px * var(--fz, 1)); line-height: 1.35; }
 .bs-bub.say::after { content: ''; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: rgba(250, 244, 230, .94); }
 .bs-hot::before { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 19px; margin: -18px 0 0 -7px; background: var(--hot-pin) center / contain no-repeat; z-index: 1; }
 .bs-hot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 4px; margin: -2px 0 0 -6px; border-radius: 50%; background: rgba(255, 255, 255, .35); }
-@media (max-width: 640px) { .bs-hot::before { width: 11px; height: 15px; margin: -14px 0 0 -5.5px; } .bs-hot::after { width: 9px; height: 3px; margin: -1.5px 0 0 -4.5px; } .bs-hot span { font-size: 10px; } .bs-bub.say { max-width: 40%; } }
+@media (max-width: 640px) { .bs-hot::before { width: 11px; height: 15px; margin: -14px 0 0 -5.5px; } .bs-hot::after { width: 9px; height: 3px; margin: -1.5px 0 0 -4.5px; } .bs-hot span { font-size: 10px; } .bs-bub.say { max-width: 170px; } }
 .vg-art { display: block; width: 100%; height: 100%; }
 .vg-art .vg-s1 { fill: color-mix(in srgb, var(--sc) 20%, var(--surface)); }
 .vg-art .vg-s15 { fill: color-mix(in srgb, var(--sc) 26%, var(--surface)); }

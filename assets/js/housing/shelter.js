@@ -23,7 +23,21 @@ export const SPOTS = {
   walk: [[9.8, 5.6], [8.4, 9.4], [10.2, 13.4], [2.4, 7.6], [10.4, 5.6], [11, 14.6], [7.4, 9.4], [11.4, 11.6]]
 };
 const KIDS = [[1.3, 10.3], [2.8, 11], [3.6, 10.2], [1.6, 12.1], [3.3, 12.2], [4.6, 14.6], [2.6, 14.7], [4.8, 11.2]];
-const WANDER = [[9.8, 5.6], [8.4, 9.4], [10.2, 13.4], [2.4, 7.6], [10.4, 5.6], [11, 14.6], [7.4, 9.4], [11.4, 11.6], [6.6, 6.2], [6.2, 8.6], [9.6, 10.6], [7.2, 14.4]];
+let FREE = null;
+function freeGrid() {
+  if (FREE) return FREE;
+  const bad = new Uint8Array(N * N);
+  for (const [k, x, y] of L) { const d = SHELTER[k] || {}; for (let cx = Math.floor(x); cx < Math.ceil(x + (d.W || 1)); cx++) for (let cy = Math.floor(y); cy < Math.ceil(y + (d.D || 1)); cy++) if (cx >= 0 && cy >= 0 && cx < N && cy < N) bad[cy * N + cx] = 1; }
+  return (FREE = { ok: (x, y) => x >= 0 && y >= 0 && x < N && y < N && !bad[y * N + x], cells: [...Array(N * N).keys()].filter(i => !bad[i]).map(i => [i % N, Math.floor(i / N)]) });
+}
+function nearFree(x, y) { const g = freeGrid(); let best = null, bd = 1e9; for (const c of g.cells) { const d = (c[0] - x) ** 2 + (c[1] - y) ** 2; if (d < bd) { bd = d; best = c; } } return best || [x, y]; }
+function cellPath(sx, sy, tx, ty) {
+  const g = freeGrid(), prev = new Map(), key = (x, y) => y * N + x, q = [[sx, sy]]; prev.set(key(sx, sy), null);
+  while (q.length) { const [x, y] = q.shift(); if (x === tx && y === ty) break; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, k = key(nx, ny); if (g.ok(nx, ny) && !prev.has(k)) { prev.set(k, key(x, y)); q.push([nx, ny]); } } }
+  if (!prev.has(key(tx, ty))) return null;
+  const out = []; for (let k = key(tx, ty); k != null && k !== key(sx, sy); k = prev.get(k)) out.unshift([k % N, Math.floor(k / N)]);
+  return out;
+}
 const KID_GO = [[1.3, 10.3], [2.8, 11], [3.6, 10.2], [4.8, 11.2], [1.6, 12.1], [2.2, 11.6], [3.8, 11.4]], KID_BED = [[3.5, 13.5], [4.5, 12.5], [2.5, 13.5]];
 export function kidsInit(pets, old = []) {
   return pets.map((p, i) => { const o = old.find(k => k.p.pet === p.pet && k.p.owner === p.owner && !k.used); if (o) { o.used = true; o.p = p; return o; } const [x, y] = KIDS[i % KIDS.length]; return { p, x, y, path: [], st: 'idle', next: 'idle', wait: 8 + Math.random() * 40, f: Math.floor(Math.random() * 60), flip: i % 2 === 1 }; }).map(k => { delete k.used; return k; });
@@ -47,7 +61,7 @@ export function walkSync(spots, st) {
   for (const s of spots) {
     if (s.seat !== 'walk') continue;
     ids.add(s.f.id); let w = st.get(s.f.id);
-    if (!w) { w = { x: s.x, y: s.y, path: [], wait: 20 + Math.random() * 80, f: Math.floor(Math.random() * 60), flip: false, walking: false }; st.set(s.f.id, w); }
+    if (!w) { const [fx, fy] = nearFree(Math.round(s.x), Math.round(s.y)); w = { x: fx, y: fy, path: [], wait: 20 + Math.random() * 80, f: Math.floor(Math.random() * 60), flip: false, walking: false }; st.set(s.f.id, w); }
     s.wander = w; s.x = w.x; s.y = w.y; s.flip = w.flip;
   }
   for (const k of [...st.keys()]) if (!ids.has(k)) st.delete(k);
@@ -64,8 +78,8 @@ export function walkTick(spots, st) {
       s.x = w.x; s.y = w.y; s.flip = w.flip; moved = true; continue;
     }
     if (--w.wait > 0) continue;
-    const near = WANDER.filter(([x, y]) => Math.hypot(x - w.x, y - w.y) < 5 && Math.hypot(x - w.x, y - w.y) > .6), list = near.length ? near : WANDER, t = list[Math.floor(Math.random() * list.length)];
-    w.path = [[t[0] + (Math.random() - .5) * .5, t[1] + (Math.random() - .5) * .5]];
+    const g = freeGrid(), cx = Math.round(w.x), cy = Math.round(w.y), near = g.cells.filter(([x, y]) => { const d = Math.abs(x - cx) + Math.abs(y - cy); return d >= 2 && d <= 6; }), t = near[Math.floor(Math.random() * near.length)];
+    const path = t && cellPath(cx, cy, t[0], t[1]); if (path) w.path = path; else w.wait = 30;
   }
   return moved;
 }

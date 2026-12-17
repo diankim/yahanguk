@@ -146,6 +146,16 @@ function sayBubble(who, text) { const s = spots.find(x => x.f.id === who || (who
 function paintTags() {
   const tags = $('.bs-tags', el); if (!tags) return;
   tags.innerHTML = spots.filter(s => s.f.me || s.f.id === target).map(s => { const [x, y] = iso(s.x + .5, s.y + .5); return `<span class="scene-nm${s.f.me ? ' me' : ' cp'}" style="left:${(x / CROP.w * 100).toFixed(2)}%;top:${((y - 32) / CROP.h * 100).toFixed(2)}%">${s.f.me ? '나' : esc(s.f.name)}</span>`; }).join('') + bubsHtml();
+  fitBubs(tags);
+}
+function fitBubs(tags) {
+  const sc = tags.closest('.bs-scene'); if (!sc) return; const R = sc.getBoundingClientRect();
+  for (const b of tags.querySelectorAll('.bs-bub')) {
+    b.style.removeProperty('--dx'); b.style.removeProperty('--dy');
+    const r = b.getBoundingClientRect(), k = r.width / (b.offsetWidth || 1) || 1;
+    const dx = r.left < R.left + 4 ? R.left + 4 - r.left : r.right > R.right - 4 ? R.right - 4 - r.right : 0, dy = r.top < R.top + 4 ? R.top + 4 - r.top : r.bottom > R.bottom - 4 ? R.bottom - 4 - r.bottom : 0;
+    if (dx) b.style.setProperty('--dx', `${dx / k}px`); if (dy) b.style.setProperty('--dy', `${dy / k}px`);
+  }
 }
 let bubs = [];
 function bubsHtml() {
@@ -205,6 +215,7 @@ function openPop(key) {
   const lay = openLayer({ title, body: `<div class="bs-pop">${POP_HELP[key] ? `<p class="muted small">${esc(POP_HELP[key]())}</p>` : ''}<div class="bs-pop-in">${section(sk)}</div></div>` });
   pop = { lay, key: sk };
   lay.addEventListener('click', onClick);
+  if (key === 'stall' && !busy) reload();
 }
 
 function draw() {
@@ -263,7 +274,7 @@ function bzApply(sc, zm) {
   bz.tx = w <= W ? (W - w) / 2 - ol : Math.min(-ol, Math.max(W - w - ol, bz.tx));
   bz.ty = h <= H ? (H - h) / 2 - ot : Math.min(-ot, Math.max(H - h - ot, bz.ty));
   if (bz.z === 1 && w >= W) { bz.tx = Math.min(-ol, Math.max(W - w - ol, bz.tx)); }
-  zm.style.setProperty('--bzi', String(1 / bz.z)); zm.style.setProperty('--bzn', String(Math.pow(bz.z, -0.45)));
+  zm.style.setProperty('--bzi', String(1 / bz.z)); const tg = zm.querySelector('.bs-tags'); if (tg) fitBubs(tg); zm.style.setProperty('--bzn', String(Math.pow(bz.z, -0.45)));
   zm.style.transformOrigin = '0 0'; zm.style.transform = bz.z === 1 && !bz.tx && !bz.ty ? '' : `translate(${bz.tx}px, ${bz.ty}px) scale(${bz.z})`;
   sc.querySelectorAll('[data-bz]').forEach(b => { b.disabled = b.dataset.bz === 'in' ? bz.z >= 4 - 1e-6 : b.dataset.bz === 'out' ? bz.z <= zmin + 1e-6 : bz.z === 1 && !bz.tx && !bz.ty; });
 }
