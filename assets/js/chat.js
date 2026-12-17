@@ -8,7 +8,7 @@ import { playAlarm } from './sound.js';
 import { face } from './people.js';
 import { helpQ } from './tips.js';
 import { bgroup, bclear } from './rtb.js';
-import { load as loadSnap } from './views/common.js';
+import { load as loadSnap, invalidate as dropSnap } from './views/common.js';
 import { hit } from './changes.js';
 import { SYS_CHAT, BEAST } from './rules.js';
 import { RB_NAME_STYLES } from './realm_cosmetics.js';
@@ -299,8 +299,14 @@ async function syncPartySub() {
 }
 const partySeen = new Set();
 const partyOnce = m => { if (!m?.message_id || partySeen.has(m.message_id)) return; partySeen.add(m.message_id); if (partySeen.size > 300) partySeen.clear(); onPartyMsg(m); };
+function partyDenied() {
+  partySubId = null; partyLive = false;
+  dropSnap('world_party_overview');
+  setTimeout(() => { if (!away) syncPartySub(); }, 60500);
+  return true;
+}
 function subscribeParty() {
-  bgroup('party', partySubId && !away ? [`party:${partySubId}`] : [], 'msg', p => partyOnce(p.new), l => { partyLive = l; if (!l) partyLoaded = false; });
+  bgroup('party', partySubId && !away ? [`party:${partySubId}`] : [], 'msg', p => partyOnce(p.new), l => { partyLive = l; if (!l) partyLoaded = false; }, partyDenied);
 }
 function onPartyMsg(m) {
   if (!m || blocked.has(m.sender_id) || m.sender_id === store.user?.id) return;
