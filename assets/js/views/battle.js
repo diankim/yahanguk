@@ -5,6 +5,7 @@ import { baseOf, hqOf } from '../hq.js';
 import { GAMEDATA } from '../gamedata.js';
 import { spearRing, spearInner, spearTitle, itemTray, itemSectionsHtml } from './fightui.js';
 import { inkFx, fixedOver } from '../inkfx.js';
+import { monsterPic } from './wellroom.js';
 
 export const STYLE = { melee: '근접', ranged: '원거리', magic: '술법' };
 export const JOB = Object.fromEntries(Object.entries(JOBS).map(([k, v]) => [k, v.name]));
@@ -89,6 +90,7 @@ function draw(fresh = []) {
           <div><p class="eyebrow">${esc(b.type || '요괴')} · Lv.${b.level}</p><h2>${esc(b.name)} ${RANK[b.rank] ? chip(RANK[b.rank][0], RANK[b.rank][1]) : ''}</h2></div>
           <span class="foe-hp">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</span>
         </div>
+        <div class="pf-bosspic bt-pic" id="bt-pic">${monsterPic(KIND_KEY[b.kind_name])}</div>
         ${bar(b.hp, b.max_hp, 'enemy big')}
         <div class="chips">${b.kind_name ? (kj => `<button class="chip mech ${kj.cls}" id="mech-info" title="${esc(kj.tip)}">${esc(b.kind_name)}${kj.mark} ${icon('help', 12)}</button>`)(kindJudge(b.kind_name, w.type, c.job_key)) : ''}${Object.entries(b.fx || {}).filter(([, v]) => v).map(([k]) => chip(FX[k] || k, 'warn')).join('')}${b.pfx?.bound ? chip('붙잡힘', 'bad') : ''}</div>
         <div class="intent lvl-${intent[2]}">${icon(intent[2] >= 2 ? 'flame' : 'eye', 18)}<div><b>다음 행동 · ${esc(intent[0])}</b><span>${esc(intent[1])}</span></div></div>
@@ -216,6 +218,7 @@ function hitFx(r, action, ended, before = {}) {
     inkFx(foe, kind === 'ranged' ? 'arrow' : kind === 'magic' ? 'burst' : 'slash', { tone: action === 'skill' ? 'gold' : '' });
     pulse('#foe', 'hit-flash', 260);
     pulse('#foe', r.crit ? 'shake-big' : 'shake', r.crit ? 520 : 360);
+    pulse('#bt-pic', r.crit ? 'mon-hit-big' : 'mon-hit', r.crit ? 520 : 380);
     if (r.crit) { pulse(sec, 'crit-flash', 420); inkFx(foe, 'crit'); }
   }
   if (action === 'guard') inkFx(mel, 'guard', { tone: 'gold' });
