@@ -16,7 +16,7 @@ function logToasts(prev, next) {
   let from = 0;
   if (a.length) { const last = a[a.length - 1]; let k = -1; for (let x = b.length - 1; x >= 0; x--) if (b[x] === last) { k = x; break; } if (k < 0) return; from = k + 1; }
   const fresh = b.slice(from);
-  fresh.slice(-3).forEach((l, n) => setTimeout(() => toast(l, 'info'), n * 350));
+  fresh.slice(-3).forEach((l, n) => setTimeout(() => toast(l, WELL.toastKind(l)), n * 350));
 }
 let el = null, rid = null, snap = null, timer = null, sending = false, pickTools = [], pickStance = null, pickDeep = false;
 let shopTab = 'top';

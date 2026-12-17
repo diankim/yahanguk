@@ -201,6 +201,10 @@ const HD_GROUP = { shields: '방패', healers: '치유' };
 const sgn = (v, inv) => { const x = inv ? -v : v; return `${x > 0 ? '+' : '−'}${Math.abs(x)}%`; };
 const WL = GD.well || { lv: 55, bottom: 200, stone: 10, slots: 5, carry: 2, party_max: 4, aura: { max: 5, dealt: 2, taken: 2, burn: 3 }, mechs: {}, tools: {}, tangles: [], words: [], relics: [], tokens: { floor: 1, boss: 3, week: 1 }, shop: [], dye: { price: 25, colors: [], pieces: [] }, yard: { steps: [0] }, first: [], num: {} };
 export const WELL = {
+  toastKind: l => /쓰러졌|쓰러지며|쓰러져|빠져나왔|넋이 나/.test(l) ? 'wl-down'
+    : /쓰러뜨|되살림 깃이 타|일어섰|찾았|열렸|풀었|풀렸|씻겨|맞췄|잔잔해|드러났/.test(l) ? 'wl-good'
+    : /체력 −|덫|틀렸|차올랐|튀었|놓쳤|잃었|흉내 상자|떠밀려|빼앗겼/.test(l) ? 'wl-hurt'
+    : /상자|챙겼|징표|도구를 바꿨/.test(l) ? 'wl-gold' : 'info',
   restTip: () => `쉼돌 · 숨을 고르는 곳\n이 방에 들어설 때 이미 쉬었습니다 — 체력·영력 +${WL.rest?.hp ?? 50}, 걸린 우물 상태가 풀림\n따로 누를 것은 없습니다 (도구함이 있으면 손의 도구와 바꿀 수 있습니다)`,
   rules: WL,
   mech: k => WL.mechs?.[k] || { name: k },

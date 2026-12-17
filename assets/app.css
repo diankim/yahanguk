@@ -179,6 +179,10 @@ textarea { resize: none; }
 .toast-error { border-color: color-mix(in srgb, var(--bad) 60%, var(--line)); color: color-mix(in srgb, var(--bad) 30%, var(--text)); }
 .toast-warn { border-color: color-mix(in srgb, var(--warn) 60%, var(--line)); color: color-mix(in srgb, var(--warn) 35%, var(--text)); }
 .toast.out { opacity: 0; transition: opacity .3s; }
+.toast-wl-down { background: color-mix(in srgb, var(--bad) 26%, var(--surface-2)); border-color: var(--bad); color: var(--text); font-weight: 600; }
+.toast-wl-hurt { border-color: color-mix(in srgb, var(--bad) 60%, var(--line)); color: color-mix(in srgb, var(--bad) 30%, var(--text)); }
+.toast-wl-good { border-color: color-mix(in srgb, var(--ok) 60%, var(--line)); color: color-mix(in srgb, var(--ok) 30%, var(--text)); }
+.toast-wl-gold { border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); color: color-mix(in srgb, var(--gold) 30%, var(--text)); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgb(0 0 0 / .62); display: grid; place-items: center; grid-template-columns: minmax(0, 1fr); padding: 16px; }
 .modal { width: min(480px, 100%); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; background: var(--surface); border: var(--bw) solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); animation: rise .18s ease-out; }
