@@ -232,6 +232,7 @@ function bzApply(sc, zm) {
   bz.tx = w <= W ? (W - w) / 2 - ol : Math.min(-ol, Math.max(W - w - ol, bz.tx));
   bz.ty = h <= H ? (H - h) / 2 - ot : Math.min(-ot, Math.max(H - h - ot, bz.ty));
   if (bz.z === 1 && w >= W) { bz.tx = Math.min(-ol, Math.max(W - w - ol, bz.tx)); }
+  zm.style.setProperty('--bzi', String(1 / bz.z));
   zm.style.transformOrigin = '0 0'; zm.style.transform = bz.z === 1 && !bz.tx && !bz.ty ? '' : `translate(${bz.tx}px, ${bz.ty}px) scale(${bz.z})`;
   sc.querySelectorAll('[data-bz]').forEach(b => { b.disabled = b.dataset.bz === 'in' ? bz.z >= 4 - 1e-6 : b.dataset.bz === 'out' ? bz.z <= 1 + 1e-6 : bz.z === 1 && !bz.tx && !bz.ty; });
 }
