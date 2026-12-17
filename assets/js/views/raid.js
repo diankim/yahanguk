@@ -6,7 +6,7 @@ import { SPAR_WATCH, NEOL, FINAL_PACE, RAID_MAP } from '../rules.js';
 import { load, invalidate, loading, errorBox, chip } from './common.js';
 import { bgroup, bclear } from '../rtb.js';
 import { mountMeter } from './meter.js';
-import { spearRing, spearInner, spearTitle, spearSet, isSpear } from './fightui.js';
+import { spearRing, spearInner, spearTitle, spearSet, isSpear, cdSweep } from './fightui.js';
 import { hudMeter, hudClear, byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, FX_NAME, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemSectionsHtml, battleItems, itemTray,
   resultBox, reloadCharacter, ammoHtml, ammoWarn, settleFight, untilText, tickUntil, mobileLog, newestFirst, atLogEdge, logRow, fitLog, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, drawLater, tokFit, bandFit } from './fightui.js';
 import { catItem } from './common.js';
@@ -74,7 +74,7 @@ function subscribe() {
 const left = t => untilText(t);
 function countdown() {
   if (!el) return;
-  tickUntil(el);
+  tickUntil(el); cdSweep(el);
   const cd = Math.max(0, readyAt - Date.now());
   const out = outUntil > Date.now() || away;
   $$('[data-act]', el).forEach(b => { if (!b.dataset.lock) b.disabled = cd > 0 || sending || out; });
@@ -287,8 +287,15 @@ function actionsShell(me) {
     <div class="raid-out" id="raid-out" hidden><b id="raid-out-title"></b><span id="raid-out-text"></span></div>
   </div></section>`;
 }
+const coopEnds = {};
+function coopEnd(k) {
+  if (!(k.cd > 0)) { coopEnds[k.id] = 0; return 0; }
+  const e = lastFetch + k.cd * 1000;
+  if (!coopEnds[k.id] || Math.abs(coopEnds[k.id] - e) > 1200) coopEnds[k.id] = e;
+  return coopEnds[k.id];
+}
 function coopButtons(me) {
-  return (me.coop || []).map(k => coopBtn({ ...k, why: !k.unlocked ? `전투 숙련 ${k.rank}단계` : k.cd > 0 ? `${k.cd}초` : (me.sp || 0) < k.cost ? `${spOf()[0]} ${k.cost}` : '' },
+  return (me.coop || []).map(k => coopBtn({ ...k, cdEnd: coopEnd(k), why: !k.unlocked ? `전투 숙련 ${k.rank}단계` : k.cd > 0 ? `${k.cd}초` : (me.sp || 0) < k.cost ? `${spOf()[0]} ${k.cost}` : '' },
     `data-act="coop" data-skill="${esc(k.id)}" data-tgt="${esc(k.target)}"`)).join('');
 }
 function patchActions(me, members) {
@@ -424,12 +431,13 @@ async function run(btn, fn, isAct) {
   try {
     const out = await fn();
     if (out?.raid) { snap = out; lastFetch = Date.now(); guardFx = btn.dataset.act === 'guard'; }
-    if (isAct) readyAt = Date.now() + 1000;
+    if (isAct) { readyAt = Date.now() + 1000; cdSweep(el, '[data-act]', readyAt, 1000); setTimeout(countdown, 1010); }
     if (settled(snap)) await settle();
     else if (btn.dataset.act === 'item' || btn.dataset.use) await reloadCharacter();
     else if (store.character && snap?.me) { store.character = { ...store.character, health: snap.me.hp, spiritual_power: snap.me.sp }; emit('character', store.character); }
     invalidate('world_raid_brief');
     draw();
+    if (isAct) cdSweep(el, '[data-act]', readyAt, 1000);
   } catch (e) { toast(e.message || String(e), 'error'); if (!btn.dataset.act) btn.disabled = false; }
   finally { sending = false; countdown(); if (queued) { const q = queued; queued = null; q(); } }
   return null;

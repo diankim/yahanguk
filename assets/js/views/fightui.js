@@ -200,7 +200,8 @@ export const ammoHtml = a => a ? `<div class="raid-ammo ${Number(a.n) > 0 ? (Num
 export const ammoWarn = a => { if (a && !(Number(a.n) > 0)) weakNote('ammo'); };
 export const vitHtml = (label, v, kind, low = false) => `<div class="raid-vit ${kind} ${low ? 'low' : ''}"><span>${esc(label)}</span><i class="bar"><i style="width:${Math.max(0, Math.min(100, Number(v) || 0))}%"></i><b>${fmt.num(v ?? 0)}</b></i></div>`;
 
-export const coopBtn = (k, data = '') => `<button type="button" class="coop-btn ${!k.unlocked ? 'locked' : ''} ${k.on ? 'on' : ''}" ${data} ${k.why ? 'data-lock="1" disabled' : ''} title="${esc(k.desc || '')}">
+const coopDur = k => Number(k.cdDur) || (Number(GD.coop?.find(x => x.id === k.id)?.cd) || 0) * 1000;
+export const coopBtn = (k, data = '') => `<button type="button" class="coop-btn ${!k.unlocked ? 'locked' : ''} ${k.on ? 'on' : ''}" ${data} ${k.why ? 'data-lock="1" disabled' : ''} ${k.cdEnd > Date.now() && coopDur(k) > 0 ? `data-cd-end="${Math.round(k.cdEnd)}" data-cd-dur="${coopDur(k)}"` : ''} title="${esc(k.desc || '')}">
   <b>${icon(SKILL_ICON[k.id] || 'spark', 13)}<span class="cb-n">${esc(k.name)}</span></b><small>${esc(k.why || `${spOf()[0]} ${k.cost}`)}${k.target === 'ally' ? ' · 동료' : k.target === 'all' ? ' · 모두' : k.target === 'boss' ? ' · 요괴' : ''}</small></button>`;
 
 export const isSpItem = k => { const f = catItem(baseOf(k))?.fx; return !!f && f.sp > 0 && !(f.hp > 0) && !(f.mn > 0); };
@@ -250,6 +251,26 @@ export async function reloadCharacter() { try { await loadCharacter(); } catch {
 export async function settleFight(name, before) { await reloadCharacter(); before?.(); emit('changed', { name }); }
 
 export const untilText = (t, now = Date.now(), sec = false) => { const ms = new Date(t) - now; return ms > 0 ? (sec ? `${Math.ceil(ms / 1000)}초` : fmt.remain(ms)) : '곧'; };
+let sweepRaf = 0, gapRoot = null, gapSel = '', gapUntil = 0, gapDur = 1;
+const sweepP = (b, now) => Math.max(0, Math.min(1, Math.max(b.dataset.cdEnd ? (Number(b.dataset.cdEnd) - now) / Number(b.dataset.cdDur || 1) : 0, gapSel && gapUntil > now && b.matches(gapSel) ? (gapUntil - now) / gapDur : 0)));
+const sweepSet = (b, p) => { b.classList.toggle('cd-sweep', p > 0); if (p > 0) b.style.setProperty('--p', p.toFixed(3)); };
+function sweepStep() {
+  sweepRaf = 0;
+  const now = Date.now(); let more = false;
+  const roots = new Set([...$$('.raid-wrap'), gapRoot].filter(r => r?.isConnected));
+  for (const r of roots) {
+    for (const b of $$(`[data-cd-end], .cd-sweep${gapSel ? `, ${gapSel}` : ''}`, r)) {
+      if (b.classList.contains('hb-cell')) continue;
+      const p = sweepP(b, now); sweepSet(b, p); if (p > 0) more = true;
+    }
+    for (const c of $$('.hb-cell', r)) { const p = c._real?.isConnected ? sweepP(c._real, now) : 0; sweepSet(c, p); if (p > 0) more = true; }
+  }
+  if (more) sweepRaf = requestAnimationFrame(sweepStep);
+}
+export function cdSweep(root, sel, until, dur) {
+  if (sel) { gapRoot = root; gapSel = sel; gapUntil = until; gapDur = dur || 1; }
+  if (!sweepRaf) sweepRaf = requestAnimationFrame(sweepStep);
+}
 export function tickUntil(root, now = Date.now(), sec = false) { $$('[data-until]', root).forEach(x => { x.textContent = untilText(x.dataset.until, now, sec || !!x.dataset.sec); }); }
 export function serverClock() {
   let skew = 0;

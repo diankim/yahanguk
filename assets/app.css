@@ -1048,7 +1048,10 @@ a.facility { text-decoration: none; }
 .act:not(:disabled):hover { border-color: var(--gold); }
 /* 행동 간격 덮개: 남은 시간만큼 아래에서 위로 옅게 덮는다(경계가 또렷한 두 색 채우기라 그라데이션 아님) */
 .act .cd { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: calc(14px * var(--fz, 1)); font-weight: 700; color: var(--muted); pointer-events: none;
-  background: linear-gradient(0deg, color-mix(in srgb, var(--bg) 22%, transparent) calc(var(--p, 0) * 100%), transparent 0); }
+  background: conic-gradient(transparent calc((1 - var(--p, 0)) * 360deg), var(--cd-veil) 0); }
+:root { --cd-veil: color-mix(in srgb, #fff 34%, transparent); } :root[data-tone="light"] { --cd-veil: color-mix(in srgb, var(--text) 16%, transparent); }
+.cd-sweep { position: relative; }
+.cd-sweep:not(.is-busy)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; background: conic-gradient(transparent calc((1 - var(--p, 0)) * 360deg), var(--cd-veil) 0); }
 .act .cd:empty { display: none; }
 .battle-log { list-style: none; margin: 0; padding: 10px 12px; border-radius: var(--r); background: var(--surface); border: var(--bw) solid var(--line); display: grid; gap: 3px; font-size: calc(13px * var(--fz, 1)); max-height: 210px; overflow: auto; }
 .battle-log li { color: var(--muted); } .battle-log li.new { color: var(--text); animation: rise .25s ease-out; }

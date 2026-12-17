@@ -2,7 +2,7 @@ import { rpc, store, esc, icon, fmt, $, $$, toast, nameOf, spOf, myWeaponStyle, 
 import { fightFx } from '../inkfx.js';
 import { GW_DAILY, UG_RESULT, SEA_BOSS, BOT, BAD_TIP, MEM_ORDER } from '../rules.js';
 import { loading, errorBox, chip } from './common.js';
-import { spearRing, spearInner, spearTitle, isSpear, memTok, TOP_BAND, weakIcon, badIcon, openMemberOrder } from './fightui.js';
+import { spearRing, spearInner, spearTitle, isSpear, cdSweep, memTok, TOP_BAND, weakIcon, badIcon, openMemberOrder } from './fightui.js';
 import { hudMeter, hudClear, byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemListHtml, itemGroups, itemTray, resultBox,
   reloadCharacter, ammoHtml, ammoWarn, settleFight, tickUntil, serverClock, mobileLog, newestFirst, keepLogScroll, logRow, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, askPartySize, partyHere, drawLater } from './fightui.js';
 import { clearFightNotes } from '../settings.js';
@@ -153,7 +153,7 @@ document.addEventListener('visibilitychange', () => { if (el && !document.hidden
 function countdown() {
   if (!el || !snap?.fight) return;
   const f = snap.fight;
-  tickUntil(el, now());
+  tickUntil(el, now()); cdSweep(el);
   const b = $('.gw-round-bar span', el);
   if (b && f.round_ends_at) {
     const len = Math.max(roundLen, bossOf().mechs.includes(f.mech?.k) || f.mech?.due ? 10000 : 5000);
@@ -322,7 +322,7 @@ function actHtml(s, me) {
       <button class="btn ${on('brace')}" data-gw="brace" ${off} title="몸을 낮춰 막기만 합니다.${s.boss === 'gwiheo' && !ult() ? ' 쏟아지는 물살·소용돌이에 방어보다 강합니다' : ''}">${icon('down', 16)}<span>버티기</span></button>
       <button class="btn ${on('item')}" id="gw-items" type="button" ${off} title="${free ? '체력 회복품을 마음껏 씁니다' : `체력 회복품을 한 싸움에 ${ult() ? (GD.boss?.[s.board?.ug?.board || s.boss]?.ultimate?.items ?? 3) : 2}개까지 씁니다`}(나 또는 고른 동료)">${icon('heart', 16)}<span>물품${free ? '' : ` ${left}`}</span></button>
     </div>
-    <div class="raid-coopbox"><div class="coop-grid gw-skills">${skills.map(k => coopBtn({ ...k, on: a?.a === 'coop' && a?.s === k.id,
+    <div class="raid-coopbox"><div class="coop-grid gw-skills">${skills.map(k => coopBtn({ ...k, on: a?.a === 'coop' && a?.s === k.id, cdEnd: k.wait > 0 && f.round_ends_at ? new Date(f.round_ends_at).getTime() - (now() - Date.now()) + (k.wait - 1) * roundLen : 0, cdDur: Math.max(1, k.rounds || 1) * roundLen,
         why: seaFell(s, me.id) ? SEA_BOSS.common.fell : me.out ? '물러남' : resting ? '막 사이' : !k.unlocked ? `전투 숙련 ${k.rank}단계` : k.wait ? `${k.wait}라운드 뒤` : sp < k.cost ? `${spOf()[0]} ${k.cost}` : '',
         desc: `${k.desc} (${spOf()[0]} ${k.cost} · ${k.rounds}라운드마다)` }, `data-gw-skill="${esc(k.id)}"`)).join('') || '<p class="muted small">쓸 수 있는 협동 기술이 없습니다.</p>'}</div></div>
     ${resting ? '' : `${s.board?.ugmk ? mkugGim(s, me, a, moveTo, nameOfMember, n => CELL[n]) : mkGim(s, me, a, tName)}${ggGim(s, me, a)}${byGim(s, me, a)}${hexGim(s, me, a, target, moveTo)}${seaGim(s, me, a, moveTo)}${storyGim(s, me, a)}`}
