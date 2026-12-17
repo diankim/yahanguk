@@ -388,7 +388,9 @@ function mentionAlarm(m, kind = 'm') {
   playAlarm('mention', kind + ':' + (m.id ?? m.message_id ?? m.created_at));
 }
 function addMsg(m) {
-  if (!m || msgs.some(x => x.id === m.id)) return;
+  if (!m) return;
+  const old = msgs.find(x => x.id === m.id);
+  if (old) { if (m.sender_color != null && old.sender_color == null) { old.sender_color = m.sender_color; if (old.channel_type === tabType()) draw(); } return; }
   msgs.push(m); if (msgs.length > KEEP) msgs.shift();
   if (m.channel_type === 'whisper') { if (!blocked.has(m.sender_id)) onWhisper(m); return; }
   mentionAlarm(m);
