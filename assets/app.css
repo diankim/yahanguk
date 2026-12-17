@@ -2142,6 +2142,7 @@ body.chat-open .chat-grip { display: grid; place-items: center; height: 20px; cu
 .chat-list .chat-notice.sys { color: var(--text); border: var(--bw) solid color-mix(in srgb, var(--bad) 40%, var(--line)); background: color-mix(in srgb, var(--bad) 8%, var(--surface-2)); align-items: center; }
 .chat-list .chat-notice.sys svg { color: var(--bad); flex: none; }
 .chat-list .chat-notice.sys { justify-self: stretch; border-radius: var(--r-sm); padding: 6px 10px; }
+.chat-list .chat-notice.sys.emote { color: var(--muted); border-color: var(--line); background: var(--surface-2); } .chat-list .chat-notice.sys.emote svg { color: var(--muted); }
 .chat-list .chat-notice.sys > span { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .chat-list .chat-notice.sys.up { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); background: color-mix(in srgb, var(--ok) 8%, var(--surface-2)); }
 .chat-list .chat-notice.sys.up svg { color: var(--ok); }
