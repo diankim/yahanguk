@@ -81,6 +81,7 @@ def build(dsn):
     d['raidMap'] = q(dsn, "select world_raid_map_rules()")
     d['coopRules'] = q(dsn, "select world_coop_rules()")
     d['expXp'] = q(dsn, "select world_expedition_xp_rules()")
+    d['exg'] = q(dsn, "select world_exg_rules()")
     d['idle'] = q(dsn, "select world_idle_rules()")
     d['jobChange'] = q(dsn, "select world_job_change_rules()")
     d['spear'] = q(dsn, "select world_spear_rules()")

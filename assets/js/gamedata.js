@@ -128,6 +128,14 @@ export const GAMEDATA = {
   "raidMap": {"brand":{"splash":0.25},"names":["북","동","남","서"],"swing":{"mul":2,"warn":2,"every":7},"zones":4},
   "coopRules": {"all_pow":0.5,"all_full":4,"sure_crit":2,"expose_per":4},
   "expXp": {"full":{"120":0.2,"240":0.3,"480":0.4},"near":{"15":0.85,"30":0.85,"60":0.85,"120":0.85,"240":0.8,"480":0.7},"fight":0.42,"rounds":{"15":2,"30":3,"60":6,"120":10,"240":16,"480":24},"minutes":[15,30,60,120,240,480],"searches":30},
+  "exg": {
+    "exg": {"march":"combat","night":"craft","trail":"gather"},
+    "two": {"480":30},
+    "drop": {"map":{"15":15,"30":15,"60":15,"120":50,"240":100,"480":100},"base":{"15":0,"30":0,"60":0,"120":30,"240":50,"480":100}},
+    "map_n": {"15":2,"30":2,"60":2,"120":2,"240":3,"480":6},
+    "names": {"craft":"제작","combat":"전투","gather":"채집"},
+    "xp_pct": {"120":10,"240":15,"480":20}
+  },
   "idle": {"rest_h":10,"xp_pct":{"rest":2.5,"research":8,"training":10,"maintenance":7},"minutes":[15,30,60,240,480],"skill_h":20},
   "jobChange": {"alloc":{"medic":["spirit_affinity","willpower","vitality"],"scout":["agility","perception","vitality"],"tamer":["agility","perception","vitality"],"analyst":["strength","agility","perception"],"exorcist":["spirit_affinity","willpower","perception"],"spearman":["strength","agility","perception"],"artificer":["strength","vitality","agility"],"formation":["spirit_affinity","willpower","perception"],"sealmaster":["spirit_affinity","willpower","vitality"],"bloodknight":["strength","vitality","willpower"]},"cd_min":1,"price_lv":0,"price_base":500},
   "spear": {"max":5,"per":5,"drop":1,"name":"창끝 기세","per24":1,"rank24":24,"finish_at":30,"finish_pct":15,"finish_name":"마무리 찌르기"},

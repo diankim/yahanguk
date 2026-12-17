@@ -4,6 +4,7 @@ const PX = GD.partyExp || { flee_hp: 30, threat_pct: 45, bonus_pct: 10, bonus_ca
 
 export const EXP_ROUNDS = GD.expXp?.rounds || { 15: 2, 30: 3, 60: 6, 120: 10, 240: 16, 480: 24 };
 export const durName = m => m >= 60 && m % 60 === 0 ? `${m / 60}시간` : `${m}분`;
+export const EXG = GD.exg || { map_n: { 15: 2, 30: 2, 60: 2, 120: 2, 240: 3, 480: 6 }, xp_pct: { 120: 10, 240: 15, 480: 20 }, drop: { base: {}, map: {} }, two: {} };
 export const EXP_MINUTES = (GD.expXp?.minutes || [15, 30, 60, 120, 240, 480]).map(m => [m, durName(m)]);
 export const IDLE_MINUTES = (GD.idle?.minutes || [15, 30, 60, 240, 480]).map(m => [m, durName(m)]);
 export const durList = list => list.map(([, l]) => l).join(' · ');

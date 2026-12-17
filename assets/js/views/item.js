@@ -105,7 +105,7 @@ export const GEAR = new Set(['tool', 'weapon', 'armor', 'hat', 'shoes', 'norigae
 const DISMANTLABLE = new Set(['weapon', 'armor', 'hat', 'shoes', 'norigae', 'amulet', 'mask', 'tool']);
 export const SLOTS = { weapon: ['무기', 'sword', '공격할 때'], armor: ['방어구', 'shield', '맞을 때'], hat: ['관모', 'hat', '맞을 때'], shoes: ['신', 'shoe', '이동할 때'],
   norigae: ['노리개', 'knot', ''], amulet: ['호신부', 'talisman', ''], mask: ['탈', 'mask', ''], tool: ['채집', 'hammer', '채집할 때'], explore: ['탐사', 'compass', ''], fishing: ['낚시', 'fish', ''] };
-export const slotOf = it => it?.category === 'tool' ? (it.equipment_traits?.life_slot || 'tool') : it?.category;
+export const slotOf = it => /^exg_/.test(it?.id || '') ? null : it?.category === 'tool' ? (it.equipment_traits?.life_slot || 'tool') : it?.category;
 const STY = { melee: '근접 공격', ranged: '원거리 공격', magic: '술법 공격' };
 
 let locks = null;
@@ -325,7 +325,7 @@ function draw(box, id, inv, prices, mode) {
         ${it?.category === 'pet' ? `<button class="btn small primary" data-do="adopt">${icon('heart', 14)}<span>열기</span></button>` : ''}
         ${id === PATTERN_TRADE.from ? `<button class="btn small ${have >= PATTERN_TRADE.n ? 'primary' : ''}" data-do="ptrade" data-here="${PATTERN_TRADE.here}" ${have >= PATTERN_TRADE.n ? '' : 'disabled'} title="${PATTERN_TRADE.tip}">${icon('palette', 14)}<span>${PATTERN_TRADE.label}</span></button>` : ''}${id === 'pet_token' ? `<button class="btn small ${have >= 5 ? 'primary' : ''}" data-do="token" data-here="동무 정표 바꾸기" ${have >= 5 ? '' : 'disabled'} title="동무 정표 다섯 개를 빛나는 알 하나로 바꿉니다">${icon('heart', 14)}<span>빛나는 알로 바꾸기</span></button>` : ''}
         ${it?.category === 'furniture' ? `<button class="btn small" data-do="house">${icon('home', 14)}<span>별채에서 놓기</span></button>` : ''}
-        ${it && GEAR.has(it.category) && slotOf(it) !== 'craft' && !equipped ? (block ? `<span class="bad small">${esc(block)}</span>` : `<button class="btn small primary" data-do="equip">${icon('shield', 14)}<span>장착</span></button>`) : ''}
+        ${it && GEAR.has(it.category) && slotOf(it) && slotOf(it) !== 'craft' && !equipped ? (block ? `<span class="bad small">${esc(block)}</span>` : `<button class="btn small primary" data-do="equip">${icon('shield', 14)}<span>장착</span></button>`) : ''}
         ${locked ? `<button class="btn small" data-do="unlock">${icon('check', 14)}<span>잠금 풀기</span></button>` : ''}
         <button class="btn small" data-do="lock">${icon('shield', 14)}<span>${locked ? `지킬 수 바꾸기 · ${keep}` : '잠그기'}</span></button>
         ${it && DISMANTLABLE.has(it.category) ? `<button class="btn small" data-do="dismantle" data-here="분해" ${dcMax < 1 ? 'disabled' : ''}>${icon('hammer', 14)}<span>분해</span></button>` : ''}

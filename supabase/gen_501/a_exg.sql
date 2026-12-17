@@ -1,0 +1,104 @@
+create or replace function public.world_exg_rules() returns jsonb language plpgsql immutable as $f$ begin return '{
+  "exg": {"march": "combat", "trail": "gather", "night": "craft"},
+  "names": {"combat": "전투", "gather": "채집", "craft": "제작"},
+  "xp_pct": {"120": 10, "240": 15, "480": 20},
+  "drop": {"base": {"15": 0, "30": 0, "60": 0, "120": 30, "240": 50, "480": 100},
+           "map": {"15": 15, "30": 15, "60": 15, "120": 50, "240": 100, "480": 100}},
+  "two": {"480": 30},
+  "map_n": {"15": 2, "30": 2, "60": 2, "120": 2, "240": 3, "480": 6}
+}'::jsonb; end $f$;
+revoke all on function public.world_exg_rules() from public, anon;
+grant execute on function public.world_exg_rules() to authenticated;
+
+create or replace function public.world_skill_add_many(p_sp jsonb, p_add jsonb) returns jsonb language plpgsql immutable as $f$
+declare r jsonb := coalesce(p_sp, '{}'::jsonb); k text; v jsonb;
+begin
+  for k, v in select * from jsonb_each(coalesce(p_add, '{}'::jsonb)) loop r := public.world_skill_add(r, k, v::text::int); end loop;
+  return r;
+end $f$;
+revoke all on function public.world_skill_add_many(jsonb, jsonb) from public, anon, authenticated;
+
+select pg_temp.yh_fix('world_expedition_start(uuid,integer,text,jsonb)', array[
+$a$if k in ('tonic', 'herbal_extract', 'herb', 'ward_talisman', 'seal_paper', 'revival_charm', 'travel_ration') and jsonb_typeof(v) = 'number' then$a$,
+$b$if k in ('tonic', 'herbal_extract', 'herb', 'ward_talisman', 'seal_paper', 'revival_charm', 'travel_ration', 'trail_map') and jsonb_typeof(v) = 'number' then$b$]);
+
+select pg_temp.yh_fix('world_expedition_start(uuid,integer,text)', array[
+$a$  PERFORM set_config('yh.exp_sup', '', true);$a$,
+$b$  IF coalesce((nullif(current_setting('yh.exp_sup', true), '')::jsonb ->> 'trail_map')::int, 0) > 0 THEN
+    q := (public.world_exg_rules() #>> array['map_n', p_minutes::text])::int;
+    IF coalesce((inv ->> 'trail_map')::int, 0) < q THEN RAISE EXCEPTION '%', format('비경 지도가 %s장 필요합니다. (가진 것 %s장)', q, coalesce((inv ->> 'trail_map')::int, 0)) USING HINT = 'trail_map'; END IF;
+    sup := sup || jsonb_build_object('trail_map', q); inv := public.world_inv_add(inv, 'trail_map', -q);
+  END IF;
+  PERFORM set_config('yh.exp_sup', '', true);$b$]);
+
+select pg_temp.yh_fix('world_expedition_complete(boolean)', array[
+$a$full_gear text; mt jsonb := '{}'::jsonb;$a$,
+$b$full_gear text; mt jsonb := '{}'::jsonb; exg_add jsonb := '{}'::jsonb; exr jsonb := public.world_exg_rules(); exn int := 0; exk text; exl text; exa int; exm boolean;$b$,
+$a$if e.settled_rounds >= total_rounds and ended = 'complete' and e.minutes >= 60 and depth_ >= 2 and random() < (case depth_ when 2 then 0.04 else 0.08 end) then$a$,
+$b$exm := coalesce((e.supplies ->> 'trail_map')::int, 0) > 0;
+    if e.settled_rounds >= total_rounds and ended = 'complete' and random() * 100 < coalesce((exr #>> array['drop', case when exm then 'map' else 'base' end, e.minutes::text])::numeric, 0) then
+      exn := case when exm and random() * 100 < coalesce((exr #>> array['two', e.minutes::text])::numeric, 0) then 2 else 1 end;
+      for exk in select (array['exg_march_2', 'exg_trail_2', 'exg_night_2'])[1 + floor(random() * 3)::int] from generate_series(1, exn) loop
+        loot := public.world_inv_add(loot, exk, 1);
+        lg := lg || jsonb_build_array('원정길에서 ' || (select item_name from public.world_item_catalog where item_id = exk) || '을(를) 얻었습니다.');
+      end loop;
+    end if;
+    if false then$b$,
+$a$for k, q in select key, value::text::int from jsonb_each(sup) where value::text::int > 0 loop inv := public.world_inv_add(inv, k, q); end loop;$a$,
+$b$sup := sup - 'trail_map';
+  for k, q in select key, value::text::int from jsonb_each(sup) where value::text::int > 0 loop inv := public.world_inv_add(inv, k, q); end loop;$b$,
+$a$from jsonb_each(e.supplies) s loop$a$,
+$b$from jsonb_each(e.supplies) s where s.key <> 'trail_map' loop$b$,
+$a$if e.settled_rounds > 0 then
+$a$,
+$b$if e.settled_rounds >= total_rounds and ended = 'complete' and (exr -> 'xp_pct') ? e.minutes::text then
+      for exk in select jsonb_object_keys(exr -> 'exg') loop
+        nxt := case when coalesce((inv ->> ('exg_' || exk || '_1'))::int, 0) > 0 then 'exg_' || exk || '_1'
+                    when coalesce((inv ->> ('exg_' || exk || '_2'))::int, 0) > 0 then 'exg_' || exk || '_2' end;
+        continue when nxt is null;
+        exl := case exr #>> array['exg', exk] when 'combat' then public.world_job_line(c.job_key)
+                 when 'gather' then case c.gathering_profession when 'mining' then 'mining' when 'fishing' then 'fishing' else 'foraging' end
+                 else public.world_craft_line_of(c.crafting_profession) end;
+        continue when exl is null;
+        exa := greatest(1, coalesce((c.skill_progress -> exl ->> 'rank')::int, 1));
+        exa := case when exa >= public.world_skill_line_rank(1000000000) then 0
+                    else round((public.world_skill_line_xp(exa + 1) - public.world_skill_line_xp(exa)) * (exr #>> array['xp_pct', e.minutes::text])::numeric / 100)::int end;
+        inv := public.world_inv_add(public.world_inv_add(inv, nxt, -1), left(nxt, length(nxt) - 1) || (right(nxt, 1)::int - 1)::text, 1);
+        if exa > 0 then exg_add := exg_add || jsonb_build_object(exl, coalesce((exg_add ->> exl)::int, 0) + exa); end if;
+        lg := lg || jsonb_build_array((select item_name from public.world_item_catalog where item_id = nxt) || ' — '
+          || case when exa > 0 then public.world_line_name(exl) || ' 숙련 경험 +' || exa else public.world_line_name(exl) || ' 기술이 이미 최고 단계' end
+          || case when right(nxt, 1) = '1' then '. 다 닳아 부서졌습니다.' else '. 한 번 더 쓸 수 있습니다.' end);
+      end loop;
+    end if;
+    if false then
+$b$,
+$a$skill_progress = public.world_skill_add(public.world_skill_add(public.world_skill_add(skill_progress, public.world_idle_skill_for(uid, 'training'), cxp / 2), 'foraging', gxp / 2), 'tracking', ixp / 2),$a$,
+$b$skill_progress = public.world_skill_add_many(public.world_skill_add(public.world_skill_add(public.world_skill_add(skill_progress, public.world_idle_skill_for(uid, 'training'), cxp / 2), 'foraging', gxp / 2), 'tracking', ixp / 2), exg_add),$b$]);
+
+select pg_temp.yh_fix('world_equip_item(text)', array[
+$a$ inv:=coalesce(c.inventory,'{}'::jsonb);
+ if coalesce((inv->>p_item_id)::int,0)<1 then raise exception '소지하지 않은 물품입니다.'; end if;$a$,
+$b$ if p_item_id ~ '^exg_' then raise exception '원정 장신구는 끼지 않아도 가방에 있으면 원정에서 저절로 씁니다.' using hint = 'exg'; end if;
+ inv:=coalesce(c.inventory,'{}'::jsonb);
+ if coalesce((inv->>p_item_id)::int,0)<1 then raise exception '소지하지 않은 물품입니다.'; end if;$b$]);
+
+delete from public.world_character_equipment where item_id like 'exg\_%';
+
+update public.world_item_catalog i set equipment_traits = jsonb_build_object('trait', i.equipment_traits ->> 'trait', 'exg', x.k),
+  description = case when right(i.item_id, 2) = '_0' then '다 닳아 부서진 원정 장신구. 효과가 없고 싸게 팔린다.'
+    else '가방에 넣어 두면 2시간 이상 원정을 끝까지 다녀왔을 때 저절로 써서, ' || x.d || ' 기술에 다음 단계까지 필요한 경험의 몫(2시간 10%·4시간 15%·8시간 20%)을 채운다. 원정 두 번이면 부서진다.' end
+from (values ('march', '직업 전투'), ('trail', '생활 전문화 채집'), ('night', '생활 전문화 제작')) x(k, d)
+where i.item_id like 'exg\_' || x.k || '\_%';
+
+update public.world_item_catalog set description = '원정대가 그려 온 숨은 길. 안전지대 밖에서 펼치면 그 지역의 비경이 3시간 동안 열린다(채집량 +50%·희귀품 +10%·단서 +10%). 원정 보급품으로 챙기면 원정 장신구가 더 잘 나온다.'
+ where item_id = 'trail_map';
+
+do $g$ declare r record; begin
+  for r in with f as (select o.rolname owner, p.prosrc from pg_proc p join pg_roles o on o.oid = p.proowner
+                       where p.prosecdef and p.pronamespace = 'public'::regnamespace and o.rolname <> 'postgres'),
+    c as (select distinct f.owner, m[1] callee from f, regexp_matches(f.prosrc, 'public\.(world_[a-z0-9_]+)\(', 'g') m
+           where m[1] = any (array['world_exg_rules', 'world_skill_add_many', 'world_line_name', 'world_skill_line_xp', 'world_skill_line_rank', 'world_job_line', 'world_craft_line_of']))
+    select c.owner, q.oid::regprocedure fn from c join pg_proc q on q.proname = c.callee and q.pronamespace = 'public'::regnamespace
+    where not has_function_privilege(c.owner, q.oid, 'execute')
+  loop execute format('grant execute on function %s to %I', r.fn, r.owner); end loop;
+end $g$;
