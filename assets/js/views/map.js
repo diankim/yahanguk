@@ -179,7 +179,7 @@ function setupMap(here) {
     if (!wasTap) return;
     const els = document.elementsFromPoint(e.clientX, e.clientY);
     const node = els.find(n => n.dataset?.region);
-    if (node) select(node.dataset.region, false);
+    if (node) tapRegion(node.dataset.region);
   });
   svg.addEventListener('pointercancel', up);
   function dist() { const [a, c] = [...pts.values()]; return Math.hypot(a.x - c.x, a.y - c.y) || 1; }
@@ -412,6 +412,15 @@ function goRealm(k, gate) {
   realmFit?.(tgt); drawDetail();
 }
 
+function tapRegion(id) {
+  const peek = $('#map-peek', el), here = currentRegion(mapData)?.region_id;
+  if (peek && matchMedia('(max-width: 1099px)').matches && (id === here || (id === selected && !peek.hidden))) {
+    peek.hidden = true;
+    if (selected !== here && here) { selected = here; paint(); drawDetail(); }
+    return;
+  }
+  select(id, false);
+}
 function select(id, center) {
   selected = id;
   const sr = mapData.regions.find(x => x.region_id === id);

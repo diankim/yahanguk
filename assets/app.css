@@ -1374,9 +1374,7 @@ html.tut-lock, html.tut-lock body, html.tut-lock #main { overflow: hidden !impor
 .chip-x { display: inline-grid; place-items: center; margin-left: 4px; padding: 0; width: 18px; height: 18px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
 .chip-x:hover { color: var(--bad); }
 .linkish.item-name { color: var(--text); text-decoration: underline dotted color-mix(in srgb, var(--muted) 70%, transparent); text-underline-offset: 3px; font-weight: inherit; text-align: left; }
-/* 모바일 지도: 고른 지역 띠가 떠 있는 동안 범례를 숨긴다 */
 @media (max-width: 799px) { .map-frame { height: min(64vh, 560px); min-height: 360px; }
-  .map-peek:not([hidden]) ~ .map-legend { display: none; }
   .map-legend { left: 6px; bottom: 6px; gap: 2px 4px; font-size: calc(10px * var(--fz, 1)); }
   .map-legend span { padding: 1px 4px; gap: 3px; background: color-mix(in srgb, var(--bg) 55%, transparent); } }
 /* 본문 영역의 블록 간격을 한 규칙으로 맞춘다(검색창·분류 탭·설명·버튼 묶음·패널 사이) */
