@@ -1767,10 +1767,6 @@ const S = [
     <h4>${esc(WELL.depthHead)}</h4>
     <ul>${(WELL.depthGuide || []).map(([a, b]) => `<li><b>${esc(a)}</b>: ${esc(b)}</li>`).join('')}</ul>
     <p>${esc(WELL.playtime)}</p>
-    <h4>층과 도구</h4>
-    <ul><li>${esc(WELL.floor)}</li><li>${esc(WELL.rooms)}</li><li>${esc(WELL.trapRule)}</li><li>${esc(WELL.curses)}</li><li>${esc(WELL.fxRule)}</li><li>${esc(WELL.tools)}</li><li>${esc(WELL.dropRule)}</li></ul>
-    <h4>싸움</h4>
-    <ul><li>${esc(WELL.spRule())}</li><li>${esc(WELL.addsRule)}</li><li>${esc(WELL.lureRule)}</li><li>${esc(WELL.fleeTip)}</li></ul>
     <h4>${esc(WELL.partyHead)}</h4>
     <ul>${(WELL.party || []).map(x => `<li>${esc(x)}</li>`).join('')}<li>${esc(WELL.deepStart)}</li></ul>
     <h4>쓰러짐과 벼림</h4>
