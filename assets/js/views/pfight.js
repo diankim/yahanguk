@@ -177,7 +177,7 @@ function actHtml(s, b, c, turnHtml = '') {
       <button class="btn ${on('item')}" id="pf-items" type="button" ${off}>${icon('heart', 16)}<span>물품</span></button>
       <button class="btn ghost ${on('flee')}" data-pf="flee" ${off}${s.well ? ` title="${esc(WELL.fleeTip)}"` : ''}>${icon('back', 16)}<span>${s.well ? '나가기' : '달아나기'}</span></button>
     </div>
-    ${s.well && s.status === 'fight' && (s.well.sp || []).length ? `<div class="raid-buttons pf-btns wl-sp">${s.well.sp.map(x => `<button type="button" class="btn" data-wlsp="${esc(x.k)}" data-tip="${esc(x.tip || '')}">${icon(SP_ICON[x.k] || 'spark', 16)}<span>${esc(x.name)}</span></button>`).join('')}</div>` : ''}
+    ${s.well && s.status === 'fight' && (s.well.sp || []).length ? `<div class="raid-buttons pf-btns wl-sp">${s.well.sp.map(x => `<button type="button" class="btn" data-wlsp="${esc(x.k)}" data-tip="${esc((s.well.cur || []).some(c => c.k === 'toad') ? WELL.toadSp : (x.tip || ''))}" ${(s.well.cur || []).some(c => c.k === 'toad') ? 'disabled' : ''}>${icon(SP_ICON[x.k] || 'spark', 16)}<span>${esc(x.name)}</span></button>`).join('')}</div>` : ''}
     ${s.well && s.status === 'fight' ? wellBand(s.well) : ''}
     <p class="muted small">${esc(skill[0])}: ${esc(skill[1])} ${s.well ? esc(WELL.fleeTip) : '달아나면 이 싸움에서 빠집니다.'}</p>
   </div></section>`;

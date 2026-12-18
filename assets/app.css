@@ -4493,7 +4493,8 @@ b.dried { color: #c98a2b; }
 .wr-hand-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .wr-hand.bound .wr-tool:not(.empty), .wr-hand-row.bound .wr-tool { opacity: .4; filter: grayscale(1); }
 .wr-bound { margin: 0; font-size: 12px; color: var(--bad); }
-.wr-hand .wr-hand-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.wr-hand .wr-hand-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.wl-band .wr-hand-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .wr-aura { display: flex; align-items: center; gap: 6px; font-size: calc(12px * var(--fz, 1)); color: var(--muted); cursor: help; }
 .wr-aura-l { color: var(--gold); display: inline-flex; }
 .wr-pips { display: inline-flex; gap: 3px; } .wr-pips i { width: 14px; height: 6px; border-radius: 3px; border: 1px solid var(--line); }
