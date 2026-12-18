@@ -35,4 +35,18 @@ begin
   execute n;
 end $$;
 
+do $$
+declare d text; n text;
+begin
+  d := pg_get_functiondef('public.world_pet_masil_brief(uuid)'::regprocedure);
+  n := replace(d, 'where v.owner_id = p_uid and v.done_at is not null order by v.done_at desc limit', 'where v.owner_id = p_uid and v.done_at is not null and v.done_at > now() - interval ''1 day'' order by v.done_at desc limit');
+  if n = d then raise exception 'world_pet_masil_brief patch failed'; end if;
+  execute n;
+  d := pg_get_functiondef('public.world_housekeeping()'::regprocedure);
+  n := replace(d, '  insert into public.world_gil_daily(owner_id, day, gil, at)', '  update public.world_pet_visits set note = null, log = ''{}''::jsonb where done_at < now() - interval ''30 days'' and (note is not null or log <> ''{}''::jsonb);
+  insert into public.world_gil_daily(owner_id, day, gil, at)');
+  if n = d then raise exception 'world_housekeeping patch failed'; end if;
+  execute n;
+end $$;
+
 update public.world_app_meta set value = '20261219222000' where key = 'db_version';
