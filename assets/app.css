@@ -3350,6 +3350,7 @@ details.po-fold > summary h2 small { font-weight: 500; margin-left: 2px; min-wid
 .hs-pal-it.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface-2)); }
 .hs-pal-it.g2 b { color: var(--ok); } .hs-pal-it.g3 b { color: color-mix(in srgb, #6fa3e0 85%, var(--text)); } .hs-pal-it.g4 b { color: color-mix(in srgb, #b58ae0 85%, var(--text)); } .hs-pal-it.g5 b { color: color-mix(in srgb, #e0874a 85%, var(--text)); }
 .hs-sw { width: 56px; height: 32px; border-radius: 4px; border: 1px solid var(--line); background: repeating-linear-gradient(90deg, var(--a) 0 8px, var(--b) 8px 16px); }
+.hs-back { display: flex; gap: 14px; align-items: center; } .hs-back img { image-rendering: pixelated; flex: none; } .hs-back p { margin: 0; line-height: 1.6; }
 .hs-petbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border: var(--bw, 1px) solid var(--line); border-radius: var(--r); background: var(--surface); }
 .hs-petbar img { image-rendering: pixelated; }
 .hs-petbtn { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }

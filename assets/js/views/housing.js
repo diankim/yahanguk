@@ -456,14 +456,16 @@ async function masilGift(b, g) {
   } });
 }
 async function takeGift(g, b) {
-  if (!g.mine) return void toast(MASIL.mateTake(g.keeper_name));
+  if (!g.mine) return void openLayer({ title: MASIL.waitTitle, body: `<div class="hs-back"><img src="${petImage(g.id, g.adult, { scale: 4, skin: g.skin })}" alt=""><p><b>${esc(MASIL.mateWho(g.keeper_name))} ${esc(g.name)}</b><br><span class="muted">${esc(g.src === 'kinder' ? MASIL.waitKinder : MASIL.waitMasil(g.home))}</span><br>${esc(MASIL.mateTake(g.keeper_name))}</p></div>` });
   const run = async () => {
-    let r = g.src === 'kinder' ? await act('world_beast_act', { p_act: 'kinder_take', p_arg: {} }) : await act('world_pet_masil_take', { p_visit: g.vid });
-    if (g.src === 'kinder') r = { ...r, content: BEAST.kinderGot(g.name, r?.item_name) };
+    const r = g.src === 'kinder' ? await act('world_beast_act', { p_act: 'kinder_take', p_arg: {} }) : await act('world_pet_masil_take', { p_visit: g.vid });
+    const text = g.src === 'kinder' ? BEAST.kinderGot(g.name, r?.item_name) : r?.content || '';
     snap.gifts = (snap.gifts || []).filter(x => giftKey(x) !== giftKey(g));
-    setupPet(); fx.push({ key: 'heart', pk: petKey({ keeper: g.keeper, id: g.id }), until: Date.now() + 1600 }); refreshRows(); paint(); return r;
+    setupPet(); fx.push({ key: 'heart', pk: petKey({ keeper: g.keeper, id: g.id }), until: Date.now() + 1600 }); refreshRows(); paint();
+    openLayer({ title: MASIL.waitTitle, body: `<div class="hs-back"><img src="${petImage(g.id, g.adult, { scale: 4, skin: g.skin })}" alt=""><p>${esc(text)}</p></div><p class="muted small">${esc(MASIL.backList)}</p>` });
+    return {};
   };
-  return b ? guard(b, run) : run().then(r => r?.content && toast(r.content)).catch(e => toast(e.message, 'error'));
+  return b ? guard(b, run) : run().catch(e => toast(e.message, 'error'));
 }
 function refreshRows() {
   const box = el && !editing ? $('[data-hs-rows]', el) : null; if (!box) return false;

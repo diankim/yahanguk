@@ -96,8 +96,6 @@ begin
     nm := coalesce((select item_name from public.world_item_catalog where item_id = it), it);
     msg := msg || ' ' || coalesce(vr.gift ->> 'from_name', '') || '님 집에서 ' || public.world_josa(nm || ' ' || q || '개', '을', '를') || ' 물고 왔습니다.'
       || case when rest > 0 and fit > 0 then ' 가방에 ' || fit || '개, 창고에 ' || rest || '개를 넣었습니다.' when rest > 0 then ' 가방이 가득 차 창고에 넣었습니다.' else ' 가방에 넣었습니다.' end;
-    insert into public.world_notifications(user_id, kind, title, content, payload)
-    values (uid, 'masil_gift', '마실 선물', msg, jsonb_build_object('item', it, 'qty', q, 'stored', rest, 'pet', vr.pet_id));
     if (vr.gift ->> 'from') is not null and exists (select 1 from public.world_characters where owner_id = (vr.gift ->> 'from')::uuid) then
       insert into public.world_notifications(user_id, kind, title, content, payload)
       values ((vr.gift ->> 'from')::uuid, 'masil_gift_got', '마실 선물', c.character_name || '님이 동무 ' || pn || '에게 쥐여 보낸 ' || public.world_josa(nm || ' ' || q || '개', '을', '를') || ' 받았습니다.',
