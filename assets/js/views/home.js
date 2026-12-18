@@ -438,7 +438,7 @@ function fishPanel(blocked, town) {
   const g = fishGround(f), gs = f.grounds || [], bait = fishBait(g);
   const recent = (f.recent || []).slice(0, 3);
   const named = (g.named || []).map(n => `<li>${icon('spark', 12)}<span>${n.caught ? `<b>${esc(n.name)}</b> · ` : '<b>명어 ???</b> · '}${esc(n.hint || '')}</span></li>`).join('');
-  return `<section class="panel fish-panel"><header class="panel-head"><h2>${icon('leaf', 16)}낚시터 · ${esc(g.ground_name)}${focusChip(Array.isArray(g.mine) ? g.mine.includes(store.hud?.focus?.i) : undefined, true)}</h2><a class="btn small ghost" href="#/log/fish">도감 ${g.species_caught ?? f.species_caught}/${g.species_total ?? f.species_total}</a></header>
+  return `<section class="panel fish-panel"><header class="panel-head"><h2>${icon('leaf', 16)}낚시터 · ${esc(g.ground_name)}${focusChip(Array.isArray(g.mine) ? g.mine.includes(store.hud?.focus?.i) : undefined, true)}</h2><a class="btn small ghost" href="#/log/fish" data-fish-focus="${esc(JSON.stringify({ r: nameOf(f.region_id), h: g.habitat, g: g.ground_name }))}">도감 ${g.species_caught ?? f.species_caught}/${g.species_total ?? f.species_total}</a></header>
     <div class="panel-body">
       ${gs.length > 1 ? `<div class="chips fish-grounds">${gs.map(x => `<button class="chip${x.habitat === g.habitat ? ' accent' : ''}" data-fish-hab="${esc(x.habitat)}">${esc(x.ground_name)}</button>`).join('')}</div>` : ''}
       <p class="desc">${esc(g.description || '')}</p>
@@ -488,6 +488,7 @@ async function pickFocus(b) {
 }
 function bindFish() {
   const box = $('.fish-panel', el); if (!box) return;
+  $$('[data-fish-focus]', box).forEach(b => b.addEventListener('click', () => { try { sessionStorage.setItem('yh-fish-focus', b.dataset.fishFocus); } catch {} }));
   $$('[data-fish-hab]', box).forEach(b => b.onclick = () => { lsSet(FISH_HAB + fishSpot.region_id, b.dataset.fishHab); redrawFish(); });
   $('#fish-bait', box)?.addEventListener('change', e => lsSet(FISH_BAIT, e.target.value));
   $('#fish-go', box)?.addEventListener('click', e => doFish(e.currentTarget));

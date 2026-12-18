@@ -597,13 +597,17 @@ function meishoCodex(o) {
       <small><button type="button" class="q-link" data-q-map="${esc(x.region)}" title="지도에서 보기">${esc(x.region)}</button> · ${fmt.num(x.digs)}번 캠</small></li>`
       : `<li class="fish-card unknown"><b>???</b><small>${esc(x.kind_name)} 명소 · ${esc(x.region)} · Lv.${x.level}+</small><small>아직 찾지 못했습니다</small></li>`).join('')}</ul>`, { ico: 'spark', cls: 'compact' });
 }
+let fishFocus = null;
 async function fishCodex(body) {
   const o = await load('world_fish_codex');
-  const sp = o.species || [], got = sp.filter(x => x.caught).length;
-  const grounds = o.grounds || [];
+  try { const v = sessionStorage.getItem('yh-fish-focus'); if (v) { fishFocus = JSON.parse(v); sessionStorage.removeItem('yh-fish-focus'); } } catch {}
+  const ff = fishFocus, inFocus = x => !ff || (x.habitat === ff.h && (x.where || []).includes(ff.r));
+  const sp = (o.species || []).filter(inFocus), got = sp.filter(x => x.caught).length;
+  const grounds = (o.grounds || []).filter(g => !ff || (g.habitat === ff.h && g.region_name === ff.r));
   const when = x => [x.phase ? nameOf(x.phase) : '', x.weather ? nameOf(x.weather) : ''].filter(Boolean).join('·');
   body.innerHTML = `
     <div class="codex-head">${helpLine(`강·늪·바다·호수·깊은 물에서 낚은 물고기가 여기에 기록됩니다. 아직 낚지 못한 어종은 이름이 가려져 있고, 사는 곳과 잘 무는 때만 알려 줍니다. 낚싯대를 가방에 넣고 물가 지역의 현장에서 낚으세요.`, '어종 도감 안내')}
+      ${ff ? `<div class="fish-focus">${icon('leaf', 14)}<span><b>${esc(ff.g || ff.r)}</b>에서 낚이는 어종만 보는 중 · ${got}/${sp.length}</span><button type="button" class="btn small ghost" id="fish-focus-off">전체 보기</button></div>` : ''}
       <div class="chips">${chip(`도감 ${got}/${sp.length}`, 'accent')}${chip(`낚은 물고기 ${fmt.num(o.total_caught)}마리`)}</div>
       <div class="sv-bar">${bar(got, sp.length || 1, 'xp')}<span>${got}/${sp.length}</span></div></div>
     ${Object.entries(REALM_NAMES).map(([rl, rn]) => {
@@ -622,4 +626,5 @@ async function fishCodex(body) {
     ${panel('낚시 칭호', `<ul class="spot-list">${(o.titles || []).map(t => `<li><div><b>${esc(t.name)}</b><small>${esc(t.condition)}</small></div>${t.earned ? chip('얻음', 'ok') : chip('아직', '')}</li>`).join('')}</ul>
       <p class="muted small">칭호는 캐릭터 › 칭호에서 장착하면 낚시 효과(입질·희귀 어종·크기)가 붙습니다.</p>`, { ico: 'spark' })}`;
   bindGo(body);
+  $('#fish-focus-off', body)?.addEventListener('click', () => { fishFocus = null; fishCodex(body); });
 }

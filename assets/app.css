@@ -6874,3 +6874,5 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .hs-light label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .hs-light input[type=range] { flex: 1 1 140px; max-width: 240px; min-width: 120px; accent-color: var(--gold, #d9b45a); }
 .hs-light #hs-light-v { min-width: 4em; }
+.fish-focus { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r, 6px); background: var(--panel2, transparent); }
+.fish-focus span { flex: 1 1 auto; min-width: 0; }
