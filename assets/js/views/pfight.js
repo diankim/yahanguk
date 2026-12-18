@@ -138,8 +138,7 @@ function draw() {
         ${s.can_join ? `<button class="btn primary" id="pf-join" data-here="함께 싸우기">${icon('flag', 16)}<span>합류하기 · 탐색력 1</span></button>` : ''}
         ${fight && !playing ? turnHtml : ''}
         ${fight ? '' : `<div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div>`}
-        ${fight ? `<div class="pf-bosspic ${s.well?.boss || s.rank === 'guardian' ? 'big' : ''}"><div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: s.monster || '파수꾼', level: s.level, rank: s.rank, kindName: GAMEDATA.kinds?.[s.kind], type: myWeaponStyle(), job: c.job_key })}</b>${monsterPic(s.kind)}</div>` : ''}
-        ${fight && s.well && (s.well.adds || []).length ? addsHtml(s.well, s.kind) : ''}
+        ${fight ? `<div class="pf-bosspic ${s.well?.boss || s.rank === 'guardian' ? 'big' : ''}"><div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: s.monster || '파수꾼', level: s.level, rank: s.rank, kindName: GAMEDATA.kinds?.[s.kind], type: myWeaponStyle(), job: c.job_key })}</b>${monsterPic(s.kind)}${s.well && (s.well.adds || []).length ? addsHtml(s.well, s.kind) : ''}</div>` : ''}
         ${fight ? `<div class="foe-moves ${s.well?.gm ? 'with-gm' : ''}">${intentHtml(intent, tgt?.name || '', s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)')}${s.well ? gmHtml(s.well) : ''}</div>` : ''}
         ${s.well && !ended() && !playing ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
@@ -211,10 +210,11 @@ const aimOf = (w, x) => aimWant && Date.now() - aimWant.at < 4000 ? aimWant.id =
 
 function addsHtml(w, kind) {
   const lure = w.adds_kind === 'lure', list = w.adds || [];
-  const head = lure ? WELL.addsLure(list.length) : WELL.addsHead(list.length, w.adds_left);
-  return `<div class="wl-adds-box ${lure ? 'lure' : ''}"><p class="wl-adds-head">${icon('bolt', 14)}<b>${esc(head)}</b><span class="muted">${esc(lure ? WELL.addsLureTip : WELL.addsTip)}</span></p>
-    <div class="wl-adds-row">${list.map(x => `<button type="button" class="wl-add ${aimOf(w, x) ? 'aim' : ''}" data-wladd="${x.id}" aria-pressed="${aimOf(w, x)}" title="${esc(x.name)}">
-      <span class="wl-add-pic">${monsterPic(kind)}</span><b>${esc(x.name)}</b><span class="bar wl-add-hp"><span style="width:${Math.max(0, Math.min(100, x.h / Math.max(1, x.hp) * 100))}%"></span></span><small>${fmt.num(x.h)} / ${fmt.num(x.hp)}</small></button>`).join('')}</div></div>`;
+  const tip = `${lure ? WELL.addsLure(list.length) : WELL.addsHead(list.length, w.adds_left)}\n${lure ? WELL.addsLureTip : WELL.addsTip}`;
+  const one = x => `<button type="button" class="pf-add ${aimOf(w, x) ? 'aim' : ''}" data-wladd="${x.id}" aria-pressed="${aimOf(w, x)}" data-tip="${esc(tip)}">
+    <span class="bar pf-add-hp"><span style="width:${Math.max(0, Math.min(100, x.h / Math.max(1, x.hp) * 100))}%"></span></span>
+    <b>${esc(x.name)}${!lure && w.adds_left != null ? `<i>${w.adds_left}R</i>` : ''}<small>${fmt.num(x.h)}/${fmt.num(x.hp)}</small></b>${monsterPic(kind)}</button>`;
+  return `<div class="pf-adds l">${list.filter((x, i) => i % 2 === 0).map(one).join('')}</div><div class="pf-adds r">${list.filter((x, i) => i % 2 === 1).map(one).join('')}</div>`;
 }
 
 function wellBand(w) {

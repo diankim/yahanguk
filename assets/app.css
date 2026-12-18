@@ -6665,20 +6665,22 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .raid-wrap.playing .raid-members > .panel-body:has(> .mo-anchor) { padding-bottom: 24px !important; }
 }
 .wl-due { display: flex; align-items: center; gap: 6px; margin: 6px 0; padding: 5px 8px; border: 2px solid var(--gold); color: var(--gold); font-weight: 600; font-size: 13px; }
-.wl-adds-box { position: relative; z-index: 1; display: grid; gap: 6px; margin: 6px 0; padding: 6px 8px; border: 1px solid var(--bad); background: color-mix(in srgb, var(--surface) 70%, transparent); }
-.wl-adds-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; font-size: calc(12.5px * var(--fz, 1)); }
-.wl-adds-head b { color: var(--bad); }
-.wl-adds-head .muted { font-size: calc(11px * var(--fz, 1)); }
-.wl-adds-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
-.wl-add { display: grid; justify-items: center; gap: 2px; padding: 4px 4px 5px; border: 2px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; font: inherit; }
-.wl-add:hover { border-color: color-mix(in srgb, #e8c33a 55%, var(--line)); }
-.wl-add.aim { border-color: #e8c33a; box-shadow: 0 0 0 1px #e8c33a; }
-.wl-add-pic { display: block; width: 34px; height: 34px; }
-.wl-add-pic svg { width: 100%; height: 100%; }
-.wl-add b { font-size: calc(11.5px * var(--fz, 1)); }
-.wl-add small { font-size: calc(10.5px * var(--fz, 1)); color: var(--muted); }
-.wl-add-hp { width: 100%; height: 5px; }
-.wl-add-hp > span { background: var(--bad); }
+.pf-adds { position: absolute; bottom: 8px; display: flex; align-items: flex-end; gap: 6px; z-index: 2; max-width: calc(50% - 64px); }
+.pf-adds.l { right: calc(50% + 60px); flex-direction: row-reverse; }
+.pf-adds.r { left: calc(50% + 60px); }
+.pf-add { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 58px; padding: 0; border: 0; background: none; color: #f1ece2; cursor: pointer; font: inherit; }
+.pf-add-hp { width: 46px; height: 4px; background: rgba(0, 0, 0, .45); }
+.pf-add-hp > span { background: #8e1d1d; }
+.pf-bosspic .pf-add b { display: grid; justify-items: center; font-size: calc(10.5px * var(--fz, 1)); line-height: 1.15; color: #f1ece2; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+.pf-add b small { font-size: calc(9.5px * var(--fz, 1)); opacity: .85; font-variant-numeric: tabular-nums; }
+.pf-bosspic .pf-add b { white-space: nowrap; grid-template-columns: auto auto; column-gap: 3px; }
+.pf-add b small { grid-column: 1 / -1; }
+.pf-add b i { font-style: normal; font-size: calc(9.5px * var(--fz, 1)); color: #ff8a7a; }
+.pf-add > svg { width: 40px; height: auto; filter: drop-shadow(0 0 1.5px rgba(236, 226, 208, .45)); transition: filter .15s; }
+.pf-add:hover > svg { filter: drop-shadow(0 0 2px rgba(232, 195, 58, .7)); }
+.pf-add.aim > svg { filter: drop-shadow(1.5px 0 0 #e8c33a) drop-shadow(-1.5px 0 0 #e8c33a) drop-shadow(0 1.5px 0 #e8c33a) drop-shadow(0 -1.5px 0 #e8c33a) drop-shadow(0 0 4px rgba(232, 195, 58, .8)); }
+.pf-add .kd-s { fill: none; stroke: #222; stroke-width: 1.2; stroke-linecap: round; }
+@media (max-width: 640px) { .pf-adds { gap: 2px; bottom: 6px; } .pf-adds.l { right: calc(50% + 38px); } .pf-adds.r { left: calc(50% + 38px); } .pf-add { width: 48px; } .pf-add-hp { width: 38px; } .pf-add > svg { width: 30px; } }
 .wr-chip.fx.good { border-color: var(--ok); color: var(--ok); } .wr-chip.fx.bad { border-color: var(--bad); color: var(--bad); }
 .wr-gname { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: calc(11px * var(--fz, 1)); line-height: 1.2; pointer-events: none; }
 .wr-gname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; } .wr-gname small { font-weight: 700; }
@@ -6833,7 +6835,7 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .pf-bosspic b { font-size: 15px; color: var(--fg); text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
 .pf-bosspic > svg { height: 96px; width: auto; animation: wr-sway 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
 .pf-bosspic.big > svg { height: 124px; }
-.raid-boss.has-wellbg:has(> .pf-wellbg:not(.pf-fieldbg)) .pf-bosspic > svg { filter: drop-shadow(1.5px 0 0 rgba(236, 226, 208, .85)) drop-shadow(-1.5px 0 0 rgba(236, 226, 208, .85)) drop-shadow(0 1.5px 0 rgba(236, 226, 208, .85)) drop-shadow(0 -1.5px 0 rgba(236, 226, 208, .85)); }
+.raid-boss.has-wellbg:has(> .pf-wellbg:not(.pf-fieldbg)) .pf-bosspic > svg { filter: drop-shadow(0 0 1.5px rgba(236, 226, 208, .5)) drop-shadow(0 0 3px rgba(236, 226, 208, .3)); }
 @media (max-width: 640px) { .pf-bosspic > svg { height: 60px; } .pf-bosspic.big > svg { height: 76px; } }
 .pf-bosspic .kd-s { fill: none; stroke: color-mix(in srgb, var(--bg) 20%, #000); stroke-width: 1.2; stroke-linecap: round; }
 .pf-bosspic .kd-g { fill: #c9b37a; } .pf-bosspic .kd-w { fill: none; stroke: #3f8fb8; stroke-width: 1.4; }
