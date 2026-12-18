@@ -356,6 +356,7 @@ function draw(box, id, inv, prices, mode) {
   box.onclick = async e => {
     const r = e.target.closest('[data-recipe]'), mat = e.target.closest('[data-mat]'), d = e.target.closest('[data-do]');
     if (r || mat) {
+      window.dispatchEvent(new CustomEvent('yh-leave-for-craft'));
       closeLayers(); closeModal();
       window.dispatchEvent(new CustomEvent('yh-craft-focus', { detail: r ? { recipe: r.dataset.recipe } : { material: mat.dataset.mat } }));
       window.yahangGo?.('bag', 'craft');

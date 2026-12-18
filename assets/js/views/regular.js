@@ -90,7 +90,21 @@ async function loadInto(m, npc) {
   const v = await rpc('world_regular_view', { p_npc: npc });
   const t = $('.modal-head h2, .modal-title', m); if (t) t.textContent = `연담 · ${v.name}`;
   draw(m, v);
+  m.dataset.rgNpc = v.npc || npc || '';
 }
+const RG_BACK = 'yh-rg-back', viewOf = h => (h || '').split('/')[1] || '';
+window.addEventListener('yh-leave-for-craft', () => {
+  const m = [...document.querySelectorAll('[data-rg-npc]')].pop(); if (!m?.isConnected) return;
+  try { sessionStorage.setItem(RG_BACK, JSON.stringify({ npc: m.dataset.rgNpc || null, view: viewOf(location.hash), at: Date.now() })); } catch {}
+});
+window.addEventListener('hashchange', () => {
+  let b = null; try { b = JSON.parse(sessionStorage.getItem(RG_BACK) || 'null'); } catch {}
+  if (!b) return;
+  if (viewOf(location.hash) !== b.view) { if (viewOf(location.hash) !== 'bag') try { sessionStorage.removeItem(RG_BACK); } catch {} return; }
+  try { sessionStorage.removeItem(RG_BACK); } catch {}
+  if (Date.now() - b.at > 30 * 60e3) return;
+  setTimeout(() => { if (viewOf(location.hash) === b.view) openRegular(b.npc); }, 500);
+});
 
 export async function openRegular(npc = null) {
   const m = openModal({ title: '연담', wide: true, body: '<div class="rg-host"><div class="loading"><span class="spinner"></span>불러오는 중…</div></div>' });
