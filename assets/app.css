@@ -4462,7 +4462,8 @@ b.dried { color: #c98a2b; }
 .wr-pop { position: absolute; z-index: 5; left: 6px; right: 6px; margin-inline: auto; width: max-content; max-width: calc(100% - 12px); bottom: 6px; display: grid; gap: 6px; justify-items: center; padding: 8px; background: var(--surface); border: var(--bw, 1px) solid var(--gold); border-radius: var(--r-sm); animation: wr-enter .35s ease-out; }
 .wr-pop p { margin: 0; font-size: calc(12px * var(--fz, 1)); color: var(--muted); }
 .wr-pop-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.wr-pop-row.scroll { flex-wrap: nowrap; justify-content: flex-start; max-width: 100%; overflow-x: auto; }
+.wr-pop-row.scroll { flex-wrap: nowrap; justify-content: flex-start; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.wr-pop-row.scroll > .wr-tool { flex: 0 0 78px; }
 .wr-menu { position: absolute; z-index: 90; display: grid; gap: 4px; padding: 6px; background: var(--surface); border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); }
 .wr-menu p { margin: 0 2px 2px; font-size: calc(11.5px * var(--fz, 1)); color: var(--muted); }
 .wr-menu .btn { justify-content: flex-start; gap: 6px; min-height: 38px; }
