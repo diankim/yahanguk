@@ -4460,6 +4460,12 @@ b.dried { color: #c98a2b; }
 .wr-plaque { position: absolute; z-index: 4; left: 0; right: 0; top: 23.5%; display: flex; justify-content: center; pointer-events: none; }
 .wr-next { pointer-events: auto; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 8px; background: var(--wr-wood); color: #f6ecd8; border: 1px solid var(--wr-ink); border-radius: 3px; font-size: calc(11px * var(--fz, 1)); cursor: help; }
 .wr-pop { position: absolute; z-index: 5; left: 6px; right: 6px; margin-inline: auto; width: max-content; max-width: calc(100% - 12px); bottom: 6px; display: grid; gap: 6px; justify-items: center; padding: 8px; background: var(--surface); border: var(--bw, 1px) solid var(--gold); border-radius: var(--r-sm); animation: wr-enter .35s ease-out; }
+.wr-pick { display: grid; gap: 10px; }
+.wr-pick-acts { display: grid; gap: 6px; }
+.wr-pick-acts .btn { justify-content: center; }
+.wr-pick > p { margin: 0; }
+.wr-pick-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+.wr-pick-tools .wr-tool { width: auto; }
 .wr-pop p { margin: 0; font-size: calc(12px * var(--fz, 1)); color: var(--muted); }
 .wr-pop-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .wr-room:has(.wr-pop-row.scroll) { overflow: visible; z-index: 3; }

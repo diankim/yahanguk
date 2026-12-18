@@ -1,11 +1,11 @@
-import { rpc, act, esc, icon, fmt, $, $$, store, guard, ask, toast } from '../core.js';
+import { rpc, act, esc, icon, fmt, $, $$, store, guard, ask, toast, openLayer } from '../core.js';
 import { loading, errorBox, chip, itemDesc } from './common.js';
 import { picOf, openPreview } from '../ultimate.js';
 import { resultBox, settleFight, jobName, logRow } from './fightui.js';
 import { helpQ } from '../tips.js';
 import { WELL } from '../rules.js';
 import { bgroup, bclear } from '../rtb.js';
-import { roomHtml, roomKey, handHtml, handGroups, toolCard, WELL_TOP, seen, markSeen, crumbleStone, toolIcon, dirText, wellFx } from './wellroom.js';
+import { roomHtml, roomKey, handHtml, handGroups, toolCard, WELL_TOP, seen, markSeen, crumbleStone, dirText, wellFx } from './wellroom.js';
 
 const R = WELL.rules;
 let lastAct = null;
@@ -263,20 +263,18 @@ function playFx(s) {
   if (!seen(s.run_id, `in:${s.floor}`)) { const n = roomNode; n.classList.add('wr-enter'); const f = e => { if (e.target !== n) return; n.classList.remove('wr-enter'); n.removeEventListener('animationend', f); }; n.addEventListener('animationend', f); markSeen(s.run_id, `in:${s.floor}`); }
 }
 
-function popMenu(anchor, items, title = '') {
+function popMenu(anchor, items, title = '', note = '') {
   return new Promise(res => {
-    document.querySelectorAll('.wr-menu').forEach(x => x.remove());
-    const r = anchor.getBoundingClientRect(), m = document.createElement('div');
-    m.className = 'wr-menu';
-    m.innerHTML = `${title ? `<p>${esc(title)}</p>` : ''}${items.map(it => `<button type="button" class="btn small ${it.primary ? 'primary' : ''}" data-wrm="${esc(it.k)}" ${it.off ? 'disabled' : ''}>${it.html || (it.icon ? icon(it.icon, 14) : '')}<span>${esc(it.label)}</span></button>`).join('')}`;
-    document.body.append(m);
-    const w = m.offsetWidth, h = m.offsetHeight;
-    m.style.left = `${Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
-    m.style.top = `${Math.max(8, r.top - h - 6 < 8 ? r.bottom + 6 : r.top - h - 6) + window.scrollY}px`;
-    const done = k => { m.remove(); document.removeEventListener('pointerdown', out, true); res(k); };
-    const out = e => { if (!m.contains(e.target)) done(null); };
-    m.onclick = e => { const b = e.target.closest('[data-wrm]'); if (b && !b.disabled) done(b.dataset.wrm); };
-    setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
+    const acts = items.filter(it => !it.tool), tools = items.filter(it => it.tool);
+    const body = document.createElement('div');
+    body.className = 'wr-pick';
+    body.innerHTML = `${note ? `<p class="small muted">${esc(note)}</p>` : ''}${acts.length ? `<div class="wr-pick-acts">${acts.map(it => `<button type="button" class="btn ${it.primary ? 'primary' : ''}" data-wrm="${esc(it.k)}" ${it.off ? 'disabled' : ''}>${it.html || (it.icon ? icon(it.icon, 16) : '')}<span>${esc(it.label)}</span></button>`).join('')}</div>` : ''}
+      ${tools.length ? `<p class="small muted">${esc(tools[0].head || '도구')}</p><div class="wr-pick-tools">${tools.map(it => toolCard(it.tool, 'wrm', { n: it.n, noUse: true, off: it.off }).replace(`data-wrm="${esc(it.tool.k ?? it.tool)}"`, `data-wrm="${esc(it.k)}"`)).join('')}</div>` : ''}`;
+    let picked = null;
+    const lay = openLayer({ title: title || anchor?.getAttribute('aria-label') || '고르기', body });
+    const obs = new MutationObserver(() => { if (!lay.isConnected) { obs.disconnect(); res(picked); } });
+    obs.observe(document.body, { childList: true });
+    body.onclick = e => { const b = e.target.closest('[data-wrm]'); if (b && !b.disabled && !e.target.closest('.wr-tq')) { picked = b.dataset.wrm; lay.close(); } };
   });
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -286,7 +284,7 @@ async function chooseDrop(anchor, add) {
   const same = hand.find(g => g.t.k === add);
   if (same && same.n >= (R.stack || 3)) return null;
   if (same || hand.length < R.slots) return undefined;
-  return popMenu(anchor, hand.map(({ t }) => ({ k: t.k, label: `${WELL.tool(t.k).name} 버리기`, html: toolIcon(t.k, 16) })), '손이 차 있습니다 · 버릴 도구');
+  return popMenu(anchor, hand.map(({ t, n }) => ({ k: t.k, tool: t, n, head: '버릴 도구를 누르세요' })), '손이 차 있습니다 · 버릴 도구');
 }
 
 function bind() {
@@ -340,12 +338,12 @@ function bind() {
     },
     sluice: async b => {
       const z = snap.pz || {}, n = Number(b.dataset.n);
-      const k = await popMenu(b, [{ k: 'pull', label: `${n}번 수문 당기기`, icon: 'down', primary: true }, { k: 'listen', label: '귀 기울이기', icon: 'eye', off: z.listened }]);
+      const k = await popMenu(b, [{ k: 'pull', label: `${n}번 수문 당기기`, icon: 'down', primary: true }, { k: 'listen', label: '귀 기울이기', icon: 'eye', off: z.listened }], `${n}번 수문`);
       if (k) run(b, () => a('pz', { do: k, n }));
     },
     tablet: async b => {
       const z = snap.pz || {};
-      const k = await popMenu(b, [{ k: 'read', label: '살펴 읽기', icon: 'eye', off: z.read_me }, ...(z.names || []).map((nm, i) => ({ k: `call:${i + 1}`, label: `「${nm}」 부르기`, icon: 'scroll', off: (z.gone || []).includes(i + 1) }))]);
+      const k = await popMenu(b, [{ k: 'read', label: '살펴 읽기', icon: 'eye', off: z.read_me }, ...(z.names || []).map((nm, i) => ({ k: `call:${i + 1}`, label: `「${nm}」 부르기`, icon: 'scroll', off: (z.gone || []).includes(i + 1) }))], '돌판');
       if (!k) return;
       if (k === 'read') run(b, () => a('pz', { do: 'read' }));
       else if (await ask('틀린 이름을 부르면 두꺼비가 될 수 있습니다(의지로 버틸 수 있음).', { title: '이름 부르기', ok: '부르기' })) run(b, () => a('pz', { do: 'call', n: Number(k.split(':')[1]) }));
@@ -353,7 +351,7 @@ function bind() {
     plate: async b => {
       const n = Number(b.dataset.n), mine = (snap.pz?.on || {})[snap.me?.id] === n;
       const hand = snap.me?.hand || [];
-      const k = await popMenu(b, [{ k: mine ? 'off' : 'stand', label: mine ? '내려오기' : `${n}번 발판에 서기`, icon: 'down', primary: true }, ...hand.map(t => ({ k: `lay:${t.k}`, label: `${WELL.tool(t.k).name} 올려놓기${t.k === 'stake' ? ' (무게 둘)' : ''}`, html: toolIcon(t.k, 16) }))]);
+      const k = await popMenu(b, [{ k: mine ? 'off' : 'stand', label: mine ? '내려오기' : `${n}번 발판에 서기`, icon: 'down', primary: true }, ...handGroups(hand).map(({ t, n: c }) => ({ k: `lay:${t.k}`, tool: t, n: c, head: '도구 올려놓기 · 올려놓은 도구는 사라집니다(쇠말뚝은 무게 둘)' }))], `${n}번 발판`);
       if (!k) return;
       if (k.startsWith('lay:')) { const t = k.slice(4); if (t === 'stake' || await ask(`${WELL.tool(t).name}을(를) 발판에 올려놓습니다. 올려놓은 도구는 사라집니다.`, { title: '도구 올려놓기', ok: '올려놓기' })) run(b, () => a('pz', { do: 'lay', n, tool: t })); }
       else run(b, () => a('pz', { do: 'stand', n: k === 'off' ? 0 : n }));
@@ -362,13 +360,13 @@ function bind() {
     bridge: async b => {
       const z = snap.pz || {}, d = z.done || {}, me = snap.me || {};
       const left = (snap.members || []).filter(m => m.entered && !m.out && !d[m.id] && m.id !== me.id);
-      const k = await popMenu(b, [{ k: 'cross', label: '디딤돌 건너기', icon: 'chevron', primary: true, off: !!d[me.id] }, ...left.map(m => ({ k: `help:${m.id}`, label: `${m.name} 끌어 주기`, icon: 'users', off: d[me.id] !== 'ok' || z.helped_me }))]);
+      const k = await popMenu(b, [{ k: 'cross', label: '디딤돌 건너기', icon: 'chevron', primary: true, off: !!d[me.id] }, ...left.map(m => ({ k: `help:${m.id}`, label: `${m.name} 끌어 주기`, icon: 'users', off: d[me.id] !== 'ok' || z.helped_me }))], '디딤돌');
       if (!k) return;
       if (k === 'cross') run(b, () => a('pz', { do: 'cross' })); else run(b, () => a('pz', { do: 'help', target: k.slice(5) }));
     },
     lever: async b => {
       const z = snap.pz || {}, n = Number(b.dataset.n);
-      const k = await popMenu(b, [{ k: 'feel', label: '더듬어 보기', icon: 'eye', off: (z.felt_me || 0) >= (z.feels || 2) }, { k: 'pull', label: `${n}번 손잡이 당기기`, icon: 'down', primary: true }]);
+      const k = await popMenu(b, [{ k: 'feel', label: '더듬어 보기', icon: 'eye', off: (z.felt_me || 0) >= (z.feels || 2) }, { k: 'pull', label: `${n}번 손잡이 당기기`, icon: 'down', primary: true }], `${n}번 손잡이`);
       if (k) run(b, () => a('pz', { do: k, n }));
     },
     mirror: async b => {
@@ -381,7 +379,7 @@ function bind() {
     },
     tchest: async b => {
       const t = snap.chest?.tier;
-      const k = await popMenu(b, [{ k: 'chest_open', label: '내가 열기', icon: 'chest', primary: true }, { k: 'chest_skip', label: '열지 않기', icon: 'chevron' }], WELL.chestTip(t));
+      const k = await popMenu(b, [{ k: 'chest_open', label: '내가 열기', icon: 'chest', primary: true }, { k: 'chest_skip', label: '열지 않기', icon: 'chevron' }], '상자', WELL.chestTip(t));
       if (k) { if (k === 'chest_open') b.classList.add('open'); await run(b, () => a(k)); if (k === 'chest_open' && snap?.me?.offer && el) { markSeen(rid, openKey(snap)); draw(); } }
     },
     mimic: async b => {
