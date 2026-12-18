@@ -413,7 +413,7 @@ function guestBar(g) {
 }
 const giftKey = g => `${g.src}:${g.keeper}:${g.id}`;
 function giftBar(g) {
-  const line = [g.src === 'kinder' ? MASIL.waitKinder : MASIL.waitMasil(g.home), g.item ? MASIL.giftBack(g.from_name, g.item_name || nameOf(g.item), g.qty) : ''].filter(Boolean).join(' · ');
+  const line = [g.src === 'kinder' ? MASIL.waitKinder : MASIL.waitMasil(g.home), g.item ? MASIL.giftBack(g.from_name, g.item_name || nameOf(g.item), g.qty) : '', cur ? `${roomsOf()[0]?.name || '안채'}에 있음` : ''].filter(Boolean).join(' · ');
   return `<div class="hs-petbar"><img src="${petImage(g.id, g.adult, { scale: 2, skin: g.skin })}" alt=""><b>${g.mine ? '' : `<small class="muted">${esc(MASIL.mateWho(g.keeper_name))}</small> `}${esc(g.name)}</b><span class="muted small">${esc(line)}</span>
     <span class="hs-petbtn">${g.mine ? `<button class="btn small primary" data-gift-take="${esc(giftKey(g))}">맞이하기</button>` : `<small class="muted">${esc(MASIL.mateTake(g.keeper_name))}</small>`}</span></div>`;
 }
@@ -1125,7 +1125,7 @@ function walkable(kind) {
 }
 function setupPet() {
   pets = []; poops = [];
-  const gl = gifts(), gid = new Set(gl.map(g => `${g.keeper}:${g.id}`));
+  const gl = cur === 0 ? gifts() : [], gid = new Set(gifts().map(g => `${g.keeper}:${g.id}`));
   const list = housePets().filter(p => !p.out && (p.room || 0) === cur && !gid.has(`${p.keeper}:${p.id}`)).concat(guests().map(g => ({ ...g, keeper: g.owner, guest: true }))); if ((!list.length && !gl.length) || !state) return;
   const w = walkable(), taken = [];
   const front = freeTiles(w).sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]) || Math.abs(a[0] - a[1]) - Math.abs(b[0] - b[1]));
