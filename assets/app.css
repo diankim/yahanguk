@@ -305,7 +305,7 @@ textarea { resize: none; }
 .hs-bars { display: grid; gap: 3px; width: 56px; flex: none; }
 .hs-bars i { display: block; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--c) var(--v), var(--line) var(--v)); }
 .hs-bars .hp { --c: var(--hp); } .hs-bars .mp { --c: var(--mp); } .hs-bars .sp { --c: var(--sp); } .hs-bars .ki { --c: var(--ki); }
-.hs-status { display: flex; align-items: center; gap: 6px; min-width: 16px; flex: 1; overflow: hidden; font-size: calc(12.5px * var(--fz, 1)); color: var(--muted); }
+.hs-status { display: flex; align-items: center; gap: 6px; min-width: 16px; flex: 0 1 auto; overflow: hidden; font-size: calc(12.5px * var(--fz, 1)); color: var(--muted); }
 .hs-status em { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 아주 좁은 휴대폰: 접힌 띠에서 시간대·날씨를 빼 상황 글이 잘리지 않게(펼친 상태판에는 그대로) */
 @media (max-width: 380px) { .hs-env { display: none; } }
@@ -1265,6 +1265,7 @@ a.facility { text-decoration: none; }
 .hud-strip:has(.hs-yohwa) .hs-env { display: none; }
 .hud-strip:has(.hs-status:not(.st-calm)) .hs-env { display: none; }
 .hs-status em { min-width: 4em; }
+@media (max-width: 400px) { .hs-status em { display: none; } .hs-status { flex: none; } }
 @media (max-width: 430px) { .hud-strip { gap: 6px; } .hs-status em { min-width: 0; } .hs-status > svg { flex: none; } .hs-name { min-width: 48px; flex: 0 1 auto; } .hs-slots, .hs-caret, .hs-bars { flex: none; } }
 .terr-weather { fill: var(--muted); font-weight: 600; paint-order: stroke; stroke: color-mix(in srgb, var(--bg) 80%, transparent); stroke-width: 4px; pointer-events: none; }
 .terr-weather.w-bloodmist { fill: var(--bad); }
@@ -3256,7 +3257,7 @@ b.sealed { color: var(--bad); }
 /* 접힌 상태 띠: 상태 칸 10개를 5×2 작은 점으로(나쁜 상태 깜빡이는 빨강·이로운 상태 초록·빈칸은 투명) */
 .hs-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hs-name b { display: flex; align-items: center; gap: 4px; }
-.hs-slots { flex: none; display: grid; grid-template-columns: repeat(5, 5px); gap: 3px; }
+.hs-slots { flex: none; margin-left: auto; display: grid; grid-template-columns: repeat(5, 5px); gap: 3px; }
 .hs-slots i { width: 5px; height: 5px; border-radius: 50%; }
 .hs-slots i.good { background: var(--ok); }
 .hs-slots i.bad { background: var(--bad); animation: hs-blink 1.2s ease-in-out infinite; }
