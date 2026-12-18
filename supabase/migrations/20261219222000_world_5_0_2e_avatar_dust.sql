@@ -49,4 +49,16 @@ begin
   execute n;
 end $$;
 
+do $$
+declare d text; n text;
+begin
+  d := pg_get_functiondef('public.world_pet_masil(text, text, uuid)'::regprocedure);
+  n := replace(d, $q$     where p.owner_id = uid and p.pet_id = p_pet
+       and (exists (select 1 from public.world_housing_pets hp where hp.keeper_id = uid and hp.pet_id = p_pet) or exists (select 1 from public.world_pet_profile f where f.owner_id = uid and f.pet_id = p_pet));
+    if pn is null then raise exception '별채에 둔 동무나 데리고 다니는 동무만 마실을 보낼 수 있습니다.' using hint = 'masil_pet'; end if;$q$, $q$     where p.owner_id = uid and p.pet_id = p_pet;
+    if pn is null then raise exception '가진 동무만 마실을 보낼 수 있습니다.' using hint = 'masil_pet'; end if;$q$);
+  if n = d then raise exception 'world_pet_masil patch failed'; end if;
+  execute n;
+end $$;
+
 update public.world_app_meta set value = '20261219222000' where key = 'db_version';
