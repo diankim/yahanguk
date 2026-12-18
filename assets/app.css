@@ -6852,6 +6852,9 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .bt-pic > svg { height: 84px; }
 @media (max-width: 640px) { .bt-pic > svg { height: 60px; } }
 .foe .chips:empty { display: none; }
+.foe .bar.boss .bt-fx { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); display: inline-flex; gap: 2px; z-index: 1; } .bt-fx:empty { display: none; }
+.bt-state { display: flex; flex-wrap: nowrap; overflow: visible; align-items: center; gap: 5px; height: 24px; margin: 0; padding-bottom: 2px; }
+.foe .bar.boss .bt-fx .wfx, .bt-state .wfx { width: 18px; height: 18px; } .bt-state .wfx { width: 20px; height: 20px; } .wfx .ico { width: 13px; height: 13px; }
 .foe h2 .chip { vertical-align: middle; }
 .foe.has-bg { position: relative; overflow: hidden; }
 .foe.has-bg > :not(.pf-wellbg):not(.float-layer) { position: relative; z-index: 1; }

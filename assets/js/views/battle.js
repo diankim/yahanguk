@@ -1,5 +1,6 @@
 import { store, rpc, emit, nameOf, esc, icon, bar, $, $$, fmt, toast, friendlyError, openModal, spOf, JOBS, xpPct, xpGot, xpNote } from '../core.js';
 import { chip } from './common.js';
+import { fxBadge } from '../fxbadge.js';
 import { USABLE } from './item.js';
 import { baseOf, hqOf } from '../hq.js';
 import { GAMEDATA } from '../gamedata.js';
@@ -23,6 +24,9 @@ export const INTENT = {
 };
 export const SKILL = Object.fromEntries(Object.entries(GAMEDATA.jobSkills || {}).map(([k, v]) => [k, [v.name, v.desc]]));
 const FX = { airborne: '공중', harden: '껍질', barrier: '결계', mirror: '거울막', marked: '표식', stunned: '봉인됨', swarm: '무리', evade: '허상', thorns: '가시', broken: '방어 무너짐', pierce: '꿰뚫림', dazed: '무방비', weak: '공격 약화' };
+const FX_IC = { airborne: ['wind', 0, '공중에 떠 있어 근접 공격이 잘 닿지 않습니다'], harden: ['shield', 0, '껍질을 굳혀 받는 피해가 줄었습니다'], barrier: ['bubble', 0, '결계로 받는 피해를 막습니다'], mirror: ['spiral', 0, '다음 행동 한 번의 피해 일부를 되돌립니다'], swarm: ['oni', 0, '무리를 지어 덤빕니다'], evade: ['fog', 0, '허상으로 공격을 피하기 쉽습니다'], thorns: ['leaf', 0, '근접 공격하면 피해 일부가 되돌아옵니다'],
+  marked: ['crosshair', 1, '표식이 붙어 더 큰 피해를 받습니다'], stunned: ['chain', 1, '봉인되어 움직이지 못합니다'], broken: ['spark', 1, '방어가 무너져 더 큰 피해를 받습니다'], pierce: ['bolt', 1, '꿰뚫려 방어가 약해졌습니다'], dazed: ['hourglass', 1, '무방비 상태입니다'], weak: ['down', 1, '공격이 약해졌습니다'] };
+const fxIc = (ic, good, name, tip, n) => fxBadge(good ? 'good' : 'bad', icon(ic, 13), n || null, `${name} — ${tip}`);
 const RANK = { elite: ['정예', 'warn'], guardian: ['우두머리', 'bad'] };
 const ITEM_IDS = ['tonic', 'herbal_extract', 'herb', 'ward_talisman', 'rejuv_pill', 'grand_pill', 'spirit_tea', 'clear_spirit_pill', 'spirit_qi_pill', 'moonlight_essence', 'heavenly_dew'];
 export function trayList(inv, always = 0) {
@@ -85,13 +89,13 @@ function draw(fresh = []) {
   const ready = Number(b.pfx?.skill_ready || 0), turnNow = Number(b.turn || 0) + 1;
   const skillWait = Math.max(0, ready - turnNow);
   const medUsed = c.job_key === 'medic' && !!b.pfx?.med_used, skillCost = GAMEDATA.jobSkillCost?.[c.job_key] ?? 12;
-  const pf = b.pfx || {}, myChips = [pf.pshield > 0 ? chip(`보호막 ${pf.pshield}`, 'ok') : '', pf.zin > 0 ? chip(`산가지 진 ${pf.zin}턴`, 'ok') : ''].join('');
+  const pf = b.pfx || {}, myChips = [pf.pshield > 0 ? fxIc('bubble', 1, '보호막', `받는 피해를 ${pf.pshield}만큼 막아 줍니다`, pf.pshield) : '', pf.zin > 0 ? fxIc('knot', 1, '산가지 진', `받는 피해가 줄어듭니다(${pf.zin}턴 남음)`, pf.zin) : '', pf.bound ? fxIc('chain', 0, '붙잡힘', '요괴에게 붙잡혀 있습니다') : ''].join('');
+  const foeFx = Object.entries(b.fx || {}).filter(([k, v]) => v && FX[k]).map(([k]) => { const [ic, good, tip] = FX_IC[k] || ['spark', 0, '']; return fxIc(ic, good, FX[k], tip); }).join('');
   const log =(b.log || []).slice(-8);
   host.innerHTML = `
     <section class="battle">
       <div class="foe has-bg ${b.rank !== 'normal' ? 'rank-' + esc(b.rank) : ''}" id="foe">${sceneBg()}
-        <div class="chips">${Object.entries(b.fx || {}).filter(([, v]) => v).map(([k]) => chip(FX[k] || k, 'warn')).join('')}${b.pfx?.bound ? chip('붙잡힘', 'bad') : ''}</div>
-        <div class="pf-bosspic bt-pic" id="bt-pic"><div class="raid-hp"><div class="bar boss"><span style="width:${Math.max(0, Math.min(100, (Number(b.hp) || 0) / (b.max_hp || 1) * 100))}%"></span><i class="bar-name">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</i></div><b class="foe-hp">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: b.name, level: b.level, rank: b.rank, kindName: b.kind_name, type: w.type, job: c.job_key, infoId: 'mech-info' })}</b>${monsterPic(KIND_KEY[b.kind_name])}</div>
+        <div class="pf-bosspic bt-pic" id="bt-pic"><div class="raid-hp"><div class="bar boss"><span style="width:${Math.max(0, Math.min(100, (Number(b.hp) || 0) / (b.max_hp || 1) * 100))}%"></span><i class="bar-name">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</i><div class="bt-fx">${foeFx}</div></div><b class="foe-hp">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: b.name, level: b.level, rank: b.rank, kindName: b.kind_name, type: w.type, job: c.job_key, infoId: 'mech-info' })}</b>${monsterPic(KIND_KEY[b.kind_name])}</div>
         ${intentHtml(intent)}
         <div class="float-layer" id="foe-float"></div>
       </div>
@@ -101,8 +105,7 @@ function draw(fresh = []) {
           <div class="vital"><span>정신</span><b>${c.mental}</b>${bar(c.mental, 100, 'mp')}</div>
           <div class="vital"><span>${spOf()[0]}</span><b>${c.spiritual_power}</b>${bar(c.spiritual_power, 100, spOf()[1])}</div>
         </div>
-        ${myChips ? `<div class="chips me-chips">${myChips}</div>` : ''}
-        <p class="weapon-line">${icon('sword', 14)} ${esc(w.name)} · ${STYLE[w.type] || '근접'} 공격 ${(data.gear_warn || []).filter(g => g.slot === 'weapon' || g.slot === 'armor').map(g => chip(`${g.slot === 'weapon' ? '무기' : '방어구'} ${g.dur > 0 ? '닳음' : '부서짐'}`, 'bad')).join('')}${w.type === 'magic' ? ' <small class="muted">술법은 영력 3을 씁니다</small>' : (w.type || 'melee') === 'melee' ? ' <small class="muted">근접 공격은 기력 2를 씁니다</small>' : ''}</p>
+        <p class="bt-state">${myChips}${(data.gear_warn || []).filter(g => g.slot === 'weapon' || g.slot === 'armor').map(g => fxIc('wrench', 0, `${g.slot === 'weapon' ? '무기' : '방어구'} ${g.dur > 0 ? '닳음' : '부서짐'}`, g.dur > 0 ? '내구도가 적어 성능이 떨어집니다' : '부서져 효과가 없습니다')).join('')}</p>
         ${c.job_key === 'tamer' ? `<p class="weapon-line pet-line">${icon('heart', 14)} ${b.pet ? `${esc(b.pet.name)} · ${esc(b.pet.grp_name || '')} · 힘 ${petPow(b.pet)}% <small class="muted">공격하는 차례마다 한 번 덧붙어 싸웁니다</small>` : '<span class="bad-text">데리고 다니는 동무가 없습니다</span> <small class="muted">별채 › 동무 도감에서 「데리고 다니기」</small>'}</p>` : ''}
         <div class="float-layer" id="me-float"></div>
       </div>

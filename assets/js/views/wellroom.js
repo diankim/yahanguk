@@ -1,5 +1,6 @@
 import { esc, icon } from '../core.js';
 import { WELL } from '../rules.js';
+import { glyph, fxBadge } from '../fxbadge.js';
 
 const R = WELL.rules;
 
@@ -365,8 +366,6 @@ const FX_GLYPH = {
   might: 'M13 2L5 13h6l-1 9 8-11h-6z',
   steel: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v8M8 12h8'
 };
-const glyph = (d, sz = 13) => `<svg class="wfx-g" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const fxBadge = (cls, g, n, tip) => `<span class="wfx ${cls}" data-tip="${esc(tip)}">${g}${n != null ? `<i>${n}</i>` : ''}</span>`;
 export function wellFx(m, floor) {
   if (!m) return '';
   const R = WELL.rules || {}, T = R.tools || {}, bad = [], good = [];
