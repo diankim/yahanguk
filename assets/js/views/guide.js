@@ -6,7 +6,7 @@ import { MAJOR_FACTIONS } from './common.js';
 import { bindSearch } from './itempick.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
-import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE, WELL, DICE, HOUSE_MOVE, BEAST } from '../rules.js';
+import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE, WELL, DICE, HOUSE_MOVE, BEAST, ROOM_LIGHT_TEXT } from '../rules.js';
 import { FOCUS, QUEST_CAP, WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, BOT, MERIT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
@@ -2229,6 +2229,8 @@ const S = [
           <li>넓히는 재료는 가방에서 먼저, 모자라면 창고에서 꺼내 씁니다.</li>
           <li>내 모습은 「방 쓰임」에서 고른 방에서 지냅니다. 별채 동무는 동무마다 머무는 방이 따로이고, 다른 방에 있는 동무 칸의 「이 방으로」로 데려옵니다.</li></ul></li>
     </ul>
+    <h4>${esc(ROOM_LIGHT_TEXT.name)}</h4>
+    <p>${esc(ROOM_LIGHT_TEXT.tip)}</p>
     ${houseRoomsHtml()}
     <h4>꾸미기</h4>
     <ul>
