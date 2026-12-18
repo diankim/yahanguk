@@ -19,7 +19,7 @@ begin
   d := pg_temp.yh_sub(d, $q$gwn text;$q$, $q$gwn text; aix int;$q$, 1);
   d := pg_temp.yh_sub(d, $q$'adds', (select jsonb_agg(jsonb_build_object('name', x ->> 'name', 'h', greatest(0, (x ->> 'h')::int), 'hp', (x ->> 'hp')::int)) from jsonb_array_elements(coalesce(w -> 'adds' -> 'list', '[]'::jsonb)) x),$q$,
     $q$'adds', (select jsonb_agg(jsonb_build_object('id', coalesce((x ->> 'id')::int, o::int), 'name', x ->> 'name', 'h', greatest(0, (x ->> 'h')::int), 'hp', (x ->> 'hp')::int,
-          'aim', coalesce(coalesce((x ->> 'id')::int, o::int) = (mw ->> 'aim')::int, false)) order by o) from jsonb_array_elements(coalesce(w -> 'adds' -> 'list', '[]'::jsonb)) with ordinality z(x, o)),
+          'aim', coalesce(coalesce((x ->> 'id')::int, o::int) = (mw ->> 'aim')::int, false), 'kind', x ->> 'kind') order by o) from jsonb_array_elements(coalesce(w -> 'adds' -> 'list', '[]'::jsonb)) with ordinality z(x, o)),
         'adds_kind', w -> 'adds' ->> 'kind',
         'adds_left', case when w ? 'adds' and w -> 'adds' ->> 'kind' <> 'lure' then greatest(0, (ru -> 'adds' ->> 'limit')::int - coalesce((w -> 'adds' ->> 'age')::int, 0)) end,$q$, 1);
   d := pg_temp.yh_sub(d, $q$jsonb_agg(jsonb_build_object('name', ru -> 'adds' ->> 'boss_name',$q$, $q$jsonb_agg(jsonb_build_object('id', g, 'name', ru -> 'adds' ->> 'boss_name',$q$, 1);
@@ -43,8 +43,8 @@ begin
   execute d;
 
   d := pg_get_functiondef('public.world_well_floor(uuid, text, jsonb)'::regprocedure);
-  d := pg_temp.yh_sub(d, $q$jsonb_agg(jsonb_build_object('name', q.monster_name,$q$, $q$jsonb_agg(jsonb_build_object('id', q.rn, 'name', q.monster_name,$q$, 1);
-  d := pg_temp.yh_sub(d, $q$(select x.monster_name from public.world_region_monsters x where abs$q$, $q$(select x.monster_name, row_number() over () rn from public.world_region_monsters x where abs$q$, 1);
+  d := pg_temp.yh_sub(d, $q$jsonb_agg(jsonb_build_object('name', q.monster_name,$q$, $q$jsonb_agg(jsonb_build_object('id', q.rn, 'kind', q.kind, 'name', q.monster_name,$q$, 1);
+  d := pg_temp.yh_sub(d, $q$(select x.monster_name from public.world_region_monsters x where abs$q$, $q$(select x.monster_name, x.kind, row_number() over () rn from public.world_region_monsters x where abs$q$, 1);
   execute d;
 
   d := pg_get_functiondef('public.world_well_act(text, jsonb)'::regprocedure);

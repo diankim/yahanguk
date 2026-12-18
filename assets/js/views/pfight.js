@@ -213,7 +213,7 @@ function addsHtml(w, kind) {
   const tip = `${lure ? WELL.addsLure(list.length) : WELL.addsHead(list.length, w.adds_left)}\n${lure ? WELL.addsLureTip : WELL.addsTip}`;
   const one = x => `<button type="button" class="pf-add ${aimOf(w, x) ? 'aim' : ''}" data-wladd="${x.id}" aria-pressed="${aimOf(w, x)}" data-tip="${esc(tip)}">
     <span class="bar pf-add-hp"><span style="width:${Math.max(0, Math.min(100, x.h / Math.max(1, x.hp) * 100))}%"></span><em>${fmt.num(x.h)}/${fmt.num(x.hp)}</em></span>
-    <b>${esc(x.name)}${!lure && w.adds_left != null ? `<i>${w.adds_left}R</i>` : ''}</b>${monsterPic(kind)}</button>`;
+    <b>${esc(x.name)}${!lure && w.adds_left != null ? `<i>${w.adds_left}R</i>` : ''}</b>${monsterPic(x.kind || kind)}</button>`;
   return `<div class="pf-adds l">${list.filter((x, i) => i % 2 === 0).map(one).join('')}</div><div class="pf-adds r">${list.filter((x, i) => i % 2 === 1).map(one).join('')}</div>`;
 }
 
