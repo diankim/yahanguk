@@ -20,6 +20,7 @@ const keepBtn = (x, book) => {
   const has = (book?.mine || []).some(d => String(d.o ?? d.id) === String(o) || String(d.id) === String(o));
   return has ? `<span class="chip small">${icon('check', 12)} 그림첩에 있음</span>` : `<button type="button" class="btn small" data-lt-keep="${x.id}" title="${esc(LANTERN.keepTip)}"${drawHave() ? '' : ' disabled'}>${icon('chest', 14)}<span>그림첩에 담기 · 도안 1장</span></button>`;
 };
+const artHideBtn = x => x.art?.o && !x.removed ? `<button type="button" class="btn small ghost" data-lt-arthide="${x.id}" title="${esc(LANTERN.artHideTip)}">그림 숨기기</button>` : '';
 const drawHave = () => Number(store.character?.inventory?.[LANTERN.drawItem] || 0);
 function newDrawing(st, onPick) {
   drawingBook().then(b => openEditor({ s: 'N', ...lanternStart() }, b.rules, r => { if (r?.mine) st.book = r; if (r?.saved) onPick(['d:' + r.saved, 'red']); })).catch(e => toast(e.message, 'error'));
@@ -87,6 +88,10 @@ export async function openLantern() {
         if (st.v) { st.v.caught = (st.v.caught || []).filter(x => Number(x.id) !== id); st.v.replies = (st.v.replies || []).filter(x => Number(x.id) !== id); }
         draw(); return r;
       });
+    });
+    $$('[data-lt-arthide]', box).forEach(b => b.onclick = async () => {
+      if (!(await ask(LANTERN.artHideAsk, { title: '등불 그림 숨기기', ok: '숨기기' }))) return;
+      guard(b, async () => { const r = await rpc('world_lantern_art_hide', { p_id: Number(b.dataset.ltArthide) }); await read(); return r; });
     });
     $$('[data-lt-report]', box).forEach(b => b.onclick = () => openReport(Number(b.dataset.ltReport), read));
   }
@@ -164,7 +169,7 @@ function caughtCard(x, v, book) {
       <p class="lt-text${full.removed ? ' muted' : ''}">${esc(full.removed ? LANTERN.removed : full.body || '')}</p>
       <p class="muted small">${esc(full.from || '')}에서 띄움${full.where ? ` · ${esc(full.where)}에서 건짐` : ''} · ${esc(fmt.ago(full.caught_at || full.at))}</p>
       ${full.my_reply ? `<div class="lt-reply mine">${lanternSvg(full.my_reply.shape, full.my_reply.color, { size: 22, water: false, still: true, art: full.my_reply.art })}<span><b>내 답등</b> ${esc(full.my_reply.removed ? LANTERN.removed : full.my_reply.body || '')}</span></div>` : ''}
-      ${`<div class="lt-acts">${full.can_reply ? `<button type="button" class="btn small" data-lt-reply="${full.id}" data-here="답등 띄우기" ${!here || sendLeft <= 0 ? 'disabled' : ''} title="${esc(!here ? '항구 물가에서 띄울 수 있습니다' : sendLeft <= 0 ? '오늘은 모두 띄웠습니다' : LANTERN.replyNote)}">${icon('lantern', 14)}<span>답등 띄우기</span></button>` : ''}${keepBtn(full, book)}<button type="button" class="btn small ghost" data-lt-hide="${full.id}">숨기기</button></div>`}
+      ${`<div class="lt-acts">${full.can_reply ? `<button type="button" class="btn small" data-lt-reply="${full.id}" data-here="답등 띄우기" ${!here || sendLeft <= 0 ? 'disabled' : ''} title="${esc(!here ? '항구 물가에서 띄울 수 있습니다' : sendLeft <= 0 ? '오늘은 모두 띄웠습니다' : LANTERN.replyNote)}">${icon('lantern', 14)}<span>답등 띄우기</span></button>` : ''}${keepBtn(full, book)}${artHideBtn(full)}<button type="button" class="btn small ghost" data-lt-hide="${full.id}">숨기기</button></div>`}
     </div></article>`;
 }
 
@@ -181,7 +186,7 @@ function replyCard(r, book) {
     <div class="lt-item-main">
       <p class="lt-text${r.removed ? ' muted' : ''}"><b class="lt-tag">답등</b> ${esc(r.removed ? LANTERN.removed : r.body || '')}</p>
       <p class="muted small">${esc(r.from || '')}에서 띄움 · ${esc(fmt.ago(r.at))}${r.to ? ` · 「${esc(r.to)}」에 닿음` : ''}</p>
-      <div class="lt-acts">${keepBtn(r, book)}<button type="button" class="btn small ghost" data-lt-hide="${r.id}">숨기기</button></div>
+      <div class="lt-acts">${keepBtn(r, book)}${artHideBtn(r)}<button type="button" class="btn small ghost" data-lt-hide="${r.id}">숨기기</button></div>
     </div></article>`;
 }
 

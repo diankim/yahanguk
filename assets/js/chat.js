@@ -88,6 +88,7 @@ export function mountChat(colEl, fabEl) {
   on('changed', ({ name }) => { if (away) return; if (hit('chatParty', name)) { partyLoaded = false; setTimeout(syncPartySub, 300); } if (hit('chatRooms', name)) load(); if (hit('chatBlocks', name)) loadBlocks().then(draw); });
   subscribeCircles();
   syncPartySub();
+  setInterval(partyBgTick, 20000);
   on('character', () => { if (!away) subscribe(); });
   on('beastIn', r => setBeastIn(r));
   if (store.hud?.beast_in) setBeastIn(store.hud.beast_in);
@@ -317,6 +318,15 @@ function onPartyMsg(m) {
   if (sheetClosed || tab !== 'party') window.dispatchEvent(new CustomEvent('yh-sfx', { detail: 'chime' }));
   if (sheetClosed) { unread++; badge(); }
 }
+let partyBgAt = null;
+function partyBgTick() {
+  if (document.hidden || away || partyLive || tab === 'party' || !partySubId) { if (!partySubId) partyBgAt = null; return; }
+  rpc('world_party_chat_snapshot').then(s => {
+    const list = s?.messages || [], top = list.reduce((a, m) => m.created_at > a ? m.created_at : a, '');
+    if (partyBgAt != null) list.filter(m => m.created_at > partyBgAt).forEach(partyOnce);
+    if (top && (partyBgAt == null || top > partyBgAt)) partyBgAt = top; else if (partyBgAt == null) partyBgAt = '';
+  }).catch(() => {});
+}
 function paintPartyDot() { $('.chat-tabs [data-tab="party"]', panel)?.classList.toggle('has-dot', partyNew && tab !== 'party'); }
 const circleTopics = () => away ? [] : circles().map(c => `circle:${c.circle_id}`);
 function subscribeCircles() {
@@ -415,7 +425,7 @@ function addMsg(m) {
   if (sheetClosed && m.sender_id !== store.user?.id && !blocked.has(m.sender_id)) { unread++; badge(); }
 }
 async function loadParty() {
-  try { const s = await rpc('world_party_chat_snapshot'); partyMsgs = s?.messages || []; store.partyId = s?.party_id || null; partyLoaded = true; draw(); }
+  try { const s = await rpc('world_party_chat_snapshot'); partyMsgs = s?.messages || []; partyMsgs.forEach(m => { if (m.created_at && (partyBgAt == null || m.created_at > partyBgAt)) partyBgAt = m.created_at; }); store.partyId = s?.party_id || null; partyLoaded = true; draw(); }
   catch (e) { drawError(friendlyError(e)); }
 }
 
