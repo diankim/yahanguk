@@ -19,7 +19,8 @@ import { kinLook, kinFace, kinTalk, kinGreet, kinWear, kinRoom, kinGift } from '
 import { KIN } from '../rules.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { loadBond } from '../bond.js';
-import { BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL, STORE_KINDS, storeKindOf, HOUSE_MOVE, PET_CLIMB } from '../rules.js';
+import { BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL, STORE_KINDS, storeKindOf, HOUSE_MOVE, PET_CLIMB, ROOM_LIGHT_TEXT } from '../rules.js';
+import { ROOM_LIGHT } from '../housing/roomlight.js';
 import { furnPic } from '../housing/thumbs.js';
 import { yardDefs, yardEnv, paintYard, paintIndoor } from '../housing/yardscene.js';
 
@@ -176,7 +177,7 @@ function draw() {
       <p class="muted small">발걸음 오늘 ${snap.visits_today} · 전체 ${snap.visits_total} · 대문 ${esc(GATE.find(g => g[0] === snap.gate)?.[1] || '')}${snap.yard_env?.site_name ? ` · 자리 ${esc(snap.yard_env.site_name)}` : ''}</p></div>
     <div class="head-actions">${can ? `<button class="btn small ${editing ? 'primary' : ''}" id="hs-edit" ${edBlock && !editing ? 'disabled' : ''} title="${esc(edBlock || '가구를 놓고 옮깁니다')}">${icon('hammer', 15)} ${editing ? '꾸미는 중' : '꾸미기'}</button>` : ''}
       ${can ? `<button class="btn small" id="hs-book">${icon('palette', 15)} 그림첩</button><button class="btn small" id="hs-furn">${icon('hammer', 15)} 가구 도안</button>` : ''}<a class="btn small" id="hs-garden" href="#/garden${ownerArg ? '/' + esc(ownerArg) : ''}">${icon('leaf', 15)} 뒤뜰 밭</a>${me ? `<button class="btn small" id="hs-store">${icon('chest', 15)} 곳간</button><button class="btn small" id="hs-pets">${icon('heart', 15)} 동무</button><button class="btn small" id="hs-portrait">${icon('scroll', 15)} 초상 화첩</button>` : ''}</div></div>
-    ${roomBar()}`}
+    ${roomBar()}${lightRow(can)}`}
     ${can && edBlock && !editing ? `<p class="muted small hs-why">${esc(edBlock)}</p>` : ''}
     <div class="hs-wrap ${editing ? 'editing' : ''}">
       <div class="hs-stage"><div class="frame-c"><i></i><i></i><i></i><i></i></div>${zoomable() ? `<div class="hs-yv" id="hs-yv"><canvas id="hs-cv" aria-label="${esc(snap.owner_name)}의 ${isYard() ? '마당' : '별채'}"></canvas><div class="hs-zoom"><button type="button" class="icon-btn" data-yz="in" aria-label="크게" title="크게">${icon('plus', 16)}</button><button type="button" class="icon-btn" data-yz="out" aria-label="작게" title="작게">${icon('minus', 16)}</button><button type="button" class="icon-btn" data-yz="fit" aria-label="처음 배율" title="처음 배율">${icon('refresh', 16)}</button></div></div>` : `<canvas id="hs-cv" aria-label="${esc(snap.owner_name)}의 별채"></canvas>`}${editing ? toolbar() : ''}${editing || !designRows().length ? '' : reportFlag('data-hrep', '도안 제보')}</div>
@@ -200,6 +201,22 @@ function cabinFoot() {
   const me = snap.role === 'owner';
   const gate = me ? `<p class="muted small">객실 공개 ${helpQ(CABIN.gateTip, '객실 공개')}</p><div class="chips">${(CABIN.gates || []).map(([k, l, d]) => `<button class="chip-btn ${(snap.gate || 'party') === k ? 'on' : ''}" data-cgate="${k}" title="${esc(d)}">${esc(l)}</button>`).join('')}</div>` : '';
   return panel(HEAD_NAME(), `${gate}<p class="muted small">${esc(CABIN.nextLine(snap.next))}</p><p class="muted small">${esc(me ? CABIN.editTip : CABIN.viewTip)}</p>`, { ico: 'ship' });
+}
+const lightOf = r => snap?.lights?.[r] ?? ROOM_LIGHT.def;
+const lampHere = () => (state?.items || []).some(i => FUR[i.k]?.glow);
+function lightRow(can) {
+  if (!can || cabin || isYard()) return '';
+  const v = lightOf(cur);
+  return `<div class="hs-light"><label for="hs-light">${esc(ROOM_LIGHT_TEXT.name)} ${helpQ(ROOM_LIGHT_TEXT.tip, ROOM_LIGHT_TEXT.name)}</label><input type="range" id="hs-light" min="0" max="100" step="5" value="${v}"><small id="hs-light-v">${esc(ROOM_LIGHT_TEXT.pct(v))}</small>${lampHere() ? '' : `<small class="muted">${esc(ROOM_LIGHT_TEXT.noLamp)}</small>`}</div>`;
+}
+let lightT = null;
+function bindLight() {
+  const r = $('#hs-light'); if (!r) return;
+  r.addEventListener('input', () => { const v = Number(r.value); snap.lights = { ...(snap.lights || {}), [cur]: v }; const t = $('#hs-light-v'); if (t) t.textContent = ROOM_LIGHT_TEXT.pct(v); paint(); });
+  r.addEventListener('change', () => {
+    const room = cur, v = Number(r.value); clearTimeout(lightT);
+    lightT = setTimeout(async () => { try { const res = await rpc('world_housing_light', { p_room: room, p_val: v }); if (res?.lights) snap.lights = res.lights; } catch (e) { toast(e.message, 'error'); } }, 400);
+  });
 }
 function roomBar() {
   const rs = roomsOf(), me = snap.role === 'owner';
@@ -340,7 +357,8 @@ function paint() {
       g.putImageData(room.render(state, { sel, bad: false, bg: /^#[0-9a-f]{6}$/i.test(bg) ? bg : '#1b1d24', pets: drawn, drawings: snap.drawings || {}, well: wellOf(), env, anim: performance.now() }), 0, 0);
     } else {
       const ye = snap.yard_env || env || {}, { phase, wx, land } = yardEnv(ye);
-      g.putImageData(paintIndoor(room.W, room.H, room.N, room.O.y, () => room.render(state, { sel, bad: false, bg: '#010203', pets: drawn, drawings: snap.drawings || {}, well: wellOf(), env, anim: performance.now() }), { phase, wx, ex, land }), 0, 0);
+      const ie = { phase: ye.phase, weather: ye.weather };
+      g.putImageData(paintIndoor(room.W, room.H, room.N, room.O.y, () => room.render(state, { sel, bad: false, bg: '#010203', pets: drawn, drawings: snap.drawings || {}, well: wellOf(), env: ie, anim: performance.now(), glowSep: true }), { phase, wx, ex, land, light: { room, level: lightOf(cur), state } }), 0, 0);
     }
   }
   if (pick && hover) { g.save(); g.translate(ex, 0); ghost(g); g.restore(); }
@@ -553,6 +571,7 @@ function guestbook() {
 
 function bind() {
   $$('[data-hrep]', el).forEach(b => b.addEventListener('click', () => pickReport(designRows().map(w => ({ label: `${w.who}의 ${w.name} 도안`, run: () => openDesignReport(Number(w.id), reload) })))));
+  bindLight();
   $('#hs-edit')?.addEventListener('click', () => { if (editing && dirty) return; editing = !editing; pick = null; sel = null; draw(); });
   $('#hs-done')?.addEventListener('click', async () => {
     if (dirty && !(await ask('저장하지 않은 배치가 있습니다. 버리고 닫을까요?', { title: '꾸미기 닫기', ok: '버리고 닫기', danger: true }))) return;

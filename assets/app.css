@@ -6870,3 +6870,7 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .intent .it-tgt { font-weight: 600; color: var(--muted); }
 .raid-wrap .pf-bosspic > .raid-hp { width: min(100%, 460px) !important; align-self: center; }
 :root[data-tone="light"] .raid-wrap .pf-add .bar.pf-add-hp > em { color: #f1ece2 !important; background: none; -webkit-background-clip: border-box; background-clip: border-box; }
+.hs-light { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 6px; font-size: calc(13px * var(--fz, 1)); }
+.hs-light label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.hs-light input[type=range] { flex: 1 1 140px; max-width: 240px; min-width: 120px; accent-color: var(--gold, #d9b45a); }
+.hs-light #hs-light-v { min-width: 4em; }
