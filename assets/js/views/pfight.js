@@ -139,6 +139,7 @@ function draw() {
         ${fight && !playing ? turnHtml : ''}
         ${fight ? '' : `<div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div>`}
         ${fight ? `<div class="pf-bosspic ${s.well?.boss || s.rank === 'guardian' ? 'big' : ''}"><div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: s.monster || '파수꾼', level: s.level, rank: s.rank, kindName: GAMEDATA.kinds?.[s.kind], type: myWeaponStyle(), job: c.job_key })}</b>${monsterPic(s.kind)}</div>` : ''}
+        ${fight && s.well && (s.well.adds || []).length ? addsHtml(s.well, s.kind) : ''}
         ${fight ? `<div class="foe-moves ${s.well?.gm ? 'with-gm' : ''}">${intentHtml(intent, tgt?.name || '', s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)')}${s.well ? gmHtml(s.well) : ''}</div>` : ''}
         ${s.well && !ended() && !playing ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
@@ -205,12 +206,22 @@ function wellBg(s) {
   return `<div class="pf-wellbg" aria-hidden="true" inert>${roomHtml(room, {}).replace(/<div class="wr-chips[\s\S]*?<\/div>/, '')}</div>`;
 }
 
+let aimWant = null;
+const aimOf = (w, x) => aimWant && Date.now() - aimWant.at < 4000 ? aimWant.id === x.id : !!x.aim;
+
+function addsHtml(w, kind) {
+  const lure = w.adds_kind === 'lure', list = w.adds || [];
+  const head = lure ? WELL.addsLure(list.length) : WELL.addsHead(list.length, w.adds_left);
+  return `<div class="wl-adds-box ${lure ? 'lure' : ''}"><p class="wl-adds-head">${icon('bolt', 14)}<b>${esc(head)}</b><span class="muted">${esc(lure ? WELL.addsLureTip : WELL.addsTip)}</span></p>
+    <div class="wl-adds-row">${list.map(x => `<button type="button" class="wl-add ${aimOf(w, x) ? 'aim' : ''}" data-wladd="${x.id}" aria-pressed="${aimOf(w, x)}" title="${esc(x.name)}">
+      <span class="wl-add-pic">${monsterPic(kind)}</span><b>${esc(x.name)}</b><span class="bar wl-add-hp"><span style="width:${Math.max(0, Math.min(100, x.h / Math.max(1, x.hp) * 100))}%"></span></span><small>${fmt.num(x.h)} / ${fmt.num(x.hp)}</small></button>`).join('')}</div></div>`;
+}
+
 function wellBand(w) {
   const cap = w.curse_cap || 3, cn = w.cursed || 0;
   return `<div class="wl-band"><div class="wl-bhead">${icon('compass', 14)}<span>깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''}</span><span data-tip="우물 기운">${icon('spark', 12)}${w.aura}</span>${w.stance ? `<span data-tip="${esc(`${w.stance.name} · ${WELL.stanceFx(w.stance)}\n${WELL.stancePick}`)}">${icon('shield', 12)}${esc(w.stance.name)}</span>` : ''}<span class="${cn >= cap - 1 ? 'bad' : ''}" data-tip="${esc(`${WELL.curseCap}\n${WELL.curseClear}`)}">${icon('bolt', 12)}${esc(WELL.curseLine(cn, cap))}</span>${w.grow ? `<span class="bad" data-tip="${esc(WELL.grow)}">${icon('flame', 12)}${esc(WELL.growLine(w.grow))}</span>` : ''}<a href="#/well/${esc(w.run)}">우물 보기</a></div>
     ${(w.mechs || []).length || (w.tangles || []).length ? `<div class="wr-chips static">${(w.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}</span>`).join('')}${(w.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`).join('')}</div>` : ''}
     ${(w.due || []).map(d => `<p class="wl-due">${icon('bolt', 14)}<span>${esc(d.text)}</span></p>`).join('')}
-    ${(w.adds || []).length ? `<p class="wl-adds">${icon('bolt', 14)}<span>${(w.adds || []).map(x => `${esc(x.name)} ${x.h}/${x.hp}`).join(' · ')}</span></p>` : ''}
     ${boundOf(w.cur) ? boundLine(boundOf(w.cur)) : ''}<div class="wr-hand-row ${boundOf(w.cur) ? 'bound' : ''}">${handGroups(w.hand).map(({ t, n }) => toolCard(t, 'wlu', { n, off: t.used || !!boundOf(w.cur), tag: w.arm?.[t.k] ? '준비됨' : '' })).join('')}
 </div></div>`;
 }
@@ -241,6 +252,13 @@ function bind() {
   const wl = (k, arg = {}) => async () => { await rpc('world_well_act', { p_act: k, p_arg: { run: snap.well.run, ...arg } }); return rpc('world_pfight_snapshot', { p_fight: fid }); };
   $$('[data-wlu]', el).forEach(x => x.onclick = () => run(x, wl('use', { tool: x.dataset.wlu })));
   $$('[data-wlsp]', el).forEach(x => x.onclick = () => run(x, wl('call', { k: x.dataset.wlsp })));
+  $$('[data-wladd]', el).forEach(x => x.onclick = async () => {
+    const id = Number(x.dataset.wladd), on = !x.classList.contains('aim');
+    aimWant = { id: on ? id : -1, at: Date.now() };
+    $$('[data-wladd]', el).forEach(y => { const m = on && Number(y.dataset.wladd) === id; y.classList.toggle('aim', m); y.setAttribute('aria-pressed', m); });
+    try { await rpc('world_well_act', { p_act: 'aim', p_arg: { run: snap.well.run, id: on ? id : null } }); }
+    catch (e) { aimWant = null; toast(e.message || String(e), 'error'); }
+  });
   const b = $('#pf-begin', el); if (b) b.onclick = () => run(b, () => rpc('world_pfight_begin', { p_fight: fid }));
   const j = $('#pf-join', el); if (j) j.onclick = () => run(j, async () => { const { staminaRetry } = await import('./item.js'); await staminaRetry(() => rpc('world_pfight_join', { p_fight: fid })); return rpc('world_pfight_snapshot', { p_fight: fid }); });
   $$('[data-pf]', el).forEach(x => x.onclick = () => run(x, () => rpc('world_pfight_act', { p_fight: fid, p_action: x.dataset.pf, p_item: null })));

@@ -6665,7 +6665,20 @@ body.fight-full:not(.cols-swap) .raid-wrap.playing.hud .hud-meter, body.fight-fu
   .raid-wrap.playing .raid-members > .panel-body:has(> .mo-anchor) { padding-bottom: 24px !important; }
 }
 .wl-due { display: flex; align-items: center; gap: 6px; margin: 6px 0; padding: 5px 8px; border: 2px solid var(--gold); color: var(--gold); font-weight: 600; font-size: 13px; }
-.wl-adds { display: flex; align-items: center; gap: 6px; margin: 6px 0; padding: 4px 8px; border: 1px solid var(--line); font-size: 12.5px; }
+.wl-adds-box { position: relative; z-index: 1; display: grid; gap: 6px; margin: 6px 0; padding: 6px 8px; border: 1px solid var(--bad); background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.wl-adds-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; font-size: calc(12.5px * var(--fz, 1)); }
+.wl-adds-head b { color: var(--bad); }
+.wl-adds-head .muted { font-size: calc(11px * var(--fz, 1)); }
+.wl-adds-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.wl-add { display: grid; justify-items: center; gap: 2px; padding: 4px 4px 5px; border: 2px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; font: inherit; }
+.wl-add:hover { border-color: color-mix(in srgb, #e8c33a 55%, var(--line)); }
+.wl-add.aim { border-color: #e8c33a; box-shadow: 0 0 0 1px #e8c33a; }
+.wl-add-pic { display: block; width: 34px; height: 34px; }
+.wl-add-pic svg { width: 100%; height: 100%; }
+.wl-add b { font-size: calc(11.5px * var(--fz, 1)); }
+.wl-add small { font-size: calc(10.5px * var(--fz, 1)); color: var(--muted); }
+.wl-add-hp { width: 100%; height: 5px; }
+.wl-add-hp > span { background: var(--bad); }
 .wr-chip.fx.good { border-color: var(--ok); color: var(--ok); } .wr-chip.fx.bad { border-color: var(--bad); color: var(--bad); }
 .wr-gname { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: calc(11px * var(--fz, 1)); line-height: 1.2; pointer-events: none; }
 .wr-gname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; } .wr-gname small { font-weight: 700; }
