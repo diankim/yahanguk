@@ -1,6 +1,6 @@
 import { rpc, act, store, on, esc, icon, $, $$, toast, guard, ask, openModal, openLayer, closeModal, nameOf, GRADES, userScrolledSince } from '../core.js';
 import { messDust } from '../hud.js';
-import { loading, errorBox, panel, catItem, foldPanel, loadPrices, catalogList } from './common.js';
+import { loading, errorBox, panel, catItem, foldPanel, foldOpen, loadPrices, catalogList } from './common.js';
 import { listFilterHtml, bindListFilter, qtyHtml, bindQty, qtyOf, openItemPick, pickRows } from './itempick.js';
 import { giveable } from './services.js';
 import { makeRoom, TW, TH, WALLH, ZU, PAD, fishIcon } from '../housing/render.js';
@@ -933,8 +933,8 @@ async function openPets(keepY = 0) {
     const out = (m.out || []).map(o => `<li><span>${pic(o.pet)}<b>${esc(nm(o.pet))}</b> <small class="muted">${esc(o.back ? MASIL.back(o.home || '') : MASIL.out(o.home || '', tm(o.until)))}</small></span></li>`).join('');
     const send = [...(prof && !placed.includes(prof) ? [prof] : []), ...placed].map(id => `<li><span>${pic(id)}<b>${esc(nm(id))}</b></span><button class="btn small" data-masil-send="${esc(id)}" data-here="마실 보내기" ${m.left > 0 ? '' : 'disabled'}>마실 보내기</button></li>`).join('');
     const notes = (m.notes || []).map(n => `<li><span>${pic(n.pet)}<span><b>${esc(nm(n.pet))}</b> <small class="muted">${esc(tm(n.at))}</small><br><small>${esc(n.note || '')}</small></span></span></li>`).join('');
-    return `<h4>${esc(MASIL.title)} ${helpQ(MASIL.help, MASIL.title)} <small class="muted">${esc(MASIL.left(m.left))} · ${esc(MASIL.book(m.book))}</small></h4>
-      ${out ? `<ul class="hs-list">${out}</ul>` : ''}${send ? `<ul class="hs-list">${send}</ul>` : ''}${notes ? `<ul class="hs-list masil-notes">${notes}</ul>` : ''}`;
+    return `<details class="fold f-fold masil-fold" data-fold="pet-masil" ${foldOpen('pet-masil') ? 'open' : ''}><summary>${esc(MASIL.title)} ${helpQ(MASIL.help, MASIL.title)} <small class="muted">${esc(MASIL.left(m.left))} · ${esc(MASIL.book(m.book))}</small></summary>
+      ${out ? `<ul class="hs-list masil-list">${out}</ul>` : ''}${send ? `<ul class="hs-list masil-list">${send}</ul>` : ''}${notes ? `<ul class="hs-list masil-list masil-notes">${notes}</ul>` : ''}</details>`;
   };
   const parts = () => ({ help: helpHtml(), slots: slotsHtml(), masil: masilHtml(), bag: bagHtml(), head: headHtml() });
   const pf = { cat: 'all', q: '' };

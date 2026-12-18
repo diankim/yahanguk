@@ -3365,6 +3365,8 @@ details.po-fold > summary h2 small { font-weight: 500; margin-left: 2px; min-wid
 .hs-req { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
 .hs-req li.ok { color: var(--ok); } .hs-req li.no { color: var(--bad); }
 .hs-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.masil-list li img:first-child { flex: none; width: 56px; height: 44px; object-fit: scale-down; object-position: center; image-rendering: pixelated; }
+.masil-fold > summary { font-size: calc(15px * var(--fz, 1)); }
 .hs-token { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; padding: 6px 8px; border-radius: var(--r-sm); border: var(--bw, 1px) solid var(--line); background: var(--surface-2); }
 .hs-token > span { display: inline-flex; align-items: center; gap: 4px; }
 .hs-list li { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
