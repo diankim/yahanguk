@@ -925,7 +925,7 @@ async function openPets(keepY = 0) {
   };
   const findOf = s => { const m = mine.get(s.id); return [s.name, m?.nick, KINDS[PETS[s.id]?.kind], GRADE[s.grade]].filter(Boolean).join(' ').toLowerCase(); };
   const cardHtml = s => { const m = mine.get(s.id), kind = KINDS[PETS[s.id]?.kind] || ''; return `<div class="pet-card g${s.grade} ${m ? '' : 'locked'}" data-psc="${esc(s.id)}" data-mk-cat="${m ? 'mine' : 'locked'}" data-mk-name="${esc(findOf(s))}">
-      <span class="pet-face" data-tip="${esc(`${s.name}${kind ? ` · ${kind}` : ''} — ${PETS[s.id]?.desc || ''}`)}"><img src="${petImage(s.id, m?.adult, { dark: !m, scale: 3, skin: m?.skin })}" alt=""><b>${esc(m?.nick || s.name)}</b></span><small>${kind ? `<i class="pet-kind">${esc(kind)}</i>` : ''}${GRADE[s.grade]}${m ? ` · 친밀도 ${m.affinity}` : ''}</small>
+      <span class="pet-face" data-tip="${esc(`${s.name}${kind ? ` · ${kind}` : ''} — ${PETS[s.id]?.desc || ''}`)}"><img src="${petImage(s.id, m?.adult, { dark: !m, scale: 4, skin: m?.skin })}" alt=""><b>${esc(m?.nick || s.name)}</b></span><small>${kind ? `<i class="pet-kind">${esc(kind)}</i>` : ''}${GRADE[s.grade]}${m ? ` · 친밀도 ${m.affinity}` : ''}</small>
       ${m ? `<span class="pet-btns">${acts(s, m)}</span>` : `<small class="muted pet-how" title="${esc(s.how || '')}">${esc(petHow(s.how))}</small>`}</div>`; };
   const tm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
   const masilHtml = () => {
