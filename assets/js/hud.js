@@ -196,6 +196,8 @@ function qsCard(c) {
   }).join('');
   return `<section class="hud-card hud-qs"><h3>퀵슬롯 <a class="linkish" href="#/char/status">바꾸기</a></h3><div class="hqs-grid">${cells}</div></section>`;
 }
+export function messDust() { try { return localStorage.getItem('yh-mess-dust') === '1'; } catch { return false; } }
+export function setMessDust(on) { try { localStorage.setItem('yh-mess-dust', on ? '1' : '0'); } catch {} }
 export function wnSoft() { try { return localStorage.getItem('yh-whitenight-soft') === '1'; } catch { return false; } }
 export function setWnSoft(on) { try { localStorage.setItem('yh-whitenight-soft', on ? '1' : '0'); } catch {} document.body.classList.toggle('wn-soft', !!on && document.body.classList.contains('wn')); }
 function paintWhiteNight() {

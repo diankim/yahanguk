@@ -56,6 +56,14 @@ EFFECTS = {
 kbbhbdk
 kddbbdk
 .kkkkk.'''},
+    'dust': {'pal': {'b': '#9c99a1', 'd': '#6f6c75', 'h': '#d2cfd6'}, 'rows': '''
+...k...
+..kbk..
+.kbhbk.
+.kdbbk.
+kbbhbdk
+kddbbdk
+.kkkkk.'''},
     'sick': {'pal': {'b': '#7fb8e6', 'w': '#e6f4ff'}, 'rows': '''
 ..k..
 .kbk.

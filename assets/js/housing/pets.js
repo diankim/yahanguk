@@ -3466,6 +3466,10 @@ export const EFFECTS = {
     pal: { b: "#7a4e2a", d: "#5a3519", h: "#a8744a", k: "#1a120e" },
     rows: ["...k...", "..kbk..", ".kbhbk.", ".kdbbk.", "kbbhbdk", "kddbbdk", ".kkkkk."]
   },
+  dust: {
+    pal: { b: "#9c99a1", d: "#6f6c75", h: "#d2cfd6", k: "#1a120e" },
+    rows: ["...k...", "..kbk..", ".kbhbk.", ".kdbbk.", "kbbhbdk", "kddbbdk", ".kkkkk."]
+  },
   sick: {
     pal: { b: "#7fb8e6", w: "#e6f4ff", k: "#1a120e" },
     rows: ["..k..", ".kbk.", "kbwbk", "kbwbk", "kbbbk", ".kkk."]

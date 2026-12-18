@@ -1,4 +1,5 @@
 import { rpc, act, store, on, esc, icon, $, $$, toast, guard, ask, openModal, openLayer, closeModal, nameOf, GRADES, userScrolledSince } from '../core.js';
+import { messDust } from '../hud.js';
 import { loading, errorBox, panel, catItem, foldPanel, loadPrices, catalogList } from './common.js';
 import { listFilterHtml, bindListFilter, qtyHtml, bindQty, qtyOf, openItemPick, pickRows } from './itempick.js';
 import { giveable } from './services.js';
@@ -342,7 +343,7 @@ function bindYardView(view) {
 }
 function paint() {
   if (!cv || !room) return;
-  const drawn = pets.map(pt => ({ x: pt.x, y: pt.y, draw: c => drawPetIn(c, pt) })).concat(folks.map(f => ({ x: f.x, y: f.y, draw: c => drawFolk(c, f) })), poops.map(([x, y]) => ({ x, y, draw: c => { const [px, py] = c.iso(x + .5, y + .5, 0); drawEffect(c.put, 'poop', px, py + 3); } })));
+  const drawn = pets.map(pt => ({ x: pt.x, y: pt.y, draw: c => drawPetIn(c, pt) })).concat(folks.map(f => ({ x: f.x, y: f.y, draw: c => drawFolk(c, f) })), poops.map(([x, y]) => ({ x, y, draw: c => { const [px, py] = c.iso(x + .5, y + .5, 0); drawEffect(c.put, messDust() ? 'dust' : 'poop', px, py + 3); } })));
   const bg = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#1b1d24';
   const g = cv.getContext('2d');
   if (isYard()) {
