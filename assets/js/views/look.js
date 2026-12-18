@@ -1,6 +1,7 @@
 import { act, store, esc, icon, guard, $, $$, ask, toast, isGM } from '../core.js';
 import { load, errorBox, invalidate } from './common.js';
-import { AV, avatarImage, fixLook, registerDesigns, TONE_KEYS, ACC_MOVE, AW, ACCS } from '../housing/avatarsprite.js';
+import { AV, accOf, avatarImage, fixLook, registerDesigns, TONE_KEYS, ACC_MOVE, AW, ACCS } from '../housing/avatarsprite.js';
+const nmOf = (t, k) => (t === 'acc' ? accOf(k) : AV[t]?.[k])?.name;
 import { designBook, cropOf, designPic, openFreeEditor } from './outfitdesign.js';
 import { wornBar, wornLook, onWorn } from './wornbar.js';
 import { openColorPicker } from '../colorpick.js';
@@ -116,15 +117,15 @@ function pickBlock([slot, table, swatch], crop, snap) {
   const locked = keys.filter(k => !owned.includes(k) && !AV[table][k]?.of).length;
   if (swatch) {
     const ck = TONE_KEYS[slot]?.[0], own = ck && draft[ck];
-    return `<div class="lk-sws">${opts.map(k => { const n = esc(AV[table][k].name); return `<button class="lk-sw${k === cur && !own ? ' on' : ''}" data-lk="${slot}" data-v="${esc(k)}" title="${n}" aria-label="${n}" style="--c:${AV[table][k][swatch]}"></button>`; }).join('')}${ck ? `<button class="lk-sw own${own ? ' on' : ''}" data-lkc="${ck}" data-from="${esc(AV[table][cur]?.[swatch] || '#888888')}" title="직접 고르기" aria-label="직접 고르기" style="--c:${own ? '#' + own : 'transparent'}">${own ? '' : icon('palette', 14)}</button>` : ''}</div>`;
+    return `<div class="lk-sws">${opts.map(k => { const n = esc(nmOf(table, k)); return `<button class="lk-sw${k === cur && !own ? ' on' : ''}" data-lk="${slot}" data-v="${esc(k)}" title="${n}" aria-label="${n}" style="--c:${AV[table][k][swatch]}"></button>`; }).join('')}${ck ? `<button class="lk-sw own${own ? ' on' : ''}" data-lkc="${ck}" data-from="${esc(AV[table][cur]?.[swatch] || '#888888')}" title="직접 고르기" aria-label="직접 고르기" style="--c:${own ? '#' + own : 'transparent'}">${own ? '' : icon('palette', 14)}</button>` : ''}</div>`;
   }
   const dkey = OVER[slot] || slot + '_d';
   const woven = slot === 'top' || slot === 'bottom' ? wovenOf(snap, slot) : [];
-  const accBar = slot === 'acc' ? `<div class="lk-accs">${ACCS.map((a, i) => { const n = AV.acc[draft[a]]?.name; return `<button type="button" class="lk-acck${a === accK ? ' on' : ''}" data-acck="${a}"><b>${i + 1}</b><span>${esc(n || '비어 있음')}</span></button>`; }).join('')}</div>` : '';
-  return `${accBar}<div class="lk-grid">${opts.map(k => { const n = esc(AV[table][k]?.name || '없음'); return `<button class="lk-opt${k === cur && !draft[dkey] ? ' on' : ''}" data-lk="${slot}" data-v="${esc(k)}" title="${n}" aria-label="${n}">${slot === 'acc' && k && k !== cur && ACCS.indexOf(ACCS.find(a => draft[a] === k)) >= 0 ? `<em class="lk-accn">${ACCS.indexOf(ACCS.find(a => draft[a] === k)) + 1}</em>` : ''}<img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></button>`; }).join('')}</div>
+  const accBar = slot === 'acc' ? `<div class="lk-accs">${ACCS.map((a, i) => { const n = nmOf('acc', draft[a]); return `<button type="button" class="lk-acck${a === accK ? ' on' : ''}" data-acck="${a}"><b>${i + 1}</b><span>${esc(n || '비어 있음')}</span></button>`; }).join('')}</div>` : '';
+  return `${accBar}<div class="lk-grid">${opts.map(k => { const n = esc(nmOf(table, k) || '없음'); return `<button class="lk-opt${k === cur && !draft[dkey] ? ' on' : ''}" data-lk="${slot}" data-v="${esc(k)}" title="${n}" aria-label="${n}">${slot === 'acc' && k && k !== cur && ACCS.indexOf(ACCS.find(a => draft[a] === k)) >= 0 ? `<em class="lk-accn">${ACCS.indexOf(ACCS.find(a => draft[a] === k)) + 1}</em>` : ''}<img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></button>`; }).join('')}</div>
     ${woven.length ? `<p class="lk-cur">지은 도안</p><div class="lk-grid">${woven.map(id => { const d = snap.designs[id]; return `<button class="lk-opt${String(draft[dkey]) === id ? ' on' : ''}" data-lkd="${slot}" data-id="${esc(id)}" data-base="${esc(d.base)}" title="도안 · ${esc(AV[slot][d.base]?.name || '')}"><img src="${avatarImage(wornLook({ ...draft, [slot]: d.base, [dkey]: id }, slot), { scale: 3, crop: cropOf(slot, d.base) || CROP[crop] })}" alt=""></button>`; }).join('')}</div>` : ''}
     ${locked ? `<p class="lk-cur">아직 없는 ${slot === 'acc' ? '장신구' : '옷'} <small class="muted">${locked}${slot === 'acc' ? '가지' : '벌'} · 눌러 얻는 곳 보기</small></p>
-    <div class="lk-grid">${keys.filter(k => !owned.includes(k) && !AV[table][k]?.of).map(k => { const n = AV[table][k].name, src = GD.outfit?.src?.[`${slot}:${k}`] || ''; return `<span class="lk-opt lk-lock" tabindex="0" data-tip="${esc(n)}${src ? ' — ' + esc(src) : ''}" aria-label="${esc(n)}"><img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></span>`; }).join('')}</div>
+    <div class="lk-grid">${keys.filter(k => !owned.includes(k) && !AV[table][k]?.of).map(k => { const n = nmOf(table, k), src = GD.outfit?.src?.[`${slot}:${k}`] || ''; return `<span class="lk-opt lk-lock" tabindex="0" data-tip="${esc(n)}${src ? ' — ' + esc(src) : ''}" aria-label="${esc(n)}"><img src="${avatarImage(wornLook(pickLook(slot, k), slot), { scale: 3, crop: CROP[crop] })}" alt=""></span>`; }).join('')}</div>
     <p class="muted small">물품으로 얻은 옷은 가방에서 「옷장에」를 누르고, 칭호·행사로 얻는 옷은 옷장에 바로 들어갑니다.</p>` : ''}`;
 }
 
@@ -147,7 +148,7 @@ export async function lookTab(body) {
   if (!draft || draftOwner !== c.owner_id || draftJob !== snap.job) { draft = wearable(snap, snap.look); draftJob = snap.job; draftOwner = c.owner_id; homeOn = snap.home_on !== false; faceOn = faceNow(); }
   const dirty = !sameLook(fixLook(snap.look, snap.job), draft) || homeOn !== (snap.home_on !== false) || faceOn !== faceNow();
   const cur = TABS.find(t => t[0] === tab) || TABS[1];
-  const curName = cur[3].filter(x => !x[2]).map(([s, t]) => AV[t][draft[s]]?.name).concat(cur[3].filter(x => x[2]).map(([s, t]) => AV[t][draft[s]]?.name)).filter(Boolean).join(' · ');
+  const curName = cur[3].filter(x => !x[2]).map(([s, t]) => nmOf(t, draft[s])).concat(cur[3].filter(x => x[2]).map(([s, t]) => nmOf(t, draft[s]))).filter(Boolean).join(' · ');
   body.innerHTML = `<div class="lk-wrap">
     <div class="panel lk-stage">
       <img class="lk-big" src="${avatarImage(wornLook(draft, cur[0]), { scale: 6 })}" alt="내 모습">

@@ -57,13 +57,12 @@ kbbhbdk
 kddbbdk
 .kkkkk.'''},
     'dust': {'pal': {'b': '#cdcfe6', 'd': '#a1a5cb', 'h': '#f0f0fa', 'k': '#7c80a8'}, 'rows': '''
-...k...
-..kbk..
-.kbhbk.
-.kdbbk.
-kbbhbdk
-kddbbdk
-.kkkkk.'''},
+...k.k...
+..kbhbk..
+.kbhhbbk.
+.kbbbbdk.
+..kbddk..
+...kkkkkk'''},
     'sick': {'pal': {'b': '#7fb8e6', 'w': '#e6f4ff'}, 'rows': '''
 ..k..
 .kbk.

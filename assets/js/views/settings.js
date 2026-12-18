@@ -94,7 +94,7 @@ export async function render(root, sub) {
       ${panel('글자 크기', `<p class="muted small">바로 바뀝니다(아래 저장 단추와 상관없음).</p>
         <div class="fz-row" role="radiogroup" aria-label="글자 크기">${FONT_SIZES.map(([k, n, z]) => `<button type="button" class="btn ${savedFontSize() === k ? 'primary' : ''}" data-fz="${k}" role="radio" aria-checked="${savedFontSize() === k}"><span style="font-size:${Math.round(14 * z * 10) / 10}px">가</span><small>${n}</small></button>`).join('')}</div>
         <label class="toggle-row"><span><b>백야를 옅게</b><small>등도의 흰 하늘 덧그림을 옅게, 움직이지 않게 합니다.</small></span><input type="checkbox" data-wn-soft ${wnSoft() ? 'checked' : ''}></label>
-        <label class="toggle-row"><span><b>동무가 어지른 자리를 먼지로</b><small>별채에서 동무가 어지른 자리를 먼지 뭉치로 그립니다. 치우는 일은 같습니다.</small></span><input type="checkbox" data-mess-dust ${messDust() ? 'checked' : ''}></label>`, { ico: 'scroll' })}
+        <label class="toggle-row"><span><b>똥을 먼지로</b><small>별채에서 동무가 어지른 자리와 「똥」 장신구를 먼지 뭉치로 그립니다. 치우는 일은 같습니다.</small></span><input type="checkbox" data-mess-dust ${messDust() ? 'checked' : ''}></label>`, { ico: 'scroll' })}
       <details class="panel fold po-fold" data-fold="set-po" ${foldOpen('set-po', false) ? 'open' : ''}><summary class="panel-head"><h2>${icon('users', 16)}싸움 명단 순서 <small class="muted" id="po-sum">${esc(poSum())}</small></h2></summary><div class="panel-body">
         <p class="muted small">토벌·우두머리 싸움의 참가자 명단이 이 직업 순서대로 섭니다. 바로 바뀝니다(아래 저장 단추와 상관없음).</p>
         <ol class="po-list" id="po-list">${poRows()}</ol>

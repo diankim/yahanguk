@@ -5,7 +5,10 @@ import { GAMEDATA as GD } from '../gamedata.js';
 const OUT = '#1a120e';
 export const ACC_MOVE = GD.accMove?.move ?? 3;
 export const ACCS = ['acc', 'acc2', 'acc3'];
-const accPart = (l, k = 'acc') => { const p = AV.acc[l[k]].part, [dx, dy] = l[k + '_xy'] || [0, 0]; return p && (dx || dy) ? { ...p, x: p.x + dx, y: p.y + dy } : p; };
+const dustOn = () => { try { return localStorage.getItem('yh-mess-dust') === '1'; } catch { return false; } };
+const DUST_ACC = { name: '먼지 뭉치', pal: { b: '#cdcfe6', d: '#a1a5cb', h: '#f0f0fa', k: '#7c80a8' }, part: { x: 8, y: 0, rows: ['............', '....k.k.....', '...kbhbk....', '..kbhhbbk...', '..kbbbbdk...', '...kbddk....', '....kkkkkk..'] } };
+export const accOf = k => k === 'hw_poop' && dustOn() ? DUST_ACC : AV.acc[k];
+const accPart = (l, k = 'acc') => { const p = accOf(l[k]).part, [dx, dy] = l[k + '_xy'] || [0, 0]; return p && (dx || dy) ? { ...p, x: p.x + dx, y: p.y + dy } : p; };
 const SLOTS = [['skin', 'skins'], ['hair', 'hair'], ['hair_color', 'hairColors'], ['eyes', 'eyes'], ['eye_color', 'eyeColors'], ['mouth', 'mouth'], ['top', 'top'], ['bottom', 'bottom']];
 
 export function defaultLook(job) {
@@ -194,8 +197,8 @@ export function avatarPixels(look, frame = 'stand', { front } = {}) {
   if (fd) { if (front !== 'face') wear.face(); }
   else { put(px, AV.eyes[l.eyes][frame === 'blink' ? 'closed' : 'open'], base); put(px, AV.mouth[l.mouth].part, base); }
   if (hd) putHair(px, hd, 'front'); else if (!off.has('hair')) put(px, hair.front, base);
-  for (const k of ACCS) if (l[k] && !off.has('acc')) put(px, accPart(l, k), { ...base, ...AV.acc[l[k]].pal });
-  for (const k of ACCS) if (front === 'acc' && l[k]) put(px, accPart(l, k), { ...base, ...AV.acc[l[k]].pal });
+  for (const k of ACCS) if (l[k] && !off.has('acc')) put(px, accPart(l, k), { ...base, ...accOf(l[k]).pal });
+  for (const k of ACCS) if (front === 'acc' && l[k]) put(px, accPart(l, k), { ...base, ...accOf(l[k]).pal });
   else wear[front]?.();
   for (const [mx, my, mc] of l.marks || []) { const i = my * W + mx; if (px[i] === base.S) px[i] = mc; }
   const out = px.slice();
@@ -208,7 +211,7 @@ export function avatarPixels(look, frame = 'stand', { front } = {}) {
 
 const pxCache = new Map();
 export function drawAvatar(putPx, look, frame, x0, y0, flip = false, job) {
-  const l = fixLook(look, job), key = JSON.stringify([l, frame, !!designOf(l, 'top'), !!designOf(l, 'bottom'), !!faceOf(l), !!hairOf(l), designVer]);
+  const l = fixLook(look, job), key = JSON.stringify([l, frame, !!designOf(l, 'top'), !!designOf(l, 'bottom'), !!faceOf(l), !!hairOf(l), designVer, dustOn()]);
   if (!pxCache.has(key)) { if (pxCache.size > 64) pxCache.clear(); pxCache.set(key, avatarPixels(l, frame)); }
   const px = pxCache.get(key), W = AW, H = AH, gx = Math.round(x0 - W / 2), gy = Math.round(y0 - H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -219,7 +222,7 @@ export function drawAvatar(putPx, look, frame, x0, y0, flip = false, job) {
 
 const cache = new Map();
 export function avatarImage(look, { frame = 'stand', scale = 4, job, crop = null } = {}) {
-  const l = fixLook(look, job), key = JSON.stringify([l, frame, scale, crop, !!designOf(l, 'top'), !!designOf(l, 'bottom'), !!faceOf(l), !!hairOf(l), designVer]);
+  const l = fixLook(look, job), key = JSON.stringify([l, frame, scale, crop, !!designOf(l, 'top'), !!designOf(l, 'bottom'), !!faceOf(l), !!hairOf(l), designVer, dustOn()]);
   if (cache.has(key)) return cache.get(key);
   const [cx, cy, cw, ch] = crop || [0, 0, AW, AH];
   const px = avatarPixels(l, frame), c = document.createElement('canvas');
