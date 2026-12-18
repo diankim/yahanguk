@@ -6,17 +6,19 @@ const CUTS = {
   old_ferry_market: [[334, 548, 348, 562], [348, 562, 353, 603], [353, 603, 324, 652]],
 };
 
+const GROW = { pd_shore: 1.5, gr_ledge: 1.5, dm_field: 1.5, nm_snow: 1.5, dm_bridge: 1.5, rb_spring: 1.5, rb_salt: 1.5, dm_city: 1.5, dm_archive: 1.5, bu_ledge: 1.5 };
+
 function seedOf(id) {
   let h = 0;
   for (const ch of id) h = (h * 131 + ch.charCodeAt(0)) >>> 0;
   return h;
 }
 function blob(id, x, y) {
-  const s = seedOf(id), pts = [];
+  const s = seedOf(id), g = GROW[id] || 1, pts = [];
   for (let k = 0; k < STEPS; k++) {
     const a = 2 * Math.PI * k / STEPS;
     const w = 1 + 0.18 * Math.sin(a * 3 + s % 7) + 0.10 * Math.sin(a * 5 + s % 11) + 0.06 * Math.sin(a * 9 + s % 5);
-    pts.push([x + Math.cos(a) * R * w, y + Math.sin(a) * R * w]);
+    pts.push([x + Math.cos(a) * R * g * w, y + Math.sin(a) * R * g * w]);
   }
   return pts;
 }
