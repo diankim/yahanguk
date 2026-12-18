@@ -19,7 +19,7 @@ import { kinLook, kinFace, kinTalk, kinGreet, kinWear, kinRoom, kinGift } from '
 import { KIN } from '../rules.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { loadBond } from '../bond.js';
-import { BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL, STORE_KINDS, storeKindOf, HOUSE_MOVE, PET_CLIMB, ROOM_LIGHT_TEXT } from '../rules.js';
+import { BEAST, BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL, STORE_KINDS, storeKindOf, HOUSE_MOVE, PET_CLIMB, ROOM_LIGHT_TEXT } from '../rules.js';
 import { ROOM_LIGHT } from '../housing/roomlight.js';
 import { furnPic } from '../housing/thumbs.js';
 import { yardDefs, yardEnv, paintYard, paintIndoor } from '../housing/yardscene.js';
@@ -411,9 +411,11 @@ function guestBar(g) {
   return `<div class="hs-petbar"><img src="${petImage(g.id, g.adult, { scale: 2, skin: g.skin })}" alt=""><b><small class="muted">${esc(MASIL.guest(g.owner_name || ''))}</small> ${esc(g.nick || g.name)}</b>
     ${host ? `<span class="hs-petbtn"><button class="btn small" data-masil="pat" data-mk="${k}" ${g.pat ? 'disabled' : ''}>쓰다듬기</button><button class="btn small" data-masil="feed" data-mk="${k}" ${g.fed ? 'disabled' : ''}>먹이 주기</button><button class="btn small" data-masil-gift="${k}" data-here="마실 선물" ${g.gift ? 'disabled' : ''}>${g.gift ? MASIL.giftHas : MASIL.giftBtn}</button></span>` : ''}</div>`;
 }
+const giftKey = g => `${g.src}:${g.keeper}:${g.id}`;
 function giftBar(g) {
-  return `<div class="hs-petbar"><img src="${petImage(g.id, g.adult, { scale: 2, skin: g.skin })}" alt=""><b>${esc(g.name)}</b><span class="muted small">${esc(MASIL.giftBack(g.from_name, g.item_name || nameOf(g.item), g.qty))}</span>
-    <span class="hs-petbtn"><button class="btn small primary" data-gift-take="${g.vid}">받기</button></span></div>`;
+  const line = [g.src === 'kinder' ? MASIL.waitKinder : MASIL.waitMasil(g.home), g.item ? MASIL.giftBack(g.from_name, g.item_name || nameOf(g.item), g.qty) : ''].filter(Boolean).join(' · ');
+  return `<div class="hs-petbar"><img src="${petImage(g.id, g.adult, { scale: 2, skin: g.skin })}" alt=""><b>${g.mine ? '' : `<small class="muted">${esc(MASIL.mateWho(g.keeper_name))}</small> `}${esc(g.name)}</b><span class="muted small">${esc(line)}</span>
+    <span class="hs-petbtn">${g.mine ? `<button class="btn small primary" data-gift-take="${esc(giftKey(g))}">맞이하기</button>` : `<small class="muted">${esc(MASIL.mateTake(g.keeper_name))}</small>`}</span></div>`;
 }
 function rowsHtml() {
   const dirty = keeper() ? housePets().filter(p => p.mess?.n).length : 0;
@@ -454,10 +456,12 @@ async function masilGift(b, g) {
   } });
 }
 async function takeGift(g, b) {
+  if (!g.mine) return void toast(MASIL.mateTake(g.keeper_name));
   const run = async () => {
-    const r = await act('world_pet_masil_take', { p_visit: g.vid });
-    snap.gifts = (snap.gifts || []).filter(x => x.vid !== g.vid);
-    setupPet(); fx.push({ key: 'heart', pk: petKey({ keeper: store.user?.id, id: g.id }), until: Date.now() + 1600 }); refreshRows(); paint(); return r;
+    let r = g.src === 'kinder' ? await act('world_beast_act', { p_act: 'kinder_take', p_arg: {} }) : await act('world_pet_masil_take', { p_visit: g.vid });
+    if (g.src === 'kinder') r = { ...r, content: BEAST.kinderGot(g.name, r?.item_name) };
+    snap.gifts = (snap.gifts || []).filter(x => giftKey(x) !== giftKey(g));
+    setupPet(); fx.push({ key: 'heart', pk: petKey({ keeper: g.keeper, id: g.id }), until: Date.now() + 1600 }); refreshRows(); paint(); return r;
   };
   return b ? guard(b, run) : run().then(r => r?.content && toast(r.content)).catch(e => toast(e.message, 'error'));
 }
@@ -477,7 +481,7 @@ function bindRows(scope) {
   $$('[data-masil-gift]', scope).forEach(b => b.addEventListener('click', () => {
     const g = guests().find(x => `${x.owner}:${x.id}` === b.dataset.masilGift); if (g) masilGift(b, g);
   }));
-  $$('[data-gift-take]', scope).forEach(b => b.addEventListener('click', () => { const g = gifts().find(x => String(x.vid) === b.dataset.giftTake); if (g) takeGift(g, b); }));
+  $$('[data-gift-take]', scope).forEach(b => b.addEventListener('click', () => { const g = gifts().find(x => giftKey(x) === b.dataset.giftTake); if (g) takeGift(g, b); }));
   $$('[data-kin]', scope).forEach(b => b.addEventListener('click', () => kinAct(b, b.dataset.kin, b.dataset.ko)));
   $$('[data-kinroom]', scope).forEach(b => b.addEventListener('click', () => guard(b, async () => {
     const k = findKin(b.dataset.kinroom); if (!k) return;
@@ -873,7 +877,7 @@ async function openPets(keepY = 0) {
   let ps, backed = false;
   try {
     ps = await rpc('world_pet_snapshot');
-    if (ps.masil?.out?.some(o => o.back)) { await rpc('world_pet_masil', { p_act: 'view' }); ps = await rpc('world_pet_snapshot'); backed = true; }
+    if (ps.masil?.out?.some(o => o.back && !o.done)) { await rpc('world_pet_masil', { p_act: 'view' }); ps = await rpc('world_pet_snapshot'); backed = true; }
   } catch (e) { return toast(e.message, 'error'); }
   const meId = store.character?.owner_id;
   let mine, prof, room_, book, placed, sl, nx, cost, houseSync = false, houseLoad = false;
@@ -907,6 +911,8 @@ async function openPets(keepY = 0) {
   };
   const headHtml = () => `동무 도감 ${mine.size}/${(ps.species || []).length}${book.length ? ` <button class="linkish small" data-skinbook>${esc(PET_SKIN.book)} ${book.filter(b => b.got).length}/${book.length}</button>` : ''}`;
   const acts = (s, m) => {
+    const away = (ps.masil?.out || []).find(o => o.pet === s.id);
+    if (away) return `<em class="on" title="${esc(away.back ? MASIL.back(away.home || '') : MASIL.out(away.home || '', tm(away.until)))}">${away.back ? '기다림' : '마실'}</em><button class="btn small" data-nick="${s.id}" title="별명 짓기">별명</button>`;
     const out = [prof === s.id ? '<em class="on" title="데리고 다니는 중">동행</em>' : `<button class="btn small" data-prof="${s.id}" title="데리고 다니기">동행</button>`];
     if (room_) out.push(placed.includes(s.id) ? '<em class="on" title="별채에 두었습니다">별채</em>' : `<button class="btn small" data-place="${s.id}" title="별채에 두기">별채</button>`);
     out.push(`<button class="btn small" data-nick="${s.id}" title="별명 짓기">별명</button>`);
@@ -922,7 +928,7 @@ async function openPets(keepY = 0) {
   const masilHtml = () => {
     const m = ps.masil; if (!m || !ps.house) return '';
     const out = (m.out || []).map(o => `<li><span>${pic(o.pet)}<b>${esc(nm(o.pet))}</b> <small class="muted">${esc(o.back ? MASIL.back(o.home || '') : MASIL.out(o.home || '', tm(o.until)))}</small></span></li>`).join('');
-    const send = placed.map(id => `<li><span>${pic(id)}<b>${esc(nm(id))}</b></span><button class="btn small" data-masil-send="${esc(id)}" data-here="마실 보내기" ${m.left > 0 ? '' : 'disabled'}>마실 보내기</button></li>`).join('');
+    const send = [...(prof && !placed.includes(prof) ? [prof] : []), ...placed].map(id => `<li><span>${pic(id)}<b>${esc(nm(id))}</b></span><button class="btn small" data-masil-send="${esc(id)}" data-here="마실 보내기" ${m.left > 0 ? '' : 'disabled'}>마실 보내기</button></li>`).join('');
     const notes = (m.notes || []).map(n => `<li><span>${pic(n.pet)}<span><b>${esc(nm(n.pet))}</b> <small class="muted">${esc(tm(n.at))}</small><br><small>${esc(n.note || '')}</small></span></span></li>`).join('');
     return `<h4>${esc(MASIL.title)} ${helpQ(MASIL.help, MASIL.title)} <small class="muted">${esc(MASIL.left(m.left))} · ${esc(MASIL.book(m.book))}</small></h4>
       ${out ? `<ul class="hs-list">${out}</ul>` : ''}${send ? `<ul class="hs-list">${send}</ul>` : ''}${notes ? `<ul class="hs-list masil-notes">${notes}</ul>` : ''}`;
@@ -1117,13 +1123,13 @@ function walkable(kind) {
 }
 function setupPet() {
   pets = []; poops = [];
-  const gl = gifts(), gid = new Set(gl.map(g => g.id)), mine = store.user?.id;
-  const list = housePets().filter(p => !p.out && (p.room || 0) === cur && !(p.keeper === mine && gid.has(p.id))).concat(guests().map(g => ({ ...g, keeper: g.owner, guest: true }))); if ((!list.length && !gl.length) || !state) return;
+  const gl = gifts(), gid = new Set(gl.map(g => `${g.keeper}:${g.id}`));
+  const list = housePets().filter(p => !p.out && (p.room || 0) === cur && !gid.has(`${p.keeper}:${p.id}`)).concat(guests().map(g => ({ ...g, keeper: g.owner, guest: true }))); if ((!list.length && !gl.length) || !state) return;
   const w = walkable(), taken = [];
   const front = freeTiles(w).sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]) || Math.abs(a[0] - a[1]) - Math.abs(b[0] - b[1]));
   for (const g of gl) {
-    const t = front.find(([x, y]) => !taken.some(([a, c]) => a === x && c === y)); if (!t) break; taken.push(t);
-    pets.push({ key: petKey({ keeper: mine, id: g.id }), d: g, id: g.id, skin: g.skin, kind: PETS[g.id]?.kind, adult: !!g.adult, x: t[0], y: t[1], path: [], state: 'idle', wait: 1e9, flip: false, f: Math.floor(Math.random() * 28), z: 0, top: 0, gift: g });
+    const t = front.find(([x, y]) => !taken.some(([a, c]) => Math.abs(a - x) + Math.abs(c - y) < 3)) || front.find(([x, y]) => !taken.some(([a, c]) => a === x && c === y)); if (!t) break; taken.push(t);
+    pets.push({ key: petKey({ keeper: g.keeper, id: g.id }), d: g, id: g.id, skin: g.skin, kind: PETS[g.id]?.kind, adult: !!g.adult, x: t[0], y: t[1], path: [], state: 'idle', wait: 1e9, flip: false, f: Math.floor(Math.random() * 28), z: 0, top: 0, gift: g });
   }
   for (const p of list) {
     const free = freeTiles(w, taken); if (!free.length) break;
