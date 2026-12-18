@@ -106,8 +106,6 @@ function draw(fresh = []) {
         ${c.job_key === 'tamer' ? `<p class="weapon-line pet-line">${icon('heart', 14)} ${b.pet ? `${esc(b.pet.name)} · ${esc(b.pet.grp_name || '')} · 힘 ${petPow(b.pet)}% <small class="muted">공격하는 차례마다 한 번 덧붙어 싸웁니다</small>` : '<span class="bad-text">데리고 다니는 동무가 없습니다</span> <small class="muted">별채 › 동무 도감에서 「데리고 다니기」</small>'}</p>` : ''}
         <div class="float-layer" id="me-float"></div>
       </div>
-      ${b.sneak != null ? `<div class="hint accent sneak-ask" id="sneak-ask">${icon('eye', 16)}<span><b>기척을 숨기겠습니까?</b> 성공 ${b.sneak}% · 실패하면 요괴가 먼저 덤벼듭니다. 탐색력은 돌아오지 않습니다.</span>
-        <span class="btn-row"><button class="btn small primary" data-sneak>기척 숨기기</button><button class="btn small" data-sneak-no>맞서기</button></span></div>` : ''}
       <div class="actions ${callOpt ? 'has-call' : ''}" id="actions">
         ${c.job_key === 'spearman' ? `<button class="act primary sp-atk" data-a="attack" title="${esc(`${w.name} · ${spearTitle(pf.chain)}`)}">${spearRing(pf.chain, spearInner(`${STYLE[w.type] || '근접'} 공격`, pf.chain, true))}<i class="cd"></i></button>`
           : `<button class="act primary" data-a="attack">${icon('sword', 20)}<b>${STYLE[w.type] || '근접'} 공격</b><small>${esc(w.name)}</small><i class="cd"></i></button>`}
@@ -115,6 +113,7 @@ function draw(fresh = []) {
         <button class="act" data-a="guard">${icon('shield', 20)}<b>방어</b><small>피해 크게 감소 · ${spOf()[0]} +4</small><i class="cd"></i></button>
         <button class="act" data-a="item">${icon('plus', 20)}<b>물품</b><small>회복·정화·영력·기력</small><i class="cd"></i></button>
         <button class="act ghost" data-a="flee">${icon('back', 20)}<b>도주</b><small>민첩이 높을수록</small><i class="cd"></i></button>
+        ${b.sneak != null ? `<button class="act sneak" data-sneak title="성공 ${b.sneak}% · 실패하면 요괴가 먼저 덤벼듭니다. 탐색력은 돌아오지 않습니다. 첫 차례에만 쓸 수 있습니다.">${icon('eye', 20)}<b>기척 숨기기</b><small>성공 ${b.sneak}% · 첫 차례만</small><i class="cd"></i></button>` : ''}
         ${callOpt ? `<button class="act call" id="act-call" title="같은 곳의 파티원에게 합류 알림(60초) · 합류한 사람마다 요괴 체력이 늘고, 이기면 경험치를 한 사람마다 10% 더 받습니다">${icon('users', 20)}<b>동료 부르기</b><small>같은 곳 ${callOpt.call}명 · 차례대로 함께</small></button>` : ''}
       </div>
       <ol class="battle-log">${log.map((l, i) => `<li class="${i >= log.length - fresh.length ? 'new' : ''}">${esc(l)}</li>`).join('')}</ol>
@@ -129,7 +128,6 @@ function draw(fresh = []) {
   });
   const cb = $('#act-call', host); if (cb && callOpt?.onCall) cb.onclick = () => callOpt.onCall(cb);
   $('[data-sneak]', host)?.addEventListener('click', () => send('sneak'));
-  $('[data-sneak-no]', host)?.addEventListener('click', () => { $('#sneak-ask', host)?.remove(); });
   clearInterval(cdTimer); cdTimer = setInterval(tickCooldown, 50); tickCooldown();
 }
 

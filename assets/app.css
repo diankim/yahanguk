@@ -6876,3 +6876,6 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .hs-light #hs-light-v { min-width: 4em; }
 .fish-focus { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r, 6px); background: var(--panel2, transparent); }
 .fish-focus span { flex: 1 1 auto; min-width: 0; }
+.act.sneak { border: 1px dashed var(--accent); }
+.act.sneak b { color: var(--accent); }
+.act.primary .cd, .act.primary.cd-sweep::after { color: inherit; --cd-veil: color-mix(in srgb, currentColor 34%, transparent); }
