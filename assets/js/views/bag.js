@@ -6,7 +6,7 @@ import { helpQ } from '../tips.js';
 import { weaponJobs, jobGear, canStash, openItemInfo, fillGwWhen, loadLocks, isLocked, lockFree, lockTag, gearBlock, gearReqHtml, USABLE, GEAR, SLOTS, slotOf, useItem, useQtyHtml, traitText, fxHtml, fxKindsOf, FX_KINDS, buffKindsOf, matKindOf, bossUse, cabinUse, yardUse, useMaxOf, useLabel, openArmorBox } from './item.js';
 import { bindQty, qtyOf, actBox, holdRepeat, bindSearch } from './itempick.js';
 import { baseOf, hqOf } from '../hq.js';
-import { PATTERN_TRADE, GWIRYEONG, BIJANG, WEAK_NAMES, MAT_KINDS, BUFF_KINDS, GEAR_KINDS, gearKindOf, GEAR_POCKET } from '../rules.js';
+import { EXG_USE, PATTERN_TRADE, GWIRYEONG, BIJANG, WEAK_NAMES, MAT_KINDS, BUFF_KINDS, GEAR_KINDS, gearKindOf, GEAR_POCKET } from '../rules.js';
 import { hit } from '../changes.js';
 import { ownKind, ownSlot, fillOwned } from '../owned.js';
 import { GAMEDATA } from '../gamedata.js';
@@ -27,6 +27,10 @@ let craftSort = 'can';
 const FAV_MAX = 30;
 const STAR = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.8l2.85 5.95 6.55.8-4.8 4.55 1.2 6.5L12 17.4l-5.8 3.2 1.2-6.5-4.8-4.55 6.55-.8z" stroke-linejoin="round"/></svg>';
 let favs = null;
+let exgOff = null, exgUid = null;
+const exgKind = id => (/^exg_([a-z]+)_[12]$/.exec(id) || [])[1];
+const loadExg = () => exgOff && exgUid === store.user?.id ? Promise.resolve(exgOff) : (exgUid = store.user?.id, rpc('world_exg_prefs').then(r => (exgOff = new Set(r?.off || []))).catch(() => (exgOff = new Set())));
+const exgBtn = (id, name) => { const k = exgKind(id), on = !exgOff?.has(k); return `<button class="btn small exg-tg ${on ? 'on' : ''}" data-exg="${k}" data-nm="${name}" aria-pressed="${on}" aria-label="${name} ${EXG_USE.aria}" title="${esc(EXG_USE.tip)}">${on ? EXG_USE.on : EXG_USE.off}</button>`; };
 const CRAFT_MAX = 50;
 const craftN = new Map();
 const craftLabel = n => n > 1 ? `제작 ×${n}` : '제작';
@@ -194,6 +198,7 @@ async function items(body, inv, stg) {
     .sort(sorter(acq)).sort((a, b) => (baseOf(b.id) === 'gwiryeong_cho') - (baseOf(a.id) === 'gwiryeong_cho'));
   const c = store.character, used = bagUsed(c), cap = bagLimit(c), pk = bagPocket(c);
   const sets = rows.some(r => GEAR.has(r.it?.category)) ? await gearSetMap() : new Map();
+  if (rows.some(r => exgKind(r.id))) await loadExg();
   renderKeep(body, `<div class="bag-cap ${used >= cap ? 'full' : ''}"><div class="cap-top"><span>${icon('bag', 16)} 가방 ${fmt.num(used)} / ${fmt.num(cap)}칸 <span class="muted pk-cap ${pk.used >= pk.cap ? 'full' : ''}" title="${esc(GEAR_POCKET.tip(GAMEDATA.gearPocket))}">· ${GEAR_POCKET.name} ${pk.used} / ${pk.cap}칸</span></span><button class="btn small" data-storage title="창고에 무엇이 있는지 봅니다. 맡기기·꺼내기는 안전지대에서만 됩니다.">${icon('chest', 14)}<span>창고 열기</span></button></div>${bar(used, cap, used >= cap ? 'enemy' : 'xp')}
       <small>같은 물품은 한 칸에 묶음으로 쌓입니다(장비·가구·옷 1개 · 그 밖 50개, 물품 정보에서 확인). 가득 차면 전리품을 두고 오고, 구매·제작이 막힙니다. 사건 해결·지역 완전 답사·수향연맹 소속으로 넓어집니다.</small></div>
     <label class="search"><span>${icon('search', 16)}</span><input id="bag-q" type="search" placeholder="가방 안 물품 찾기 (이름)" value="${esc(q)}"></label>
@@ -474,6 +479,7 @@ function actsHtml(id, n, it, part, ri, showUse, eqSet, stash = canStash()) {
     : it?.category === 'pet' ? `<button class="btn small" data-adopt="${esc(id)}" aria-label="${name} 열기" title="바구니·알을 열어 꼬마 동무를 맞습니다">열기</button>`
     : it?.category === 'outfit' ? `<button class="btn small" data-wear="${esc(id)}" aria-label="${name} ${it.equipment_traits?.box ? '풀기' : '옷장에 넣기'}" title="${it.equipment_traits?.box ? '꾸러미를 풀어 옷 하나를 얻습니다' : '옷장에 넣어 「내 모습」에서 입습니다'}">${it.equipment_traits?.box ? '풀기' : '옷장에'}</button>`
     : id === PATTERN_TRADE.from && (!part || part.first) && n >= PATTERN_TRADE.n ? `<button class="btn small" data-ptrade data-here="${PATTERN_TRADE.here}" title="${PATTERN_TRADE.tip}">${PATTERN_TRADE.label}</button>`
+    : exgKind(id) && (!part || part.first) ? exgBtn(id, name)
     : id === 'pet_token' && (!part || part.first) && n >= 5 ? `<button class="btn small" data-token-trade data-here="동무 정표 바꾸기" title="동무 정표 다섯 개를 빛나는 알 하나로 바꿉니다">알로 바꾸기</button>`
     : '';
   return actBox({ key, max: qmax, btns: [`<button class="btn small act-dc" data-discard="${esc(id)}" data-q="${key}" data-max="${dcMax}" ${dcMax < 1 ? 'disabled' : ''} aria-label="${name} 버리기" title="${locked && dcMax < stMax ? (dcMax < 1 ? '잠가 지키는 몫이라 버릴 수 없습니다' : `잠가 지키는 몫을 빼고 ${dcMax}개까지 버릴 수 있습니다`) : dcMax < 1 ? '장착 중인 마지막 하나는 버릴 수 없습니다' : '버린 물품은 되찾을 수 없습니다'}">버리기</button>`, right || (stash && stMax > 0 ? `<button class="btn small" data-stash="${esc(id)}" data-q="${key}" data-max="${stMax}" data-here="창고 이용" aria-label="${name} 창고에 맡기기" title="개인 창고에 맡깁니다">창고</button>` : '')] });
@@ -492,6 +498,13 @@ function bindActions(body) {
     if (q > max) return toast(`${nameOf(id)}은(는) ${max}개까지 맡길 수 있습니다.`, 'error');
     guard(b, () => act('world_storage_put', { p_item: id, p_qty: q }));
   });
+  $$('[data-exg]', body).forEach(b => b.onclick = () => guard(b, async () => {
+    const k = b.dataset.exg, on = !exgOff?.has(k);
+    const r = await rpc('world_exg_set', { p_kind: k, p_on: !on });
+    exgOff = new Set(r?.off || []);
+    $$(`[data-exg="${k}"]`, body).forEach(x => { const v = !exgOff.has(k); x.classList.toggle('on', v); x.setAttribute('aria-pressed', v); x.textContent = v ? EXG_USE.on : EXG_USE.off; });
+    toast(EXG_USE.done(b.dataset.nm, !on));
+  }));
   $$('[data-adopt]', body).forEach(b => b.onclick = () => guard(b, () => act('world_pet_adopt', { p_item: b.dataset.adopt })));
   $$('[data-abox]', body).forEach(b => b.onclick = () => openArmorBox(b.dataset.abox, store.character));
   $$('[data-wear]', body).forEach(b => b.onclick = () => guard(b, () => act('world_wardrobe_add', { p_item: b.dataset.wear })));

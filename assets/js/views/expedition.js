@@ -122,7 +122,7 @@ export function renderExpedition(box, ov) {
           <li id="exp-fare-row">${icon('route', 14)}<span id="exp-fare"></span></li>
           ${c.level <= 10 ? `<li>${icon('spark', 14)}<span><b>신입 원정 지원</b>Lv.10까지는 원정 경험치가 30% 더 붙습니다.</span></li>` : ''}
           <li>${icon('bag', 14)}<span><b>원정에서만 얻는 것</b>길잡이 등불·비경 지도·비약·봉인된 보따리·강화 재료·원정 장신구. 2시간 넘게 끝까지 다녀오면 그 지역의 비경을 찾기도 합니다.</span></li>
-          <li>${icon('spark', 14)}<span><b>원정 장신구</b>가방에 넣어 두면 2시간 이상 끝까지 다녀왔을 때 저절로 써서, 노리개는 직업 전투·호신부는 채집 전문화·탈은 제작 전문화 기술에 다음 단계까지 필요한 경험의 ${EXG.xp_pct?.[120] ?? 10}·${EXG.xp_pct?.[240] ?? 15}·${EXG.xp_pct?.[480] ?? 20}%(2·4·8시간)를 채웁니다. 두 번 쓰면 부서집니다.</span></li>
+          <li>${icon('spark', 14)}<span><b>원정 장신구</b>가방에 넣어 두면 2시간 이상 끝까지 다녀왔을 때 저절로 써서, 노리개는 직업 전투·호신부는 채집 전문화·탈은 제작 전문화 기술에 다음 단계까지 필요한 경험의 ${EXG.xp_pct?.[120] ?? 10}·${EXG.xp_pct?.[240] ?? 15}·${EXG.xp_pct?.[480] ?? 20}%(2·4·8시간)를 채웁니다. 두 번 쓰면 부서집니다. 아껴 두려면 가방에서 그 장신구를 「안 씀」으로 바꿔 두세요.</span></li>
           <li>${icon('check', 14)}<span><b>끝까지 다녀오면</b>2시간 이상은 원정지 수준 장비 하나(2시간 50%, 4시간 이상 반드시), 2시간 이상은 경험치·전·숙련 경험 +20%(4시간 +30%·8시간 +40%). 일찍 귀환하면 받지 못합니다.</span></li>
           ${JOB_SKILL[c.job_key] ? `<li class="skill">${icon('spark', 14)}<span><b>${esc(nameOf(c.job_key))} 원정 기술 · ${esc(JOB_SKILL[c.job_key][0])}</b>${esc(JOB_SKILL[c.job_key][1])}</span></li>` : ''}
           <li id="exp-hint-row">${icon('bag', 14)}<span id="exp-hint"></span></li>
