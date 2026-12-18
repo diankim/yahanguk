@@ -124,7 +124,7 @@ def main():
         skins[k['key']] = e
     effects = {}
     for k, v in d.EFFECTS.items():
-        pal = dict(v['pal']); pal['k'] = '#1a120e'
+        pal = dict(v['pal']); pal.setdefault('k', '#1a120e')
         rr = rows(v['rows']); W = max(len(x) for x in rr); rr = [x.ljust(W, '.') for x in rr]
         used = set(''.join(rr)) - {'.'}
         effects[k] = {'pal': {a: b for a, b in pal.items() if a in used}, 'rows': rr}
