@@ -6801,8 +6801,7 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 }
 .mk-expired { display: block; color: var(--hp); font-size: 11.5px; }
 .raid-boss.has-wellbg { overflow: hidden; }
-.raid-boss.has-wellbg .foe-moves { background: color-mix(in srgb, var(--surface) 55%, transparent); }
-:root[data-tone="light"] .raid-boss.has-wellbg .foe-moves { --surface: #fbf8f2; --surface-2: #efe9df; --line: #cfc5b6; --text: #2a241e; --muted: #6b6257; color: var(--text); background: color-mix(in srgb, #fbf8f2 80%, transparent); }
+.raid-boss.has-wellbg .foe-moves { background: color-mix(in srgb, var(--surface) 50%, transparent); backdrop-filter: none; }
 .raid-wrap .raid-buttons.pf-btns.wl-sp { margin-top: 6px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .raid-boss.has-wellbg > .panel-body { position: relative; z-index: 1; }
 .pf-wellbg { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .4; filter: blur(2.5px) saturate(.8); }
