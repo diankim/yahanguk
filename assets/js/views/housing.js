@@ -916,9 +916,9 @@ async function openPets(keepY = 0) {
   const acts = (s, m) => {
     const away = (ps.masil?.out || []).find(o => o.pet === s.id);
     if (away) return `<em class="on" title="${esc(away.back ? MASIL.back(away.home || '') : MASIL.out(away.home || '', tm(away.until)))}">${away.back ? '기다림' : '마실'}</em><button class="btn small" data-nick="${s.id}" title="별명 짓기">별명</button>`;
-    const out = [prof === s.id ? '<em class="on" title="데리고 다니는 중">동행</em>' : `<button class="btn small" data-prof="${s.id}" title="데리고 다니기">동행</button>`];
-    if (room_) out.push(placed.includes(s.id) ? '<em class="on" title="별채에 두었습니다">별채</em>' : `<button class="btn small" data-place="${s.id}" title="별채에 두기">별채</button>`);
-    if (ps.masil && ps.house) out.push(`<button class="btn small" data-masil-send="${s.id}" data-here="마실 보내기" ${ps.masil.left > 0 ? '' : 'disabled'} title="${esc(ps.masil.left > 0 ? '마실 보내기' : MASIL.left(0))}">마실</button>`);
+    const out = [prof === s.id ? '<em class="on" title="데리고 다니는 중">동행</em>' : `<button class="btn small primary" data-prof="${s.id}" title="데리고 다니기">동행</button>`];
+    if (room_) out.push(placed.includes(s.id) ? '<em class="on" title="별채에 두었습니다">별채</em>' : `<button class="btn small primary" data-place="${s.id}" title="별채에 두기">별채</button>`);
+    if (ps.masil && ps.house) out.push(`<button class="btn small primary" data-masil-send="${s.id}" data-here="마실 보내기" ${ps.masil.left > 0 ? '' : 'disabled'} title="${esc(ps.masil.left > 0 ? '마실 보내기' : MASIL.left(0))}">마실</button>`);
     out.push(`<button class="btn small" data-nick="${s.id}" title="별명 짓기">별명</button>`);
     if (m.grown) out.push(`<button class="btn small" data-look="${s.id}" data-baby="${m.baby ? '' : '1'}" title="${m.baby ? '자란 모습으로 바꾸기' : '아기 모습으로 바꾸기'} · 조사원 카드·별채에 보이는 모습">모습</button>`);
     if (skinsOf(s.id).length) out.push(`<button class="btn small" data-skins="${s.id}" title="조사원 카드·별채에 보이는 무늬${m.skin ? ` · 지금 ${esc(PET_SKINS[m.skin]?.name || '')}` : ''}">무늬</button>`);
