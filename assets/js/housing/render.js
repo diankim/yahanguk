@@ -58,7 +58,7 @@ function viewPix(u, v, X, Y, tw, th, e) {
 
 const PAPER_TINT = { dawn: ['#f0a890', .22], noon: null, dusk: ['#e07840', .34], night: ['#1c2448', .76] };
 const PAPER_WX = { cloudy: ['#9aa0aa', .12], rain: ['#8a909a', .2], drizzle: ['#a8aeb6', .1], fog: ['#e2e2de', .22], snow: ['#dfe6f0', .1], bloodmist: ['#c04848', .26] };
-const PAPER_VEIL = .72;
+const PAPER_VEIL = .85;
 function paneBox(d, cols) {
   if (d._pbox !== undefined) return d._pbox;
   let a = 1e9, b = 1e9, c = -1e9, z = -1e9;
