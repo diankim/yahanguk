@@ -1169,6 +1169,6 @@ export const LOOK_TXT = {
 };
 
 const PT = GD.accMove?.trade || { from: 'hair_pattern', n: 5, to: 'furn_pattern' };
-export const EXG_USE = { on: '원정에 씀', off: '안 씀', aria: '원정에 쓸지 정하기', tip: '2시간 이상 원정을 끝까지 다녀오면 가방에 든 원정 장신구를 저절로 씁니다. 「안 씀」으로 두면 이 갈래(노리개·호신부·탈)는 원정에서 쓰지 않고 남겨 둡니다. 원정 중에 바꿔도 돌아올 때의 설정을 따릅니다.', done: (n, on) => on ? `${n}: 이제 원정에서 씁니다.` : `${n}: 원정에서 쓰지 않고 남겨 둡니다.` };
+export const EXG_USE = { on: '활성', off: '비활성', aria: '원정에서 쓸지 정하기', tip: '활성이면 2시간 이상 원정을 끝까지 다녀왔을 때 가방에 든 원정 장신구를 저절로 씁니다. 비활성으로 두면 이 갈래(노리개·호신부·탈)는 원정에서 쓰지 않고 남겨 둡니다. 원정 중에 바꿔도 돌아올 때의 설정을 따릅니다.', done: (n, on) => on ? `${n}: 활성 — 원정에서 씁니다.` : `${n}: 비활성 — 원정에서 쓰지 않고 남겨 둡니다.` };
 export const PATTERN_TRADE = { ...PT, label: '가구 도안으로 바꾸기', tip: `빈 도안 조각 ${PT.n}장을 가구 그리기 도안 한 장으로 바꿉니다`, here: '도안 바꾸기' };
 export const PET_CLIMB = ['bird', 'sky', 'shadow', 'mirror', 'swarm', 'ghost'];
