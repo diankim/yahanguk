@@ -5,7 +5,7 @@ import { itemSources, regionBtn, sourcesMore, SRC_KINDS, shopNow, shopNowHtml, n
 import { baseOf, isHq, pairOf, hqOf } from '../hq.js';
 import { isFurniture } from '../housing/count.js';
 import { ownRow, fillOwned } from '../owned.js';
-import { PATTERN_TRADE, GWIRYEONG, weakSafe, gwWhen, BIJANG, weaponRankNeed, CABIN, BUFF_KINDS, SPOT_SRC, YARD } from '../rules.js';
+import { PATTERN_TRADE, GWIRYEONG, weakSafe, gwWhen, BIJANG, weaponRankNeed, CABIN, BUFF_KINDS, SPOT_SRC, YARD, EXG } from '../rules.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { qtyHtml, bindQty, qtyOf, actBox } from './itempick.js';
 import { PETS, petImage } from '../housing/petsprite.js';
@@ -228,8 +228,16 @@ export function gearReqs(o, c) {
 }
 export const gearReqHtml = (o, c) => gearReqs(o, c).map(([t, ok]) => `<span class="req ${ok ? 'ok' : 'bad'}">${esc(t)}</span>`).join('');
 
+function exgText(it, t) {
+  const left = Number(String(it.id || it.item_id || '').match(/_(\d)$/)?.[1] ?? 2);
+  if (!left) return '부서짐 · 효과 없음';
+  const p = EXG.xp_pct || {};
+  return `원정 장신구 · 2시간 이상 원정을 끝까지 다녀오면 ${EXG.names?.[EXG.exg?.[t.exg]] || ''} 기술 다음 단계 경험의 ${p[120] ?? 10}·${p[240] ?? 15}·${p[480] ?? 20}%(2·4·8시간) · 남은 ${left}번`;
+}
+
 export function traitText(it) {
   const t = it?.equipment_traits; if (!t) return '';
+  if (t.exg) return exgText(it, t);
   return [STY[t.weapon_type] || t.trait, ...effectText(t)].filter(Boolean).join(' · ');
 }
 
