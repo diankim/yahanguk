@@ -38,8 +38,9 @@ export function handGroups(hand) {
 
 export function toolCard(t, key, opts = {}) {
   const k = t.k ?? t, d = WELL.tool(k);
-  return `<button type="button" class="wr-tool ${opts.on ? 'on' : ''} ${t.used ? 'used' : ''}" data-${key}="${esc(k)}" ${opts.off ? 'disabled' : ''} title="${esc(toolTip(t))}" aria-label="${esc(d.name)}">
-    ${toolIcon(k)}<b>${esc(d.name)}</b>${opts.noUse ? '' : `<small>${opts.tag || useTag(t)}</small>`}<i class="wr-tq" data-tip="${esc(toolTip(t))}">?</i>${opts.n > 1 ? `<em class="wr-tn">×${opts.n}</em>` : ''}</button>`;
+  const tag = opts.still ? 'span' : 'button';
+  return `<${tag} ${opts.still ? '' : 'type="button"'} class="wr-tool ${opts.on ? 'on' : ''} ${opts.still ? 'still' : ''} ${t.used ? 'used' : ''}" ${opts.still ? '' : `data-${key}="${esc(k)}"`} ${opts.off && !opts.still ? 'disabled' : ''} title="${esc(toolTip(t))}" aria-label="${esc(d.name)}">
+    ${toolIcon(k)}<b>${esc(d.name)}</b>${opts.noUse ? '' : `<small>${opts.tag || useTag(t)}</small>`}<i class="wr-tq" data-tip="${esc(toolTip(t))}">?</i>${opts.n > 1 ? `<em class="wr-tn">×${opts.n}</em>` : ''}</${tag}>`;
 }
 
 export const boundOf = cur => (cur || []).find(c => c.k === 'bound') || null;

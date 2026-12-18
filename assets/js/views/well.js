@@ -107,8 +107,8 @@ function lobbyHtml(s) {
         </div></div>
       <dl class="wl-stats">${stat('flag', '쉼돌', st.stone ? `${st.stone}층` : '—', WELL.save)}${stat('refresh', '바퀴', st.laps || 0)}${stat('down', '최고', `${st.deep || 0}층`, best ? `인원별 기록 · ${best}` : '')}
             ${stat('token', '징표', fmt.num(st.tokens || 0), WELL.token)}${stat('spark', '기운', `${st.aura || 0}${st.aura_next ? `+${st.aura_next}` : ''}`, WELL.aura)}${stat('chest', '유물', `${(st.relics || []).length}/${(R.relics || []).length}`, WELL.relicBook)}</dl>
-      <div class="wr-carry"><p class="small">${icon('bag', 14)} ${saved ? '저장된 손' : `들고 갈 도구 ${pickTools.length} / ${R.carry}`} ${helpQ(WELL.tools, '우물 도구')}</p>
-        <div class="wr-hand-row">${saved ? (handGroups(st.hand).map(({ t, n }) => toolCard(t, 'held', { n, noUse: true, off: true })).join('') || '<span class="muted small">빈손</span>')
+      <div class="wr-carry"><p class="small">${icon('bag', 14)} ${saved ? `저장된 손 <span class="muted">· ${esc(WELL.savedHand)}</span>` : `들고 갈 도구 ${pickTools.length} / ${R.carry}`} ${helpQ(WELL.tools, '우물 도구')}</p>
+        <div class="wr-hand-row">${saved ? (handGroups(st.hand).map(({ t, n }) => toolCard(t, 'held', { n, noUse: true, still: true })).join('') || '<span class="muted small">빈손</span>')
           : box.length ? box.map(t => toolCard(t, 'pick', { on: pickTools.includes(t.k ?? t), noUse: true })).join('') : '<span class="wr-tool empty wide" data-tip="상자에서 고른 도구는 나올 때 도구함에 넣어 둡니다">도구함이 비어 있음</span>'}</div></div>
       <div class="wl-temper"><p class="small">${icon('sword', 14)} 우물 벼림 ${helpQ(WELL.temper, '우물 날·우물 갑')}</p>
         ${['blade', 'armor'].map(k => { const n = st[k] || 0, max = R.temper?.max ?? 99, c = WELL.temperCost(n), full = n >= max;
