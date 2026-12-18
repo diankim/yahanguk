@@ -6,7 +6,7 @@ const CUTS = {
   old_ferry_market: [[334, 548, 348, 562], [348, 562, 353, 603], [353, 603, 324, 652]],
 };
 
-const GROW = { pd_shore: 1.5, gr_ledge: 1.5, dm_field: 1.5, nm_snow: 1.5, dm_bridge: 1.5, rb_spring: 1.5, rb_salt: 1.5, dm_city: 1.5, dm_archive: 1.5, bu_ledge: 1.5 };
+const GROW = { pd_shore: 1.8, gr_ledge: 1.5, dm_field: 1.8, nm_snow: 1.5, dm_bridge: 1.5, rb_spring: 1.5, rb_salt: 1.5, dm_city: 1.5, dm_archive: 1.5, bu_ledge: 1.5, bs_crack: 1.1, bs_geo: 1.1 };
 
 function seedOf(id) {
   let h = 0;
