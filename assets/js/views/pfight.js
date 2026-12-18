@@ -175,10 +175,11 @@ function actHtml(s, b, c, turnHtml = '') {
       <button class="btn ${on('skill')}" data-pf="skill" ${medUsed || wait || off ? 'disabled' : ''}>${icon('spark', 16)}<span>${esc(skill[0])}${medUsed ? ' (씀)' : wait ? ` (${wait}차례 뒤)` : ''}</span></button>
       <button class="btn ${on('guard')}" data-pf="guard" ${off}>${icon('shield', 16)}<span>방어</span></button>
       <button class="btn ${on('item')}" id="pf-items" type="button" ${off}>${icon('heart', 16)}<span>물품</span></button>
-      <button class="btn ghost ${on('flee')}" data-pf="flee" ${off}>${icon('back', 16)}<span>달아나기</span></button>
+      <button class="btn ghost ${on('flee')}" data-pf="flee" ${off}${s.well ? ` title="${esc(WELL.fleeTip)}"` : ''}>${icon('back', 16)}<span>${s.well ? '나가기' : '달아나기'}</span></button>
     </div>
+    ${s.well && s.status === 'fight' && (s.well.sp || []).length ? `<div class="raid-buttons pf-btns wl-sp">${s.well.sp.map(x => `<button type="button" class="btn" data-wlsp="${esc(x.k)}" data-tip="${esc(x.tip || '')}">${icon(SP_ICON[x.k] || 'spark', 16)}<span>${esc(x.name)}</span></button>`).join('')}</div>` : ''}
     ${s.well && s.status === 'fight' ? wellBand(s.well) : ''}
-    <p class="muted small">${esc(skill[0])}: ${esc(skill[1])} 달아나면 이 싸움에서 빠집니다.</p>
+    <p class="muted small">${esc(skill[0])}: ${esc(skill[1])} ${s.well ? esc(WELL.fleeTip) : '달아나면 이 싸움에서 빠집니다.'}</p>
   </div></section>`;
 }
 const tray = itemTray({ title: '토벌에서 쓸 물품', bodyId: 'pf-items-body', fill: fillItems });
@@ -211,7 +212,7 @@ function wellBand(w) {
     ${(w.due || []).map(d => `<p class="wl-due">${icon('bolt', 14)}<span>${esc(d.text)}</span></p>`).join('')}
     ${(w.adds || []).length ? `<p class="wl-adds">${icon('bolt', 14)}<span>${(w.adds || []).map(x => `${esc(x.name)} ${x.h}/${x.hp}`).join(' · ')}</span></p>` : ''}
     ${boundOf(w.cur) ? boundLine(boundOf(w.cur)) : ''}<div class="wr-hand-row ${boundOf(w.cur) ? 'bound' : ''}">${handGroups(w.hand).map(({ t, n }) => toolCard(t, 'wlu', { n, off: t.used || !!boundOf(w.cur), tag: w.arm?.[t.k] ? '준비됨' : '' })).join('')}
-      ${(w.sp || []).map(x => `<button type="button" class="wr-tool" data-wlsp="${esc(x.k)}" data-tip="${esc(x.tip || '')}">${icon(SP_ICON[x.k] || 'spark', 22)}<b>${esc(x.name)}</b></button>`).join('')}</div></div>`;
+</div></div>`;
 }
 
 function gmHtml(w) {
