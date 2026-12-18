@@ -1,6 +1,6 @@
 import { act, store, esc, icon, guard, $, $$, ask, toast, isGM } from '../core.js';
 import { load, errorBox, invalidate } from './common.js';
-import { AV, accOf, avatarImage, fixLook, registerDesigns, TONE_KEYS, ACC_MOVE, AW, ACCS } from '../housing/avatarsprite.js';
+import { AV, accOf, avatarImage, withDust, hasPoop, fixLook, registerDesigns, TONE_KEYS, ACC_MOVE, AW, ACCS } from '../housing/avatarsprite.js';
 const nmOf = (t, k) => (t === 'acc' ? accOf(k) : AV[t]?.[k])?.name;
 import { designBook, cropOf, designPic, openFreeEditor } from './outfitdesign.js';
 import { wornBar, wornLook, onWorn } from './wornbar.js';
@@ -213,7 +213,7 @@ export async function lookTab(body) {
     const r = await act('world_avatar_set', { p_look: draft, p_home_on: homeOn });
     if (r?.look) draft = wearable(snap, r.look);
     if (typeof r?.home_on === 'boolean') homeOn = r.home_on;
-    if (faceOn) await act('world_set_avatar_px', { p_image: avatarImage(draft, { scale: 4, crop: FACE_CROP, job: snap.job }) });
+    if (faceOn) { const bake = on => withDust(on, () => avatarImage(draft, { scale: 4, crop: FACE_CROP, job: snap.job })); await act('world_set_avatar_px', { p_image: bake(false), p_dust: hasPoop(draft) ? bake(true) : null }); }
     else if (faceNow()) await act('world_set_avatar', { p_image: null });
     return r;
   }, { success: '모습을 바꿨습니다.' });

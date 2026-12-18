@@ -5,7 +5,10 @@ import { GAMEDATA as GD } from '../gamedata.js';
 const OUT = '#1a120e';
 export const ACC_MOVE = GD.accMove?.move ?? 3;
 export const ACCS = ['acc', 'acc2', 'acc3'];
-const dustOn = () => { try { return localStorage.getItem('yh-mess-dust') === '1'; } catch { return false; } };
+let dustForce = null;
+const dustOn = () => { if (dustForce !== null) return dustForce; try { return localStorage.getItem('yh-mess-dust') === '1'; } catch { return false; } };
+export const hasPoop = l => ACCS.some(k => l?.[k] === 'hw_poop');
+export function withDust(on, fn) { const was = dustForce; dustForce = on; try { return fn(); } finally { dustForce = was; } }
 const DUST_ACC = { name: '먼지 뭉치', pal: { b: '#cdcfe6', d: '#a1a5cb', h: '#f0f0fa', k: '#7c80a8' }, part: { x: 8, y: 0, rows: ['............', '....k.k.....', '...kbhbk....', '..kbhhbbk...', '..kbbbbdk...', '...kbddk....', '....kkkkkk..'] } };
 export const accOf = k => k === 'hw_poop' && dustOn() ? DUST_ACC : AV.acc[k];
 const accPart = (l, k = 'acc') => { const p = accOf(l[k]).part, [dx, dy] = l[k + '_xy'] || [0, 0]; return p && (dx || dy) ? { ...p, x: p.x + dx, y: p.y + dy } : p; };
