@@ -4462,8 +4462,12 @@ b.dried { color: #c98a2b; }
 .wr-pop { position: absolute; z-index: 5; left: 6px; right: 6px; margin-inline: auto; width: max-content; max-width: calc(100% - 12px); bottom: 6px; display: grid; gap: 6px; justify-items: center; padding: 8px; background: var(--surface); border: var(--bw, 1px) solid var(--gold); border-radius: var(--r-sm); animation: wr-enter .35s ease-out; }
 .wr-pop p { margin: 0; font-size: calc(12px * var(--fz, 1)); color: var(--muted); }
 .wr-pop-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.wr-pop-row.scroll { flex-wrap: nowrap; justify-content: flex-start; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
-.wr-pop-row.scroll > .wr-tool { flex: 0 0 78px; }
+.wr-room:has(.wr-pop-row.scroll) { overflow: visible; z-index: 3; }
+.wr-pop:has(.wr-pop-row.scroll) { top: 6px; bottom: auto; width: auto; max-width: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.wr-pop-row.scroll { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 5px; width: 100%; }
+.wr-pop-row.scroll > .wr-tool { width: auto; min-height: 54px; padding: 5px 3px 4px; }
+.wr-pop-row.scroll > .wr-tool b { font-size: calc(10.5px * var(--fz, 1)); }
+.wr-pop-row.scroll > .wr-tool .wr-tq { width: 14px; height: 14px; font-size: 9px; }
 .wr-menu { position: absolute; z-index: 90; display: grid; gap: 4px; padding: 6px; background: var(--surface); border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm); }
 .wr-menu p { margin: 0 2px 2px; font-size: calc(11.5px * var(--fz, 1)); color: var(--muted); }
 .wr-menu .btn { justify-content: flex-start; gap: 6px; min-height: 38px; }
