@@ -58,7 +58,14 @@ function viewPix(u, v, X, Y, tw, th, e) {
 
 const PAPER_TINT = { dawn: ['#f0a890', .22], noon: null, dusk: ['#e07840', .34], night: ['#1c2448', .76] };
 const PAPER_WX = { cloudy: ['#9aa0aa', .12], rain: ['#8a909a', .2], drizzle: ['#a8aeb6', .1], fog: ['#e2e2de', .22], snow: ['#dfe6f0', .1], bloodmist: ['#c04848', .26] };
-function panePix(pane, col, X, Z, e) {
+const PAPER_VEIL = .72;
+function paneBox(d, cols) {
+  if (d._pbox !== undefined) return d._pbox;
+  let a = 1e9, b = 1e9, c = -1e9, z = -1e9;
+  for (const [t0, z0, w0, h0, col] of d.rects || []) if (cols.includes(col)) { a = Math.min(a, Math.round(t0 * 16)); b = Math.min(b, Math.round(z0)); c = Math.max(c, Math.round(t0 * 16) + Math.max(1, Math.round(w0 * 16))); z = Math.max(z, Math.round(z0) + Math.max(1, Math.round(h0))); }
+  return d._pbox = c > a ? [a, b, c - a, z - b] : null;
+}
+function panePix(pane, col, X, Z, e, box) {
   const ph = e?.phase || 'noon', w = e?.weather || 'clear';
   if (pane.kind === 'glass') {
     const [u0, z0, bw, bh] = pane.box, u = (X - u0 + .5) / bw, v = (Z - z0 + .5) / bh;
@@ -67,6 +74,7 @@ function panePix(pane, col, X, Z, e) {
   let c = col; const t = PAPER_TINT[ph], wx = PAPER_WX[w];
   if (t) c = mix(c, t[0], t[1]);
   if (wx) c = mix(c, wx[0], wx[1]);
+  if (box) { const [u0, z0, bw, bh] = box, u = (X - u0 + .5) / bw, v = (Z - z0 + .5) / bh; c = mix(viewPix(Math.min(1, Math.max(0, u)), Math.min(1, Math.max(0, v)), X - u0, Z - z0, bw, bh, e), c, PAPER_VEIL); }
   const h = hash(X, Z), dk = ph === 'night' ? '#0c1024' : '#5a5660', k = ph === 'night' ? .5 : .3;
   if (w === 'rain' && (X * 2 + Z) % 9 === 0 && hash(X >> 1, Z >> 2) < .65) c = mix(c, dk, k);
   if (w === 'drizzle' && (X * 2 + Z) % 15 === 0 && hash(X >> 1, Z >> 2) < .4) c = mix(c, dk, k * .7);
@@ -358,7 +366,7 @@ export function makeRoom(N, defs) {
       if (!pane || !cols.includes(col)) { fillPoly(layer, wallPoly(it.side, it.t + t0, it.z + z0, w0, h0), P(col)); continue; }
       const u0 = Math.round(t0 * 16), nu = Math.max(1, Math.round(w0 * 16)), nz = Math.max(1, Math.round(h0));
       for (let du = 0; du < nu; du++) for (let dz = 0; dz < nz; dz++) {
-        const X = u0 + du, Z = Math.round(z0) + dz, c = panePix(pane, col, X, Z, env);
+        const X = u0 + du, Z = Math.round(z0) + dz, c = panePix(pane, col, X, Z, env, pane.kind === 'paper' ? paneBox(d, cols) : null);
         fillPoly(layer, wallPoly(it.side, it.t + X / 16, it.z + Z, 1 / 16, 1), P(c));
       }
     }
