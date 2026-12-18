@@ -234,7 +234,7 @@ function renderCreateForm() {
       <button class="btn ghost small" id="create-logout">${icon('logout', 16)}<span>로그아웃</span></button></header>
     <form id="create-form" class="create-body" novalidate>
       <div id="create-invites"></div>
-      <section class="card"><h2 class="step"><b>夜</b>야행국에 오신 것을</h2>${primerHtml()}</section>
+      <section class="card"><h2 class="step"><b>夜</b>야행국에 오신 것을 환영합니다</h2>${primerHtml()}</section>
       <section class="card"><h2 class="step"><b>1</b>이름</h2>
         <label class="field"><span>캐릭터 이름 (2~12자 · 한글·영문·숫자)</span><input name="name" maxlength="12" autocomplete="off" required placeholder="예: 서하윤"></label>
       </section>
