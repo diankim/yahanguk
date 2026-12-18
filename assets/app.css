@@ -3352,6 +3352,8 @@ details.po-fold > summary h2 small { font-weight: 500; margin-left: 2px; min-wid
 .hs-back { display: flex; gap: 14px; align-items: center; } .hs-back img { image-rendering: pixelated; flex: none; } .hs-back p { margin: 0; line-height: 1.6; }
 .hs-petbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border: var(--bw, 1px) solid var(--line); border-radius: var(--r); background: var(--surface); }
 .hs-petbar img { image-rendering: pixelated; }
+.hs-petbar:not(.hs-kinbar) > img:first-child { flex: none; width: 56px; height: 44px; object-fit: scale-down; object-position: center bottom; }
+@media (max-width: 640px) { .hs-petbtn { flex-basis: 100%; margin-left: 0; } }
 .hs-petbtn { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
 .hs-rows { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
 .hs-col { display: grid; gap: 10px; min-width: 0; }
