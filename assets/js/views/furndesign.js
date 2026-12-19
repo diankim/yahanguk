@@ -14,6 +14,7 @@ const FURN_EDIT_NOTE = '크기는 바꿀 수 없습니다. 쓰임·윗면·동�
 const SIZE_NAME = { '1x1': '1×1', '2x1': '2×1', '2x2': '2×2' };
 const TOP_NAME = { 0.42: '낮은 상', 0.92: '탁자', 1.6: '장' };
 const PET_NAME = { bed: '잠자리', bowl: '밥그릇', toy: '장난감', perch: '횃대' };
+const HEAD_OPTS = [['l', '왼쪽 위'], ['r', '오른쪽 위']];
 const USE_OPTS = [['', '없음'], ['sit', '앉기'], ['lie', '눕기 (2×1 이상)']], USE_NAME = { sit: '앉는 가구', lie: '눕는 가구' };
 const KIND = [['plain', '보통 가구'], ['table', '탁자(위에 소품)'], ['rug', '깔개'], ['pet', '동무 가구']];
 const START = ['#4a3020', '#8a5a34', '#d9a877', '#f4efe2', '#1a1a1f'];
@@ -61,6 +62,7 @@ export function openFurnEditor(done, edit = null, have = 0, from = null) {
       <label class="field" data-for="pet"><span>동무 쓰임</span><select name="pet">${Object.entries(PET_NAME).map(([k, l]) => opt(k, l, k === (attr.pet || 'bed'))).join('')}</select></label>
       <label class="field" data-for="top"><span>윗면 높이</span><select name="top">${FURN.tops.filter(t => t > 0).map(t => opt(t, TOP_NAME[t] || t, Number(attr.top) === t)).join('')}</select></label>
       <label class="field" data-for="use"><span>사람 쓰임</span><select name="use">${USE_OPTS.map(([k, l]) => opt(k, l, k === (attr.use || ''))).join('')}</select></label>
+      <label class="field" data-for="head"><span>머리 방향</span><select name="head">${HEAD_OPTS.map(([k, l]) => opt(k, l, k === (attr.head || 'l'))).join('')}</select></label>
       <label class="field" data-for="pk"><span>좋아하는 갈래</span><select name="pk">${opt('', '없음', !attr.pk)}${Object.entries(GD.kinds || {}).map(([k, l]) => opt(k, `${l} 동무`, attr.pk === k)).join('')}</select></label>
       </div>
       <p class="od-h">내 색 <small class="muted">${max}칸까지</small></p>
@@ -78,7 +80,8 @@ export function openFurnEditor(done, edit = null, have = 0, from = null) {
     const pet = kind === 'pet' ? $('[name=pet]', layer).value : null;
     const needTop = kind === 'table' || pet === 'perch';
     const useSel = $('[name=use]', layer), wide = (FURN.sizes[size]?.w || 1) >= 2; useSel.querySelector('option[value=lie]').disabled = !wide; if (!wide && useSel.value === 'lie') useSel.value = ''; const use = kind === 'rug' ? '' : useSel.value;
-    attr = { layer: kind === 'rug' ? 'rug' : 'floor', top: needTop ? Number($('[name=top]', layer).value) : 0, ...(pet ? { pet } : {}), ...(pet && $('[name=pk]', layer).value ? { pk: $('[name=pk]', layer).value } : {}), ...(use ? { use } : {}) };
+    attr = { layer: kind === 'rug' ? 'rug' : 'floor', top: needTop ? Number($('[name=top]', layer).value) : 0, ...(pet ? { pet } : {}), ...(pet && $('[name=pk]', layer).value ? { pk: $('[name=pk]', layer).value } : {}), ...(use ? { use } : {}), ...(use === 'lie' ? { head: $('[name=head]', layer).value } : {}) };
+    $('[data-for=head]', layer).hidden = use !== 'lie';
     $('[data-for=use]', layer).hidden = kind === 'rug';
     $('[data-for=pet]', layer).hidden = kind !== 'pet';
     $('[data-for=pk]', layer).hidden = kind !== 'pet';
@@ -133,13 +136,13 @@ export function openFurnEditor(done, edit = null, have = 0, from = null) {
     if (cells.some(c => c !== '.') && !(await ask('크기를 바꾸면 칠한 칸이 모두 지워집니다. 바꿀까요?', { title: '크기 바꾸기', ok: '바꾸기' }))) { e.target.value = size; return; }
     size = to; cells.length = 0; cells.push(...Array(2 * n()).fill('.')); view = 0; same = true; readAttr(); mount();
   };
-  ['kind', 'pet', 'top', 'pk', 'use'].forEach(k => $(`[name=${k}]`, layer).onchange = () => { readAttr(); drawCanvas(); });
+  ['kind', 'pet', 'top', 'pk', 'use', 'head'].forEach(k => $(`[name=${k}]`, layer).onchange = () => { readAttr(); drawCanvas(); });
   $$('[data-pick]', layer).forEach(b => b.onclick = () => { pal[cur] = b.dataset.pick.toLowerCase(); paintPal(); drawCanvas(); });
   $('[data-own]', layer).onclick = async () => { const c = await openColorPicker(pal[cur], { title: `색 ${cur + 1}` }); if (c) { pal[cur] = c.toLowerCase(); paintPal(); drawCanvas(); } };
   $('[data-save]', layer).onclick = e => guard(e.currentTarget, async () => {
     if (!cells.slice(0, n()).some(c => c !== '.')) throw new Error('앞모습을 한 칸 이상 칠해 주세요.');
     const tv = $('[name=t]', layer).value.trim();
-    const ak = a => JSON.stringify(['layer', 'top', 'pet', 'pk', 'use'].map(k => a?.[k] || null));
+    const ak = a => JSON.stringify(['layer', 'top', 'pet', 'pk', 'use', 'head'].map(k => a?.[k] || null));
     if (edit && ak(attr) !== ak({ layer: 'floor', top: 0, ...(edit.furn || {}) })) await rpc('world_furn_design_attr', { p_id: Number(edit.id), p_attr: attr });
     const r = edit ? await act('world_outfit_design_edit', { p_id: Number(edit.id), p_title: tv, p_pal: palStr(), p_px: pxStr(), p_deco: '' })
       : await act('world_furn_design_save', { p_size: size, p_attr: attr, p_title: tv, p_pal: palStr(), p_px: pxStr() });

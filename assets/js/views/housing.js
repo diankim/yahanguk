@@ -1137,7 +1137,7 @@ function walkable(kind) {
       if (f.pet === 'perch' && (!kind || (f.petKind ? f.petKind === kind : PET_CLIMB.includes(kind)))) spots.perch.push([x, y, f.top || 1]);
       if (!tank && f.pet && kind && f.petKind === kind) spots.fav.push([x, y, f.pet, f.top || f.nap || 0]);
       if (isSeat(f)) spots.seat.push([x, y, seatZ(f), it]);
-      if (x === it.x && y === it.y && furnUse(f) === 'lie') spots.lie.push([x, y, f.nap || seatZ(f), it.x + w / 2, it.y + d / 2, headDir(it)]);
+      if (x === it.x && y === it.y && furnUse(f) === 'lie') { const hd = headDir(it), ax = hd.endsWith('x'), across = ax ? d : w, z = f.nap || seatZ(f); if (across >= 2) { for (const s2 of [0, 1]) spots.lie.push([ax ? it.x : it.x + s2, ax ? it.y + s2 : it.y, z, ax ? it.x + w / 2 : it.x + w * (s2 ? .75 : .25), ax ? it.y + d * (s2 ? .75 : .25) : it.y + d / 2, hd]); } else spots.lie.push([x, y, z, it.x + w / 2, it.y + d / 2, hd]); }
     }
   }
   for (const it of state.items) { const f = FUR[it.k]; if (f?.layer === 'rug' && f.pet === 'bed') { const [w, d] = dimsOf(it); for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) spots.bed.push([x, y]); } }
@@ -1325,7 +1325,7 @@ function seatZ(f) {
 }
 const LIE_FLIP = { '-y': [1, 1], '-x': [-1, 1], '+x': [1, -1], '+y': [-1, -1] };
 function headDir(it) {
-  const f = FUR[it.k]; let hx = f.W >= f.D ? .25 : f.W / 2, hy = f.W >= f.D ? f.D / 2 : .25, Wd = f.W;
+  const f = FUR[it.k], wide = f.head ? f.head === 'l' : f.W >= f.D; let hx = wide ? .25 : f.W / 2, hy = wide ? f.D / 2 : .25, Wd = f.W;
   for (let i = 0; i < (it.r || 0); i++) { [hx, hy] = [hy, Wd - hx]; Wd = i % 2 ? f.W : f.D; }
   const [w, d] = dimsOf(it), dx = hx - w / 2, dy = hy - d / 2;
   return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? '-x' : '+x') : (dy < 0 ? '-y' : '+y');

@@ -12,7 +12,7 @@ export function sprOf(size, pal, px) {
 
 export function registerFurns(map) {
   for (const [k, f] of Object.entries(map || {})) {
-    FUR[k] = { name: f.name, grade: 2, W: f.W || 1, D: f.D || 1, layer: f.layer || 'floor', cat: '직접 그림', top: f.top || undefined, pet: f.pet || undefined, petKind: f.pk || undefined, use: f.use || undefined,
+    FUR[k] = { name: f.name, grade: 2, W: f.W || 1, D: f.D || 1, layer: f.layer || 'floor', cat: '직접 그림', top: f.top || undefined, pet: f.pet || undefined, petKind: f.pk || undefined, use: f.use || undefined, head: f.head || undefined,
       parts: f.gone || !f.px ? [{ x: .08, y: .08, w: (f.W || 1) - .16, d: (f.D || 1) - .16, h: .18, c: '#6b6560' }] : [], spr: f.gone || !f.px ? null : sprOf(f.size, f.pal, f.px), fd: { grp: f.grp, a: f.a, gone: !!f.gone } };
   }
 }
