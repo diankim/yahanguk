@@ -22,6 +22,10 @@ const keepBtn = (x, book) => {
 };
 const artHideBtn = x => x.art?.o && !x.removed ? `<button type="button" class="btn small ghost" data-lt-arthide="${x.id}" title="${esc(LANTERN.artHideTip)}">그림 끄기</button>` : '';
 const drawHave = () => Number(store.character?.inventory?.[LANTERN.drawItem] || 0);
+function editDrawing(st, id, onDone) {
+  const d = mineDraws(st.book).find(x => String(x.id) === String(id)); if (!d) return;
+  drawingBook().then(b => openEditor(d, b.rules, r => { if (r?.mine) st.book = r; onDone(); })).catch(e => toast(e.message, 'error'));
+}
 function newDrawing(st, onPick) {
   drawingBook().then(b => openEditor({ s: 'N', ...lanternStart() }, b.rules, r => { if (r?.mine) st.book = r; if (r?.saved) onPick(['d:' + r.saved, 'red']); })).catch(e => toast(e.message, 'error'));
 }
@@ -63,6 +67,7 @@ export async function openLantern() {
     $$('[data-lt-look]', box).forEach(b => b.onclick = () => { st.pick = b.dataset.ltLook.split(':'); draw(); });
     $$('[data-lt-mine]', box).forEach(b => b.onclick = () => { st.pick = ['d:' + b.dataset.ltMine, 'red']; draw(); });
     $$('[data-lt-new]', box).forEach(b => b.onclick = () => newDrawing(st, p => { st.pick = p; draw(); }));
+    $$('[data-lt-edit]', box).forEach(b => b.onclick = () => editDrawing(st, b.dataset.ltEdit, draw));
     $$('[data-lt-cell]', box).forEach(b => b.onclick = () => { st.pick = b.dataset.ltCell.split(':'); setTab('water'); });
     $$('[data-lt-drawn]', box).forEach(b => b.onclick = () => { st.pick = ['d:' + b.dataset.ltDrawn, 'red']; setTab('water'); });
     $$('[data-lt-keep]', box).forEach(b => b.onclick = () => guard(b, async () => { const r = await act('world_lantern_keep', { p_id: Number(b.dataset.ltKeep) }); if (r?.mine) st.book = r; draw(); return r; }));
@@ -130,7 +135,7 @@ function lookPicker(v, pick, book) {
   const open = new Set(v.book?.open || []), have = drawHave();
   const mine = mineDraws(book).map(d => `<button type="button" class="lt-look mine${pick[0] === 'd:' + d.id ? ' on' : ''}" data-lt-mine="${d.id}" role="radio" aria-checked="${pick[0] === 'd:' + d.id}" title="${esc(d.t || LANTERN.drawn)}">${lanternSvg('round', 'red', { size: 30, water: false, still: true, art: d })}</button>`).join('');
   const base = looks().filter(([s, c]) => open.has(lookKey(s, c))).map(([s, c]) => `<button type="button" class="lt-look${pick[0] === s && pick[1] === c ? ' on' : ''}" data-lt-look="${s}:${c}" role="radio" aria-checked="${pick[0] === s && pick[1] === c}" title="${esc(LANTERN.lookName(s, c))}">${lanternSvg(s, c, { size: 30, water: false, still: true })}</button>`).join('');
-  return `<div class="lt-pickrow"><div class="lt-looks" role="radiogroup" aria-label="등 고르기">${base}${mine}</div><button type="button" class="lt-look lt-draw" data-lt-new title="${esc(LANTERN.drawTip(have))}"${have ? '' : ' disabled'}>${icon('plus', 14)}<small>그리기</small></button></div>`;
+  return `<div class="lt-pickrow"><div class="lt-looks" role="radiogroup" aria-label="등 고르기">${base}${mine}</div><button type="button" class="lt-look lt-draw" data-lt-new title="${esc(LANTERN.drawTip(have))}"${have ? '' : ' disabled'}>${icon('plus', 14)}<small>그리기</small></button>${(() => { const d = drawOf(book, pick); return d?.authored ? `<button type="button" class="lt-look lt-draw" data-lt-edit="${d.id}" title="${esc(LANTERN.editTip)}">${icon('hammer', 14)}<small>고치기</small></button>` : ''; })()}</div>`;
 }
 
 function waterTab(v, st) {
@@ -245,6 +250,7 @@ function openReply(x, v, after, st) {
     $$('[data-lt-look]', l).forEach(b => b.onclick = () => { pick = b.dataset.ltLook.split(':'); paint(); });
     $$('[data-lt-mine]', l).forEach(b => b.onclick = () => { pick = ['d:' + b.dataset.ltMine, 'red']; paint(); });
     $$('[data-lt-new]', l).forEach(b => b.onclick = () => newDrawing(st, p => { pick = p; paint(); }));
+    $$('[data-lt-edit]', l).forEach(b => b.onclick = () => editDrawing(st, b.dataset.ltEdit, paint));
   };
   paint();
   const ta = $('[data-lt-rt]', l), cnt = $('[data-lt-rc]', l);
