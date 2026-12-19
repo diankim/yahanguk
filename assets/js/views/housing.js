@@ -1119,9 +1119,10 @@ function walkable(kind) {
     const f = FUR[it.k]; if (!f || f.layer !== 'floor') continue;
     const [w, d] = dimsOf(it);
     for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) {
-      if (f.pet === 'bed' || f.pet === 'bowl' || f.pet === 'toy') spots[f.pet].push([x, y, f.nap || 0]); else block.add(`${x},${y}`);
+      const tank = !!f.tank || f.cat === '어항';
+      if (!tank && (f.pet === 'bed' || f.pet === 'bowl' || f.pet === 'toy')) spots[f.pet].push([x, y, f.nap || 0]); else block.add(`${x},${y}`);
       if (f.pet === 'perch' && (!kind || (f.petKind ? f.petKind === kind : PET_CLIMB.includes(kind)))) spots.perch.push([x, y, f.top || 1]);
-      if (f.pet && kind && f.petKind === kind) spots.fav.push([x, y, f.pet, f.top || f.nap || 0]);
+      if (!tank && f.pet && kind && f.petKind === kind) spots.fav.push([x, y, f.pet, f.top || f.nap || 0]);
       if (isSeat(f)) spots.seat.push([x, y, seatZ(f), it]);
       if (x === it.x && y === it.y && furnUse(f) === 'lie') spots.lie.push([x, y, f.nap || seatZ(f), it.x + w / 2, it.y + d / 2, headDir(it)]);
     }
