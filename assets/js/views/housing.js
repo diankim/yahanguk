@@ -43,7 +43,7 @@ const furName = id => (id.startsWith('hp_') ? PAPER[id.slice(3)] : id.startsWith
 let ex = 0, cabin = false, el = null, ownerArg = null, snap = null, room = null, cv = null, raf = null, lastDraw = 0, cur = 0;
 let state = null, orig = null, editing = false, pick = null, sel = null, palTab = 'floor', dirty = false;
 let pets = [], fx = [], poops = [], folks = [];
-let bondP = null, emoteLeft = 0, emoteBusy = false, yv = null;
+let bondP = null, emoteLeft = 0, emoteBusy = false, yv = null, roamT = null, roamAt = 0;
 const housePets = () => (snap?.pets || (snap?.pet ? [snap.pet] : [])).filter(p => PETS[p.id]);
 const petKey = p => `${p.keeper || ''}:${p.id}`;
 const findPet = k => housePets().find(p => petKey(p) === k);
@@ -63,7 +63,7 @@ export async function render(root, sub) {
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon(HEAD_ICO(), 14)} ${HEAD_NAME()}</p><h1>${HEAD_NAME()}</h1></div></div>${loading()}`;
   await reload();
 }
-export function destroy() { cancelAnimationFrame(raf); raf = null; el = null; cv = null; }
+export function destroy() { cancelAnimationFrame(raf); raf = null; el = null; cv = null; clearTimeout(roamT); roamT = null; }
 
 async function reload() {
   if (!el) return;
@@ -90,6 +90,7 @@ function resetState() {
   room = makeRoom(cr.size || snap.size, isYard() ? { ...DEFS, ...yardDefs(cr.size) } : cabin ? DEFS : { ...DEFS, topPad: ROOM_SKY });
   setupPet();
   setupFolks();
+  roamSched();
 }
 
 function drawCabinClosed() {
@@ -124,6 +125,16 @@ function drawClosed() {
 const counts = placedCounts;
 const HR = GAMEDATA.houseRooms || {};
 const STAIR = HR.stair;
+const ROAM_MS = 600000;
+const roamSlot = () => Math.floor(Date.now() / ROAM_MS);
+const roamHash = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const roamOk = () => roomsOf().filter(r => r.open && !r.why).map(r => r.room);
+function roamOf(id, list, fixed) {
+  const ok = roamOk(), rs = (list || []).filter(r => ok.includes(r));
+  return rs.length < 2 ? (fixed || 0) : rs[roamHash(`${id}:${roamSlot()}`) % rs.length];
+}
+const petRoom = p => roamOf('p:' + petKey(p), p.rooms, p.room);
+const lookRoom = () => roamOf('look:' + (snap?.owner_id || ''), snap?.look_rooms, snap?.look_room);
 const roomsOf = () => snap?.rooms || [{ room: 0, name: '안채', open: true, size: snap?.size, cap: snap?.cap, paper: snap?.paper, ground: snap?.ground, next: snap?.next }];
 const curRoom = () => roomsOf()[cur] || roomsOf()[0];
 const inRoom = x => (x?.m || 0) === cur;
@@ -378,7 +389,7 @@ function loop() {
     raf = requestAnimationFrame(step);
     if (!pets.length && !fx.length && !folks.length && !state?.items?.some(x => (x.f?.length && FUR[x.k]?.tank) || FUR[x.k]?.anim || (isYard() && FUR[x.k]?.sway))) return;
     if (t - lastDraw < 125 || document.hidden) return;
-    lastDraw = t; pets.forEach(tickPet); folks.forEach(tickFolk); fx = fx.filter(f => f.until > Date.now()); paint();
+    lastDraw = t; pets.forEach(tickPet); folks.forEach(tickFolk); pets = pets.filter(q => !q.gone && !(q.leaving && !q.path.length)); folks = folks.filter(q => !q.gone && !(q.leaving && !q.path.length)); fx = fx.filter(f => f.until > Date.now()); paint();
   };
   raf = requestAnimationFrame(step);
 }
@@ -433,7 +444,7 @@ function kinBar(k) {
   const move = k.mine && away && roomsOf().filter(r => r.open && !r.why).length > 1 ? `<button class="btn small" data-kinroom="${o}">이 방으로</button>` : '';
   const btns = k.mine ? `${move}<button class="btn small primary" data-kin="talk" data-ko="${o}" ${k.left > 0 ? '' : 'disabled'}>말 걸기</button><button class="btn small" data-kin="gift" data-ko="${o}" ${k.gift ? '' : 'disabled'} title="${esc(k.gift ? KIN.giftTip(k.name, k.line_name, k.npc) : '오늘은 이미 선물했습니다')}">선물</button><button class="btn small" data-kin="wear" data-ko="${o}">${k.wear ? '정표 벗기' : '정표 차기'}</button>`
     : `<button class="btn small" data-kin="greet" data-ko="${o}">인사</button>`;
-  return `<div class="hs-petbar hs-kinbar"><img src="${kinFace(k.npc, 1)}" alt=""><b><small class="muted">${esc(who)}</small> ${esc(k.name)}</b>${!k.mine ? ` <span class="muted small">${kinTokenSvg(k.npc, 14)}${esc(k.token)}</span>` : ''}${away ? ` <small class="muted">${esc(away)}에 있음</small>` : ''}${k.mine ? `<span class="muted small">${kinTokenSvg(k.npc, 14)}정표 「${esc(k.token)}」 ${k.wear ? '차는 중' : '벗어 둠'} · ${esc(KIN.left(Math.max(0, k.left || 0)))}${on ? ' · <span class="ok">회복 +5%·침식 −5%</span>' : ''}</span>${helpQ(KIN.tip(), '백년지기 안내')}` : ''}
+  return `<div class="hs-petbar hs-kinbar"><img src="${kinFace(k.npc, 1)}" alt=""><b><small class="muted">${esc(who)}</small> ${esc(k.name)}</b>${!k.mine ? ` <span class="muted small">${kinTokenSvg(k.npc, 14)}${esc(k.token)}</span>` : ''}${away ? ` <small class="muted">${esc(away)}에 있음</small>` : ''}${roam ? ` <small class="muted">· ${(p.rooms || []).length}곳 오감</small>` : ''}${k.mine ? `<span class="muted small">${kinTokenSvg(k.npc, 14)}정표 「${esc(k.token)}」 ${k.wear ? '차는 중' : '벗어 둠'} · ${esc(KIN.left(Math.max(0, k.left || 0)))}${on ? ' · <span class="ok">회복 +5%·침식 −5%</span>' : ''}</span>${helpQ(KIN.tip(), '백년지기 안내')}` : ''}
     <span class="hs-petbtn">${btns}</span></div>`;
 }
 async function kinAct(b, what, o) {
@@ -499,18 +510,19 @@ function bindRows(scope) {
     setupPoops(); if (!editing) { refreshRows(); paint(); }
     return { content: r.content };
   })));
+  $$('[data-roam]:not([data-roam="look"])', scope).forEach(b => b.addEventListener('click', () => openRoam('pet', b.dataset.roam)));
   $$('[data-petroom]', scope).forEach(b => b.addEventListener('click', () => guard(b, async () => {
     const p = findPet(b.dataset.petroom); if (!p) return;
     const r = await rpc('world_pet_room_set', { p_pet: p.id, p_room: cur, p_keeper: p.keeper || null });
-    p.room = r.room; setupPet(); setupFolks(); rowsOrDraw(); paint(); return r;
+    p.room = r.room; p.rooms = null; setupPet(); setupFolks(); rowsOrDraw(); paint(); return r;
   })));
 }
 function petBar(p) {
   const me = keeper(), today = p.today || {}, m = p.mess || {}, k = esc(petKey(p));
   const messTip = `${m.every_h || 8}시간마다 한 번 자리를 어지릅니다(최대 ${m.max || 3}번). 가득 찬 채 하루가 지나면 배탈이 나서 쓰다듬기·놀아 주기로 친밀도가 오르지 않습니다. 자리를 치운 뒤 「동무 약」을 먹이면 낫습니다.`;
-  const away = (p.room || 0) !== cur ? roomsOf()[p.room || 0]?.name : '';
+  const pr = petRoom(p), away = pr !== cur ? roomsOf()[pr]?.name : '', roam = (p.rooms || []).length > 1;
   const owner = p.keeper && p.keeper !== snap.owner_id && snap.mate_name ? `${snap.mate_name}의 ` : p.keeper && p.keeper === snap.owner_id && snap.mate_name ? `${snap.owner_name}의 ` : '';
-  const move = me && away && roomsOf().filter(r => r.open && !r.why).length > 1 ? `<button class="btn small" data-petroom="${k}">이 방으로</button>` : '';
+  const many = roamOk().length > 1, move = me && many ? `${away && !roam ? `<button class="btn small" data-petroom="${k}">이 방으로</button>` : ''}<button class="btn small" data-roam="${k}" title="고른 방들을 10분마다 오가게 합니다">${roam ? '오가는 방' : '여러 방 오가기'}</button>` : '';
   return `<div class="hs-petbar"><img src="${petImage(p.id, p.adult, { scale: 2, skin: p.skin })}" alt=""><b>${owner ? `<small class="muted">${esc(owner)}</small>` : ''}${esc(p.nick || p.name)}</b>${away ? ` <small class="muted">${esc(away)}에 있음</small>` : ''}${m.sick ? ' <b class="bad-text">배탈</b>' : ''}<span class="muted small">친밀도 ${p.affinity || 0}${(p.grown ?? p.adult) ? ' · 다 자람' : ' / 100이면 자람'}${m.n ? ` · 어질러진 자리 ${m.n}` : ''}</span>${helpQ(messTip, '어질러진 자리')}
     <span class="hs-petbtn">${move}<button class="btn small" data-pet="pat" data-pk="${k}" ${!me && today.pat ? 'disabled' : ''}>쓰다듬기</button><button class="btn small" data-pet="play" data-pk="${k}" ${!me && today.play ? 'disabled' : ''}>놀아 주기</button>${me ? `<button class="btn small" data-pet="feed" data-pk="${k}">먹이 주기</button>` : ''}${m.n ? `<button class="btn small" data-care="clean" data-pk="${k}">치우기</button>` : ''}${me && m.sick && !m.n ? `<button class="btn small primary" data-care="cure" data-pk="${k}">약 먹이기</button>` : ''}</span></div>`;
 }
@@ -522,8 +534,8 @@ function ownerPanel() {
     ${foldPanel('hs-expand', `넓히기 · ${cr.name || '안채'}`, nx ? `<p>${cr.size}×${cr.size} → <b>${nx.size}×${nx.size}</b> · 놓을 수 있는 가구 ${cr.cap} → ${cr.cap + (capOfSize(nx.size, cur) - capOfSize(cr.size, cur)) * roomMul()} · 곳간 +${HR.store?.per_size || 0}칸</p>
       <p class="muted small">Lv${nx.level} · ${nx.gil.toLocaleString()}전 · ${Object.entries(nx.items).map(([i, n]) => `${esc(nameOf(i))} ×${n}`).join(' · ')}</p><button class="btn small" id="hs-expand">넓히기</button>`
       : `<p class="muted small">가장 넓은 9×9 ${esc(cr.name || '안채')}입니다.</p>`, { ico: 'hammer', open: false, sum: `${cr.size}×${cr.size}` })}
-    ${many ? foldPanel('hs-rooms', '방 쓰임', `<p class="muted small">내 모습은 ${nm(snap.look_room)}에 머뭅니다. 별채 동무는 동무마다 머무는 방이 따로이고, 다른 방에 있는 동무 칸의 「이 방으로」로 데려옵니다.</p>
-      <div class="btn-row"><button class="btn small" data-roomset="look" ${(snap.look_room || 0) === cur ? 'disabled' : ''}>내 모습을 이 방에</button></div>`, { ico: 'home', open: false }) : ''}</div>`;
+    ${many ? foldPanel('hs-rooms', '방 쓰임', `<p class="muted small">${(snap.look_rooms || []).length > 1 ? `내 모습은 ${(snap.look_rooms || []).map(r => nm(r)).join('·')}을(를) 10분마다 오갑니다(지금 ${nm(lookRoom())}).` : `내 모습은 ${nm(snap.look_room)}에 머뭅니다.`} 별채 동무는 동무마다 머무는 방이 따로이고, 동무 칸의 「이 방으로」로 데려오거나 「여러 방 오가기」로 고른 방들을 오가게 합니다.</p>
+      <div class="btn-row"><button class="btn small" data-roomset="look" ${(snap.look_room || 0) === cur && !((snap.look_rooms || []).length > 1) ? 'disabled' : ''}>내 모습을 이 방에</button><button class="btn small" data-roam="look">여러 방 오가기</button></div>`, { ico: 'home', open: false }) : ''}</div>`;
 }
 function movePanel() {
   const m = snap.move; if (!m) return '';
@@ -608,9 +620,10 @@ function bind() {
   }));
   $$('[data-room]', el).forEach(b => b.addEventListener('click', () => goRoom(Number(b.dataset.room))));
   $$('[data-roominfo]', el).forEach(b => b.addEventListener('click', () => openRoomInfo(Number(b.dataset.roominfo))));
+  $$('[data-roam="look"]', el).forEach(b => b.addEventListener('click', () => openRoam('look')));
   $$('[data-roomset]', el).forEach(b => b.addEventListener('click', () => guard(b, async () => {
     const what = b.dataset.roomset, r = await rpc('world_housing_room_set', { p_what: what, p_room: cur });
-    snap.look_room = r.room; (snap.avatars || []).forEach(a => { a.room = r.room; });
+    snap.look_room = r.room; if (what === 'look') snap.look_rooms = null; (snap.avatars || []).forEach(a => { a.room = r.room; });
     setupPet(); setupFolks(); draw(); return r;
   })));
   $('#hs-store')?.addEventListener('click', openStore);
@@ -1133,7 +1146,7 @@ function walkable(kind) {
 function setupPet() {
   pets = []; poops = [];
   const gl = cur === 0 ? gifts() : [], gid = new Set(gifts().map(g => `${g.keeper}:${g.id}`));
-  const list = housePets().filter(p => !p.out && (p.room || 0) === cur && !gid.has(`${p.keeper}:${p.id}`)).concat(guests().map(g => ({ ...g, keeper: g.owner, guest: true }))); if ((!list.length && !gl.length) || !state) return;
+  const list = housePets().filter(p => !p.out && petRoom(p) === cur && !gid.has(`${p.keeper}:${p.id}`)).concat(guests().map(g => ({ ...g, keeper: g.owner, guest: true }))); if ((!list.length && !gl.length) || !state) return;
   const w = walkable(), taken = [];
   const front = freeTiles(w).sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]) || Math.abs(a[0] - a[1]) - Math.abs(b[0] - b[1]));
   for (const g of gl) {
@@ -1213,11 +1226,55 @@ function freeTiles(w, skip = []) {
   for (let x = 0; x < w.N; x++) for (let y = 0; y < w.N; y++) if (w.ok(x, y) && !skip.some(([a, b]) => a === x && b === y)) out.push([x, y]);
   return out;
 }
+function roamDoor(w) {
+  const dr = (state?.wall || []).find(x => WALL[x.k]?.kind === 'door'), d = dr && WALL[dr.k];
+  const t = dr ? Math.floor((dr.t || 0) + (d.w || 1) / 2) : 0, want = dr ? (dr.side === 'R' ? [t, 0] : [0, t]) : [0, 0];
+  const free = freeTiles(w); if (!free.length) return null;
+  return free.reduce((a, b) => (Math.abs(b[0] - want[0]) + Math.abs(b[1] - want[1]) < Math.abs(a[0] - want[0]) + Math.abs(a[1] - want[1]) ? b : a));
+}
+function roamSched() {
+  clearTimeout(roamT); roamT = null;
+  if (cabin || !snap || !el) return;
+  const any = (snap.look_rooms || []).length > 1 || housePets().some(p => (p.rooms || []).length > 1);
+  if (!any) return;
+  roamAt = roamSlot();
+  roamT = setTimeout(roamTick, (roamAt + 1) * ROAM_MS - Date.now() + 300);
+}
+function roamTick() {
+  roamT = null;
+  if (!el || !state) return;
+  if (editing) return roamSched();
+  const w = walkable(), door = roamDoor(w);
+  const leave = m => { const path = door && pathTo(w, Math.round(m.x), Math.round(m.y), door[0], door[1]); if (path && path.length) { m.path = path; m.leaving = true; m.seat = null; m.wait = 0; } else m.gone = true; };
+  const want = housePets().filter(p => !p.out && petRoom(p) === cur), wantK = new Set(want.map(petKey));
+  for (const pt of pets) if (!pt.gift && !pt.guest && !wantK.has(pt.key) && housePets().some(p => petKey(p) === pt.key)) leave(pt);
+  const have = new Set(pets.map(pt => pt.key));
+  for (const p of want) if (!have.has(petKey(p)) && door) pets.push({ key: petKey(p), d: p, id: p.id, skin: p.skin, kind: PETS[p.id]?.kind, adult: !!p.adult, x: door[0], y: door[1], path: [], state: 'idle', wait: 6, flip: false, f: 0, z: 0, top: 0 });
+  const lookHere = lookRoom() === cur, ids = new Set((snap.avatars || []).map(a => a.id));
+  for (const m of folks) if (ids.has(m.id) && !lookHere) leave(m);
+  if (lookHere && door) for (const a of snap.avatars || []) if (!folks.some(m => m.id === a.id)) folks.push({ id: a.id, name: a.name, look: { ...(a.look || {}) }, job: a.job, x: door[0], y: door[1], path: [], wait: 6, flip: false, f: 0, walking: false });
+  if (!editing) refreshRows();
+  loop(); roamSched();
+}
+function openRoam(what, pk) {
+  const p = pk ? findPet(pk) : null, rs = roomsOf().filter(r => r.open && !r.why), now = new Set(what === 'look' ? snap.look_rooms || [] : p?.rooms || []);
+  const nm = what === 'look' ? '내 모습' : esc(p?.nick || p?.name || '동무');
+  const l = openLayer({ title: '여러 방 오가기', body: `<p class="muted small">${nm}이(가) 고른 방들을 10분마다 오갑니다. 방이 바뀔 때 문 쪽으로 걸어 나가고 들어옵니다. 둘 이상 고르세요.</p>
+    <div class="chips hs-roam">${rs.map(r => `<label class="chip-btn"><input type="checkbox" value="${r.room}" ${now.has(r.room) ? 'checked' : ''}> ${esc(r.name)}</label>`).join('')}</div>
+    <div class="btn-row"><button class="btn small primary" data-roam-save>오가기</button><button class="btn small" data-roam-off ${now.size > 1 ? '' : 'disabled'}>한 방에만 머물기</button></div>` });
+  const send = (list, b) => guard(b, async () => {
+    const r = await rpc('world_housing_roam', { p_what: what, p_rooms: list, p_pet: p?.id || null, p_keeper: p?.keeper || null });
+    if (what === 'look') snap.look_rooms = r.rooms; else if (p) p.rooms = r.rooms;
+    l.close(); setupPet(); setupFolks(); rowsOrDraw(); paint(); roamSched(); return r;
+  });
+  $('[data-roam-save]', l).onclick = e => { const list = $$('.hs-roam input:checked', l).map(i => Number(i.value)); if (list.length < 2) return toast('오갈 방은 둘 이상 골라 주세요.', 'error'); send(list, e.currentTarget); };
+  $('[data-roam-off]', l).onclick = e => send(null, e.currentTarget);
+}
 function setupFolks() {
   folks = [];
   registerDesigns(snap?.avatar_designs);
   if (!state) return;
-  const list = (snap.look_room || 0) === cur ? snap?.avatars || [] : [];
+  const list = lookRoom() === cur ? snap?.avatars || [] : [];
   const kins = houseKin().filter(k => (k.room || 0) === cur);
   if (!list.length && !kins.length) return;
   const w = walkable(), taken = pets.map(pt => [Math.round(pt.x), Math.round(pt.y)]);
