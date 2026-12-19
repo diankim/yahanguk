@@ -95,15 +95,25 @@ async function loadInto(m, npc) {
 const RG_BACK = 'yh-rg-back', viewOf = h => (h || '').split('/')[1] || '';
 window.addEventListener('yh-leave-for-craft', () => {
   const m = [...document.querySelectorAll('[data-rg-npc]')].pop(); if (!m?.isConnected) return;
-  try { sessionStorage.setItem(RG_BACK, JSON.stringify({ npc: m.dataset.rgNpc || null, view: viewOf(location.hash), at: Date.now() })); } catch {}
+  const mb = m.querySelector('.modal-body') || m;
+  try { sessionStorage.setItem(RG_BACK, JSON.stringify({ npc: m.dataset.rgNpc || null, view: viewOf(location.hash), hash: location.hash, y: window.scrollY, my: mb.scrollTop, at: Date.now() })); } catch {}
 });
 window.addEventListener('hashchange', () => {
   let b = null; try { b = JSON.parse(sessionStorage.getItem(RG_BACK) || 'null'); } catch {}
   if (!b) return;
   if (viewOf(location.hash) !== b.view) { if (viewOf(location.hash) !== 'bag') try { sessionStorage.removeItem(RG_BACK); } catch {} return; }
+  if (Date.now() - b.at > 30 * 60e3) { try { sessionStorage.removeItem(RG_BACK); } catch {} return; }
+  if (b.hash && location.hash !== b.hash) { location.hash = b.hash; return; }
   try { sessionStorage.removeItem(RG_BACK); } catch {}
-  if (Date.now() - b.at > 30 * 60e3) return;
-  setTimeout(() => { if (viewOf(location.hash) === b.view) openRegular(b.npc); }, 500);
+  const t0 = Date.now(), here = location.hash;
+  const back = () => {
+    if (location.hash !== here) return;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if ((b.y || 0) > max + 1 && Date.now() - t0 < 2500) return setTimeout(back, 120);
+    window.scrollTo(0, b.y || 0);
+    openRegular(b.npc).then(m => { const mb = m?.querySelector('.modal-body'), t1 = Date.now(); if (!mb || !b.my) return; const fit = () => { if (!mb.isConnected) return; mb.scrollTop = b.my; if (Math.abs(mb.scrollTop - b.my) > 2 && Date.now() - t1 < 2000) setTimeout(fit, 120); }; fit(); });
+  };
+  setTimeout(back, 400);
 });
 
 export async function openRegular(npc = null) {
