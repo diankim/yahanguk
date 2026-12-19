@@ -3328,6 +3328,7 @@ details.po-fold > summary h2 small { font-weight: 500; margin-left: 2px; min-wid
 .hs-rooms { margin: -4px 0 10px; }
 .hs-rooms .chip-btn small { opacity: .7; margin-left: 2px; }
 .hs-rooms .chip-btn { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+@media (max-width: 640px) { .hs-rooms { flex-wrap: nowrap; gap: 4px; } .hs-rooms .chip-btn { padding-left: 8px; padding-right: 8px; flex: 1 1 auto; justify-content: center; min-width: 0; } .hs-rooms .chip-btn small { display: none; } }
 .hs-wrap { display: grid; gap: 10px; margin-bottom: 12px; }
 .hs-wrap.editing { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
 .hs-stage { position: relative; display: grid; justify-items: center; gap: 8px; padding: 10px; border: var(--bw, 1px) solid var(--line); border-radius: var(--r); background: var(--surface); }
