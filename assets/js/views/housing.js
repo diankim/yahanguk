@@ -206,12 +206,12 @@ function cabinFoot() {
 }
 const lightOf = r => snap?.lights?.[r] ?? ROOM_LIGHT.def;
 function openLightPop(it) {
-  const v0 = lightOf(cur), nm = FUR[it.k]?.name || '';
-  openModal({ title: ROOM_LIGHT_TEXT.name, body: `<p class="muted small">${esc(nm)} · ${esc(curRoom().name || '')}</p>
-    <div class="hs-light"><input type="range" id="hs-light" min="0" max="100" step="5" value="${v0}" aria-label="${esc(ROOM_LIGHT_TEXT.name)}"><b id="hs-light-v">${esc(ROOM_LIGHT_TEXT.pct(v0))}</b></div>
-    <p class="muted small">${esc(ROOM_LIGHT_TEXT.pop)}</p>` });
+  const v0 = lightOf(cur), nm = FUR[it.k]?.name || '', yd = isYard(), T = ROOM_LIGHT_TEXT, nmT = yd ? T.yardName : T.name;
+  openModal({ title: nmT, body: `<p class="muted small">${esc(nm)} · ${esc(curRoom().name || '')}</p>
+    <div class="hs-light"><input type="range" id="hs-light" min="0" max="100" step="5" value="${v0}" aria-label="${esc(nmT)}"><b id="hs-light-v">${esc((yd ? T.yardPct : T.pct)(v0))}</b></div>
+    <p class="muted small">${esc(yd ? T.yardPop : T.pop)}</p>` });
   const r = $('#hs-light'), room = cur; if (!r) return;
-  r.addEventListener('input', () => { const v = Number(r.value); snap.lights = { ...(snap.lights || {}), [room]: v }; const t = $('#hs-light-v'); if (t) t.textContent = ROOM_LIGHT_TEXT.pct(v); paint(); });
+  r.addEventListener('input', () => { const v = Number(r.value); snap.lights = { ...(snap.lights || {}), [room]: v }; const t = $('#hs-light-v'); if (t) t.textContent = (yd ? T.yardPct : T.pct)(v); paint(); });
   r.addEventListener('change', () => {
     const v = Number(r.value); clearTimeout(lightT);
     lightT = setTimeout(async () => { try { const res = await rpc('world_housing_light', { p_room: room, p_val: v }); if (res?.lights) snap.lights = res.lights; } catch (e) { toast(e.message, 'error'); } }, 400);
@@ -350,7 +350,7 @@ function paint() {
   if (isYard()) {
     const ye = snap.yard_env || { phase: store.env?.phase?.key, weather: store.env?.weather?.key }, { phase, wx, land } = yardEnv(ye), env = { phase: ye.phase, weather: ye.weather };
     const fence = PAPER[state.paper]?.scene || 'stone', ground = GROUND[state.ground]?.scene || 'grass';
-    g.putImageData(paintYard(room, () => room.render(state, { sel, bad: false, bg: '#000000', pets: drawn, env, well: wellOf(), sway: performance.now(), anim: performance.now(), glow: phase !== 'day', glowSep: true }), () => room.render({ paper: state.paper, ground: state.ground, items: [], wall: [] }, { bg: '#000000' }), { phase, wx, fence, ground, ex, land, look: `${state.paper}|${state.ground}` }), 0, 0);
+    g.putImageData(paintYard(room, () => room.render(state, { sel, bad: false, bg: '#000000', pets: drawn, env, well: wellOf(), sway: performance.now(), anim: performance.now(), glow: phase !== 'day' && lightOf(cur) > 0, glowSep: true }), () => room.render({ paper: state.paper, ground: state.ground, items: [], wall: [] }, { bg: '#000000' }), { phase, wx, fence, ground, ex, land, look: `${state.paper}|${state.ground}`, level: lightOf(cur) }), 0, 0);
   } else {
     const env = store.env ? { phase: store.env.phase?.key, weather: store.env.weather?.key } : null;
     if (cabin) {
@@ -699,7 +699,7 @@ function onCanvas(e) {
     if (hitW && WALL[hitW.k]?.portrait) return void import('./portraits.js').then(m => m.openPortraitView(WALL[hitW.k].portrait));
     if (pic) openViewer(pic, snap.owner_id, () => reload());
     if (hitW && FUR[hitW.k]?.tank && !cabin) return void openTank(hitW);
-    if (hitW && FUR[hitW.k]?.glow && snap.role && !cabin && !isYard()) return void openLightPop(hitW);
+    if (hitW && FUR[hitW.k]?.glow && snap.role && !cabin) return void openLightPop(hitW);
     return;
   }
   if (pick?.type === 'wall') {

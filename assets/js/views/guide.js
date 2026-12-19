@@ -2231,6 +2231,7 @@ const S = [
     </ul>
     <h4>${esc(ROOM_LIGHT_TEXT.name)}</h4>
     <p>${esc(ROOM_LIGHT_TEXT.tip)}</p>
+    <p>${esc(ROOM_LIGHT_TEXT.yardTip)}</p>
     ${houseRoomsHtml()}
     <h4>꾸미기</h4>
     <ul>
