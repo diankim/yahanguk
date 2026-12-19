@@ -387,9 +387,9 @@ function toolbar() {
     <button class="btn small" id="hs-rot" ${sel && FUR[sel.k] || pick?.type === 'fur' ? '' : 'disabled'}>${icon('refresh', 14)} 돌리기</button>
     <button class="btn small" id="hs-take" ${sel ? '' : 'disabled'}>${icon('down', 14)} 거두기</button>
     ${sel && WALL[sel.k]?.frame ? `<button class="btn small" id="hs-pic">${icon('palette', 14)} 그림 걸기</button>` : ''}
-    <button class="btn small" id="hs-undo" ${dirty ? '' : 'disabled'}>되돌리기</button>
     <button class="btn small primary" id="hs-save" ${dirty ? '' : 'disabled'}>저장</button>
-    <button class="btn small" id="hs-done">닫기</button></div>
+    <button class="btn small" id="hs-done">닫기</button>
+    <button class="btn small danger hs-reset" id="hs-undo" title="저장하지 않은 배치를 모두 버리고 마지막으로 저장한 모습으로 돌아갑니다" ${dirty ? '' : 'disabled'}>초기화</button></div>
     <p class="muted small hs-hint">${pick ? `「${esc(pick.type === 'wall' ? WALL[pick.k].name : FUR[pick.k].name)}」 · ${pick.type === 'wall' ? '벽을 눌러 거세요' : '바닥 칸을 눌러 놓으세요'}` : sel ? '빈 칸을 누르면 그리로 옮깁니다' : '아래에서 가구를 고르거나, 놓인 가구를 눌러 고르세요'}</p>`;
 }
 function palette() {
@@ -581,7 +581,7 @@ function bind() {
     if (dirty && !(await ask('저장하지 않은 배치가 있습니다. 버리고 닫을까요?', { title: '꾸미기 닫기', ok: '버리고 닫기', danger: true }))) return;
     resetState(); editing = false; draw();
   });
-  $('#hs-undo')?.addEventListener('click', () => { resetState(); editing = true; draw(); });
+  $('#hs-undo')?.addEventListener('click', async () => { if (!await ask('저장하지 않은 배치를 모두 버리고 마지막으로 저장한 모습으로 돌아갈까요? 되돌릴 수 없습니다.', { title: '배치 초기화', ok: '초기화', danger: true })) return; resetState(); editing = true; draw(); });
   $('#hs-save')?.addEventListener('click', e => guard(e.currentTarget, save));
   $('#hs-rot')?.addEventListener('click', () => {
     if (pick?.type === 'fur') { pick.r = ((pick.r || 0) + 1) % 4; return paint(); }
