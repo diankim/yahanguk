@@ -214,7 +214,7 @@ export function makeRoom(N, defs) {
       for (const i of add) layer[i] = OUT;
       bb = [bb[0] - 1, bb[1] - 1, bb[2] + 1, bb[3] + 1];
     }
-    for (let y = Math.max(0, bb[1]); y <= Math.min(H - 1, bb[3]); y++) for (let x = Math.max(0, bb[0]); x <= Math.min(W - 1, bb[2]); x++) { const i = y * W + x; if (layer[i]) { main[i] = layer[i]; ids[i] = id; } }
+    for (let y = Math.max(0, bb[1]); y <= Math.min(H - 1, bb[3]); y++) for (let x = Math.max(0, bb[0]); x <= Math.min(W - 1, bb[2]); x++) { const i = y * W + x; if (layer[i]) { main[i] = layer[i]; ids[i] = id; if (curPos > gsrc[i] && gk[i]) gk[i] = 0; } }
   }
 
   const dims = it => { const f = FUR[it.k]; if (!f) return [1, 1]; return it.r % 2 ? [f.D, f.W] : [f.W, f.D]; };
@@ -442,7 +442,7 @@ export function makeRoom(N, defs) {
     for (let y = Math.floor(cy - 13); y <= cy + 13; y++) for (let x = Math.floor(cx - 26); x <= cx + 26; x++) {
       if (x < 0 || y < 0 || x >= W || y >= H) continue; const r = Math.hypot((x - cx) / 26, (y - cy) / 13); if (r > 1) continue;
       if (((x + y) & 1) && r > .55) continue; const i = y * W + x, c = main[i], k = (r > .55 ? .22 : .3) * pk;
-      if (glowSep) { const a = gk[i], t = a + k - a * k, q = c2 => c2 * a * (1 - k) / t; const o = gc[i]; gc[i] = pack(Math.round(q(o & 255) + gr * k / t), Math.round(q(o >> 8 & 255) + gg * k / t), Math.round(q(o >> 16 & 255) + gb * k / t)); gk[i] = t; continue; }
+      if (glowSep) { gsrc[i] = Math.max(gsrc[i], curPos); const a = gk[i], t = a + k - a * k, q = c2 => c2 * a * (1 - k) / t; const o = gc[i]; gc[i] = pack(Math.round(q(o & 255) + gr * k / t), Math.round(q(o >> 8 & 255) + gg * k / t), Math.round(q(o >> 16 & 255) + gb * k / t)); gk[i] = t; continue; }
       main[i] = pack(Math.round((c & 255) * (1 - k) + gr * k), Math.round((c >> 8 & 255) * (1 - k) + gg * k), Math.round((c >> 16 & 255) * (1 - k) + gb * k));
     }
   }
@@ -468,7 +468,8 @@ export function makeRoom(N, defs) {
   }
 
   let drawn = [];
-  const folk = new Uint8Array(W * H), gk = new Float32Array(W * H), gc = new Uint32Array(W * H);
+  const folk = new Uint8Array(W * H), gk = new Float32Array(W * H), gc = new Uint32Array(W * H), gsrc = new Int32Array(W * H);
+  let curPos = -1;
   let glowSep = false;
   function render(st, opts = {}) {
     background(st, opts.bg); drawn = []; pics = opts.drawings || {}; env = opts.env || null; wellInfo = opts.well || null; swayT = opts.sway ?? null; animT = opts.anim ?? null; VT = animT || 0;
@@ -479,11 +480,14 @@ export function makeRoom(N, defs) {
     const items = (st.items || []).filter(i => FUR[i.k]);
     for (const s of items) if (FUR[s.k].layer === 'surface') { s.host = hostOf(items, s); s.z0 = s.host ? FUR[s.host.k].top : 0; }
     const order = depthOrder(items, (opts.pets || []).filter(p => p.draw));
-    glowSep = !!opts.glowSep; gk.fill(0);
-    if (opts.glow !== false) for (const it of order) if (!it.draw && (typeof FUR[it.k].glow === 'function' ? FUR[it.k].glow(wellInfo) : FUR[it.k].glow)) glow(it);
+    glowSep = !!opts.glowSep; gk.fill(0); gsrc.fill(-1); curPos = -1;
+    const isGlow = it => !it.draw && (typeof FUR[it.k].glow === 'function' ? FUR[it.k].glow(wellInfo) : FUR[it.k].glow);
+    if (opts.glow !== false) order.forEach((it, n) => { if (isGlow(it)) { curPos = n; glow(it); } });
+    curPos = -1;
     folk.fill(0);
     const ctx = { put: (x, y, c) => { put(main, x, y, c); x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < W && y < H) folk[y * W + x] = 1; }, iso, main, W, H };
-    for (const it of order) {
+    for (const [n, it] of order.entries()) {
+      curPos = isGlow(it) ? -1 : n;
       if (it.draw) { it.draw(ctx); if (it.over && FUR[it.over.k]) { begin(); drawItem(it.over); commit(drawn.indexOf(it.over.src)); } continue; }
       if (opts.sel === it) { const [w, d] = dims(it), q = [iso(it.x, it.y), iso(it.x + w, it.y), iso(it.x + w, it.y + d), iso(it.x, it.y + d)], col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, q[k], q[(k + 1) % 4], col, true); }
       begin(); drawItem(it); drawn.push(it); commit(drawn.length - 1);
