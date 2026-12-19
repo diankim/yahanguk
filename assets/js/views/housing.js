@@ -344,7 +344,7 @@ function bindYardView(view) {
 }
 function paint() {
   if (!cv || !room) return;
-  const drawn = pets.map(pt => ({ x: pt.x, y: pt.y, draw: c => drawPetIn(c, pt) })).concat(folks.map(f => ({ x: f.x, y: f.y, before: f.seat?.back || null, draw: c => drawFolk(c, f) })), poops.map(([x, y]) => ({ x, y, draw: c => { const [px, py] = c.iso(x + .5, y + .5, 0); drawEffect(c.put, messDust() ? 'dust' : 'poop', px, py + 3); } })));
+  const drawn = pets.map(pt => ({ x: pt.x, y: pt.y, draw: c => drawPetIn(c, pt) })).concat(folks.map(f => ({ x: f.x, y: f.y, over: f.seat?.back ? backOver(f.seat.back) : null, draw: c => drawFolk(c, f) })), poops.map(([x, y]) => ({ x, y, draw: c => { const [px, py] = c.iso(x + .5, y + .5, 0); drawEffect(c.put, messDust() ? 'dust' : 'poop', px, py + 3); } })));
   const bg = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#1b1d24';
   const g = cv.getContext('2d');
   if (isYard()) {
@@ -1258,6 +1258,7 @@ function tickFolk(m) {
 }
 function seatZ(f) {
   if (f?.top) return f.top;
+  if (f?.spr) return .3;
   const ps = (f?.parts || []).filter(p => p.t !== 'ell' && p.w && p.d);
   if (!ps.length) return .12;
   const top = p => (p.z || 0) + (p.h || 0), area = Math.max(...ps.map(p => p.w * p.d)), hi = Math.max(...ps.map(top));
@@ -1270,6 +1271,11 @@ function headDir(it) {
   for (let i = 0; i < (it.r || 0); i++) { [hx, hy] = [hy, Wd - hx]; Wd = i % 2 ? f.W : f.D; }
   const [w, d] = dimsOf(it), dx = hx - w / 2, dy = hy - d / 2;
   return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? '-x' : '+x') : (dy < 0 ? '-y' : '+y');
+}
+function backOver(it) {
+  const k = it.k + '#back';
+  if (!FUR[k]) { const f = FUR[it.k], ps = f.parts.filter(p => p.t !== 'ell'), hi = Math.max(...ps.map(p => (p.z || 0) + (p.h || 0))), z = seatZ(f); FUR[k] = { ...f, parts: f.parts.filter(p => p.t !== 'ell' && (p.z || 0) + (p.h || 0) > z + .15 && (p.z || 0) >= z - .15 && (p.z || 0) + (p.h || 0) >= hi - .45) }; }
+  return { k, x: it.x, y: it.y, r: it.r, src: it };
 }
 function backFront(it) {
   const f = FUR[it.k], ps = (f?.parts || []).filter(p => p.t !== 'ell'), hi = Math.max(0, ...ps.map(p => (p.z || 0) + (p.h || 0))), tall = hi > seatZ(f) + .3 ? ps.filter(p => (p.z || 0) + (p.h || 0) >= hi - .15) : [];

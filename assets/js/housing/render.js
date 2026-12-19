@@ -484,7 +484,7 @@ export function makeRoom(N, defs) {
     folk.fill(0);
     const ctx = { put: (x, y, c) => { put(main, x, y, c); x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < W && y < H) folk[y * W + x] = 1; }, iso, main, W, H };
     for (const it of order) {
-      if (it.draw) { it.draw(ctx); continue; }
+      if (it.draw) { it.draw(ctx); if (it.over && FUR[it.over.k]) { begin(); drawItem(it.over); commit(drawn.indexOf(it.over.src)); } continue; }
       if (opts.sel === it) { const [w, d] = dims(it), q = [iso(it.x, it.y), iso(it.x + w, it.y), iso(it.x + w, it.y + d), iso(it.x, it.y + d)], col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, q[k], q[(k + 1) % 4], col, true); }
       begin(); drawItem(it); drawn.push(it); commit(drawn.length - 1);
     }
