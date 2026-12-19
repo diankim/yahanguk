@@ -1,5 +1,5 @@
 import { drawScene, sceneTint, sceneLights, landOf } from './scenery.js';
-import { TW, PAD, WALLH } from './render.js';
+import { TW, TH, PAD, WALLH } from './render.js';
 import { FUR } from './furniture.js';
 import { lightRoom, ROOM_LIGHT } from './roomlight.js';
 
@@ -29,6 +29,12 @@ export function paintYard(room, renderA, renderBare, { phase, wx, fence, ground,
     const k = Math.min(1, gk[p] * gain); if (!k || room.ids[p] !== -1 || room.folk?.[p]) continue;
     const j = (((p / W) | 0) * Wt + p % W + ex) * 4, c = gc[p];
     out[j] = out[j] * (1 - k) + (c & 255) * k; out[j + 1] = out[j + 1] * (1 - k) + (c >> 8 & 255) * k; out[j + 2] = out[j + 2] * (1 - k) + (c >> 16 & 255) * k;
+  }
+  const nk = phase === 'night' ? 1 : phase === 'dusk' ? .55 : phase === 'dawn' ? .3 : 0, u = level == null ? 0 : (level - ROOM_LIGHT.def) / (level > ROOM_LIGHT.def ? 100 - ROOM_LIGHT.def : ROOM_LIGHT.def), lift = 1 + nk * (u > 0 ? .55 * u : .25 * u);
+  if (lift !== 1) for (let p = 0; p < W * H; p++) {
+    const x = p % W, y = (p / W) | 0, a = (x + .5 - room.O.x) / (TW / 2), b = (y + .5 - room.O.y) / (TH / 2), gx = (a + b) / 2, gy = (b - a) / 2;
+    if (!(room.ids?.[p] >= 0 || (gx >= 0 && gy >= 0 && gx < room.N && gy < room.N))) continue;
+    const j = (y * Wt + x + ex) * 4, w = lift > 1 ? lift - 1 : 0; out[j] = Math.min(255, out[j] * (lift + .25 * w) + 14 * w); out[j + 1] = Math.min(255, out[j + 1] * lift + 6 * w); out[j + 2] = Math.min(255, out[j + 2] * (lift - .35 * w));
   }
   if (gain > 0) for (const [x, y] of glows) for (let n = 0; n < 4; n++) glow.push([x + ex, y]);
   sceneLights(out, Wt, H, glow, phase, wx, [], gain);

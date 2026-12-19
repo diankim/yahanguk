@@ -14,7 +14,7 @@ end $f$;
 select pg_temp.yh_fix('world_faction_task_count', array[
   $a$       and (not p_task ? 'rank' or ev.payload ->> 'rank' = p_task ->> 'rank')$a$,
   $a$       and (not p_task ? 'rank' or ev.payload ->> 'rank' = p_task ->> 'rank')
-       and (not p_task ? 'quiet' or coalesce((ev.payload ->> 'quiet_mode')::boolean, false) = (p_task ->> 'quiet')::boolean)$a$]);
+       and (not p_task ? 'quiet' or (coalesce(ev.payload ->> 'quiet_mode', '0') not in ('0', 'false')) = (p_task ->> 'quiet')::boolean)$a$]);
 
 select pg_temp.yh_fix('world_character_purge(uuid)', array[
   $a$  delete from public.world_mount_last where owner_id = p_uid;$a$,
