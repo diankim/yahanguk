@@ -6894,3 +6894,5 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .act.sneak { border: 1px dashed var(--accent); }
 .act.sneak b { color: var(--accent); }
 .act.primary .cd, .act.primary.cd-sweep::after { color: inherit; --cd-veil: color-mix(in srgb, currentColor 34%, transparent); }
+.train-list li .btn-row { flex-wrap: nowrap; flex: none; }
+@media (max-width: 640px) { .train-list li { flex-wrap: wrap; } .train-list li > div:first-child { flex: 1 1 100%; } .train-list li .btn-row { margin-left: auto; } }
