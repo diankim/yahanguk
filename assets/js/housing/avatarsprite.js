@@ -55,6 +55,7 @@ function put(px, p, pal) {
 }
 
 export const AW = AV.w + 2, AH = AV.h + 2;
+const SIT_CUT = [27, 30];
 
 const pmod = (a, b) => { let r = a % b; if (r !== 0 && (r < 0) !== (b < 0)) r += b; return r; };
 function hls(hex) {
@@ -175,6 +176,11 @@ function putDesign(px, p, pal, mask, d, map) {
 }
 
 export function avatarPixels(look, frame = 'stand', { front } = {}) {
+  if (frame === 'sit' || frame === 'sitblink') {
+    const a = avatarPixels(look, frame === 'sit' ? 'stand' : 'blink', { front }), out = new Array(AW * AH).fill(null), cut = SIT_CUT[1] - SIT_CUT[0] + 1;
+    for (let y = 0; y < AH; y++) { if (y >= SIT_CUT[0] && y <= SIT_CUT[1]) continue; const ny = y < SIT_CUT[0] ? y + cut : y; for (let x = 0; x < AW; x++) out[ny * AW + x] = a[y * AW + x]; }
+    return out;
+  }
   if (frame === 'walk2') {
     const a = avatarPixels(look, 'stand', { front }), b = avatarPixels(look, 'walk', { front }), out = a.slice();
     for (let y = 0; y < AH; y++) for (let x = 0; x < AW; x++) { const i = y * AW + x; if (a[i] !== b[i]) out[y * AW + (AW - 1 - x)] = b[i]; }

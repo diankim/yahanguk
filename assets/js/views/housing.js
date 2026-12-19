@@ -1111,8 +1111,9 @@ function afterPet(r, kind, p) {
 }
 
 const PET_GO = { bed: 'sleep', bowl: 'eat', toy: 'play', perch: 'perch' };
+const SEAT_P = 1 / 3, SEAT_DROP = 3, SEAT_T = [32, 64], SEAT_RE = /방석|의자|걸상|평상|보료|교의|안석|사방침|용상|옥좌|왕좌/, isSeat = f => f && f.layer === 'floor' && f.cat !== '동무 가구' && SEAT_RE.test(f.name || '');
 function walkable(kind) {
-  const N = room.N, block = new Set(), spots = { bed: [], bowl: [], toy: [], perch: [], fav: [] };
+  const N = room.N, block = new Set(), spots = { bed: [], bowl: [], toy: [], perch: [], fav: [], seat: [] };
   for (const it of state.items) {
     const f = FUR[it.k]; if (!f || f.layer !== 'floor') continue;
     const [w, d] = dimsOf(it);
@@ -1120,6 +1121,7 @@ function walkable(kind) {
       if (f.pet === 'bed' || f.pet === 'bowl' || f.pet === 'toy') spots[f.pet].push([x, y, f.nap || 0]); else block.add(`${x},${y}`);
       if (f.pet === 'perch' && (!kind || (f.petKind ? f.petKind === kind : PET_CLIMB.includes(kind)))) spots.perch.push([x, y, f.top || 1]);
       if (f.pet && kind && f.petKind === kind) spots.fav.push([x, y, f.pet, f.top || f.nap || 0]);
+      if (isSeat(f)) spots.seat.push([x, y, f.top || .12]);
     }
   }
   for (const it of state.items) { const f = FUR[it.k]; if (f?.layer === 'rug' && f.pet === 'bed') { const [w, d] = dimsOf(it); for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) spots.bed.push([x, y]); } }
@@ -1231,6 +1233,7 @@ function tickFolk(m) {
   m.f++;
   if (m.hop > 0) m.hop--;
   if (m.hold > 0) { m.hold--; return; }
+  if (m.seat) { if (--m.seat.t > 0) return; m.seat = null; m.wait = 10; return; }
   if (m.path.length) {
     const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, sp = m.fast ? 0.3 : 0.1;
     if (Math.abs(dx) + Math.abs(dy) <= sp) { m.x = tx; m.y = ty; m.path.shift(); if (!m.path.length) { m.walking = false; m.wait = 24 + Math.random() * 60; const cb = m.onArrive; m.onArrive = null; m.fast = false; cb?.(); } }
@@ -1240,15 +1243,20 @@ function tickFolk(m) {
   if (--m.wait > 0) return;
   const w = walkable(), sx = Math.round(m.x), sy = Math.round(m.y);
   const others = folks.filter(o => o !== m).map(o => [Math.round(o.x), Math.round(o.y)]);
+  const taken = folks.filter(o => o !== m).flatMap(o => [[Math.round(o.x), Math.round(o.y)], o.path.at(-1) || []]);
+  const seats = Math.random() < SEAT_P ? w.spots.seat.filter(([x, y]) => !taken.some(([a, b]) => a === x && b === y)) : [];
+  const seat = seats[Math.floor(Math.random() * seats.length)];
+  const spath = seat && (seat[0] === sx && seat[1] === sy ? [] : pathTo(w, sx, sy, seat[0], seat[1]));
+  m.x = sx; m.y = sy;
+  if (spath) { const sit = () => { m.seat = { z: seat[2], t: SEAT_T[0] + Math.floor(Math.random() * (SEAT_T[1] - SEAT_T[0])) }; m.wait = 0; }; if (spath.length) { m.path = spath; m.onArrive = sit; } else sit(); return; }
   const near = freeTiles(w, others).filter(([x, y]) => Math.abs(x - sx) + Math.abs(y - sy) <= 4 && (x !== sx || y !== sy));
   const target = near[Math.floor(Math.random() * near.length)];
   const path = target && pathTo(w, sx, sy, target[0], target[1]);
-  m.x = sx; m.y = sy;
   if (path && path.length) m.path = path; else m.wait = 30;
 }
 function drawFolk(c, m) {
-  const [sx, sy0] = c.iso(m.x + .5, m.y + .5, 0), hop = m.hop > 0 ? Math.round(Math.abs(Math.sin(m.hop / 6 * Math.PI)) * 5) : 0, sy = sy0 - hop;
-  const frame = m.walking ? ['walk', 'stand', 'walk2', 'stand'][Math.floor(m.f / 2) % 4] : m.f % 36 < 2 ? 'blink' : 'stand';
+  const [sx, sy0] = c.iso(m.x + .5, m.y + .5, m.seat ? m.seat.z * ZU : 0), hop = m.hop > 0 ? Math.round(Math.abs(Math.sin(m.hop / 6 * Math.PI)) * 5) : 0, sy = sy0 - hop + (m.seat ? SEAT_DROP : 0);
+  const blink = m.f % 36 < 2, frame = m.seat ? (blink ? 'sitblink' : 'sit') : m.walking ? ['walk', 'stand', 'walk2', 'stand'][Math.floor(m.f / 2) % 4] : blink ? 'blink' : 'stand';
   drawAvatar(c.put, m.look, frame, sx, sy + 4, m.flip, m.job);
   for (const f of fx) if (f.fk === m.id) drawEffect(c.put, f.key, sx, sy - 34 - Math.floor((2400 - (f.until - Date.now())) / 300));
 }
@@ -1295,7 +1303,7 @@ async function sendEmote(mate, key) {
   const w = walkable(), tx = Math.round(mate.x), ty = Math.round(mate.y), sx = Math.round(me.x), sy = Math.round(me.y);
   const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [tx + a, ty + b]).filter(([x, y]) => w.ok(x, y)).sort((a, b) => (Math.abs(a[0] - sx) + Math.abs(a[1] - sy)) - (Math.abs(b[0] - sx) + Math.abs(b[1] - sy)));
   const dest = near[0], path = dest && (dest[0] !== sx || dest[1] !== sy) ? pathTo(w, sx, sy, dest[0], dest[1]) : null;
-  if (path && path.length) { me.hold = 0; me.fast = true; me.x = sx; me.y = sy; me.path = path; me.onArrive = react; setTimeout(() => { if (me.onArrive === react) { me.onArrive = null; react(); } }, 6000); }
+  if (path && path.length) { me.hold = 0; me.seat = null; me.fast = true; me.x = sx; me.y = sy; me.path = path; me.onArrive = react; setTimeout(() => { if (me.onArrive === react) { me.onArrive = null; react(); } }, 6000); }
   else react();
 }
 window.addEventListener('resize', () => { if (cv && room) { fit(); paint(); } });
