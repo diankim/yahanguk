@@ -1325,7 +1325,9 @@ function seatZ(f) {
 }
 const LIE_FLIP = { '-y': [1, 1], '-x': [-1, 1], '+x': [1, -1], '+y': [-1, -1] };
 function headDir(it) {
-  const f = FUR[it.k], wide = f.head ? f.head === 'l' : f.W >= f.D; let hx = wide ? .25 : f.W / 2, hy = wide ? f.D / 2 : .25, Wd = f.W;
+  const f = FUR[it.k];
+  if (f.spr) { const r = it.r || 0, back = (r & 2) && f.spr.back; let l = f.head ? f.head === 'l' : f.W >= f.D; if (r & 1) l = !l; return l ? (back ? '+x' : '-x') : (back ? '+y' : '-y'); }
+  const wide = f.head ? f.head === 'l' : f.W >= f.D; let hx = wide ? .25 : f.W / 2, hy = wide ? f.D / 2 : .25, Wd = f.W;
   for (let i = 0; i < (it.r || 0); i++) { [hx, hy] = [hy, Wd - hx]; Wd = i % 2 ? f.W : f.D; }
   const [w, d] = dimsOf(it), dx = hx - w / 2, dy = hy - d / 2;
   return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? '-x' : '+x') : (dy < 0 ? '-y' : '+y');
