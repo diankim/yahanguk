@@ -22,8 +22,6 @@ export function bindSearch(qi, apply) {
   qi.replaceWith(row); row.append(qi, btn);
   btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); go(); });
   qi.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); qi.blur(); } });
-  qi.addEventListener('input', e => { if (!e.isComposing && qi.value === '') go(); });
-  qi.addEventListener('search', () => { if (qi.value === '') go(); });
   qi.addEventListener('yh-search', go);
 }
 export function bindListFilter(root, st, rows, onShown) {
