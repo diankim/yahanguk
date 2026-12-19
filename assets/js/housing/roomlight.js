@@ -20,7 +20,7 @@ function beams(room, wall, phase, wx) {
     const q = it.side === 'R'
       ? [[it.t + skew * a, a], [it.t + d.w + skew * a, a], [it.t + d.w + skew * (a + len), a + len], [it.t + skew * (a + len), a + len]]
       : [[a, it.t - skew * a], [a, it.t + d.w - skew * a], [a + len, it.t + d.w - skew * (a + len)], [a + len, it.t - skew * (a + len)]];
-    out.push({ q: q.map(([x, y]) => room.iso(c(x), c(y), 0)), col: B[0], k: k * soft });
+    out.push({ q: q.map(([x, y]) => room.iso(c(x), c(y), 0)), g: q.map(([x, y]) => [c(x), c(y)]), col: B[0], k: k * soft });
   }
   return out;
 }
@@ -32,7 +32,9 @@ export function lightRoom(A, out, W, Wt, ex, room, { phase, wx, level, state }) 
   const share = amb < 1 ? (b - amb) / (1 - amb) * (lamp ? 1 : .4) : 0;
   const mul = [0, 1, 2].map(i => hue[i] * (b + (1 - b) * SHADE[i] * .4) * (1 + (WARM[i] - 1) * share * (1 - amb)));
   const bs = beams(room, state?.wall, phase, wx), night = Math.min(1, Math.max(0, 1 - amb) / .7);
-  const ids = room.ids, fk = room.folk, rugAt = new Map(), onFloor = p => { if (fk?.[p]) return false; const id = ids?.[p]; if (id == null || id < 0) return true; if (!rugAt.has(id)) rugAt.set(id, FUR[room.itemAt?.(id)?.k]?.layer === 'rug'); return rugAt.get(id); };
+  const ids = room.ids, fk = room.folk, litAt = new Map();
+  const standsIn = (it, s) => { const f = FUR[it?.k]; if (!f || it.side) return false; const w = it.r % 2 ? f.D : f.W, d = it.r % 2 ? f.W : f.D; return [[.5, .5], [.15, .15], [.85, .15], [.15, .85], [.85, .85]].some(([u, v]) => inPoly(it.x + w * u, it.y + d * v, s.g)); };
+  const litBy = (p, s, n) => { if (fk?.[p]) return false; const id = ids?.[p]; if (id == null || id < 0) return true; const key = id * 64 + n; if (!litAt.has(key)) { const it = room.itemAt?.(id); litAt.set(key, FUR[it?.k]?.layer === 'rug' || standsIn(it, s)); } return litAt.get(key); };
   const gk = room.gk, gc = room.gc, gl = lamp && lv > 0 ? Math.min(1, night * (.2 + .8 * lv)) : 0;
   const pools = gl ? items.map(it => { const f = FUR[it.k], w = it.r % 2 ? f.D : f.W, d = it.r % 2 ? f.W : f.D, [cx, cy] = room.iso(it.x + w / 2, it.y + d / 2, (it.z0 || 0) + (f.top || 10) * .6); return [cx, cy, f.glowC || [255, 196, 110]]; }) : [];
   for (let i = 0; i < A.length; i += 4) {
@@ -41,8 +43,7 @@ export function lightRoom(A, out, W, Wt, ex, room, { phase, wx, level, state }) 
     let r = A[i] * mul[0], g = A[i + 1] * mul[1], bl = A[i + 2] * mul[2];
     if (gl && gk?.[p]) { const k = Math.min(.85, gk[p] * gl * 2.2), c = gc[p]; r += ((c & 255) - r) * k; g += ((c >> 8 & 255) - g) * k; bl += ((c >> 16 & 255) - bl) * k; }
     for (const [cx, cy, c] of pools) { const q = ((x - cx) / 70) ** 2 + ((y - cy) / 44) ** 2; if (q >= 1) continue; const k = (1 - q) ** 2 * .28 * gl; r += r * k * (c[0] / 255) + 18 * k; g += g * k * (c[1] / 255) + 8 * k; bl += bl * k * (c[2] / 255) * .6; }
-    if (bs.length && !onFloor(p)) { out[j] = r; out[j + 1] = g; out[j + 2] = bl; out[j + 3] = 255; continue; }
-    for (const s of bs) if (inPoly(x + .5, y + .5, s.q) && ((x + y) & 1 || s.k > .15)) { r += (s.col[0] - r) * s.k; g += (s.col[1] - g) * s.k; bl += (s.col[2] - bl) * s.k; }
+    for (const [n, s] of bs.entries()) if (inPoly(x + .5, y + .5, s.q) && ((x + y) & 1 || s.k > .15) && litBy(p, s, n)) { r += (s.col[0] - r) * s.k; g += (s.col[1] - g) * s.k; bl += (s.col[2] - bl) * s.k; }
     out[j] = r; out[j + 1] = g; out[j + 2] = bl; out[j + 3] = 255;
   }
 }
