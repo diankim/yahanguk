@@ -453,6 +453,7 @@ export function makeRoom(N, defs) {
     const behind = (a, b) => { const [ax, ay, aw, ad] = box(a), [bx, by, bw, bd] = box(b); const fa = ax + aw <= bx || ay + ad <= by, fb = bx + bw <= ax || by + bd <= ay; if (fa && !fb) return true; if (fb && !fa) return false; if (!a.draw !== !b.draw) return !a.draw; return key(a) < key(b); };
     const out = [], left = rest.concat(folk).sort((a, b) => key(a) - key(b));
     while (left.length) { const i = left.findIndex(a => !left.some(b => b !== a && behind(b, a))); out.push(left.splice(i < 0 ? 0 : i, 1)[0]); }
+    for (const f of out.filter(o => o.draw && o.before)) { const j = out.indexOf(f.before); if (j < 0) continue; out.splice(out.indexOf(f), 1); out.splice(out.indexOf(f.before), 0, f); }
     const res = rugs.slice();
     for (const it of out) { res.push(it); for (const s of surf) if (s.host === it) res.push(s); }
     for (const s of surf) if (!res.includes(s)) res.push(s);

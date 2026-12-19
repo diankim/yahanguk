@@ -7,6 +7,7 @@ import { makeRoom, TW, TH, WALLH, ZU, PAD, fishIcon } from '../housing/render.js
 import { FUR, WALL, PAPER, GROUND } from '../housing/furniture.js';
 import { PETS, PET_SKINS, drawPet, drawEffect, petImage } from '../housing/petsprite.js';
 import { drawAvatar, registerDesigns } from '../housing/avatarsprite.js';
+import { lieSprite } from '../housing/shelter.js';
 import { cardName } from './card.js';
 import { GAMEDATA } from '../gamedata.js';
 import { petLine, CAPS } from '../housing/petlines.js';
@@ -343,7 +344,7 @@ function bindYardView(view) {
 }
 function paint() {
   if (!cv || !room) return;
-  const drawn = pets.map(pt => ({ x: pt.x, y: pt.y, draw: c => drawPetIn(c, pt) })).concat(folks.map(f => ({ x: f.x, y: f.y, draw: c => drawFolk(c, f) })), poops.map(([x, y]) => ({ x, y, draw: c => { const [px, py] = c.iso(x + .5, y + .5, 0); drawEffect(c.put, messDust() ? 'dust' : 'poop', px, py + 3); } })));
+  const drawn = pets.map(pt => ({ x: pt.x, y: pt.y, draw: c => drawPetIn(c, pt) })).concat(folks.map(f => ({ x: f.x, y: f.y, before: f.seat?.back || null, draw: c => drawFolk(c, f) })), poops.map(([x, y]) => ({ x, y, draw: c => { const [px, py] = c.iso(x + .5, y + .5, 0); drawEffect(c.put, messDust() ? 'dust' : 'poop', px, py + 3); } })));
   const bg = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#1b1d24';
   const g = cv.getContext('2d');
   if (isYard()) {
@@ -1111,9 +1112,9 @@ function afterPet(r, kind, p) {
 }
 
 const PET_GO = { bed: 'sleep', bowl: 'eat', toy: 'play', perch: 'perch' };
-const SEAT_P = 1 / 3, SEAT_DROP = 3, SEAT_T = [32, 64], SEAT_RE = /방석|의자|걸상|평상|보료|교의|안석|사방침|용상|옥좌|왕좌/, isSeat = f => f && f.layer === 'floor' && f.cat !== '동무 가구' && SEAT_RE.test(f.name || '');
+const SEAT_P = 1 / 3, LIE_LIFT = -3, SEAT_DROP = 3, SEAT_T = [32, 64], LIE_T = [64, 128], SEAT_RE = /방석|소파|의자|걸상|교의|용상|옥좌|왕좌/, LIE_RE = /이부자리|금침|침상|침대/, furnUse = f => !f || f.layer !== 'floor' || f.cat === '동무 가구' ? null : f.use || (LIE_RE.test(f.name || '') ? 'lie' : SEAT_RE.test(f.name || '') ? 'sit' : null), isSeat = f => furnUse(f) === 'sit';
 function walkable(kind) {
-  const N = room.N, block = new Set(), spots = { bed: [], bowl: [], toy: [], perch: [], fav: [], seat: [] };
+  const N = room.N, block = new Set(), spots = { bed: [], bowl: [], toy: [], perch: [], fav: [], seat: [], lie: [] };
   for (const it of state.items) {
     const f = FUR[it.k]; if (!f || f.layer !== 'floor') continue;
     const [w, d] = dimsOf(it);
@@ -1121,7 +1122,8 @@ function walkable(kind) {
       if (f.pet === 'bed' || f.pet === 'bowl' || f.pet === 'toy') spots[f.pet].push([x, y, f.nap || 0]); else block.add(`${x},${y}`);
       if (f.pet === 'perch' && (!kind || (f.petKind ? f.petKind === kind : PET_CLIMB.includes(kind)))) spots.perch.push([x, y, f.top || 1]);
       if (f.pet && kind && f.petKind === kind) spots.fav.push([x, y, f.pet, f.top || f.nap || 0]);
-      if (isSeat(f)) spots.seat.push([x, y, f.top || .12]);
+      if (isSeat(f)) spots.seat.push([x, y, seatZ(f), it]);
+      if (x === it.x && y === it.y && furnUse(f) === 'lie') spots.lie.push([x, y, f.nap || seatZ(f), it.x + w / 2, it.y + d / 2, w >= d]);
     }
   }
   for (const it of state.items) { const f = FUR[it.k]; if (f?.layer === 'rug' && f.pet === 'bed') { const [w, d] = dimsOf(it); for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) spots.bed.push([x, y]); } }
@@ -1244,17 +1246,34 @@ function tickFolk(m) {
   const w = walkable(), sx = Math.round(m.x), sy = Math.round(m.y);
   const others = folks.filter(o => o !== m).map(o => [Math.round(o.x), Math.round(o.y)]);
   const taken = folks.filter(o => o !== m).flatMap(o => [[Math.round(o.x), Math.round(o.y)], o.path.at(-1) || []]);
-  const seats = Math.random() < SEAT_P ? w.spots.seat.filter(([x, y]) => !taken.some(([a, b]) => a === x && b === y)) : [];
+  const lying = Math.random() < .5, seats = Math.random() < SEAT_P ? (lying && w.spots.lie.length ? w.spots.lie : w.spots.seat).filter(([x, y]) => !taken.some(([a, b]) => a === x && b === y)) : [];
   const seat = seats[Math.floor(Math.random() * seats.length)];
   const spath = seat && (seat[0] === sx && seat[1] === sy ? [] : pathTo(w, sx, sy, seat[0], seat[1]));
   m.x = sx; m.y = sy;
-  if (spath) { const sit = () => { m.seat = { z: seat[2], t: SEAT_T[0] + Math.floor(Math.random() * (SEAT_T[1] - SEAT_T[0])) }; m.wait = 0; }; if (spath.length) { m.path = spath; m.onArrive = sit; } else sit(); return; }
+  if (spath) { const T = seat.length > 4 ? LIE_T : SEAT_T, sit = () => { m.seat = { z: seat[2], t: T[0] + Math.floor(Math.random() * (T[1] - T[0])), lie: seat.length > 4 ? { cx: seat[3], cy: seat[4], along: seat[5] } : null, back: seat.length === 4 && backFront(seat[3]) ? seat[3] : null }; m.wait = 0; }; if (spath.length) { m.path = spath; m.onArrive = sit; } else sit(); return; }
   const near = freeTiles(w, others).filter(([x, y]) => Math.abs(x - sx) + Math.abs(y - sy) <= 4 && (x !== sx || y !== sy));
   const target = near[Math.floor(Math.random() * near.length)];
   const path = target && pathTo(w, sx, sy, target[0], target[1]);
   if (path && path.length) m.path = path; else m.wait = 30;
 }
+function seatZ(f) {
+  if (f?.top) return f.top;
+  const ps = (f?.parts || []).filter(p => p.t !== 'ell' && p.w && p.d);
+  if (!ps.length) return .12;
+  const top = p => (p.z || 0) + (p.h || 0), area = Math.max(...ps.map(p => p.w * p.d)), hi = Math.max(...ps.map(top));
+  const ok = ps.filter(p => p.w * p.d >= area * .35 && (top(p) <= hi - .2 || p.w * p.d >= area - 1e-6));
+  return Math.max(...ok.map(top));
+}
+function backFront(it) {
+  const f = FUR[it.k], ps = (f?.parts || []).filter(p => p.t !== 'ell'), hi = Math.max(0, ...ps.map(p => (p.z || 0) + (p.h || 0))), tall = hi > seatZ(f) + .3 ? ps.filter(p => (p.z || 0) + (p.h || 0) >= hi - .15) : [];
+  if (!tall.length) return false;
+  let cx = tall.reduce((a, p) => a + p.x + (p.w || 0) / 2, 0) / tall.length, cy = tall.reduce((a, p) => a + p.y + (p.d || 0) / 2, 0) / tall.length, Wd = f.W;
+  for (let i = 0; i < (it.r || 0); i++) { [cx, cy] = [cy, Wd - cx]; Wd = i % 2 ? f.W : f.D; }
+  const [w, d] = dimsOf(it);
+  return cx + cy > (w + d) / 2 + .1;
+}
 function drawFolk(c, m) {
+  if (m.seat?.lie) { const L = m.seat.lie, [lx, ly] = c.iso(L.cx, L.cy, m.seat.z * ZU); for (const [x, y, v] of lieSprite(m.look, m.job, 1)) c.put(lx + (L.along ? x : -x), ly + y + LIE_LIFT, v); for (const f of fx) if (f.fk === m.id) drawEffect(c.put, f.key, lx, ly - 22 - Math.floor((2400 - (f.until - Date.now())) / 300)); return; }
   const [sx, sy0] = c.iso(m.x + .5, m.y + .5, m.seat ? m.seat.z * ZU : 0), hop = m.hop > 0 ? Math.round(Math.abs(Math.sin(m.hop / 6 * Math.PI)) * 5) : 0, sy = sy0 - hop + (m.seat ? SEAT_DROP : 0);
   const blink = m.f % 36 < 2, frame = m.seat ? (blink ? 'sitblink' : 'sit') : m.walking ? ['walk', 'stand', 'walk2', 'stand'][Math.floor(m.f / 2) % 4] : blink ? 'blink' : 'stand';
   drawAvatar(c.put, m.look, frame, sx, sy + 4, m.flip, m.job);

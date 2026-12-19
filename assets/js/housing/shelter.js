@@ -133,13 +133,13 @@ function bathe(put, p, X, Y) {
 export const LIE = { ang: 1.02, sub: 4, px: 3.6, lift: -12, shadow: [40, 28, 18], alpha: .6, blur: 3 };
 let lieShade = null;
 const lieCache = new Map();
-function lieSprite(look, job) {
-  const key = JSON.stringify([look, job]);
+export function lieSprite(look, job, k = LIE.px) {
+  const key = JSON.stringify([look, job, k]);
   if (lieCache.has(key)) return lieCache.get(key);
   const m = new Map();
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   drawAvatar((x, y, v) => { m.set(x + ',' + y, v); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }, look, 'stand', 0, 0, false, job);
-  const cu = (x0 + x1 + 1) / 2, cv = (y0 + y1 + 1) / 2, c = Math.cos(LIE.ang), s = Math.sin(LIE.ang), k = LIE.px, out = [];
+  const cu = (x0 + x1 + 1) / 2, cv = (y0 + y1 + 1) / 2, c = Math.cos(LIE.ang), s = Math.sin(LIE.ang), out = [];
   const R = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * k / 2) + 2;
   for (let sy = -R; sy <= R; sy++) for (let sx = -R; sx <= R; sx++) {
     const u = ((sx + .5) * c + (sy + .5) * s) / k, w = (-(sx + .5) * s + (sy + .5) * c) / k;
