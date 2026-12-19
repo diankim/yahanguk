@@ -6896,4 +6896,5 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 .act.primary .cd, .act.primary.cd-sweep::after { color: inherit; --cd-veil: color-mix(in srgb, currentColor 34%, transparent); }
 .train-list li .btn-row { flex-wrap: nowrap; flex: none; }
 @media (max-width: 640px) { .train-list li { flex-wrap: wrap; } .train-list li > div:first-child { flex: 1 1 100%; } .train-list li .btn-row { margin-left: auto; } }
+.hs-yv > .hs-reset { position: absolute; left: 6px; top: 6px; z-index: 1; }
 .hs-tools .hs-reset { margin-left: 14px; }

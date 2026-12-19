@@ -181,7 +181,7 @@ function draw() {
     ${roomBar()}`}
     ${can && edBlock && !editing ? `<p class="muted small hs-why">${esc(edBlock)}</p>` : ''}
     <div class="hs-wrap ${editing ? 'editing' : ''}">
-      <div class="hs-stage"><div class="frame-c"><i></i><i></i><i></i><i></i></div>${zoomable() ? `<div class="hs-yv" id="hs-yv"><canvas id="hs-cv" aria-label="${esc(snap.owner_name)}의 ${isYard() ? '마당' : '별채'}"></canvas><div class="hs-zoom"><button type="button" class="icon-btn" data-yz="in" aria-label="크게" title="크게">${icon('plus', 16)}</button><button type="button" class="icon-btn" data-yz="out" aria-label="작게" title="작게">${icon('minus', 16)}</button><button type="button" class="icon-btn" data-yz="fit" aria-label="처음 배율" title="처음 배율">${icon('refresh', 16)}</button></div></div>` : `<canvas id="hs-cv" aria-label="${esc(snap.owner_name)}의 별채"></canvas>`}${editing ? toolbar() : ''}${editing || !designRows().length ? '' : reportFlag('data-hrep', '도안 제보')}</div>
+      <div class="hs-stage"><div class="frame-c"><i></i><i></i><i></i><i></i></div>${zoomable() ? `<div class="hs-yv" id="hs-yv"><canvas id="hs-cv" aria-label="${esc(snap.owner_name)}의 ${isYard() ? '마당' : '별채'}"></canvas><div class="hs-zoom"><button type="button" class="icon-btn" data-yz="in" aria-label="크게" title="크게">${icon('plus', 16)}</button><button type="button" class="icon-btn" data-yz="out" aria-label="작게" title="작게">${icon('minus', 16)}</button><button type="button" class="icon-btn" data-yz="fit" aria-label="처음 배율" title="처음 배율">${icon('refresh', 16)}</button></div>${editing ? resetBtn() : ''}</div>` : `<canvas id="hs-cv" aria-label="${esc(snap.owner_name)}의 별채"></canvas>`}${editing ? toolbar() : ''}${editing || !designRows().length ? '' : reportFlag('data-hrep', '도안 제보')}</div>
       ${editing ? palette() : ''}
       ${!editing ? `<div data-hs-rows style="display:contents">${rowsHtml()}</div>` : ''}
     </div>
@@ -329,7 +329,7 @@ function bindYardView(view) {
     if (!pts.size) { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); }
   };
   view.addEventListener('pointerdown', e => {
-    if (e.button > 0 || e.target.closest('.hs-zoom')) { swallow = 0; return; }
+    if (e.button > 0 || e.target.closest('.hs-zoom, .hs-reset')) { swallow = 0; return; }
     if (!pts.size) { moved = 0; swallow = 0; window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); }
     pts.set(e.pointerId, local(e)); if (pts.size > 1) moved = 99; reset();
   });
@@ -381,6 +381,7 @@ function loop() {
   };
   raf = requestAnimationFrame(step);
 }
+const resetBtn = () => `<button class="btn small danger hs-reset" id="hs-undo" title="저장하지 않은 배치를 모두 버리고 마지막으로 저장한 모습으로 돌아갑니다" ${dirty ? '' : 'disabled'}>초기화</button>`;
 function toolbar() {
   const n = state.items.length + state.wall.length;
   return `<div class="hs-tools"><span class="chip">${n}/${curRoom().cap}</span>
@@ -389,7 +390,7 @@ function toolbar() {
     ${sel && WALL[sel.k]?.frame ? `<button class="btn small" id="hs-pic">${icon('palette', 14)} 그림 걸기</button>` : ''}
     <button class="btn small primary" id="hs-save" ${dirty ? '' : 'disabled'}>저장</button>
     <button class="btn small" id="hs-done">닫기</button>
-    <button class="btn small danger hs-reset" id="hs-undo" title="저장하지 않은 배치를 모두 버리고 마지막으로 저장한 모습으로 돌아갑니다" ${dirty ? '' : 'disabled'}>초기화</button></div>
+    ${zoomable() ? '' : resetBtn()}</div>
     <p class="muted small hs-hint">${pick ? `「${esc(pick.type === 'wall' ? WALL[pick.k].name : FUR[pick.k].name)}」 · ${pick.type === 'wall' ? '벽을 눌러 거세요' : '바닥 칸을 눌러 놓으세요'}` : sel ? '빈 칸을 누르면 그리로 옮깁니다' : '아래에서 가구를 고르거나, 놓인 가구를 눌러 고르세요'}</p>`;
 }
 function palette() {
