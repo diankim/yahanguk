@@ -102,6 +102,7 @@ async function inventorySnap() {
   return d;
 }
 export const isFresh = (name, maxAge) => { const k = name + 'null'; return cacheAt.has(k) && k in store.snaps && Date.now() - cacheAt.get(k) < maxAge; };
+export function seed(name, d, args) { const key = name + JSON.stringify(args ?? null); store.snaps[key] = d; cacheAt.set(key, Date.now()); }
 export function invalidate(prefix) { for (const k of [...cacheAt.keys()]) if (!prefix || k.startsWith(prefix)) cacheAt.delete(k); }
 const invSigOf = c => c ? JSON.stringify([c.inventory, c.level, c.location, c.crafting_rank, c.gathering_rank, c.crafting_profession, c.gathering_profession]) : '';
 let invSig = '';

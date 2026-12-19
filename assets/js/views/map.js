@@ -7,7 +7,7 @@ import { hit as touched } from '../changes.js';
 import { GAMEDATA } from '../gamedata.js';
 import { helpQ, helpLine } from '../tips.js';
 import { weakSafe, TRAVEL_FAMILIAR, MOUNT_REALM, TOKEN_CAP, TOKEN_TIP, CARE, REALM_NAMES, ownerless, FINDS, NEOL, BEAST, VILLAGE } from '../rules.js';
-import { mountRealmBar, bindMountRealm, mountRow, mountFold, mountRealmSum, mountFavFirst, mountFavBtn, bindMountFav } from './services.js';
+import { mountRealmBar, bindMountRealm, mountRow, mountFold, mountRealmSum, mountFavFirst, mountFavBtn, bindMountFav, loadMountLooks, mountLookBtn, bindMountLook } from './services.js';
 
 function careHatch(r, i, d, tf) {
   const c = r.care; if (!c?.f?.length) return null;
@@ -626,8 +626,8 @@ function drawList(filter, q) {
 }
 
 async function drawTravel(body) {
-  const [status, mounts, ride] = await Promise.all([
-    load('world_travel_status'), load('world_mount_snapshot', undefined, { maxAge: 600000 }), load('world_travel_party_snapshot').catch(() => null),
+  const [status, mounts, ride, looks] = await Promise.all([
+    load('world_travel_status'), load('world_mount_snapshot', undefined, { maxAge: 600000 }), load('world_travel_party_snapshot').catch(() => null), loadMountLooks(),
   ]);
   const c = store.character, me = c.owner_id;
   const incoming = (ride?.requests || []).filter(r => r.passenger_id === me && r.status === 'pending');
@@ -641,7 +641,7 @@ async function drawTravel(body) {
         <header><b>${mountFavBtn(mounts, m)}${esc(m.mount_name)}</b><span class="btn-row">${chip(MOUNT_REALM.name(mounts, MOUNT_REALM.of(m)))}${chip(m.tier)}</span></header>
         <p>${esc(m.description || '')}</p>
         <dl class="kv tight"><div><dt>속도</dt><dd>×${m.speed_multiplier}${Number(m.river_speed) > 1 ? ` <small class="good">뱃길 ×${Number(m.river_speed).toFixed(2)}</small>` : ''}</dd></div><div><dt>정원</dt><dd>${m.passenger_capacity}명</dd></div><div><dt>운임</dt><dd>${m.fare_free || m.river_free ? `없음${m.river_free && !m.fare_free ? ' (수향연맹 뱃길)' : ''}` : `구간당 노정패 ${m.fare_tokens}`}</dd></div></dl>
-        ${m.equipped ? `<span class="btn-row">${chip('사용 중', 'accent')}${RAID_ON && !status?.in_transit ? `<button class="btn small ghost" id="mt-off" title="탈것에서 내려 걸어 다닙니다(속도 ×1, 운임 없음)">내리기</button>` : ''}</span>` : !MOUNT_REALM.ok(mounts, m) ? `<button class="btn small" disabled title="${esc(MOUNT_REALM.tip)}">${esc(MOUNT_REALM.only(mounts, m))}</button>` : status?.in_transit ? `<button class="btn small" disabled title="도착한 뒤에 바꿀 수 있습니다">이동 중에는 못 바꿈</button>` : `<button class="btn small" data-equip="${esc(m.mount_id)}">이 탈것 타기</button>`}
+        <span class="btn-row">${m.equipped ? `<span class="btn-row">${chip('사용 중', 'accent')}${RAID_ON && !status?.in_transit ? `<button class="btn small ghost" id="mt-off" title="탈것에서 내려 걸어 다닙니다(속도 ×1, 운임 없음)">내리기</button>` : ''}</span>` : !MOUNT_REALM.ok(mounts, m) ? `<button class="btn small" disabled title="${esc(MOUNT_REALM.tip)}">${esc(MOUNT_REALM.only(mounts, m))}</button>` : status?.in_transit ? `<button class="btn small" disabled title="도착한 뒤에 바꿀 수 있습니다">이동 중에는 못 바꿈</button>` : `<button class="btn small" data-equip="${esc(m.mount_id)}">이 탈것 타기</button>`}${mountLookBtn(looks, m)}</span>
       </article>`;
   const arrives = status?.travel_arrives_at ? new Date(status.travel_arrives_at).getTime() : 0;
   body.innerHTML = `
@@ -670,7 +670,7 @@ async function drawTravel(body) {
         <small>${esc(MOUNT_REALM.only(mounts, m))} · ${m.acquire_method === 'event' ? (m.tier === '권역' ? '권역 인연 비고에서 인연 표로' : '특별한 사건으로만 얻을 수 있습니다') : m.acquire_method === 'faction' ? `${esc(MAJOR_FACTIONS[m.unlock_faction]?.name || '세력')} 비고에서 공훈으로` : `${esc(m.unlock_region_name || '안전지대')} 마구간 · ${fmt.jeon(m.price)}`} · 속도 ×${m.speed_multiplier} · 정원 ${m.passenger_capacity}</small></div>
         ${m.acquire_method === 'stable' && m.unlock_region ? `<button class="btn small ghost" data-goto="${esc(m.unlock_region)}">지도에서 보기</button>` : ''}</li>`).join('')}</ul>` : empty('모든 탈것을 가지고 있습니다.'), { ico: 'shop' })}`;
 
-  bindMountRealm(body, mounts, mrBar.st); bindMountFav(body);
+  bindMountRealm(body, mounts, mrBar.st); bindMountFav(body); bindMountLook(body, looks);
   $('#tr-map', body)?.addEventListener('click', () => switchTo('world'));
   const cancel = $('#tr-cancel', body);
   if (cancel) cancel.onclick = async () => { if (await ask('이동을 취소할까요? 취소하면 3분 동안 다시 출발할 수 없습니다. 출발할 때 낸 운임은 돌려받지 못합니다.', { title: '이동 취소', ok: '취소하기', cancel: '계속 가기', danger: true })) guard(cancel, () => act('world_travel_cancel')); };

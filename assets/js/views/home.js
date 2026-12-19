@@ -147,23 +147,28 @@ function rideLook(id, trip) {
   if (!rideCards.has(k)) rideCards.set(k, rpc('world_character_card', { p_owner: id }).then(r => { registerDesigns(r?.look_designs); return { look: r?.look, job: r?.job_key }; }).catch(() => null));
   return rideCards.get(k);
 }
+let rideArgs = null;
+window.addEventListener('yh-mount-look', () => { const sc = el && $('.scene', el); if (!sc?.isConnected || !rideArgs) return; $('canvas.ride-mount', sc)?.remove(); attachRide(...rideArgs); });
 async function attachRide(s, pty, traveling) {
+  rideArgs = [s, pty, traveling];
   const sc = $('.scene', el);
   if (!sc || store.expedition) return;
-  const c = store.character, key = `${c.mount_id || ''}|${traveling ? c.travel_destination : ''}`;
+  const c = store.character;
   try {
-    const [R, me] = await Promise.all([import('../mount/ride.js'), load('world_avatar_get', undefined, { maxAge: Infinity })]);
+    const [R, me, ml] = await Promise.all([import('../mount/ride.js'), load('world_avatar_get', undefined, { maxAge: Infinity }), c.mount_id ? load('world_mount_looks', undefined, { maxAge: Infinity }).catch(() => null) : null]);
+    const D = GAMEDATA.domains || {}, realm = (D[s.region?.territory_id] || Object.values(D).find(d => d.name === s.region?.territory_name))?.realm || 'main', skin = (c.mount_id && ml?.[realm]) || c.mount_id;
+    const key = `${c.mount_id || ''}|${skin || ''}|${traveling ? c.travel_destination : ''}`;
     if (!sc.isConnected || $('canvas.ride-mount', sc)) return;
     registerDesigns(me?.designs);
     const looks = [{ look: me?.look, job: me?.job || c.job_key }];
     if (traveling && c.mount_id && pty?.party) {
-      const dest = nameOf(c.travel_destination), room = R.seatsOf(c.mount_id) - 1;
+      const dest = nameOf(c.travel_destination), room = Math.min(R.seatsOf(c.mount_id), R.seatsOf(skin)) - 1;
       const mates = (pty.members || []).filter(m => m.owner_id !== c.owner_id && m.traveling && m.traveling === dest).slice(0, Math.max(0, room));
       for (const m of await Promise.all(mates.map(m => rideLook(m.owner_id, `${c.travel_destination}|${c.travel_arrives_at}`)))) if (m) looks.push(m);
     }
     if (!sc.isConnected || $('canvas.ride-mount', sc)) return;
     sc.dataset.ride = key;
-    R.mountRide(sc, { mount: c.mount_id, looks, moving: !!traveling, phase: store.env?.phase?.key, weather: store.env?.weather?.key, theme: s.region?.theme, territory: s.region?.territory_id });
+    R.mountRide(sc, { mount: skin, looks, moving: !!traveling, phase: store.env?.phase?.key, weather: store.env?.weather?.key, theme: s.region?.theme, territory: s.region?.territory_id });
   } catch {}
 }
 

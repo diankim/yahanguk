@@ -1,6 +1,6 @@
 import { rarTag, openModal, closeModal, ask, db, store, on, act, rpc, emit, loadCharacter, friendlyError, nameOf, esc, icon, guard, $, $$, fmt, empty, toast, bagLimit, bagUsed, bagPocket, isPocketGear, equippedIds, bar, registerNames, brief, MARKET_ONLY, stackOf, kindChip, userScrolledSince } from '../core.js';
 import { hit } from '../changes.js';
-import { load, loadPrices, chip, loading, errorBox, foldOpen, rarRow, loadEnh, enhTag } from './common.js';
+import { load, loadPrices, chip, loading, errorBox, foldOpen, rarRow, loadEnh, enhTag, seed } from './common.js';
 import { openItemInfo, loadLocks, isLocked, lockFree, lockTag } from './item.js';
 import { helpQ, helpLine } from '../tips.js';
 import { MARKET_SOLD, MARKET_EXPIRED, SHOP_CAP, WEAK_NAMES, MOUNT_REALM, TOKEN_CAP, MAT_KINDS, GEAR_KINDS, gearKindOf, GEAR_POCKET } from '../rules.js';
@@ -775,14 +775,14 @@ export function openMarket() {
 export async function renderStable(box) {
   box.innerHTML = loading();
   try {
-    const m = await load('world_mount_snapshot', undefined, { maxAge: 600000 });
+    const [m, looks] = await Promise.all([load('world_mount_snapshot', undefined, { maxAge: 600000 }), loadMountLooks()]);
     const here = (m.mounts || []).filter(x => x.at_stable && x.acquire_method !== 'faction');
     const c = store.character;
     const mine = (m.mounts || []).filter(x => x.owned);
     let tokens = Number(m.mount_tokens || 0);
     const trainLi = x => { const lv = Number(x.training || 0), cost = 20 * (lv + 1);
       return `<li data-mt="${esc(x.mount_id)}" ${x.equipped ? '' : mountRow(x)}><div><b>${mountFavBtn(m, x)}${esc(x.mount_name)}${x.equipped ? ' · 타는 중' : ''}</b><small>${esc(MOUNT_REALM.name(m, MOUNT_REALM.of(x)))} · 단련 ${lv}/5 · 이동 속도 +${lv * 4}%</small></div>
-          ${lv >= 5 ? chip('단련 완료', 'ok') : `<button class="btn small" data-here="탈것 단련" data-train="${esc(x.mount_id)}" ${tokens < cost ? 'disabled' : ''}>노정패 ${cost}개로 단련</button>`}</li>`; };
+          <span class="btn-row">${mountLookBtn(looks, x)}${lv >= 5 ? chip('단련 완료', 'ok') : `<button class="btn small" data-here="탈것 단련" data-train="${esc(x.mount_id)}" ${tokens < cost ? 'disabled' : ''}>노정패 ${cost}개로 단련</button>`}</span></li>`; };
     const now = mine.find(x => x.equipped), spare = mountFavFirst(m, mine.filter(x => !x.equipped)), mrBar = mountRealmBar(m);
     const tipOf = () => `가진 노정패 ${fmt.num(tokens)} / ${fmt.num(TOKEN_CAP)}개 · 단계마다 이동 속도 +4% (최고 5단계)`;
     box.innerHTML = `<div class="mt-bar"><p class="muted small" data-mt-tip>${esc(tipOf())}</p>${mrBar.html}</div>`
@@ -794,14 +794,14 @@ export async function renderStable(box) {
         <small class="muted">${esc(conditions(x, c))}</small>
         ${x.owned ? chip('보유 중', 'ok') : `<button class="btn small primary" data-here="탈것 들이기" data-buy="${esc(x.mount_id)}">${fmt.jeon(x.price)}에 들이기</button>`}</article>`).join('')}</div>`
       : empty('이 마구간에서 들일 수 있는 탈것이 없습니다.', 'route'), { ico: 'shop' });
-    bindMountRealm(box, m, mrBar.st); bindMountFav(box, m);
+    bindMountRealm(box, m, mrBar.st); bindMountFav(box, m); bindMountLook(box, looks);
     const bindTrain = root => $$('[data-train]', root).forEach(b => b.onclick = async () => {
       const id = b.dataset.train, out = await guard(b, () => actHere('world_mount_train', { p_mount_id: id }));
       if (!out) return;
       const x = mine.find(y => y.mount_id === id); if (!x) return;
       const lv = Number(x.training || 0); tokens = Math.max(0, tokens - 20 * (lv + 1)); x.training = Number(out.training ?? lv + 1);
       const li = $(`li[data-mt="${CSS.escape(id)}"]`, box);
-      if (li) { const t = document.createElement('template'); t.innerHTML = trainLi(x); const nu = t.content.firstElementChild; nu.hidden = li.hidden; li.replaceWith(nu); bindMountFav(nu, m); bindTrain(nu); }
+      if (li) { const t = document.createElement('template'); t.innerHTML = trainLi(x); const nu = t.content.firstElementChild; nu.hidden = li.hidden; li.replaceWith(nu); bindMountFav(nu, m); bindMountLook(nu, looks); bindTrain(nu); }
       const tip = $('[data-mt-tip]', box); if (tip) tip.textContent = tipOf();
       $$('[data-train]', box).forEach(y => { const z = mine.find(w => w.mount_id === y.dataset.train); if (z && y.dataset.busy !== '1') y.disabled = tokens < 20 * (Number(z.training || 0) + 1); });
     });
@@ -852,6 +852,19 @@ export const bindMountFav = (root, snap) => $$('[data-mfav]', root).forEach(b =>
   if (snap && Array.isArray(out.favs)) snap.favs = out.favs;
   const on = !!out.on, t = on ? '즐겨찾기에서 빼기' : '즐겨찾기에 넣기 · 목록 위에 먼저 보입니다';
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t); b.title = t;
+});
+export const loadMountLooks = () => load('world_mount_looks', undefined, { maxAge: Infinity }).catch(() => ({}));
+export const mountLookBtn = (looks, m) => { if (!m.owned) return ''; const on = (looks || {})[MOUNT_REALM.of(m)] === m.mount_id;
+  return `<button type="button" class="btn small ${on ? 'primary' : ''}" data-mlook="${esc(m.mount_id)}" data-mrealm="${esc(MOUNT_REALM.of(m))}" aria-pressed="${on}" title="${on ? '외형 지정 풀기 · 지금 탄 탈것 모습으로 돌아갑니다' : '이동할 때 이 탈것 모습으로 보이기 · 속도·정원은 지금 탄 탈것 그대로'}">${on ? '외형 중' : '외형'}</button>`; };
+export const bindMountLook = (root, looks) => $$('[data-mlook]', root).forEach(b => b.onclick = async e => {
+  e.stopPropagation();
+  const on = b.getAttribute('aria-pressed') === 'true', realm = b.dataset.mrealm;
+  const out = await guard(b, () => rpc('world_mount_look_set', { p_realm: realm, p_mount: on ? null : b.dataset.mlook }));
+  if (!out?.looks) return;
+  for (const k of Object.keys(looks)) delete looks[k]; Object.assign(looks, out.looks);
+  seed('world_mount_looks', { ...out.looks });
+  $$('[data-mlook]', root).forEach(x => { const me = out.looks[x.dataset.mrealm] === x.dataset.mlook; x.classList.toggle('primary', me); x.setAttribute('aria-pressed', String(me)); x.textContent = me ? '외형 중' : '외형'; x.title = me ? '외형 지정 풀기 · 지금 탄 탈것 모습으로 돌아갑니다' : '이동할 때 이 탈것 모습으로 보이기 · 속도·정원은 지금 탄 탈것 그대로'; });
+  window.dispatchEvent(new CustomEvent('yh-mount-look'));
 });
 export const mountFold = (key, title, sum, body, { ico = 'route', first = false } = {}) => `<details class="panel fold mt-fold" data-fold="${key}" ${foldOpen(key, first || !mrPhone()) ? 'open' : ''}>
   <summary class="panel-head"><h2>${icon(ico, 16)}${esc(title)}${sum ? ` <small class="muted">${esc(sum)}</small>` : ''}</h2></summary><div class="panel-body">${body}</div></details>`;
