@@ -1123,7 +1123,7 @@ function walkable(kind) {
       if (f.pet === 'perch' && (!kind || (f.petKind ? f.petKind === kind : PET_CLIMB.includes(kind)))) spots.perch.push([x, y, f.top || 1]);
       if (f.pet && kind && f.petKind === kind) spots.fav.push([x, y, f.pet, f.top || f.nap || 0]);
       if (isSeat(f)) spots.seat.push([x, y, seatZ(f), it]);
-      if (x === it.x && y === it.y && furnUse(f) === 'lie') spots.lie.push([x, y, f.nap || seatZ(f), it.x + w / 2, it.y + d / 2, w >= d]);
+      if (x === it.x && y === it.y && furnUse(f) === 'lie') spots.lie.push([x, y, f.nap || seatZ(f), it.x + w / 2, it.y + d / 2, headDir(it)]);
     }
   }
   for (const it of state.items) { const f = FUR[it.k]; if (f?.layer === 'rug' && f.pet === 'bed') { const [w, d] = dimsOf(it); for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) spots.bed.push([x, y]); } }
@@ -1250,7 +1250,7 @@ function tickFolk(m) {
   const seat = seats[Math.floor(Math.random() * seats.length)];
   const spath = seat && (seat[0] === sx && seat[1] === sy ? [] : pathTo(w, sx, sy, seat[0], seat[1]));
   m.x = sx; m.y = sy;
-  if (spath) { const T = seat.length > 4 ? LIE_T : SEAT_T, sit = () => { m.seat = { z: seat[2], t: T[0] + Math.floor(Math.random() * (T[1] - T[0])), lie: seat.length > 4 ? { cx: seat[3], cy: seat[4], along: seat[5] } : null, back: seat.length === 4 && backFront(seat[3]) ? seat[3] : null }; m.wait = 0; }; if (spath.length) { m.path = spath; m.onArrive = sit; } else sit(); return; }
+  if (spath) { const T = seat.length > 4 ? LIE_T : SEAT_T, sit = () => { m.seat = { z: seat[2], t: T[0] + Math.floor(Math.random() * (T[1] - T[0])), lie: seat.length > 4 ? { cx: seat[3], cy: seat[4], dir: seat[5] } : null, back: seat.length === 4 && backFront(seat[3]) ? seat[3] : null }; m.wait = 0; }; if (spath.length) { m.path = spath; m.onArrive = sit; } else sit(); return; }
   const near = freeTiles(w, others).filter(([x, y]) => Math.abs(x - sx) + Math.abs(y - sy) <= 4 && (x !== sx || y !== sy));
   const target = near[Math.floor(Math.random() * near.length)];
   const path = target && pathTo(w, sx, sy, target[0], target[1]);
@@ -1264,6 +1264,13 @@ function seatZ(f) {
   const ok = ps.filter(p => p.w * p.d >= area * .35 && (top(p) <= hi - .2 || p.w * p.d >= area - 1e-6));
   return Math.max(...ok.map(top));
 }
+const LIE_FLIP = { '-y': [1, 1], '-x': [-1, 1], '+x': [1, -1], '+y': [-1, -1] };
+function headDir(it) {
+  const f = FUR[it.k]; let hx = f.W >= f.D ? .25 : f.W / 2, hy = f.W >= f.D ? f.D / 2 : .25, Wd = f.W;
+  for (let i = 0; i < (it.r || 0); i++) { [hx, hy] = [hy, Wd - hx]; Wd = i % 2 ? f.W : f.D; }
+  const [w, d] = dimsOf(it), dx = hx - w / 2, dy = hy - d / 2;
+  return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? '-x' : '+x') : (dy < 0 ? '-y' : '+y');
+}
 function backFront(it) {
   const f = FUR[it.k], ps = (f?.parts || []).filter(p => p.t !== 'ell'), hi = Math.max(0, ...ps.map(p => (p.z || 0) + (p.h || 0))), tall = hi > seatZ(f) + .3 ? ps.filter(p => (p.z || 0) + (p.h || 0) >= hi - .15) : [];
   if (!tall.length) return false;
@@ -1273,7 +1280,7 @@ function backFront(it) {
   return cx + cy > (w + d) / 2 + .1;
 }
 function drawFolk(c, m) {
-  if (m.seat?.lie) { const L = m.seat.lie, [lx, ly] = c.iso(L.cx, L.cy, m.seat.z * ZU); for (const [x, y, v] of lieSprite(m.look, m.job, 1)) c.put(lx + (L.along ? x : -x), ly + y + LIE_LIFT, v); for (const f of fx) if (f.fk === m.id) drawEffect(c.put, f.key, lx, ly - 22 - Math.floor((2400 - (f.until - Date.now())) / 300)); return; }
+  if (m.seat?.lie) { const L = m.seat.lie, [lx, ly] = c.iso(L.cx, L.cy, m.seat.z * ZU); const [fx_, fy_] = LIE_FLIP[L.dir] || [1, 1]; for (const [x, y, v] of lieSprite(m.look, m.job, 1)) c.put(lx + x * fx_, ly + y * fy_ + LIE_LIFT, v); for (const f of fx) if (f.fk === m.id) drawEffect(c.put, f.key, lx, ly - 22 - Math.floor((2400 - (f.until - Date.now())) / 300)); return; }
   const [sx, sy0] = c.iso(m.x + .5, m.y + .5, m.seat ? m.seat.z * ZU : 0), hop = m.hop > 0 ? Math.round(Math.abs(Math.sin(m.hop / 6 * Math.PI)) * 5) : 0, sy = sy0 - hop + (m.seat ? SEAT_DROP : 0);
   const blink = m.f % 36 < 2, frame = m.seat ? (blink ? 'sitblink' : 'sit') : m.walking ? ['walk', 'stand', 'walk2', 'stand'][Math.floor(m.f / 2) % 4] : blink ? 'blink' : 'stand';
   drawAvatar(c.put, m.look, frame, sx, sy + 4, m.flip, m.job);
