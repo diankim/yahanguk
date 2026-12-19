@@ -173,7 +173,7 @@ export function setFightLog(el) {
     fightEl = el; el.classList.add('chat-fight');
     panel.querySelector('.chat-tabs').after(el);
     if (tab !== 'fight') fightPrev = tab;
-    renderTabs(); switchTab('fight'); return true;
+    renderTabs(); if (tab !== 'party') switchTab('fight'); return true;
   }
   if (!fightEl) return false;
   fightEl.classList.remove('chat-fight'); if (fightEl.parentElement === panel) fightEl.remove();
