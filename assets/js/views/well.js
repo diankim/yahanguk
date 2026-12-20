@@ -271,7 +271,7 @@ function popMenu(anchor, items, title = '', note = '') {
     body.innerHTML = `${note ? `<p class="small muted">${esc(note)}</p>` : ''}${acts.length ? `<div class="wr-pick-acts">${acts.map(it => `<button type="button" class="btn ${it.primary ? 'primary' : ''}" data-wrm="${esc(it.k)}" ${it.off ? 'disabled' : ''}>${it.html || (it.icon ? icon(it.icon, 16) : '')}<span>${esc(it.label)}</span></button>`).join('')}</div>` : ''}
       ${tools.length ? `<p class="small muted">${esc(tools[0].head || '도구')}</p><div class="wr-pick-tools">${tools.map(it => toolCard(it.tool, 'wrm', { n: it.n, noUse: true, off: it.off }).replace(`data-wrm="${esc(it.tool.k ?? it.tool)}"`, `data-wrm="${esc(it.k)}"`)).join('')}</div>` : ''}`;
     let picked = null;
-    const lay = openLayer({ title: title || anchor?.getAttribute('aria-label') || '고르기', body });
+    const lay = openLayer({ title: title || anchor?.getAttribute('aria-label') || '고르기', body, narrow: !tools.length });
     const obs = new MutationObserver(() => { if (!lay.isConnected) { obs.disconnect(); res(picked); } });
     obs.observe(document.body, { childList: true });
     body.onclick = e => { const b = e.target.closest('[data-wrm]'); if (b && !b.disabled && !e.target.closest('.wr-tq')) { picked = b.dataset.wrm; lay.close(); } };
