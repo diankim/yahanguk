@@ -807,7 +807,7 @@ const REGION_SCORES = {
   bulssi: (() => {
     const chords = { Fm: 'F|F2 C3 F3 Ab3 C4', Db: 'Db|Db2 Ab2 Db3 F3 Ab3', Ab: 'Ab|Ab2 Eb3 Ab3 C4 Eb4', Bbm: 'Bb|Bb1 F3 Bb3 Db4 F4' };
     const G = ['Fm', 'Fm', 'Db', 'Fm', 'Bbm', 'Db', 'Ab', 'Fm'];
-    const field = { meter: 4, bpm: 84, tonic: 53, mode: 'minor', gain: 1.1, chords, sections: {
+    const field = { meter: 4, bpm: 84, tonic: 53, mode: 'minor', gain: 2.2, chords, sections: {
       A: { chords: G, tracks: [run('glock', 0.26, [1, 2, 3, 2, 1, 2, 3, 4], 0.5, 0.45, 0, 2), run('vibes', 0.3, [0, 2, 1, 2], 1, 1.2, -12, 2), gongT(0.5, 4, 4), bassT(0.4, [[0, 4]]), padT('choir', 0.22)] },
       B: { chords: ['Bbm', 'Db', 'Fm', 'Fm', 'Bbm', 'Ab', 'Db', 'Fm'], tracks: [run('glock', 0.28, [3, 2, 1, 2, 3, 4, 3, 2], 0.5, 0.45, 0, 2), run('vibes', 0.32, [0, 1, 2, 1], 1, 1.2, -12, 2), gongT(0.5, 2, 4), bassT(0.42, [[0, 2], [2, 2, 0.7]]), padT('strings', 0.22)] },
     }, form: ['A', 'B'], loop: 'A' };
@@ -821,7 +821,7 @@ const REGION_SCORES = {
     const chords = { Db: 'Db|Db2 Ab2 Db3 F3 Ab3', Bbm: 'Bb|Bb1 F2 Bb2 Db3 F3', Ab5: 'Ab|Ab1 Eb2 Ab2 Eb3 Ab3', Fm: 'F|F2 C3 F3 Ab3 C4', Gb: 'Gb|Gb1 Db3 Gb3 Bb3 Db4' };
     const G = ['Db', 'Bbm', 'Gb', 'Ab5', 'Db', 'Fm', 'Gb', 'Ab5'];
     const drops = { k: 'arp', ins: 'kalimba', v: 0.3, p: [[0, 1, 2, 0.9], [0.75, 1, 4, 0.5], [1.5, 1, 3, 0.7], [2.5, 1, 5, 0.5], [3, 1, 2, 0.6], [3.5, 1, 6, 0.4]] };
-    const field = { meter: 4, bpm: 66, tonic: 56, mode: 'major', gain: 1.15, chords, sections: {
+    const field = { meter: 4, bpm: 66, tonic: 56, mode: 'major', gain: 1.9, chords, sections: {
       A: { chords: G, tracks: [drops, padT('ocarina', 0.2, -12), bassT(0.4, [[0, 4]]), { k: 'top', ins: 'xylophone', o: -12, v: 0.2, every: 2, p: [[2, 1]] }] },
       B: { chords: ['Gb', 'Db', 'Bbm', 'Ab5', 'Gb', 'Db', 'Fm', 'Ab5'], tracks: [drops, run('xylophone', 0.18, [0, 1, 2, 1], 1, 0.6, -12, 2), padT('strings', 0.2), bassT(0.4, [[0, 2], [2, 2, 0.7]])] },
     }, form: ['A', 'B'], loop: 'A' };
@@ -835,7 +835,7 @@ const REGION_SCORES = {
     const chords = { Cm: 'C|C2 G2 C3 Eb3 G3', Ab: 'Ab|Ab1 Eb2 Ab2 C3 Eb3', Eb: 'Eb|Eb2 Bb2 Eb3 G3 Bb3', Bb: 'Bb|Bb1 F2 Bb2 D3 F3', Fm: 'F|F2 C3 F3 Ab3 C4' };
     const G = ['Cm', 'Cm', 'Ab', 'Eb', 'Cm', 'Fm', 'Bb', 'Cm'];
     const bowl = { k: 'top', ins: 'tinkle', o: 12, v: 0.3, every: 2, p: [[0, 4]] };
-    const field = { meter: 4, bpm: 46, tonic: 60, mode: 'minor', gain: 1.25, chords, sections: {
+    const field = { meter: 4, bpm: 46, tonic: 60, mode: 'minor', gain: 1.38, chords, sections: {
       A: { chords: G, tracks: [padT('choir', 0.36), padT('panflute', 0.18, 0), bassT(0.45, [[0, 4]]), bowl, gongT(0.4, 4, 4)] },
       B: { chords: ['Ab', 'Eb', 'Bb', 'Cm', 'Ab', 'Eb', 'Fm', 'Cm'], tracks: [padT('choir', 0.4), padT('strings', 0.2), bassT(0.45, [[0, 4]]), { ...bowl, every: 1, p: [[2, 2]] }, run('harp', 0.16, [0, 1, 2, 3], 1, 1.5, -12, 4)] },
     }, form: ['A', 'B'], loop: 'A' };
@@ -850,7 +850,7 @@ const REGION_SCORES = {
     const G = ['D', 'Eb', 'D', 'Gm', 'D', 'Eb', 'F#m', 'D'];
     const tanpura = { k: 'arp', ins: 'sitar', o: -12, v: 0.26, p: [[0, 1.5, 1], [1, 1.5, 2], [2, 1.5, 2], [3, 1.5, 0]] };
     const tabla = hand(0.6, [[0, 47], [0.5, 60], [0.75, 60], [1, 55], [1.5, 60], [2, 60], [2.5, 47], [3, 60], [3.5, 55], [3.75, 60]]);
-    const field = { meter: 4, bpm: 96, tonic: 62, mode: 'major', gain: 1.1, chords, sections: {
+    const field = { meter: 4, bpm: 96, tonic: 62, mode: 'major', gain: 1.43, chords, sections: {
       A: { chords: G, tracks: [tanpura, strum('sitar', 0.26, [0, 1.5, 2.5], 0.8, -12), tabla, bassT(0.42, [[0, 4]]), padT('strings', 0.18)] },
       B: { chords: ['Gm', 'D', 'Eb', 'D', 'Gm', 'F#m', 'Eb', 'D'], tracks: [tanpura, run('dulcimer', 0.24, [0, 1, 2, 3, 2, 1, 2, 3], 0.5, 0.5, -12, 2), tabla, bassT(0.42, [[0, 2], [2, 2, 0.7]]), padT('choir', 0.24)] },
     }, form: ['A', 'B'], loop: 'A' };
@@ -864,7 +864,7 @@ const REGION_SCORES = {
     const chords = { Dm: 'D|D2 A2 D3 F3 A3', Bb: 'Bb|Bb1 F2 Bb2 D3 F3', Dm2: 'D|D2 A2 D3 F3 A3 D4', 'Bb/D': 'Bb|D2 F2 Bb2 D3 F3' };
     const G = ['Dm', 'Dm', 'Bb', 'Dm', 'Dm2', 'Bb/D', 'Bb', 'Dm'];
     const drone = { k: 'arp', ins: 'sitar', o: -12, v: 0.24, p: [[0, 2.5, 0], [1.5, 2.5, 1], [3, 1.5, 0]] };
-    const field = { meter: 4, bpm: 54, tonic: 62, mode: 'minor', gain: 1.3, chords, sections: {
+    const field = { meter: 4, bpm: 54, tonic: 62, mode: 'minor', gain: 1.56, chords, sections: {
       A: { chords: G, tracks: [drone, bassT(0.5, [[0, 4]]), padT('choir', 0.32), gongT(0.5, 2, 4), { k: 'top', ins: 'tubular', o: -12, v: 0.22, every: 4, p: [[2, 2]] }] },
       B: { chords: ['Bb', 'Dm', 'Bb/D', 'Dm', 'Bb', 'Dm', 'Bb', 'Dm2'], tracks: [drone, bassT(0.5, [[0, 4]]), padT('choir', 0.38), padT('strings', 0.2), gongT(0.5, 2, 4)] },
     }, form: ['A', 'B'], loop: 'A' };
@@ -877,7 +877,7 @@ const REGION_SCORES = {
   gureum: (() => {
     const chords = { Em: 'E|E2 B2 E3 G3 B3', D: 'D|D2 A2 D3 F#3 A3', A: 'A|A1 E2 A2 C#3 E3', G: 'G|G1 D2 G2 B2 D3', Bm: 'B|B1 F#2 B2 D3 F#3' };
     const G = ['Em', 'D', 'Em', 'A', 'Em', 'G', 'D', 'Em'];
-    const field = { meter: 3, bpm: 72, tonic: 64, mode: 'dorian', gain: 1.15, chords, sections: {
+    const field = { meter: 3, bpm: 72, tonic: 64, mode: 'dorian', gain: 1.38, chords, sections: {
       A: { chords: G, tracks: [padT('choir', 0.38), run('oud', 0.3, [0, 1, 2], 1, 0.9, -12, 3), bassT(0.45, [[0, 3]]), padT('fiddle', 0.12)] },
       B: { chords: ['G', 'D', 'Em', 'Bm', 'G', 'D', 'A', 'Em'], tracks: [padT('choir', 0.42), padT('choir', 0.18, 0), run('oud', 0.3, [0, 2, 1, 2, 3, 2], 0.5, 0.6, -12, 2), bassT(0.45, [[0, 3]])] },
     }, form: ['A', 'B'], loop: 'A' };
@@ -906,7 +906,7 @@ const REGION_SCORES = {
     const G = ['Gm', 'F', 'Gm', 'C', 'Gm', 'Bb', 'F', 'Gm'];
     const drip = { k: 'arp', ins: 'kalimba', v: 0.26, p: [[0.5, 1, 4, 0.8], [1.75, 1, 3, 0.5], [2.5, 1, 5, 0.6], [3.5, 1, 4, 0.4]] };
     const rawap = run('rawap', 0.3, [0, 2, 1, 2], 1, 0.8, -12, 2);
-    const field = { meter: 4, bpm: 76, tonic: 55, mode: 'dorian', gain: 1.2, chords, sections: {
+    const field = { meter: 4, bpm: 76, tonic: 55, mode: 'dorian', gain: 2.16, chords, sections: {
       A: { chords: G, tracks: [rawap, drip, bassT(0.42, [[0, 4]]), hand(0.4, [[0, 47], [2, 55], [3.5, 60]])] },
       B: { chords: ['Bb', 'F', 'C', 'Gm', 'Bb', 'F', 'Dm', 'Gm'], tracks: [run('rawap', 0.3, [0, 1, 2, 1, 0, 2, 1, 2], 0.5, 0.5, -12, 2), drip, padT('fiddle', 0.12), bassT(0.42, [[0, 2], [2, 2, 0.7]]), hand(0.45, [[0, 47], [1.5, 60], [2, 55], [3.5, 60]])] },
     }, form: ['A', 'B'], loop: 'A' };
@@ -919,7 +919,7 @@ const REGION_SCORES = {
   neoul: (() => {
     const chords = { F: 'F|F2 C3 F3 A3 C4', Bb: 'Bb|Bb1 F2 Bb2 D3 F3', C: 'C|C2 G2 C3 E3 G3', Dm: 'D|D2 A2 D3 F3 A3', Gm: 'G|G1 D2 G2 Bb2 D3' };
     const G = ['F', 'Bb', 'F', 'C', 'Dm', 'Bb', 'Gm', 'C'];
-    const field = { meter: 3, bpm: 92, tonic: 65, mode: 'major', gain: 1.15, chords, sections: {
+    const field = { meter: 3, bpm: 92, tonic: 65, mode: 'major', gain: 1.32, chords, sections: {
       A: { chords: G, tracks: [run('harp', 0.28, [0, 1, 2, 3, 2, 1], 0.5, 0.8, -12, 2), { k: 'arp', ins: 'oud', o: -12, v: 0.26, p: [[1, 0.8, 1], [1, 0.8, 2], [2, 0.8, 1], [2, 0.8, 2]] }, bassT(0.4, [[0, 1.5], [1.5, 1.5, 0.6, 7]]), hand(0.38, [[0, 47], [1, 60], [2, 60]])] },
       B: { chords: ['Bb', 'C', 'F', 'Dm', 'Bb', 'C', 'Gm', 'C'], tracks: [run('harp', 0.28, [3, 2, 1, 2, 1, 0], 0.5, 0.8, -12, 2), run('marimba', 0.2, [1, 2, 3], 1, 0.8, -12, 3), padT('strings', 0.18), bassT(0.4, [[0, 3]]), hand(0.4, [[0, 47], [1.5, 60], [2, 55]])] },
     }, form: ['A', 'B'], loop: 'A' };
@@ -933,7 +933,7 @@ const REGION_SCORES = {
     const chords = { A: 'A|A1 E2 A2 C#3 E3', G: 'G|G1 D2 G2 B2 D3', D: 'D|D2 A2 D3 F#3 A3', Em: 'E|E2 B2 E3 G3 B3', 'F#m': 'F#|F#1 C#2 F#2 A2 C#3' };
     const G = ['A', 'G', 'A', 'D', 'A', 'Em', 'G', 'A'];
     const ching = { k: 'top', ins: 'tinkle', o: 12, v: 0.18, p: [[1, 0.5], [3, 0.5]] };
-    const field = { meter: 4, bpm: 84, tonic: 57, mode: 'mixo', gain: 1.15, chords, sections: {
+    const field = { meter: 4, bpm: 84, tonic: 57, mode: 'mixo', gain: 1.95, chords, sections: {
       A: { chords: G, tracks: [run('xylophone', 0.22, [0, 1, 2, 3, 2, 1, 2, 3], 0.5, 0.4, -12, 2), { k: 'arp', ins: 'dulcimer', o: -12, v: 0.22, p: [[0, 1.5, 0], [0, 1.5, 2], [2, 1.5, 1], [2, 1.5, 3]] }, ching, bassT(0.4, [[0, 4]]), hand(0.38, [[0, 47], [2, 55]])] },
       B: { chords: ['D', 'A', 'G', 'A', 'D', 'F#m', 'G', 'A'], tracks: [run('xylophone', 0.22, [3, 2, 1, 2, 3, 4, 3, 2], 0.5, 0.4, -12, 2), run('dulcimer', 0.2, Array.from({ length: 8 }, (_, k) => k % 2 ? 2 : 1), 0.5, 0.45, -12, 2), ching, padT('strings', 0.18), bassT(0.4, [[0, 2], [2, 2, 0.7]])] },
     }, form: ['A', 'B'], loop: 'A' };
