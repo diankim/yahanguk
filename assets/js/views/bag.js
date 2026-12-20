@@ -469,8 +469,8 @@ async function craft(body, inv, stg) {
 
 function actsHtml(id, n, it, part, ri, showUse, eqSet, stash = canStash()) {
   if (part?.eq) return '';
-  const eq = eqSet.has(id), locked = isLocked(id), stMax = Math.max(0, n - (eq ? 1 : 0)), dcMax = Math.min(stMax, lockFree(id, n)), key = `q:${ri}`;
-  const useMax = showUse ? useMaxOf(id, n) : 0;
+  const cap = part ? part.q : Infinity, eq = eqSet.has(id), locked = isLocked(id), stMax = Math.min(cap, Math.max(0, n - (eq ? 1 : 0))), dcMax = Math.min(stMax, lockFree(id, n)), key = `q:${ri}`;
+  const useMax = showUse ? Math.min(cap, useMaxOf(id, n)) : 0;
   const qmax = Math.max(useMax, stash ? stMax : dcMax);
   const name = esc(nameOf(id));
   const ul = useLabel(id);
