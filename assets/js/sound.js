@@ -676,26 +676,23 @@ const SCORES = {
     })(),
     form: ['intro', 'A', 'A2', 'B', 'C'], loop: 'A' },
   'raid:hanul': { meter: 4, bpm: 150, tonic: 59, mode: 'minor', gain: 0.42,
-    chords: { Bm: 'B|B2 F#3 B3 D4', G: 'G|G2 G3 B3 D4', D: 'D|D2 F#3 A3 D4', A: 'A|A2 E3 A3 C#4', Em: 'E|E2 G3 B3 E4', 'F#': 'F#|F#2 F#3 A#3 C#4', 'F#m': 'F#|F#2 F#3 A3 C#4' },
+    chords: { Bm: 'B|B2 D4 F#4 B4', G: 'G|G2 D4 G4 B4', D: 'D|D3 D4 F#4 A4', A: 'A|A2 C#4 E4 A4', Em: 'E|E3 E4 G4 B4', 'F#': 'F#|F#2 C#4 F#4 A#4', 'F#m': 'F#|F#2 C#4 F#4 A4' },
     sections: (() => {
-      const mar = { k: 'arp', ins: 'marimba', v: 0.4, p: Array.from({ length: 16 }, (_, k) => [k / 4, 0.3, [0, 1, 2, 3, 2, 1, 2, 3][k % 8] + (k >= 8 ? 1 : 0), k % 4 ? 0.55 : 1]) };
-      const steel = { k: 'arp', ins: 'steeldrum', v: 0.32, p: [[0.5, 0.5, 3], [1.5, 0.5, 4], [2.5, 0.5, 3], [3.5, 0.5, 5]] };
+      const mar = { k: 'arp', ins: 'marimba', o: -12, v: 0.4, p: Array.from({ length: 16 }, (_, k) => [k / 4, 0.3, [0, 1, 2, 1, 0, 2, 1, 2][k % 8] + (k >= 8 ? 1 : 0), k % 4 ? 0.55 : 1]) };
+      const low8 = { k: 'arp', ins: 'strings', o: -24, v: 0.34, p: Array.from({ length: 8 }, (_, k) => [k / 2, 0.45, 0, k % 2 ? 0.6 : 1]) };
       const kit = { k: 'kit', v: 0.85, kk: [0, 1, 2, 2.5, 3], ss: [1, 3], hh: 0.5, fill: { kk: [0, 2], ss: [3, 3.5], tt: [[2, 55], [2.25, 52], [2.5, 50], [2.75, 47]] } };
       const kitUp = { k: 'kit', v: 0.95, kk: [0, 0.75, 1.5, 2, 2.75, 3.5], ss: [1, 3], hh: 0.25, fill: { ss: [2, 2.5, 3, 3.25, 3.5, 3.75], tt: [[1, 55], [1.5, 52]] } };
-      const MA = 'F#4:4 | G4:2 B4:2 | A4:4 | E4:2 C#5:2 | D5:4 | B4:2 G4:2 | G4:2 E4:2 | F#4:2 A#4:2';
-      const HA = 'D4:4 | D4:2 G4:2 | F#4:4 | C#4:2 A4:2 | B4:4 | G4:2 D4:2 | E4:2 B3:2 | C#4:2 F#4:2';
-      const MB = 'B4:2 D5:2 | C#5:2 E5:2 | F#5:3 E5:1 | D5:4 | D5:2 G5:2 | E5:2 A5:2 | F#5:4 | F#5:2 A#4:2';
-      const HB = 'G4:2 B4:2 | A4:2 C#5:2 | C#5:3 C#5:1 | B4:4 | B4:2 D5:2 | C#5:2 E5:2 | C#5:4 | C#5:2 F#4:2';
+      const CALL = 'F#4:1 B4:1 D5:2 | r:4 | A4:1 D5:1 F#5:2 | r:4 | F#4:1 B4:1 D5:2 | r:2 B4:1 G4:1 | G4:2 E4:2 | F#4:4';
+      const HYMN = 'D5:4 | C#5:4 | C#5:4 | B4:4 | B4:4 | C#5:4 | C#5:4 | A#4:4', HYMN2 = 'B4:4 | A4:4 | A4:4 | F#4:4 | G4:4 | A4:4 | F#4:4 | F#4:4';
       return {
         intro: { chords: ['Bm', 'G', 'D', 'A'], v: 0.75, ramp: [0.7, 1.15], swell: true, tracks: [mar, { k: 'pad', ins: 'strings', o: -12, v: 0.35 }, { k: 'bass', ins: 'cello', v: 0.5, p: [[0, 4]] }, { k: 'drum', v: 0.55, every: 2, p: [[0, 0.8, 'big'], [2.5, 0.4, 'mid']], fill: [[0, 0.7, 'big'], [2, 0.6, 'mid'], [2.5, 0.7, 'mid'], [3, 0.85, 'big'], [3.5, 1, 'big']] }] },
-        A: { chords: ['Bm', 'G', 'D', 'A', 'Bm', 'G', 'Em', 'F#'], lead: 'choir', lv: 0.66, crash: true, dbl: [['strings', 0, 0.6]], harm: [{ ins: 'choir', vm: 0.45, mel: HA }], mel: MA,
-          tracks: [mar, steel, { k: 'gtr', riff: 'drive8', v: 0.62 }, kit] },
-        A2: { chords: ['Bm', 'G', 'D', 'A', 'Bm', 'G', 'Em', 'F#'], lead: 'eguitar2', lv: 0.5, crash: true, dbl: [['choir', 0, 0.6], ['strings', -12, 0.5]], harm: [{ ins: 'choir', vm: 0.5, mel: HA }], mel: MA,
-          tracks: [mar, { k: 'gtr', riff: 'gallop', v: 0.68 }, kitUp, { k: 'pad', ins: 'strings', o: -12, v: 0.3 }] },
-        B: { chords: ['G', 'A', 'F#m', 'Bm', 'G', 'A', 'F#', 'F#'], lead: 'choir', lv: 0.74, v: 1.05, crash: true, swell: true, dbl: [['strings', 0, 0.65], ['flute', 12, 0.3]], harm: [{ ins: 'choir', vm: 0.55, mel: HB }, { ins: 'strings', o: -12, vm: 0.45, mel: HB }], mel: MB,
-          tracks: [mar, steel, { k: 'gtr', riff: 'hold', v: 0.65 }, kitUp, { k: 'top', ins: 'tubular', v: 0.45, every: 2, p: [[0, 4]] }, { k: 'bass', ins: 'cello', v: 0.45, p: [[0, 4]] }] },
-        C: { chords: ['Em', 'G', 'Bm', 'A'], lead: 'choir', lv: 0.6, v: 0.8, dbl: [['marimba', 12, 0.35]], mel: 'G4:4 | B4:4 | B4:4 | C#5:4',
-          tracks: [mar, { k: 'pad', ins: 'strings', o: -12, v: 0.4 }, { k: 'bass', ins: 'cello', v: 0.5, p: [[0, 4]] }, { k: 'drum', v: 0.7, only: 'last', p: [[0, 0.7, 'big'], [2, 0.7, 'mid'], [2.5, 0.8, 'mid'], [3, 0.9, 'big'], [3.5, 1, 'big']] }] },
+        A: { chords: ['Bm', 'G', 'D', 'A', 'Bm', 'G', 'Em', 'F#'], lead: 'cello', lv: 0.6, dbl: [['strings', 0, 0.55]], mel: CALL,
+          tracks: [mar, low8, { k: 'pad', ins: 'choir', v: 0.4 }, { k: 'gtr', riff: 'drive8', v: 0.6 }, kit] },
+        A2: { chords: ['Bm', 'G', 'D', 'A', 'Bm', 'G', 'Em', 'F#'], lead: 'cello', lv: 0.62, crash: true, dbl: [['strings', 0, 0.55], ['eguitar2', -12, 0.35]], mel: CALL,
+          tracks: [mar, low8, { k: 'pad', ins: 'choir', v: 0.46 }, { k: 'pad', ins: 'strings', v: 0.3 }, { k: 'gtr', riff: 'gallop', v: 0.66 }, kitUp] },
+        B: { chords: ['G', 'A', 'F#m', 'Bm', 'G', 'A', 'F#', 'F#'], lead: 'choir', lv: 0.62, v: 1.05, crash: true, swell: true, dbl: [['strings', 0, 0.5]], harm: [{ ins: 'choir', vm: 0.6, mel: HYMN2 }], mel: HYMN,
+          tracks: [mar, low8, { k: 'arp', ins: 'strings', v: 0.3, p: Array.from({ length: 16 }, (_, k) => [k / 4, 0.22, [0, 1, 2, 1][k % 4], k % 4 ? 0.5 : 0.9]) }, { k: 'gtr', riff: 'hold', v: 0.62 }, kitUp, { k: 'top', ins: 'tubular', v: 0.45, every: 2, p: [[0, 4]] }, { k: 'bass', ins: 'cello', v: 0.45, p: [[0, 4]] }] },
+        C: { chords: ['Em', 'G', 'Bm', 'A'], v: 0.8, tracks: [mar, { k: 'pad', ins: 'choir', v: 0.38 }, { k: 'pad', ins: 'strings', o: -12, v: 0.36 }, { k: 'bass', ins: 'cello', v: 0.5, p: [[0, 4]] }, { k: 'drum', v: 0.7, only: 'last', p: [[0, 0.7, 'big'], [2, 0.7, 'mid'], [2.5, 0.8, 'mid'], [3, 0.9, 'big'], [3.5, 1, 'big']] }] },
       };
     })(),
     form: ['intro', 'A', 'A2', 'B', 'C'], loop: 'A' },
@@ -757,21 +754,21 @@ const SCORES = {
     })(),
     form: ['intro', 'A', 'B', 'A2', 'C'], loop: 'A' },
   'boss:ttangul': { meter: 5, bpm: 92, tonic: 64, mode: 'minor', gain: 0.8,
-    chords: { Em: 'E|E2 B2 E3 G3 B3', F: 'F|F2 C3 F3 A3 C4', C: 'C|C2 G2 C3 E3 G3', D: 'D|D2 A2 D3 F#3 A3', Am: 'A|A2 E3 A3 C4 E4', B: 'B|B2 F#3 B3 D#4' },
+    chords: { Em: 'E|E2 E4 G4 B4', F: 'F|F2 F4 A4 C5', C: 'C|C3 E4 G4 C5', D: 'D|D3 D4 F#4 A4', Am: 'A|A2 E4 A4 C5', B: 'B|B2 D#4 F#4 B4' },
     sections: (() => {
       const kit5 = { k: 'kit', v: 0.9, kk: [0, 0.75, 2.5, 3.25], ss: [1.5, 4], hh: 1, fill: { kk: [0, 2.5], ss: [3.5, 3.75, 4, 4.25, 4.5, 4.75] } };
       const boom = { k: 'drum', v: 0.9, p: [[0, 1, 'big'], [2.5, 0.85, 'big']], fill: [[0, 1, 'big'], [2.5, 0.9, 'big'], [3.5, 0.8, 'mid'], [4, 0.9, 'big'], [4.5, 1, 'big']] };
-      const MA = 'E4:3 G4:2 | B4:3 A4:1 G4:1 | A4:3 F4:2 | E4:5 | E4:2 G4:1 C5:2 | D5:2 A4:1 F#4:2 | G4:3 B4:2 | E4:5';
-      const MB = 'A4:2 C5:1 E5:2 | F5:3 C5:2 | E5:2 G5:1 E5:2 | D#5:5 | C5:2 E5:1 A5:2 | A5:3 F5:2 | F#5:2 D#5:1 B4:2 | B4:5';
-      const HB = 'E4:2 A4:1 C5:2 | C5:3 A4:2 | C5:2 E5:1 C5:2 | B4:5 | A4:2 C5:1 E5:2 | F5:3 C5:2 | D#5:2 B4:1 F#4:2 | F#4:5';
+      const gong = { k: 'top', ins: 'tubular', o: -24, v: 0.55, every: 2, p: [[0, 5]] };
+      const CALL = 'E4:1 G4:1 B4:3 | r:5 | A4:1 C5:1 F4:3 | r:5 | G4:1 C5:1 E5:3 | D5:2 A4:3 | B4:5 | r:5';
+      const CH = 'E5:5 | F5:5 | E5:5 | D#5:5 | E5:5 | C5:5 | D#5:5 | B4:5', CH2 = 'C5:5 | C5:5 | G4:5 | B4:5 | C5:5 | A4:5 | B4:5 | F#4:5';
       return {
         intro: { chords: ['Em', 'Em', 'F', 'Em'], v: 0.75, tracks: [{ k: 'top', ins: 'tubular', o: -24, v: 0.7, p: [[0, 5]] }, { k: 'bass', ins: 'cello', v: 0.6, p: [[0, 5]] }, boom, { k: 'gtr', riff: 'whole', v: 0.45, only: 'last', bass: false }] },
-        A: { chords: ['Em', 'Em', 'F', 'Em', 'C', 'D', 'Em', 'Em'], lead: 'cello', lv: 0.75, dbl: [['choir', 12, 0.45]], mel: MA,
-          tracks: [{ k: 'gtr', riff: 'stomp5', v: 0.7 }, kit5, boom, { k: 'top', ins: 'tubular', o: -24, v: 0.5, every: 4, p: [[0, 5]] }] },
-        B: { chords: ['Am', 'F', 'C', 'B', 'Am', 'F', 'B', 'B'], lead: 'choir', lv: 0.78, v: 1.05, crash: true, swell: true, dbl: [['strings', 0, 0.6], ['cello', -12, 0.5]], harm: [{ ins: 'choir', o: -12, vm: 0.55, mel: HB }], mel: MB,
-          tracks: [{ k: 'gtr', riff: 'stomp5', v: 0.75 }, kit5, boom, { k: 'pad', ins: 'strings', o: -12, v: 0.35 }, { k: 'top', ins: 'tubular', o: -12, v: 0.5, every: 2, p: [[0, 5]] }] },
-        A2: { chords: ['Em', 'Em', 'F', 'Em', 'C', 'D', 'Em', 'Em'], lead: 'eguitar2', lv: 0.5, dbl: [['cello', -12, 0.6], ['choir', 0, 0.5]], mel: MA,
-          tracks: [{ k: 'gtr', riff: 'stomp5', v: 0.75 }, { ...kit5, hh: 0.5 }, boom, { k: 'pad', ins: 'choir', o: -12, v: 0.32 }] },
+        A: { chords: ['Em', 'Em', 'F', 'Em', 'C', 'D', 'Em', 'Em'], lead: 'cello', lv: 0.62, dbl: [['strings', -12, 0.5]], mel: CALL,
+          tracks: [{ k: 'gtr', riff: 'stomp5', v: 0.7 }, kit5, boom, gong, { k: 'pad', ins: 'choir', o: -12, v: 0.36 }] },
+        B: { chords: ['Am', 'F', 'C', 'B', 'Am', 'F', 'B', 'B'], lead: 'choir', lv: 0.6, v: 1.05, crash: true, swell: true, dbl: [['strings', 0, 0.5]], harm: [{ ins: 'choir', vm: 0.65, mel: CH2 }, { ins: 'cello', o: -12, vm: 0.5, mel: CH2 }], mel: CH,
+          tracks: [{ k: 'gtr', riff: 'stomp5', v: 0.75 }, kit5, boom, { k: 'top', ins: 'tubular', o: -12, v: 0.5, every: 2, p: [[0, 5]] }] },
+        A2: { chords: ['Em', 'Em', 'F', 'Em', 'C', 'D', 'Em', 'Em'], lead: 'cello', lv: 0.64, dbl: [['strings', -12, 0.5], ['eguitar2', -12, 0.35]], mel: CALL,
+          tracks: [{ k: 'gtr', riff: 'stomp5', v: 0.75 }, { ...kit5, hh: 0.5 }, boom, gong, { k: 'pad', ins: 'choir', v: 0.4 }, { k: 'pad', ins: 'strings', o: -12, v: 0.3 }] },
         C: { chords: ['Em', 'F', 'Em', 'B'], v: 0.7, tracks: [{ k: 'top', ins: 'tubular', o: -24, v: 0.6, p: [[0, 5]] }, { k: 'bass', ins: 'cello', v: 0.55, p: [[0, 5]] }, { k: 'pad', ins: 'choir', o: -12, v: 0.4 }, boom] },
       };
     })(),
@@ -794,22 +791,22 @@ const SCORES = {
       };
     })(),
     form: ['intro', 'A', 'B', 'A2', 'C'], loop: 'A' },
-  'boss:sugyeja': { meter: 4, bpm: 132, tonic: 65, mode: 'major', gain: 0.8,
-    chords: { F: 'F|F2 F3 A3 C4', C: 'C|C2 G3 C4 E4', Dm: 'D|D2 A3 D4 F4', Bb: 'Bb|Bb2 F3 Bb3 D4', Db: 'Db|Db2 Ab3 Db4 F4', Eb: 'Eb|Eb2 G3 Bb3 Eb4', Am: 'A|A2 E3 A3 C4' },
+  'boss:sugyeja': { meter: 4, bpm: 96, tonic: 65, mode: 'minor', gain: 0.85,
+    chords: { Fm: 'F|F2 F4 Ab4 C5', Db: 'Db|Db3 F4 Ab4 Db5', Ab: 'Ab|Ab2 Eb4 Ab4 C5', Eb: 'Eb|Eb3 Eb4 G4 Bb4', Bbm: 'Bb|Bb2 F4 Bb4 Db5', C: 'C|C3 E4 G4 C5', F: 'F|F2 F4 A4 C5', Bb: 'Bb|Bb2 F4 Bb4 D5', Dm: 'D|D3 F4 A4 D5' },
     sections: (() => {
-      const spic = { k: 'arp', ins: 'strings', o: -12, v: 0.36, p: Array.from({ length: 16 }, (_, k) => [k / 4, 0.22, [0, 1, 2, 1][k % 4] + (k >= 8 ? 1 : 0), k % 4 ? 0.55 : 1]) };
-      const harp = { k: 'arp', ins: 'harp', v: 0.3, p: [[0, 1, 0], [0.5, 1, 1], [1, 1, 2], [1.5, 1, 3], [2, 1, 4], [2.5, 1, 3], [3, 1, 2], [3.5, 1, 1]] };
-      const tk = { k: 'drum', v: 0.8, p: [[0, 1, 'big'], [1, 0.4, 'small'], [1.5, 0.5, 'mid'], [2, 0.85, 'big'], [3, 0.5, 'mid'], [3.5, 0.45, 'small']], fill: [[0, 1, 'big'], [1, 0.6, 'mid'], [2, 0.8, 'big'], [2.5, 0.7, 'mid'], [3, 0.9, 'big'], [3.25, 0.8, 'mid'], [3.5, 1, 'big'], [3.75, 0.9, 'big']] };
-      const MA = 'A4:2 C5:2 | G4:2 E4:2 | F4:2 A4:1 D5:1 | D5:4 | C5:2 A4:2 | G4:2 C5:2 | D5:2 Bb4:2 | C5:4';
-      const MB = 'F5:2 Ab5:2 | G5:2 Bb5:2 | A5:3 G5:1 | F5:4 | F5:2 Db5:2 | Eb5:2 G5:2 | G5:4 | E5:4';
-      const HB = 'Db5:2 F5:2 | Eb5:2 G5:2 | F5:3 E5:1 | C5:4 | Db5:2 Ab4:2 | Bb4:2 Eb5:2 | E5:4 | C5:4';
+      const santur = { k: 'arp', ins: 'dulcimer', v: 0.34, p: Array.from({ length: 8 }, (_, k) => [k / 2, 0.6, [0, 2, 1, 2, 0, 2, 1, 3][k], k % 2 ? 0.6 : 1]) };
+      const pull = { k: 'bass', ins: 'cello', v: 0.5, p: [[0, 1.5, 1], [1.5, 0.5, 0.6], [2, 2, 0.8]] };
+      const tbl = { k: 'kit', v: 0.6, kk: [0, 2.5], ss: [], hh: 0, tt: [[0, 47], [0.75, 60], [1, 55], [1.5, 60], [2.5, 47], [3, 55], [3.5, 60]], fill: { tt: [[0, 47], [1, 55], [1.5, 55], [2, 47], [2.5, 55], [3, 55], [3.25, 55], [3.5, 47], [3.75, 47]] } };
+      const SIGH = 'C5:2 Ab4:1 F4:1 | F4:3 r:1 | Eb5:2 C5:1 Ab4:1 | G4:3 r:1 | F4:1 Ab4:1 C5:2 | Db5:3 r:1 | Db5:2 Bb4:1 F4:1 | E4:3 r:1';
+      const CH = 'F5:4 | G5:4 | Ab5:4 | C5:4 | F5:4 | Eb5:4 | E5:4 | G5:4', CH2 = 'Db5:4 | Eb5:4 | F5:4 | Ab4:4 | Db5:4 | Bb4:4 | C5:4 | E5:4';
       return {
-        intro: { chords: ['F', 'C', 'Bb', 'C'], v: 0.75, ramp: [0.75, 1.15], tracks: [spic, { k: 'bass', ins: 'cello', v: 0.5, p: [[0, 4]] }, { k: 'top', ins: 'glock', o: 12, v: 0.3, p: [[0, 2], [2, 2]] }, { ...tk, only: 'last' }] },
-        A: { chords: ['F', 'C', 'Dm', 'Bb', 'F', 'C', 'Bb', 'C'], lead: 'flute', lv: 0.7, dbl: [['strings', -12, 0.5]], mel: MA, tracks: [spic, harp, { k: 'bass', ins: 'cello', v: 0.5, p: [[0, 2], [2, 2, 0.8]] }, tk] },
-        B: { chords: ['Db', 'Eb', 'F', 'F', 'Db', 'Eb', 'C', 'C'], lead: 'choir', lv: 0.76, v: 1.05, crash: true, swell: true, dbl: [['strings', 0, 0.65], ['flute', 12, 0.3]], harm: [{ ins: 'choir', o: -12, vm: 0.55, mel: HB }, { ins: 'strings', o: -12, vm: 0.45, mel: HB }],
-          mel: MB, tracks: [spic, harp, { k: 'bass', ins: 'cello', v: 0.6, p: [[0, 4]] }, tk, { k: 'top', ins: 'tubular', v: 0.45, every: 2, p: [[0, 4]] }] },
-        A2: { chords: ['F', 'C', 'Dm', 'Bb', 'F', 'C', 'Bb', 'C'], lead: 'strings', lv: 0.66, dbl: [['flute', 12, 0.45], ['choir', 0, 0.45]], mel: MA, tracks: [spic, harp, { k: 'pad', ins: 'choir', o: -12, v: 0.3 }, { k: 'bass', ins: 'cello', v: 0.5, p: [[0, 2], [2, 2, 0.8]] }, tk] },
-        C: { chords: ['Bb', 'F', 'Bb', 'C'], v: 0.7, lead: 'harp', lv: 0.55, mel: 'D5:4 | C5:4 | D5:4 | E5:4', tracks: [{ k: 'pad', ins: 'strings', o: -12, v: 0.4 }, { k: 'bass', ins: 'cello', v: 0.45, p: [[0, 4]] }, { k: 'top', ins: 'glock', o: 12, v: 0.3, p: [[1, 1], [3, 1]] }, { ...tk, only: 'last' }] },
+        intro: { chords: ['Fm', 'Db', 'Fm', 'C'], v: 0.7, tracks: [santur, { k: 'pad', ins: 'strings', o: -12, v: 0.34 }, { k: 'bass', ins: 'cello', v: 0.5, p: [[0, 4]] }, { k: 'top', ins: 'tubular', o: -12, v: 0.45, only: 'first', p: [[0, 4]] }] },
+        A: { chords: ['Fm', 'Db', 'Ab', 'Eb', 'Fm', 'Db', 'Bbm', 'C'], lead: 'shanai', lv: 0.55, slide: true, mel: SIGH, tracks: [santur, pull, tbl, { k: 'pad', ins: 'choir', o: -12, v: 0.32 }] },
+        B: { chords: ['Db', 'Eb', 'Fm', 'Fm', 'Db', 'Eb', 'C', 'C'], lead: 'choir', lv: 0.62, v: 1.05, crash: true, swell: true, dbl: [['strings', 0, 0.5]], harm: [{ ins: 'choir', vm: 0.62, mel: CH2 }, { ins: 'cello', o: -12, vm: 0.45, mel: CH2 }], mel: CH,
+          tracks: [santur, pull, { ...tbl, v: 0.8 }, { k: 'drum', v: 0.75, p: [[0, 1, 'big'], [2, 0.6, 'big']], fill: [[0, 1, 'big'], [2, 0.7, 'big'], [3, 0.8, 'big'], [3.5, 0.9, 'big']] }, { k: 'top', ins: 'tubular', o: -12, v: 0.45, every: 2, p: [[0, 4]] }] },
+        A2: { chords: ['Fm', 'Db', 'Ab', 'Eb', 'Fm', 'Db', 'Bbm', 'C'], lead: 'oboe', lv: 0.55, slide: true, dbl: [['strings', -12, 0.4]], mel: SIGH, tracks: [santur, pull, tbl, { k: 'pad', ins: 'choir', v: 0.34 }] },
+        C: { chords: ['F', 'Bb', 'Dm', 'C', 'F', 'Bb', 'C', 'F'], v: 0.7, lead: 'choir', lv: 0.5, mel: 'A4:4 | Bb4:4 | A4:4 | G4:4 | A4:4 | D5:4 | E5:4 | F5:4', harm: [{ ins: 'choir', o: -12, vm: 0.55, mel: 'F4:4 | F4:4 | F4:4 | E4:4 | F4:4 | F4:4 | G4:4 | A4:4' }],
+          tracks: [{ k: 'arp', ins: 'harp', v: 0.32, p: [[0, 1, 0], [0.5, 1, 1], [1, 1, 2], [1.5, 1, 3], [2, 1, 2], [2.5, 1, 1], [3, 1, 2], [3.5, 1, 3]] }, { k: 'pad', ins: 'strings', o: -12, v: 0.35 }, { k: 'bass', ins: 'cello', v: 0.45, p: [[0, 4]] }, { k: 'top', ins: 'tinkle', v: 0.3, every: 2, p: [[2, 2]] }] },
       };
     })(),
     form: ['intro', 'A', 'B', 'A2', 'C'], loop: 'A' },
