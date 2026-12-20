@@ -1,4 +1,5 @@
 import { rpc, store, esc, icon, fmt, $, $$, toast, nameOf, spOf, myWeaponStyle, openLayer, JOB_ORDER } from '../core.js';
+import { setScene } from '../sound.js';
 import { fightFx } from '../inkfx.js';
 import { GW_DAILY, UG_RESULT, SEA_BOSS, BOT, BAD_TIP, MEM_ORDER } from '../rules.js';
 import { loading, errorBox, chip } from './common.js';
@@ -87,7 +88,7 @@ export async function render(root, sub) {
   clearInterval(tick); tick = setInterval(countdown, 250);
   await refresh();
 }
-export function destroy() { hudClear(); unmountHotbar(el); el?.classList.remove('mk-live'); document.body.classList.remove('fight-wide', 'hud-peek'); rtWatch(true); clearTimeout(timer); clearInterval(tick); unfitFight(); hideTip(); tray.close(); el = null; }
+export function destroy() { setScene({ fight: null }); hudClear(); unmountHotbar(el); el?.classList.remove('mk-live'); document.body.classList.remove('fight-wide', 'hud-peek'); rtWatch(true); clearTimeout(timer); clearInterval(tick); unfitFight(); hideTip(); tray.close(); el = null; }
 const HEAL_ITEMS = GW_HEAL;
 window.addEventListener('yh-battle-item', e => {
   const f = snap?.fight;
@@ -202,6 +203,7 @@ function draw() {
   const bossName = ult() ? esc(s.board?.ug?.board_name || bossOf().name) : bossOf().name;
   const hpRow = `<div class="boss-title">${bossName}</div><div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><em class="hp-in"><b>${fmt.num(f.hp)} / ${fmt.num(f.max_hp)}</b>${f.status === 'fight' && f.phase ? `<i>${f.phase}단계</i>` : ''}</em></div></div>`;
   const done = ended(), fight = f.status === 'fight';
+  setScene({ fight: fight ? `boss:${s.boss}` : null });
   if (s.joined || done) clearFightNotes(['gw_invite'], 'fight_id', f.id);
   const cap = s.falls_cap, solo = (s.members || []).length === 1;
   const endState = m => seaState(s, m) || (m.out || m.resting ? '쓰러짐' : '끝까지 버팀');

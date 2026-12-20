@@ -1,4 +1,5 @@
 import { rpc, act, store, emit, esc, icon, fmt, $, $$, toast, ask, openModal, nameOf, RAID_ON, spOf, particle, xpGot, myWeaponStyle } from '../core.js';
+import { setScene } from '../sound.js';
 import { fightFx } from '../inkfx.js';
 import { sceneHtml, mountScene } from '../scene.js';
 import { feastBandRow, bindFeastBand } from '../feast.js';
@@ -37,7 +38,7 @@ export async function render(root, sub) {
   subscribe();
   clearInterval(tick); tick = setInterval(countdown, 1000);
 }
-export function destroy() { hudClear(); unmountHotbar(el); document.body.classList.remove('fight-wide', 'hud-peek'); scene?.stop(); scene = null; unfitFight(); hideTip(); clearTimeout(chargeT); clearTimeout(nlT); bclear('raid'); clearInterval(tick); clearTimeout(timer); el = null; tray.close(); }
+export function destroy() { setScene({ fight: null }); hudClear(); unmountHotbar(el); document.body.classList.remove('fight-wide', 'hud-peek'); scene?.stop(); scene = null; unfitFight(); hideTip(); clearTimeout(chargeT); clearTimeout(nlT); bclear('raid'); clearInterval(tick); clearTimeout(timer); el = null; tray.close(); }
 
 let scene = null;
 async function refresh() {
@@ -113,6 +114,7 @@ function draw() {
 }
 function build() {
   const s = snap, r = s.raid, me = s.me || {}, fight = r.status === 'fight', ended = r.status === 'won' || r.status === 'failed';
+  setScene({ fight: fight ? (r.kind === 'final' ? 'boss:sealed_lord' : r.boss_key === 'neol' ? 'raid:hanul' : 'raid:main') : null });
   const timeLine = r.status === 'announced' ? (r.spawn_at ? `${icon('hourglass', 14)} <b>${esc(r.region || '')}</b> · <span data-until="${esc(r.spawn_at)}">${left(r.spawn_at)}</span> 뒤 출현`
       : `${icon('hourglass', 14)} 후보 · ${esc((r.candidates || []).join(', '))} 가운데 한 곳`)
     : r.status === 'signup' ? `${icon('hourglass', 14)} 참가 신청 · <span data-until="${esc(r.signup_until)}">${left(r.signup_until)}</span> 남음`

@@ -7,8 +7,9 @@ window.renderRegion = async (territory, battle, seconds, sr = 32000) => {
   const off = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr);
   window.AudioContext = function () { return off; };
   ctx = null; ensureCtx(); sound.bgm = 0.4; sound.bgmOn = true; applyVolumes(); bgmBus.gain.value = 0.32;
-  scene.territory = territory; scene.battle = battle; scene.safe = false; env.phase = 'noon';
-  const p = profile(battle), key = territory + ':' + p.mode + ':' + (battle ? 'battle' : 'field');
+  const fk = territory.includes(':') ? territory : null;
+  scene.territory = fk ? 'capital' : territory; scene.fight = fk; scene.battle = battle; scene.safe = false; env.phase = 'noon';
+  const p = profile(battle), key = fk ? 'fight:' + fk : territory + ':' + p.mode + ':' + (battle ? 'battle' : 'field');
   await Promise.all(insOf(p).map(loadIns));
   song = makeSong(p, key, 0); barNo = 0; loopNo = 0;
   const beat = 60 / p.bpm, barDur = p.meter * beat; let t = 0.2;
