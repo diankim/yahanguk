@@ -421,20 +421,23 @@ function palette() {
   return `<div class="hs-pal"><div class="chips">${palTabs().map(([k, l]) => `<button class="chip-btn ${palTab === k ? 'on' : ''}" data-paltab="${k}">${l}</button>`).join('')}</div>
     <div class="hs-pal-grid">${rows || `<p class="muted small">${cabin ? esc(CABIN.editTip || '') : '놓을 수 있는 것이 없습니다. 가구는 상점·제작·토벌·원정·칭호 보상으로 얻습니다.'}</p>`}</div></div>`;
 }
+const barHtml = (cls, img, name, info, btns) => `<div class="hs-petbar ${cls}">${img}<div class="hs-pb"><div class="hs-pb-n">${name}</div>${info ? `<div class="hs-pb-i muted small">${info}</div>` : ''}${btns ? `<span class="hs-petbtn">${btns}</span>` : ''}</div></div>`;
+const roamBtn = (attr, n) => `<button class="btn small" data-roam="${attr}" title="고른 방들을 10분마다 오가게 합니다">${n > 1 ? `오가기 ${n}곳` : '오가기'}</button>`;
 function guestBar(g) {
   const host = snap.role === 'owner', k = esc(`${g.owner}:${g.id}`);
-  return `<div class="hs-petbar"><img src="${petImage(g.id, g.adult, { scale: 2, skin: g.skin })}" alt=""><b><small class="muted">${esc(MASIL.guest(g.owner_name || ''))}</small> ${esc(g.nick || g.name)}</b>
-    ${host ? `<span class="hs-petbtn"><button class="btn small" data-masil="pat" data-mk="${k}" ${g.pat ? 'disabled' : ''}>쓰다듬기</button><button class="btn small" data-masil="feed" data-mk="${k}" ${g.fed ? 'disabled' : ''}>먹이 주기</button><button class="btn small" data-masil-gift="${k}" data-here="마실 선물" ${g.gift ? 'disabled' : ''}>${g.gift ? MASIL.giftHas : MASIL.giftBtn}</button></span>` : ''}</div>`;
+  return barHtml('', `<img src="${petImage(g.id, g.adult, { scale: 2, skin: g.skin })}" alt="">`, `<small class="muted">${esc(MASIL.guest(g.owner_name || ''))}</small> <b>${esc(g.nick || g.name)}</b>`, '',
+    host ? `<button class="btn small" data-masil="pat" data-mk="${k}" ${g.pat ? 'disabled' : ''}>쓰다듬기</button><button class="btn small" data-masil="feed" data-mk="${k}" ${g.fed ? 'disabled' : ''}>먹이 주기</button><button class="btn small" data-masil-gift="${k}" data-here="마실 선물" ${g.gift ? 'disabled' : ''}>${g.gift ? MASIL.giftHas : MASIL.giftBtn}</button>` : '');
 }
 const giftKey = g => `${g.src}:${g.keeper}:${g.id}`;
 function giftBar(g) {
   const line = [g.src === 'kinder' ? MASIL.waitKinder : MASIL.waitMasil(g.home), g.item ? MASIL.giftBack(g.from_name, g.item_name || nameOf(g.item), g.qty) : '', cur ? `${roomsOf()[0]?.name || '안채'}에 있음` : ''].filter(Boolean).join(' · ');
-  return `<div class="hs-petbar"><img src="${petImage(g.id, g.adult, { scale: 2, skin: g.skin })}" alt=""><b>${g.mine ? '' : `<small class="muted">${esc(MASIL.mateWho(g.keeper_name))}</small> `}${esc(g.name)}</b><span class="muted small">${esc(line)}</span>
-    <span class="hs-petbtn">${g.mine ? `<button class="btn small primary" data-gift-take="${esc(giftKey(g))}">맞이하기</button>` : `<small class="muted">${esc(MASIL.mateTake(g.keeper_name))}</small>`}</span></div>`;
+  return barHtml('', `<img src="${petImage(g.id, g.adult, { scale: 2, skin: g.skin })}" alt="">`, `${g.mine ? '' : `<small class="muted">${esc(MASIL.mateWho(g.keeper_name))}</small> `}<b>${esc(g.name)}</b>`, esc(line),
+    g.mine ? `<button class="btn small primary" data-gift-take="${esc(giftKey(g))}">맞이하기</button>` : `<small class="muted">${esc(MASIL.mateTake(g.keeper_name))}</small>`);
 }
 function rowsHtml() {
   const dirty = keeper() ? housePets().filter(p => p.mess?.n).length : 0;
-  const ps = (dirty > 0 ? `<div class="btn-row"><button class="btn small primary" data-clean-all>${dirty > 1 ? `어질러진 자리 모두 치우기 (${dirty}마리)` : "어질러진 자리 치우기"}</button></div>` : '') + gifts().map(giftBar).join('') + housePets().map(petBar).join('') + guests().map(guestBar).join(''), ks = houseKin().map(kinBar).join('');
+  const petTip = housePets().length ? `<div class="hs-rows-head muted small">별채 동무 ${helpQ(PET_TIP(housePets()[0]?.mess), '별채 동무 안내')}</div>` : '';
+  const ps = petTip + (dirty > 0 ? `<div class="btn-row"><button class="btn small primary" data-clean-all>${dirty > 1 ? `어질러진 자리 모두 치우기 (${dirty}마리)` : "어질러진 자리 치우기"}</button></div>` : '') + gifts().map(giftBar).join('') + housePets().map(petBar).join('') + guests().map(guestBar).join(''), ks = houseKin().map(kinBar).join('');
   if (!ks || !ps) return ps + ks;
   return `<div class="hs-rows"><div class="hs-col">${ps}</div><div class="hs-col">${ks}</div></div>`;
 }
@@ -442,11 +445,11 @@ function kinBar(k) {
   const o = esc(k.owner), kr = kinRoomOf(k), away = kr !== cur ? roomsOf()[kr]?.name : '', roam = (k.rooms || []).length > 1;
   const who = k.mine ? '내 백년지기' : `${k.owner === snap.owner_id ? snap.owner_name : snap.mate_name || '정인'}의 백년지기`;
   const on = k.mine && k.wear && k.fx_until && new Date(k.fx_until) > new Date();
-  const move = k.mine && roamOk().length > 1 ? `${away && !roam ? `<button class="btn small" data-kinroom="${o}">이 방으로</button>` : ''}<button class="btn small" data-roam="kin" title="고른 방들을 10분마다 오가게 합니다">${roam ? '오가는 방' : '여러 방 오가기'}</button>` : '';
+  const move = k.mine && roamOk().length > 1 ? `${away && !roam ? `<button class="btn small" data-kinroom="${o}">이 방으로</button>` : ''}${roamBtn('kin', (k.rooms || []).length)}` : '';
   const btns = k.mine ? `${move}<button class="btn small primary" data-kin="talk" data-ko="${o}" ${k.left > 0 ? '' : 'disabled'}>말 걸기</button><button class="btn small" data-kin="gift" data-ko="${o}" ${k.gift ? '' : 'disabled'} title="${esc(k.gift ? KIN.giftTip(k.name, k.line_name, k.npc) : '오늘은 이미 선물했습니다')}">선물</button><button class="btn small" data-kin="wear" data-ko="${o}">${k.wear ? '정표 벗기' : '정표 차기'}</button>`
     : `<button class="btn small" data-kin="greet" data-ko="${o}">인사</button>`;
-  return `<div class="hs-petbar hs-kinbar"><img src="${kinFace(k.npc, 1)}" alt=""><b><small class="muted">${esc(who)}</small> ${esc(k.name)}</b>${!k.mine ? ` <span class="muted small">${kinTokenSvg(k.npc, 14)}${esc(k.token)}</span>` : ''}${away ? ` <small class="muted">${esc(away)}에 있음</small>` : ''}${roam ? ` <small class="muted">· ${k.rooms.length}곳 오감</small>` : ''}${k.mine ? `<span class="muted small">${kinTokenSvg(k.npc, 14)}정표 「${esc(k.token)}」 ${k.wear ? '차는 중' : '벗어 둠'} · ${esc(KIN.left(Math.max(0, k.left || 0)))}${on ? ' · <span class="ok">회복 +5%·침식 −5%</span>' : ''}</span>${helpQ(KIN.tip(), '백년지기 안내')}` : ''}
-    <span class="hs-petbtn">${btns}</span></div>`;
+  const info = [!k.mine ? `${kinTokenSvg(k.npc, 14)}${esc(k.token)}` : '', away && !roam ? `${esc(away)}에 있음` : '', k.mine ? `${kinTokenSvg(k.npc, 14)}정표 「${esc(k.token)}」 ${k.wear ? '차는 중' : '벗어 둠'} · ${esc(KIN.left(Math.max(0, k.left || 0)))}${on ? ' · <span class="ok">회복 +5%·침식 −5%</span>' : ''}` : ''].filter(Boolean).join(' · ');
+  return barHtml('hs-kinbar', `<img src="${kinFace(k.npc, 1)}" alt="">`, `<small class="muted">${esc(who)}</small> <b>${esc(k.name)}</b>${k.mine ? helpQ(KIN.tip(), '백년지기 안내') : ''}`, info, btns);
 }
 async function kinAct(b, what, o) {
   const k = findKin(o); if (!k) return;
@@ -521,13 +524,13 @@ function bindRows(scope) {
 }
 function petBar(p) {
   const me = keeper(), today = p.today || {}, m = p.mess || {}, k = esc(petKey(p));
-  const messTip = `${m.every_h || 8}시간마다 한 번 자리를 어지릅니다(최대 ${m.max || 3}번). 가득 찬 채 하루가 지나면 배탈이 나서 쓰다듬기·놀아 주기로 친밀도가 오르지 않습니다. 자리를 치운 뒤 「동무 약」을 먹이면 낫습니다.`;
   const pr = petRoom(p), away = pr !== cur ? roomsOf()[pr]?.name : '', roam = (p.rooms || []).length > 1;
   const owner = p.keeper && p.keeper !== snap.owner_id && snap.mate_name ? `${snap.mate_name}의 ` : p.keeper && p.keeper === snap.owner_id && snap.mate_name ? `${snap.owner_name}의 ` : '';
-  const many = roamOk().length > 1, move = me && many ? `${away && !roam ? `<button class="btn small" data-petroom="${k}">이 방으로</button>` : ''}<button class="btn small" data-roam="${k}" title="고른 방들을 10분마다 오가게 합니다">${roam ? '오가는 방' : '여러 방 오가기'}</button>` : '';
-  return `<div class="hs-petbar"><img src="${petImage(p.id, p.adult, { scale: 2, skin: p.skin })}" alt=""><b>${owner ? `<small class="muted">${esc(owner)}</small>` : ''}${esc(p.nick || p.name)}</b>${away ? ` <small class="muted">${esc(away)}에 있음</small>` : ''}${roam ? ` <small class="muted">· ${(p.rooms || []).length}곳 오감</small>` : ''}${m.sick ? ' <b class="bad-text">배탈</b>' : ''}<span class="muted small">친밀도 ${p.affinity || 0}${(p.grown ?? p.adult) ? ' · 다 자람' : ' / 100이면 자람'}${m.n ? ` · 어질러진 자리 ${m.n}` : ''}</span>${helpQ(messTip, '어질러진 자리')}
-    <span class="hs-petbtn">${move}<button class="btn small" data-pet="pat" data-pk="${k}" ${!me && today.pat ? 'disabled' : ''}>쓰다듬기</button><button class="btn small" data-pet="play" data-pk="${k}" ${!me && today.play ? 'disabled' : ''}>놀아 주기</button>${me ? `<button class="btn small" data-pet="feed" data-pk="${k}">먹이 주기</button>` : ''}${m.n ? `<button class="btn small" data-care="clean" data-pk="${k}">치우기</button>` : ''}${me && m.sick && !m.n ? `<button class="btn small primary" data-care="cure" data-pk="${k}">약 먹이기</button>` : ''}</span></div>`;
+  const many = roamOk().length > 1, move = me && many ? `${away && !roam ? `<button class="btn small" data-petroom="${k}">이 방으로</button>` : ''}${roamBtn(k, (p.rooms || []).length)}` : '';
+  const info = [away && !roam ? `${esc(away)}에 있음` : '', `친밀도 ${p.affinity || 0}${(p.grown ?? p.adult) ? ' · 다 자람' : ' / 100이면 자람'}`, m.n ? `어질러진 자리 ${m.n}` : ''].filter(Boolean).join(' · ');
+  return barHtml('', `<img src="${petImage(p.id, p.adult, { scale: 2, skin: p.skin })}" alt="">`, `${owner ? `<small class="muted">${esc(owner)}</small>` : ''}<b>${esc(p.nick || p.name)}</b>${m.sick ? ' <b class="bad-text">배탈</b>' : ''}`, info, `${move}<button class="btn small" data-pet="pat" data-pk="${k}" ${!me && today.pat ? 'disabled' : ''}>쓰다듬기</button><button class="btn small" data-pet="play" data-pk="${k}" ${!me && today.play ? 'disabled' : ''}>놀아 주기</button>${me ? `<button class="btn small" data-pet="feed" data-pk="${k}">먹이 주기</button>` : ''}${m.n ? `<button class="btn small" data-care="clean" data-pk="${k}">치우기</button>` : ''}${me && m.sick && !m.n ? `<button class="btn small primary" data-care="cure" data-pk="${k}">약 먹이기</button>` : ''}`);
 }
+const PET_TIP = (m = {}) => `「오가기」를 누르면 고른 방들을 10분마다 오가고, 「이 방으로」는 지금 보는 방으로 데려옵니다. 별채 동무는 ${m.every_h || 8}시간마다 한 번 자리를 어지릅니다(최대 ${m.max || 3}번). 가득 찬 채 하루가 지나면 배탈이 나서 쓰다듬기·놀아 주기로 친밀도가 오르지 않습니다. 자리를 치운 뒤 「동무 약」을 먹이면 낫습니다.`;
 function ownerPanel() {
   const cr = curRoom(), nx = cr.next && !cr.next.open ? cr.next : null, rs = roomsOf(), many = rs.filter(r => r.open).length > 1;
   const nm = r => esc(rs[r || 0]?.name || '안채');
@@ -536,8 +539,8 @@ function ownerPanel() {
     ${foldPanel('hs-expand', `넓히기 · ${cr.name || '안채'}`, nx ? `<p>${cr.size}×${cr.size} → <b>${nx.size}×${nx.size}</b> · 놓을 수 있는 가구 ${cr.cap} → ${cr.cap + (capOfSize(nx.size, cur) - capOfSize(cr.size, cur)) * roomMul()} · 곳간 +${HR.store?.per_size || 0}칸</p>
       <p class="muted small">Lv${nx.level} · ${nx.gil.toLocaleString()}전 · ${Object.entries(nx.items).map(([i, n]) => `${esc(nameOf(i))} ×${n}`).join(' · ')}</p><button class="btn small" id="hs-expand">넓히기</button>`
       : `<p class="muted small">가장 넓은 9×9 ${esc(cr.name || '안채')}입니다.</p>`, { ico: 'hammer', open: false, sum: `${cr.size}×${cr.size}` })}
-    ${many ? foldPanel('hs-rooms', '방 쓰임', `<p class="muted small">${(snap.look_rooms || []).length > 1 ? `내 모습은 ${(snap.look_rooms || []).map(r => nm(r)).join('·')}을(를) 10분마다 오갑니다(지금 ${nm(lookRoom())}).` : `내 모습은 ${nm(snap.look_room)}에 머뭅니다.`} 별채 동무는 동무마다 머무는 방이 따로이고, 동무 칸의 「이 방으로」로 데려오거나 「여러 방 오가기」로 고른 방들을 오가게 합니다.</p>
-      <div class="btn-row"><button class="btn small" data-roomset="look" ${(snap.look_room || 0) === cur && !((snap.look_rooms || []).length > 1) ? 'disabled' : ''}>내 모습을 이 방에</button><button class="btn small" data-roam="look">여러 방 오가기</button></div>`, { ico: 'home', open: false }) : ''}</div>`;
+    ${many ? foldPanel('hs-rooms', '방 쓰임', `<p class="muted small">${(snap.look_rooms || []).length > 1 ? `내 모습은 ${(snap.look_rooms || []).map(r => nm(r)).join('·')}을(를) 10분마다 오갑니다(지금 ${nm(lookRoom())}).` : `내 모습은 ${nm(snap.look_room)}에 머뭅니다.`} 별채 동무는 동무마다 머무는 방이 따로이고, 동무 칸의 「이 방으로」로 데려오거나 「오가기」로 고른 방들을 오가게 합니다.</p>
+      <div class="btn-row"><button class="btn small" data-roomset="look" ${(snap.look_room || 0) === cur && !((snap.look_rooms || []).length > 1) ? 'disabled' : ''}>내 모습을 이 방에</button><button class="btn small" data-roam="look">오가기</button></div>`, { ico: 'home', open: false }) : ''}</div>`;
 }
 function movePanel() {
   const m = snap.move; if (!m) return '';
