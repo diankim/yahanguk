@@ -675,19 +675,24 @@ const SCORES = {
       };
     })(),
     form: ['intro', 'A', 'A2', 'B', 'C'], loop: 'A' },
-  'raid:hanul': { meter: 4, bpm: 150, tonic: 59, mode: 'minor', gain: 0.26,
-    chords: { Bm: 'B|B2 D4 F#4 B4', G: 'G|G2 D4 G4 B4', D: 'D|D3 D4 F#4 A4', A: 'A|A2 C#4 E4 A4', Em: 'E|E3 E4 G4 B4', 'F#': 'F#|F#2 C#4 F#4 A#4', 'F#m': 'F#|F#2 C#4 F#4 A4' },
+  'raid:hanul': { meter: 4, bpm: 144, tonic: 59, mode: 'phryg', gain: 0.65,
+    chords: { Bq: 'B|B1 F#3 B3 E4 F#4', Cq: 'C|C2 G3 C4 D4 G4', Aq: 'A|A1 E3 A3 D4 E4', Gq: 'G|G1 D3 G3 A3 D4' },
     sections: (() => {
-      const mar = { k: 'arp', ins: 'marimba', o: -12, v: 0.4, p: Array.from({ length: 16 }, (_, k) => [k / 4, 0.3, [0, 1, 2, 1, 0, 2, 1, 2][k % 8] + (k >= 8 ? 1 : 0), k % 4 ? 0.55 : 1]) };
-      const low8 = { k: 'arp', ins: 'strings', o: -24, v: 0.34, p: Array.from({ length: 8 }, (_, k) => [k / 2, 0.45, 0, k % 2 ? 0.6 : 1]) };
-      const kit = { k: 'kit', v: 0.85, kk: [0, 1, 2, 2.5, 3], ss: [1, 3], hh: 0.5, fill: { kk: [0, 2], ss: [3, 3.5], tt: [[2, 55], [2.25, 52], [2.5, 50], [2.75, 47]] } };
-      const kitUp = { k: 'kit', v: 0.95, kk: [0, 0.75, 1.5, 2, 2.75, 3.5], ss: [1, 3], hh: 0.25, fill: { ss: [2, 2.5, 3, 3.25, 3.5, 3.75], tt: [[1, 55], [1.5, 52]] } };
+      const polos = { k: 'arp', ins: 'marimba', v: 0.42, p: Array.from({ length: 16 }, (_, k) => [k / 4, 0.28, [0, 1, 2, 1, 3, 2, 1, 2][k % 8], k % 2 ? 0.55 : 0.85]) };
+      const sangsih = { k: 'arp', ins: 'glock', v: 0.24, p: Array.from({ length: 8 }, (_, k) => [k / 2 + 0.25, 0.25, [3, 2, 4, 3, 2, 3, 4, 2][k], 0.8]) };
+      const sitar = { k: 'arp', ins: 'sitar', o: -12, v: 0.36, p: [0, 0.5, 1, 1.75, 2, 2.5, 3, 3.5].flatMap((x, n) => n % 4 === 3 ? [] : [[x, 0.45, 0, n % 4 ? 0.6 : 1], [x, 0.45, 1, n % 4 ? 0.5 : 0.85]]) };
+      const pedal = { k: 'bass', ins: 'cello', v: 0.5, p: [[0, 0.75, 1], [0.75, 0.75, 0.7], [1.5, 0.5, 0.8], [2, 0.75, 1], [2.75, 0.75, 0.7], [3.5, 0.5, 0.8, 7]] };
+      const kendang = { k: 'kit', v: 0.8, kk: [0, 2], ss: [], hh: 0, tt: [[0, 47], [0.5, 60], [0.75, 60], [1, 55], [1.5, 47], [2, 47], [2.5, 60], [3, 55], [3.25, 60], [3.5, 55], [3.75, 60]], fill: { kk: [0, 2, 3], tt: [[0, 47], [1, 55], [1.5, 55], [2, 47], [2.25, 55], [2.5, 55], [2.75, 60], [3, 47], [3.25, 55], [3.5, 60], [3.75, 60]] } };
+      const gong = { k: 'top', ins: 'tubular', o: -24, v: 0.6, every: 2, p: [[0, 4]] };
+      const big = { k: 'drum', v: 0.8, p: [[0, 1, 'big'], [1.5, 0.5, 'mid'], [2, 0.85, 'big'], [3, 0.5, 'mid']], fill: [[0, 1, 'big'], [1, 0.7, 'mid'], [2, 0.85, 'big'], [2.5, 0.85, 'big'], [3, 0.9, 'big'], [3.5, 1, 'big']] };
+      const oud = { k: 'arp', ins: 'oud', v: 0.38, p: [0, 0.75, 1.5, 2.5, 3].flatMap(x => [[x, 0.5, 0], [x, 0.5, 1], [x, 0.5, 2]]) };
+      const PROG = ['Bq', 'Bq', 'Cq', 'Bq', 'Aq', 'Aq', 'Cq', 'Bq'];
       return {
-        intro: { chords: ['Bm', 'G', 'D', 'A'], v: 0.75, ramp: [0.7, 1.15], swell: true, tracks: [mar, { k: 'pad', ins: 'strings', o: -12, v: 0.35 }, { k: 'bass', ins: 'cello', v: 0.5, p: [[0, 4]] }, { k: 'drum', v: 0.55, every: 2, p: [[0, 0.8, 'big'], [2.5, 0.4, 'mid']], fill: [[0, 0.7, 'big'], [2, 0.6, 'mid'], [2.5, 0.7, 'mid'], [3, 0.85, 'big'], [3.5, 1, 'big']] }] },
-        A: { chords: ['Bm', 'G', 'D', 'A', 'Bm', 'G', 'Em', 'F#'], tracks: [mar, low8, { k: 'bass', ins: 'cello', o: 0, v: 0.5, p: [[0, 0.5, 1], [0.5, 0.5, 0.6], [0.75, 0.5, 0.6], [1.5, 0.5, 0.9], [2, 0.5, 0.7], [2.5, 0.5, 0.6], [2.75, 0.5, 0.6], [3.5, 0.5, 0.9, -5]] }, { k: 'pad', ins: 'choir', o: -12, v: 0.42 }, { k: 'gtr', riff: 'drive8', v: 0.62 }, kit] },
-        A2: { chords: ['Bm', 'G', 'D', 'A', 'Bm', 'G', 'Em', 'F#'], crash: true, tracks: [mar, low8, { k: 'bass', ins: 'cello', o: 0, v: 0.5, p: [[0, 0.5, 1], [0.5, 0.5, 0.6], [0.75, 0.5, 0.6], [1.5, 0.5, 0.9], [2, 0.5, 0.7], [2.5, 0.5, 0.6], [2.75, 0.5, 0.6], [3.5, 0.5, 0.9, -5]] }, { k: 'arp', ins: 'strings', v: 0.42, p: [0, 0.75, 1.5, 2.5, 3].flatMap(x => [[x, 0.5, 0], [x, 0.5, 1], [x, 0.5, 2]]) }, { k: 'pad', ins: 'choir', o: -12, v: 0.46 }, { k: 'gtr', riff: 'gallop', v: 0.66 }, kitUp] },
-        B: { chords: ['G', 'A', 'F#m', 'Bm', 'G', 'A', 'F#', 'F#'], v: 1.05, crash: true, swell: true, tracks: [mar, low8, { k: 'arp', ins: 'strings', v: 0.42, p: [0, 0.75, 1.5, 2.5, 3].flatMap(x => [[x, 0.5, 0], [x, 0.5, 1], [x, 0.5, 2]]) }, { k: 'pad', ins: 'choir', o: -12, v: 0.55 }, { k: 'pad', ins: 'strings', o: -12, v: 0.4 }, { k: 'gtr', riff: 'hold', v: 0.62 }, kitUp, { k: 'top', ins: 'tubular', o: -12, v: 0.45, every: 2, p: [[0, 4]] }, { k: 'bass', ins: 'cello', v: 0.45, p: [[0, 4]] }] },
-        C: { chords: ['Em', 'G', 'Bm', 'A'], v: 0.8, tracks: [mar, { k: 'pad', ins: 'choir', v: 0.38 }, { k: 'pad', ins: 'strings', o: -12, v: 0.36 }, { k: 'bass', ins: 'cello', v: 0.5, p: [[0, 4]] }, { k: 'drum', v: 0.7, only: 'last', p: [[0, 0.7, 'big'], [2, 0.7, 'mid'], [2.5, 0.8, 'mid'], [3, 0.9, 'big'], [3.5, 1, 'big']] }] },
+        intro: { chords: ['Bq', 'Bq', 'Cq', 'Bq'], v: 0.75, ramp: [0.7, 1.1], tracks: [{ k: 'bass', ins: 'cello', v: 0.55, p: [[0, 4]] }, { k: 'arp', ins: 'sitar', o: -12, v: 0.32, p: [[0, 2, 0], [1, 2, 1], [2, 2, 2], [3, 1, 1]] }, { ...gong, every: 4 }, { ...kendang, v: 0.6, only: 'last' }] },
+        A: { chords: PROG, tracks: [polos, sitar, pedal, kendang, gong] },
+        A2: { chords: PROG, crash: false, tracks: [polos, sangsih, sitar, pedal, kendang, gong, { k: 'pad', ins: 'choir', o: -12, v: 0.38 }] },
+        B: { chords: ['Cq', 'Bq', 'Aq', 'Bq', 'Cq', 'Bq', 'Gq', 'Aq'], v: 1.05, swell: true, tracks: [polos, sangsih, oud, pedal, kendang, big, gong, { k: 'pad', ins: 'choir', o: -12, v: 0.5 }, { k: 'pad', ins: 'strings', o: -12, v: 0.3 }] },
+        C: { chords: ['Bq', 'Aq', 'Bq', 'Cq'], v: 0.75, tracks: [{ k: 'bass', ins: 'cello', v: 0.5, p: [[0, 4]] }, { k: 'arp', ins: 'kalimba', v: 0.35, p: [[0, 1, 2], [0.75, 1, 3], [1.5, 1, 4], [2.5, 1, 3], [3, 1, 2]] }, { k: 'pad', ins: 'choir', o: -12, v: 0.36 }, { ...gong, every: 1 }, { ...kendang, v: 0.55, only: 'last' }] },
       };
     })(),
     form: ['intro', 'A', 'A2', 'B', 'C'], loop: 'A' },
