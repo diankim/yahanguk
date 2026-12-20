@@ -26,7 +26,7 @@ select pg_temp.yh_fix_all('public.world_faction_task_label(jsonb)'::regprocedure
          when 'beast' then case p_task ->> 'k' when 'ride' then '큰 짐승 타고 가기' when 'kinder' then '큰 짐승 동무 유치원에 동무 맡기기' else '큰 짐승에게 먹이 주기' end
          when 'masil' then '동무 마실 보내기'
          when 'well' then '깊은 우물에 들어가기'
-         when 'village' then '마을 일 돕기'$n$, 1);
+         when 'village' then '마을 일 돕기(지금 짓는 주민 집에 보태기)'$n$, 1);
 
 select pg_temp.yh_fix_all('public.world_task_row(uuid,jsonb,timestamptz,text,boolean)'::regprocedure,
   $o$when p_task ->> 't' = 'hfeast' then '그릇' else '' end);$o$,
