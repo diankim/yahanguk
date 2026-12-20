@@ -11,9 +11,9 @@ window.renderRegion = async (territory, battle, seconds, sr = 32000) => {
   scene.territory = fk ? 'capital' : territory; scene.fight = fk; scene.battle = battle; scene.safe = false; env.phase = 'noon';
   const p = profile(battle), key = fk ? 'fight:' + fk : territory + ':' + p.mode + ':' + (battle ? 'battle' : 'field');
   await Promise.all(insOf(p).map(loadIns));
-  song = makeSong(p, key, 0); barNo = 0; loopNo = 0;
+  song = p.score ? buildScore(p.score) : makeSong(p, key, 0); barNo = 0; loopNo = 0;
   const beat = 60 / p.bpm, barDur = p.meter * beat; let t = 0.2;
-  while (t < seconds - 3) { if (barNo >= song.bars.length) { loopNo++; song = makeSong(p, key, loopNo); barNo = song.loopStart; } playBar(p, song, song.bars[barNo], t, beat); barNo++; t += barDur; }
+  while (t < seconds - 3) { if (barNo >= song.bars.length) { loopNo++; if (!p.score) song = makeSong(p, key, loopNo); barNo = song.loopStart; } if (p.score) playScoreBar(p, song, song.bars[barNo], t, beat); else playBar(p, song, song.bars[barNo], t, beat); barNo++; t += barDur; }
   const out = await off.startRendering();
   const n = out.length, L = out.getChannelData(0), R = out.getChannelData(1);
   let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
@@ -23,7 +23,7 @@ window.renderRegion = async (territory, battle, seconds, sr = 32000) => {
   const fade = 3 * sr, gn = 0.85 / Math.max(peak, 1e-4);
   for (let i = 0, o = 44; i < n; i++, o += 4) { const g = i > n - fade ? (n - i) / fade : 1; v.setInt16(o, Math.max(-1, Math.min(1, L[i] * g * gn)) * 32767, true); v.setInt16(o + 2, Math.max(-1, Math.min(1, R[i] * g * gn)) * 32767, true); }
   let bin = ''; const u8 = new Uint8Array(ab); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
-  return { wav: btoa(bin), peak, bpm: Math.round(p.bpm), meter: p.meter, ins: insOf(p), form: p.form.map(f => f.s).join(' ') };
+  return { wav: btoa(bin), peak, bpm: Math.round(p.bpm), meter: p.meter, ins: insOf(p), form: p.score ? p.score.form.join(' ') : p.form.map(f => f.s).join(' ') };
 };`;
   const s = document.createElement('script'); s.textContent = code; document.head.append(s);
   return window.__render(territory, battle, seconds, sr);

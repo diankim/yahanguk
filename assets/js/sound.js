@@ -526,7 +526,130 @@ const FIGHT = {
     rock: { gtr: 0.65, snare: SN3, ...RK([null, 'taiko:e_slow'], ['pulse8', 'taiko:e_half'], ['heave', 'taiko:e_drive'], ['hold', 'taiko:e_drive'], [null, 'taiko:e_half'], ['pulse8', 'taiko:e_drive']) },
     form: [F('drop', 0, 0.75, { n: 2 }), F('A', 'flute', 0.88, { duet: 'strings' }), F('A2', 'lead', 0.9, { duet: 'flute' }), F('B', 'lead2', 1, { duet: 'strings' }), F('C', 'harp', 0.8), F('A3', 'lead', 1, { duet: 'flute' })] }),
 };
+const NOTE_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const nmid = x => { const m = /^([A-G])([#b]?)(-?\d)$/.exec(x); return m ? 12 * (+m[3] + 1) + NOTE_PC[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) : null; };
+const melBars = str => !str ? null : str.split('|').map(b => { let pos = 0; const out = []; b.trim().split(/\s+/).filter(Boolean).forEach(tok => { const [n, d] = tok.split(':'), len = +d; if (n !== 'r') out.push([pos, len, nmid(n)]); pos += len; }); return out; });
+const chordOf = def => { const [r, rest] = def.split('|'), ns = rest.trim().split(/\s+/).map(nmid); return { root: NOTE_PC[r[0]] + (r[1] === '#' ? 1 : r[1] === 'b' ? -1 : 0), bass: ns[0], up: ns.slice(1) }; };
+function buildScore(sc) {
+  const C = Object.fromEntries(Object.entries(sc.chords).map(([k, v]) => [k, chordOf(v)]));
+  const bars = [];
+  sc.form.forEach((name, fi) => {
+    const sec = sc.sections[name], mel = melBars(sec.mel), n = sec.chords.length;
+    sec.chords.forEach((ck, i) => bars.push({ sec: name, sx: sec, chord: C[ck], mel: mel?.[i] || [], i, n, last: i === n - 1, first: i === 0, fi }));
+  });
+  const ls = sc.form.indexOf(sc.loop || sc.form[1] || sc.form[0]);
+  return { bars, loopStart: Math.max(0, bars.findIndex(b => b.fi === ls)) };
+}
+const kKick = (t, v) => { toneHit(t, 0.7 * v, 120, 42, 0.3); if (buffers.taiko) playNote('taiko', 43, t, 0.25, 0.55 * v); noiseHit(t, 0.12 * v, 'highpass', 2500, 0.01, 0.7, 0); };
+const kSnare = (t, v) => { noiseHit(t, 0.3 * v, 'bandpass', 1700, 0.24, 0.45, 0.35); noiseHit(t, 0.12 * v, 'highpass', 4500, 0.12, 0.5, 0.2); if (buffers.tom) playNote('tom', 58, t, 0.15, 0.5 * v); };
+const kHat = (t, v) => noiseHit(t, 0.035 * v, 'bandpass', 9500, 0.03, 0.9, 0.03);
+const kTom = (t, v, m) => { if (buffers.tom) playNote('tom', m, t, 0.3, 0.75 * v); };
+function scoreTrack(tr, b, p, t, beat, I) {
+  const mb = p.meter, c = b.chord;
+  if (tr.every && b.i % tr.every) return;
+  if (tr.only === 'last' && !b.last) return;
+  if (tr.only === 'first' && !b.first) return;
+  const v0 = I * (tr.v ?? 0.5);
+  switch (tr.k) {
+    case 'pad': c.up.forEach(n => playNote(tr.ins, n + (tr.o || 0), t + 0.02, mb * beat, v0, { swell: true })); break;
+    case 'bass': (tr.p || [[0, mb]]).forEach(([pos, len, v, o]) => playNote(tr.ins, c.bass + (tr.o ?? -12) + (o || 0), t + pos * beat, len * beat * 0.95, v0 * (v ?? 1), { expr: true })); break;
+    case 'arp': { const pool = [...c.up, ...c.up.map(n => n + 12), ...c.up.map(n => n + 24)]; tr.p.forEach(([pos, len, i, v]) => { if (pos < mb) playNote(tr.ins, pool[i % pool.length] + (tr.o || 0), t + pos * beat, len * beat, v0 * (v ?? 1)); }); break; }
+    case 'top': tr.p.forEach(([pos, len, v]) => playNote(tr.ins, c.up[c.up.length - 1] + (tr.o || 0), t + pos * beat, len * beat, v0 * (v ?? 1))); break;
+    case 'drum': (b.last && tr.fill ? tr.fill : tr.p).forEach(([pos, v, k]) => { if (pos < mb) playDrum(t + pos * beat, v0 * v, k, null); }); break;
+    case 'kit': {
+      const P = b.last && tr.fill ? { ...tr, ...tr.fill } : tr;
+      (P.kk || []).forEach(x => x < mb && kKick(t + x * beat, v0 * (P.kv ?? 1)));
+      (P.ss || []).forEach(x => x < mb && kSnare(t + x * beat, v0));
+      if (P.hh) for (let x = 0; x < mb - 1e-6; x += P.hh) kHat(t + x * beat, v0 * (x % 1 ? 0.6 : 1));
+      (P.tt || []).forEach(([x, m]) => x < mb && kTom(t + x * beat, v0, m));
+      break;
+    }
+    case 'gtr': {
+      const riff = RIFF[b.last && tr.lastRiff ? tr.lastRiff : tr.riff] || RIFF.hit, M = MODES[p.mode] || MODES.minor;
+      let base = 40 + ((c.root - 4 + 12) % 12); if (base > 47) base -= 12;
+      const deg0 = M.indexOf(((c.root - p.tonic) % 12 + 12) % 12);
+      const step = d => { if (deg0 < 0 || !d) return 0; const a = deg0 + d, o = Math.floor(a / 7); return M[((a % 7) + 7) % 7] + 12 * o - M[deg0]; };
+      const fifth = c.up.some(n => (n - c.root + 120) % 12 === 6) && !c.up.some(n => (n - c.root + 120) % 12 === 7) ? 6 : 7;
+      riff.filter(([pos]) => pos < mb).forEach(([pos, len, d, k]) => {
+        const m = base + step(d), when = t + pos * beat, dur = len * beat, mute = k === 'm' || k === 'a';
+        const v = v0 * (k === 'a' ? 1 : k === 'm' ? 0.78 : 0.9), o = mute ? { lp: 1400 } : {}, d2 = mute ? dur * 0.6 : dur * 0.97;
+        const ns = k === 's' || k === 't' ? [m + 12] : [m, m + fifth].concat(k === 'o' ? [m + 12] : []);
+        ns.forEach((n, i) => { playNote('eguitar', n, when, d2, v * (i ? 0.8 : 1), o); if (!mute || pos % 0.5 === 0) playNote('eguitarR', n, when + 0.009, d2, v * (i ? 0.75 : 0.92), o); });
+        if (tr.bass !== false && (pos % 0.5 === 0 || k === 'o')) playNote('ebass', base - 12 + (k === 's' || k === 't' ? 0 : step(d)), when, k === 'o' ? dur * 0.9 : Math.min(dur, beat * 0.5) * 0.85, v0 * 1.1);
+      });
+      break;
+    }
+  }
+}
+function playScoreBar(p, S, b, t, beat) {
+  soft = 0; gmul = p.gain || 1;
+  const sx = b.sx, I = (sx.v ?? 0.9) * (b.i >= b.n / 2 ? 1.05 : 1), mb = p.meter;
+  (sx.tracks || []).forEach(tr => scoreTrack(tr, b, p, t, beat, I));
+  if (b.mel.length) {
+    const leads = [[sx.lead, 0, 1], ...(sx.dbl || [])];
+    b.mel.forEach(([pos, len, m]) => leads.forEach(([ins, o, vm]) => {
+      const sus = INS[ins]?.sus, dur = len * beat;
+      playNote(ins, m + o, t + pos * beat + (o ? 0.008 : 0), dur * 0.97, I * (sx.lv ?? 0.62) * vm * (pos === 0 ? 1.06 : 1) * (LEAD_GAIN[ins] || 1), { expr: sus && dur > 0.4, vib: sus && dur > 0.8 && ins !== 'strings', att: ins === 'strings' ? 0.1 : undefined, slide: sx.slide && len >= 2 && Math.random() < 0.3 ? 1 : 0 });
+    }));
+  }
+  if (b.first && sx.crash) rCrash(t, 0.7);
+  if (b.last && sx.swell) swell(t + (mb - Math.min(mb, 2)) * beat, Math.min(mb, 2) * beat, 0.6);
+}
+const SCORES = {
+  'boss:baekya': { meter: 3, bpm: 80, tonic: 62, mode: 'major',
+    chords: { D: 'D|D2 A3 D4 F#4', 'A/C#': 'A|C#3 A3 C#4 E4', Bm: 'B|B2 B3 D4 F#4', 'F#m/A': 'F#|A2 A3 C#4 F#4', G: 'G|G2 B3 D4 G4', 'D/F#': 'D|F#2 A3 D4 F#4', Em7: 'E|E2 B3 D4 G4', A: 'A|A2 A3 C#4 E4', Asus: 'A|A2 A3 D4 E4', 'D/A': 'D|A2 A3 D4 F#4', Em: 'E|E2 B3 E4 G4', 'F#m': 'F#|F#2 A3 C#4 F#4', 'G/D': 'G|D2 B3 D4 G4' },
+    sections: {
+      intro: { chords: ['D', 'G/D', 'D', 'Asus'], v: 0.7, tracks: [{ k: 'pad', ins: 'strings', v: 0.32 }, { k: 'arp', ins: 'harp', v: 0.38, p: [[0, 1, 0], [0.5, 1, 1], [1, 1, 2], [1.5, 1, 3], [2, 1, 2], [2.5, 1, 1]] }, { k: 'bass', ins: 'cello', v: 0.45, p: [[0, 3]] }, { k: 'top', ins: 'tubular', v: 0.5, only: 'first', p: [[0, 3]] }, { k: 'top', ins: 'tinkle', o: 12, v: 0.4, every: 2, p: [[1, 2]] }] },
+      A: { chords: ['D', 'A/C#', 'Bm', 'F#m/A', 'G', 'D/F#', 'Em7', 'A'], lead: 'choir', lv: 0.7, mel: 'F#4:2 A4:1 | E4:2 A4:1 | D4:1 F#4:1 B4:1 | A4:3 | B4:2 D5:1 | A4:2 F#4:1 | G4:1 F#4:1 E4:1 | E4:3',
+        tracks: [{ k: 'pad', ins: 'strings', v: 0.28 }, { k: 'arp', ins: 'harp', v: 0.34, p: [[0, 1, 0], [0.5, 1, 1], [1, 1, 2], [1.5, 1, 3], [2, 1, 2], [2.5, 1, 1]] }, { k: 'bass', ins: 'cello', v: 0.5, p: [[0, 3]] }, { k: 'top', ins: 'tinkle', o: 12, v: 0.35, every: 2, p: [[0, 2]] }, { k: 'drum', v: 0.45, every: 2, p: [[0, 1, 'big']] }] },
+      A2: { chords: ['D', 'A/C#', 'Bm', 'D/A', 'G', 'A', 'D', 'D'], lead: 'choir', lv: 0.72, dbl: [['flute', 12, 0.45]], mel: 'F#4:2 A4:1 | E4:2 A4:1 | B4:2 C#5:1 | D5:3 | B4:2 G4:1 | A4:1 B4:1 C#5:1 | D5:3 | D5:2 r:1', swell: true,
+        tracks: [{ k: 'pad', ins: 'strings', v: 0.32 }, { k: 'arp', ins: 'harp', v: 0.34, p: [[0, 1, 0], [0.5, 1, 1], [1, 1, 2], [1.5, 1, 3], [2, 1, 2], [2.5, 1, 1]] }, { k: 'arp', ins: 'glock', o: 12, v: 0.2, p: [[0, 1, 3], [1.5, 1, 4]] }, { k: 'bass', ins: 'cello', v: 0.55, p: [[0, 3]] }, { k: 'drum', v: 0.55, p: [[0, 1, 'big'], [2, 0.35, 'mid']] }] },
+      B: { chords: ['Bm', 'G', 'D', 'A', 'Bm', 'G', 'Em', 'Asus'], lead: 'strings', lv: 0.66, dbl: [['cello', -12, 0.45]], mel: 'F#5:2 E5:1 | D5:3 | A4:2 D5:1 | C#5:3 | D5:1 E5:1 F#5:1 | G5:2 F#5:1 | E5:2 D5:1 | E5:3', swell: true,
+        tracks: [{ k: 'pad', ins: 'choir', v: 0.42 }, { k: 'arp', ins: 'piano', v: 0.3, p: [[0, 1, 0], [0.5, 1, 2], [1, 1, 1], [1.5, 1, 3], [2, 1, 2], [2.5, 1, 4]] }, { k: 'bass', ins: 'cello', v: 0.55, p: [[0, 2], [2, 1, 0.7]] }, { k: 'top', ins: 'tubular', v: 0.45, every: 4, p: [[0, 3]] }, { k: 'drum', v: 0.7, p: [[0, 1, 'big'], [1, 0.3, 'small'], [2, 0.5, 'mid']], fill: [[0, 1, 'big'], [1, 0.6, 'mid'], [1.5, 0.6, 'mid'], [2, 0.8, 'big'], [2.5, 0.9, 'big']] }] },
+      C: { chords: ['G', 'A', 'F#m', 'Bm', 'G', 'A', 'D', 'D'], lead: 'choir', lv: 0.8, v: 1, crash: true, dbl: [['strings', 0, 0.7], ['flute', 12, 0.35]], mel: 'B4:2 D5:1 | C#5:2 E5:1 | F#5:3 | D5:2 B4:1 | B4:1 D5:1 G5:1 | E5:2 C#5:1 | D5:3 | D5:3',
+        tracks: [{ k: 'pad', ins: 'strings', v: 0.4 }, { k: 'pad', ins: 'choir', o: -12, v: 0.3 }, { k: 'arp', ins: 'harp', v: 0.36, p: [[0, 1, 0], [0.5, 1, 1], [1, 1, 2], [1.5, 1, 3], [2, 1, 4], [2.5, 1, 3]] }, { k: 'bass', ins: 'cello', v: 0.65, p: [[0, 3]] }, { k: 'top', ins: 'tubular', v: 0.55, p: [[0, 3]] }, { k: 'drum', v: 0.85, p: [[0, 1, 'big'], [1, 0.4, 'mid'], [2, 0.6, 'big']], fill: [[0, 1, 'big'], [0.5, 0.5, 'mid'], [1, 0.7, 'mid'], [1.5, 0.7, 'mid'], [2, 0.9, 'big'], [2.5, 1, 'big']] }] },
+    },
+    form: ['intro', 'A', 'A2', 'B', 'C'], loop: 'A' },
+  'boss:mukjeok': { meter: 7, bpm: 230, tonic: 55, mode: 'minor',
+    chords: { Gm: 'G|G2 G3 Bb3 D4', Ab: 'Ab|Ab2 Ab3 C4 Eb4', D: 'D|D2 F#3 A3 D4', Eb: 'Eb|Eb2 G3 Bb3 Eb4', Cm: 'C|C3 G3 C4 Eb4', Bb: 'Bb|Bb2 F3 Bb3 D4', 'F#dim': 'F#|F#2 A3 C4 Eb4' },
+    sections: (() => {
+      const ost = { k: 'arp', ins: 'koto', v: 0.42, p: [[0, 1, 0], [1, 1, 2], [2, 1, 1], [3, 1, 2], [4, 1, 0], [5, 1, 1], [6, 1, 2]] };
+      const rain = { k: 'arp', ins: 'piano', o: 12, v: 0.28, p: [[1, 2, 5, 0.6], [3.5, 2, 4, 0.4], [6, 1, 6, 0.5]] };
+      const drone = { k: 'bass', ins: 'cello', v: 0.5, p: [[0, 7]] };
+      return {
+        intro: { chords: ['Gm', 'Gm'], v: 0.75, tracks: [ost, rain, drone, { k: 'top', ins: 'tinkle', o: 12, v: 0.35, p: [[5, 2]] }] },
+        A: { chords: ['Gm', 'Ab', 'Gm', 'D', 'Eb', 'Ab', 'Gm', 'D'], lead: 'shakuhachi', lv: 0.66, slide: true, mel: 'D5:3 Eb5:2 D5:2 | C5:4 Ab4:3 | Bb4:2 A4:2 G4:3 | F#4:7 | G4:3 Bb4:2 Eb5:2 | Eb5:4 C5:3 | Bb4:3 A4:2 G4:2 | A4:3 F#4:4',
+          tracks: [ost, rain, drone, { k: 'drum', v: 0.6, p: [[0, 0.9, 'big'], [4, 0.55, 'mid'], [6, 0.3, 'small']] }] },
+        B: { chords: ['Cm', 'Ab', 'Bb', 'F#dim', 'Cm', 'Eb', 'Ab', 'D'], lead: 'piano', lv: 0.6, dbl: [['strings', -12, 0.55]], mel: 'G5:2 G5:2 Eb5:3 | C6:4 Ab5:3 | F5:4 D5:3 | A5:4 Eb5:3 | G5:3 Eb5:2 C5:2 | Bb5:4 G5:3 | Ab5:3 Eb5:2 C5:2 | F#5:4 D5:3', swell: true,
+          tracks: [ost, { k: 'arp', ins: 'marimba', o: -12, v: 0.45, p: [[0, 2, 0], [2, 2, 0], [4, 3, 0]] }, { k: 'pad', ins: 'choir', o: -12, v: 0.36 }, drone, { k: 'drum', v: 0.75, p: [[0, 1, 'big'], [2, 0.4, 'small'], [4, 0.7, 'mid'], [5, 0.35, 'small'], [6, 0.5, 'mid']], fill: [[0, 1, 'big'], [2, 0.6, 'mid'], [3, 0.6, 'mid'], [4, 0.8, 'big'], [5, 0.8, 'mid'], [6, 1, 'big']] }] },
+        A2: { chords: ['Gm', 'Ab', 'Gm', 'D', 'Eb', 'Ab', 'Gm', 'D'], lead: 'shakuhachi', lv: 0.7, slide: true, v: 1, crash: true, dbl: [['strings', 0, 0.5]], mel: 'D5:3 Eb5:2 D5:2 | C5:4 Ab4:3 | Bb4:2 A4:2 G4:3 | F#4:7 | G4:3 Bb4:2 Eb5:2 | Eb5:4 C5:3 | Bb4:3 A4:2 G4:2 | A4:3 F#4:4',
+          tracks: [ost, { k: 'arp', ins: 'marimba', o: -12, v: 0.45, p: [[0, 2, 0], [2, 2, 0], [4, 3, 0]] }, rain, { k: 'pad', ins: 'strings', v: 0.3 }, drone, { k: 'drum', v: 0.85, p: [[0, 1, 'big'], [2, 0.45, 'small'], [3, 0.3, 'small'], [4, 0.75, 'big'], [6, 0.55, 'mid']] }] },
+        C: { chords: ['Gm', 'Gm', 'Ab', 'D'], lead: 'shakuhachi', lv: 0.6, slide: true, v: 0.75, mel: 'G4:7 | r:3 Bb4:4 | C5:4 Eb5:3 | D5:7',
+          tracks: [{ k: 'arp', ins: 'piano', o: 12, v: 0.3, p: [[0, 2, 5, 0.5], [1.5, 2, 6, 0.4], [3, 2, 4, 0.5], [4.5, 2, 7, 0.35], [6, 1, 5, 0.4]] }, { k: 'pad', ins: 'choir', v: 0.4 }, drone, { k: 'top', ins: 'tinkle', o: 12, v: 0.4, p: [[2, 3], [5, 2]] }, { k: 'drum', v: 0.6, only: 'last', p: [[0, 0.6, 'big'], [4, 0.6, 'mid'], [5, 0.7, 'mid'], [6, 0.9, 'big']] }] },
+      };
+    })(),
+    form: ['intro', 'A', 'B', 'A2', 'C'], loop: 'A' },
+  'raid:main': { meter: 4, bpm: 152, tonic: 64, mode: 'minor', gain: 0.75,
+    chords: { Em: 'E|E2 G3 B3 E4', C: 'C|C2 G3 C4 E4', G: 'G|G2 G3 B3 D4', D: 'D|D2 F#3 A3 D4', Am: 'A|A2 A3 C4 E4', B: 'B|B1 F#3 B3 D#4' },
+    sections: (() => {
+      const kitA = { k: 'kit', v: 0.9, kk: [0, 0.5, 0.75, 2, 2.5, 2.75], ss: [1, 3], hh: 0.5, fill: { ss: [3, 3.25, 3.5, 3.75], tt: [[2, 52], [2.25, 52], [2.5, 47], [2.75, 47]] } };
+      return {
+        intro: { chords: ['Em', 'Em'], v: 0.85, swell: true, tracks: [{ k: 'gtr', riff: 'hit', v: 0.8 }, { k: 'kit', v: 0.8, kk: [0, 2], ss: [], fill: { ss: [2, 2.5, 3, 3.25, 3.5, 3.75], kk: [0] } }] },
+        A: { chords: ['Em', 'C', 'G', 'D', 'Em', 'C', 'Am', 'B'], lead: 'eguitar2', lv: 0.62, crash: true, mel: 'E4:1.5 G4:0.5 B4:2 | C5:1.5 B4:0.5 G4:2 | B4:1 D5:1 G4:2 | A4:3 F#4:1 | E4:1.5 G4:0.5 B4:2 | E5:2 C5:2 | A4:1 C5:1 E5:1 D5:1 | B4:2 F#4:2',
+          tracks: [{ k: 'gtr', riff: 'gallop', v: 0.7 }, kitA, { k: 'pad', ins: 'strings', v: 0.18 }] },
+        A2: { chords: ['Em', 'C', 'G', 'D', 'Em', 'C', 'Am', 'B'], lead: 'eguitar2', lv: 0.62, dbl: [['shakuhachi', 12, 0.4]], crash: true, mel: 'E4:1.5 G4:0.5 B4:2 | C5:1.5 B4:0.5 G4:2 | B4:1 D5:1 G4:2 | A4:3 F#4:1 | E4:1.5 G4:0.5 B4:2 | E5:2 C5:2 | A4:1 C5:1 E5:1 D5:1 | B4:2 F#4:2',
+          tracks: [{ k: 'gtr', riff: 'gallop', v: 0.72 }, { ...kitA, kk: Array.from({ length: 16 }, (_, i) => i / 4), kv: 0.55 }, { k: 'pad', ins: 'strings', v: 0.22 }, { k: 'arp', ins: 'koto', v: 0.25, p: [[0, 0.5, 2], [1, 0.5, 3], [2, 0.5, 2], [3, 0.5, 4]] }] },
+        B: { chords: ['C', 'D', 'G', 'Em', 'C', 'D', 'B', 'B'], lead: 'strings', lv: 0.62, dbl: [['eguitar2', 0, 0.7], ['choir', -12, 0.5]], crash: true, swell: true, mel: 'E5:2 D5:1 C5:1 | D5:2 A4:2 | B4:1.5 C5:0.5 D5:2 | E5:4 | E5:2 G5:1 F#5:1 | F#5:2 D5:2 | D#5:2 F#5:2 | B4:4',
+          tracks: [{ k: 'gtr', riff: 'drive8', v: 0.7 }, { k: 'kit', v: 0.95, kk: Array.from({ length: 16 }, (_, i) => i / 4), kv: 0.55, ss: [1, 3], hh: 1, fill: { ss: [2, 2.5, 3, 3.25, 3.5, 3.75] } }, { k: 'pad', ins: 'choir', v: 0.38 }, { k: 'top', ins: 'tubular', v: 0.45, every: 4, p: [[0, 4]] }] },
+        C: { chords: ['Em', 'Em', 'C', 'B'], lead: 'strings', lv: 0.55, v: 0.85, mel: 'G4:4 | B4:4 | G4:4 | F#4:4',
+          tracks: [{ k: 'gtr', riff: 'djent', v: 0.75 }, { k: 'kit', v: 0.9, kk: [0, 0.75, 1.5, 3.25], ss: [2], hh: 1, tt: [], fill: { tt: [[2, 55], [2.5, 52], [3, 47], [3.5, 43]], ss: [3.75] } }, { k: 'pad', ins: 'choir', o: -12, v: 0.4 }] },
+      };
+    })(),
+    form: ['intro', 'A', 'A2', 'B', 'C'], loop: 'A' },
+};
+const scoreIns = sc => [...new Set(Object.values(sc.sections).flatMap(x => [x.lead, ...(x.dbl || []).map(d => d[0]), ...(x.tracks || []).flatMap(tr => tr.k === 'gtr' ? ['eguitar', 'eguitarR', 'ebass'] : tr.k === 'drum' ? ['taiko'] : tr.k === 'kit' ? ['taiko', 'tom'] : [tr.ins])]).filter(k => k && INS[k]))];
 function fightOf(key) {
+  if (SCORES[key]) { const sc = SCORES[key]; return { ...PROFILES.capital, battle: true, score: sc, meter: sc.meter, bpm: sc.bpm, tonic: sc.tonic, mode: sc.mode, gain: sc.gain || 1, form: [], drum: null }; }
   const f = FIGHT[key] || FIGHT['raid:main'];
   return { ...PROFILES.capital, battle: true, meter: 4, drumIn: null, soft: 0, lit: null, snap: null, bassIns: 'ebass', ...f, gain: f.gain || 1, acc: null, accIns: null };
 }
@@ -612,7 +735,7 @@ function profile(battle = inBattle()) {
   if (env.phase === 'night') p.bpm *= 0.96;
   return p;
 }
-const insOf = p => [...new Set([...(p.rock ? ['eguitar', 'eguitarR', 'ebass', 'cello', ...(Object.values(p.rock.kit).some(k => String(k).startsWith('taiko:')) ? ['taiko'] : [])] : []), p.lead, p.lead2, p.counter, p.arp, p.accIns, p.acc2 ? p.acc2Ins : null, p.bassIns || 'cello', p.pad === 'none' ? null : p.padIns || 'strings', p.bell > 0 ? p.bellIns || 'bell' : null, ...kitIns(p), p.gong?.[0],
+const insOf = p => p.score ? scoreIns(p.score) : [...new Set([...(p.rock ? ['eguitar', 'eguitarR', 'ebass', 'cello', ...(Object.values(p.rock.kit).some(k => String(k).startsWith('taiko:')) ? ['taiko'] : [])] : []), p.lead, p.lead2, p.counter, p.arp, p.accIns, p.acc2 ? p.acc2Ins : null, p.bassIns || 'cello', p.pad === 'none' ? null : p.padIns || 'strings', p.bell > 0 ? p.bellIns || 'bell' : null, ...kitIns(p), p.gong?.[0],
   ...p.form.flatMap(f => [f.ins && INS[f.ins] ? f.ins : null, f.echo, f.duet, f.trem ? p.tremIns || 'koto' : null])].filter(k => k && INS[k]))];
 
 function seeded(str) { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); h >>>= 0; return h / 4294967296; }; }
@@ -773,12 +896,12 @@ function phrase() {
   if (held) { phraseTimer = setTimeout(phrase, 1000); return; }
   const p = profile(), need = insOf(p), key = scene.fight && FIGHT[scene.fight] ? `fight:${scene.fight}` : `${scene.territory || 'capital'}:${p.mode}:${p.battle ? 'battle' : 'field'}`;
   if (need.some(k => !buffers[k])) { need.forEach(loadIns); phraseTimer = setTimeout(phrase, 400); return; }
-  if (key !== songKey || !song || !!p.isLit !== songLit) { song = makeSong(p, key, 0); songKey = key; songLit = !!p.isLit; barNo = 0; loopNo = 0; }
-  if (barNo >= song.bars.length) { loopNo++; const s2 = makeSong(p, key, loopNo); song = s2; barNo = s2.loopStart; }
+  if (key !== songKey || !song || !!p.isLit !== songLit) { song = p.score ? buildScore(p.score) : makeSong(p, key, 0); songKey = key; songLit = !!p.isLit; barNo = 0; loopNo = 0; }
+  if (barNo >= song.bars.length) { loopNo++; if (!p.score) song = makeSong(p, key, loopNo); barNo = song.loopStart; }
   const beat = 60 / p.bpm, barDur = p.meter * beat;
   if (nextAt < now() + 0.05) nextAt = now() + 0.15;
   const t = nextAt;
-  playBar(p, song, song.bars[barNo], t, beat);
+  if (p.score) playScoreBar(p, song, song.bars[barNo], t, beat); else playBar(p, song, song.bars[barNo], t, beat);
   barNo++; nextAt = t + barDur;
   phraseTimer = setTimeout(phrase, Math.max(50, (nextAt - now() - 0.35) * 1000));
 }
