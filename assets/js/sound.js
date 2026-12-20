@@ -657,7 +657,11 @@ const SCORES = {
       const MB = 'G5:3 F#5:1 | F#5:2 A5:2 | G5:4 | E5:4 | G5:3 A5:1 | B5:2 A5:2 | F#5:4 | D#5:4';
       const HB = 'E5:3 D5:1 | D5:2 F#5:2 | E5:4 | B4:4 | E5:3 F#5:1 | F#5:2 F#5:2 | D#5:4 | B4:4';
       return {
-        intro: { chords: ['Em', 'Em'], v: 0.85, swell: true, tracks: [{ k: 'gtr', riff: 'hit', v: 0.8 }, { k: 'pad', ins: 'choir', o: -12, v: 0.35 }, { k: 'kit', v: 0.8, kk: [0, 2], ss: [], fill: { ss: [2, 2.5, 3, 3.25, 3.5, 3.75], kk: [0] } }] },
+        intro: { chords: ['Em', 'C', 'Em', 'B'], v: 0.8, ramp: [0.7, 1.2], swell: true, tracks: [
+          { k: 'pad', ins: 'choir', v: 0.42 }, { k: 'pad', ins: 'strings', o: -12, v: 0.38 }, { k: 'bass', ins: 'cello', v: 0.55, p: [[0, 4]] },
+          { k: 'top', ins: 'tubular', v: 0.55, every: 2, p: [[0, 4]] },
+          { k: 'drum', v: 0.55, p: [[0, 1, 'big'], [3, 0.3, 'mid'], [3.5, 0.4, 'mid']], fill: [[0, 0.9, 'big'], [1, 0.5, 'mid'], [1.5, 0.55, 'mid'], [2, 0.6, 'mid'], [2.25, 0.65, 'mid'], [2.5, 0.7, 'big'], [2.75, 0.75, 'big'], [3, 0.85, 'big'], [3.25, 0.9, 'big'], [3.5, 0.95, 'big'], [3.75, 1, 'big']] },
+          { k: 'gtr', riff: 'whole', v: 0.65, only: 'last', bass: false }] },
         A: { chords: ['Em', 'Em', 'C', 'D', 'Em', 'Em', 'F', 'B'], lead: 'choir', lv: 0.68, crash: true, dbl: [['strings', 0, 0.6]], harm: [{ ins: 'strings', o: -12, vm: 0.45, mel: HA }], mel: MA,
           tracks: [{ k: 'gtr', riff: 'gallop', v: 0.75 }, kitHalf, { k: 'top', ins: 'tubular', v: 0.4, every: 4, p: [[0, 4]] }] },
         A2: { chords: ['Em', 'Em', 'C', 'D', 'Em', 'Em', 'F', 'B'], lead: 'eguitar2', lv: 0.55, crash: true, dbl: [['strings', 0, 0.55], ['choir', -12, 0.45]], harm: [{ ins: 'eguitar2', vm: 0.5, mel: HA }], mel: MA,
