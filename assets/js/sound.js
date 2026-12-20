@@ -1274,19 +1274,6 @@ function tone(freq, dur, vol = 0.1, type = 'sine', at = 0, glide) {
   envGain(g, t0, vol, Math.min(0.012, dur / 4), dur); o.connect(g); g.connect(toBus || sfxBus); o.start(t0); o.stop(t0 + dur + 0.05);
 }
 const seq = (notes, step, dur, vol, type = 'sine') => notes.forEach((f, i) => tone(f, dur, vol, type, i * step));
-function sN(at, v, type, f, dec, q = 0.8, f1) {
-  if (!noiseBuf) return;
-  const t = now() + at, n = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
-  n.buffer = noiseBuf; fl.type = type; fl.frequency.setValueAtTime(f, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dec); fl.Q.value = q;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
-  n.connect(fl); fl.connect(g); g.connect(toBus || sfxBus); n.start(t, Math.random() * 1.5); n.stop(t + dec + 0.05);
-}
-const thump = (at, v, f0, f1, dec) => tone(f0, dec, v, 'sine', at, f1);
-const HIT = {
-  melee: (big) => { sN(0, big ? 0.5 : 0.38, 'bandpass', 3200, 0.1, 1.1, 1400); sN(0.025, big ? 0.7 : 0.5, 'lowpass', 1100, big ? 0.16 : 0.11); thump(0.025, big ? 0.32 : 0.22, 170, 55, big ? 0.2 : 0.13); },
-  ranged: (big) => { sN(0, 0.22, 'highpass', 5000, 0.07, 0.7, 2500); sN(0.06, big ? 0.65 : 0.48, 'lowpass', 800, big ? 0.14 : 0.09); thump(0.06, big ? 0.3 : 0.2, 210, 70, 0.12); },
-  magic: (big) => { tone(520, 0.16, big ? 0.1 : 0.07, 'sine', 0, 1250); sN(0.04, big ? 0.45 : 0.32, 'bandpass', 2200, big ? 0.3 : 0.2, 2.5, 900); thump(0.05, big ? 0.28 : 0.18, 150, 60, 0.16); },
-};
 const SFX = {
   tap: () => { tone(880, 0.045, 0.07, 'sine', 0, 660); tone(1760, 0.02, 0.012, 'triangle'); }, tick: () => tone(980, 0.03, 0.05), nav: () => { tone(620, 0.07, 0.07, 'sine', 0, 720); tone(1240, 0.03, 0.01, 'triangle'); },
   step: () => tone(420, 0.06, 0.06, 'sine', 0, 360), confirm: () => seq([660, 880], 0.06, 0.08, 0.06),
@@ -1297,12 +1284,8 @@ const SFX = {
   equip: () => seq([1000, 1300], 0.04, 0.05, 0.05), heal: () => tone(520, 0.24, 0.06, 'sine', 0, 780),
   search: () => seq([880, 1040], 0.035, 0.03, 0.035), find: () => seq([880, 1320], 0.07, 0.12, 0.06),
   gather: () => tone(700, 0.08, 0.06, 'sine', 0, 920), encounter: () => { tone(220, 0.16, 0.08); tone(233, 0.16, 0.06, 'sine', 0.02); },
-  hit: () => HIT.melee(false), crit: () => { HIT.melee(true); tone(1900, 0.18, 0.05, 'triangle', 0.04, 1500); },
-  hit_melee: () => HIT.melee(false), hit_ranged: () => HIT.ranged(false), hit_magic: () => HIT.magic(false),
-  crit_melee: () => { HIT.melee(true); tone(1900, 0.18, 0.05, 'triangle', 0.04, 1500); }, crit_ranged: () => { HIT.ranged(true); tone(1900, 0.18, 0.05, 'triangle', 0.08, 1500); }, crit_magic: () => { HIT.magic(true); tone(2100, 0.22, 0.05, 'triangle', 0.05, 1700); },
-  hurt: () => { sN(0, 0.6, 'lowpass', 520, 0.16); thump(0, 0.34, 130, 50, 0.18); sN(0.01, 0.16, 'bandpass', 1500, 0.05, 1.5); },
-  hurt_big: () => { sN(0, 0.85, 'lowpass', 650, 0.24); thump(0, 0.45, 120, 40, 0.26); sN(0.01, 0.25, 'bandpass', 1300, 0.08, 1.5); },
-  guard: () => { tone(880, 0.28, 0.06, 'triangle'); tone(1320, 0.22, 0.04, 'triangle'); sN(0, 0.3, 'bandpass', 3800, 0.06, 2); thump(0, 0.15, 220, 120, 0.08); },
+  hit: () => tone(200, 0.09, 0.1, 'sine', 0, 110), crit: () => { tone(200, 0.09, 0.1, 'sine', 0, 110); tone(1400, 0.07, 0.05, 'sine', 0.05); },
+  hurt: () => tone(260, 0.14, 0.08, 'sine', 0, 170), guard: () => tone(500, 0.1, 0.06, 'triangle'),
   victory: () => seq([523, 659, 784, 1046], 0.08, 0.18, 0.06, 'triangle'), defeat: () => seq([392, 330, 262], 0.12, 0.22, 0.06),
   ding: () => { seq([1047, 1319, 1568], 0.1, 0.4, 0.08); tone(2093, 0.5, 0.025, 'sine', 0.2); },
   chime: () => tone(660, 0.2, 0.05), error: () => seq([240, 200], 0.1, 0.1, 0.06), repair: () => { tone(900, 0.04, 0.05); tone(700, 0.05, 0.05, 'sine', 0.07); },
@@ -1341,7 +1324,7 @@ export function armAlarm(kind, name, at) {
   if (!t || left <= 0 || left > 2 ** 31 - 1) return;
   armed.set(id, { at: t, timer: setTimeout(() => { armed.delete(id); playAlarm(kind, id + ':' + t); }, left + 300) });
 }
-export const SFX_SAMPLES = [['confirm', '확인'], ['find', '발견'], ['hit_melee', '타격'], ['crit_magic', '치명타'], ['hurt', '피격'], ['guard', '막기'], ['coin', '거래'], ['craft', '제작'], ['travel', '출발'], ['reward', '보상'], ['error', '오류']];
+export const SFX_SAMPLES = [['confirm', '확인'], ['find', '발견'], ['hit', '전투'], ['coin', '거래'], ['craft', '제작'], ['travel', '출발'], ['reward', '보상'], ['error', '오류']];
 
 function paintWn() {
   if (!ctx || !wnLow) return;

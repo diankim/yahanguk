@@ -1,4 +1,4 @@
-import { store, rpc, emit, nameOf, esc, icon, bar, $, $$, fmt, toast, friendlyError, openModal, spOf, myWeaponStyle, JOBS, xpPct, xpGot, xpNote } from '../core.js';
+import { store, rpc, emit, nameOf, esc, icon, bar, $, $$, fmt, toast, friendlyError, openModal, spOf, JOBS, xpPct, xpGot, xpNote } from '../core.js';
 import { chip } from './common.js';
 import { fxBadge } from '../fxbadge.js';
 import { USABLE } from './item.js';
@@ -237,10 +237,8 @@ function hitFx(r, action, ended, before = {}) {
   if (ended && r.ended === 'victory') pulse('#foe', 'foe-down', 900);
 }
 function sfx(r) {
-  const go = (k, ms = 0) => setTimeout(() => window.dispatchEvent(new CustomEvent('yh-sfx', { detail: k })), ms), st = myWeaponStyle(), w = st === 'ranged' || st === 'magic' ? st : 'melee';
-  if (r.damage) go(`${r.crit ? 'crit' : 'hit'}_${w}`); else if (r.heal) go('heal');
-  if (r.taken) go(r.taken >= 15 ? 'hurt_big' : 'hurt', r.damage ? 220 : 0); else if (!r.damage && !r.heal) go('guard');
-  if (r.ended) go(r.ended === 'victory' ? 'victory' : 'defeat', 450);
+  const k = r.ended === 'victory' ? 'victory' : r.ended === 'defeat' ? 'defeat' : r.crit ? 'crit' : r.damage ? 'hit' : r.heal ? 'heal' : r.taken ? 'hurt' : 'guard';
+  window.dispatchEvent(new CustomEvent('yh-sfx', { detail: k }));
 }
 
 function fleeCard(ok, r, foe) {
