@@ -93,6 +93,7 @@ export function fightFx(root, a, b, o = {}) {
   const mine = ma && mb ? Math.max(0, (mb.dmg || 0) - (ma.dmg || 0)) : 0;
   const drop = Math.max(0, (a.boss || 0) - (b.boss || 0));
   const style = o.style === 'ranged' ? 'arrow' : o.style === 'magic' ? 'burst' : 'slash';
+  if (mine > 0) window.dispatchEvent(new CustomEvent('yh-sfx', { detail: `${o.crit ? 'crit' : 'hit'}_${o.style === 'ranged' || o.style === 'magic' ? o.style : 'melee'}` }));
   if (mine > 0 && bl) {
     inkFx(bl, style);
     if (o.crit) inkFx(bl, 'crit');
@@ -114,6 +115,7 @@ export function fightFx(root, a, b, o = {}) {
       const li = root.querySelector(`[data-pick="${CSS.escape(id)}"]`)?.closest('li');
       pop(li, 'mem-hurt', 420);
       if (id === me) {
+        setTimeout(() => window.dispatchEvent(new CustomEvent('yh-sfx', { detail: o.guard ? 'guard' : d >= 15 ? 'hurt_big' : 'hurt' })), mine > 0 ? 220 : 0);
         const mbox = root.querySelector('.raid-me'), ml = overlay(mbox);
         setTimeout(() => { inkFx(ml, 'claw', { tone: 'bad' }); num(ml, `-${d}`, 'hurt'); pop(ml, 'ovl-hurt', 380); pop(mbox, d >= 15 ? 'shake-big' : 'shake', d >= 15 ? 520 : 360); hurtVignette(d); }, mine > 0 ? 220 : 0);
       }
