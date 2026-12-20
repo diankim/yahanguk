@@ -675,7 +675,7 @@ const SCORES = {
       };
     })(),
     form: ['intro', 'A', 'A2', 'B', 'C'], loop: 'A' },
-  'raid:hanul': { meter: 4, bpm: 150, tonic: 59, mode: 'minor', gain: 0.72,
+  'raid:hanul': { meter: 4, bpm: 150, tonic: 59, mode: 'minor', gain: 0.42,
     chords: { Bm: 'B|B2 F#3 B3 D4', G: 'G|G2 G3 B3 D4', D: 'D|D2 F#3 A3 D4', A: 'A|A2 E3 A3 C#4', Em: 'E|E2 G3 B3 E4', 'F#': 'F#|F#2 F#3 A#3 C#4', 'F#m': 'F#|F#2 F#3 A3 C#4' },
     sections: (() => {
       const mar = { k: 'arp', ins: 'marimba', v: 0.4, p: Array.from({ length: 16 }, (_, k) => [k / 4, 0.3, [0, 1, 2, 3, 2, 1, 2, 3][k % 8] + (k >= 8 ? 1 : 0), k % 4 ? 0.55 : 1]) };
