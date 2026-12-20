@@ -723,6 +723,12 @@ export const TRAVEL_FAMILIAR = (f => ({
 }))(GD.travel?.fam || { per: 6, cap: 30 });
 const DHB = GD.boss?.dohaesu || {}, DUB = GD.boss?.ttangul || {}, DHb = DHB.board || {}, DUb = DUB.board || {};
 const SEA_PH = B => Object.fromEntries((B.phases || []).map((p, i) => [i + 1, p]));
+const TN_STREAK = GD.tourney?.streak || { from: 2, pct: 5, max: 3 };
+export const TOURNEY_STREAK = {
+  rule: `<b>연승 짐</b>: 같은 갈래(1:1·팀전)에서 ${TN_STREAK.from}번 잇달아 우승하면 다음 비무회 겨루기에서 짐을 한 겹 지고, 더 이어 이길 때마다 한 겹씩 늘어 ${TN_STREAK.max}겹까지 쌓입니다. 한 겹마다 주는 피해 −${TN_STREAK.pct}%·받는 피해 +${TN_STREAK.pct}%이고, 우승을 놓치면 바로 풀립니다. 팀전은 짝이 바뀌어도 사람마다 셉니다. 나서지 않은 회차는 셈에서 빠집니다.`,
+  chip: n => `연승 짐 ${n}겹`,
+  tip: n => `잇단 우승으로 이번 겨루기에서 주는 피해 −${n * TN_STREAK.pct}%·받는 피해 +${n * TN_STREAK.pct}%`,
+};
 export const TOURNEY_TEAM = '팀전은 혼자 신청하고, 경기 직전에 그날 나서는 사람끼리 무작위로 두 사람씩 짝을 짓습니다(같은 파티끼리 함께 신청하는 길은 없습니다). 사람이 홀수면 남은 한 사람은 그 회차 참가자 평균 능력의 동료 봇과 짝이 됩니다.';
 
 export const RAID_MAP = {

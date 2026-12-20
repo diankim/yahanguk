@@ -3,7 +3,7 @@ import { loading, errorBox, panel } from './common.js';
 import { withHq, isHq } from '../hq.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { sceneHtml, mountScene } from '../scene.js';
-import { TOURNEY_WEEK, TOURNEY_TEAM } from '../rules.js';
+import { TOURNEY_WEEK, TOURNEY_TEAM, TOURNEY_STREAK } from '../rules.js';
 
 const MODE = { solo: '1:1', team: '팀전(2:2)' };
 const STATUS = { signup: '신청 받는 중', locked: '대진 확정 · 곧 시작', running: '진행 중', done: '끝남', cancelled: '열리지 않음' };
@@ -134,7 +134,8 @@ function matchCard(v, m) {
   const wait = m.starts_at && new Date(m.starts_at) > now();
   const live = !wait && m.starts_at && new Date(m.ends_at) > now();
   const win = m.winner;
-  const row = id => `<span class="${win && win === id ? 'won' : win ? 'lost' : ''} ${v.entries?.[id]?.mine ? 'mine' : ''}">${esc(nameOfEntry(v, id))}</span>`;
+  const sk = id => { const k = v.entries?.[id]?.streak || 0; return k > 0 ? ` <em class="tn-streak" data-tip="${esc(TOURNEY_STREAK.tip(k))}">${esc(TOURNEY_STREAK.chip(k))}</em>` : ''; };
+  const row = id => `<span class="${win && win === id ? 'won' : win ? 'lost' : ''} ${v.entries?.[id]?.mine ? 'mine' : ''}">${esc(nameOfEntry(v, id))}${sk(id)}</span>`;
   return `<button class="tn-match ${live ? 'live' : ''}" data-match="${esc(m.id)}" ${m.log ? '' : 'disabled'}>${row(m.a)}${row(m.b)}${live ? `<small>${icon('eye', 12)} 진행 중</small>` : wait ? '<small>다음 차례</small>' : ''}</button>`;
 }
 

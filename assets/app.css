@@ -3315,6 +3315,7 @@ details.po-fold > summary h2 small { font-weight: 500; margin-left: 2px; min-wid
 .tn-match .won { font-weight: 700; color: var(--ok); } .tn-match .lost { opacity: .55; text-decoration: line-through; }
 .tn-match .mine { color: var(--accent); }
 .tn-match.live { border-color: var(--accent); }
+.tn-match .tn-streak { font-style: normal; font-size: calc(10.5px * var(--fz, 1)); color: var(--hp); border: var(--bw, 1px) solid currentColor; border-radius: 99px; padding: 0 5px; margin-left: 4px; text-decoration: none; display: inline-block; }
 .tn-match small { color: var(--accent); display: flex; gap: 4px; align-items: center; font-size: calc(11px * var(--fz, 1)); }
 .tn-log .side-1 span { color: var(--text); } .tn-log .side-2 span { color: var(--gold); }
 .tn-log .k-end span, .tn-log .k-down span { font-weight: 700; }
