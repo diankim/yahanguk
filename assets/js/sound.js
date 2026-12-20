@@ -88,6 +88,8 @@ const INS = {
   choir:      { notes: [40, 46, 52, 58, 64, 70, 76], len: 3.1, sus: true, gain: 0.32, att: 0.4, rel: 0.9, pan: 0.1, send: 0.65 },
   tinkle:     { notes: [72, 78, 84, 90], len: 3.1, sus: false, gain: 0.18, att: 0.003, rel: 1.5, pan: 0.25, send: 0.75 },
   tom:        { notes: [40, 47, 54], len: 1.4, sus: false, gain: 0.5, att: 0.002, rel: 0.3, pan: 0, send: 0.25 },
+  gunshot:    { notes: [36, 48, 60], len: 2.0, sus: false, gain: 0.6, att: 0.002, rel: 0.3, pan: 0, send: 0.2 },
+  orchhit:    { notes: [48, 60], len: 2.0, sus: false, gain: 0.6, att: 0.002, rel: 0.3, pan: 0, send: 0.2 },
   woodblock:  { notes: [70, 77], len: 0.5, sus: false, gain: 0.34, att: 0.001, rel: 0.2, pan: -0.2, send: 0.25 },
   agogo:      { notes: [64, 72], len: 1.2, sus: false, gain: 0.24, att: 0.001, rel: 0.4, pan: 0.2, send: 0.3 },
   eguitar:    { notes: [40, 43, 46, 49, 52, 55, 58, 61, 64, 67, 70, 73, 76], len: 3.1, sus: true, gain: 0.26, att: 0.003, rel: 0.07, pan: -0.55, send: 0.08 },
@@ -1314,10 +1316,11 @@ function punch(at, p, pitch = 1) {
   iN(at, 0.6 * p, 'lowpass', 260, 0.28 + 0.12 * p);
   iS('taiko', 36 + Math.round(6 * (pitch - 1)), at, 0.9 * p);
 }
+const crack = (at, p, n) => { for (let k = 0; k < n; k++) iN(at + k * 0.011 + Math.random() * 0.006, Math.max(0.1, 0.7 - k * 0.07) * p, 'bandpass', 1400 + Math.random() * 4200, 0.028, 1.6); };
 const HIT = {
-  melee: (big) => { iN(0, 0.5, 'bandpass', 2400, 0.07, 1.4, 5200); punch(0.055, big ? 1.25 : 0.9); if (big) iN(0.06, 0.5, 'bandpass', 3800, 0.12, 2); },
-  ranged: (big) => { iN(0, 0.35, 'highpass', 6000, 0.06, 0.7, 3000); punch(0.06, big ? 1.2 : 0.85, 1.15); iT(0.06, 0.25, 900, 500, 0.06, 'square'); },
-  magic: (big) => { iT(0, 0.25, 400, 1300, 0.09, 'sawtooth'); punch(0.07, big ? 1.25 : 0.9, 0.9); iN(0.07, big ? 0.7 : 0.5, 'bandpass', 2600, big ? 0.35 : 0.25, 3, 700); },
+  melee: (big) => { iN(0, 0.55, 'bandpass', 2200, 0.07, 1.4, 5600); iS('gunshot', big ? 44 : 50, 0.05, big ? 1 : 0.8); punch(0.05, big ? 1 : 0.7); crack(0.055, big ? 1.1 : 0.8, big ? 9 : 5); if (big) iS('orchhit', 48, 0.05, 0.55); },
+  ranged: (big) => { iN(0, 0.4, 'highpass', 6000, 0.06, 0.7, 3000); iS('gunshot', big ? 52 : 58, 0.06, big ? 0.95 : 0.75); punch(0.06, big ? 0.95 : 0.65, 1.15); crack(0.065, big ? 1 : 0.7, big ? 8 : 4); if (big) iS('orchhit', 60, 0.06, 0.45); },
+  magic: (big) => { iT(0, 0.3, 380, 1300, 0.09, 'sawtooth'); iS('gunshot', big ? 38 : 42, 0.07, big ? 1 : 0.8); punch(0.07, big ? 1 : 0.7, 0.9); iN(0.07, big ? 0.8 : 0.55, 'bandpass', 2600, big ? 0.4 : 0.28, 3, 600); if (big) iS('orchhit', 48, 0.07, 0.55); },
 };
 const SFX = {
   tap: () => { tone(880, 0.045, 0.07, 'sine', 0, 660); tone(1760, 0.02, 0.012, 'triangle'); }, tick: () => tone(980, 0.03, 0.05), nav: () => { tone(620, 0.07, 0.07, 'sine', 0, 720); tone(1240, 0.03, 0.01, 'triangle'); },
@@ -1332,16 +1335,16 @@ const SFX = {
   hit: () => HIT.melee(false), crit: () => { HIT.melee(true); tone(1900, 0.18, 0.05, 'triangle', 0.04, 1500); },
   hit_melee: () => HIT.melee(false), hit_ranged: () => HIT.ranged(false), hit_magic: () => HIT.magic(false),
   crit_melee: () => { HIT.melee(true); tone(1900, 0.18, 0.05, 'triangle', 0.04, 1500); }, crit_ranged: () => { HIT.ranged(true); tone(1900, 0.18, 0.05, 'triangle', 0.08, 1500); }, crit_magic: () => { HIT.magic(true); tone(2100, 0.22, 0.05, 'triangle', 0.05, 1700); },
-  hurt: () => { punch(0, 0.95, 0.8); iN(0.01, 0.5, 'bandpass', 900, 0.12, 1.2); },
-  hurt_big: () => { punch(0, 1.35, 0.7); iN(0.01, 0.7, 'bandpass', 800, 0.18, 1.2); iS('tom', 40, 0.02, 0.8); },
-  guard: () => { iN(0, 0.9, 'highpass', 3000, 0.02); iT(0, 0.4, 1450, 1380, 0.35, 'square'); iT(0, 0.3, 2210, 2150, 0.28, 'triangle'); iN(0.005, 0.6, 'bandpass', 4200, 0.12, 3); punch(0, 0.5, 1.3); },
+  hurt: () => { iS('gunshot', 36, 0, 0.85); punch(0, 0.8, 0.75); crack(0.005, 0.6, 4); },
+  hurt_big: () => { iS('gunshot', 36, 0, 1); iS('orchhit', 48, 0, 0.5); punch(0, 1.1, 0.7); crack(0.005, 0.9, 8); },
+  guard: () => { iN(0, 0.9, 'highpass', 3000, 0.02); iT(0, 0.45, 1450, 1380, 0.4, 'square'); iT(0, 0.32, 2210, 2150, 0.32, 'triangle'); iN(0.005, 0.7, 'bandpass', 4200, 0.14, 3); iS('gunshot', 60, 0, 0.5); crack(0.005, 0.5, 4); },
   victory: () => seq([523, 659, 784, 1046], 0.08, 0.18, 0.06, 'triangle'), defeat: () => seq([392, 330, 262], 0.12, 0.22, 0.06),
   ding: () => { seq([1047, 1319, 1568], 0.1, 0.4, 0.08); tone(2093, 0.5, 0.025, 'sine', 0.2); },
   chime: () => tone(660, 0.2, 0.05), error: () => seq([240, 200], 0.1, 0.1, 0.06), repair: () => { tone(900, 0.04, 0.05); tone(700, 0.05, 0.05, 'sine', 0.07); },
 };
 export function playSfx(kind) {
   if (POPWIN || !sound.sfxOn || away || !ensureCtx()) return;
-  if (/^(hit|crit|hurt|guard)/.test(kind || '')) { loadIns('taiko'); loadIns('tom'); }
+  if (/^(hit|crit|hurt|guard)/.test(kind || '')) { loadIns('taiko'); loadIns('gunshot'); loadIns('orchhit'); }
   try { (SFX[kind] || SFX.tap)(); } catch {}
 }
 export const ALARMS = [['whisper', '귓속말', '귓속말이 오면'], ['mention', '내 이름 부르기', '채팅에서 누가 @내 이름을 쓰면'], ['stamina', '탐색력 가득', '탐색력이 가득 차면'],
