@@ -188,6 +188,7 @@ function playDrum(t, vel, kind = 'big', kit = null) {
 const MODES = { minor: [0, 2, 3, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11], phryg: [0, 1, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], mixo: [0, 2, 4, 5, 7, 9, 10],
   pelog: [0, 1, 3, 6, 7, 8, 10], hijaz: [0, 1, 4, 5, 7, 8, 10], bhairav: [0, 1, 4, 5, 7, 8, 11], todi: [0, 1, 3, 6, 7, 8, 11] };
 const SNAP = { penta: [0, 2, 4, 7, 9], selisir: [0, 1, 3, 7, 8], slendro: [0, 2, 5, 7, 9], himal: [0, 3, 5, 7, 10] };
+const HMODE = { pelog: 'phryg' };
 const snapMode = (m, set) => !set ? m : m.map(x => [...set, set[0] + 12].reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a));
 const PROG = {
   minor: { ante: [[0, 5, 3, 4], [0, 3, 5, 6], [0, 6, 5, 4], [5, 6, 0, 4], [0, 2, 3, 6]], cons: [[5, 6, 0, 0], [3, 4, 0, 0], [0, 5, 6, 0], [5, 3, 4, 0], [2, 5, 6, 0]],
@@ -768,13 +769,20 @@ const insOf = p => p.score ? scoreIns(p.score) : [...new Set([...(p.rock ? ['egu
 function seeded(str) { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); h >>>= 0; return h / 4294967296; }; }
 
 function makeSong(p, key, loop) {
-  const M = snapMode(MODES[p.mode], SNAP[p.snap]), prog0 = PROG[p.prog || (p.mode === 'major' ? 'major' : 'minor')];
-  const prog = p.mode === 'phryg' ? Object.fromEntries(Object.entries(prog0).map(([k, v]) => [k, v.map(c => c.map(x => (x === 4 ? 1 : x)))])) : prog0;
+  const M = snapMode(MODES[p.mode], SNAP[p.snap]), MH = MODES[p.hmode || HMODE[p.mode] || p.mode], prog0 = PROG[p.prog || (p.mode === 'major' ? 'major' : 'minor')];
+  const mod7 = d => ((d % 7) + 7) % 7;
+  const hmid = d => 12 * Math.floor(d / 7) + MH[mod7(d)];
+  const clean = d => { const a = hmid(d + 2) - hmid(d), b = hmid(d + 4) - hmid(d); return (a === 3 || a === 4) && b === 7; };
+  const fixDeg = d => clean(d) ? d : [d - 2, d + 2, 0, d + 3, d - 3, 5, 3].map(mod7).find(clean) ?? 0;
+  const prog = Object.fromEntries(Object.entries(prog0).map(([k, v]) => [k, v.map(c => c.map(x => fixDeg(p.mode === 'phryg' && x === 4 ? 1 : x)))]));
   const theme = seeded(key), vary = seeded(`${key}:${loop}`);
   const pick = (r, a) => a[Math.floor(r() * a.length)];
-  const mod7 = d => ((d % 7) + 7) % 7;
-  const midi = (d, base = p.tonic) => base + 12 * Math.floor(d / 7) + M[mod7(d)];
+  const midiM = (d, base = p.tonic) => base + 12 * Math.floor(d / 7) + M[mod7(d)];
+  const midi = (d, base = p.tonic) => base + hmid(d);
   const chordTones = c => [mod7(c), mod7(c + 2), mod7(c + 4)];
+  const raise = c => p.mode === 'minor' && mod7(c) === 4;
+  const chordPcs = c => [0, 2, 4].map(x => (MH[mod7(c + x)] + (raise(c) && mod7(c + x) === 6 ? 1 : 0)) % 12);
+  const isCT = (d, c) => chordPcs(c).includes((M[mod7(d)] + (raise(c) && mod7(d) === 6 ? 1 : 0)) % 12);
   const LO = 2, HI = 13, RS = RHY[p.rhy] || RHY.calm, beats = p.meter;
   const phrase = (r, chords, o = {}) => {
     const R = k => pick(r, RS[k]);
@@ -791,12 +799,15 @@ function makeSong(p, key, loop) {
         cur += (r() < 0.82 ? dir : -dir) * size;
       }
       const chord = chords[s.bi];
-      const strong = s.pos === 0 || (beats === 4 && s.pos === 2);
-      if ((s.len >= 1 || (strong && r() < 0.7)) && !chordTones(chord).includes(mod7(cur))) {
-        const up = target >= cur ? 1 : -1, c = [up, -up, 2 * up, -2 * up].map(x => cur + x).find(d => chordTones(chord).includes(mod7(d)));
+      const strong = s.pos === 0 || (beats === 4 && s.pos === 2 && r() < 0.7);
+      if ((s.len >= 1 || strong) && !isCT(cur, chord)) {
+        const up = target >= cur ? 1 : -1, c = [up, -up, 2 * up, -2 * up, 3 * up, -3 * up].map(x => cur + x).find(d => isCT(d, chord));
         if (c != null) cur = c;
       }
-      if (i === N - 1 && o.end != null) { const e = o.end; cur = [e - 7, e, e + 7].reduce((a, b) => Math.abs(b - cur) < Math.abs(a - cur) ? b : a); }
+      if (i === N - 1 && o.end != null) {
+        const e = o.end, e0 = [e - 7, e, e + 7].reduce((a, b) => Math.abs(b - cur) < Math.abs(a - cur) ? b : a);
+        cur = [0, -1, 1, -2, 2, -3, 3].map(x => e0 + x).find(d => isCT(d, chord)) ?? e0;
+      }
       cur = Math.max(LO, Math.min(HI, cur));
       const orn = s.len >= 1.5 && i < N - 1 ? (r() < 0.35 ? 'slide' : r() < 0.25 ? 'grace' : '') : '';
       bars[s.bi].push([s.pos, cur, s.len, orn]);
@@ -830,7 +841,7 @@ function makeSong(p, key, loop) {
   let loopStart = 0, seenMain = false;
   p.form.forEach(f => {
     if (f.n) {
-      for (let i = 0; i < f.n; i++) bars.push({ pi: i, last: i === f.n - 1, sec: f.s, chord: f.s === 'bridge' && i === f.n - 1 ? (p.mode === 'major' ? 4 : 6) : A[0].chords[f.s === 'bridge' ? 3 : i % 4], mel: [], inten: f.v + i * 0.04, hint: f.s === 'intro' && i === f.n - 1 ? A[0].bars[0] : null });
+      for (let i = 0; i < f.n; i++) bars.push({ pi: i, last: i === f.n - 1, sec: f.s, chord: f.s === 'bridge' && i === f.n - 1 ? fixDeg(p.mode === 'major' ? 4 : 6) : A[0].chords[f.s === 'bridge' ? 3 : i % 4], mel: [], inten: f.v + i * 0.04, hint: f.s === 'intro' && i === f.n - 1 ? A[0].bars[0] : null });
       if (!seenMain) loopStart = bars.length;
       return;
     }
@@ -839,13 +850,13 @@ function makeSong(p, key, loop) {
     src[f.s].forEach((ph, pj) => ph.bars.forEach((b, i) => bars.push({ sec: f.s, chord: ph.chords[i], mel: b, lead, oct: f.oct || 0, inten: f.v, echo: f.echo, duet: f.duet, trem: f.trem, last: i === 3, pi: i, pj })));
   });
   if (loopStart === bars.length) loopStart = 0;
-  return { bars, loopStart: bshape(p) ? 0 : loopStart, midi, mod7, chordTones };
+  return { bars, loopStart: bshape(p) ? 0 : loopStart, midi, midiM, mod7, chordTones, chordPcs, isCT };
 }
 
 const DYN = [0.84, 0.95, 1.08, 0.86];
 const LEAD_GAIN = { strings: 1.9, cello: 1.05, piano: 1.1 };
 function playBar(p, S, bar, t, beat) {
-  const { midi, mod7, chordTones } = S, mb = p.meter;
+  const { midi, mod7, chordTones } = S, midiM = S.midiM || midi, mb = p.meter;
   soft = p.soft || 0; gmul = p.gain || 1;
   const dyn = (DYN[bar.pi ?? 0] ?? 1) * (bar.pj ? 1.04 : 1);
   const inten = bar.inten * (p.safe ? 0.85 : 1) * dyn;
@@ -853,29 +864,32 @@ function playBar(p, S, bar, t, beat) {
   const root = bar.chord, tones = chordTones(root), tri = [root, root + 2, root + 4];
   const lead7 = p.mode === 'minor' && mod7(root) === 4;
   const hm = (d, base) => midi(d, base) + (lead7 && mod7(d) === 6 ? 1 : 0);
-  const near = d => [d, d - 1, d + 1, d - 2, d + 2].find(x => tones.includes(mod7(x))) ?? d;
+  const hmM = (d, base) => midiM(d, base) + (lead7 && mod7(d) === 6 ? 1 : 0);
+  const ct = d => S.isCT ? S.isCT(d, root) : tones.includes(mod7(d));
+  const pcs = S.chordPcs(root);
+  const near = d => [d, d - 1, d + 1, d - 2, d + 2, d - 3, d + 3].find(ct) ?? d;
   const melEnd = bar.mel.length ? bar.mel[bar.mel.length - 1] : null;
   const oct = bar.oct || 0, lg = LEAD_GAIN[bar.lead] || 1;
   const sus = INS[bar.lead]?.sus;
   bar.mel.forEach(([pos, d, len, orn], i) => {
-    const m = hm(d + oct), prev = bar.mel[i - 1], at = t + pos * beat + human();
+    const m = hmM(d + oct), prev = bar.mel[i - 1], at = t + pos * beat + human();
     const acc = pos === 0 ? 1.08 : pos % 1 ? 0.88 : 1;
     playNote(bar.lead, m, at, len * beat * 0.98, hv((0.95 * inten + 0.05) * acc * lg),
       { slide: orn === 'slide' ? (['fiddle', 'sitar', 'shanai'].includes(bar.lead) ? 2 : 1) : (bar.lead === 'fiddle' && prev && Math.abs(prev[1] - d) === 1 && Math.random() < 0.3 ? 1 : 0), grace: orn === 'grace' ? 2 : 0,
         att: bar.lead === 'strings' ? 0.12 : undefined, expr: sus && len * beat > 0.45, vib: sus && len * beat > 0.9 && bar.lead !== 'strings' });
     if (bar.duet && bar.duet !== bar.lead && len >= 0.5) {
-      const dd = [2, 3, 4, 5].map(x => d - x).find(x => tones.includes(mod7(x)));
-      if (dd != null) playNote(bar.duet, hm(dd + oct + (bar.duet === 'strings' && oct === 0 ? -7 : 0)), at + 0.012, len * beat * 0.98, hv(0.5 * inten * (LEAD_GAIN[bar.duet] || 1)), { expr: true, att: bar.duet === 'strings' ? 0.15 : undefined });
+      const top = m - (bar.duet === 'strings' && oct === 0 ? 12 : 0), dm = [3, 4, 5, 8, 9].map(x => top - x).find(x => pcs.includes(((x - p.tonic) % 12 + 12) % 12));
+      if (dm != null) playNote(bar.duet, dm, at + 0.012, len * beat * 0.98, hv(0.5 * inten * (LEAD_GAIN[bar.duet] || 1)), { expr: true, att: bar.duet === 'strings' ? 0.15 : undefined });
     }
-    if (bar.echo && pos + 1 < mb && tones.includes(mod7(d))) playNote(bar.echo, hm(d - 7), t + (pos + 1) * beat + human(), Math.min(len, 1.5) * beat, hv(0.36 * inten), { expr: true });
+    if (bar.echo && pos + 1 < mb && ct(d)) playNote(bar.echo, hmM(d - 7), t + (pos + 1) * beat + human(), Math.min(len, 1.5) * beat, hv(0.36 * inten), { expr: true });
   });
   const answer = !bar.echo && !bshape(p) && melEnd && melEnd[2] >= 1.5 && melEnd[0] <= mb - 1.5 && (bar.sec !== 'A' || (bar.last && Math.random() < 0.5));
   if (answer) {
     const src = (S.bars.find(b => b.sec === 'A')?.mel || []).slice(0, 3);
     let at = melEnd[0] + 0.5;
-    src.forEach(([, d], i) => { if (at < mb) { const dn = i === src.length - 1 ? near(d) : d; playNote(p.counter, hm(dn - 7), t + at * beat + human(), (i === src.length - 1 ? 1.5 : 0.5) * beat, hv(0.48 * inten), { expr: true }); at += i === src.length - 1 ? 1.5 : 0.5; } });
+    src.forEach(([, d], i) => { if (at < mb) { const dn = i === src.length - 1 ? near(d) : d; playNote(p.counter, hmM(dn - 7), t + at * beat + human(), (i === src.length - 1 ? 1.5 : 0.5) * beat, hv(0.48 * inten), { expr: true }); at += i === src.length - 1 ? 1.5 : 0.5; } });
   }
-  if (bar.hint) bar.hint.forEach(([pos, d, len]) => playNote(p.counter, hm(near(d) - 7), t + pos * beat, len * beat, 0.4, { expr: true }));
+  if (bar.hint) bar.hint.forEach(([pos, d, len]) => playNote(p.counter, hmM(near(d) - 7), t + pos * beat, len * beat, 0.4, { expr: true }));
   const accIns = p.accIns || p.arp, accBase = d => hm(d + (p.accOct ?? (accIns === 'strings' ? -14 : -7)), p.tonic);
   const pat = p.rock ? [] : (ACC[p.acc] || ACC.calm).filter(([pos]) => pos < mb);
   const accVol = (answer ? 0.5 : 1) * (['intro', 'bridge', 'drop'].includes(bar.sec) ? 0.55 : 0.4) * inten * (accIns === 'strings' ? 0.9 : 1);
@@ -883,7 +897,7 @@ function playBar(p, S, bar, t, beat) {
   pat.forEach(([pos, step, v], i) => playNote(accIns, accBase(root + step), t + pos * beat + human(), (p.accLen ?? accLen) * beat, hv(accVol * v * (1 - 0.15 * (i / Math.max(1, pat.length - 1))))));
   if (p.acc2 && p.acc2Ins) (ACC[p.acc2] || []).filter(([pos]) => pos < mb).forEach(([pos, step, v]) => playNote(p.acc2Ins, hm(root + step + (p.acc2Oct ?? -7), p.tonic), t + pos * beat + human(), (p.acc2Len ?? 0.4) * beat, hv(accVol * v * (p.acc2Vol ?? 1))));
   if (bar.trem) { const n = mb * 4; for (let k = 0; k < n; k++) playNote(p.tremIns || 'koto', hm(tri[k % 3]), t + k * beat / 4, beat / 2, hv((k % 4 ? 0.16 : 0.28) * inten * (0.7 + 0.5 * Math.sin(Math.PI * k / n)))); }
-  const bI = p.bassIns || 'cello', bO = p.bassOct ?? (p.tonic < 53 ? -7 : -14), bass = midi(root + bO, p.tonic), five = midi(root + 4 + bO, p.tonic), bv = 0.75 * inten + 0.05;
+  const bI = p.bassIns || 'cello', bO = p.bassOct ?? (p.tonic < 53 ? -7 : -14), bass = midi(root + bO, p.tonic), five0 = midi(root + 4 + bO, p.tonic), five = five0 - bass === 7 ? five0 : bass + 12, bv = 0.75 * inten + 0.05;
   if (!p.rock && (bar.sec !== 'intro' || p.bass === 'pedal' || p.bass === 'long' || p.bass === 'tango')) {
     switch (p.bass) {
       case 'battle': [[0, 1], [1.5, .7], [2, .9], [3, .7]].forEach(([pos, v]) => playNote(bI, bass, t + pos * beat, 0.45 * beat, hv(0.6 * v))); break;
