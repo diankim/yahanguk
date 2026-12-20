@@ -2810,7 +2810,7 @@ export function render(el, arg) {
     </div>`;
   const ids = () => {
     const q = gq.trim().toLowerCase();
-    if (q) return S.filter(([, t, b]) => (t + ' ' + plain(b)).toLowerCase().includes(q)).map(x => x[0]);
+    if (q) return S.map(([id, t, b], i) => { const tl = t.toLowerCase(), r = tl === q ? 0 : tl.startsWith(q) ? 1 : tl.includes(q) ? 2 : plain(b).toLowerCase().includes(q) ? 3 : -1; return [id, r, i]; }).filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
     return ((groups.find(x => x[0] === gsel) || groups[0])[3]).filter(id => byId[id]);
   };
   const paint = (scroll, keepPage) => {
