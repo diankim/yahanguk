@@ -1274,18 +1274,50 @@ function tone(freq, dur, vol = 0.1, type = 'sine', at = 0, glide) {
   envGain(g, t0, vol, Math.min(0.012, dur / 4), dur); o.connect(g); g.connect(toBus || sfxBus); o.start(t0); o.stop(t0 + dur + 0.05);
 }
 const seq = (notes, step, dur, vol, type = 'sine') => notes.forEach((f, i) => tone(f, dur, vol, type, i * step));
-function sN(at, v, type, f, dec, q = 0.8, f1) {
+let impBus = null, impCtx = null;
+function imp() {
+  if (impBus && impCtx === ctx) return impBus;
+  const sh = ctx.createWaveShaper(), cv = new Float32Array(1024);
+  for (let k = 0; k < 1024; k++) { const x = k / 511.5 - 1; cv[k] = Math.tanh(2.6 * x) / Math.tanh(2.6); }
+  sh.curve = cv; sh.oversample = '2x';
+  const cp = ctx.createDynamicsCompressor(); cp.threshold.value = -14; cp.knee.value = 6; cp.ratio.value = 6; cp.attack.value = 0.001; cp.release.value = 0.12;
+  const g = ctx.createGain(); g.gain.value = 1.1;
+  sh.connect(cp); cp.connect(g); g.connect(sfxBus);
+  impBus = sh; impCtx = ctx; return sh;
+}
+function iN(at, v, type, f, dec, q = 0.8, f1) {
   if (!noiseBuf) return;
   const t = now() + at, n = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
   n.buffer = noiseBuf; fl.type = type; fl.frequency.setValueAtTime(f, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dec); fl.Q.value = q;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
-  n.connect(fl); fl.connect(g); g.connect(toBus || sfxBus); n.start(t, Math.random() * 1.5); n.stop(t + dec + 0.05);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+  n.connect(fl); fl.connect(g); g.connect(toBus || imp()); n.start(t, Math.random() * 1.5); n.stop(t + dec + 0.05);
 }
-const thump = (at, v, f0, f1, dec) => tone(f0, dec, v, 'sine', at, f1);
+function iT(at, v, f0, f1, dec, type = 'sine') {
+  const t = now() + at, o = ctx.createOscillator(), g = ctx.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dec * 0.7);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+  o.connect(g); g.connect(toBus || imp()); o.start(t); o.stop(t + dec + 0.05);
+}
+function iS(k, midi, at, v) {
+  const I = INS[k], buf = buffers[k]; if (!I || !buf) return;
+  let idx = 0, best = 99; I.notes.forEach((n, x) => { const d = Math.abs(midi - n); if (d < best) { best = d; idx = x; } });
+  const t = now() + at, src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = buf; src.playbackRate.value = Math.pow(2, (midi - I.notes[idx]) / 12);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+  src.connect(g); g.connect(toBus || imp()); src.start(t, idx * SLOT, 0.7);
+}
+function punch(at, p, pitch = 1) {
+  iN(at, 0.9 * p, 'highpass', 2600, 0.014, 0.7);
+  iT(at, 1.0 * p, 170 * pitch, 42 * pitch, 0.2 + 0.08 * p, 'sine');
+  iT(at, 0.35 * p, 340 * pitch, 90 * pitch, 0.08, 'triangle');
+  iN(at + 0.004, 0.75 * p, 'bandpass', 1700 * pitch, 0.07 + 0.03 * p, 1.1);
+  iN(at, 0.6 * p, 'lowpass', 260, 0.28 + 0.12 * p);
+  iS('taiko', 36 + Math.round(6 * (pitch - 1)), at, 0.9 * p);
+}
 const HIT = {
-  melee: (big) => { sN(0, big ? 0.5 : 0.38, 'bandpass', 3200, 0.1, 1.1, 1400); sN(0.025, big ? 0.7 : 0.5, 'lowpass', 1100, big ? 0.16 : 0.11); thump(0.025, big ? 0.32 : 0.22, 170, 55, big ? 0.2 : 0.13); },
-  ranged: (big) => { sN(0, 0.22, 'highpass', 5000, 0.07, 0.7, 2500); sN(0.06, big ? 0.65 : 0.48, 'lowpass', 800, big ? 0.14 : 0.09); thump(0.06, big ? 0.3 : 0.2, 210, 70, 0.12); },
-  magic: (big) => { tone(520, 0.16, big ? 0.1 : 0.07, 'sine', 0, 1250); sN(0.04, big ? 0.45 : 0.32, 'bandpass', 2200, big ? 0.3 : 0.2, 2.5, 900); thump(0.05, big ? 0.28 : 0.18, 150, 60, 0.16); },
+  melee: (big) => { iN(0, 0.5, 'bandpass', 2400, 0.07, 1.4, 5200); punch(0.055, big ? 1.25 : 0.9); if (big) iN(0.06, 0.5, 'bandpass', 3800, 0.12, 2); },
+  ranged: (big) => { iN(0, 0.35, 'highpass', 6000, 0.06, 0.7, 3000); punch(0.06, big ? 1.2 : 0.85, 1.15); iT(0.06, 0.25, 900, 500, 0.06, 'square'); },
+  magic: (big) => { iT(0, 0.25, 400, 1300, 0.09, 'sawtooth'); punch(0.07, big ? 1.25 : 0.9, 0.9); iN(0.07, big ? 0.7 : 0.5, 'bandpass', 2600, big ? 0.35 : 0.25, 3, 700); },
 };
 const SFX = {
   tap: () => { tone(880, 0.045, 0.07, 'sine', 0, 660); tone(1760, 0.02, 0.012, 'triangle'); }, tick: () => tone(980, 0.03, 0.05), nav: () => { tone(620, 0.07, 0.07, 'sine', 0, 720); tone(1240, 0.03, 0.01, 'triangle'); },
@@ -1300,15 +1332,16 @@ const SFX = {
   hit: () => HIT.melee(false), crit: () => { HIT.melee(true); tone(1900, 0.18, 0.05, 'triangle', 0.04, 1500); },
   hit_melee: () => HIT.melee(false), hit_ranged: () => HIT.ranged(false), hit_magic: () => HIT.magic(false),
   crit_melee: () => { HIT.melee(true); tone(1900, 0.18, 0.05, 'triangle', 0.04, 1500); }, crit_ranged: () => { HIT.ranged(true); tone(1900, 0.18, 0.05, 'triangle', 0.08, 1500); }, crit_magic: () => { HIT.magic(true); tone(2100, 0.22, 0.05, 'triangle', 0.05, 1700); },
-  hurt: () => { sN(0, 0.6, 'lowpass', 520, 0.16); thump(0, 0.34, 130, 50, 0.18); sN(0.01, 0.16, 'bandpass', 1500, 0.05, 1.5); },
-  hurt_big: () => { sN(0, 0.85, 'lowpass', 650, 0.24); thump(0, 0.45, 120, 40, 0.26); sN(0.01, 0.25, 'bandpass', 1300, 0.08, 1.5); },
-  guard: () => { tone(880, 0.28, 0.06, 'triangle'); tone(1320, 0.22, 0.04, 'triangle'); sN(0, 0.3, 'bandpass', 3800, 0.06, 2); thump(0, 0.15, 220, 120, 0.08); },
+  hurt: () => { punch(0, 0.95, 0.8); iN(0.01, 0.5, 'bandpass', 900, 0.12, 1.2); },
+  hurt_big: () => { punch(0, 1.35, 0.7); iN(0.01, 0.7, 'bandpass', 800, 0.18, 1.2); iS('tom', 40, 0.02, 0.8); },
+  guard: () => { iN(0, 0.9, 'highpass', 3000, 0.02); iT(0, 0.4, 1450, 1380, 0.35, 'square'); iT(0, 0.3, 2210, 2150, 0.28, 'triangle'); iN(0.005, 0.6, 'bandpass', 4200, 0.12, 3); punch(0, 0.5, 1.3); },
   victory: () => seq([523, 659, 784, 1046], 0.08, 0.18, 0.06, 'triangle'), defeat: () => seq([392, 330, 262], 0.12, 0.22, 0.06),
   ding: () => { seq([1047, 1319, 1568], 0.1, 0.4, 0.08); tone(2093, 0.5, 0.025, 'sine', 0.2); },
   chime: () => tone(660, 0.2, 0.05), error: () => seq([240, 200], 0.1, 0.1, 0.06), repair: () => { tone(900, 0.04, 0.05); tone(700, 0.05, 0.05, 'sine', 0.07); },
 };
 export function playSfx(kind) {
   if (POPWIN || !sound.sfxOn || away || !ensureCtx()) return;
+  if (/^(hit|crit|hurt|guard)/.test(kind || '')) { loadIns('taiko'); loadIns('tom'); }
   try { (SFX[kind] || SFX.tap)(); } catch {}
 }
 export const ALARMS = [['whisper', '귓속말', '귓속말이 오면'], ['mention', '내 이름 부르기', '채팅에서 누가 @내 이름을 쓰면'], ['stamina', '탐색력 가득', '탐색력이 가득 차면'],
