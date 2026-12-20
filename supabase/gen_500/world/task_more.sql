@@ -14,7 +14,7 @@ select pg_temp.yh_fix_all('public.world_hw_task_count(uuid,jsonb,timestamptz)'::
              where m.owner_id = p_uid and r.kind = 'well' and m.joined_at >= p_since);
   end if;
   if tt = 'village' then
-    return (select count(*)::int from public.world_village_contrib x where x.owner_id = p_uid and x.updated_at >= p_since);
+    return (select count(*)::int from public.world_village_contrib x where x.owner_id = p_uid);
   end if;
   return 0;$n$, 1);
 
