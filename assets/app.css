@@ -4207,7 +4207,7 @@ b.dried { color: #c98a2b; }
   .od-list { grid-template-columns: 1fr; }
   body:has(.od-ed) .toasts { top: calc(var(--top-h, 56px) + 12px + env(safe-area-inset-top)); bottom: auto; z-index: 95; }
 }
-.carry-care { display: flex; gap: 14px; align-items: flex-start; } .carry-care img { image-rendering: pixelated; width: 96px; flex: none; } .carry-care .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.carry-care { display: flex; gap: 14px; align-items: flex-start; } .carry-care img { image-rendering: pixelated; width: auto; max-width: 96px; flex: none; } .carry-care .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .pet-line { margin-top: 2px; }
 .fish-grounds { margin: 0 0 6px; } .fish-grounds .chip { cursor: pointer; }
 .fish-named { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 2px; font-size: calc(12px * var(--fz, 1)); color: var(--muted); } .fish-named li { display: flex; gap: 4px; align-items: baseline; } .fish-named b { color: var(--gold); }
