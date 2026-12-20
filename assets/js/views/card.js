@@ -73,7 +73,7 @@ async function draw(box, id) {
         <div><dt>지금</dt><dd class="chips">${state}${yoChip}</dd></div>
         <div><dt>있는 곳</dt><dd>${esc(c.location || '알 수 없음')}${c.same_place && !c.mine ? ' <span class="muted small">(같은 곳)</span>' : ''}</dd></div>
         ${c.last_active && !c.mine ? `<div><dt>최근 활동</dt><dd>${ago(c.last_active)}</dd></div>` : ''}
-        <div><dt>숙련</dt><dd title="갈래마다 가장 높은 기술 단계(최고 50)">${RANKS.map(([k, n]) => `${n} ${c.ranks?.[k] || 1}`).join(' · ')} <span class="muted small">/ 50</span></dd></div>
+        <div><dt>숙련</dt><dd title="갈래마다 가장 높은 기술 단계(최고 55)">${RANKS.map(([k, n]) => `${n} ${c.ranks?.[k] || 1}`).join(' · ')} <span class="muted small">/ 55</span></dd></div>
         <div><dt>얻은 칭호</dt><dd>${fmt.num(c.title_count || 0)}개</dd></div>
         ${pub ? `<div><dt>정인</dt><dd class="bond-pub">${pub.wear ? tokenSvg(pub.token_key, 16) : ''}${esc(pub.partner_name || '')} <span class="muted small">· ${esc(pub.token_name)} · ${esc(pub.stage_name)}</span></dd></div>` : ''}
         ${c.kin ? `<div><dt>백년지기</dt><dd class="bond-pub">${c.kin.wear ? kinTokenSvg(c.kin.npc, 16) : ''}${esc(c.kin.name || '')} <span class="muted small">· ${esc(c.kin.token)}</span></dd></div>` : ''}
