@@ -822,14 +822,14 @@ const REGION_SCORES = {
     const G = ['Db', 'Bbm', 'Gb', 'Ab5', 'Db', 'Fm', 'Gb', 'Ab5'];
     const gambang = run('xylophone', 0.3, [0, 1, 2, 3, 2, 1], 1, 0.9, 0, 3);
     const drops = { k: 'arp', ins: 'kalimba', v: 0.28, p: [[1.5, 1.2, 4, 0.8], [4.5, 1.2, 3, 0.6]] };
-    const bonang = { k: 'arp', ins: 'marimba', v: 0.26, p: [[0, 1, 0], [0, 1, 2], [3, 1, 1], [3, 1, 3]] };
+    const bonang = { k: 'arp', ins: 'marimba', o: 12, v: 0.24, p: [[0, 1, 0], [0, 1, 2], [3, 1, 1], [3, 1, 3]] };
     const field = { meter: 6, bpm: 210, tonic: 56, mode: 'major', gain: 1.3, chords, sections: {
-      A: { chords: G, tracks: [gambang, drops, bonang, bassT(0.36, [[0, 3], [3, 3, 0.7]]), hand(0.3, [[2, 60], [5, 60]])] },
-      B: { chords: ['Gb', 'Db', 'Bbm', 'Ab5', 'Gb', 'Db', 'Fm', 'Ab5'], tracks: [run('xylophone', 0.3, [3, 2, 1, 2, 3, 4], 1, 0.9, 0, 3), drops, bonang, padT('strings', 0.16, 0), bassT(0.36, [[0, 6]]), hand(0.32, [[0, 55], [2, 60], [5, 60]])] },
+      A: { chords: G, tracks: [gambang, drops, bonang, bassT(0.34, [[0, 3], [3, 3, 0.7]], 0), hand(0.3, [[2, 60], [5, 60]])] },
+      B: { chords: ['Gb', 'Db', 'Bbm', 'Ab5', 'Gb', 'Db', 'Fm', 'Ab5'], tracks: [run('xylophone', 0.3, [3, 2, 1, 2, 3, 4], 1, 0.9, 0, 3), drops, bonang, padT('strings', 0.16, 12), bassT(0.34, [[0, 6]], 0), hand(0.32, [[0, 55], [2, 60], [5, 60]])] },
     }, form: ['A', 'B'], loop: 'A' };
     const battle = { meter: 6, bpm: 300, tonic: 56, mode: 'major', gain: 0.9, chords, sections: {
       A: { chords: G, tracks: [gambang, drops, bonang, hand(0.75, [[0, 47], [1, 60], [2, 60], [3, 55], [4, 60], [5, 60]], [0, 3], [[0, 47], [1, 60], [2, 55], [3, 47], [4, 55], [4.5, 60], [5, 55], [5.5, 60]]), bassT(0.45, [[0, 1.5, 1], [3, 1.5, 0.8, 7]], 0)] },
-      B: { chords: ['Gb', 'Db', 'Bbm', 'Ab5', 'Gb', 'Db', 'Fm', 'Ab5'], v: 1.05, tracks: [run('xylophone', 0.32, [3, 2, 1, 2, 3, 4], 1, 0.8, 0, 3), drops, bonang, strum('kalimba', 0.24, [0, 3], 1.5), hand(0.85, [[0, 47], [1, 60], [1.5, 60], [2, 55], [3, 47], [4, 60], [4.5, 60], [5, 55]], [0, 3]), { k: 'drum', v: 0.6, p: [[0, 1, 'big'], [3, 0.6, 'mid']] }, padT('strings', 0.2, 0), bassT(0.45, [[0, 6]])] },
+      B: { chords: ['Gb', 'Db', 'Bbm', 'Ab5', 'Gb', 'Db', 'Fm', 'Ab5'], v: 1.05, tracks: [run('xylophone', 0.32, [3, 2, 1, 2, 3, 4], 1, 0.8, 0, 3), drops, bonang, strum('kalimba', 0.24, [0, 3], 1.5), hand(0.85, [[0, 47], [1, 60], [1.5, 60], [2, 55], [3, 47], [4, 60], [4.5, 60], [5, 55]], [0, 3]), { k: 'drum', v: 0.6, p: [[0, 1, 'big'], [3, 0.6, 'mid']] }, padT('strings', 0.2, 12), bassT(0.42, [[0, 6]], 0)] },
     }, form: ['A', 'B'], loop: 'A' };
     return { field, battle };
   })(),
