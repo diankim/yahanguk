@@ -1274,6 +1274,36 @@ function tone(freq, dur, vol = 0.1, type = 'sine', at = 0, glide) {
   envGain(g, t0, vol, Math.min(0.012, dur / 4), dur); o.connect(g); g.connect(toBus || sfxBus); o.start(t0); o.stop(t0 + dur + 0.05);
 }
 const seq = (notes, step, dur, vol, type = 'sine') => notes.forEach((f, i) => tone(f, dur, vol, type, i * step));
+let hitBus = null;
+function hbus() {
+  if (toBus) return toBus;
+  if (!hitBus || hitBus.context !== ctx) {
+    const sh = ctx.createWaveShaper(), c = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; c[i] = Math.tanh(2.4 * x) / Math.tanh(2.4); }
+    sh.curve = c;
+    const cp = ctx.createDynamicsCompressor(); cp.threshold.value = -16; cp.ratio.value = 6; cp.attack.value = 0.001; cp.release.value = 0.09; cp.knee.value = 4;
+    const out = ctx.createGain(); out.gain.value = 1.6;
+    hitBus = ctx.createGain(); hitBus.connect(sh); sh.connect(cp); cp.connect(out); out.connect(sfxBus);
+  }
+  return hitBus;
+}
+function sN(at, v, type, f, dec, q = 0.8, f2, att = 0.001) {
+  if (!noiseBuf) return;
+  const t = now() + at, n = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+  n.buffer = noiseBuf; fl.type = type; fl.frequency.setValueAtTime(f, t); fl.Q.value = q;
+  if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dec);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + att + dec);
+  n.connect(fl); fl.connect(g); g.connect(hbus()); n.start(t, Math.random() * 1.5); n.stop(t + att + dec + 0.05);
+}
+function sT(at, v, f0, f1, dec, type = 'sine', att = 0.002) {
+  const t = now() + at, o = ctx.createOscillator(), g = ctx.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + Math.min(dec, 0.12));
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + att + dec);
+  o.connect(g); g.connect(hbus()); o.start(t); o.stop(t + att + dec + 0.05);
+}
+const thump = (at, k = 1) => { sN(at, 0.9 * k, 'highpass', 3600, 0.025); sN(at, 0.95 * k, 'bandpass', 1600, 0.1, 0.9); sN(at + 0.002, 1.1 * k, 'bandpass', 720, 0.24, 0.8, 440); sN(at + 0.03, 0.35 * k, 'bandpass', 2600, 0.14, 1.4); sT(at + 0.002, 0.42 * k, 380, 240, 0.12, 'triangle'); sT(at + 0.002, 0.32 * k, 150, 70, 0.12); };
+const sparkle = (at, n, spread, k = 1) => { for (let i = 0; i < n; i++) { const d = at + Math.pow(Math.random(), 1.6) * spread, f = 2600 + Math.random() * 4600; sT(d, (0.05 + Math.random() * 0.06) * k * (1 - (d - at) / (spread * 1.4)), f, f * (0.995 + Math.random() * 0.01), 0.05 + Math.random() * 0.1, 'sine', 0.001); } };
+
 const SFX = {
   tap: () => { tone(880, 0.045, 0.07, 'sine', 0, 660); tone(1760, 0.02, 0.012, 'triangle'); }, tick: () => tone(980, 0.03, 0.05), nav: () => { tone(620, 0.07, 0.07, 'sine', 0, 720); tone(1240, 0.03, 0.01, 'triangle'); },
   step: () => tone(420, 0.06, 0.06, 'sine', 0, 360), confirm: () => seq([660, 880], 0.06, 0.08, 0.06),
@@ -1284,8 +1314,12 @@ const SFX = {
   equip: () => seq([1000, 1300], 0.04, 0.05, 0.05), heal: () => tone(520, 0.24, 0.06, 'sine', 0, 780),
   search: () => seq([880, 1040], 0.035, 0.03, 0.035), find: () => seq([880, 1320], 0.07, 0.12, 0.06),
   gather: () => tone(700, 0.08, 0.06, 'sine', 0, 920), encounter: () => { tone(220, 0.16, 0.08); tone(233, 0.16, 0.06, 'sine', 0.02); },
-  hit: () => tone(200, 0.09, 0.1, 'sine', 0, 110), crit: () => { tone(200, 0.09, 0.1, 'sine', 0, 110); tone(1400, 0.07, 0.05, 'sine', 0.05); },
-  hurt: () => tone(260, 0.14, 0.08, 'sine', 0, 170), guard: () => tone(500, 0.1, 0.06, 'triangle'),
+  hit: () => { thump(0); sT(0.01, 0.09, 2400, 2360, 0.16, 'triangle'); sT(0.01, 0.05, 3560, 3520, 0.13); },
+  crit: () => { thump(0, 1.15); sT(0, 0.95, 120, 42, 0.32); sN(0, 0.5, 'highpass', 5200, 0.06); thump(0.055, 0.6); sT(0.02, 0.13, 2900, 2860, 0.3, 'triangle'); sT(0.02, 0.08, 4300, 4260, 0.26); },
+  hurt: () => { sN(0, 0.5, 'lowpass', 2400, 0.03); sN(0.002, 0.95, 'bandpass', 330, 0.16, 1, 210); sT(0.002, 0.8, 150, 52, 0.18); sN(0.05, 0.25, 'bandpass', 900, 0.09, 1.5); },
+  guard: () => { sN(0, 0.7, 'highpass', 4200, 0.02); [[820, 0.22], [1310, 0.16], [2050, 0.12], [3110, 0.08]].forEach(([f, v]) => sT(0.003, v, f, f * 0.99, 0.34, 'triangle')); sN(0.002, 0.45, 'bandpass', 700, 0.08, 1.2); },
+  slash: () => { sN(0, 0.45, 'bandpass', 7000, 0.11, 0.9, 2600, 0.05); sN(0, 0.2, 'highpass', 9000, 0.1, 0.7, null, 0.04); thump(0.11, 0.9); sT(0.12, 0.14, 3200, 3150, 0.22, 'triangle'); sT(0.12, 0.08, 5100, 5050, 0.18); },
+  magic: () => { sN(0, 0.35, 'bandpass', 6500, 0.05, 1.5); sN(0.004, 0.55, 'bandpass', 780, 0.14, 1.1, 500); sT(0.004, 0.45, 260, 120, 0.14); sparkle(0.01, 26, 0.55); sT(0.03, 0.06, 1568, 1568, 0.5); sT(0.03, 0.045, 2349, 2349, 0.45); },
   victory: () => seq([523, 659, 784, 1046], 0.08, 0.18, 0.06, 'triangle'), defeat: () => seq([392, 330, 262], 0.12, 0.22, 0.06),
   ding: () => { seq([1047, 1319, 1568], 0.1, 0.4, 0.08); tone(2093, 0.5, 0.025, 'sine', 0.2); },
   pick: () => { tone(2600, 0.018, 0.09, 'square'); tone(1047, 0.09, 0.14, 'triangle', 0.02); tone(1568, 0.22, 0.13, 'triangle', 0.09); tone(3136, 0.18, 0.03, 'sine', 0.09); },
