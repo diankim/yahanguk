@@ -1,4 +1,5 @@
 import { store, rpc, emit, nameOf, esc, icon, bar, $, $$, fmt, toast, friendlyError, openModal, spOf, JOBS, xpPct, xpGot, xpNote } from '../core.js';
+import { hitSfx } from '../sound.js';
 import { chip } from './common.js';
 import { fxBadge } from '../fxbadge.js';
 import { USABLE } from './item.js';
@@ -237,7 +238,7 @@ function hitFx(r, action, ended, before = {}) {
   if (ended && r.ended === 'victory') pulse('#foe', 'foe-down', 900);
 }
 function sfx(r) {
-  const k = r.ended === 'victory' ? 'victory' : r.ended === 'defeat' ? 'defeat' : r.crit ? 'crit' : r.damage ? 'hit' : r.heal ? 'heal' : r.taken ? 'hurt' : 'guard';
+  const k = r.ended === 'victory' ? 'victory' : r.ended === 'defeat' ? 'defeat' : r.crit || r.damage ? hitSfx(store.character?.job_key, !!r.crit) : r.heal ? 'heal' : r.taken ? 'hurt' : 'guard';
   window.dispatchEvent(new CustomEvent('yh-sfx', { detail: k }));
 }
 

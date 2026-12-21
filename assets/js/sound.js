@@ -52,6 +52,7 @@ function ensureCtx() {
   const bd = brownBuf.getChannelData(0); let last = 0;
   for (let i = 0; i < bd.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; bd[i] = last * 3.5; }
   applyVolumes();
+  if (!POPWIN) CLIPS.forEach(loadClip);
   return ctx;
 }
 const now = () => ctx.currentTime;
@@ -1274,6 +1275,20 @@ function tone(freq, dur, vol = 0.1, type = 'sine', at = 0, glide) {
   envGain(g, t0, vol, Math.min(0.012, dur / 4), dur); o.connect(g); g.connect(toBus || sfxBus); o.start(t0); o.stop(t0 + dur + 0.05);
 }
 const seq = (notes, step, dur, vol, type = 'sine') => notes.forEach((f, i) => tone(f, dur, vol, type, i * step));
+const CLIPS = ['hit1', 'hit2', 'hit3', 'slash', 'magic'], CLIP_VOL = 0.42, clipBuf = {}, clipLoad = {};
+function loadClip(k) {
+  if (clipBuf[k]) return Promise.resolve(clipBuf[k]);
+  if (!clipLoad[k]) clipLoad[k] = fetch(`assets/audio/sfx/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+    .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej))).then(b => (clipBuf[k] = b)).catch(() => { clipLoad[k] = null; return null; });
+  return clipLoad[k];
+}
+function clip(k, at = 0, vol = 1) {
+  const b = clipBuf[k]; if (!b) { loadClip(k); return false; }
+  const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = CLIP_VOL * vol;
+  src.connect(g); g.connect(toBus || sfxBus); src.start(now() + at); return true;
+}
+const BLADE_JOBS = new Set(['artificer', 'analyst', 'spearman', 'bloodknight']), MAGIC_JOBS = new Set(['exorcist', 'sealmaster', 'medic', 'formation']);
+export const hitSfx = (job, crit) => MAGIC_JOBS.has(job) ? (crit ? 'magic_crit' : 'magic') : BLADE_JOBS.has(job) ? (crit ? 'slash_crit' : 'slash') : crit ? 'crit' : 'hit';
 let hitBus = null;
 function hbus() {
   if (toBus) return toBus;
@@ -1282,7 +1297,7 @@ function hbus() {
     for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; c[i] = Math.tanh(2.4 * x) / Math.tanh(2.4); }
     sh.curve = c;
     const cp = ctx.createDynamicsCompressor(); cp.threshold.value = -16; cp.ratio.value = 6; cp.attack.value = 0.001; cp.release.value = 0.09; cp.knee.value = 4;
-    const out = ctx.createGain(); out.gain.value = 1.6;
+    const out = ctx.createGain(); out.gain.value = 0.5;
     hitBus = ctx.createGain(); hitBus.connect(sh); sh.connect(cp); cp.connect(out); out.connect(sfxBus);
   }
   return hitBus;
@@ -1314,12 +1329,14 @@ const SFX = {
   equip: () => seq([1000, 1300], 0.04, 0.05, 0.05), heal: () => tone(520, 0.24, 0.06, 'sine', 0, 780),
   search: () => seq([880, 1040], 0.035, 0.03, 0.035), find: () => seq([880, 1320], 0.07, 0.12, 0.06),
   gather: () => tone(700, 0.08, 0.06, 'sine', 0, 920), encounter: () => { tone(220, 0.16, 0.08); tone(233, 0.16, 0.06, 'sine', 0.02); },
-  hit: () => { thump(0); sT(0.01, 0.09, 2400, 2360, 0.16, 'triangle'); sT(0.01, 0.05, 3560, 3520, 0.13); },
-  crit: () => { thump(0, 1.15); sT(0, 0.95, 120, 42, 0.32); sN(0, 0.5, 'highpass', 5200, 0.06); thump(0.055, 0.6); sT(0.02, 0.13, 2900, 2860, 0.3, 'triangle'); sT(0.02, 0.08, 4300, 4260, 0.26); },
+  hit: () => { if (!clip(Math.random() < 0.5 ? 'hit1' : 'hit2')) { thump(0); sT(0.01, 0.09, 2400, 2360, 0.16, 'triangle'); } },
+  crit: () => { if (clip('hit3', 0, 1.15)) return; thump(0, 1.15); sT(0, 0.95, 120, 42, 0.32); sN(0, 0.5, 'highpass', 5200, 0.06); thump(0.055, 0.6); sT(0.02, 0.13, 2900, 2860, 0.3, 'triangle'); sT(0.02, 0.08, 4300, 4260, 0.26); },
   hurt: () => { sN(0, 0.5, 'lowpass', 2400, 0.03); sN(0.002, 0.95, 'bandpass', 330, 0.16, 1, 210); sT(0.002, 0.8, 150, 52, 0.18); sN(0.05, 0.25, 'bandpass', 900, 0.09, 1.5); },
   guard: () => { sN(0, 0.7, 'highpass', 4200, 0.02); [[820, 0.22], [1310, 0.16], [2050, 0.12], [3110, 0.08]].forEach(([f, v]) => sT(0.003, v, f, f * 0.99, 0.34, 'triangle')); sN(0.002, 0.45, 'bandpass', 700, 0.08, 1.2); },
-  slash: () => { sN(0, 0.45, 'bandpass', 7000, 0.11, 0.9, 2600, 0.05); sN(0, 0.2, 'highpass', 9000, 0.1, 0.7, null, 0.04); thump(0.11, 0.9); sT(0.12, 0.14, 3200, 3150, 0.22, 'triangle'); sT(0.12, 0.08, 5100, 5050, 0.18); },
-  magic: () => { sN(0, 0.35, 'bandpass', 6500, 0.05, 1.5); sN(0.004, 0.55, 'bandpass', 780, 0.14, 1.1, 500); sT(0.004, 0.45, 260, 120, 0.14); sparkle(0.01, 26, 0.55); sT(0.03, 0.06, 1568, 1568, 0.5); sT(0.03, 0.045, 2349, 2349, 0.45); },
+  slash: () => { if (clip('slash')) return; sN(0, 0.45, 'bandpass', 7000, 0.11, 0.9, 2600, 0.05); sN(0, 0.2, 'highpass', 9000, 0.1, 0.7, null, 0.04); thump(0.11, 0.9); sT(0.12, 0.14, 3200, 3150, 0.22, 'triangle'); sT(0.12, 0.08, 5100, 5050, 0.18); },
+  slash_crit: () => { if (!clip('slash', 0, 1.1)) SFX.slash(); clip('hit3', 0.2, 0.8); },
+  magic_crit: () => { if (!clip('magic', 0, 1.1)) { SFX.magic(); return; } clip('hit3', 0.22, 0.95); },
+  magic: () => { if (clip('magic')) { clip('hit2', 0.22, 0.75); return; } sN(0, 0.35, 'bandpass', 6500, 0.05, 1.5); sN(0.004, 0.55, 'bandpass', 780, 0.14, 1.1, 500); sT(0.004, 0.45, 260, 120, 0.14); sparkle(0.01, 26, 0.55); sT(0.03, 0.06, 1568, 1568, 0.5); sT(0.03, 0.045, 2349, 2349, 0.45); },
   victory: () => seq([523, 659, 784, 1046], 0.08, 0.18, 0.06, 'triangle'), defeat: () => seq([392, 330, 262], 0.12, 0.22, 0.06),
   ding: () => { seq([1047, 1319, 1568], 0.1, 0.4, 0.08); tone(2093, 0.5, 0.025, 'sine', 0.2); },
   pick: () => { tone(2600, 0.018, 0.09, 'square'); tone(1047, 0.09, 0.14, 'triangle', 0.02); tone(1568, 0.22, 0.13, 'triangle', 0.09); tone(3136, 0.18, 0.03, 'sine', 0.09); },
@@ -1359,7 +1376,7 @@ export function armAlarm(kind, name, at) {
   if (!t || left <= 0 || left > 2 ** 31 - 1) return;
   armed.set(id, { at: t, timer: setTimeout(() => { armed.delete(id); playAlarm(kind, id + ':' + t); }, left + 300) });
 }
-export const SFX_SAMPLES = [['confirm', '확인'], ['pick', '행동 고름'], ['find', '발견'], ['hit', '전투'], ['coin', '거래'], ['craft', '제작'], ['travel', '출발'], ['reward', '보상'], ['error', '오류']];
+export const SFX_SAMPLES = [['confirm', '확인'], ['pick', '행동 고름'], ['find', '발견'], ['hit', '타격'], ['slash', '칼'], ['magic', '술법'], ['crit', '치명타'], ['coin', '거래'], ['craft', '제작'], ['travel', '출발'], ['reward', '보상'], ['error', '오류']];
 
 function paintWn() {
   if (!ctx || !wnLow) return;
