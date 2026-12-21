@@ -676,7 +676,7 @@ export const CHEER_NAME = { clap: '박수 치기', petal: '꽃잎 뿌리기', cu
 export const SCENE_ACTS = {
   claps: { label: CHEER_NAME.clap, fx: 'star' }, petals: { label: CHEER_NAME.petal, fx: 'petal' }, cups: { label: CHEER_NAME.cup, fx: 'note' },
   bows: { label: CHEER_NAME.bow, fx: 'heart' }, cakes: { label: CHEER_NAME.cake, fx: 'star' }, pets: { label: CHEER_NAME.pet, fx: 'pet' },
-  wished: { label: '축사', fx: 'note' }, joined: { label: '함께하기', fx: 'star' }, join: { label: '신청', fx: 'star' },
+  wished: { label: '축사', fx: 'note' }, joined: { label: '함께하기', fx: 'star' }, hung: { label: '장식 달기', fx: 'star' }, join: { label: '신청', fx: 'star' },
 };
 export const DUEL_FX = { miss: { label: '피함' }, stun: { label: '묶임' }, down: { label: '무릎 꿇음' }, end: { label: '이겼다' } };
 const WEEKDAY = ['월', '화', '수', '목', '금', '토', '일'];

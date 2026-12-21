@@ -6916,3 +6916,8 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
 @media (max-width: 640px) { .train-list li { flex-wrap: wrap; } .train-list li > div:first-child { flex: 1 1 100%; } .train-list li .btn-row { margin-left: auto; } }
 .hs-yv > .hs-reset { position: absolute; left: 6px; top: 6px; z-index: 1; }
 .hs-tools .hs-reset { margin-left: 14px; }
+.snowfest-rw { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.snowfest-rw li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: var(--r-sm, 6px); font-size: calc(13px * var(--fz, 1)); }
+.snowfest-rw li.ok { border-color: var(--ok); color: var(--ok); }
+.snowfest-lore summary { cursor: pointer; }
+.snowfest-lore p { font-size: calc(13px * var(--fz, 1)); color: var(--muted); margin: 6px 0; }

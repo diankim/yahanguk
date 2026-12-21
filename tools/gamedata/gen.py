@@ -109,6 +109,7 @@ def build(dsn):
     d['fishRules'] = q(dsn, "select world_fish_rules()")
     d['wedding'] = q(dsn, "select world_wedding_rules()")
     d['tourney'] = q(dsn, "select world_tourney_rules()")
+    d['snowfest'] = q(dsn, "select world_snowfest_rules()")
     d['feast'] = q(dsn, "select world_feast_rules() || jsonb_build_object('feasts', (select jsonb_agg(f || jsonb_build_object('place', g.region_name) order by (f ->> 'dow')::int) from jsonb_array_elements(world_feast_rules() -> 'feasts') f join world_map_regions g on g.region_id = f ->> 'region'))")
     d['lantern'] = q(dsn, """select (r - 'titles' - 'list' - 'hanger') || jsonb_build_object('ports', world_lantern_ports(),
         'hanger', (r -> 'hanger') || jsonb_build_object('name', (select item_name from world_item_catalog where item_id = r -> 'hanger' ->> 'item')),
