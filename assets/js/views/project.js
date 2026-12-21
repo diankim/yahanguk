@@ -5,7 +5,6 @@ import { hqOf } from '../hq.js';
 import { openItemPick, qtyHtml, bindQty, qtyOf } from './itempick.js';
 import { catItem, rarRow } from './common.js';
 
-const RAR = ['', 'common', 'uncommon', 'rare', 'epic', 'legend', 'legend', 'legend', 'legend'];
 const KIND = { craft: '제작품', gather: '채집' };
 const urgentMul = it => (it.urgent ? PROJECT.urgent.mul : 1);
 const unitOf = (it, hq) => Math.floor(it.v * Math.min(PROJECT.mul_cap, urgentMul(it) * (hq ? PROJECT.hq_mul : 1)));
@@ -66,8 +65,8 @@ function meritBox(v) {
 function rowsOf(v) {
   const rows = [];
   for (const it of v.items || []) {
-    const desc = catItem(it.id)?.description || '';
-    const base = { cat: it.kind === 'gather' ? 'material' : (/material/.test(it.category) ? 'material' : it.category === 'consumable' ? 'consumable' : 'gear'), tier: it.tier, rarity: RAR[it.tier] || 'common', desc };
+    const ci = catItem(it.id), desc = ci?.description || '';
+    const base = { cat: it.kind === 'gather' ? 'material' : (/material/.test(it.category) ? 'material' : it.category === 'consumable' ? 'consumable' : 'gear'), tier: it.tier, rarity: ci?.rarity || 'common', desc };
     if (haveOf(it)) rows.push({ ...base, id: it.id, name: it.name, have: haveOf(it), max: haveOf(it), unit: unitOf(it, false), sub: `1개 ${unitOf(it, false)}몫${it.urgent ? ' · 급히' : ''}` });
     if (haveHqOf(it)) rows.push({ ...base, id: hqOf(it.id), name: `${it.name} (우수)`, have: haveHqOf(it), max: haveHqOf(it), unit: unitOf(it, true), sub: `1개 ${unitOf(it, true)}몫${it.urgent ? ' · 급히' : ''}` });
   }
