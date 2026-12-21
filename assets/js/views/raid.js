@@ -3,6 +3,7 @@ import { setScene } from '../sound.js';
 import { fightFx } from '../inkfx.js';
 import { sceneHtml, mountScene } from '../scene.js';
 import { feastBandRow, bindFeastBand } from '../feast.js';
+import { snowfestBandRow, bindSnowfestBand } from '../snowfest.js';
 import { SPAR_WATCH, NEOL, FINAL_PACE, RAID_MAP } from '../rules.js';
 import { load, invalidate, loading, errorBox, chip } from './common.js';
 import { bgroup, bclear } from '../rtb.js';
@@ -466,6 +467,7 @@ export async function fillRaidBand(box) {
   if (!box.isConnected) return;
   const w = b?.world, rows = [];
   const fr = feastBandRow(); if (fr) rows.push(fr);
+  const sfr = snowfestBandRow(); if (sfr) rows.push(sfr);
   if (wed?.wed_id) rows.push(`<a class="raid-band-row hot" href="#" data-wed-band="${esc(wed.wed_id)}">${icon('heart', 14)}<span><b>${esc(wed.a)}·${esc(wed.b)}</b>의 혼례 · ${esc(wed.place || '')} · ${wed.status === 'ceremony' || new Date(wed.starts_at) <= new Date() ? `${left(wed.ends_at)} 남음` : `${left(wed.starts_at)} 뒤 시작`}</span><small>혼례 보기</small></a>`);
   if (sw.length) rows.push(`<a class="raid-band-row${sw.some(x => x.live) ? ' hot' : ''}" href="#" data-sw-band>${icon('sword', 14)}<span>${esc(SPAR_WATCH.band(sw.length))}</span><small>보기</small></a>`);
   if (b?.final) rows.push(`<a class="raid-band-row hot" href="#/raid/${esc(b.final)}">${icon('sword', 14)}<span><b>구중 봉주와의 결전</b>이 열려 있습니다</span><small>들어가기</small></a>`);
@@ -477,6 +479,7 @@ export async function fillRaidBand(box) {
   }
   box.innerHTML = rows.length ? `<div class="raid-band">${rows.join('')}</div>` : '';
   bindFeastBand(box);
+  bindSnowfestBand(box);
   const swb = $('[data-sw-band]', box);
   if (swb) swb.onclick = async e => { e.preventDefault(); const m = await import('../spar.js'); if (sw.length === 1) m.openSparWatch(sw[0].id); else m.openSparWatchList(sw); };
   const wb = $('[data-wed-band]', box);

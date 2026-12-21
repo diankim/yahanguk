@@ -1,4 +1,5 @@
 import { yohwaDownNow } from '../hud.js';
+import { snowfestHere, snowfestTile, snowfestBgm, openSnowfest } from '../snowfest.js';
 import { cardName } from './card.js';
 import { sealMark } from '../cosmetics.js';
 import { deathAt, gmBadge, ask, store, on, act, rpc, nameOf, esc, icon, bar, guard, $, $$, fmt, empty, openModal, closeModal, toast, scrollAfterModal, userScrolledSince, cancelScrollRestore, spOf, hasWeapon } from '../core.js';
@@ -117,7 +118,7 @@ async function draw() {
     const c = store.character;
     const traveling = c.travel_arrives_at && new Date(c.travel_arrives_at) > new Date();
     const downed = c.downed_at || c.health <= 0;
-    setScene({ safe: !!s.region.safe, battle: !!(s.battle && !downed) });
+    setScene({ safe: !!s.region.safe, battle: !!(s.battle && !downed), fest: snowfestBgm(s.region.region_id) });
     if (s.battle && !downed) { drawBattle(pty); return; }
     stopBattle();
     noteRegion(s.region);
@@ -295,6 +296,7 @@ function town(s, roster) {
     HFEAST.isPort(r.region_id) ? ['hfeast', 'bowl', '나눔 잔칫상', HFEAST.tile] : null,
     realmTile(r.region_id),
     ['faction', 'flag', '세력', store.character?.major_faction_id ? `${nameOf(store.character.major_faction_id)} · 퀘스트·의뢰판·비고` : '대세력 살펴보기·가입'],
+    snowfestHere(r.region_id) ? snowfestTile() : null,
     r.region_id === 'hq_yard' ? ['records', 'scroll', '정청 기록고', '첫째 밤의 흔적이 남은 장부'] : null,
     ['depart', 'map', '길 떠나기', '지도에서 목적지 고르기'],
   ].filter(Boolean);
@@ -691,6 +693,7 @@ function openFacility(k, s) {
   if (k === 'faction') return window.yahangGo('char', 'faction');
   if (k === 'tourney') return window.yahangGo('tourney');
   if (k === 'well') return window.yahangGo('well');
+  if (k === 'snowfest') return openSnowfest();
   if (k === 'port') return window.yahangGo('port');
   if (k === 'records') return import('./legacy.js').then(x => x.openLegacyRecords());
   if (k === 'inn') return openRest(s.region);

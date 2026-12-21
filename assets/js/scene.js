@@ -150,6 +150,28 @@ const SCENES = {
     for (let a = 0; a < 360; a += 30) { const t = a * Math.PI / 180; p.rect(Math.round(128 + 70 * Math.cos(t)), Math.round(76 + 10 * Math.sin(t)), 2, 1, '#c9a24a'); }
     return crowdSlots();
   },
+  snowfest(p, ph) {
+    p.sky(ph, [24, 14, 12], { at: [206, 14] });
+    p.rect(30, 26, 196, 5, '#20202a'); for (let x = 30; x < 226; x += 3) p.rect(x, 24, 2, 2, '#f4f8fc');
+    p.rect(22, 29, 8, 3, '#20202a'); p.rect(226, 29, 8, 3, '#20202a');
+    p.rect(38, 31, 180, 22, '#7a2a24'); for (let x = 38; x < 218; x += 20) p.rect(x, 31, 3, 22, '#4a1a16');
+    p.rect(38, 31, 180, 3, '#2f6b5a'); p.rect(38, 34, 180, 1, '#c9a24a');
+    p.rect(0, 53, 256, 43, '#e8eef6'); for (let y = 56; y < 96; y += 4) for (let x = (y / 4) % 2 ? 0 : 6; x < 256; x += 12) p.rect(x, y, 5, 1, '#d4dce8');
+    const pine = (x, y, s) => { p.rect(x - 1, y, 3, 4, '#3a2a20'); for (let k = 0; k < 4; k++) { const w = s - k * Math.round(s / 4); p.rect(x - w / 2, y - 4 - k * 4, w, 4, '#2f4a3a'); p.rect(x - w / 2, y - 4 - k * 4, w, 1, '#f4f8fc'); } };
+    pine(16, 62, 14); pine(240, 62, 14);
+    const cx = 128, base = 86;
+    p.rect(cx - 3, base - 6, 7, 8, '#5a3a24');
+    const tiers = [[34, 0], [30, 8], [26, 16], [21, 24], [16, 32], [11, 40], [6, 47]];
+    tiers.forEach(([w, dy]) => { const y = base - 12 - dy; p.rect(cx - w / 2, y, w + 1, 9, '#2a5240'); p.rect(cx - w / 2 + 2, y + 6, w - 3, 3, '#1f3e30'); p.rect(cx - w / 2, y, w + 1, 1, '#f4f8fc'); });
+    p.rect(cx - 2, base - 66, 5, 5, '#ffd36a'); p.dot(cx, base - 68, '#ffd36a'); p.dot(cx, base - 61, '#ffd36a'); p.rect(cx - 1, base - 65, 3, 3, '#fff6c8');
+    const deco = [[-14, 4, 'l'], [6, 6, 'b'], [-6, 12, 'b'], [10, 14, 'l'], [-11, 20, 'l'], [3, 22, 'b'], [-4, 30, 'l'], [7, 31, 'b'], [-6, 38, 'b'], [3, 40, 'l'], [-1, 47, 'b']];
+    deco.forEach(([dx, dy, k]) => { const x = cx + dx, y = base - 9 - dy; if (k === 'l') { p.rect(x, y, 3, 4, '#c8452f'); p.rect(x + 1, y + 1, 1, 2, '#ffd36a'); } else { p.rect(x, y, 3, 3, '#e8c04a'); p.dot(x, y, '#fff4c0'); p.dot(x + 1, y + 3, '#a8801e'); } });
+    for (let x = cx - 18; x <= cx + 18; x++) p.dot(x, base - 16 - Math.round(3 * Math.sin((x - cx) / 6)), '#c8303a');
+    const lamp = (x, y) => { p.rect(x - 2, y, 5, 6, '#c8452f'); p.rect(x - 1, y + 1, 3, 4, '#ffcf6a'); p.rect(x - 1, y - 1, 3, 1, '#3a3028'); };
+    [[52, 44], [84, 44], [172, 44], [204, 44]].forEach(([x, y]) => lamp(x, y));
+    for (let i = 0; i < 80; i++) p.dot(Math.floor(p.rnd() * 256), Math.floor(p.rnd() * 92), '#ffffff');
+    return crowdSlots();
+  },
   wedding(p, ph) {
     p.sky(ph, [26, 14, 8], { colors: ph === 'day' ? SKY.day : ph === 'dawn' ? SKY.dawn : ['#3b2f4f', '#57405e', '#6e4a5e'], orb: false });
     for (let x = 0; x < 256; x++) { const h = 6 + Math.round(4 * Math.sin(x / 19) + 3 * Math.sin(x / 7)); p.rect(x, 48 - h, 1, h, '#2e2638'); }
@@ -213,7 +235,7 @@ const SCENES = {
     return crowdSlots();
   },
 };
-const SEEDS = { feast_lamp: 31, feast_redmoon: 5, feast_ledger: 17, feast_snowlamp: 23, feast_flowlamp: 41, feast_ember: 53, feast_star: 67, wedding: 7, tourney: 77, raid: 91, raid_neol: 93 };
+const SEEDS = { feast_lamp: 31, feast_redmoon: 5, feast_ledger: 17, feast_snowlamp: 23, feast_flowlamp: 41, feast_ember: 53, feast_star: 67, wedding: 7, tourney: 77, raid: 91, raid_neol: 93, snowfest: 29 };
 
 const bgCache = new Map();
 function background(key, ph) {
