@@ -361,8 +361,8 @@ async function pickPet() {
   const kinds = [...new Set(mine.map(p => PETS[p.id]?.kind).filter(Boolean))];
   const pf = { cat: 'all', q: '' }, cats = [['all', '전체'], ...kinds.map(k => [k, KINDS[k] || k])];
   const card = p => { const s = sp.get(p.id) || {}, kd = PETS[p.id]?.kind, kind = KINDS[kd] || '', nm = p.nick || s.name || PETS[p.id].name;
-    return `<button type="button" class="pet-card g${s.grade || 1}" data-bs-pet="${esc(p.id)}" data-mk-cat="${esc(kd || '')}" data-mk-name="${esc([nm, s.name, kind, GRADES[s.grade]].filter(Boolean).join(' ').toLowerCase())}">
-      <span class="pet-face" data-tip="${esc(`${s.name || nm}${kind ? ` · ${kind}` : ''} — ${PETS[p.id]?.desc || ''}`)}"><img src="${petImage(p.id, p.adult, { scale: 4, skin: p.skin })}" alt=""><b>${esc(nm)}</b></span><small>${kind ? `<i class="pet-kind">${esc(kind)}</i>` : ''}${GRADES[s.grade] || ''} · 친밀도 ${p.affinity}</small></button>`; };
+    return `<button type="button" class="pet-card g${s.grade || 1}" data-bs-pet="${esc(p.id)}" title="${esc(`${s.name || nm}${kind ? ` · ${kind}` : ''} — ${PETS[p.id]?.desc || ''}`)}" data-mk-cat="${esc(kd || '')}" data-mk-name="${esc([nm, s.name, kind, GRADES[s.grade]].filter(Boolean).join(' ').toLowerCase())}">
+      <span class="pet-face"><img src="${petImage(p.id, p.adult, { scale: 4, skin: p.skin })}" alt=""><b>${esc(nm)}</b></span><small>${kind ? `<i class="pet-kind">${esc(kind)}</i>` : ''}${GRADES[s.grade] || ''} · 친밀도 ${p.affinity}</small></button>`; };
   const lay = openLayer({ title: BEAST.kinderTitle, body: `<p class="muted small">${esc(BEAST.kinderNote(snap.rules?.kinder))}</p>${listFilterHtml(pf, { cats, label: '동무 찾기', cls: 'pet-find' })}<div class="pet-codex">${mine.map(card).join('')}</div><p class="muted small pet-none" hidden>찾는 동무가 없습니다.</p>` });
   bindListFilter(lay, pf, () => $$('.pet-codex .pet-card', lay), n => { const e = $('.pet-none', lay); if (e) e.hidden = n > 0; });
   lay.addEventListener('click', ev => { const c = ev.target.closest('[data-bs-pet]'); if (!c) return; lay.close(); doAct('kinder_put', { pet: c.dataset.bsPet }, () => toast(BEAST.kinderOk, 'ok')); });
