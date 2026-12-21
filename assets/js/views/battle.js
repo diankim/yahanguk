@@ -238,8 +238,10 @@ function hitFx(r, action, ended, before = {}) {
   if (ended && r.ended === 'victory') pulse('#foe', 'foe-down', 900);
 }
 function sfx(r) {
-  const k = r.ended === 'victory' ? 'victory' : r.ended === 'defeat' ? 'defeat' : r.crit || r.damage ? hitSfx(store.character?.job_key, !!r.crit) : r.heal ? 'heal' : r.taken ? 'hurt' : 'guard';
-  window.dispatchEvent(new CustomEvent('yh-sfx', { detail: k }));
+  const say = k => window.dispatchEvent(new CustomEvent('yh-sfx', { detail: k }));
+  const hit = r.crit || r.damage ? hitSfx(store.character?.job_key, !!r.crit) : null;
+  if (r.ended === 'victory') { if (hit) { say(hit); setTimeout(() => say('victory'), 280); } else say('victory'); return; }
+  say(r.ended === 'defeat' ? 'defeat' : hit || (r.heal ? 'heal' : r.taken ? 'hurt' : 'guard'));
 }
 
 function fleeCard(ok, r, foe) {
