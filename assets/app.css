@@ -2611,7 +2611,8 @@ b.contest { color: var(--warn); font-weight: 600; }
 .pf-order li.done, .pf-order li.out { opacity: .5; } .pf-order li.out { text-decoration: line-through; }
 .pf-order li.me { color: var(--text); }
 .pf-order li.foe { display: inline-flex; gap: 2px; align-items: center; border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); color: var(--bad); }
-.raid-act.my-turn { border-color: var(--accent); }
+.raid-act.my-turn { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: -2px; }
+.raid-act.picked { border-color: var(--ok); outline: 2px solid var(--ok); outline-offset: -2px; }
 .raid-wrap .raid-buttons.pf-btns { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .raid-wrap .raid-buttons.pf-btns .btn { padding-inline: 4px; flex-direction: column; gap: 2px; height: auto; min-height: 46px; }
 .raid-wrap .raid-buttons.pf-btns .btn span { word-break: keep-all; }

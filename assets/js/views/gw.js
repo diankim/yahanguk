@@ -1,5 +1,5 @@
 import { rpc, store, esc, icon, fmt, $, $$, toast, nameOf, spOf, myWeaponStyle, openLayer, JOB_ORDER } from '../core.js';
-import { setScene } from '../sound.js';
+import { setScene, playSfx } from '../sound.js';
 import { fightFx } from '../inkfx.js';
 import { GW_DAILY, UG_RESULT, SEA_BOSS, BOT, BAD_TIP, MEM_ORDER } from '../rules.js';
 import { loading, errorBox, chip } from './common.js';
@@ -314,7 +314,8 @@ function actHtml(s, me) {
   const skills = s.skills || [], left = Number(s.items_left ?? 0), free = s.items_left == null, resting = mech.k === 'rest', off = me.out || resting ? 'disabled' : '';
   const outBox = seaFell(s, me.id) ? `<div class="raid-out"><b>${icon('close', 14)} ${esc(SEA_BOSS.common.fellLong)}</b></div>` : resting ? `<div class="raid-out rest"><b>${icon('hourglass', 14)} 막 사이 · 숨을 고르는 중 · 다음 막이 곧 시작됩니다</b></div>` : me.out ? `<div class="raid-out"><b>${icon('hourglass', 14)} 물러나 숨을 고르는 중 · ${me.out}라운드</b><span>물러남이 끝나면 체력 30으로 쉬는 중이 됩니다. 저절로 돌아가지 않으니, 준비되면 행동을 골라 돌아가세요.</span></div>`
     : me.resting ? `<div class="raid-out rest"><b>${icon('check', 14)} 쉬는 중 · 준비되면 행동해서 돌아가세요</b><span>주인이 나를 노리지 않고 수법에서도 빠집니다. <b>공격·방어·버티기·기술·물품</b> 가운데 하나를 고르면 이번 라운드부터 다시 싸웁니다(먼저 <b>방어</b>나 <b>물품</b>이 안전합니다).</span></div>` : '';
-  return `<section class="panel raid-act ${a ? '' : 'my-turn'}"><div class="panel-body">
+  const live = s.joined && !me.out && !resting && s.fight?.status === 'fight';
+  return `<section class="panel raid-act ${!live ? '' : a ? 'picked' : 'my-turn'}"><div class="panel-body">
     <div class="raid-me">${vitHtml('체력', hp, 'hp', hp < 35)}${vitHtml(spOf()[0], sp, spOf()[1])}${ammoHtml(s.ammo)}
       <div class="raid-mine"><span class="rm-txt">대상 <b>${esc(tName)}</b>${a ? ` · 이번 라운드 <b>${esc(actName(s, a))}</b>` : ''}</span><span class="rm-fx">${fxChips(me.fx)}</span></div></div>
     <div class="raid-buttons gw-btns">
@@ -465,7 +466,7 @@ async function act(args) {
   const out = { p_fight: snap.fight.id, p_target: null, p_item: null, ...args }, r = snap.fight.round;
   if ((['mukjeok', 'baekya', 'gapgwi'].includes(snap.boss) || hexOn(snap) || seaOn(snap)) && moveTo) out.p_move = moveTo;
   const res = await rpc('world_gw_act', out);
-  picked.add(r);
+  picked.add(r); playSfx('pick');
   return res;
 }
 function step(cell) {

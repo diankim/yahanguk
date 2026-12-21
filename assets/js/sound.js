@@ -1288,6 +1288,7 @@ const SFX = {
   hurt: () => tone(260, 0.14, 0.08, 'sine', 0, 170), guard: () => tone(500, 0.1, 0.06, 'triangle'),
   victory: () => seq([523, 659, 784, 1046], 0.08, 0.18, 0.06, 'triangle'), defeat: () => seq([392, 330, 262], 0.12, 0.22, 0.06),
   ding: () => { seq([1047, 1319, 1568], 0.1, 0.4, 0.08); tone(2093, 0.5, 0.025, 'sine', 0.2); },
+  pick: () => { tone(2600, 0.018, 0.09, 'square'); tone(1047, 0.09, 0.14, 'triangle', 0.02); tone(1568, 0.22, 0.13, 'triangle', 0.09); tone(3136, 0.18, 0.03, 'sine', 0.09); },
   chime: () => tone(660, 0.2, 0.05), error: () => seq([240, 200], 0.1, 0.1, 0.06), repair: () => { tone(900, 0.04, 0.05); tone(700, 0.05, 0.05, 'sine', 0.07); },
 };
 export function playSfx(kind) {
@@ -1324,7 +1325,7 @@ export function armAlarm(kind, name, at) {
   if (!t || left <= 0 || left > 2 ** 31 - 1) return;
   armed.set(id, { at: t, timer: setTimeout(() => { armed.delete(id); playAlarm(kind, id + ':' + t); }, left + 300) });
 }
-export const SFX_SAMPLES = [['confirm', '확인'], ['find', '발견'], ['hit', '전투'], ['coin', '거래'], ['craft', '제작'], ['travel', '출발'], ['reward', '보상'], ['error', '오류']];
+export const SFX_SAMPLES = [['confirm', '확인'], ['pick', '행동 고름'], ['find', '발견'], ['hit', '전투'], ['coin', '거래'], ['craft', '제작'], ['travel', '출발'], ['reward', '보상'], ['error', '오류']];
 
 function paintWn() {
   if (!ctx || !wnLow) return;
