@@ -30,24 +30,35 @@ insert into public.world_mount_catalog(mount_id, mount_name, speed_multiplier, u
 values ('nm_bell_deer', '방울 눈사슴', 2.00, 1, 0, 0, '눈어미의 수레를 끌던 사슴 가운데 막내. 목에 단 금방울이 걸음마다 짤랑이고, 지나간 자리에 잔눈이 흩날린다.', '영물', 2, 1, false, 'event')
 on conflict (mount_id) do nothing;
 
+do $$
+declare d text := pg_get_functiondef('public.world_scene_folks(jsonb)'::regprocedure);
+  o1 text := $a$public.world_scene_folks(p_rows jsonb)$a$;
+  o2 text := $b$cap int := (public.world_scene_rules() ->> 'cap')::int;$b$;
+begin
+  if (length(d) - length(replace(d, o1, ''))) <> length(o1) or (length(d) - length(replace(d, o2, ''))) <> length(o2) then raise exception 'scene_folks anchor not found once'; end if;
+  execute replace(replace(d, o1, 'public.world_scene_folks(p_rows jsonb, p_cap integer)'), o2, $c$cap int := coalesce(p_cap, (public.world_scene_rules() ->> 'cap')::int);$c$);
+end $$;
+revoke all on function public.world_scene_folks(jsonb, integer) from public, anon, authenticated;
+
 create or replace function public.world_snowfest_view()
 returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare uid uuid := public.fn_owner_auth_uid(); ru jsonb := public.world_snowfest_rules(); today date := (now() at time zone 'Asia/Seoul')::date;
-  c public.world_characters%rowtype; n int; done boolean; here boolean; nxt jsonb;
+  c public.world_characters%rowtype; n int; done boolean; here boolean; nxt jsonb; cnt int; fk jsonb;
 begin
   if uid is null then raise exception '로그인이 필요합니다.'; end if;
   select * into c from public.world_characters where owner_id = uid;
+  select count(*) into cnt from public.world_snowfest_days where day = today;
   select count(*), coalesce(bool_or(day = today), false) into n, done from public.world_snowfest_days where owner_id = uid;
   here := c.location = ru ->> 'place';
   select x into nxt from jsonb_array_elements(ru -> 'rewards') x where (x ->> 'n')::int > n order by (x ->> 'n')::int limit 1;
-  return jsonb_build_object('now', now(), 'rules', ru, 'today', today,
-    'status', case when today < (ru ->> 'start')::date then 'soon' when today > (ru ->> 'end')::date then 'done' else 'live' end,
-    'here', here, 'done', done, 'n', n, 'next', nxt,
-    'count', (select count(*) from public.world_snowfest_days where day = today),
-    'folks', public.world_scene_folks(
+  fk := public.world_scene_folks(
       (case when here and not done then jsonb_build_array(jsonb_build_object('id', uid, 'role', 'watch')) else '[]'::jsonb end)
       || coalesce((select jsonb_agg(jsonb_build_object('id', d.owner_id, 'n', jsonb_build_object('hung', 1)) order by (d.owner_id = uid) desc, d.at desc)
-                     from (select * from public.world_snowfest_days where day = today order by (owner_id = uid) desc, at desc limit (ru ->> 'cap')::int) d), '[]'::jsonb)));
+                     from (select * from public.world_snowfest_days where day = today order by (owner_id = uid) desc, at desc limit (ru ->> 'cap')::int) d), '[]'::jsonb), (ru ->> 'cap')::int);
+  fk := jsonb_set(fk, '{more}', to_jsonb(greatest(0, cnt + (case when here and not done then 1 else 0 end) - jsonb_array_length(fk -> 'list'))));
+  return jsonb_build_object('now', now(), 'rules', ru, 'today', today,
+    'status', case when today < (ru ->> 'start')::date then 'soon' when today > (ru ->> 'end')::date then 'done' else 'live' end,
+    'here', here, 'done', done, 'n', n, 'next', nxt, 'count', cnt, 'folks', fk);
 end $f$;
 
 create or replace function public.world_snowfest_hang()
