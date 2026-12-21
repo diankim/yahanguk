@@ -1,5 +1,5 @@
 import { pickRows, pickerHtml, bindPicker, openItemPick, bindSearch } from './itempick.js';
-import { deathAt as deathTime, xpGot, rarTag, midBattle, gmBadge, ask, store, on, act, rpc, nameOf, JOBS, FACTIONS, esc, icon, bar, guard, $, $$, fmt, empty, segmented, bindSegmented, effectText, openModal, closeModal, toast, LEVEL_CAP, spOf, RAID_ON, scrollAfterModal, useItemAct, GRADES, JOB_LINE, COMBAT_LINES, userScrolledSince } from '../core.js';
+import { SKILL_LINE_NAME, deathAt as deathTime, xpGot, rarTag, midBattle, gmBadge, ask, store, on, act, rpc, nameOf, JOBS, FACTIONS, esc, icon, bar, guard, $, $$, fmt, empty, segmented, bindSegmented, effectText, openModal, closeModal, toast, LEVEL_CAP, spOf, RAID_ON, scrollAfterModal, useItemAct, GRADES, JOB_LINE, COMBAT_LINES, userScrolledSince } from '../core.js';
 import { load, invalidate, panel, chip, loading, errorBox, MAJOR_FACTIONS, itemsText, safeZones, currentRegion, foldOpen } from './common.js';
 import { openStatus, yohwaOf, yohwaLine, yohwaDowned } from '../hud.js';
 import { focusRegion } from './map.js';
@@ -416,7 +416,7 @@ const SKILL_GAIN = {
 };
 const SKILL_CAP = 55;
 const lineXp = r => { if (r <= 1) return 0; const n = Math.max(0, r - 30); return 4 * r * r + 76 * r - 80 + n * (n + 1) * (2 * n + 1); };
-const SKILL_NAME = { sealing: '봉인술', guarding: '막기', formation: '진법', bloodcraft: '혈투', spear: '창술' };
+const SKILL_NAME = SKILL_LINE_NAME;
 const mineOnly = (cats, c) => cats.filter(x => !COMBAT_LINES.includes(x) || x === JOB_LINE[c?.job_key]);
 const foreignLine = (k, c) => COMBAT_LINES.includes(k) && k !== JOB_LINE[c?.job_key];
 export const BRANCHES = [

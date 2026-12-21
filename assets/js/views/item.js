@@ -1,4 +1,4 @@
-import { ask, db, store, on, act, rpc, nameOf, esc, icon, guard, $, $$, fmt, openModal, closeModal, openLayer, closeLayers, effectText, toast, stackOf, JOBS, JOB_ORDER, FACTIONS, RAID_ON, useItemAct, JOB_LINE } from '../core.js';
+import { lineName, ask, db, store, on, act, rpc, nameOf, esc, icon, guard, $, $$, fmt, openModal, closeModal, openLayer, closeLayers, effectText, toast, stackOf, JOBS, JOB_ORDER, FACTIONS, RAID_ON, useItemAct, JOB_LINE } from '../core.js';
 import { loreBundle, rebirthScene } from '../lore.js';
 import { load, loadPrices, chip, zonesNow, catItem, fxNames, catalogList, rarRow, loadEnh, enhOf } from './common.js';
 import { itemSources, regionBtn, sourcesMore, SRC_KINDS, shopNow, shopNowHtml, nearOf, nearH, shutHtml } from '../sources.js';
@@ -188,7 +188,7 @@ export const weaponRank = (o, c) => {
   if (o.category === 'armor' && !Array.isArray(o.equipment_traits?.jobs)) return null;
   const js = weaponJobs(o), job = !c?.job_key || js.includes(c.job_key) || !js.length ? c?.job_key : js[0];
   const line = JOB_LINE[job] || 'melee', need = weaponRankNeed(o.minimum_level), have = Number(c?.skill_progress?.[line]?.rank || 1);
-  const nm = c?.job_key && !js.includes(c.job_key) && js.length > 1 ? [...new Set(js.map(j => nameOf(JOB_LINE[j] || 'melee')))].join('·') : nameOf(line);
+  const nm = c?.job_key && !js.includes(c.job_key) && js.length > 1 ? [...new Set(js.map(j => lineName(JOB_LINE[j] || 'melee')))].join('·') : lineName(line);
   return { line, name: `${nm} 기술`, need, have, ok: have >= need };
 };
 const FIELD_LINE = { sealing: 'wardcraft' };

@@ -217,6 +217,8 @@ async function readCharacter({ hud = false, field = false, inv = false, lean = f
 
 export const JOB_LINE = { artificer: 'melee', scout: 'ranged', sealmaster: 'sealing', exorcist: 'exorcism', analyst: 'dagger', medic: 'medicine', tamer: 'taming', bloodknight: 'bloodcraft', spearman: 'spear', formation: 'formation' };
 export const JOB_ORDER = ['artificer', 'bloodknight', 'analyst', 'spearman', 'scout', 'tamer', 'exorcist', 'medic', 'formation', 'sealmaster'];
+export const SKILL_LINE_NAME = { sealing: '봉인술', guarding: '막기', formation: '진법', bloodcraft: '혈투', spear: '창술' };
+export const lineName = k => SKILL_LINE_NAME[k] || nameOf(k);
 export const COMBAT_LINES = ['melee', 'ranged', 'sealing', 'dagger', 'exorcism', 'medicine', 'taming', 'bloodcraft', 'spear', 'formation'];
 export const JOBS = {
   exorcist: { name: '퇴마관', trait: '술법 공격', desc: '【술법 공격】 부적과 방울로 요괴를 치는 술법 공격수. 몸은 약하지만 이목이 낮아(−15) 뒷줄에서 술법을 쏟습니다. 술법 피해 +8%·받는 피해 −6%·의지·영성이 오르면 회피·도주도 함께, 퇴마진(반드시 치명타로 꽂히는 한 방, 결계 깨기). 협동 기술은 약점 진언·멸마 진격 같은 공격 쪽.',
