@@ -170,7 +170,8 @@ const SCENES = {
     const lamp = (x, y) => { p.rect(x - 2, y, 5, 6, '#c8452f'); p.rect(x - 1, y + 1, 3, 4, '#ffcf6a'); p.rect(x - 1, y - 1, 3, 1, '#3a3028'); };
     [[52, 44], [84, 44], [172, 44], [204, 44]].forEach(([x, y]) => lamp(x, y));
     for (let i = 0; i < 80; i++) p.dot(Math.floor(p.rnd() * 256), Math.floor(p.rnd() * 92), '#ffffff');
-    return crowdSlots();
+    const row = (y, k) => (k % 2 ? [30, 68, 106, 144, 240, 278, 316, 354] : [18, 56, 94, 132, 252, 290, 328, 366]).map((x, n) => [x, y + (n % 2)]);
+    return { front: row(135, 0), back: [...row(125, 1), ...row(115, 0), ...row(105, 1), ...row(95, 0)] };
   },
   wedding(p, ph) {
     p.sky(ph, [26, 14, 8], { colors: ph === 'day' ? SKY.day : ph === 'dawn' ? SKY.dawn : ['#3b2f4f', '#57405e', '#6e4a5e'], orb: false });
