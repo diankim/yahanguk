@@ -2182,6 +2182,27 @@ export const PETS = {
       step: [".k.....k.........k.....k.", "kmk...kak.......kak...kmk", "kmmk..kaak.....kaak..kmmk", "kmwmk.kapakkkkkapak.kmwmk", "kmwwmkkapaaaaaaapakkmwwmk", ".kmwwmkaaaaaaaaaaakmwwmk.", "..kmwwaaaieaaaaieaaawwmk.", "...kmwaaaeeaaaaeeaaawmk..", "....kkaapaaaaaaaapaakk...", "......kaaaaaaaaaaakk.....", ".......kaaaaaaaaak.......", "........kkbkkkkkbk.......", "..........k.....k........", "........................."],
       sleep: [".......k.........k.......", "......kak.......kak......", "......kaak.....kaak......", "......kapakkkkkapak......", "......kapaaaaaaapak......", "....kkaaaaaaaaaaaaakkk...", "...kmwaaakkaaaakkaaawmk..", "...kmwwapaaaaaaaapawwmk..", "...kmwwwwwwwwwwwwwwwmk...", "....kmmmmmmmmmmmmmmmk....", ".....kkkkkkkkkkkkkkk....."]
     }
+  },
+  nm_snow_baby: {
+    name: "아기 눈사람",
+    grade: 3,
+    kind: "ward",
+    desc: "눈맞이축제 밤, 정청 마당에 굴려 둔 눈덩이가 설등나무 불빛을 받고 깨어난 아기 눈사람입니다. 누가 둘러 준 빨간 목도리를 무척 아껴서, 따뜻한 데 가면 녹을까 봐 늘 문간에서 머뭇거립니다.",
+    likes: "treat_rice",
+    baby: {
+      pal: { a: "#f8fafe", b: "#c9d6ea", r: "#d8343e", R: "#9c1f2a", w: "#ffffff", n: "#f08a2c", e: "#2a2830", i: "#ffffff", p: "#f6a6c0", t: "#8a5a36", k: "#1a120e" },
+      idle: [".......kk......", ".....kkrwk.....", "....krrrrkk....", "...kwwwwwwwk...", "..kaaaaaaaaak..", ".kaaaaaaaaaaak.", ".kaaieaaaieaak.", ".kaaeeanaeeaak.", ".kapaaaaaaapak.", "..krrrrrrrrrk..", ".ktaaRaaaaaatk.", "..kaaRaaaaaak..", "..kaaaaaaaabk..", "...kbbbbbbbk...", "....kkkkkkk...."],
+      blink: [".......kk......", ".....kkrwk.....", "....krrrrkk....", "...kwwwwwwwk...", "..kaaaaaaaaak..", ".kaaaaaaaaaaak.", ".kaaaaaaaaaaak.", ".kaakkanakkaak.", ".kapaaaaaaapak.", "..krrrrrrrrrk..", ".ktaaRaaaaaatk.", "..kaaRaaaaaak..", "..kaaaaaaaabk..", "...kbbbbbbbk...", "....kkkkkkk...."],
+      step: [".......kk......", ".....kkrwk.....", "....krrrrkk....", "...kwwwwwwwk...", "..kaaaaaaaaak..", ".kaaaaaaaaaaak.", ".kaaieaaaieaak.", ".kaaeeanaeeaak.", ".kapaaaaaaapak.", "ktkrrrrrrrrrktk", ".kkaaaRaaaaakk.", "..kaaaRaaaaak..", "..kaaaaaaaabk..", "...kbbbbbbbk...", "....kkkkkkk...."],
+      sleep: [".......kk......", ".....kkrwk.....", "....krrrrkk....", "...kwwwwwwwk...", "..kaaaaaaaaak..", ".kaaaaaaaaaaak.", ".kaakkaaakkaak.", ".kapaaannaapak.", "..krrrrrrrrrk..", ".ktaaRaaaaaatk.", "..kaaaaaaaabk..", "...kbbbbbbbk...", "....kkkkkkk...."]
+    },
+    adult: {
+      pal: { a: "#f8fafe", b: "#c9d6ea", r: "#d8343e", R: "#9c1f2a", w: "#ffffff", n: "#f08a2c", e: "#2a2830", i: "#ffffff", p: "#f6a6c0", t: "#8a5a36", c: "#3a3440", k: "#1a120e" },
+      idle: ["........kkk.......", "......kkrrwk......", ".....krrrrrk......", "....krrRrRrrk.....", "...kwwwwwwwwwk....", "...kaaaaaaaaak....", "..kaaaaaaaaaaak...", "..kaaieaaaieaak...", "..kaaeeanaeeaak...", "..kapaaaaaaaapak..", "...krrrrrrrrrrk...", ".kkaaaRRaaaaaaak..", "ktaaaaRaaacaaaatk.", ".kaaaaRaaaaaaaabk.", ".kaaaaaaaacaaaabk.", ".kaaaaaaaaaaaaabk.", "..kaaaaaaacaaabk..", "...kbbbbbbbbbbk...", "....kkkkkkkkkk...."],
+      blink: ["........kkk.......", "......kkrrwk......", ".....krrrrrk......", "....krrRrRrrk.....", "...kwwwwwwwwwk....", "...kaaaaaaaaak....", "..kaaaaaaaaaaak...", "..kaaaaaaaaaaak...", "..kaakkanakkaak...", "..kapaaaaaaaapak..", "...krrrrrrrrrrk...", ".kkaaaRRaaaaaaak..", "ktaaaaRaaacaaaatk.", ".kaaaaRaaaaaaaabk.", ".kaaaaaaaacaaaabk.", ".kaaaaaaaaaaaaabk.", "..kaaaaaaacaaabk..", "...kbbbbbbbbbbk...", "....kkkkkkkkkk...."],
+      step: ["........kkk.......", "......kkrrwk......", ".....krrrrrk......", "....krrRrRrrk.....", "...kwwwwwwwwwk....", "...kaaaaaaaaak....", "..kaaaaaaaaaaak...", "..kaaieaaaieaak...", "..kaaeeanaeeaak...", ".kkapaaaaaaaapakk.", "ktkkrrrrrrrrrrkktk", ".ktaaaaRRaaaaaatk.", ".kaaaaaaRaacaaabk.", ".kaaaaaaRaaaaaabk.", ".kaaaaaaaacaaaabk.", ".kaaaaaaaaaaaaabk.", "..kaaaaaaacaaabk..", "...kbbbbbbbbbbk...", "....kkkkkkkkkk...."],
+      sleep: ["........kkk.......", "......kkrrwk......", ".....krrrrrk......", "....krrRrRrrk.....", "...kwwwwwwwwwk....", "...kaaaaaaaaak....", "..kaaaaaaaaaaak...", "..kaakkaaakkaak...", "..kapaaannnaapak..", "..kkrrrrrrrrrrkk..", ".ktaaaRRaaaaaaatk.", ".kaaaaRaaaacaaabk.", ".kaaaaaaaaaaaaabk.", "..kaaaaaaacaaabk..", "...kbbbbbbbbbbk...", "....kkkkkkkkkk...."]
+    }
   }
 };
 
