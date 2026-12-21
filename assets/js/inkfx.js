@@ -1,3 +1,4 @@
+import { hitSfx } from './sound.js';
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 function brush(len, w) {
@@ -93,6 +94,7 @@ export function fightFx(root, a, b, o = {}) {
   const mine = ma && mb ? Math.max(0, (mb.dmg || 0) - (ma.dmg || 0)) : 0;
   const drop = Math.max(0, (a.boss || 0) - (b.boss || 0));
   const style = o.style === 'ranged' ? 'arrow' : o.style === 'magic' ? 'burst' : 'slash';
+  if (mine > 0 && o.sfx) window.dispatchEvent(new CustomEvent('yh-sfx', { detail: hitSfx(o.sfx, !!o.crit) }));
   if (mine > 0 && bl) {
     inkFx(bl, style);
     if (o.crit) inkFx(bl, 'crit');

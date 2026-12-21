@@ -198,7 +198,7 @@ function inkFight(s) {
   const r = s.raid, ms = s.members || [], myName = ms.find(m => m.me)?.name, all = s.log || [];
   const cur = { id: r.id, boss: r.hp, mem: Object.fromEntries(ms.map(m => [m.id, { hp: m.hp, dmg: m.dmg, heal: m.heal, out: !!(m.out || m.away || m.left) }])) };
   const crit = all.some(l => l.id > fxLog && l.kind === 'crit' && l.who === myName);
-  if (fxPrev?.id === r.id && r.status === 'fight') fightFx(el, fxPrev, cur, { me: ms.find(m => m.me)?.id, style: myWeaponStyle(), crit, guard: guardFx });
+  if (fxPrev?.id === r.id && r.status === 'fight') fightFx(el, fxPrev, cur, { me: ms.find(m => m.me)?.id, style: myWeaponStyle(), crit, guard: guardFx, sfx: r.kind === 'world' && store.character?.job_key });
   guardFx = false;
   fxPrev = cur; fxLog = all.length ? all[all.length - 1].id : fxLog;
 }

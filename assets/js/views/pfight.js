@@ -57,7 +57,7 @@ async function refresh() {
 }
 function inkAfter(before, logN, act) {
   const myName = `${store.character?.character_name} · `;
-  if (before && snap && (snap.status === 'fight' || ended())) fightFx(el, before, fxOf(snap), { me: store.character?.owner_id, style: myWeaponStyle(), others: true, selfHeal: true, guard: act === 'guard', item: act === 'item',
+  if (before && snap && (snap.status === 'fight' || ended())) fightFx(el, before, fxOf(snap), { me: store.character?.owner_id, style: myWeaponStyle(), others: true, selfHeal: true, guard: act === 'guard', item: act === 'item', sfx: store.character?.job_key,
     crit: (snap.log || []).slice(logN).some(l => l.startsWith(myName) && /치명/.test(l)) });
 }
 const fxOf = s => s && { boss: s.hp, mem: Object.fromEntries((s.members || []).map(m => [m.id, { hp: m.health, sp: m.sp, dmg: m.dmg, heal: m.heal, out: !!m.out }])) };
