@@ -1275,7 +1275,7 @@ function tone(freq, dur, vol = 0.1, type = 'sine', at = 0, glide) {
   envGain(g, t0, vol, Math.min(0.012, dur / 4), dur); o.connect(g); g.connect(toBus || sfxBus); o.start(t0); o.stop(t0 + dur + 0.05);
 }
 const seq = (notes, step, dur, vol, type = 'sine') => notes.forEach((f, i) => tone(f, dur, vol, type, i * step));
-const CLIPS = ['hit1', 'hit2', 'hit3', 'slash', 'magic', 'arrow'], CLIP_VOL = 0.28, clipBuf = {}, clipLoad = {};
+const CLIPS = ['hit1', 'hit2', 'hit3', 'slash', 'magic', 'arrow'], CLIP_VOL = 0.18, clipBuf = {}, clipLoad = {};
 function loadClip(k) {
   if (clipBuf[k]) return Promise.resolve(clipBuf[k]);
   if (!clipLoad[k]) clipLoad[k] = fetch(`assets/audio/sfx/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
