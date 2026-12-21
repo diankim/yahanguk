@@ -2872,7 +2872,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 @keyframes hx-spin { to { transform: rotate(360deg); } }
 .sea-wrap { display: grid; gap: 4px; justify-items: center; margin-top: 6px; }
 .sea-map { width: min(100%, 320px); height: auto; display: block; overflow: visible; }
-.sea-map > :not(.dh-cell):not(.du-cell) { pointer-events: none; }
+.sea-map > :not(.dh-cell):not(.du-cell):not(.mb-cell) { pointer-events: none; }
 .sea-wrap .mk-hint { text-align: center; margin: 0; max-width: 320px; }
 .dh-cell { stroke: var(--line); stroke-width: 1.5; }
 .dh-cell.sea { fill: color-mix(in srgb, var(--mp) 14%, var(--bg)); }
