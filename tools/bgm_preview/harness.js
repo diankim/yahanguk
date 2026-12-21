@@ -8,7 +8,7 @@ window.renderRegion = async (territory, battle, seconds, sr = 32000) => {
   window.AudioContext = function () { return off; };
   ctx = null; ensureCtx(); sound.bgm = 0.4; sound.bgmOn = true; applyVolumes(); bgmBus.gain.value = 0.32;
   const fk = territory.includes(':') ? territory : null;
-  scene.territory = fk ? 'capital' : territory; scene.fight = fk; scene.battle = battle; scene.safe = false; env.phase = 'noon';
+  scene.territory = fk ? 'capital' : territory; scene.fight = fk && !fk.startsWith('festival:') ? fk : null; scene.fest = fk && fk.startsWith('festival:') ? fk : null; scene.battle = battle; scene.safe = false; env.phase = 'noon';
   const p = profile(battle), key = fk ? 'fight:' + fk : territory + ':' + p.mode + ':' + (battle ? 'battle' : 'field');
   await Promise.all(insOf(p).map(loadIns));
   song = p.score ? buildScore(p.score) : makeSong(p, key, 0); barNo = 0; loopNo = 0;
