@@ -1275,7 +1275,7 @@ function tone(freq, dur, vol = 0.1, type = 'sine', at = 0, glide) {
   envGain(g, t0, vol, Math.min(0.012, dur / 4), dur); o.connect(g); g.connect(toBus || sfxBus); o.start(t0); o.stop(t0 + dur + 0.05);
 }
 const seq = (notes, step, dur, vol, type = 'sine') => notes.forEach((f, i) => tone(f, dur, vol, type, i * step));
-const CLIPS = ['hit1', 'hit2', 'hit3', 'slash', 'magic'], CLIP_VOL = 0.42, clipBuf = {}, clipLoad = {};
+const CLIPS = ['hit1', 'hit2', 'hit3', 'slash', 'magic', 'arrow'], CLIP_VOL = 0.42, clipBuf = {}, clipLoad = {};
 function loadClip(k) {
   if (clipBuf[k]) return Promise.resolve(clipBuf[k]);
   if (!clipLoad[k]) clipLoad[k] = fetch(`assets/audio/sfx/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
@@ -1288,7 +1288,8 @@ function clip(k, at = 0, vol = 1) {
   src.connect(g); g.connect(toBus || sfxBus); src.start(now() + at); return true;
 }
 const BLADE_JOBS = new Set(['artificer', 'analyst', 'spearman', 'bloodknight']), MAGIC_JOBS = new Set(['exorcist', 'sealmaster', 'medic', 'formation']);
-export const hitSfx = (job, crit) => MAGIC_JOBS.has(job) ? (crit ? 'magic_crit' : 'magic') : BLADE_JOBS.has(job) ? (crit ? 'slash_crit' : 'slash') : crit ? 'crit' : 'hit';
+const ARROW_JOBS = new Set(['scout', 'tamer']);
+export const hitSfx = (job, crit) => MAGIC_JOBS.has(job) ? (crit ? 'magic_crit' : 'magic') : BLADE_JOBS.has(job) ? (crit ? 'slash_crit' : 'slash') : ARROW_JOBS.has(job) ? (crit ? 'arrow_crit' : 'arrow') : crit ? 'crit' : 'hit';
 let hitBus = null;
 function hbus() {
   if (toBus) return toBus;
@@ -1334,6 +1335,8 @@ const SFX = {
   hurt: () => { sN(0, 0.5, 'lowpass', 2400, 0.03); sN(0.002, 0.95, 'bandpass', 330, 0.16, 1, 210); sT(0.002, 0.8, 150, 52, 0.18); sN(0.05, 0.25, 'bandpass', 900, 0.09, 1.5); },
   guard: () => { sN(0, 0.7, 'highpass', 4200, 0.02); [[820, 0.22], [1310, 0.16], [2050, 0.12], [3110, 0.08]].forEach(([f, v]) => sT(0.003, v, f, f * 0.99, 0.34, 'triangle')); sN(0.002, 0.45, 'bandpass', 700, 0.08, 1.2); },
   slash: () => { if (clip('slash')) return; sN(0, 0.45, 'bandpass', 7000, 0.11, 0.9, 2600, 0.05); sN(0, 0.2, 'highpass', 9000, 0.1, 0.7, null, 0.04); thump(0.11, 0.9); sT(0.12, 0.14, 3200, 3150, 0.22, 'triangle'); sT(0.12, 0.08, 5100, 5050, 0.18); },
+  arrow: () => { if (!clip('arrow')) { SFX.hit(); return; } clip(Math.random() < 0.5 ? 'hit1' : 'hit2', 0.14, 0.85); },
+  arrow_crit: () => { if (!clip('arrow', 0, 1.05)) { SFX.crit(); return; } clip('hit3', 0.14, 1); },
   slash_crit: () => { if (!clip('slash', 0, 1.1)) SFX.slash(); clip('hit3', 0.2, 0.8); },
   magic_crit: () => { if (!clip('magic', 0, 1.1)) { SFX.magic(); return; } clip('hit3', 0.22, 0.95); },
   magic: () => { if (clip('magic')) { clip('hit2', 0.22, 0.75); return; } sN(0, 0.35, 'bandpass', 6500, 0.05, 1.5); sN(0.004, 0.55, 'bandpass', 780, 0.14, 1.1, 500); sT(0.004, 0.45, 260, 120, 0.14); sparkle(0.01, 26, 0.55); sT(0.03, 0.06, 1568, 1568, 0.5); sT(0.03, 0.045, 2349, 2349, 0.45); },
@@ -1376,7 +1379,7 @@ export function armAlarm(kind, name, at) {
   if (!t || left <= 0 || left > 2 ** 31 - 1) return;
   armed.set(id, { at: t, timer: setTimeout(() => { armed.delete(id); playAlarm(kind, id + ':' + t); }, left + 300) });
 }
-export const SFX_SAMPLES = [['confirm', '확인'], ['pick', '행동 고름'], ['find', '발견'], ['hit', '타격'], ['slash', '칼'], ['magic', '술법'], ['crit', '치명타'], ['coin', '거래'], ['craft', '제작'], ['travel', '출발'], ['reward', '보상'], ['error', '오류']];
+export const SFX_SAMPLES = [['confirm', '확인'], ['pick', '행동 고름'], ['find', '발견'], ['hit', '타격'], ['arrow', '화살'], ['slash', '칼'], ['magic', '술법'], ['crit', '치명타'], ['coin', '거래'], ['craft', '제작'], ['travel', '출발'], ['reward', '보상'], ['error', '오류']];
 
 function paintWn() {
   if (!ctx || !wnLow) return;
