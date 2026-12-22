@@ -12,9 +12,24 @@ function showTip(t) {
 export function hideTip() { clearTimeout(tipTimer); if (tipEl) tipEl.hidden = true; }
 export function bindTips(root) {
   if (!root || root.dataset.tips) return; root.dataset.tips = '1';
-  root.addEventListener('mouseover', e => { const t = e.target.closest?.('[data-tip]'); if (t && root.contains(t)) showTip(t); });
-  root.addEventListener('mouseout', e => { const t = e.target.closest?.('[data-tip]'); if (t && !t.contains(e.relatedTarget)) hideTip(); });
-  root.addEventListener('click', e => { const t = e.target.closest?.('[data-tip]'); if (!t) return; if (!t.matches('button, input, select, summary, label')) { e.stopPropagation(); e.preventDefault(); } showTip(t); clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, Math.min(7000, 1800 + (t.dataset.tip || '').length * 25)); }, true);
+  root.addEventListener('mouseout', e => { if (touch) return; const t = e.target.closest?.('[data-tip]'); if (t && !t.contains(e.relatedTarget)) hideTip(); });
+  const hold = t => { showTip(t); clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, Math.min(7000, 1800 + (t.dataset.tip || '').length * 25)); };
+  let touch = false, press = 0, sx = 0, sy = 0, held = null;
+  root.addEventListener('pointerdown', e => {
+    touch = e.pointerType === 'touch'; clearTimeout(press); held = null;
+    const t = touch && e.target.closest?.('[data-tip]'); if (!t) return;
+    sx = e.clientX; sy = e.clientY; press = setTimeout(() => { held = t; hold(t); }, 450);
+  }, true);
+  root.addEventListener('mouseover', e => { if (touch) return; const t = e.target.closest?.('[data-tip]'); if (t && root.contains(t)) showTip(t); });
+  root.addEventListener('pointermove', e => { if (press && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) clearTimeout(press); }, true);
+  ['pointerup', 'pointercancel'].forEach(k => root.addEventListener(k, () => clearTimeout(press), true));
+  root.addEventListener('contextmenu', e => { if (touch && e.target.closest?.('[data-tip]')) e.preventDefault(); }, true);
+  root.addEventListener('click', e => {
+    const t = e.target.closest?.('[data-tip]'); if (!t) return;
+    if (touch) { if (held) { e.stopPropagation(); e.preventDefault(); held = null; return; } if (!t.matches('.help-q, [data-tip-tap]')) return; }
+    if (!t.matches('button, input, select, summary, label')) { e.stopPropagation(); e.preventDefault(); }
+    hold(t);
+  }, true);
   window.addEventListener('scroll', hideTip, { passive: true, capture: true });
 }
 export const helpQ = (text, label = '안내') => `<i class="help-q" role="img" tabindex="0" aria-label="${esc(label)}" data-tip="${esc(text)}">?</i>`;
