@@ -91,7 +91,7 @@ export function fightFx(root, a, b, o = {}) {
   if (!root || !a || !b) return;
   const boss = root.querySelector('.raid-boss'), pic = boss?.querySelector('.pf-bosspic'), bl = overlay(pic || boss);
   const me = o.me, ma = a.mem[me], mb = b.mem[me];
-  const mine = ma && mb ? Math.max(0, (mb.dmg || 0) - (ma.dmg || 0)) : 0;
+  const mine = Math.max(ma && mb ? Math.max(0, (mb.dmg || 0) - (ma.dmg || 0)) : 0, o.dealt || 0);
   const drop = Math.max(0, (a.boss || 0) - (b.boss || 0));
   const style = o.style === 'ranged' ? 'arrow' : o.style === 'magic' ? 'burst' : 'slash';
   if (mine > 0 && o.sfx) window.dispatchEvent(new CustomEvent('yh-sfx', { detail: hitSfx(o.sfx, !!o.crit) }));
