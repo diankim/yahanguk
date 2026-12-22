@@ -19,7 +19,7 @@ export function bindTips(root) {
   root.addEventListener('pointerdown', e => {
     touch = e.pointerType === 'touch'; clearTimeout(press); held = null;
     const hit = touch && pressed(e.target); if (!hit) return;
-    sx = e.clientX; sy = e.clientY; press = setTimeout(() => { held = hit[0]; hold(...hit); }, 450);
+    sx = e.clientX; sy = e.clientY; press = setTimeout(() => { let h = hit; if (!h[0].isConnected) { const at = document.elementFromPoint(sx, sy); h = at && pressed(at); if (!h) return; } held = h[0]; hold(...h); }, 450);
   }, true);
   root.addEventListener('mouseover', e => { if (touch) return; const t = e.target.closest?.('[data-tip]'); if (t && root.contains(t)) showTip(t); });
   root.addEventListener('pointermove', e => { if (press && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) clearTimeout(press); }, true);
@@ -28,7 +28,7 @@ export function bindTips(root) {
   root.addEventListener('click', e => {
     if (touch && held) { e.stopPropagation(); e.preventDefault(); held = null; return; }
     const t = e.target.closest?.('[data-tip]'); if (!t) return;
-    if (touch && !t.matches('.help-q, [data-tip-tap]')) return;
+    if (touch && !t.matches('.help-q, .wr-tq, [data-tip-tap]')) return;
     if (!t.matches('button, input, select, summary, label')) { e.stopPropagation(); e.preventDefault(); }
     hold(t);
   }, true);
