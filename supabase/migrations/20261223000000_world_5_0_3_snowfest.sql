@@ -106,4 +106,4 @@ begin
   execute replace(d, o, o || E'\n  delete from public.world_snowfest_days where owner_id = p_uid;');
 end $$;
 
-update public.world_app_meta set value = '20261222000000' where key = 'db_version';
+update public.world_app_meta set value = '20261223000000' where key = 'db_version';
