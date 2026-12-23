@@ -42,11 +42,11 @@ async function draw(heavy = false, tick = false) {
     const me = store.character.owner_id, pt = p?.party, isLeader = pt?.leader_id === me;
     const incoming = (p?.invites || []).filter(i => i.incoming), outgoing = (p?.invites || []).filter(i => !i.incoming);
     const member = m => `<li>${face(m.owner_id, m.profile, 36, m.character_name)}<div><b>${cardName(m.owner_id, m.character_name)}${sealMark(m.profile?.seal)}${gmBadge(m.owner_id)} ${m.role === 'leader' ? `<span class="pt-lead">${icon('crown', 13)}파티장</span>` : ''}${m.owner_id === me ? chip('나') : ''}</b>
-        <small>Lv.${m.level} · ${esc(nameOf(m.job_key))} · ${esc(m.location)} · 체력 ${m.health}${m.away ? ' · 원정 중' : ''}${m.in_combat ? ' · 전투 중' : ''}</small></div>
+        <small>Lv.${m.level} · ${esc(nameOf(m.job_key))} · ${esc(m.location)} · 체력 ${m.health}${m.away ? ' · 원정 중' : m.sailing ? ` · ${esc(m.sailing)}(으)로 항해 중` : m.traveling ? ` · ${esc(m.traveling)}(으)로 이동 중` : ''}${m.in_combat ? ' · 전투 중' : ''}</small></div>
         ${m.downed ? (m.owner_id !== me ? `<button class="btn small primary" data-here="구조" data-rescue="${esc(m.owner_id)}">구조</button>` : chip('전투불능', 'bad')) : ''}
         ${isLeader && m.owner_id !== me ? `<div class="btn-row pt-lead-acts"><button class="btn small" data-promote="${esc(m.owner_id)}" data-nm="${esc(m.character_name)}">${icon('crown', 14)}<span>파티장 넘기기</span></button><button class="btn small" data-kick="${esc(m.owner_id)}" data-nm="${esc(m.character_name)}">${icon('close', 14)}<span>내보내기</span></button></div>` : ''}</li>`;
     const canInvite = !pt || isLeader, memberIds = new Set((p?.members || []).map(m => m.owner_id));
-    const fState = f => f.is_dead ? '숨을 거둠' : f.downed ? '전투불능' : f.in_combat ? '전투 중' : f.away ? '원정 중' : f.traveling ? '이동 중' : '';
+    const fState = f => f.is_dead ? '숨을 거둠' : f.downed ? '전투불능' : f.in_combat ? '전투 중' : f.away ? '원정 중' : f.sailing ? '항해 중' : f.traveling ? '이동 중' : '';
     const friendsPanel = fr ? fpanel('pt-friends', '친구', `
       ${(fr.incoming || []).length ? `<h3 class="sub-h">받은 친구 신청 ${fr.incoming.length}</h3><ul class="people cards">${fr.incoming.map(f => `<li>${face(f.owner_id, f.profile, 34, f.character_name)}<div><b>${cardName(f.owner_id, f.character_name)}${sealMark(f.profile?.seal)}${gmBadge(f.owner_id)}</b><small>Lv.${f.level} · ${esc(nameOf(f.job_key))}</small></div>
           <div class="btn-row"><button class="btn small primary" data-fr-acc="${esc(f.owner_id)}">수락</button><button class="btn small" data-fr-dec="${esc(f.owner_id)}">거절</button></div></li>`).join('')}</ul>` : ''}
