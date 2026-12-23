@@ -29,17 +29,17 @@ export function openSnowfest() {
       const box = ctx.box;
       if (!v) { box.innerHTML = '<p class="muted">불러오지 못했습니다.</p>'; return; }
       const ru = v.rules || SF;
-      let act = '';
-      if (v.status === 'soon') act = `<p class="hint">${icon('lantern', 14)} ${esc(ru.start.slice(5).replace('-', '월 '))}일부터 장식을 달 수 있습니다.</p>`;
-      else if (v.status === 'done') act = `<p class="hint">${esc(ru.name)}이(가) 끝났습니다.</p>`;
-      else if (v.done) act = `<p class="hint ok">${icon('lantern', 14)} 오늘 장식을 달았습니다. 내일 다시 달 수 있습니다.</p>`;
-      else if (!v.here) act = `<p class="hint">${icon('pin', 14)} ${esc(ru.place)}에 가면 ${esc(ru.tree)}에 장식을 달 수 있습니다.</p>`;
-      else act = `<div class="btn-row"><button class="btn primary" data-snowfest-hang data-here="장식 달기">${icon('lantern', 16)}<span>장식 달기</span></button></div>`;
+      let btn = '';
+      if (v.status === 'soon') btn = `<p class="hint">${icon('lantern', 14)} ${esc(ru.start.slice(5).replace('-', '월 '))}일부터 장식을 달 수 있습니다.</p>`;
+      else if (v.status === 'done') btn = `<p class="hint">${esc(ru.name)}이(가) 끝났습니다.</p>`;
+      else if (v.done) btn = `<p class="hint ok">${icon('lantern', 14)} 오늘 장식을 달았습니다. 내일 다시 달 수 있습니다.</p>`;
+      else if (!v.here) btn = `<p class="hint">${icon('pin', 14)} ${esc(ru.place)}에 가면 ${esc(ru.tree)}에 장식을 달 수 있습니다.</p>`;
+      else btn = `<div class="btn-row"><button class="btn primary" data-snowfest-hang data-here="장식 달기">${icon('lantern', 16)}<span>장식 달기</span></button></div>`;
       box.innerHTML = `<p class="desc"><b>${esc(ru.name)}(${esc(ru.hanja)})</b> · ${esc(ru.place)} ${esc(ru.tree)} · ${esc(ru.start.slice(5).replace('-', '월 '))}일 ~ ${esc(ru.end.slice(5).replace('-', '월 '))}일 · 오늘 장식을 단 이 ${v.count || 0}명</p>
         <p class="muted small">${esc(ru.intro)}</p>
         <ul class="snowfest-rw">${(ru.rewards || []).map(r => rewardLine(v, r)).join('')}</ul>
         <p class="muted small">내가 단 장식 ${v.n}개 · 하루 한 번 (한국 시각 0시에 새로) · 보상은 거래할 수 없습니다.</p>
-        ${act}
+        ${btn}
         <details class="snowfest-lore"><summary>${esc(ru.name)}의 유래</summary>${(ru.lore || []).map(t => `<p>${esc(t)}</p>`).join('')}</details>`;
       $$('[data-snowfest-hang]', box).forEach(b => b.onclick = () => guard(b, async () => {
         const r = await act('world_snowfest_hang');
