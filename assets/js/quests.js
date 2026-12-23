@@ -206,7 +206,7 @@ const HERE_KINDS = new Set(['win', 'gather', 'fish', 'search', 'clue']);
 const setOf = a => (a || []).length ? new Set(a) : null;
 function watchOf(b) {
   const res = [], give = new Set();
-  const add = (k, regs, t) => res.push({ k, re: TASK_ACTS[k] || CHANGES.boardOther, regs: HERE_KINDS.has(k) ? setOf(regs) : null, mn: setOf(t?.mn), items: setOf(t?.items), left: t ? t.n - t.cur : 0, src: t || null });
+  const add = (k, regs, t) => res.push({ k, re: TASK_ACTS[k] || CHANGES.boardOther, regs: HERE_KINDS.has(k) ? setOf(regs) : null, mn: setOf(t?.mn), items: setOf(t?.items), f: setOf(t?.f), left: t ? t.n - t.cur : 0, src: t || null });
   for (const q of [...(b.active || []), ...(b.faction && !b.faction.locked ? [b.faction] : [])]) {
     for (const t of q.tasks || []) if (t.cur < t.n) add(t.t, t.regions, t);
     for (const g of q.give || []) give.add(g.item_id);
@@ -219,7 +219,7 @@ const gotIds = data => [data.item_id, ...Object.keys(data.extra || {})].map(base
 const won = (name, data) => name === 'world_battle_action' && data?.ended === 'victory';
 const FISHING = name => TASK_ACTS.fish.test(name);
 function counts(t, name, data) {
-  if (FISHING(name)) return t.k !== 'fish' || !!data?.caught;
+  if (FISHING(name)) return t.k !== 'fish' || (!!data?.caught && (!t.f || t.f.has(baseOf(data.fish))));
   if (name === 'world_battle_action') return t.k !== 'win' || (won(name, data) && (!t.mn || t.mn.has(data?.result?.monster)));
   if (hit('boardSearch', name) && t.k === 'clue') return data?.outcome === 'clue';
   if (GATHERS.has(name) && t.k === 'gather' && t.items && data?.item_id) return gotIds(data).some(id => t.items.has(id));
