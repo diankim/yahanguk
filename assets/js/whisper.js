@@ -92,7 +92,19 @@ export function onWhisper(m) {
     toast(`귓속말 · ${m.sender_name || '조사원'}: ${String(m.content || '').slice(0, 40)}`);
   }
   if (m.sender_id !== me && (!m.created_at || Date.now() - new Date(m.created_at) < 120000) && !(open && document.hasFocus())) playAlarm('whisper', 'w:' + m.id);
-  if (!whOut || isPopWin()) refreshSoon();
+  if (!whOut || isPopWin()) { if (!bumpThread(m, partner, open)) refreshSoon(); }
+}
+function bumpThread(m, partner, open) {
+  const t = threads.find(x => x.partner_id === partner);
+  if (!t) return false;
+  const me = store.user?.id;
+  t.last_at = m.created_at || new Date().toISOString(); t.last_text = String(m.content || ''); t.last_mine = m.sender_id === me;
+  if (m.sender_id !== me && !open) { t.unread = (t.unread || 0) + 1; unreadTotal += 1; }
+  threads = [t, ...threads.filter(x => x !== t)];
+  paintDot();
+  if (box?.isConnected) drawList();
+  if (isPopWin()) try { wbc?.postMessage({ t: 'wh-unread', uid: store.user?.id, n: unreadTotal }); } catch {}
+  return true;
 }
 
 let pageHost = null;
@@ -232,8 +244,12 @@ async function reloadMsgs(t) {
     if (!error && cur === t) { msgs = mergeMsgs(data, msgs); drawMsgs(); drawList(); }
   } catch {}
 }
+const readAt = new Map(), readTimer = new Map();
 async function markRead(id) {
   const t = threads.find(x => x.partner_id === id);
   if (t && t.unread > 0) { unreadTotal = Math.max(0, unreadTotal - t.unread); t.unread = 0; paintDot(); drawList(); if (isPopWin()) try { wbc?.postMessage({ t: 'wh-unread', uid: store.user?.id, n: unreadTotal }); } catch {} }
+  const wait = 5000 - (Date.now() - (readAt.get(id) || 0));
+  if (wait > 0) { if (!readTimer.has(id)) readTimer.set(id, setTimeout(() => { readTimer.delete(id); markRead(id); }, wait)); return; }
+  readAt.set(id, Date.now());
   try { await rpc('world_whisper_mark_read', { p_partner: id }); } catch {}
 }
