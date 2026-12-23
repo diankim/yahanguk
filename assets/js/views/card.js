@@ -34,11 +34,11 @@ async function draw(box, id) {
     const canBond = !c.mine && !c.is_dead && c.relation === 'friends' && !mine && !bondSnap()?.outgoing && !pub;
     const p = profileOf(c.owner_id, c.profile);
     const state = c.is_dead ? chip('숨을 거둠', 'bad') : c.downed ? chip('전투불능', 'bad') : c.in_combat ? chip('전투 중', 'warn')
-      : c.away ? chip('원정 중', 'accent') : c.traveling ? chip('이동 중', 'accent') : chip('활동 중', 'ok');
+      : c.away ? chip('원정 중', 'accent') : c.sailing ? chip('항해 중', 'accent') : c.traveling ? chip('이동 중', 'accent') : chip('활동 중', 'ok');
     const yoChip = c.yohwa === 'frenzy' ? chip('요괴화', 'bad') : c.yohwa === '3' ? chip('반요 · 요화 3단계', 'warn') : '';
     const rel = c.relation || 'none';
     const me = store.character || {};
-    const sparWhy = !c.same_place ? '같은 곳에 있어야 함' : c.downed ? '상대 전투불능' : c.away ? '상대 원정 중' : c.traveling ? '상대 이동 중' : c.in_combat ? '상대 전투 중'
+    const sparWhy = !c.same_place ? '같은 곳에 있어야 함' : c.downed ? '상대 전투불능' : c.away ? '상대 원정 중' : c.sailing ? '상대 항해 중' : c.traveling ? '상대 이동 중' : c.in_combat ? '상대 전투 중'
       : me.downed_at ? '내가 전투불능' : me.travel_destination ? '내가 이동 중' : '';
     const canInvite = !c.mine && !c.same_party && !c.is_dead && (!c.my_party_role || c.my_party_role === 'leader');
     const inviteWhy = !c.mine && !c.same_party && !c.is_dead && c.my_party_role && c.my_party_role !== 'leader' ? PARTY.onlyLeader : '';

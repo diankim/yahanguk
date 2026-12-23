@@ -42,7 +42,7 @@ const CAT = GAMEDATA.names.gather;
 const DEPTH = ['초입', '권역', '구역', '깊은 곳', '가장 깊은 곳'];
 
 let el, off = [], snap = null, timer = null, busy = false, peopleTimer = null, peopleKey = '';
-const peopleKeyOf = (r, p) => JSON.stringify([(r || []).map(x => x.owner_id || x.character_name).sort(), (p?.members || []).map(m => [m.owner_id, m.location, !!m.downed, !!m.in_combat, !!m.expedition])]);
+const peopleKeyOf = (r, p) => JSON.stringify([(r || []).map(x => x.owner_id || x.character_name).sort(), (p?.members || []).map(m => [m.owner_id, m.location, !!m.downed, !!m.in_combat, !!m.expedition, m.sailing || ''])]);
 let noPartySeen = 0;
 function partyRead(maxAge) {
   return load('world_party_overview', undefined, { maxAge }).then(p => { noPartySeen = p?.party ? 0 : Date.now(); return p; }, () => undefined);
@@ -188,9 +188,9 @@ function partyHtml(p, s) {
   if (!p?.party || (p.members || []).length < 2) return '';
   const me = store.character.owner_id, here = store.character.location;
   const mates = p.members.filter(m => m.owner_id !== me);
-  const isNear = m => m.location === here && !m.traveling;
+  const isNear = m => m.location === here && !m.traveling && !m.sailing;
   const near = mates.filter(m => isNear(m) && !m.downed).length;
-  const state = m => m.downed ? '<b class="bad">전투불능</b>' : m.expedition ? `원정 중 · ${fmt.remain(new Date(m.expedition.ends_at) - Date.now())} 남음` : m.traveling ? `${esc(m.traveling)}(으)로 이동 중` : m.in_combat ? '전투 중' : '';
+  const state = m => m.downed ? '<b class="bad">전투불능</b>' : m.expedition ? `원정 중 · ${fmt.remain(new Date(m.expedition.ends_at) - Date.now())} 남음` : m.sailing ? `${esc(m.sailing)}(으)로 항해 중` : m.traveling ? `${esc(m.traveling)}(으)로 이동 중` : m.in_combat ? '전투 중' : '';
   const row = m => `<li class="${isNear(m) ? 'near' : ''}"><span class="fdot" style="--fc:${factionColor(m.major_faction_id)}"></span>
       <b>${cardName(m.owner_id, m.character_name)}</b>${m.role === 'leader' ? `<span class="pt-lead">${icon('crown', 12)}파티장</span>` : ''}${mtChip(m, isNear(m))}
       <small>${esc(m.location || '')}${isNear(m) ? ' (같은 곳)' : ''}${state(m) ? ' · ' + state(m) : ''}</small>
@@ -217,7 +217,7 @@ let fieldY = null, fieldH = 0;
 function drawBattle(pty) {
   if (store.hud?.fight?.kind === 'pfight' && store.hud.fight.id) { window.yahangGo('pfight', store.hud.fight.id); return; }
   const me = store.character.owner_id, here = store.character.location;
-  const near = (pty?.party ? pty.members || [] : []).filter(m => m.owner_id !== me && m.location === here && !m.downed && !m.expedition && !m.in_combat).length;
+  const near = (pty?.party ? pty.members || [] : []).filter(m => m.owner_id !== me && m.location === here && !m.downed && !m.expedition && !m.in_combat && !m.sailing).length;
   const entering = !$('#battle-box', el);
   if (fieldY == null && entering) { fieldY = window.scrollY; fieldH = el.offsetHeight; }
   el.style.minHeight = '';
