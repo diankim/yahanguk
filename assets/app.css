@@ -6962,3 +6962,4 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
   .fwin.fw-edit > .fw-bar { opacity: 0; pointer-events: none; transition: opacity .12s; }
   .fwin.fw-edit:hover > .fw-bar, .fwin.fw-edit > .fw-bar:active { opacity: 1; pointer-events: auto; }
 }
+body.fight-free .col-drag, body.fight-free .row-drag, body.fight-free .edge-drag { display: none !important; }
