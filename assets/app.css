@@ -6940,7 +6940,7 @@ input, textarea, select, [contenteditable], [contenteditable] * { -webkit-user-s
   .fw-map { position: relative; }
   .fw-map.fw-edit { outline: 2px dashed var(--gold); outline-offset: 4px; }
   .fw-mapbar { left: 0; right: auto; min-width: 280px; bottom: auto; top: calc(100% + 6px); border: var(--bw, 1px) solid var(--gold); border-radius: 6px; z-index: 70; }
-  body.fight-free .raid-wrap.gw-wrap.map.playing .mk-duo.top > .gw-side.fwin > .gw-band { height: auto !important; min-height: 0 !important; }
+  body.fight-free .raid-wrap.gw-wrap.map.playing .mk-duo.top > .gw-side.fwin > .gw-band { height: var(--fw-band-h, 136px) !important; min-height: 0 !important; overflow-y: auto !important; scrollbar-width: thin; }
   .fw-name { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-weight: 700; }
   .fw-size { display: flex; gap: 2px; }
   .fw-size button { padding: 1px 6px; border: var(--bw, 1px) solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: calc(11px * var(--fz, 1)); cursor: pointer; white-space: nowrap; }

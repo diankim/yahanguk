@@ -51,6 +51,7 @@ function setBox(el, p, x, y, w) {
   el.style.top = Math.round(Math.max(editing ? 34 : 0, Math.min(innerHeight - Math.min(r.height || 30, innerHeight), y))) + 'px';
 }
 let zTop = 50, pinned = null;
+const hMax = {};
 function pinW(k) { pinned = k; document.querySelectorAll('.fw-pin').forEach(x => x.classList.remove('fw-pin')); const el = k === 'map' ? MAP_SEL() : PANELS.find(x => x.k === k)?.sel(); if (el) { el.classList.add('fw-pin'); el.style.zIndex = String(++zTop); } }
 const COL_W = 260;
 const COLS = k => k === 'vit';
@@ -103,13 +104,14 @@ export function fightWinAfter() {
   for (const [pn, el] of auto.sort((a, b) => b[0].map - a[0].map)) {
     const p = st.p[pn.k], z = ZOOM[p.s] || 1;
     setBox(el, p, left, 0, w / z);
-    const h = el.getBoundingClientRect().height;
+    const hk = pn.k + ':' + (p.s || 'm') + ':' + Math.round(w) + ':' + innerHeight, h0 = el.getBoundingClientRect().height;
+    const h = hMax[hk] = Math.max(hMax[hk] || 0, h0);
     y -= h; el.style.top = Math.round(Math.max(0, y)) + 'px'; y -= 4;
   }
 }
 export function mapRoom() {
   if (!st || !document.body.classList.contains('fight-free')) return 0;
-  return PANELS.filter(pn => pn.map && st.p[pn.k]?.auto).reduce((a, pn) => { const e = pn.sel(); return a + (e ? e.getBoundingClientRect().height + 4 : 0); }, 6);
+  return PANELS.filter(pn => pn.map && st.p[pn.k]?.auto).reduce((a, pn) => { const e = pn.sel(); if (!e) return a; const c = Object.keys(hMax).filter(k => k.startsWith(pn.k + ':' + (st.p[pn.k].s || 'm') + ':') && k.endsWith(':' + innerHeight)).reduce((m, k) => Math.max(m, hMax[k]), 0); return a + Math.max(c, e.getBoundingClientRect().height) + 4; }, 6);
 }
 
 function others(me) { return PANELS.map(pn => pn.sel()).filter(e => e && e !== me && e.classList.contains('fwin')).map(e => e.getBoundingClientRect()); }
