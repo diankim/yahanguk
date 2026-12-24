@@ -9,7 +9,7 @@ async function notes() {
   if (error) throw error;
   cache = data || []; cacheAt = Date.now(); return cache;
 }
-const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/#패치노트:([0-9][0-9.@-]{2,15})/g, (_, id) => `<button type="button" class="patch-link" data-post="${id}">${icon('scroll', 12)}패치노트 ${id}</button>`);
 function bodyHtml(t) {
   const out = []; let list = null, kind = 'ul', start = 1;
   const flush = () => { if (list) { out.push(kind === 'ol' ? `<ol start="${start}">${list.join('')}</ol>` : `<ul>${list.join('')}</ul>`); list = null; } };
