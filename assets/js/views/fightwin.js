@@ -15,8 +15,22 @@ const PANELS = [
   { k: 'chat', sel: () => document.querySelector('body.fight-full:not(.chat-out) #chat-col'), bg: 1 },
   { k: 'myfx', sel: () => W()?.querySelector('.raid-act .raid-me .raid-mine'), sub: 1 },
   { k: 'bossfx', sel: () => W()?.querySelector('.raid-boss .raid-bfx'), sub: 1 },
-  { k: 'out', sel: () => { const e = W()?.querySelector('.raid-act #raid-out'); return e && (e.getClientRects().length || e.classList.contains('fwin')) ? e : null; }, sub: 1 },
+  { k: 'out', sel: () => W()?.querySelector('.raid-act #raid-out'), sub: 1 },
+
 ];
+const GHOST = { time: 1, out: 1, myfx: 1, bossfx: 1 };
+const ghosts = {};
+function ghostEl(k) {
+  let g = ghosts[k];
+  if (g && g.isConnected) return g;
+  g = ghosts[k] = document.createElement('div'); g.className = 'fw-ghost fw-g-' + k; g.dataset.gk = k;
+  g.innerHTML = `<span class="fw-gtag">${esc(FIGHT_WIN.ghost)}</span>${FIGHT_WIN.ghostBody[k] || esc(FIGHT_WIN.names[k])}`;
+  (W() || document.body).appendChild(g); return g;
+}
+function dropGhosts() { for (const k in ghosts) { ghosts[k]?.remove(); delete ghosts[k]; } }
+const EMPTY = { myfx: e => !e.querySelector('.rm-fx > *'), bossfx: e => !e.children.length };
+for (const pn of PANELS) if (GHOST[pn.k]) { const s0 = pn.sel; pn.sel = () => { const e = s0(); if (e && (e.getClientRects().length || e.classList.contains('fwin')) && !(editing && EMPTY[pn.k]?.(e))) { ghosts[pn.k]?.remove(); return e; } return editing ? ghostEl(pn.k) : null; }; }
+
 const MAP_SEL = () => { const r = W()?.querySelector('.raid-boss .raid-ring'); if (r) return r; const m = W()?.querySelector('.raid-boss .mk-duo :is(.gg-map, .by-map, .hx-map, .sea-map, .mk-board)'); let e = m; while (e && e.parentElement && !e.parentElement.classList.contains('mk-duo')) e = e.parentElement; return e && e.parentElement ? e : null; };
 const ZOOM = { s: 0.8, m: 1, l: 1.25 };
 const MAPZ = { s: 0.8, m: 1, l: 1.15 };
@@ -34,7 +48,7 @@ function start() {
   for (const pn of PANELS) {
     const el = pn.sel(); if (!el) continue;
     const r = el.getBoundingClientRect(); if (!r.width) continue;
-    p[pn.k] = pn.map ? { auto: 1, s: 'm', bg: 0 } : { x: r.left / innerWidth, y: r.top / innerHeight, w: pn.sub ? Math.max(r.width, 200) : r.width, h: pn.k === 'chat' ? r.height : 0, s: 'm', bg: pn.bg ? 1 : 0 };
+    p[pn.k] = pn.map ? { auto: 1, s: 'm', bg: 0 } : { x: r.left / innerWidth, y: r.top / innerHeight, w: pn.k === 'out' ? Math.min(r.width, 520) : pn.sub ? Math.max(r.width, 200) : r.width, h: pn.k === 'chat' ? r.height : 0, s: 'm', bg: pn.bg ? 1 : 0 };
   }
   p.map = { dx: 0, dy: 0 };
   st = { on: 1, map: 'm', p };
@@ -107,6 +121,7 @@ function placeAll() {
     const el = pn.sel(); if (!el) continue;
     let p = st.p[pn.k];
     if (!p && pn.map) p = st.p[pn.k] = { auto: 1, s: 'm', bg: 0 };
+    if (!p && pn.sub && editing && el.classList.contains('fw-ghost')) { const d = DEF().p[pn.k]; if (d) p = st.p[pn.k] = { ...d }; }
     if (!p && pn.sub && editing) { const r = el.getBoundingClientRect(); if (r.width) { const w = pn.k === 'out' ? Math.min(r.width, 520) : Math.max(r.width, 200); p = st.p[pn.k] = { x: Math.min(r.left, innerWidth - w - 8) / innerWidth, y: r.top / innerHeight, w, h: 0, s: 'm', bg: pn.k === 'out' ? 1 : 0 }; } }
     if (!p) { unplace(el); continue; }
     if (p.auto) continue;
@@ -147,6 +162,7 @@ function bar(pn, el) {
   let b = el.querySelector(':scope > .fw-bar');
   if (!editing) { b?.remove(); el.classList.remove('fw-edit'); return; }
   el.classList.add('fw-edit');
+  if (pn.k === 'myfx' || pn.k === 'bossfx') el.dataset.fwempty = FIGHT_WIN.names[pn.k] + ' · ' + FIGHT_WIN.ghost;
   el.classList.toggle('fw-pin', pinned === pn.k);
   const p = st.p[pn.k];
   if (!b) {
@@ -207,8 +223,8 @@ function tools() {
       const a = b.dataset.fwa;
       if (a === 'one') { const d = DEF().p[pinned]; if (d && st?.p) { st.p[pinned] = { ...d, s: st.p[pinned]?.s || d.s }; saveNow(); } onChange?.(); return; }
       if (a === 'edit') { if (!st) start(); editing = true; saveNow(); }
-      else if (a === 'done') { editing = false; pinned = null; }
-      else if (a === 'reset') { editing = false; st = null; try { localStorage.removeItem(KEY); } catch { } window.dispatchEvent(new Event('yh-prefs-changed')); }
+      else if (a === 'done') { editing = false; pinned = null; dropGhosts(); }
+      else if (a === 'reset') { editing = false; dropGhosts(); st = null; try { localStorage.removeItem(KEY); } catch { } window.dispatchEvent(new Event('yh-prefs-changed')); }
       else if (a === 'map') { st.map = b.dataset.v; saveNow(); }
       onChange?.();
     });
@@ -245,7 +261,7 @@ export function fightWin(change) {
 export function fightWinLate() { if (!st || !document.body.classList.contains('fight-free')) return; fightWinAfter(); gear(); clearTimeout(mT); mT = setTimeout(fightWinMeasure, 400); }
 let mT = 0;
 export function unFightWin() {
-  editing = false;
+  editing = false; dropGhosts();
   document.querySelector('.fw-tools')?.remove();
   document.body.classList.remove('fight-free', 'fight-free-edit');
   document.querySelectorAll('.fwin').forEach(unplace);
@@ -268,7 +284,7 @@ const DEF = () => ({ on: 1, map: 'm', p: {
   party: { x: 0.008, y: 0.06, w: 300, h: 0, s: 'm', bg: 0 }, meter: { x: 0.008, y: 0.25, w: 300, h: 0, s: 'm', bg: 1 },
   vit: { x: 0.21, y: 0.78, w: 890, h: 0, s: 'm', bg: 0 }, bar: { x: 0.21, y: 0.815, w: 890, h: 0, s: 'm', bg: 0 },
   chat: { x: 0.78, y: 0.06, w: 340, h: Math.round(innerHeight * 0.92), s: 'm', bg: 1 }, map: { dx: 0, dy: 0 },
-  myfx: { x: 0.21, y: 0.74, w: 300, h: 0, s: 'm', bg: 0 }, bossfx: { x: 0.63, y: 0.12, w: 220, h: 0, s: 'm', bg: 0 },
+  myfx: { x: 0.21, y: 0.74, w: 300, h: 0, s: 'm', bg: 0 }, bossfx: { x: 0.63, y: 0.12, w: 220, h: 0, s: 'm', bg: 0 }, out: { x: 0.64, y: 0.62, w: 340, h: 0, s: 'm', bg: 1 },
 } });
 const PREV_H = { time: 20, party: 140, meter: 150, vit: 24, bar: 150, hp: 22, band: 90, myfx: 26, bossfx: 26 };
 const RKEY = 'yh-fight-win-r2';

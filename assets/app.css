@@ -7011,3 +7011,11 @@ body.fight-free .raid-wrap.playing.hud #raid-out.fwin.fwin { background: color-m
 .fwp-b.ex-gw .fwp-shape { clip-path: polygon(25% 3%, 75% 3%, 98% 50%, 75% 97%, 25% 97%, 2% 50%); border: 0; background: color-mix(in srgb, var(--gold) 30%, transparent); }
 .fwp-b.ex-shadow .fwp-shape { border-radius: 2px; }
 .fwp-b.ex-neol .fwp-shape { border-radius: 50%; }
+.fw-ghost { position: fixed; z-index: 40; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 10px; min-width: 150px; border: 2px dashed var(--muted); border-radius: 8px; background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--muted); font-size: calc(12px * var(--fz, 1)); box-sizing: border-box; }
+.fw-ghost { flex-wrap: nowrap; white-space: nowrap; padding: 3px 8px; min-height: 22px; }
+.fw-ghost small { font-size: calc(10.5px * var(--fz, 1)); opacity: .8; }
+.fw-gtag { padding: 0 6px; border-radius: 999px; background: var(--muted); color: var(--surface); font-size: calc(10px * var(--fz, 1)); font-weight: 700; }
+.fw-gchips { display: inline-flex; gap: 3px; } .fw-gchips i { width: 20px; height: 20px; border-radius: 4px; background: color-mix(in srgb, var(--muted) 45%, transparent); }
+.fw-ghost.fwin.fw-edit > :not(.fw-bar) { opacity: 1; }
+.raid-mine.fwin.fw-edit:not(:has(.rm-fx > *))::after, .raid-bfx.fwin.fw-edit:empty::after { content: attr(data-fwempty); color: var(--muted); font-size: calc(11px * var(--fz, 1)); border: 1px dashed var(--muted); border-radius: 6px; padding: 2px 8px; }
+.fw-ghost.fwin.fwin { width: max-content !important; max-width: 90vw !important; }
