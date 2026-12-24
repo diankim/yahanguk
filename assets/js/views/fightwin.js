@@ -51,7 +51,7 @@ function setBox(el, p, x, y, w) {
   el.style.top = Math.round(Math.max(editing ? 34 : 0, Math.min(innerHeight - Math.min(r.height || 30, innerHeight), y))) + 'px';
 }
 let zTop = 50, pinned = null;
-function pinW(k) { pinned = k; document.querySelectorAll('.fwin.fw-pin').forEach(x => x.classList.remove('fw-pin')); const pn = PANELS.find(x => x.k === k), el = pn?.sel(); if (el) { el.classList.add('fw-pin'); el.style.zIndex = String(++zTop); } }
+function pinW(k) { pinned = k; document.querySelectorAll('.fw-pin').forEach(x => x.classList.remove('fw-pin')); const el = k === 'map' ? MAP_SEL() : PANELS.find(x => x.k === k)?.sel(); if (el) { el.classList.add('fw-pin'); el.style.zIndex = String(++zTop); } }
 const COL_W = 260;
 const COLS = k => k === 'vit';
 function unplace(el) { el.classList.remove('fwin', 'fw-edit', 'fw-bg', 'fw-col'); ['--fw-z', '--fw-w', '--fw-h', '--hb-n'].forEach(v => el.style.removeProperty(v)); el.style.left = el.style.top = ''; el.querySelector(':scope > .fw-bar')?.remove(); }
@@ -66,13 +66,14 @@ function placeMap() {
   let b = el.querySelector(':scope > .fw-bar');
   if (!editing) { b?.remove(); el.classList.remove('fw-edit'); return; }
   el.classList.add('fw-edit');
+  el.classList.toggle('fw-pin', pinned === 'map'); if (pinned === 'map') el.style.zIndex = String(zTop); else el.style.zIndex = '';
   if (!el._fwd) {
     el._fwd = 1;
     el.addEventListener('click', e => { if (editing && el.classList.contains('fw-edit') && !e.target.closest('.fw-bar button')) { e.preventDefault(); e.stopPropagation(); } }, true);
     el.addEventListener('pointerdown', e => {
       if (!editing || !el.classList.contains('fw-edit') || e.target.closest('.fw-bar button')) return;
       const q = st.p.map; if (!q) return;
-      e.preventDefault(); e.stopPropagation(); el.setPointerCapture(e.pointerId);
+      e.preventDefault(); e.stopPropagation(); if (pinned !== 'map') { pinW('map'); tools(); } el.setPointerCapture(e.pointerId);
       const x0 = e.clientX, y0 = e.clientY, sx = (q.dx || 0) * innerWidth, sy = (q.dy || 0) * innerHeight;
       const move = ev => { el.style.translate = `${Math.round(sx + ev.clientX - x0)}px ${Math.round(sy + ev.clientY - y0)}px`; fightWinAfter(); };
       const up = ev => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); q.dx = (sx + ev.clientX - x0) / innerWidth; q.dy = (sy + ev.clientY - y0) / innerHeight; saveNow(); onChange?.(); };
@@ -187,7 +188,7 @@ function tools() {
   if (!editing && ha) { if (t.parentElement !== ha) ha.prepend(t); } else if (t.parentElement !== document.body) document.body.appendChild(t);
   t.classList.toggle('on', editing);
   t.innerHTML = editing
-    ? `<span class="fw-hint">${esc(FIGHT_WIN.hint)}</span><span class="fw-picks">${PANELS.filter(pn => pn.sel()).map(pn => `<button type="button" class="${pinned === pn.k ? 'on' : ''}" data-fwpick="${pn.k}">${esc(FIGHT_WIN.names[pn.k])}</button>`).join('')}${pinned && pinned !== 'map' ? `<button type="button" class="fw-one" data-fwa="one">${esc(FIGHT_WIN.one)}</button>` : ''}</span><button type="button" class="btn small ghost" data-fwa="reset">${icon('refresh', 13)}<span>${esc(FIGHT_WIN.reset)}</span></button><button type="button" class="btn small primary" data-fwa="done">${icon('pin', 13)}<span>${esc(FIGHT_WIN.done)}</span></button>`
+    ? `<span class="fw-hint">${esc(FIGHT_WIN.hint)}</span><span class="fw-picks">${MAP_SEL() ? `<button type="button" class="${pinned === 'map' ? 'on' : ''}" data-fwpick="map">${esc(FIGHT_WIN.names.map)}</button>` : ''}${PANELS.filter(pn => pn.sel()).map(pn => `<button type="button" class="${pinned === pn.k ? 'on' : ''}" data-fwpick="${pn.k}">${esc(FIGHT_WIN.names[pn.k])}</button>`).join('')}${pinned && pinned !== 'map' ? `<button type="button" class="fw-one" data-fwa="one">${esc(FIGHT_WIN.one)}</button>` : ''}</span><button type="button" class="btn small ghost" data-fwa="reset">${icon('refresh', 13)}<span>${esc(FIGHT_WIN.reset)}</span></button><button type="button" class="btn small primary" data-fwa="done">${icon('pin', 13)}<span>${esc(FIGHT_WIN.done)}</span></button>`
     : `<button type="button" class="btn small ghost fw-open" data-fwa="edit" title="${esc(FIGHT_WIN.tip)}" aria-label="${esc(FIGHT_WIN.edit)}">${icon('gear', 13)}<span>${esc(FIGHT_WIN.edit)}</span></button>`;
 }
 
