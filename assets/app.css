@@ -6976,3 +6976,12 @@ body.fight-free .raid-wrap.playing .raid-act .hb-grid.fwin > .hb-cell { grid-row
 .fw-map.fw-edit * { cursor: inherit; }
 .fw-map.fw-edit .fw-bar button { cursor: pointer; }
 .fwin.fw-edit > :not(.fw-bar) { opacity: .6; }
+body.fight-free .raid-wrap.playing .raid-act .hb-grid.fwin > .hb-cell { min-width: 0 !important; overflow: hidden; }
+.fwin.fw-edit > .fw-bar { z-index: 2; }
+.fw-tools.on { flex-wrap: wrap; max-width: min(96vw, 1100px); }
+.fw-picks { display: flex; flex-wrap: wrap; gap: 4px; flex-basis: 100%; order: 5; }
+.fw-picks button { padding: 2px 9px; border: var(--bw, 1px) solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: calc(11.5px * var(--fz, 1)); cursor: pointer; }
+.fw-picks button.on { border-color: var(--gold); color: var(--gold); font-weight: 700; }
+.fw-picks .fw-one { border-style: dashed; }
+@media (min-width: 1100px) and (hover: hover) { .fwin.fw-edit.fw-pin > .fw-bar { opacity: 1 !important; pointer-events: auto !important; } .fwin.fw-edit.fw-pin { outline-color: var(--gold) !important; outline-style: solid !important; } }
+body.fight-free .raid-wrap.playing.hud { position: static !important; z-index: auto !important; }

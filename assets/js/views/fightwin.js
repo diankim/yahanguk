@@ -41,15 +41,17 @@ function setBox(el, p, x, y, w) {
   el.classList.toggle('fw-bg', !!p.bg);
   el.style.setProperty('--fw-z', ZOOM[p.s] || 1);
   el.classList.toggle('fw-col', p.col === 'v');
-  const nw = p.n && p.n !== 8 ? Math.min(w * p.n / 8, innerWidth * 0.96 / (ZOOM[p.s] || 1)) : w;
+  const nw = Math.min(p.n && p.n !== 8 ? w * p.n / 8 : w, (innerWidth - 16) / (ZOOM[p.s] || 1));
   if (p.n) el.style.setProperty('--hb-n', p.n); else el.style.removeProperty('--hb-n');
   el.style.setProperty('--fw-w', Math.round(p.col === 'v' ? Math.min(nw, COL_W) : nw) + 'px');
   if (p.h) el.style.setProperty('--fw-h', Math.round(p.h) + 'px'); else el.style.removeProperty('--fw-h');
+  el.style.left = Math.round(Math.max(0, x)) + 'px'; el.style.top = Math.round(Math.max(0, y)) + 'px';
   const r = el.getBoundingClientRect();
   el.style.left = Math.round(Math.max(0, Math.min(innerWidth - Math.min(r.width || w, innerWidth), x))) + 'px';
-  el.style.top = Math.round(Math.max(0, Math.min(innerHeight - 30, y))) + 'px';
+  el.style.top = Math.round(Math.max(editing ? 34 : 0, Math.min(innerHeight - Math.min(r.height || 30, innerHeight), y))) + 'px';
 }
-let zTop = 50;
+let zTop = 50, pinned = null;
+function pinW(k) { pinned = k; document.querySelectorAll('.fwin.fw-pin').forEach(x => x.classList.remove('fw-pin')); const pn = PANELS.find(x => x.k === k), el = pn?.sel(); if (el) { el.classList.add('fw-pin'); el.style.zIndex = String(++zTop); } }
 const COL_W = 260;
 const COLS = k => k === 'vit';
 function unplace(el) { el.classList.remove('fwin', 'fw-edit', 'fw-bg', 'fw-col'); ['--fw-z', '--fw-w', '--fw-h', '--hb-n'].forEach(v => el.style.removeProperty(v)); el.style.left = el.style.top = ''; el.querySelector(':scope > .fw-bar')?.remove(); }
@@ -124,6 +126,7 @@ function bar(pn, el) {
   let b = el.querySelector(':scope > .fw-bar');
   if (!editing) { b?.remove(); el.classList.remove('fw-edit'); return; }
   el.classList.add('fw-edit');
+  el.classList.toggle('fw-pin', pinned === pn.k);
   const p = st.p[pn.k];
   if (!b) {
     b = document.createElement('div'); b.className = 'fw-bar';
@@ -145,7 +148,7 @@ function bar(pn, el) {
     el.addEventListener('pointerdown', e => {
       if (!editing || !el.classList.contains('fw-edit') || e.target.closest('.fw-bar button')) return;
       const k = PANELS.find(x => x.sel() === el)?.k; if (!k) return;
-      e.preventDefault(); e.stopPropagation(); el.style.zIndex = String(++zTop); el.setPointerCapture(e.pointerId);
+      e.preventDefault(); e.stopPropagation(); if (pinned !== k) { pinW(k); tools(); } el.setPointerCapture(e.pointerId);
       const r = el.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top, q = st.p[k];
       if (q.auto) { delete q.auto; q.w = r.width / (ZOOM[q.s] || 1); q.h = 0; }
       const move = ev => { const [x, y] = snap(el, ev.clientX - ox, ev.clientY - oy); el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px'; };
@@ -168,10 +171,13 @@ function tools() {
   if (!t) {
     t = document.createElement('div'); t.className = 'fw-tools';
     t.addEventListener('click', e => {
+      const pk = e.target.closest('[data-fwpick]');
+      if (pk) { pinW(pk.dataset.fwpick); tools(); return; }
       const b = e.target.closest('[data-fwa]'); if (!b) return;
       const a = b.dataset.fwa;
+      if (a === 'one') { const d = DEF().p[pinned]; if (d && st?.p) { st.p[pinned] = { ...d, s: st.p[pinned]?.s || d.s }; saveNow(); } onChange?.(); return; }
       if (a === 'edit') { if (!st) start(); editing = true; saveNow(); }
-      else if (a === 'done') editing = false;
+      else if (a === 'done') { editing = false; pinned = null; }
       else if (a === 'reset') { editing = false; st = null; try { localStorage.removeItem(KEY); } catch { } window.dispatchEvent(new Event('yh-prefs-changed')); }
       else if (a === 'map') { st.map = b.dataset.v; saveNow(); }
       onChange?.();
@@ -181,7 +187,7 @@ function tools() {
   if (!editing && ha) { if (t.parentElement !== ha) ha.prepend(t); } else if (t.parentElement !== document.body) document.body.appendChild(t);
   t.classList.toggle('on', editing);
   t.innerHTML = editing
-    ? `<span class="fw-hint">${esc(FIGHT_WIN.hint)}</span><button type="button" class="btn small ghost" data-fwa="reset">${icon('refresh', 13)}<span>${esc(FIGHT_WIN.reset)}</span></button><button type="button" class="btn small primary" data-fwa="done">${icon('pin', 13)}<span>${esc(FIGHT_WIN.done)}</span></button>`
+    ? `<span class="fw-hint">${esc(FIGHT_WIN.hint)}</span><span class="fw-picks">${PANELS.filter(pn => pn.sel()).map(pn => `<button type="button" class="${pinned === pn.k ? 'on' : ''}" data-fwpick="${pn.k}">${esc(FIGHT_WIN.names[pn.k])}</button>`).join('')}${pinned && pinned !== 'map' ? `<button type="button" class="fw-one" data-fwa="one">${esc(FIGHT_WIN.one)}</button>` : ''}</span><button type="button" class="btn small ghost" data-fwa="reset">${icon('refresh', 13)}<span>${esc(FIGHT_WIN.reset)}</span></button><button type="button" class="btn small primary" data-fwa="done">${icon('pin', 13)}<span>${esc(FIGHT_WIN.done)}</span></button>`
     : `<button type="button" class="btn small ghost fw-open" data-fwa="edit" title="${esc(FIGHT_WIN.tip)}" aria-label="${esc(FIGHT_WIN.edit)}">${icon('gear', 13)}<span>${esc(FIGHT_WIN.edit)}</span></button>`;
 }
 
