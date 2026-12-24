@@ -14,3 +14,6 @@ begin
   on conflict (owner_id) do update set prefs = excluded.prefs, updated_at = t;
   return jsonb_build_object('ok', true, 'at', t);
 end $function$;
+
+update public.world_patch_notes set body = body || E'\n- [싸움 화면] PC(폭 1100px 이상) 싸움 화면의 칸을 원하는 자리로 옮길 수 있게 했습니다. 설정 › 테마 「싸움 화면 배치」에서 예시 화면을 열어 체력·단축바·파티·피해 기록·보스 체력·수법 예고·효과·채팅 칸과 맵을 끌어 놓고, 칸마다 크기·바탕을 고를 수 있습니다. 싸움 중에도 머리줄 「배치」로 고칠 수 있고, 배치는 계정에 저장됩니다.'
+where note_id = '5.0.0';
