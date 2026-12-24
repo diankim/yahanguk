@@ -7023,3 +7023,5 @@ body.fight-free .raid-wrap.playing.hud #raid-out.fwin.fwin { background: color-m
 .fw-q { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: var(--bw, 1px) solid var(--line); font-size: 11px; font-style: normal; color: var(--muted); cursor: help; }
 .fw-sel { height: 28px; max-width: 160px; font-size: calc(12px * var(--fz, 1)); padding: 0 6px; border: var(--bw, 1px) solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); }
 .fw-tools.on .btn.small { white-space: nowrap; }
+body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--hudw"] :is(.by-wrap, .hx-wrap, .hx-info, .sea-wrap, .mk-board, .mk-wrap, .gg-wrap, .gwb-wrap, .mb-wrap) { width: var(--hudw) !important; max-width: none !important; }
+body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--hudw"] :is(.by-wrap, .hx-wrap, .sea-wrap, .gg-wrap, .gwb-wrap, .mb-wrap) > :is(.by-map, .hx-map, .sea-map, .gg-map, .gw-map, .mb-map) { width: 100% !important; max-width: none !important; }

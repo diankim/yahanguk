@@ -317,7 +317,10 @@ function hudFitMap(wrap) {
     + (side ? 0 : peers.reduce((a, x) => a + x.getBoundingClientRect().height + gap, 0));
   const across = side ? peers.reduce((a, x) => a + x.getBoundingClientRect().width + gap, 0) : 0;
   const rest = map.parentElement === duo ? 0 : [...map.parentElement.children].filter(x => x !== map).reduce((a, x) => a + x.getBoundingClientRect().height, 0);
-  const w = Math.floor(Math.max(180, Math.min(duo.clientWidth - across - 4, (box - others - rest - 12) / ratio, 980) * mapZoom()));
+  const free = document.body.classList.contains('fight-free');
+  const avail = free ? (mapFloor() || innerHeight) - duo.getBoundingClientRect().top - 24 : 0;
+  const w = free ? Math.floor(Math.max(200, Math.min(innerWidth * 0.45, avail / ratio, 980)) * Math.min(1, mapZoom() / 1.15))
+    : Math.floor(Math.max(180, Math.min(duo.clientWidth - across - 4, (box - others - rest - 12) / ratio, 980) * mapZoom()));
   duo.style.setProperty('--hudw', w + 'px');
 }
 export function hudClear() { document.body.classList.remove('fight-full'); setFightLog(null); document.querySelectorAll('#chat-col .raid-log-box').forEach(x => x.remove()); document.getElementById('chat-col')?.classList.remove('has-flog'); }

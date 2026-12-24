@@ -125,11 +125,13 @@ async function draw() {
     if (!traveling) regionIntro(s.region?.region_id);
     const back = fieldY != null, y = fieldY ?? window.scrollY, t0 = Date.now(); fieldY = null;
     const oldQ = $('#quest-box', el)?.innerHTML, oldR = $('#raid-band', el)?.innerHTML;
+    const oldSc = $('.scene', el), oldRide = oldSc && !traveling && oldSc.dataset.rideMid === String(c.mount_id || '') && oldSc.dataset.rideMove !== '1' && oldSc.dataset.rideAt === `${s.region?.region_id}|${store.env?.phase?.key}` ? $('canvas.ride-mount', oldSc) : null;
     const hold = Math.max(el.offsetHeight, back ? fieldH : 0); fieldH = 0;
     if (hold) el.style.minHeight = `${hold}px`;
     el.innerHTML =`${scene(s, traveling, downed)}${store.hud?.domain?.white_night ? `<p class="hint warn wn-band">${icon('mask', 14)}<span>${esc(WHITE_NIGHT.band)}</span></p>` : ''}${checklistHtml()}${raidBand()}${questBox()}${partyHtml(pty, s)}${s.region.safe ? town(s, roster) : field(s, roster, traveling || downed || !!store.expedition || !!idleSt || s.overflow > 0)}`;
     if (oldQ && $('#quest-box', el)) $('#quest-box', el).innerHTML = oldQ;
     if (oldR && $('#raid-band', el)) $('#raid-band', el).innerHTML = oldR;
+    const newSc = $('.scene', el); if (oldRide && newSc && !store.expedition) { newSc.append(oldRide); Object.assign(newSc.dataset, { ride: oldSc.dataset.ride || '', rideMid: oldSc.dataset.rideMid, rideMove: '0', rideAt: oldSc.dataset.rideAt }); }
     const keepY = () => { if (userScrolledSince(t0) || $('#battle-box', el)) return; if ((y > 0 || back) && el.isConnected) scrollAfterModal(y, true); };
     keepY();
     bind(s);
@@ -175,7 +177,7 @@ async function attachRide(s, pty, traveling) {
       for (const m of await Promise.all(mates.map(m => rideLook(m.owner_id, `${c.travel_destination}|${c.travel_arrives_at}`)))) if (m) looks.push(m);
     }
     if (!sc.isConnected || $('canvas.ride-mount', sc)) return;
-    sc.dataset.ride = key;
+    sc.dataset.ride = key; sc.dataset.rideMid = String(c.mount_id || ''); sc.dataset.rideMove = traveling ? '1' : '0'; sc.dataset.rideAt = `${s.region?.region_id}|${store.env?.phase?.key}`;
     R.mountRide(sc, { mount: skin, looks, moving: !!traveling, phase: store.env?.phase?.key, weather: store.env?.weather?.key, theme: s.region?.theme, territory: s.region?.territory_id });
   } catch {}
 }
