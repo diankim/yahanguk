@@ -19,6 +19,7 @@ import { telSnap, telPlay, TEL_DEFS, telWave } from './telfx.js';
 import { jobIcon } from '../jobicon.js';
 import { portraitImg } from '../portrait_book.js';
 import { mountHotbar, unmountHotbar } from '../hotbar.js';
+import { fightWinEdit } from './fightwin.js';
 
 const BOSS = {
   gwiheo: { name: '귀허의 주인', arc: '본편 · 요인록', place: '귀허', PHASE: { 1: '두 얼굴', 2: '사슬 넷', 3: '이름 빼앗기', 4: '귀허의 소용돌이' }, last: '소용돌이', mechs: ['chain', 'name', 'vortex'],
@@ -81,14 +82,15 @@ const ugPlace = () => GD.ultimate?.boards?.[snap?.board?.ug?.board]?.place || ''
 const PHASE = new Proxy({}, { get: (_, k) => ult() ? (snap?.board?.phases || [])[k - 1] : story() ? (storyRules().phases || [])[k - 1] ?? bossOf().PHASE[k] : bossOf().PHASE[k] });
 
 export async function render(root, sub) {
-  lobbyBoss = BOSS[sub] ? sub : null;
+  demo = sub === 'layout';
+  lobbyBoss = !demo && BOSS[sub] ? sub : null;
   el = root; fid = lobbyBoss ? null : sub || null; snap = null; fxPrev = null; fxLog = 0; telRound = null; telFight = null; target = null; sel = null; shownStatus = ''; moveTo = null; seenLog = 0; lastRound = null; picked.clear(); bindTips(el);
   const b = BOSS[lobbyBoss] || BOSS.gwiheo;
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('flag', 14)} ${b.arc}</p><h1>${b.name}</h1></div></div>${loading()}`;
   clearInterval(tick); tick = setInterval(countdown, 250);
   await refresh();
 }
-export function destroy() { setScene({ fight: null }); hudClear(); unmountHotbar(el); el?.classList.remove('mk-live'); document.body.classList.remove('fight-wide', 'hud-peek'); rtWatch(true); clearTimeout(timer); clearInterval(tick); unfitFight(); hideTip(); tray.close(); el = null; }
+export function destroy() { demoOn = false; setScene({ fight: null }); hudClear(); unmountHotbar(el); el?.classList.remove('mk-live'); document.body.classList.remove('fight-wide', 'hud-peek'); rtWatch(true); clearTimeout(timer); clearInterval(tick); unfitFight(); hideTip(); tray.close(); el = null; }
 const HEAL_ITEMS = GW_HEAL;
 window.addEventListener('yh-battle-item', e => {
   const f = snap?.fight;
@@ -99,6 +101,18 @@ window.addEventListener('yh-battle-item', e => {
   run({ disabled: false, dataset: {}, id: '' }, () => act({ p_action: 'item', p_target: target || snap.me, p_item: id }));
 });
 
+let demo = false, demoData = null, demoOn = false;
+async function demoSnap() {
+  if (!demoData) demoData = await (await fetch('assets/data/fight_sample.json', { cache: 'no-cache' })).json();
+  const j = JSON.parse(JSON.stringify(demoData)), t = new Date();
+  j.now = t.toISOString(); j.fight.round_ends_at = new Date(+t + 7000).toISOString(); j.fight.ends_at = new Date(+t + 3600000).toISOString();
+  const me = j.members.find(m => m.id === j.me), c = store.character; if (me && c) me.name = c.character_name || me.name;
+  return j;
+}
+function demoEdit() {
+  if (demoOn) return; demoOn = true;
+  setTimeout(() => { if (el) fightWinEdit(() => { demoOn = false; location.hash = '#/settings/theme'; }); }, 300);
+}
 function rtWatch(off) {
   const id = !off && el && snap?.fight?.id && !ended() ? snap.fight.id : null;
   if (id === rtFight) return;
@@ -119,14 +133,15 @@ async function refresh() {
   clearTimeout(timer);
   try {
     const prev = snap?.fight?.status, r0 = snap?.fight?.round;
-    snap = await rpc('world_gw_snapshot', { p_fight: fid, p_boss: lobbyBoss });
+    snap = demo ? await demoSnap() : await rpc('world_gw_snapshot', { p_fight: fid, p_boss: lobbyBoss });
     clock.sync(snap);
     if (snap?.fight?.round !== r0) moveTo = null;
     roundSeen();
     memToast();
-    if (snap?.fight?.id && fid !== snap.fight.id) { fid = snap.fight.id; history.replaceState(null, '', `#/gw/${fid}`); }
+    if (!demo && snap?.fight?.id && fid !== snap.fight.id) { fid = snap.fight.id; history.replaceState(null, '', `#/gw/${fid}`); }
     if (prev && prev !== snap?.fight?.status && ended()) await settle();
     draw();
+    if (demo) { demoEdit(); return; }
     plan();
     rtWatch();
   } catch (e) { if (el) el.innerHTML = errorBox(e.message); }
@@ -463,6 +478,7 @@ function bind() {
 
 const BOSS_RULES = () => GD.boss?.[snap?.boss || lobbyBoss || 'gwiheo'];
 async function act(args) {
+  if (demo) return null;
   const out = { p_fight: snap.fight.id, p_target: null, p_item: null, ...args }, r = snap.fight.round;
   if ((['mukjeok', 'baekya', 'gapgwi'].includes(snap.boss) || hexOn(snap) || seaOn(snap)) && moveTo) out.p_move = moveTo;
   const res = await rpc('world_gw_act', out);
