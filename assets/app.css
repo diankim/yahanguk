@@ -7025,3 +7025,6 @@ body.fight-free .raid-wrap.playing.hud #raid-out.fwin.fwin { background: color-m
 .fw-tools.on .btn.small { white-space: nowrap; }
 body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--hudw"] :is(.by-wrap, .hx-wrap, .hx-info, .sea-wrap, .mk-board, .mk-wrap, .gg-wrap, .gwb-wrap, .mb-wrap) { width: var(--hudw) !important; max-width: none !important; }
 body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--hudw"] :is(.by-wrap, .hx-wrap, .sea-wrap, .gg-wrap, .gwb-wrap, .mb-wrap) > :is(.by-map, .hx-map, .sea-map, .gg-map, .gw-map, .mb-map) { width: 100% !important; max-width: none !important; }
+.wl-band .wr-hand-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
+.wl-band .wr-hand-row > .wr-tool { width: 96px; flex: 0 0 96px; }
+@media (max-width: 640px) { .wl-band .wr-hand-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .wl-band .wr-hand-row > .wr-tool { width: auto; flex: none; } }
