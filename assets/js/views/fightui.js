@@ -1,4 +1,4 @@
-import { fightWin, unFightWin, freeBox } from './fightwin.js';
+import { fightWin, unFightWin, fightWinLate, mapRoom, mapZoom, mapFloor } from './fightwin.js';
 import { JOB_PATHS } from '../jobicon.js';
 import { setFightLog } from '../chat.js';
 import { esc, icon, fmt, nameOf, JOBS, brief, $, $$, emit, loadCharacter, openLayer, spOf, scrollAfterModal, ask, store, userScrolledSince } from '../core.js';
@@ -317,7 +317,7 @@ function hudFitMap(wrap) {
     + (side ? 0 : peers.reduce((a, x) => a + x.getBoundingClientRect().height + gap, 0));
   const across = side ? peers.reduce((a, x) => a + x.getBoundingClientRect().width + gap, 0) : 0;
   const rest = map.parentElement === duo ? 0 : [...map.parentElement.children].filter(x => x !== map).reduce((a, x) => a + x.getBoundingClientRect().height, 0);
-  const w = Math.floor(Math.max(180, Math.min(duo.clientWidth - across - 4, (box - others - rest - 12) / ratio, 980)));
+  const w = Math.floor(Math.max(180, Math.min(duo.clientWidth - across - 4, (box - others - rest - 12) / ratio, 980) * mapZoom()));
   duo.style.setProperty('--hudw', w + 'px');
 }
 export function hudClear() { document.body.classList.remove('fight-full'); setFightLog(null); document.querySelectorAll('#chat-col .raid-log-box').forEach(x => x.remove()); document.getElementById('chat-col')?.classList.remove('has-flog'); }
@@ -495,11 +495,11 @@ function fitLay() {
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
   document.body.style.setProperty('--ft', Math.max(0, Math.round(wrap.getBoundingClientRect().top)) + 'px');
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));
-  const fb = freeBox(wrap);
-  wrap.style.setProperty('--fit-h', Math.max(300, fit - Math.max(0, fb.b - 12) - fb.t) + 'px');
-  if (document.body.classList.contains('fight-free')) { wrap.style.paddingLeft = fb.l + 'px'; wrap.style.paddingRight = fb.r + 'px'; wrap.style.marginTop = fb.t + 'px'; }
-  else { wrap.style.paddingLeft = wrap.style.paddingRight = wrap.style.marginTop = ''; }
-  if (wrap.classList.contains('hud')) { hudFitMap(wrap); const lg = wrap.querySelector('.raid-log-box') || document.querySelector('#chat-col .raid-log-box'); if (lg && logPref() == null) lg.classList.remove('shut'); return; }
+  const floor = mapFloor();
+  wrap.style.setProperty('--fit-h', (floor ? Math.max(300, Math.min(fit, Math.floor(floor - wrap.getBoundingClientRect().top))) : fit) + 'px');
+  const bp = wrap.querySelector('.raid-boss > .panel-body');
+  if (bp) { const room = mapRoom(); if (room) bp.style.paddingTop = room + 'px'; else bp.style.paddingTop = ''; }
+  if (wrap.classList.contains('hud')) { hudFitMap(wrap); fightWinLate(); const lg = wrap.querySelector('.raid-log-box') || document.querySelector('#chat-col .raid-log-box'); if (lg && logPref() == null) lg.classList.remove('shut'); return; }
   const col = wrap.querySelector(':scope > .fight-col-l'), log = col?.querySelector(':scope > .raid-log-box');
   if (!log) return;
   if (getComputedStyle(log).position === 'fixed') { if (logPref() == null) log.classList.remove('shut'); return; }

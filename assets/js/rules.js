@@ -1193,9 +1193,10 @@ export const PATTERN_TRADE = { ...PT, label: '가구 도안으로 바꾸기', ti
 export const PET_CLIMB = ['bird', 'sky', 'shadow', 'mirror', 'swarm', 'ghost'];
 
 export const FIGHT_WIN = {
-  names: { party: '파티', meter: '피해 기록', act: '행동', chat: '채팅·전투 기록' },
+  names: { map: '맵', hp: '보스 체력', band: '라운드·수법 예고', party: '파티', meter: '피해 기록', vit: '내 체력·기력', bar: '단축바', chat: '채팅·전투 기록' },
   sizes: { s: '작게', m: '보통', l: '크게' },
-  edit: '배치', tip: '싸움 화면 칸을 끌어 옮기고 크기를 고릅니다(이 설정은 계정에 저장됩니다).',
-  hint: '칸 머리줄을 끌어 옮기고 크기를 고르세요. 가장자리·다른 칸에 가까이 가면 붙습니다.',
+  bg: '바탕', center: '가운데로', prevHelp: '싸움 화면 조각을 끌어 놓고 크기·바탕을 고르세요. 이 창 크기에 맞춘 미리보기이며, 바로 저장됩니다. 싸움 중에도 머리줄의 「배치」로 고칠 수 있습니다(폭 1100px 이상 PC).', onMap: '판 위에', mapTip: '맵 바로 위에 맵 너비로 붙입니다.', map: '판 크기',
+  edit: '배치', tip: '싸움 화면 조각을 끌어 옮기고 크기를 고릅니다(이 설정은 계정에 저장됩니다).',
+  hint: '조각 머리줄을 끌어 옮기세요. 가장자리·맵·다른 조각에 가까이 가면 붙습니다.',
   done: '다 됐어요 · 고정', reset: '처음 배치로',
 };
