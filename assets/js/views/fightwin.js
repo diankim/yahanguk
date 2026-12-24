@@ -40,13 +40,16 @@ function setBox(el, p, x, y, w) {
   el.classList.add('fwin');
   el.classList.toggle('fw-bg', !!p.bg);
   el.style.setProperty('--fw-z', ZOOM[p.s] || 1);
-  el.style.setProperty('--fw-w', Math.round(w) + 'px');
+  el.classList.toggle('fw-col', p.col === 'v');
+  el.style.setProperty('--fw-w', Math.round(p.col === 'v' ? Math.min(w, COL_W) : w) + 'px');
   if (p.h) el.style.setProperty('--fw-h', Math.round(p.h) + 'px'); else el.style.removeProperty('--fw-h');
   const r = el.getBoundingClientRect();
   el.style.left = Math.round(Math.max(0, Math.min(innerWidth - Math.min(r.width || w, innerWidth), x))) + 'px';
   el.style.top = Math.round(Math.max(0, Math.min(innerHeight - 30, y))) + 'px';
 }
-function unplace(el) { el.classList.remove('fwin', 'fw-edit', 'fw-bg'); ['--fw-z', '--fw-w', '--fw-h'].forEach(v => el.style.removeProperty(v)); el.style.left = el.style.top = ''; el.querySelector(':scope > .fw-bar')?.remove(); }
+const COL_W = 260;
+const COLS = k => k === 'vit';
+function unplace(el) { el.classList.remove('fwin', 'fw-edit', 'fw-bg', 'fw-col'); ['--fw-z', '--fw-w', '--fw-h'].forEach(v => el.style.removeProperty(v)); el.style.left = el.style.top = ''; el.querySelector(':scope > .fw-bar')?.remove(); }
 
 function mapRect() { const m = W()?.querySelector('.raid-boss .mk-duo :is(.gg-map, .by-map, .hx-map, .sea-map, .mk-board), .raid-boss .raid-ring'); return m?.getBoundingClientRect(); }
 function placeMap() {
@@ -130,16 +133,18 @@ function bar(pn, el) {
       b.addEventListener('pointermove', move); b.addEventListener('pointerup', up);
     });
     b.addEventListener('click', e => {
-      const t = e.target.closest('[data-fws], [data-fwbg], [data-fwmap]'); if (!t) return;
+      const t = e.target.closest('[data-fws], [data-fwbg], [data-fwmap], [data-fwcol]'); if (!t) return;
       const q = st.p[pn.k];
       if (t.dataset.fws) q.s = t.dataset.fws;
       else if (t.dataset.fwbg != null) q.bg = q.bg ? 0 : 1;
+      else if (t.dataset.fwcol) q.col = t.dataset.fwcol;
       else if (t.dataset.fwmap != null) { q.auto = 1; delete q.x; delete q.y; }
       saveNow(); onChange?.();
     });
   }
   const pin = pn.map ? `<button type="button" class="${p.auto ? 'on' : ''}" data-fwmap title="${esc(FIGHT_WIN.mapTip)}">${esc(FIGHT_WIN.onMap)}</button>` : '';
-  b.innerHTML = `<span class="fw-name">${icon('updown', 12)} ${esc(FIGHT_WIN.names[pn.k] || pn.k)}</span><span class="fw-size">${pin}<button type="button" class="${p.bg ? 'on' : ''}" data-fwbg>${esc(FIGHT_WIN.bg)}</button>${['s', 'm', 'l'].map(s => `<button type="button" class="${p.s === s ? 'on' : ''}" data-fws="${s}">${esc(FIGHT_WIN.sizes[s])}</button>`).join('')}</span>`;
+  const col = COLS(pn.k) ? ['h', 'v'].map(c => `<button type="button" class="${(p.col || 'h') === c ? 'on' : ''}" data-fwcol="${c}">${esc(FIGHT_WIN.cols[c])}</button>`).join('') : '';
+  b.innerHTML = `<span class="fw-name">${icon('updown', 12)} ${esc(FIGHT_WIN.names[pn.k] || pn.k)}</span><span class="fw-size">${col}${pin}<button type="button" class="${p.bg ? 'on' : ''}" data-fwbg>${esc(FIGHT_WIN.bg)}</button>${['s', 'm', 'l'].map(s => `<button type="button" class="${p.s === s ? 'on' : ''}" data-fws="${s}">${esc(FIGHT_WIN.sizes[s])}</button>`).join('')}</span>`;
 }
 
 function tools() {
@@ -269,7 +274,7 @@ export function bindFwPrev(box) {
     const bt = (attr, on, txt) => `<button type="button" class="btn small ${on ? '' : 'ghost'}" ${attr}>${esc(txt)}</button>`;
     tools.innerHTML = `<b>${esc(FIGHT_WIN.names[sel])}</b>` + (sel === 'map'
       ? bt('data-pmc', false, FIGHT_WIN.center) + ['s', 'm', 'l'].map(s => bt(`data-pmz="${s}"`, (v.map || 'm') === s, FIGHT_WIN.sizes[s])).join('')
-      : (PANELS.find(x => x.k === sel)?.map ? bt('data-pauto', p.auto, FIGHT_WIN.onMap) : '') + bt('data-pbg', p.bg, FIGHT_WIN.bg) + ['s', 'm', 'l'].map(s => bt(`data-ps="${s}"`, (p.s || 'm') === s, FIGHT_WIN.sizes[s])).join(''));
+      : (COLS(sel) ? ['h', 'v'].map(c => bt(`data-pcol="${c}"`, (p.col || 'h') === c, FIGHT_WIN.cols[c])).join('') : '') + (PANELS.find(x => x.k === sel)?.map ? bt('data-pauto', p.auto, FIGHT_WIN.onMap) : '') + bt('data-pbg', p.bg, FIGHT_WIN.bg) + ['s', 'm', 'l'].map(s => bt(`data-ps="${s}"`, (p.s || 'm') === s, FIGHT_WIN.sizes[s])).join(''));
   };
   const draw = () => {
     if (!boxes) fresh();
@@ -290,6 +295,7 @@ export function bindFwPrev(box) {
     else if (t.dataset.pmc != null) { const m = boxes.map; if (m) { m[0] -= (p.dx || 0); m[1] -= (p.dy || 0); } p.dx = 0; p.dy = 0; }
     else if (t.dataset.ps) { const k = (ZOOM[t.dataset.ps] || 1) / (ZOOM[p.s] || 1); p.s = t.dataset.ps; const b = boxes[sel]; if (b) { b[2] *= k; b[3] *= k; } }
     else if (t.dataset.pbg != null) p.bg = p.bg ? 0 : 1;
+    else if (t.dataset.pcol) { const b = boxes[sel], was = p.col || 'h'; p.col = t.dataset.pcol; if (b && was !== p.col) { const n = 3; if (p.col === 'v') { b[2] = Math.min(b[2], COL_W * (ZOOM[p.s] || 1) / innerWidth); b[3] *= n; } else { b[2] = (p.w || 890) * (ZOOM[p.s] || 1) / innerWidth; b[3] /= n; } } }
     else if (t.dataset.pauto != null) { p.auto = 1; delete p.x; delete p.y; }
     commit(); if (t.dataset.pmz) fresh(); else stackAuto(v, boxes); draw();
   });

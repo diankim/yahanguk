@@ -6964,3 +6964,5 @@ body.fight-free .col-drag, body.fight-free .row-drag, body.fight-free .edge-drag
 .fwp-b.sel { border-style: solid; border-width: 2px; border-color: var(--gold); z-index: 4; }
 .fwp-b:hover { z-index: 3; }
 body.fight-free .raid-wrap.playing.hud, body.fight-free .raid-wrap.playing.hud .fight-col, body.fight-free .raid-wrap.playing.hud .raid-boss, body.fight-free .raid-wrap.playing.hud .raid-boss > .panel-body, body.fight-free .raid-wrap.playing.hud .mk-duo, body.fight-free .raid-wrap.playing.hud .mb-wrap { overflow: visible !important; contain: none !important; }
+body.fight-free .raid-wrap.playing .raid-act .raid-me.fwin.fw-col { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 4px !important; }
+body.fight-free .raid-wrap.playing .raid-act .raid-me.fwin.fw-col > .raid-vit { grid-column: 1 !important; }
