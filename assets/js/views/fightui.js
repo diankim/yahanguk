@@ -1,3 +1,4 @@
+import { fightWin, unFightWin } from './fightwin.js';
 import { JOB_PATHS } from '../jobicon.js';
 import { setFightLog } from '../chat.js';
 import { esc, icon, fmt, nameOf, JOBS, brief, $, $$, emit, loadCharacter, openLayer, spOf, scrollAfterModal, ask, store, userScrolledSince } from '../core.js';
@@ -480,9 +481,11 @@ function fitNow() {
 function fitLay() {
   if (fitRoot?.isConnected) orderGear(fitRoot);
   const wrap = fitRoot?.isConnected && fitRoot.querySelector('.raid-wrap.playing');
-  if (!wrap) { document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); return; }
+  if (!wrap) { document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); unFightWin(); return; }
   hudMeter(fitRoot, true);
-  placeHandles(); rotBtn(); bindRot(); colDrag(wrap); bandFit(fitRoot); logStick(fitRoot); barInk(fitRoot);
+  placeHandles(); rotBtn(); bindRot();
+  if (fightWin(fitSoon)) document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); else colDrag(wrap);
+  bandFit(fitRoot); logStick(fitRoot); barInk(fitRoot);
   if (!window.matchMedia('(min-width: 900px)').matches && window.matchMedia('(orientation: portrait)').matches && wrap.querySelector('.raid-ring')) {
     const top = wrap.getBoundingClientRect().top + window.scrollY, lg = wrap.querySelector('.raid-log-box');
     const lh = lg && getComputedStyle(lg).position !== 'fixed' ? lg.getBoundingClientRect().height + 6 : 0;
@@ -568,7 +571,7 @@ export function fitFight(root) {
   fitRO = new ResizeObserver(fitSoon);
   for (const e of root.querySelectorAll('.raid-wrap.playing > .fight-col > section:not(.raid-log-box), :scope > .view-head')) fitRO.observe(e);
 }
-export function unfitFight() { barMO?.disconnect(); barMO = null; barRoot = null; document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); document.body.style.removeProperty('--hdx'); document.body.classList.remove('hd-tight'); document.body.style.removeProperty('--ft'); fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
+export function unfitFight() { unFightWin(); barMO?.disconnect(); barMO = null; barRoot = null; document.querySelectorAll('.col-drag, .row-drag, .edge-drag').forEach(x => x.remove()); document.body.style.removeProperty('--hdx'); document.body.classList.remove('hd-tight'); document.body.style.removeProperty('--ft'); fitRO?.disconnect(); fitRO = null; fitRoot = null; clearTimeout(fitT); }
 
 const BOSS_ASK = {
   dh: SEA_BOSS.dohaesu.ask,

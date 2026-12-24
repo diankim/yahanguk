@@ -1191,3 +1191,11 @@ const PT = GD.accMove?.trade || { from: 'hair_pattern', n: 5, to: 'furn_pattern'
 export const EXG_USE = { on: '활성', off: '비활성', aria: '원정에서 쓸지 정하기', tip: '활성이면 2시간 이상 원정을 끝까지 다녀왔을 때 가방에 든 원정 장신구를 저절로 씁니다. 비활성으로 두면 이 갈래(노리개·호신부·탈)는 원정에서 쓰지 않고 남겨 둡니다. 원정 중에 바꿔도 돌아올 때의 설정을 따릅니다.', done: (n, on) => on ? `${n}: 활성 — 원정에서 씁니다.` : `${n}: 비활성 — 원정에서 쓰지 않고 남겨 둡니다.` };
 export const PATTERN_TRADE = { ...PT, label: '가구 도안으로 바꾸기', tip: `빈 도안 조각 ${PT.n}장을 가구 그리기 도안 한 장으로 바꿉니다`, here: '도안 바꾸기' };
 export const PET_CLIMB = ['bird', 'sky', 'shadow', 'mirror', 'swarm', 'ghost'];
+
+export const FIGHT_WIN = {
+  names: { party: '파티', meter: '피해 기록', act: '행동', chat: '채팅·전투 기록' },
+  sizes: { s: '작게', m: '보통', l: '크게' },
+  edit: '배치', tip: '싸움 화면 칸을 끌어 옮기고 크기를 고릅니다(이 설정은 계정에 저장됩니다).',
+  hint: '칸 머리줄을 끌어 옮기고 크기를 고르세요. 가장자리·다른 칸에 가까이 가면 붙습니다.',
+  done: '다 됐어요 · 고정', reset: '처음 배치로',
+};
