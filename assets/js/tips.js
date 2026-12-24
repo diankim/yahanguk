@@ -22,7 +22,10 @@ export function bindTips(root) {
     sx = e.clientX; sy = e.clientY; press = setTimeout(() => { let h = hit; if (!h[0].isConnected) { const at = document.elementFromPoint(sx, sy); h = at && pressed(at); if (!h) return; } held = h[0]; hold(...h); }, 450);
   }, true);
   root.addEventListener('mouseover', e => { if (touch) return; const t = e.target.closest?.('[data-tip]'); if (t && root.contains(t)) showTip(t); });
-  root.addEventListener('pointermove', e => { if (press && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) clearTimeout(press); }, true);
+  root.addEventListener('pointermove', e => {
+    if (press && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) clearTimeout(press);
+    if (e.pointerType !== 'touch' && tipEl && !tipEl.hidden && tipAt) { const r = tipAt.isConnected ? tipAt.getBoundingClientRect() : null; if (!r || e.clientX < r.left - 2 || e.clientX > r.right + 2 || e.clientY < r.top - 2 || e.clientY > r.bottom + 2) hideTip(); }
+  }, true);
   ['pointerup', 'pointercancel'].forEach(k => root.addEventListener(k, () => clearTimeout(press), true));
   root.addEventListener('contextmenu', e => { if (!touch) return; const h = held ? null : pressed(e.target); if (!held && !h) return; e.preventDefault(); if (h) { clearTimeout(press); held = h[0]; hold(...h); } }, true);
   root.addEventListener('click', e => {
