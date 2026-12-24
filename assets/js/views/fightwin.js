@@ -270,22 +270,27 @@ const DEF = () => ({ on: 1, map: 'm', p: {
   chat: { x: 0.78, y: 0.06, w: 340, h: Math.round(innerHeight * 0.92), s: 'm', bg: 1 }, map: { dx: 0, dy: 0 },
   myfx: { x: 0.21, y: 0.74, w: 300, h: 0, s: 'm', bg: 0 }, bossfx: { x: 0.63, y: 0.12, w: 220, h: 0, s: 'm', bg: 0 },
 } });
-const PREV_H = { party: 140, meter: 150, vit: 24, bar: 150, hp: 22, band: 90, myfx: 26, bossfx: 26 };
-const RKEY = 'yh-fight-win-r';
-function readR() { try { const r = JSON.parse(localStorage.getItem(RKEY) || 'null'); return r && r.vw ? r : null; } catch { return null; } }
+const PREV_H = { time: 20, party: 140, meter: 150, vit: 24, bar: 150, hp: 22, band: 90, myfx: 26, bossfx: 26 };
+const RKEY = 'yh-fight-win-r2';
+const EX = ['gw', 'shadow', 'neol'];
+function readAll() { try { const r = JSON.parse(localStorage.getItem(RKEY) || 'null'); return r && typeof r === 'object' ? r : {}; } catch { return {}; } }
+function readR(k) { const r = readAll()[k]; return r && r.vw ? r : null; }
+function kindNow() { const svg = W()?.querySelector('.raid-boss .raid-ring .rr-svg'); return svg ? (svg.classList.contains('sq') ? 'shadow' : 'neol') : 'gw'; }
 export function fightWinMeasure() {
   if (!st || !document.body.classList.contains('fight-free')) return;
   const box = {}, f = r => r && r.width ? [r.left / innerWidth, r.top / innerHeight, r.width / innerWidth, r.height / innerHeight].map(v => Math.round(v * 10000) / 10000) : null;
   for (const pn of PANELS) { const e = pn.sel(); const v = f(e?.getBoundingClientRect()); if (v) box[pn.k] = v; }
   const m = f(MAP_SEL()?.getBoundingClientRect()); if (m) box.map = m;
   if (!box.map) return;
-  try { localStorage.setItem(RKEY, JSON.stringify({ vw: innerWidth, vh: innerHeight, map: st.map || 'm', box })); } catch {}
+  const all = readAll(), k = kindNow(); all[k] = { vw: innerWidth, vh: innerHeight, map: st.map || 'm', box, at: Date.now() }; all.last = k;
+  try { localStorage.setItem(RKEY, JSON.stringify(all)); } catch {}
 }
-function guessBoxes(v) {
+function guessBoxes(v, ex) {
   const W0 = innerWidth, H0 = innerHeight, b = {}, F = (x, y, w, h) => [x / W0, y / H0, w / W0, h / H0];
   const ms = Math.min(H0 * 0.62, W0 * 0.36) * (MAPZ[v.map] || 1), mq = v.p.map || {};
   const mx = W0 / 2 - ms / 2 + (mq.dx || 0) * W0, my = H0 * 0.27 + (mq.dy || 0) * H0;
   b.map = F(mx, my, ms, ms);
+  if (ex !== 'gw') b.time = F(mx, my - 150, 200, 20);
   for (const k of ['party', 'meter', 'vit', 'bar', 'chat', 'hp', 'band', 'myfx', 'bossfx']) {
     const p = v.p[k]; if (!p || p.auto) continue; const z = ZOOM[p.s] || 1;
     b[k] = F(p.x * W0, p.y * H0, (p.w || 420) * z, (p.h || PREV_H[k]) * z);
@@ -296,30 +301,37 @@ function stackAuto(v, b) {
   const m = b.map; if (!m) return;
   const w = Math.max(m[2], 420 / innerWidth), left = m[0] + m[2] / 2 - w / 2;
   let y = m[1] - 6 / innerHeight;
-  for (const k of ['band', 'hp']) {
-    const p = v.p[k]; if (!p?.auto) continue;
+  for (const k of ['band', 'hp', 'time']) {
+    const p = v.p[k] || (k === 'time' ? { auto: 1, s: 'm' } : null); if (!p?.auto) continue;
+    if (k === 'time' && !b.time) continue;
     const h = b[k] ? b[k][3] : PREV_H[k] * (ZOOM[p.s] || 1) / innerHeight;
     y -= h; b[k] = [left, y, w, h]; y -= 4 / innerHeight;
   }
 }
 export function fwPrevHtml() {
   return `<p class="muted small">${esc(FIGHT_WIN.prevHelp)}</p>
+    <div class="fwp-ex" id="fwp-ex">${EX.map(k => `<button type="button" data-fwex="${k}">${esc(FIGHT_WIN.ex[k])}</button>`).join('')}</div>
     <div class="fwp-tools" id="fwp-tools"></div>
     <div class="fwp-wrap"><div class="fwp" id="fwp"></div></div>
     <div class="row-btns"><button class="btn small ghost" type="button" data-fwp-reset>${icon('refresh', 13)}<span>${esc(FIGHT_WIN.reset)}</span></button></div>`;
 }
 export function bindFwPrev(box) {
   const area = box.querySelector('#fwp'), tools = box.querySelector('#fwp-tools'); if (!area) return;
-  let cur = st || read(), sel = null, boxes = null;
+  let cur = st || read(), sel = null, boxes = null, ex = readAll().last || 'gw';
+  const exBox = box.querySelector('#fwp-ex');
+  const paintEx = () => exBox?.querySelectorAll('[data-fwex]').forEach(b => { b.classList.toggle('on', b.dataset.fwex === ex); b.title = readR(b.dataset.fwex) ? '' : FIGHT_WIN.exGuess; });
+  exBox?.addEventListener('click', e => { const b = e.target.closest('[data-fwex]'); if (!b) return; ex = b.dataset.fwex; sel = null; boxes = null; paintEx(); draw(); });
   const own = () => { if (!cur) cur = DEF(); return cur; };
   const fresh = () => {
-    const v = cur || DEF(), r = readR();
-    boxes = r ? JSON.parse(JSON.stringify(r.box)) : guessBoxes(v);
+    const v = cur || DEF(), r = readR(ex);
+    boxes = r ? JSON.parse(JSON.stringify(r.box)) : guessBoxes(v, ex);
+    if (ex === 'gw') delete boxes.time; else if (!boxes.time && boxes.map) boxes.time = [boxes.map[0], boxes.map[1], 200 / innerWidth, 20 / innerHeight];
+    delete boxes.out;
     if (r && r.map !== (v.map || 'm') && boxes.map) { const k = (MAPZ[v.map] || 1) / (MAPZ[r.map] || 1), m = boxes.map, cx = m[0] + m[2] / 2; m[2] *= k; m[3] *= k; m[0] = cx - m[2] / 2; }
     for (const k of Object.keys(v.p)) { const p = v.p[k]; if (k !== 'map' && !p.auto && p.x != null && boxes[k]) { boxes[k][0] = p.x; boxes[k][1] = p.y; } }
     stackAuto(v, boxes);
   };
-  const aspect = () => { const r = readR(); return r ? r.vh / r.vw : innerHeight / innerWidth; };
+  const aspect = () => { const r = readR(ex); return r ? r.vh / r.vw : innerHeight / innerWidth; };
   const drawTools = () => {
     const v = cur || DEF();
     if (!sel) { tools.innerHTML = `<span class="muted small">${esc(FIGHT_WIN.prevPick)}</span>`; return; }
@@ -333,10 +345,10 @@ export function bindFwPrev(box) {
     if (!boxes) fresh();
     const v = cur || DEF(), W0 = area.clientWidth, H0 = Math.round(W0 * aspect());
     area.style.height = H0 + 'px';
-    const order = ['map', 'band', 'hp', 'party', 'meter', 'chat', 'vit', 'bar', 'myfx', 'bossfx'];
+    const order = ['map', 'band', 'hp', 'time', 'party', 'meter', 'chat', 'vit', 'bar', 'myfx', 'bossfx'];
     area.innerHTML = order.filter(k => boxes[k]).map(k => {
       const [x, y, w, h] = boxes[k], p = v.p[k] || {};
-      return `<div class="fwp-b fwp-${k} ${k === 'map' ? 'map' : ''} ${p.bg ? 'bg' : ''} ${sel === k ? 'sel' : ''}" data-pk="${k}" style="left:${Math.round(x * W0)}px;top:${Math.round(y * H0)}px;width:${Math.round(w * W0)}px;height:${Math.max(14, Math.round(h * H0))}px"><b>${esc(FIGHT_WIN.names[k])}</b></div>`;
+      return `<div class="fwp-b fwp-${k} ${k === 'map' ? 'map ex-' + ex : ''} ${p.bg ? 'bg' : ''} ${sel === k ? 'sel' : ''}" data-pk="${k}" style="left:${Math.round(x * W0)}px;top:${Math.round(y * H0)}px;width:${Math.round(w * W0)}px;height:${Math.max(14, Math.round(h * H0))}px">${k === 'map' ? '<i class="fwp-shape"></i>' : ''}<b>${esc(FIGHT_WIN.names[k])}</b></div>`;
     }).join('');
     drawTools();
   };
@@ -375,4 +387,5 @@ export function bindFwPrev(box) {
   let lastW = 0;
   const ro = new ResizeObserver(() => { if (!area.isConnected) { ro.disconnect(); return; } if (area.clientWidth && area.clientWidth !== lastW) { lastW = area.clientWidth; draw(); } });
   ro.observe(area);
+  paintEx();
 }

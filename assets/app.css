@@ -7001,3 +7001,13 @@ body.fight-free .raid-wrap.playing.hud #raid-out:not(.fwin) { position: fixed !i
 body.fight-free .raid-wrap.playing.hud #raid-out.fwin { position: fixed !important; transform: var(--fw-tf, none) !important; }
 body.fight-free .raid-wrap.playing.hud #raid-out.fwin.fwin { width: var(--fw-w) !important; max-width: min(560px, 90vw) !important; }
 body.fight-free .raid-wrap.playing.hud #raid-out.fwin.fwin { background: color-mix(in srgb, var(--surface) 90%, transparent) !important; border: var(--bw, 1px) solid var(--gold) !important; border-radius: 8px; padding: 6px 10px !important; }
+.fwp-ex { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.fwp-ex button { padding: 3px 11px; border: var(--bw, 1px) solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: calc(12px * var(--fz, 1)); cursor: pointer; }
+.fwp-ex button.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.fwp-ex button[title]:not([title=""])::after { content: ' · 어림'; color: var(--muted); font-weight: 400; }
+.fwp-b.map { justify-content: center; align-items: center; }
+.fwp-b.map > b { position: absolute; left: 4px; top: 2px; }
+.fwp-shape { display: block; width: 78%; aspect-ratio: 1; max-height: 86%; border: 2px solid color-mix(in srgb, var(--gold) 70%, transparent); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.fwp-b.ex-gw .fwp-shape { clip-path: polygon(25% 3%, 75% 3%, 98% 50%, 75% 97%, 25% 97%, 2% 50%); border: 0; background: color-mix(in srgb, var(--gold) 30%, transparent); }
+.fwp-b.ex-shadow .fwp-shape { border-radius: 2px; }
+.fwp-b.ex-neol .fwp-shape { border-radius: 50%; }
