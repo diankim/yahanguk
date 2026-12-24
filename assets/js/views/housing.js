@@ -54,7 +54,8 @@ const HEAD_ICO = () => cabin ? 'ship' : 'home';
 const HEAD_NAME = () => cabin ? (CABIN.name || '객실') : '별채';
 const wellOf = () => snap?.well ? { relics: snap.well.relics || [], stage: WELL.wellStage(snap.well.deep) } : null;
 const isYard = () => !cabin && !!curRoom()?.yard;
-const placeOk = id => { const t = catItem(id)?.equipment_traits; if (cabin) return !!t?.cabin; if (t?.ship_only) return false; return isYard() ? !!t?.yard : t?.yard !== 'only'; };
+const traitsOf = id => catItem(id)?.equipment_traits || (/^hf_fd\d+$/.test(id) ? { cabin: true } : undefined);
+const placeOk = id => { const t = traitsOf(id); if (cabin) return !!t?.cabin; if (t?.ship_only) return false; return isYard() ? !!t?.yard : t?.yard !== 'only'; };
 const gifts = () => (cabin ? [] : snap?.gifts || []).filter(g => PETS[g.id]);
 const guests = () => (cabin ? [] : snap?.guests || []).filter(g => PETS[g.id] && (g.room ?? 0) === (curRoom()?.room ?? 0));
 let firstLoad = true;
@@ -168,7 +169,7 @@ function validate(st) {
   }
   if (st.items.length + st.wall.length > cap) return `이 방에는 가구를 ${cap}개까지 놓을 수 있습니다.`;
   const c = counts(st);
-  for (const id of Object.keys(c)) if (!placeOk(id)) return cabin ? `${furName(id)}은(는) 배 객실에 놓을 수 없습니다.` : catItem(id)?.equipment_traits?.ship_only ? `${furName(id)}은(는) 배 객실에만 놓을 수 있습니다.` : isYard() ? YARD.notYard(furName(id)) : YARD.onlyYard(furName(id));
+  for (const id of Object.keys(c)) if (!placeOk(id)) return cabin ? `${furName(id)}은(는) 배 객실에 놓을 수 없습니다.` : traitsOf(id)?.ship_only ? `${furName(id)}은(는) 배 객실에만 놓을 수 있습니다.` : isYard() ? YARD.notYard(furName(id)) : YARD.onlyYard(furName(id));
   for (const [id, n] of Object.entries(c)) {
     if (id.startsWith('hf_') && n > kindCap(gradeOf(id))) return `${furName(id)}은(는) 한 방에 ${kindCap(gradeOf(id))}개까지 놓을 수 있습니다.`;
     if (n > haveAll(id)) return `${furName(id)}이(가) 모자랍니다.`;
@@ -826,7 +827,7 @@ function askDiscard(id, have) {
   });
 }
 async function openStore() {
-  const kindOf = id => storeKindOf(catItem(id)?.equipment_traits);
+  const kindOf = id => storeKindOf(traitsOf(id));
   const th = id => `<div class="hs-fth" data-th="${esc(id)}"></div>`;
   const storeLi = (id, n) => `<li data-fid="${esc(id)}" data-k="${kindOf(id)}" ${storeKind === 'all' || storeKind === kindOf(id) ? '' : 'hidden'}>${th(id)}<p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span>${/^hf_fd\d+$/.test(id) ? '' : `<button class="btn small" data-here="곳간 정리" data-st="take:${id}">꺼내기</button>`}<button class="btn small danger" data-here="곳간 정리" data-st="discard:${id}">버리기</button></span></li>`;
   const bagLi = (id, n) => `<li data-fid="${esc(id)}" data-k="${kindOf(id)}" ${storeKind === 'all' || storeKind === kindOf(id) ? '' : 'hidden'}>${th(id)}<p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span><button class="btn small" data-here="곳간 정리" data-st="put:${id}">곳간에 넣기</button></span></li>`;
