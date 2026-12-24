@@ -64,16 +64,21 @@ function placeMap() {
   let b = el.querySelector(':scope > .fw-bar');
   if (!editing) { b?.remove(); el.classList.remove('fw-edit'); return; }
   el.classList.add('fw-edit');
-  if (!b) {
-    b = document.createElement('div'); b.className = 'fw-bar fw-mapbar'; el.prepend(b);
-    b.addEventListener('pointerdown', e => {
-      if (e.target.closest('button')) return;
-      e.preventDefault(); b.setPointerCapture(e.pointerId);
+  if (!el._fwd) {
+    el._fwd = 1;
+    el.addEventListener('click', e => { if (editing && el.classList.contains('fw-edit') && !e.target.closest('.fw-bar button')) { e.preventDefault(); e.stopPropagation(); } }, true);
+    el.addEventListener('pointerdown', e => {
+      if (!editing || !el.classList.contains('fw-edit') || e.target.closest('.fw-bar button')) return;
+      const q = st.p.map; if (!q) return;
+      e.preventDefault(); e.stopPropagation(); el.setPointerCapture(e.pointerId);
       const x0 = e.clientX, y0 = e.clientY, sx = (q.dx || 0) * innerWidth, sy = (q.dy || 0) * innerHeight;
       const move = ev => { el.style.translate = `${Math.round(sx + ev.clientX - x0)}px ${Math.round(sy + ev.clientY - y0)}px`; fightWinAfter(); };
-      const up = ev => { b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', up); q.dx = (sx + ev.clientX - x0) / innerWidth; q.dy = (sy + ev.clientY - y0) / innerHeight; saveNow(); onChange?.(); };
-      b.addEventListener('pointermove', move); b.addEventListener('pointerup', up);
-    });
+      const up = ev => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); q.dx = (sx + ev.clientX - x0) / innerWidth; q.dy = (sy + ev.clientY - y0) / innerHeight; saveNow(); onChange?.(); };
+      el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+    }, true);
+  }
+  if (!b) {
+    b = document.createElement('div'); b.className = 'fw-bar fw-mapbar'; el.prepend(b);
     b.addEventListener('click', e => { const t = e.target.closest('[data-fwmz], [data-fwmc]'); if (!t) return; if (t.dataset.fwmz) st.map = t.dataset.fwmz; else { q.dx = 0; q.dy = 0; } saveNow(); onChange?.(); });
   }
   b.innerHTML = `<span class="fw-name">${icon('updown', 12)} ${esc(FIGHT_WIN.names.map)}</span><span class="fw-size"><button type="button" data-fwmc>${esc(FIGHT_WIN.center)}</button>${['s', 'm', 'l'].map(s => `<button type="button" class="${(st.map || 'm') === s ? 'on' : ''}" data-fwmz="${s}">${esc(FIGHT_WIN.sizes[s])}</button>`).join('')}</span>`;

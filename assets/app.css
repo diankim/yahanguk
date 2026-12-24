@@ -6971,3 +6971,8 @@ body.fight-free .raid-wrap.playing .raid-act .hb-grid.fwin > .hb-cell { grid-row
 .fwin.fw-edit { cursor: grab; }
 .fwin.fw-edit * { cursor: inherit; }
 .fwin.fw-edit .fw-bar button { cursor: pointer; }
+.fw-map.fw-edit { cursor: grab; }
+.fw-map.fw-edit > :not(.fw-bar) { opacity: .45; filter: grayscale(.4); }
+.fw-map.fw-edit * { cursor: inherit; }
+.fw-map.fw-edit .fw-bar button { cursor: pointer; }
+.fwin.fw-edit > :not(.fw-bar) { opacity: .6; }
