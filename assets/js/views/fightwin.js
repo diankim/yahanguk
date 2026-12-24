@@ -5,6 +5,7 @@ const KEY = 'yh-fight-win';
 const SNAP = 10;
 const W = () => document.querySelector('.raid-wrap.playing');
 const PANELS = [
+  { k: 'time', sel: () => W()?.querySelector('.raid-boss .raid-time'), map: 0.5 },
   { k: 'hp', sel: () => W()?.querySelector('.raid-boss .raid-hp'), map: 1 },
   { k: 'band', sel: () => W()?.querySelector('.raid-boss .gw-side, .raid-boss #raid-says'), map: 2 },
   { k: 'party', sel: () => W()?.querySelector('.raid-members') },
@@ -14,6 +15,7 @@ const PANELS = [
   { k: 'chat', sel: () => document.querySelector('body.fight-full:not(.chat-out) #chat-col'), bg: 1 },
   { k: 'myfx', sel: () => W()?.querySelector('.raid-act .raid-me .raid-mine'), sub: 1 },
   { k: 'bossfx', sel: () => W()?.querySelector('.raid-boss .raid-bfx'), sub: 1 },
+  { k: 'out', sel: () => { const e = W()?.querySelector('.raid-act #raid-out'); return e && (e.getClientRects().length || e.classList.contains('fwin')) ? e : null; }, sub: 1 },
 ];
 const MAP_SEL = () => { const r = W()?.querySelector('.raid-boss .raid-ring'); if (r) return r; const m = W()?.querySelector('.raid-boss .mk-duo :is(.gg-map, .by-map, .hx-map, .sea-map, .mk-board)'); let e = m; while (e && e.parentElement && !e.parentElement.classList.contains('mk-duo')) e = e.parentElement; return e && e.parentElement ? e : null; };
 const ZOOM = { s: 0.8, m: 1, l: 1.25 };
@@ -58,19 +60,24 @@ function setBox(el, p, x, y, w) {
   const r = el.getBoundingClientRect();
   setPos(el, Math.max(0, Math.min(innerWidth - Math.min(r.width || w, innerWidth), x)), Math.max(editing ? 34 : 0, Math.min(innerHeight - Math.min(r.height || 30, innerHeight), y)));
 }
-let zTop = 50, pinned = null;
+let zTop = 50, pinned = null, toolPos = null;
 const hMax = {};
 function pinW(k) { pinned = k; document.querySelectorAll('.fw-pin').forEach(x => x.classList.remove('fw-pin')); const el = k === 'map' ? MAP_SEL() : PANELS.find(x => x.k === k)?.sel(); if (el) { el.classList.add('fw-pin'); el.style.zIndex = String(++zTop); } }
 const COL_W = 260;
 const COLS = k => k === 'vit';
 function unplace(el) { el.classList.remove('fwin', 'fw-edit', 'fw-bg', 'fw-col'); ['--fw-z', '--fw-tf', '--fw-w', '--fw-h', '--hb-n'].forEach(v => el.style.removeProperty(v)); el.style.left = el.style.top = ''; el.querySelector(':scope > .fw-bar')?.remove(); }
 
-function mapRect() { const m = W()?.querySelector('.raid-boss .mk-duo :is(.gg-map, .by-map, .hx-map, .sea-map, .mk-board), .raid-boss .raid-ring'); return m?.getBoundingClientRect(); }
+function mapRect() { const m = W()?.querySelector('.raid-boss .mk-duo :is(.gg-map, .by-map, .hx-map, .sea-map, .mk-board), .raid-boss .raid-ring .rr-svg'); return m?.getBoundingClientRect(); }
 function placeMap() {
   const el = MAP_SEL(); if (!el) return;
   const q = st?.p?.map;
-  if (!q || !document.body.classList.contains('fight-free')) { el.style.translate = ''; el.classList.remove('fw-map', 'fw-edit'); el.querySelector(':scope > .fw-bar')?.remove(); return; }
+  if (!q || !document.body.classList.contains('fight-free')) { el.style.translate = ''; el.style.removeProperty('--ring-w'); el.classList.remove('fw-map', 'fw-edit'); el.querySelector(':scope > .fw-bar')?.remove(); return; }
   el.classList.add('fw-map');
+  if (el.classList.contains('raid-ring')) {
+    const ty = (q.dy || 0) * innerHeight, top = el.getBoundingClientRect().top - (parseFloat(el.style.translate?.split(' ')[1]) || 0), floor = mapFloor();
+    const room = floor ? floor - top - 8 : innerHeight;
+    el.style.setProperty('--ring-w', Math.round(Math.max(200, Math.min(innerHeight * 0.55, innerWidth * 0.34, room) * (MAPZ[st.map] || 1))) + 'px');
+  }
   el.style.translate = `${Math.round((q.dx || 0) * innerWidth)}px ${Math.round((q.dy || 0) * innerHeight)}px`;
   let b = el.querySelector(':scope > .fw-bar');
   if (!editing) { b?.remove(); el.classList.remove('fw-edit'); return; }
@@ -99,7 +106,8 @@ function placeAll() {
   for (const pn of PANELS) {
     const el = pn.sel(); if (!el) continue;
     let p = st.p[pn.k];
-    if (!p && pn.sub && editing) { const r = el.getBoundingClientRect(); if (r.width) p = st.p[pn.k] = { x: r.left / innerWidth, y: r.top / innerHeight, w: Math.max(r.width, 200), h: 0, s: 'm', bg: 0 }; }
+    if (!p && pn.map) p = st.p[pn.k] = { auto: 1, s: 'm', bg: 0 };
+    if (!p && pn.sub && editing) { const r = el.getBoundingClientRect(); if (r.width) { const w = pn.k === 'out' ? Math.min(r.width, 520) : Math.max(r.width, 200); p = st.p[pn.k] = { x: Math.min(r.left, innerWidth - w - 8) / innerWidth, y: r.top / innerHeight, w, h: 0, s: 'm', bg: pn.k === 'out' ? 1 : 0 }; } }
     if (!p) { unplace(el); continue; }
     if (p.auto) continue;
     setBox(el, p, p.x * innerWidth, p.y * innerHeight, p.w);
@@ -184,6 +192,14 @@ function tools() {
   if (!pcOn() || !W()) { t?.remove(); return; }
   if (!t) {
     t = document.createElement('div'); t.className = 'fw-tools';
+    t.addEventListener('pointerdown', e => {
+      if (!editing || e.target.closest('button')) return;
+      e.preventDefault(); t.setPointerCapture(e.pointerId);
+      const r = t.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
+      const move = ev => { toolPos = [Math.max(0, Math.min(innerWidth - r.width, ev.clientX - ox)), Math.max(0, Math.min(innerHeight - r.height, ev.clientY - oy))]; t.style.left = toolPos[0] + 'px'; t.style.top = toolPos[1] + 'px'; t.style.transform = 'none'; };
+      const up = () => { t.removeEventListener('pointermove', move); t.removeEventListener('pointerup', up); };
+      t.addEventListener('pointermove', move); t.addEventListener('pointerup', up);
+    });
     t.addEventListener('click', e => {
       const pk = e.target.closest('[data-fwpick]');
       if (pk) { pinW(pk.dataset.fwpick); tools(); return; }
@@ -200,6 +216,7 @@ function tools() {
   const ha = document.querySelector('.view-host > .view-head .head-actions');
   if (!editing && ha) { if (t.parentElement !== ha) ha.prepend(t); } else if (t.parentElement !== document.body) document.body.appendChild(t);
   t.classList.toggle('on', editing);
+  if (editing && toolPos) { t.style.left = toolPos[0] + 'px'; t.style.top = toolPos[1] + 'px'; t.style.transform = 'none'; } else { t.style.left = t.style.top = t.style.transform = ''; }
   t.innerHTML = editing
     ? `<span class="fw-hint">${esc(FIGHT_WIN.hint)}</span><span class="fw-picks">${MAP_SEL() ? `<button type="button" class="${pinned === 'map' ? 'on' : ''}" data-fwpick="map">${esc(FIGHT_WIN.names.map)}</button>` : ''}${PANELS.filter(pn => pn.sel()).map(pn => `<button type="button" class="${pinned === pn.k ? 'on' : ''}" data-fwpick="${pn.k}">${esc(FIGHT_WIN.names[pn.k])}</button>`).join('')}${pinned && pinned !== 'map' ? `<button type="button" class="fw-one" data-fwa="one">${esc(FIGHT_WIN.one)}</button>` : ''}</span><button type="button" class="btn small ghost" data-fwa="reset">${icon('refresh', 13)}<span>${esc(FIGHT_WIN.reset)}</span></button><button type="button" class="btn small primary" data-fwa="done">${icon('pin', 13)}<span>${esc(FIGHT_WIN.done)}</span></button>`
     : `<button type="button" class="btn small ghost fw-open" data-fwa="edit" title="${esc(FIGHT_WIN.tip)}" aria-label="${esc(FIGHT_WIN.edit)}">${icon('gear', 13)}<span>${esc(FIGHT_WIN.edit)}</span></button>`;
