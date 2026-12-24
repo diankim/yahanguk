@@ -70,13 +70,13 @@ function bar(pn, el) {
       const move = ev => { const [x, y] = snap(el, ev.clientX - ox, ev.clientY - oy); el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px'; };
       const up = () => {
         b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', up);
-        const q = el.getBoundingClientRect(); st.p[pn.k].x = q.left / window.innerWidth; st.p[pn.k].y = q.top / window.innerHeight; write();
+        const q = el.getBoundingClientRect(); st.p[pn.k].x = q.left / window.innerWidth; st.p[pn.k].y = q.top / window.innerHeight; write(); onChange?.();
       };
       b.addEventListener('pointermove', move); b.addEventListener('pointerup', up);
     });
     b.addEventListener('click', e => {
       const s = e.target.closest('[data-fws]')?.dataset.fws; if (!s) return;
-      st.p[pn.k].s = s; write(); place(pn, el); bar(pn, el);
+      st.p[pn.k].s = s; write(); place(pn, el); bar(pn, el); onChange?.();
     });
   }
   b.innerHTML = `<span class="fw-name">${icon('updown', 12)} ${esc(FIGHT_WIN.names[pn.k] || pn.k)}</span><span class="fw-size">${['s', 'm', 'l'].map(s => `<button type="button" class="${p.s === s ? 'on' : ''}" data-fws="${s}">${esc(FIGHT_WIN.sizes[s])}</button>`).join('')}</span>`;
@@ -122,4 +122,19 @@ export function unFightWin() {
   document.querySelector('.fw-tools')?.remove();
   document.body.classList.remove('fight-free');
   document.querySelectorAll('.fwin').forEach(unplace);
+}
+export function freeBox(wrap) {
+  const out = { l: 0, r: 0, t: 0, b: 0 };
+  if (!document.body.classList.contains('fight-free') || !wrap) return out;
+  const w = wrap.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+  for (const pn of PANELS) {
+    const el = pn.sel(); if (!el || !el.classList.contains('fwin')) continue;
+    const r = el.getBoundingClientRect(); if (!r.width) continue;
+    const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2, wide = r.width > W * 0.4;
+    if (!wide && cx < W / 2 && r.right > w.left) out.l = Math.max(out.l, r.right - w.left + 8);
+    else if (!wide && cx >= W / 2 && r.left < w.right) out.r = Math.max(out.r, w.right - r.left + 8);
+    else if (cy >= H / 2) out.b = Math.max(out.b, H - r.top + 4);
+    else out.t = Math.max(out.t, r.bottom - w.top + 8);
+  }
+  return out;
 }

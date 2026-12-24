@@ -1,4 +1,4 @@
-import { fightWin, unFightWin } from './fightwin.js';
+import { fightWin, unFightWin, freeBox } from './fightwin.js';
 import { JOB_PATHS } from '../jobicon.js';
 import { setFightLog } from '../chat.js';
 import { esc, icon, fmt, nameOf, JOBS, brief, $, $$, emit, loadCharacter, openLayer, spOf, scrollAfterModal, ask, store, userScrolledSince } from '../core.js';
@@ -495,7 +495,10 @@ function fitLay() {
   if (mobileLog() || !window.matchMedia('(min-width: 900px)').matches) { wrap.style.removeProperty('--fit-h'); return; }
   document.body.style.setProperty('--ft', Math.max(0, Math.round(wrap.getBoundingClientRect().top)) + 'px');
   const top = wrap.getBoundingClientRect().top + window.scrollY, fit = Math.max(360, Math.floor(window.innerHeight - top - 12));
-  wrap.style.setProperty('--fit-h', fit + 'px');
+  const fb = freeBox(wrap);
+  wrap.style.setProperty('--fit-h', Math.max(300, fit - Math.max(0, fb.b - 12) - fb.t) + 'px');
+  if (document.body.classList.contains('fight-free')) { wrap.style.paddingLeft = fb.l + 'px'; wrap.style.paddingRight = fb.r + 'px'; wrap.style.marginTop = fb.t + 'px'; }
+  else { wrap.style.paddingLeft = wrap.style.paddingRight = wrap.style.marginTop = ''; }
   if (wrap.classList.contains('hud')) { hudFitMap(wrap); const lg = wrap.querySelector('.raid-log-box') || document.querySelector('#chat-col .raid-log-box'); if (lg && logPref() == null) lg.classList.remove('shut'); return; }
   const col = wrap.querySelector(':scope > .fight-col-l'), log = col?.querySelector(':scope > .raid-log-box');
   if (!log) return;
