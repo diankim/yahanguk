@@ -3,7 +3,7 @@ import { FIGHT_WIN } from '../rules.js';
 
 const KEY = 'yh-fight-win';
 const SNAP = 10;
-const W = () => document.querySelector('.raid-wrap.playing');
+const W = () => document.querySelector('.raid-wrap.playing.gw-wrap, .raid-wrap.playing:not(.pf-wrap)');
 const PANELS = [
   { k: 'time', sel: () => W()?.querySelector('.raid-boss .raid-time'), map: 0.5 },
   { k: 'hp', sel: () => W()?.querySelector('.raid-boss .raid-hp'), map: 1 },
