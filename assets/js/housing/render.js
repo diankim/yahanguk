@@ -490,7 +490,7 @@ export function makeRoom(N, defs) {
       curPos = isGlow(it) ? -1 : n;
       if (it.draw) { it.draw(ctx); if (it.over && FUR[it.over.k]) { begin(); drawItem(it.over); commit(drawn.indexOf(it.over.src)); } continue; }
       if (opts.sel === it) { const [w, d] = dims(it), q = [iso(it.x, it.y), iso(it.x + w, it.y), iso(it.x + w, it.y + d), iso(it.x, it.y + d)], col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, q[k], q[(k + 1) % 4], col, true); }
-      begin(); drawItem(it); drawn.push(it); commit(drawn.length - 1);
+      begin(); drawItem(it); drawn.push(it); commit(drawn.length - 1, FUR[it.k].layer !== 'rug');
     }
     return new ImageData(new Uint8ClampedArray(main.buffer.slice(0)), W, H);
   }
@@ -500,7 +500,7 @@ export function makeRoom(N, defs) {
   function thumb(k, r = 0) {
     const tk = r ? k + '@' + r : k; if (thumbs[tk]) return thumbs[tk];
     const keep = main.slice(), keepIds = ids.slice(), keepEnv = env, keepSw = swayT, keepAn = animT; main.fill(0); env = null; swayT = null; animT = null;
-    begin(); if (FUR[k]) drawItem({ k, x: 1, y: 1, r, demo: 1 }); else drawWallItem({ k, side: 'R', t: 2, z: 20 }); commit(0);
+    begin(); if (FUR[k]) drawItem({ k, x: 1, y: 1, r, demo: 1 }); else drawWallItem({ k, side: 'R', t: 2, z: 20 }); commit(0, FUR[k]?.layer !== 'rug');
     const box = bb.slice(), w = box[2] - box[0] + 1, h = box[3] - box[1] + 1, c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h);
     const img = new ImageData(c.width, c.height); const v = new Uint32Array(img.data.buffer); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) v[y * w + x] = main[(y + box[1]) * W + x + box[0]];
     c.getContext('2d').putImageData(img, 0, 0); main.set(keep); ids.set(keepIds); env = keepEnv; swayT = keepSw; animT = keepAn;
