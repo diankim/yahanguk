@@ -185,7 +185,7 @@ export function openFreeEditor(slot, snap, done, edit = null, from = null) {
   const st = src?.px ? { pal: palOf(src.pal), px: src.px.split('') } : slot === 'face' ? faceStart(me) : hairStart(me);
   let pal = st.pal.length ? st.pal.slice(0, max) : ['#2a1c22'], cur = 0, pad = null, look = null, frame = 0, flip = false;
   const cells = st.px.slice();
-  const code = k => slot === 'face' ? String(k) : k.toString(16);
+  const code = k => slot === 'face' ? String(k) : k.toString(32);
   const at = (x, y) => {
     const ax = x + crop[0] - 1, ay = y + crop[1] - 1;
     if (slot === 'face') { const i = ax - FB.x, j = ay - FB.y; return i >= 0 && j >= 0 && i < FB.w && j < FB.h ? j * FB.w + i : -1; }

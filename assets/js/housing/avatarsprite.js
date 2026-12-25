@@ -122,7 +122,7 @@ function putHair(px, d, layer) {
     if (v == null || v === '.') continue;
     const x = HB.x + i, y = HB.y + j, front = HEAD.has(y * 100 + x);
     if (layer !== 'all' && front !== (layer === 'front')) continue;
-    const n = parseInt(v, 16), c = d.pal.slice(n * 6, n * 6 + 6);
+    const n = parseInt(v, 32), c = d.pal.slice(n * 6, n * 6 + 6);
     if (c.length === 6) px[(y + 1) * AW + x + 1] = '#' + c;
   }
 }
@@ -133,7 +133,7 @@ export function hairStart(look) {
   const pal = [], rgb = c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16));
   for (const c of cell) if (c && !pal.includes(c) && pal.length < 16) pal.push(c);
   const near = c => { if (pal.includes(c)) return pal.indexOf(c); const a = rgb(c); let b = 0, bd = 1e9; pal.forEach((p, k) => { const q = rgb(p), dd = Math.abs(q[0] - a[0]) + Math.abs(q[1] - a[1]) + Math.abs(q[2] - a[2]); if (dd < bd) { bd = dd; b = k; } }); return b; };
-  return { pal, px: cell.map(c => c ? near(c).toString(16) : '.') };
+  return { pal, px: cell.map(c => c ? near(c).toString(32) : '.') };
 }
 export function faceStart(look) {
   const l = fixLook(look), base = { ...AV.fixed, ...tonePal(l) }, F = AV.face, cell = new Array(F.w * F.h).fill(null);

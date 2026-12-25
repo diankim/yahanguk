@@ -97,7 +97,7 @@ export function openFurnEditor(done, edit = null, have = 0, from = null) {
     const z = sizeOf(size), k = cv.width / z.pw, o = off(), g = cv.getContext('2d');
     for (let y = 0; y < z.ph; y++) for (let x = 0; x < z.pw; x++) {
       const c = cells[o + y * z.pw + x];
-      g.fillStyle = c !== '.' ? pal[parseInt(c, 16)] || '#000' : (x + y) & 1 ? '#2a2733' : '#332f3d';
+      g.fillStyle = c !== '.' ? pal[parseInt(c, 32)] || '#000' : (x + y) & 1 ? '#2a2733' : '#332f3d';
       g.fillRect(x * k, y * k, k, k);
     }
     guides(g, size, k, attr.top);
@@ -110,7 +110,7 @@ export function openFurnEditor(done, edit = null, have = 0, from = null) {
     const fresh = cv.cloneNode(false); cv.replaceWith(fresh); cv = fresh;
     const tool = pad?.tool;
     pad = pixelPad(cv, { w, h, scale: sc(), at, cells, draw: drawCanvas, nb });
-    pad.color = cur.toString(16); if (tool) pad.tool = tool;
+    pad.color = cur.toString(32); if (tool) pad.tool = tool;
     tools();
   };
   const tools = () => {
@@ -120,8 +120,8 @@ export function openFurnEditor(done, edit = null, have = 0, from = null) {
   };
   const paintPal = () => {
     $('.od-pal', layer).innerHTML = pal.map((c, i) => `<button class="od-sw${i === cur ? ' on' : ''}" data-slotc="${i}" style="--c:${c}" aria-label="색 ${i + 1}"><b>${i + 1}</b></button>`).join('') + (pal.length < max ? '<button class="chip-btn" data-addc>+ 색</button>' : '');
-    $$('[data-slotc]', layer).forEach(b => b.onclick = () => { cur = +b.dataset.slotc; pad.color = cur.toString(16); paintPal(); });
-    $('[data-addc]', layer)?.addEventListener('click', () => { pal.push('#f4efe2'); cur = pal.length - 1; pad.color = cur.toString(16); paintPal(); drawCanvas(); });
+    $$('[data-slotc]', layer).forEach(b => b.onclick = () => { cur = +b.dataset.slotc; pad.color = cur.toString(32); paintPal(); });
+    $('[data-addc]', layer)?.addEventListener('click', () => { pal.push('#f4efe2'); cur = pal.length - 1; pad.color = cur.toString(32); paintPal(); drawCanvas(); });
   };
   $('[data-undo]', layer).onclick = () => pad.undo();
   $('[data-clear]', layer).onclick = () => { pad.save(); const o = off(); for (let i = 0; i < n(); i++) cells[o + i] = '.'; drawCanvas(); };

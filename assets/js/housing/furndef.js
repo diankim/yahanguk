@@ -1,7 +1,7 @@
 import { FUR } from './furniture.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 
-export const FURN = GD.furn || { sizes: { '1x1': { w: 1, d: 1, pw: 32, ph: 56 }, '2x1': { w: 2, d: 1, pw: 48, ph: 64 }, '2x2': { w: 2, d: 2, pw: 64, ph: 72 } }, colors: 16, keep: 20, item: 'furn_pattern', tops: [0, 0.42, 0.92, 1.6], pets: ['bed', 'bowl', 'toy', 'perch'], mats: {} };
+export const FURN = GD.furn || { sizes: { '1x1': { w: 1, d: 1, pw: 32, ph: 56 }, '2x1': { w: 2, d: 1, pw: 48, ph: 64 }, '2x2': { w: 2, d: 2, pw: 64, ph: 72 } }, colors: 32, keep: 20, item: 'furn_pattern', tops: [0, 0.42, 0.92, 1.6], pets: ['bed', 'bowl', 'toy', 'perch'], mats: {} };
 export const sizeOf = k => FURN.sizes[k] || FURN.sizes['1x1'];
 export const palOf = s => (String(s || '').match(/.{6}/g) || []).map(c => '#' + c);
 
@@ -24,7 +24,7 @@ export function furnPicURL(size, pal, px, { scale = 3, back = false, flip = fals
   const s = sprOf(size, pal, px), v = back && s.back ? s.back : s.front, c = document.createElement('canvas');
   c.width = s.w * scale; c.height = s.h * scale;
   const g = c.getContext('2d');
-  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const ch = v[y * s.w + (flip ? s.w - 1 - x : x)]; if (ch && ch !== '.') { g.fillStyle = s.pal[parseInt(ch, 16)] || '#000'; g.fillRect(x * scale, y * scale, scale, scale); } }
+  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const ch = v[y * s.w + (flip ? s.w - 1 - x : x)]; if (ch && ch !== '.') { g.fillStyle = s.pal[parseInt(ch, 32)] || '#000'; g.fillRect(x * scale, y * scale, scale, scale); } }
   const url = c.toDataURL(); if (cache.size > 120) cache.clear(); cache.set(key, url);
   return url;
 }

@@ -253,7 +253,7 @@ export function makeRoom(N, defs) {
   function drawSpr(it, f) {
     const r = it.r || 0, v = (r & 2) && f.spr.back ? f.spr.back : f.spr.front, flip = r & 1, [w, d] = dims(it);
     const cw = f.spr.w, ch = f.spr.h, x0 = Math.round(iso(it.x, it.y + d)[0] + (iso(it.x + w, it.y)[0] - iso(it.x, it.y + d)[0] - cw) / 2), y0 = Math.round(iso(it.x + w, it.y + d)[1]) - ch, pal = f.spr.pal.map(P);
-    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const c = v[y * cw + (flip ? cw - 1 - x : x)]; if (c && c !== '.') put(layer, x0 + x, y0 + y, pal[parseInt(c, 16)]); }
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const c = v[y * cw + (flip ? cw - 1 - x : x)]; if (c && c !== '.') put(layer, x0 + x, y0 + y, pal[parseInt(c, 32)]); }
   }
   const FISH_C = ['#f0903a', '#e8e8e0', '#5a8ad0', '#e8c040', '#d85a4a', '#8ac05a', '#b88ad0', '#f0b8c8', '#7a9aa8', '#c8a060'];
   const TANK_SLOT = { 1: [[.42, .5, .34], [.62, .42, .5]], 2: [[.5, .42, .5], [.95, .6, .62], [1.35, .4, .44], [1.58, .6, .7], [.72, .3, .76]] };
