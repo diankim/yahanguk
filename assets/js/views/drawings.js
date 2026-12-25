@@ -4,6 +4,7 @@ import { reportFlag } from '../reportflag.js';
 import { DRAW_PAL, DRAW_NAMES, PAL_MAX, SIZE_NAME, dimsOf, picURL, palOf, palText } from '../housing/drawing.js';
 import { openColorPicker } from '../colorpick.js';
 import { helpLine } from '../tips.js';
+import { isMirror, padView } from '../housing/pixelpad.js';
 
 let book = null;
 export async function drawingBook(force) {
@@ -105,16 +106,17 @@ export function openEditor(d, rules, done) {
     const q = [[x, y]];
     while (q.length) { const [a, b] = q.pop(); if (a < 0 || b < 0 || a >= w || b >= h || px[b * w + a] !== from) continue; px[b * w + a] = to; q.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); }
   };
-  const put = e => { const c = cellAt(e); if (!c) return; const i = c[1] * w + c[0], v = ink(); if (px[i] !== v) { px[i] = v; paint(); } };
+  const put = e => { const c = cellAt(e); if (!c) return; const v = ink(); let hit = false; for (const x of isMirror() ? [c[0], w - 1 - c[0]] : [c[0]]) { const i = c[1] * w + x; if (px[i] !== v) { px[i] = v; hit = true; } } if (hit) paint(); };
   cv.addEventListener('pointerdown', e => {
     const c = cellAt(e); if (!c) return; e.preventDefault();
     undo.push(px.join('')); if (undo.length > 40) undo.shift();
-    if (tool === 'fill') { fill(c[0], c[1]); return paint(); }
+    if (tool === 'fill') { fill(c[0], c[1]); if (isMirror()) fill(w - 1 - c[0], c[1]); return paint(); }
     drawing = true; cv.setPointerCapture?.(e.pointerId); put(e);
   });
   cv.addEventListener('pointermove', e => { if (drawing) put(e); });
   const stop = () => { drawing = false; };
   cv.addEventListener('pointerup', stop); cv.addEventListener('pointercancel', stop);
+  padView(cv, { onMulti: () => { if (!drawing) return; drawing = false; const u = undo.pop(); if (u) { px.splice(0, px.length, ...u.split('')); paint(); } } });
   layer.addEventListener('click', e => {
     const t = e.target.closest('[data-tool],[data-c],[data-undo],[data-clear],[data-save],[data-own],[data-reset],[data-add],[data-drop]'); if (!t) return;
     if (t.dataset.add != null) { if (pal.length < PAL_MAX) { pal.push(DRAW_PAL[pal.length]); color = pal.length - 1; paintPal(); } return; }

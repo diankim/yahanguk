@@ -1,7 +1,6 @@
 import { act, rpc, store, esc, icon, guard, $, $$, openLayer, ask, nameOf } from '../core.js';
 import { load, errorBox } from './common.js';
 import { GAMEDATA as GD } from '../gamedata.js';
-import { pixelPad } from '../housing/pixelpad.js';
 import { PAL, PAL_NAMES } from '../housing/drawing.js';
 import { openColorPicker } from '../colorpick.js';
 import { hqCount } from '../hq.js';
@@ -9,6 +8,7 @@ import { reportFlag } from '../reportflag.js';
 import { qtyHtml, bindQty, qtyOf } from './itempick.js';
 import { FURN, sizeOf, palOf, furnPicURL } from '../housing/furndef.js';
 import { openDesignGive, openDesignReport } from './outfitdesign.js';
+import { pixelPad } from '../housing/pixelpad.js';
 const FURN_EDIT_NOTE = '크기는 바꿀 수 없습니다. 쓰임·윗면·동무·사람 쓰임은 고칠 수 있고, 고쳐 담으면 이미 지은 가구도 고친 모습·쓰임으로 바뀝니다. 별채에 놓인 동안에는 깔개와 바닥 가구를 서로 바꿀 수 없습니다.';
 
 const SIZE_NAME = { '1x1': '1×1', '2x1': '2×1', '2x2': '2×2' };

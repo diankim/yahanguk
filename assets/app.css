@@ -7028,3 +7028,10 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 .wl-band .wr-hand-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
 .wl-band .wr-hand-row > .wr-tool { width: 96px; flex: 0 0 96px; }
 @media (max-width: 640px) { .wl-band .wr-hand-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .wl-band .wr-hand-row > .wr-tool { width: auto; flex: none; } }
+.pp-frame { position: relative; display: inline-block; max-width: 100%; vertical-align: top; align-self: center; justify-self: center; line-height: 0; }
+.pp-scroll { overflow: auto; max-width: 100%; overscroll-behavior: contain; touch-action: none; }
+.pp-scroll > canvas { display: block; }
+.pp-ctl { display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 4px; line-height: normal; }
+.pp-ctl button { width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text); border: var(--bw, 1px) solid var(--line); cursor: pointer; }
+.pp-ctl button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pp-ctl button:disabled { opacity: .35; cursor: default; }

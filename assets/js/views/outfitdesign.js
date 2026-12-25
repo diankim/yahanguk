@@ -150,7 +150,7 @@ export function openDesignEditor(snap, rules, done, { slot: s0, edit, from } = {
     reset();
     const n = cv.cloneNode(); cv.replaceWith(n); cv = n; g = cv.getContext('2d');
     const sc = Math.max(10, Math.min(24, Math.floor(Math.min(innerWidth - 64, 420) / lay.crop[2])));
-    pad = pixelPad(cv, { w: lay.crop[2], h: lay.crop[3], scale: sc, at, cells, draw });
+    pad = pixelPad(cv, { w: lay.crop[2], h: lay.crop[3], scale: sc, at, cells, draw, mx: x => AV.w - 1 - x - 2 * lay.crop[0] });
     pad.color = String(cur);
     $$('[data-tool]', layer).forEach(b => b.classList.toggle('on', b.dataset.tool === pad.tool));
     paintBases(); paintPal(); paintDeco();
@@ -236,7 +236,7 @@ export function openFreeEditor(slot, snap, done, edit = null, from = null) {
     $('[data-addc]', layer)?.addEventListener('click', () => { pal.push('#f4efe2'); cur = pal.length - 1; pad.color = code(cur); paintPal(); draw(); });
   };
   const sc = Math.max(slot === 'face' ? 14 : 8, Math.min(slot === 'face' ? 24 : 14, Math.floor(Math.min(innerWidth - 64, 420) / crop[2])));
-  pad = pixelPad(cv, { w: crop[2], h: crop[3], scale: sc, at, cells, draw });
+  pad = pixelPad(cv, { w: crop[2], h: crop[3], scale: sc, at, cells, draw, mx: x => AV.w - 1 - x - 2 * (crop[0] - 1) });
   pad.color = code(cur);
   $$('[data-tool]', layer).forEach(b => { b.classList.toggle('on', b.dataset.tool === pad.tool); b.onclick = () => { pad.tool = b.dataset.tool; $$('[data-tool]', layer).forEach(x => x.classList.toggle('on', x === b)); }; });
   $('[data-undo]', layer).onclick = () => pad.undo();
