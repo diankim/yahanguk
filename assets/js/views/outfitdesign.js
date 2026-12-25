@@ -2,7 +2,7 @@ import { act, store, esc, icon, guard, $, $$, openLayer, ask, toast, nameOf, fmt
 import { load, knownRecipes, errorBox, invalidate } from './common.js';
 import { AV, AW, AH, avatarImage, avatarPixels, fixLook, defaultLook, registerDesigns, faceStart, hairStart } from '../housing/avatarsprite.js';
 import { GAMEDATA as GD } from '../gamedata.js';
-import { pixelPad } from '../housing/pixelpad.js';
+import { pixelPad, recentRowHtml, pushRecent } from '../housing/pixelpad.js';
 import { PAL, PAL_NAMES } from '../housing/drawing.js';
 import { openColorPicker } from '../colorpick.js';
 import { hqCount } from '../hq.js';
@@ -103,7 +103,7 @@ export function openDesignEditor(snap, rules, done, { slot: s0, edit, from } = {
       <div class="od-prev"><img class="od-anim" alt="걷는 모습"><div class="od-frames"></div><button class="chip-btn" data-flip>좌우 바꿔 보기</button>${wornBar(slot)}</div>
       <p class="od-h">내 색 <small class="muted">칸을 고르고 아래에서 색을 정합니다</small></p>
       <div class="od-pal"></div>
-      <div class="dr-pal od-picks">${PAL.map((c, i) => `<button class="dr-sw" data-pick="${c}" style="--c:${c}" title="${esc(PAL_NAMES[i])}" aria-label="${esc(PAL_NAMES[i])}"></button>`).join('')}<button class="chip-btn" data-own>${icon('palette', 14)} 직접 고르기</button></div>
+      <div class="dr-pal od-picks">${recentRowHtml(PAL, PAL_NAMES, esc)}<button class="chip-btn" data-own>${icon('palette', 14)} 직접 고르기</button></div>
       <div class="od-deco"></div>
       <label class="field"><span>도안 이름</span><input maxlength="${rules?.title_max || 12}" name="t" placeholder="비워 두어도 됩니다" value="${esc(edit?.t || '')}"></label>
       <p class="muted small">밝고 어두운 부분은 원래 옷의 명암을 따라 저절로 칠해집니다. ${edit ? (edit.woven ? '이미 지은 옷도 고친 모습으로 바뀝니다. 친구에게 보낸 사본은 그대로입니다.' : '고쳐도 하루 새 도안 수에 들지 않습니다.') : `${from ? '원래 도안은 그대로 두고 새 도안으로 담으며, 하루 새 도안 수와 도안첩 칸에 듭니다. ' : ''}저장한 도안은 「옷 짓기」로 지어야 입을 수 있습니다.`}</p>
@@ -166,8 +166,9 @@ export function openDesignEditor(snap, rules, done, { slot: s0, edit, from } = {
   $('[data-clear]', layer).onclick = () => pad.clear();
   $('[data-flip]', layer).onclick = () => { flip = !flip; anim(); };
   $$('[data-pick]', layer).forEach(b => b.onclick = () => { pal[cur] = b.dataset.pick.toLowerCase(); paintPal(); draw(); });
-  $('[data-own]', layer).onclick = async () => { const c = await openColorPicker(pal[cur], { title: `색 ${cur + 1}` }); if (c) { pal[cur] = c.toLowerCase(); paintPal(); draw(); } };
+  $('[data-own]', layer).onclick = async () => { const c = await openColorPicker(pal[cur], { title: `색 ${cur + 1}` }); if (c) { pal[cur] = c.toLowerCase(); pushRecent(pal[cur]); paintPal(); draw(); } };
   $('[data-save]', layer).onclick = e => guard(e.currentTarget, async () => {
+    pushRecent(pal);
     if (!cells.some(c => c !== '.')) throw new Error('한 칸 이상 칠해 주세요.');
     const r = edit ? await act('world_outfit_design_edit', { p_id: Number(edit.id), p_title: $('[name=t]', layer).value.trim(), p_pal: palStr(), p_px: cells.join(''), p_deco: decoStr() })
       : await act('world_outfit_design_save', { p_slot: slot, p_base: base, p_title: $('[name=t]', layer).value.trim(), p_pal: palStr(), p_px: cells.join(''), p_deco: decoStr() });
@@ -208,7 +209,7 @@ export function openFreeEditor(slot, snap, done, edit = null, from = null) {
       <div class="od-prev"><img class="od-anim" alt="걷는 모습"><div class="od-frames"></div><button class="chip-btn" data-flip>좌우 바꿔 보기</button>${wornBar(slot)}</div>
       <p class="od-h">내 색 <small class="muted">${max}칸까지 · 칸을 고르고 아래에서 색을 정합니다</small></p>
       <div class="od-pal"></div>
-      <div class="dr-pal od-picks">${PAL.map((c, i) => `<button class="dr-sw" data-pick="${c}" style="--c:${c}" title="${esc(PAL_NAMES[i])}" aria-label="${esc(PAL_NAMES[i])}"></button>`).join('')}<button class="chip-btn" data-own>${icon('palette', 14)} 직접 고르기</button></div>
+      <div class="dr-pal od-picks">${recentRowHtml(PAL, PAL_NAMES, esc)}<button class="chip-btn" data-own>${icon('palette', 14)} 직접 고르기</button></div>
       <label class="field"><span>도안 이름</span><input maxlength="${GD.outfit?.title_max || 12}" name="t" placeholder="비워 두어도 됩니다" value="${esc(edit?.t || '')}"></label>
       <p class="muted small">${note}</p>
       <div class="btn-row"><button class="btn primary" data-save>${icon('check', 16)} ${edit ? '고친 것 담기' : from ? '새 도안으로 담기' : '도안첩에 담기'}</button></div>
@@ -243,8 +244,9 @@ export function openFreeEditor(slot, snap, done, edit = null, from = null) {
   $('[data-clear]', layer).onclick = () => pad.clear();
   $('[data-flip]', layer).onclick = () => { flip = !flip; anim(); };
   $$('[data-pick]', layer).forEach(b => b.onclick = () => { pal[cur] = b.dataset.pick.toLowerCase(); paintPal(); draw(); });
-  $('[data-own]', layer).onclick = async () => { const c = await openColorPicker(pal[cur], { title: `색 ${cur + 1}` }); if (c) { pal[cur] = c.toLowerCase(); paintPal(); draw(); } };
+  $('[data-own]', layer).onclick = async () => { const c = await openColorPicker(pal[cur], { title: `색 ${cur + 1}` }); if (c) { pal[cur] = c.toLowerCase(); pushRecent(pal[cur]); paintPal(); draw(); } };
   $('[data-save]', layer).onclick = e => guard(e.currentTarget, async () => {
+    pushRecent(pal);
     if (!cells.some(c => c !== '.')) throw new Error('한 칸 이상 칠해 주세요.');
     const tv = $('[name=t]', layer).value.trim();
     const r = edit ? await act('world_outfit_design_edit', { p_id: Number(edit.id), p_title: edit.t == null && !tv ? null : tv, p_pal: palStr(), p_px: cells.join(''), p_deco: '' })

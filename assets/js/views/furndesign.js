@@ -8,7 +8,7 @@ import { reportFlag } from '../reportflag.js';
 import { qtyHtml, bindQty, qtyOf } from './itempick.js';
 import { FURN, sizeOf, palOf, furnPicURL } from '../housing/furndef.js';
 import { openDesignGive, openDesignReport } from './outfitdesign.js';
-import { pixelPad } from '../housing/pixelpad.js';
+import { pixelPad, recentRowHtml, pushRecent } from '../housing/pixelpad.js';
 const FURN_EDIT_NOTE = '크기는 바꿀 수 없습니다. 쓰임·윗면·동무·사람 쓰임은 고칠 수 있고, 고쳐 담으면 이미 지은 가구도 고친 모습·쓰임으로 바뀝니다. 별채에 놓인 동안에는 깔개와 바닥 가구를 서로 바꿀 수 없습니다.';
 
 const SIZE_NAME = { '1x1': '1×1', '2x1': '2×1', '2x2': '2×2' };
@@ -67,7 +67,7 @@ export function openFurnEditor(done, edit = null, have = 0, from = null) {
       </div>
       <p class="od-h">내 색 <small class="muted">${max}칸까지 · 칸을 고르고 아래에서 색을 정합니다</small></p>
       <div class="od-pal"></div>
-      <div class="dr-pal od-picks">${PAL.map((c, i) => `<button class="dr-sw" data-pick="${c}" style="--c:${c}" title="${esc(PAL_NAMES[i])}" aria-label="${esc(PAL_NAMES[i])}"></button>`).join('')}<button class="chip-btn" data-own>${icon('palette', 14)} 직접 고르기</button></div>
+      <div class="dr-pal od-picks">${recentRowHtml(PAL, PAL_NAMES, esc)}<button class="chip-btn" data-own>${icon('palette', 14)} 직접 고르기</button></div>
       <label class="field"><span>가구 이름</span><input maxlength="${FURN.title_max || 12}" name="t" placeholder="비워 두면 「${esc(FURN.name || '직접 그린 가구')}」" value="${esc(edit?.t || '')}"></label>
       <p class="muted small fd-note"></p>
       <div class="btn-row"><button class="btn primary" data-save>${icon('check', 16)} ${edit ? '고친 것 담기' : from ? '새 도안으로 담기' : '도안첩에 담기'}</button></div>
@@ -138,8 +138,9 @@ export function openFurnEditor(done, edit = null, have = 0, from = null) {
   };
   ['kind', 'pet', 'top', 'pk', 'use', 'head'].forEach(k => $(`[name=${k}]`, layer).onchange = () => { readAttr(); drawCanvas(); });
   $$('[data-pick]', layer).forEach(b => b.onclick = () => { pal[cur] = b.dataset.pick.toLowerCase(); paintPal(); drawCanvas(); });
-  $('[data-own]', layer).onclick = async () => { const c = await openColorPicker(pal[cur], { title: `색 ${cur + 1}` }); if (c) { pal[cur] = c.toLowerCase(); paintPal(); drawCanvas(); } };
+  $('[data-own]', layer).onclick = async () => { const c = await openColorPicker(pal[cur], { title: `색 ${cur + 1}` }); if (c) { pal[cur] = c.toLowerCase(); pushRecent(pal[cur]); paintPal(); drawCanvas(); } };
   $('[data-save]', layer).onclick = e => guard(e.currentTarget, async () => {
+    pushRecent(pal);
     if (!cells.slice(0, n()).some(c => c !== '.')) throw new Error('앞모습을 한 칸 이상 칠해 주세요.');
     const tv = $('[name=t]', layer).value.trim();
     const ak = a => JSON.stringify(['layer', 'top', 'pet', 'pk', 'use', 'head'].map(k => a?.[k] || null));

@@ -132,3 +132,17 @@ export function padView(canvas, opts = {}) {
   paintCtl();
   return v;
 }
+const RECENT_KEY = 'yh-recent-colors', RECENT_N = 24;
+const hexOk = c => /^#[0-9a-f]{6}$/.test(c);
+export function recentColors() { try { const v = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(v) ? v.filter(hexOk) : []; } catch { return []; } }
+export function pushRecent(cs) {
+  const add = (Array.isArray(cs) ? cs : [cs]).map(c => String(c || '').toLowerCase()).filter(hexOk);
+  if (!add.length) return;
+  const out = [...new Set([...add, ...recentColors()])].slice(0, RECENT_N);
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(out)); } catch {}
+}
+export function recentRowHtml(pal, names, esc) {
+  const mine = recentColors(), rest = pal.map((c, i) => [c.toLowerCase(), names[i]]).filter(([c]) => !mine.includes(c));
+  const row = [...mine.map(c => [c, '최근 쓴 색']), ...rest].slice(0, RECENT_N);
+  return row.map(([c, n]) => `<button class="dr-sw" data-pick="${c}" style="--c:${c}" title="${esc(n)}" aria-label="${esc(n)}"></button>`).join('');
+}
