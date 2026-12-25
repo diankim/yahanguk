@@ -1149,9 +1149,10 @@ function afterPet(r, kind, p) {
 const PET_GO = { bed: 'sleep', bowl: 'eat', toy: 'play', perch: 'perch' };
 const SEAT_P = 1 / 3, LIE_LIFT = -3, SEAT_DROP = 3, SEAT_T = [32, 64], LIE_T = [64, 128], SEAT_RE = /방석|소파|의자|걸상|교의|용상|옥좌|왕좌/, LIE_RE = /이부자리|금침|침상|침대/, furnUse = f => !f || f.layer !== 'floor' || f.cat === '동무 가구' ? null : f.use || (LIE_RE.test(f.name || '') ? 'lie' : SEAT_RE.test(f.name || '') ? 'sit' : null), isSeat = f => furnUse(f) === 'sit';
 function walkable(kind) {
-  const N = room.N, block = new Set(), spots = { bed: [], bowl: [], toy: [], perch: [], fav: [], seat: [], lie: [] };
+  const N = room.N, block = new Set(), edges = new Set(), spots = { bed: [], bowl: [], toy: [], perch: [], fav: [], seat: [], lie: [] };
   for (const it of state.items) {
-    const f = FUR[it.k]; if (!f || f.layer !== 'floor' || it.e) continue;
+    const f = FUR[it.k]; if (it.e && f) { for (const e of edgeKeys(it, f)) edges.add(e); continue; }
+    if (!f || f.layer !== 'floor') continue;
     const [w, d] = dimsOf(it), ft = footCells(f, it.r || 0);
     for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) {
       const tank = !!f.tank || f.cat === '어항', inF = !ft || ft.has(`${x - it.x},${y - it.y}`);
@@ -1163,7 +1164,8 @@ function walkable(kind) {
     }
   }
   for (const it of state.items) { const f = FUR[it.k]; if (f?.layer === 'rug' && f.pet === 'bed') { const [w, d] = dimsOf(it); for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) spots.bed.push([x, y]); } }
-  return { N, ok: (x, y) => x >= 0 && y >= 0 && x < N && y < N && !block.has(`${x},${y}`), spots };
+  const pass = (x, y, nx, ny) => !edges.has(nx !== x ? `v${Math.max(x, nx)},${y}` : `h${x},${Math.max(y, ny)}`);
+  return { N, ok: (x, y) => x >= 0 && y >= 0 && x < N && y < N && !block.has(`${x},${y}`), pass, spots };
 }
 function setupPet() {
   pets = []; poops = [];
@@ -1200,7 +1202,7 @@ function pathTo(w, sx, sy, tx, ty) {
     if (goal(x, y)) { const out = []; let k = key(x, y); while (k && k !== key(sx, sy)) { const [a, b] = k.split(',').map(Number); out.unshift([a, b]); k = prev.get(k); } return out; }
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = x + dx, ny = y + dy, k = key(nx, ny);
-      if (prev.has(k) || !(w.ok(nx, ny) || goal(nx, ny))) continue;
+      if (prev.has(k) || !(w.ok(nx, ny) || goal(nx, ny)) || (w.pass && !w.pass(x, y, nx, ny))) continue;
       prev.set(k, key(x, y)); q.push([nx, ny]);
     }
   }
