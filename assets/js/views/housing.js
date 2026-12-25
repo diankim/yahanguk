@@ -4,7 +4,7 @@ import { loading, errorBox, panel, catItem, foldPanel, foldOpen, loadPrices, cat
 import { listFilterHtml, bindListFilter, qtyHtml, bindQty, qtyOf, openItemPick, pickRows } from './itempick.js';
 import { giveable } from './services.js';
 import { makeRoom, TW, TH, WALLH, ZU, PAD, fishIcon } from '../housing/render.js';
-import { FUR, WALL, PAPER, GROUND, footCells } from '../housing/furniture.js';
+import { FUR, WALL, PAPER, GROUND, footCells, isPartition, edgeKeys } from '../housing/furniture.js';
 import { PETS, PET_SKINS, drawPet, drawEffect, petImage } from '../housing/petsprite.js';
 import { drawAvatar, registerDesigns } from '../housing/avatarsprite.js';
 import { lieSprite } from '../housing/shelter.js';
@@ -152,6 +152,12 @@ function validate(st) {
     if (it.k === STAIR && cur) return `${f.name}은(는) 안채에만 놓을 수 있습니다.`;
     const [w, d] = dimsOf(it);
     if (it.x < 0 || it.y < 0 || it.x + w > N || it.y + d > N) return '방 밖으로 나갑니다.';
+    if (it.e) {
+      if (!isPartition(f)) return '칸 경계에는 칸막이만 세울 수 있습니다.';
+      if ((it.r || 0) % 2 ? it.x < 1 : it.y < 1) return '벽에 붙은 선에는 칸막이를 세울 수 없습니다.';
+      for (const key of edgeKeys(it, f)) { if (occ.has(key)) return '칸막이끼리 겹칩니다.'; occ.add(key); }
+      continue;
+    }
     const ft = footCells(f, it.r || 0);
     for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) {
       const key = `${x},${y}`;
@@ -382,7 +388,8 @@ let hover = null;
 function ghost(g) {
   if (pick.type === 'fur') {
     const f = FUR[pick.k]; const [w, d] = (pick.r || 0) % 2 ? [f.D, f.W] : [f.W, f.D];
-    const q = [room.iso(hover.x, hover.y), room.iso(hover.x + w, hover.y), room.iso(hover.x + w, hover.y + d), room.iso(hover.x, hover.y + d)];
+    const pe = isPartition(f) && pick.e !== 0, odd = (pick.r || 0) % 2, hx = hover.x - (pe && odd ? .5 : 0), hy = hover.y - (pe && !odd ? .5 : 0);
+    const q = [room.iso(hx, hy), room.iso(hx + w, hy), room.iso(hx + w, hy + d), room.iso(hx, hy + d)];
     g.strokeStyle = '#d8b25a'; g.lineWidth = 1; g.setLineDash([2, 2]); g.beginPath(); q.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); g.setLineDash([]);
   }
 }
@@ -402,6 +409,7 @@ function toolbar() {
   const n = state.items.length + state.wall.length;
   return `<div class="hs-tools"><span class="chip">${n}/${curRoom().cap}</span>
     <button class="btn small" id="hs-rot" ${sel && FUR[sel.k] || pick?.type === 'fur' ? '' : 'disabled'}>${icon('refresh', 14)} 돌리기</button>
+    ${(sel && isPartition(FUR[sel.k])) || (pick?.type === 'fur' && isPartition(FUR[pick.k])) ? `<button class="btn small ${(sel ? sel.e : pick.e !== 0) ? 'primary' : ''}" id="hs-edge" title="칸막이를 칸과 칸 사이 선 위에 세웁니다. 양옆 칸에 다른 가구를 놓을 수 있습니다">${icon('edge', 14)} 칸 경계</button>` : ''}
     <button class="btn small" id="hs-take" ${sel ? '' : 'disabled'}>${icon('down', 14)} 거두기</button>
     ${sel && WALL[sel.k]?.frame ? `<button class="btn small" id="hs-pic">${icon('palette', 14)} 그림 걸기</button>` : ''}
     <button class="btn small primary" id="hs-save" ${dirty ? '' : 'disabled'}>저장</button>
@@ -609,6 +617,11 @@ function bind() {
     if (pick?.type === 'fur') { pick.r = ((pick.r || 0) + 1) % 4; return paint(); }
     if (sel && FUR[sel.k]) { const s = sel; if (tryChange(() => { s.r = ((s.r || 0) + 1) % 4; })) sel = s; redrawEdit(); }
   });
+  $('#hs-edge')?.addEventListener('click', () => {
+    if (pick?.type === 'fur') { pick.e = pick.e === 0 ? 1 : 0; return redrawEdit(); }
+    if (!sel) return;
+    const s = sel; if (tryChange(() => { if (s.e) { delete s.e; } else { s.e = 1; if ((s.r || 0) % 2) s.x = Math.max(1, s.x); else s.y = Math.max(1, s.y); } })) sel = s; redrawEdit();
+  });
   $('#hs-take')?.addEventListener('click', () => {
     if (!sel) return;
     const s = sel; tryChange(() => { state.items = state.items.filter(i => i !== s); state.wall = state.wall.filter(w => w !== s); }); sel = null; redrawEdit();
@@ -673,7 +686,7 @@ function bind() {
   if (cv) {
     if (zoomable()) bindYardView(cv.parentElement);
     cv.addEventListener('click', onCanvas);
-    cv.addEventListener('mousemove', e => { if (!pick || pick.type !== 'fur') return; const [gx, gy] = gridFor(...bufXY(e), pick.k); const h = { x: Math.floor(gx), y: Math.floor(gy) }; if (!hover || h.x !== hover.x || h.y !== hover.y) { hover = h; paint(); } });
+    cv.addEventListener('mousemove', e => { if (!pick || pick.type !== 'fur') return; const [gx, gy] = gridFor(...bufXY(e), pick.k); const pe = isPartition(FUR[pick.k]) && pick.e !== 0, odd = (pick.r || 0) % 2; const h = { x: pe && odd ? Math.round(gx) : Math.floor(gx), y: pe && !odd ? Math.round(gy) : Math.floor(gy) }; if (!hover || h.x !== hover.x || h.y !== hover.y) { hover = h; paint(); } });
     cv.addEventListener('mouseleave', () => { hover = null; paint(); });
   }
 }
@@ -733,7 +746,8 @@ function onCanvas(e) {
   if (pick?.type === 'fur') {
     const [px, py] = gridFor(bx, by, pick.k);
     if (!(px >= 0 && py >= 0 && px < N && py < N)) return;
-    const it = { k: pick.k, x: Math.floor(px), y: Math.floor(py), r: pick.r || 0 };
+    const pe = isPartition(FUR[pick.k]) && pick.e !== 0, odd = (pick.r || 0) % 2;
+    const it = pe ? { k: pick.k, x: odd ? Math.round(px) : Math.floor(px), y: odd ? Math.floor(py) : Math.round(py), r: pick.r || 0, e: 1 } : { k: pick.k, x: Math.floor(px), y: Math.floor(py), r: pick.r || 0 };
     if (tryChange(() => state.items.push(it))) { pick = null; sel = it; }
     return redrawEdit();
   }
@@ -742,7 +756,7 @@ function onCanvas(e) {
   if (!onTop && got && (state.items.includes(got) || state.wall.includes(got))) { sel = got === sel ? null : got; return redrawEdit(); }
   if (sel && state.items.includes(sel)) {
     const [px, py] = gridFor(bx, by, sel.k); if (!(px >= 0 && py >= 0 && px < N && py < N)) return;
-    const s = sel; if (tryChange(() => { s.x = Math.floor(px); s.y = Math.floor(py); })) sel = s; return redrawEdit();
+    const s = sel, odd = (s.r || 0) % 2; if (tryChange(() => { s.x = s.e && odd ? Math.round(px) : Math.floor(px); s.y = s.e && !odd ? Math.round(py) : Math.floor(py); })) sel = s; return redrawEdit();
   }
   if (sel && state.wall.includes(sel)) {
     const w = wallAt(bx, by); if (!w) return;
@@ -753,7 +767,7 @@ function onCanvas(e) {
   sel = null; redrawEdit();
 }
 async function save() {
-  const body = { room: cur, items: state.items.map(({ k, x, y, r }) => ({ k, x, y, r: r || 0 })), wall: state.wall.map(({ k, side, t, z, d }) => (d != null ? { k, side, t, z, d } : { k, side, t, z })), paper: state.paper, ground: state.ground };
+  const body = { room: cur, items: state.items.map(({ k, x, y, r, e }) => (e ? { k, x, y, r: r || 0, e: 1 } : { k, x, y, r: r || 0 })), wall: state.wall.map(({ k, side, t, z, d }) => (d != null ? { k, side, t, z, d } : { k, side, t, z })), paper: state.paper, ground: state.ground };
   snap = cabin ? await act('world_cabin_save', { p_state: body }) : await act('world_housing_save', { p_owner: snap.owner_id, p_state: body });
   editing = false; resetState(); draw();
   return { content: `${HEAD_NAME()}을(를) 저장했습니다.` };
@@ -1137,7 +1151,7 @@ const SEAT_P = 1 / 3, LIE_LIFT = -3, SEAT_DROP = 3, SEAT_T = [32, 64], LIE_T = [
 function walkable(kind) {
   const N = room.N, block = new Set(), spots = { bed: [], bowl: [], toy: [], perch: [], fav: [], seat: [], lie: [] };
   for (const it of state.items) {
-    const f = FUR[it.k]; if (!f || f.layer !== 'floor') continue;
+    const f = FUR[it.k]; if (!f || f.layer !== 'floor' || it.e) continue;
     const [w, d] = dimsOf(it), ft = footCells(f, it.r || 0);
     for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) {
       const tank = !!f.tank || f.cat === '어항', inF = !ft || ft.has(`${x - it.x},${y - it.y}`);

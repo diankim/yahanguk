@@ -20,6 +20,11 @@ export function footCells(f, r = 0) {
   if (!f?.foot) return null;
   return new Set(f.foot.map(([x, y]) => { let w = f.W; for (let i = 0; i < r; i++) { [x, y] = [y, w - x - 1]; w = i % 2 ? f.W : f.D; } return `${x},${y}`; }));
 }
+export const isPartition = f => f?.cat === '칸막이';
+export function edgeKeys(it, f) {
+  const odd = (it.r || 0) % 2, n = odd ? f.W : f.W;
+  return Array.from({ length: n }, (_, i) => odd ? `v${it.x},${it.y + i}` : `h${it.x + i},${it.y}`);
+}
 export const FUR = {
   cushion_obang: { name: '오방색 방석', grade: 1, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', pet: 'bed', parts: [
     { x: .12, y: .12, w: .76, d: .76, h: .13, c: C.lac },

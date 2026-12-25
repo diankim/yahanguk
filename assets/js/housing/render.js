@@ -282,7 +282,8 @@ export function makeRoom(N, defs) {
   }
   const sh2 = h => { const [r, g, b] = rgb(h); return '#' + [r, g, b].map(v => Math.round(v * .72).toString(16).padStart(2, '0')).join(''); };
   const isGround = p => !!p.flat && (p.z || 0) < .05;
-  function drawItem(it, mode) {
+  function drawItem(it0, mode) {
+    const it = it0.e ? ((it0.r || 0) % 2 ? { ...it0, x: it0.x - .5 } : { ...it0, y: it0.y - .5 }) : it0;
     const z0 = (it.z0 || 0) * ZU;
     if (FUR[it.k].spr) return drawSpr(it, FUR[it.k]);
     const fd = FUR[it.k].tank && !it.demo ? { ...FUR[it.k], parts: [...FUR[it.k].parts.filter(p => p.o !== -15), ...tankFish(FUR[it.k], it.f || [])] } : FUR[it.k].wellParts && wellInfo ? { ...FUR[it.k], parts: FUR[it.k].wellParts(wellInfo) } : FUR[it.k];
@@ -450,7 +451,7 @@ export function makeRoom(N, defs) {
   }
   function depthOrder(items, folk = []) {
     const rugs = items.filter(i => FUR[i.k]?.layer === 'rug'), surf = items.filter(i => FUR[i.k]?.layer === 'surface'), rest = items.filter(i => FUR[i.k] && !['rug', 'surface'].includes(FUR[i.k].layer));
-    const box = i => i.draw ? [i.x + .2, i.y + .2, .6, .6] : [i.x, i.y, ...dims(i)];
+    const box = i => i.draw ? [i.x + .2, i.y + .2, .6, .6] : i.e ? ((i.r || 0) % 2 ? [i.x, i.y, 0, dims(i)[1]] : [i.x, i.y, dims(i)[0], 0]) : [i.x, i.y, ...dims(i)];
     const key = i => { const [x, y, w, d] = box(i); return x + y + (w + d) / 2; };
     const over = i => !i.draw && FUR[i.k]?.over;
     const behind = (a, b) => { const [ax, ay, aw, ad] = box(a), [bx, by, bw, bd] = box(b); const meet = ax < bx + bw && bx < ax + aw && ay < by + bd && by < ay + ad; if (meet && over(b) !== over(a)) return !!over(b); const fa = ax + aw <= bx || ay + ad <= by, fb = bx + bw <= ax || by + bd <= ay; if (fa && !fb) return true; if (fb && !fa) return false; if (!a.draw !== !b.draw) return !a.draw; return key(a) < key(b); };
@@ -493,7 +494,7 @@ export function makeRoom(N, defs) {
     for (const [n, it] of order.entries()) {
       curPos = isGlow(it) ? -1 : n;
       if (it.draw) { it.draw(ctx); if (it.over && FUR[it.over.k]) { begin(); drawItem(it.over); commit(drawn.indexOf(it.over.src)); } continue; }
-      if (opts.sel === it) { const [w, d] = dims(it), q = [iso(it.x, it.y), iso(it.x + w, it.y), iso(it.x + w, it.y + d), iso(it.x, it.y + d)], col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, q[k], q[(k + 1) % 4], col, true); }
+      if (opts.sel === it) { const [w, d] = dims(it), ox = it.e && (it.r || 0) % 2 ? -.5 : 0, oy = it.e && !((it.r || 0) % 2) ? -.5 : 0, q = [iso(it.x + ox, it.y + oy), iso(it.x + ox + w, it.y + oy), iso(it.x + ox + w, it.y + oy + d), iso(it.x + ox, it.y + oy + d)], col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, q[k], q[(k + 1) % 4], col, true); }
       begin(); drawItem(it, FUR[it.k].over && !FUR[it.k].spr ? 'r' : undefined); drawn.push(it); commit(drawn.length - 1, FUR[it.k].layer !== 'rug');
     }
     return new ImageData(new Uint8ClampedArray(main.buffer.slice(0)), W, H);
