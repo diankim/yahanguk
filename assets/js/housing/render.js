@@ -281,13 +281,15 @@ export function makeRoom(N, defs) {
     drawSprite((x, y, c) => put(layer, x, y, c), a.r, pal, Math.round(cx + p.dx - a.r[0].length / 2), Math.round(cy - a.r.length / 2), p.flip);
   }
   const sh2 = h => { const [r, g, b] = rgb(h); return '#' + [r, g, b].map(v => Math.round(v * .72).toString(16).padStart(2, '0')).join(''); };
-  function drawItem(it) {
+  const isGround = p => !!p.flat && (p.z || 0) < .05;
+  function drawItem(it, mode) {
     const z0 = (it.z0 || 0) * ZU;
     if (FUR[it.k].spr) return drawSpr(it, FUR[it.k]);
     const fd = FUR[it.k].tank && !it.demo ? { ...FUR[it.k], parts: [...FUR[it.k].parts.filter(p => p.o !== -15), ...tankFish(FUR[it.k], it.f || [])] } : FUR[it.k].wellParts && wellInfo ? { ...FUR[it.k], parts: FUR[it.k].wellParts(wellInfo) } : FUR[it.k];
     const sw = swayT != null && FUR[it.k].sway, ph = sw ? (it.x * 7 + it.y * 13) % 10 : 0, amp = sw ? (env?.weather === 'wind' ? 1.6 : 1) : 0;
     const an = animT != null && FUR[it.k].anim, at = an ? animT / 1000 / an.per + (it.x * 3 + it.y * 5) / 17 : 0;
     for (const p of rotParts(fd, it.r || 0)) {
+      if (mode && (mode === 'g') !== isGround(p)) continue;
       if (an && p.an) { const s = Math.sin(2 * Math.PI * (at + (p.an[2] || 0))); p.z += p.an[0] * s; if (p.an[1]) p.h = Math.max(.01, p.h + p.an[1] * s); }
       shx = sw && p.z >= sw.from && (sw.to == null || p.z <= sw.to) ? Math.round(amp * (p.z - sw.from >= .6 ? 2 : 1) * Math.sin(swayT / 3000 * 2 * Math.PI + ph)) : 0;
       if (p.t === 'spr') { drawFish(it, p, z0); continue; }
@@ -487,11 +489,12 @@ export function makeRoom(N, defs) {
     curPos = -1;
     folk.fill(0);
     const ctx = { put: (x, y, c) => { put(main, x, y, c); x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < W && y < H) folk[y * W + x] = 1; }, iso, main, W, H };
+    for (const it of order) if (!it.draw && FUR[it.k].over && !FUR[it.k].spr) { begin(); drawItem(it, 'g'); commit(-1, false); }
     for (const [n, it] of order.entries()) {
       curPos = isGlow(it) ? -1 : n;
       if (it.draw) { it.draw(ctx); if (it.over && FUR[it.over.k]) { begin(); drawItem(it.over); commit(drawn.indexOf(it.over.src)); } continue; }
       if (opts.sel === it) { const [w, d] = dims(it), q = [iso(it.x, it.y), iso(it.x + w, it.y), iso(it.x + w, it.y + d), iso(it.x, it.y + d)], col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, q[k], q[(k + 1) % 4], col, true); }
-      begin(); drawItem(it); drawn.push(it); commit(drawn.length - 1, FUR[it.k].layer !== 'rug');
+      begin(); drawItem(it, FUR[it.k].over && !FUR[it.k].spr ? 'r' : undefined); drawn.push(it); commit(drawn.length - 1, FUR[it.k].layer !== 'rug');
     }
     return new ImageData(new Uint8ClampedArray(main.buffer.slice(0)), W, H);
   }
