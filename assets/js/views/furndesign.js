@@ -65,7 +65,7 @@ export function openFurnEditor(done, edit = null, have = 0, from = null) {
       <label class="field" data-for="head"><span>머리 방향</span><select name="head">${HEAD_OPTS.map(([k, l]) => opt(k, l, k === (attr.head || 'l'))).join('')}</select></label>
       <label class="field" data-for="pk"><span>좋아하는 갈래</span><select name="pk">${opt('', '없음', !attr.pk)}${Object.entries(GD.kinds || {}).map(([k, l]) => opt(k, `${l} 동무`, attr.pk === k)).join('')}</select></label>
       </div>
-      <p class="od-h">내 색 <small class="muted">${max}칸까지</small></p>
+      <p class="od-h">내 색 <small class="muted">${max}칸까지 · 칸을 고르고 아래에서 색을 정합니다</small></p>
       <div class="od-pal"></div>
       <div class="dr-pal od-picks">${PAL.map((c, i) => `<button class="dr-sw" data-pick="${c}" style="--c:${c}" title="${esc(PAL_NAMES[i])}" aria-label="${esc(PAL_NAMES[i])}"></button>`).join('')}<button class="chip-btn" data-own>${icon('palette', 14)} 직접 고르기</button></div>
       <label class="field"><span>가구 이름</span><input maxlength="${FURN.title_max || 12}" name="t" placeholder="비워 두면 「${esc(FURN.name || '직접 그린 가구')}」" value="${esc(edit?.t || '')}"></label>
