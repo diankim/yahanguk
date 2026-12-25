@@ -123,22 +123,22 @@ export const YARD = {
     { x: .26, y: .76, w: .48, d: .01, h: .02, z: .36, c: S.onggiD, o: .2 },
     { ...flat(.36, .56, .54, 3.6, 1.8, S.leafD), o: 2 }, { ...flat(.36, .55, .55, 2.6, 1.3, S.leaf), o: 2.1 }, { ...flat(.64, .42, .54, 3, 1.5, S.leaf), o: 2 },
     { x: .55, y: .55, w: .02, d: .02, h: .24, z: .52, c: S.leafD, o: 3 }, { t: 'ell', x: .56, y: .56, z: .8, rx: 2.6, ry: 2.2, c: S.lotus, o: 3.1 }, { t: 'ell', x: .55, y: .55, z: .84, rx: 1.4, ry: 1.4, c: S.lotusL, o: 3.2 }, { t: 'ell', x: .56, y: .56, z: .88, rx: .6, ry: .6, c: S.gold, o: 3.3 }] },
-  y_pine: { name: '늙은 소나무', W: 2, D: 2, spr: pineTree() },
+  y_pine: { name: '늙은 소나무', W: 2, D: 2, foot: [[1, 1]], over: 1, spr: pineTree() },
   y_mum_row: { name: '국화 화분 줄', W: 2, D: 1, parts: [
     { x: .04, y: .3, w: 1.92, d: .4, h: .08, c: S.st2 }, { x: .04, y: .68, w: 1.92, d: .02, h: .08, c: '#6e6a62' }, { x: .04, y: .3, w: 1.92, d: .4, h: .01, z: .08, c: S.st },
     ...[[.26, S.gold, '#f8e070'], [.74, S.white, '#ffffff'], [1.22, S.purple, S.purpleL], [1.7, S.saffron, '#f8c860']].flatMap(([x, c, cL]) => [...pot(x, .5, .09, .2), ...mum(x, .5, .32, c, cL), { t: 'ell', x: x + .06, y: .52, z: .46, rx: 1.6, ry: 1.4, c, o: x + 1.2 }])] },
-  y_persimmon: { name: '감나무', W: 2, D: 2, spr: persimmonTree() },
-  y_wisteria: { name: '등나무 시렁', W: 3, D: 2, sway: { from: .9, to: 1.45 }, top: 1.5, pet: 'perch', parts: [
+  y_persimmon: { name: '감나무', W: 2, D: 2, foot: [[1, 1]], over: 1, spr: persimmonTree() },
+  y_wisteria: { name: '등나무 시렁', W: 3, D: 2, foot: [[0, 0], [2, 0], [0, 1], [2, 1]], over: 1, sway: { from: .9, to: 1.45 }, top: 1.5, pet: 'perch', parts: [
     ...[[.4, .3], [2.6, 1.7]].map(([x, y]) => ({ ...flat(x, y, 0, 6, 3, '#6a5a3a'), o: -9 })),
     ...[[.14, .14], [2.74, .14], [.14, 1.74], [2.74, 1.74]].map(([x, y]) => ({ x, y, w: .12, d: .12, h: 1.4, c: S.wdD })),
     ...[.2, 1.8].map(y => ({ x: .08, y, w: 2.84, d: .06, h: .08, z: 1.4, c: S.wd })), ...[.2, .8, 1.4, 2.0, 2.6].map(x => ({ x, y: .1, w: .06, d: 1.8, h: .06, z: 1.48, c: S.wdL })),
     ...Array.from({ length: 22 }, (_, i) => { const x = .3 + hh(i, 1) * 2.4, y = .3 + hh(i, 2) * 1.4; return [{ t: 'ell', x, y, z: 1.56, rx: 6, ry: 3, c: i % 3 ? S.leaf : S.leafD }]; }).flat(),
     ...Array.from({ length: 26 }, (_, i) => { const x = .26 + hh(i, 5) * 2.5, y = .26 + hh(i, 6) * 1.5; const o = 10 + x + y; return [{ t: 'ell', x, y, z: 1.34, rx: 2.6, ry: 3.4, c: S.purpleD, o }, { t: 'ell', x, y, z: 1.2, rx: 2.2, ry: 3.4, c: S.purple, o: o + .001 }, { t: 'ell', x, y, z: 1.06, rx: 1.6, ry: 2.8, c: S.purpleL, o: o + .002 }, { t: 'ell', x, y, z: .96, rx: .9, ry: 1.6, c: S.purple, o: o + .003 }]; }).flat(),
     { x: .2, y: .16, w: .04, d: .04, h: 1.4, c: '#5a4028' }, { x: 2.76, y: 1.76, w: .04, d: .04, h: 1.4, c: '#5a4028' }] },
-  y_cherry: { name: '왕벚나무', W: 2, D: 2, spr: cherryTree() },
+  y_cherry: { name: '왕벚나무', W: 2, D: 2, foot: [[1, 1]], over: 1, spr: cherryTree() },
   y_spice_bed: { name: '붉은 향신 꽃밭', W: 2, D: 1, parts: [
     ...hidBed(.16, .26, 1.68, .48),
     ...bush(.04, .1, 1.92, .8, .02, 91, [[S.red, S.redL], [S.red, S.saffron], ['#a82a1e', S.redL], [S.saffron, '#f8c860']]),
     ...[[.4, .4], [1.0, .58], [1.6, .4]].flatMap(([x, y]) => [{ t: 'ell', x: x + .05, y, z: .46, rx: 2, ry: 4.4, c: S.leaf }, { t: 'ell', x: x - .05, y, z: .5, rx: 2, ry: 4.6, c: S.leafL }])] },
-  y_palm: { name: '야자 그늘 나무', W: 2, D: 2, sway: { row: 46 }, spr: palmTree() },
+  y_palm: { name: '야자 그늘 나무', W: 2, D: 2, foot: [[1, 1]], over: 1, sway: { row: 46 }, spr: palmTree() },
 };

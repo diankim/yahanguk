@@ -16,7 +16,7 @@ dump = subprocess.run(['node', '-e', """
 const out = {};
 for (const f of ['draft', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7']) {
   const m = await import(process.argv[1] + '/' + f + '.js');
-  for (const [k, v] of Object.entries(m.YARD)) out[k] = { name: v.name, W: v.W, D: v.D, top: v.top || 0, pet: v.pet || null, layer: v.layer || 'floor', glow: !!v.glow, sway: !!v.sway };
+  for (const [k, v] of Object.entries(m.YARD)) out[k] = { name: v.name, W: v.W, D: v.D, top: v.top || 0, pet: v.pet || null, layer: v.layer || 'floor', glow: !!v.glow, sway: !!v.sway, foot: v.foot || null };
 }
 console.log(JSON.stringify(out));
 """, '--input-type=module', os.path.join(ROOT, 'assets', 'js', 'housing', 'yard')], capture_output=True, text=True)
@@ -44,6 +44,8 @@ for key, nm, grp, w, d, use, field, lv, mats, realm, src, _ in YARD:
     tr = {'hk': key, 'kind': df['layer'], 'w': w, 'd': d, 'top': df['top'], 'cat': '마당', 'grade': g, 'yard': 'only'}
     if pet:
         tr['pet'] = pet
+    if df.get('foot'):
+        tr['foot'] = df['foot']
     iid = 'hf_' + key
     items.append(dict(item_id=iid, item_name=nm, category='furniture', tier=g,
                       description=f'마당 가구 · {grp}. 별채 마당에만 놓을 수 있습니다. 놓으면 가방에서 빠지고, 거두면 곳간으로 갑니다.',

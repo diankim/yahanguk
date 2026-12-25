@@ -30,4 +30,3 @@ do $c$ begin
   if exists (select 1 from public.world_crafting_recipes cr, jsonb_each_text(cr.ingredients) x where cr.recipe_id like 'r\_hf\_rgm\_%' and not exists (select 1 from public.world_item_catalog m where m.item_id = x.key)) then raise exception '깔개 재료가 없습니다'; end if;
   if exists (select 1 from public.world_item_catalog i where i.item_id in (select jsonb_array_elements_text($J$["hf_rgm_dot","hf_rgm_gingham","hf_rgm_bear","hf_rgm_cloud","hf_rgm_rainbow","hf_rgm_daisy","hf_rgm_strawberry","hf_rgm_mouse","hf_rgm_mint","hf_rgm_ring","hf_rgm_twotone","hf_rgm_stripe","hf_rgm_navy","hf_rgm_block","hf_rgm_grid","hf_rgm_shag","hf_rgm_sage","hf_rgm_terrazzo","hf_rgm_runner"]$J$::jsonb)) and i.reference_price < 1) then raise exception '깔개 시세'; end if;
 end $c$;
-update public.world_app_meta set value = '20261225120000' where key = 'db_version';

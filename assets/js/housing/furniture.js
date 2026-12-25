@@ -16,6 +16,10 @@ const C = {
   coal: '#e8702a', ember: '#f0b050', water: '#4f7f99', water2: '#6f9fb5', pink: '#d88a92', yellow: '#d9b440', green: '#3a7c6d', black: '#24242a',
 };
 
+export function footCells(f, r = 0) {
+  if (!f?.foot) return null;
+  return new Set(f.foot.map(([x, y]) => { let w = f.W; for (let i = 0; i < r; i++) { [x, y] = [y, w - x - 1]; w = i % 2 ? f.W : f.D; } return `${x},${y}`; }));
+}
 export const FUR = {
   cushion_obang: { name: '오방색 방석', grade: 1, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', pet: 'bed', parts: [
     { x: .12, y: .12, w: .76, d: .76, h: .13, c: C.lac },

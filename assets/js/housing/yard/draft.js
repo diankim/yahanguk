@@ -74,7 +74,7 @@ export const YARD = {
     { x: 1.1, y: .44, w: .5, d: .1, h: .08, z: .88, c: S.bam }, { x: 1.55, y: .46, w: .08, d: .06, h: .3, z: .6, c: S.bamD },
     { x: 1.06, y: .46, w: .04, d: .06, h: .02, z: .86, c: S.waterL },
     { t: 'ell', x: .2, y: .82, z: .02, rx: 3, ry: 1.6, c: '#b8b0a0' }, { t: 'ell', x: .72, y: .2, z: .02, rx: 2.6, ry: 1.4, c: '#c8c0b0' }, { t: 'ell', x: .86, y: .82, z: .02, rx: 4, ry: 2, c: S.leafD, flat: 1 }] },
-  y_plum: { name: '매화나무', W: 2, D: 2, spr: treeSpr() },
+  y_plum: { name: '매화나무', W: 2, D: 2, foot: [[1, 1]], over: 1, spr: treeSpr() },
   y_sunflower: { name: '해바라기 두둑', W: 2, D: 1, parts: [
     { x: .06, y: .2, w: 1.88, d: .6, h: .1, c: '#7a5a3a' }, { x: .06, y: .2, w: 1.88, d: .6, h: .02, z: .1, c: '#94704a' },
     ...[[.3, .45, 1.4], [.72, .55, 1.7], [1.14, .42, 1.5], [1.6, .55, 1.8]].flatMap(([x, y, h]) => [

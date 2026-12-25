@@ -4,7 +4,7 @@ import { loading, errorBox, panel, catItem, foldPanel, foldOpen, loadPrices, cat
 import { listFilterHtml, bindListFilter, qtyHtml, bindQty, qtyOf, openItemPick, pickRows } from './itempick.js';
 import { giveable } from './services.js';
 import { makeRoom, TW, TH, WALLH, ZU, PAD, fishIcon } from '../housing/render.js';
-import { FUR, WALL, PAPER, GROUND } from '../housing/furniture.js';
+import { FUR, WALL, PAPER, GROUND, footCells } from '../housing/furniture.js';
 import { PETS, PET_SKINS, drawPet, drawEffect, petImage } from '../housing/petsprite.js';
 import { drawAvatar, registerDesigns } from '../housing/avatarsprite.js';
 import { lieSprite } from '../housing/shelter.js';
@@ -152,8 +152,10 @@ function validate(st) {
     if (it.k === STAIR && cur) return `${f.name}은(는) 안채에만 놓을 수 있습니다.`;
     const [w, d] = dimsOf(it);
     if (it.x < 0 || it.y < 0 || it.x + w > N || it.y + d > N) return '방 밖으로 나갑니다.';
+    const ft = footCells(f, it.r || 0);
     for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) {
       const key = `${x},${y}`;
+      if (ft && !ft.has(`${x - it.x},${y - it.y}`)) continue;
       if (f.layer === 'surface') { if (surf.has(key)) return '한 자리에 소품을 둘 올릴 수 없습니다.'; surf.add(key); }
       else { const kk = `${f.layer === 'rug' ? 'r' : 'f'}${key}`; if (occ.has(kk)) return '다른 가구와 겹칩니다.'; occ.add(kk); if (f.layer !== 'rug' && f.top > 0) tops.add(key); }
     }
@@ -1136,10 +1138,10 @@ function walkable(kind) {
   const N = room.N, block = new Set(), spots = { bed: [], bowl: [], toy: [], perch: [], fav: [], seat: [], lie: [] };
   for (const it of state.items) {
     const f = FUR[it.k]; if (!f || f.layer !== 'floor') continue;
-    const [w, d] = dimsOf(it);
+    const [w, d] = dimsOf(it), ft = footCells(f, it.r || 0);
     for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) {
-      const tank = !!f.tank || f.cat === '어항';
-      if (!tank && (f.pet === 'bed' || f.pet === 'bowl' || f.pet === 'toy')) spots[f.pet].push([x, y, f.nap || 0]); else block.add(`${x},${y}`);
+      const tank = !!f.tank || f.cat === '어항', inF = !ft || ft.has(`${x - it.x},${y - it.y}`);
+      if (!tank && (f.pet === 'bed' || f.pet === 'bowl' || f.pet === 'toy')) spots[f.pet].push([x, y, f.nap || 0]); else if (inF) block.add(`${x},${y}`);
       if (f.pet === 'perch' && (!kind || (f.petKind ? f.petKind === kind : PET_CLIMB.includes(kind)))) spots.perch.push([x, y, f.top || 1]);
       if (!tank && f.pet && kind && f.petKind === kind) spots.fav.push([x, y, f.pet, f.top || f.nap || 0]);
       if (isSeat(f)) spots.seat.push([x, y, seatZ(f), it]);
