@@ -600,11 +600,11 @@ export const FUR = {
     { t: 'ell', x: .5, y: .5, z: .5, rx: 5, ry: 2, c: '#a8844e' },
     { t: 'ell', x: .5, y: .5, z: .5, rx: 2, ry: 1, c: '#8a6a3e' },
     { t: 'ell', x: .28, y: .3, z: .54, rx: 2, ry: 1, c: C.leaf2 }] },
-  pet_basket_cave: { name: '대바구니 굴', grade: 2, W: 1, D: 1, layer: 'floor', cat: '동무 가구', pet: 'bed', petKind: 'shadow', parts: [
+  pet_basket_cave: { name: '대바구니 굴', grade: 2, W: 1, D: 1, layer: 'floor', cat: '동무 가구', pet: 'bed', petKind: 'shadow', den: [.5, .62], parts: [
     { x: .12, y: .12, w: .76, d: .76, h: .36, c: '#b08a4a' },
     { x: .1, y: .1, w: .8, d: .8, h: .04, z: .16, c: '#8a6a34' },
     { x: .12, y: .12, w: .76, d: .76, h: .04, z: .36, c: '#c9a45a' },
-    { x: .3, y: .86, w: .4, d: .04, h: .24, c: C.black }] },
+    { x: .3, y: .86, w: .4, d: .04, h: .24, c: C.black, door: 1 }] },
   pet_lotus_basin: { name: '연꽃 수반', grade: 2, W: 1, D: 1, layer: 'floor', cat: '동무 가구', pet: 'bowl', petKind: 'water', parts: [
     { x: .18, y: .18, w: .64, d: .64, h: .18, c: '#5a6e7a' },
     { x: .22, y: .22, w: .56, d: .56, h: .02, z: .18, c: C.water },

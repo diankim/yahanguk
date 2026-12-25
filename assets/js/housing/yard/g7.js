@@ -1,11 +1,11 @@
 const S = { straw: '#d8b868', strawD: '#b0904a', strawL: '#ecd488', wd: '#9a6a40', wdD: '#74502e', wdL: '#c08a56', red: '#c8483a', redD: '#9a3226', roof: '#4a6a8a', roofL: '#6a8aaa', hole: '#2a1e18', wa: '#4a8ab8', waL: '#8ac0e0', waH: '#d8f0fa', iron: '#5a5a62', ironL: '#7a7a84', gourd: '#e8c868', gourdD: '#b89838', cream: '#f2e6cc', fur: '#c8a07a', furD: '#9a7452', furL: '#e8cca4', rattan: '#b08a52', rattanD: '#86643a', rattanL: '#d0aa6a', cushion: '#c86a5a', cushionL: '#e8907a', leaf: '#5f9a46', st2: '#8a857a' };
 const flat = (x, y, z, rx, ry, c) => ({ t: 'ell', x, y, z, rx, ry, c, flat: 1 });
 export const YARD = {
-  y_straw_nest: { name: '짚더미 숨숨집', W: 1, D: 1, pet: 'bed', parts: [
+  y_straw_nest: { name: '짚더미 숨숨집', W: 1, D: 1, pet: 'bed', den: [.5, .62], parts: [
     { ...flat(.5, .5, 0, 13, 6.5, S.strawD), o: -9 },
     ...[[0, 12, S.strawD], [.12, 11.4, S.straw], [.24, 10.4, S.strawD], [.36, 9, S.straw], [.48, 7.2, S.strawL], [.58, 5, S.straw], [.66, 2.8, S.strawL]].map(([z, r, c], i) => ({ t: 'ell', x: .5, y: .5, z, rx: r, ry: r * .62, c, o: i })),
     ...Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.283; return { x: .5 + Math.cos(a) * .34, y: .5 + Math.sin(a) * .34, w: .02, d: .02, h: .1, z: .1 + (i % 3) * .14, c: S.strawL, o: 7 + i * .001 }; }),
-    { t: 'ell', x: .5, y: .82, z: .06, rx: 4.4, ry: 4.6, c: S.strawD, o: 8 }, { t: 'ell', x: .5, y: .84, z: .06, rx: 3.4, ry: 3.6, c: S.hole, flat: 1, o: 8.1 }, { t: 'ell', x: .5, y: .845, z: .02, rx: 2.4, ry: 1.2, c: S.cushion, flat: 1, o: 8.2 },
+    { t: 'ell', x: .5, y: .82, z: .06, rx: 4.4, ry: 4.6, c: S.strawD, o: 8 }, { t: 'ell', x: .5, y: .84, z: .06, rx: 3.4, ry: 3.6, c: S.hole, flat: 1, o: 8.1, door: 1 }, { t: 'ell', x: .5, y: .845, z: .02, rx: 2.4, ry: 1.2, c: S.cushion, flat: 1, o: 8.2 },
     { x: .48, y: .46, w: .04, d: .04, h: .12, z: .7, c: S.strawD, o: 9 }, { x: .46, y: .44, w: .08, d: .02, h: .02, z: .8, c: S.red, o: 9.1 }] },
   y_bird_pole: { name: '장대 새집', W: 1, D: 1, pet: 'perch', top: 1.86, parts: [
     { ...flat(.5, .5, 0, 7, 3.5, S.st2), o: -9 },

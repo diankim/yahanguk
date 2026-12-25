@@ -365,7 +365,7 @@ function bindYardView(view) {
 }
 function paint() {
   if (!cv || !room) return;
-  const drawn = pets.map(pt => ({ x: pt.x, y: pt.y, draw: c => drawPetIn(c, pt) })).concat(folks.map(f => ({ x: f.x, y: f.y, over: f.seat?.back ? backOver(f.seat.back) : null, draw: c => drawFolk(c, f) })), poops.map(([x, y]) => ({ x, y, draw: c => { const [px, py] = c.iso(x + .5, y + .5, 0); drawEffect(c.put, messDust() ? 'dust' : 'poop', px, py + 3); } })));
+  const drawn = pets.map(pt => ({ x: pt.x, y: pt.y, den: pt.inDen && pt.state === 'sleep' ? pt.inDen : null, draw: c => drawPetIn(c, pt) })).concat(folks.map(f => ({ x: f.x, y: f.y, over: f.seat?.back ? backOver(f.seat.back) : null, draw: c => drawFolk(c, f) })), poops.map(([x, y]) => ({ x, y, draw: c => { const [px, py] = c.iso(x + .5, y + .5, 0); drawEffect(c.put, messDust() ? 'dust' : 'poop', px, py + 3); } })));
   const bg = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#1b1d24';
   const g = cv.getContext('2d');
   if (isYard()) {
@@ -1148,6 +1148,11 @@ function afterPet(r, kind, p) {
 
 const PET_GO = { bed: 'sleep', bowl: 'eat', toy: 'play', perch: 'perch' };
 const SEAT_P = 1 / 3, LIE_LIFT = -3, SEAT_DROP = 3, SEAT_T = [32, 64], LIE_T = [64, 128], SEAT_RE = /방석|소파|의자|걸상|교의|용상|옥좌|왕좌/, LIE_RE = /이부자리|금침|침상|침대/, furnUse = f => !f || f.layer !== 'floor' || f.cat === '동무 가구' ? null : f.use || (LIE_RE.test(f.name || '') ? 'lie' : SEAT_RE.test(f.name || '') ? 'sit' : null), isSeat = f => furnUse(f) === 'sit';
+function denPoint(it) {
+  const f = FUR[it.k]; let [x, y] = f.den, w = f.W;
+  for (let i = 0; i < (it.r || 0); i++) { [x, y] = [y, w - x]; w = i % 2 ? f.W : f.D; }
+  return [it.x + x, it.y + y];
+}
 function walkable(kind) {
   const N = room.N, block = new Set(), edges = new Set(), spots = { bed: [], bowl: [], toy: [], perch: [], fav: [], seat: [], lie: [] };
   for (const it of state.items) {
@@ -1156,7 +1161,8 @@ function walkable(kind) {
     const [w, d] = dimsOf(it), ft = footCells(f, it.r || 0);
     for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) {
       const tank = !!f.tank || f.cat === '어항', inF = !ft || ft.has(`${x - it.x},${y - it.y}`);
-      if (!tank && (f.pet === 'bed' || f.pet === 'bowl' || f.pet === 'toy')) spots[f.pet].push([x, y, f.nap || 0]); else if (inF) block.add(`${x},${y}`);
+      if (!tank && f.den && f.pet === 'bed') { const [dx, dy] = denPoint(it); if (x === Math.min(N - 1, Math.floor(dx)) && y === Math.min(N - 1, Math.floor(dy))) spots.bed.push([x, y, 0, it]); }
+      else if (!tank && (f.pet === 'bed' || f.pet === 'bowl' || f.pet === 'toy')) spots[f.pet].push([x, y, f.nap || 0]); else if (inF) block.add(`${x},${y}`);
       if (f.pet === 'perch' && (!kind || (f.petKind ? f.petKind === kind : PET_CLIMB.includes(kind)))) spots.perch.push([x, y, f.top || 1]);
       if (!tank && f.pet && kind && f.petKind === kind) spots.fav.push([x, y, f.pet, f.top || f.nap || 0]);
       if (isSeat(f)) spots.seat.push([x, y, seatZ(f), it]);
@@ -1213,7 +1219,7 @@ function tickPet(pet) {
   if (pet.gift) return;
   if (pet.path.length) {
     const [tx, ty] = pet.path[0], dx = tx - pet.x, dy = ty - pet.y, sp = 0.14;
-    if (Math.abs(dx) + Math.abs(dy) <= sp) { pet.x = tx; pet.y = ty; pet.path.shift(); if (!pet.path.length) { pet.state = pet.next || 'idle'; if (pet.state === 'perch' || (pet.state === 'sleep' && pet.top)) pet.z = pet.top * ZU; pet.wait = pet.state === 'sleep' ? 60 : pet.state === 'perch' ? 40 : pet.state === 'idle' ? 10 + Math.random() * 30 : 24; } }
+    if (Math.abs(dx) + Math.abs(dy) <= sp) { pet.x = tx; pet.y = ty; pet.path.shift(); if (!pet.path.length) { pet.state = pet.next || 'idle'; enterDen(pet); if (pet.state === 'perch' || (pet.state === 'sleep' && pet.top)) pet.z = pet.top * ZU; pet.wait = pet.state === 'sleep' ? 60 : pet.state === 'perch' ? 40 : pet.state === 'idle' ? 10 + Math.random() * 30 : 24; } }
     else { pet.x += Math.sign(dx) * Math.min(sp, Math.abs(dx)); pet.y += Math.sign(dy) * Math.min(sp, Math.abs(dy)); pet.flip = (dx - dy) < 0; pet.state = 'walk'; }
     return;
   }
@@ -1221,16 +1227,20 @@ function tickPet(pet) {
   const w = walkable(pet.kind), r = Math.random(), sx = Math.round(pet.x), sy = Math.round(pet.y);
   let target = null, next = 'idle';
   const pickOf = list => list[Math.floor(Math.random() * list.length)];
-  pet.z = 0; pet.top = 0;
+  pet.z = 0; pet.top = 0; pet.inDen = null; pet.denIt = null;
   if (r < 0.3 && w.spots.fav.length) { target = pickOf(w.spots.fav); next = PET_GO[target[2]] || 'idle'; pet.top = target[3]; }
-  else if (r < 0.44 && w.spots.bed.length) { target = pickOf(w.spots.bed); next = 'sleep'; pet.top = target[2] || 0; }
+  else if (r < 0.44 && w.spots.bed.length) { target = pickOf(w.spots.bed); next = 'sleep'; pet.top = target[2] || 0; pet.denIt = target[3] || null; }
   else if (r < 0.52 && w.spots.bowl.length) { target = pickOf(w.spots.bowl); next = 'eat'; }
   else if (r < 0.6 && w.spots.toy.length) { target = pickOf(w.spots.toy); next = 'play'; }
   else if (r < 0.68 && w.spots.perch.length) { target = pickOf(w.spots.perch); next = 'perch'; pet.top = target[2]; }
   else { const free = []; for (let x = 0; x < w.N; x++) for (let y = 0; y < w.N; y++) if (w.ok(x, y)) free.push([x, y]); target = pickOf(free); }
   const path = target && pathTo(w, sx, sy, target[0], target[1]);
   pet.x = sx; pet.y = sy;
-  if (path && path.length) { pet.path = path; pet.next = next; } else { const here = target && target[0] === sx && target[1] === sy; pet.state = here ? next : 'idle'; if (here && (next === 'perch' || (next === 'sleep' && pet.top))) pet.z = pet.top * ZU; pet.wait = 20; }
+  if (path && path.length) { pet.path = path; pet.next = next; } else { const here = target && target[0] === sx && target[1] === sy; pet.state = here ? next : 'idle'; enterDen(pet); if (here && (next === 'perch' || (next === 'sleep' && pet.top))) pet.z = pet.top * ZU; pet.wait = 20; }
+}
+function enterDen(pet) {
+  if (pet.state !== 'sleep' || !pet.denIt || !state.items.includes(pet.denIt)) return;
+  const [x, y] = denPoint(pet.denIt); pet.x = x - .5; pet.y = y - .5; pet.inDen = pet.denIt;
 }
 function drawPetIn(c, pet) {
   const [sx, sy] = c.iso(pet.x + .5, pet.y + .5, pet.z || 0);
@@ -1239,7 +1249,7 @@ function drawPetIn(c, pet) {
   const hop = st === 'play' && pet.f % 4 < 2 ? 2 : 0;
   drawPet(c.put, pet.id, pet.adult, frame, sx, sy + 3 - hop, st === 'play' ? pet.f % 8 < 4 : pet.flip, pet.skin);
   const top = sy - 14 - (pet.adult ? 4 : 0);
-  if (st === 'sleep' && pet.f % 16 < 10) drawEffect(c.put, 'zz', sx + 6, top);
+  if (st === 'sleep' && pet.f % 16 < 10) drawEffect(c.free || c.put, 'zz', sx + 6, top);
   if (st === 'eat' && pet.f % 10 < 6) drawEffect(c.put, 'bowl', sx + 8, sy + 2);
   if (pet.d?.mess?.sick && pet.f % 24 < 12) drawEffect(c.put, 'sick', sx - 7, top);
   if (pet.gift) drawEffect(c.put, 'ask', sx, top + 5 - (pet.f % 20 < 10 ? 1 : 0));

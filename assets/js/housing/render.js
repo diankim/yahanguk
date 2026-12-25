@@ -457,6 +457,7 @@ export function makeRoom(N, defs) {
     const behind = (a, b) => { const [ax, ay, aw, ad] = box(a), [bx, by, bw, bd] = box(b); const meet = ax < bx + bw && bx < ax + aw && ay < by + bd && by < ay + ad; if (meet && over(b) !== over(a)) return !!over(b); const fa = ax + aw <= bx || ay + ad <= by, fb = bx + bw <= ax || by + bd <= ay; if (fa && !fb) return true; if (fb && !fa) return false; if (!a.draw !== !b.draw) return !a.draw; return key(a) < key(b); };
     const out = [], left = rest.concat(folk).sort((a, b) => key(a) - key(b));
     while (left.length) { const i = left.findIndex(a => !left.some(b => b !== a && behind(b, a))); out.push(left.splice(i < 0 ? 0 : i, 1)[0]); }
+    for (const f of out.filter(o => o.draw && o.den)) { const j = out.indexOf(f.den); if (j < 0) continue; out.splice(out.indexOf(f), 1); out.splice(out.indexOf(f.den) + 1, 0, f); }
     for (const f of out.filter(o => o.draw && o.before)) { const j = out.indexOf(f.before); if (j < 0) continue; out.splice(out.indexOf(f), 1); out.splice(out.indexOf(f.before), 0, f); }
     const res = rugs.slice();
     for (const it of out) { res.push(it); for (const s of surf) if (s.host === it) res.push(s); }
@@ -471,6 +472,17 @@ export function makeRoom(N, defs) {
     return null;
   }
 
+  function denClip(den) {
+    const f = FUR[den.k], [w, d] = dims(den), door = f && rotParts(f, den.r || 0).find(p => p.door);
+    if (!door) return null;
+    const cx = door.t === 'ell' ? door.x : door.x + door.w / 2, cy = door.t === 'ell' ? door.y : door.y + door.d / 2;
+    if (door.t === 'ell') { if (cx + cy < (w + d) / 2) return null; const [ex, ey] = iso(den.x + door.x, den.y + door.y, door.z * ZU); return (x, y) => ((x - ex) / door.rx) ** 2 + ((y - ey) / door.ry) ** 2 <= 1; }
+    const thinX = door.w < door.d;
+    if (thinX ? cx < w / 2 : cy < d / 2) return null;
+    const X = den.x + door.x, Y = den.y + door.y, z0 = (door.z || 0) * ZU, z1 = z0 + door.h * ZU;
+    const q = thinX ? [iso(X + door.w, Y, z1), iso(X + door.w, Y + door.d, z1), iso(X + door.w, Y + door.d, z0), iso(X + door.w, Y, z0)] : [iso(X, Y + door.d, z1), iso(X + door.w, Y + door.d, z1), iso(X + door.w, Y + door.d, z0), iso(X, Y + door.d, z0)];
+    return (x, y) => { let s0 = 0; for (let i = 0; i < 4; i++) { const [ax, ay] = q[i], [bx, by] = q[(i + 1) % 4], c = (bx - ax) * (y - ay) - (by - ay) * (x - ax); if (c !== 0) { const sg = Math.sign(c); if (s0 && sg !== s0) return false; s0 = sg; } } return true; };
+  }
   let drawn = [];
   const folk = new Uint8Array(W * H), gk = new Float32Array(W * H), gc = new Uint32Array(W * H), gsrc = new Int32Array(W * H);
   let curPos = -1;
@@ -493,6 +505,7 @@ export function makeRoom(N, defs) {
     for (const it of order) if (!it.draw && FUR[it.k].over && !FUR[it.k].spr) { begin(); drawItem(it, 'g'); commit(-1, false); }
     for (const [n, it] of order.entries()) {
       curPos = isGlow(it) ? -1 : n;
+      if (it.draw && it.den) { const inside = denClip(it.den); it.draw(inside ? { ...ctx, free: ctx.put, put: (x, y, c) => { if (inside(x + .5, y + .5)) ctx.put(x, y, c); } } : { ...ctx, free: ctx.put, put: () => {} }); continue; }
       if (it.draw) { it.draw(ctx); if (it.over && FUR[it.over.k]) { begin(); drawItem(it.over); commit(drawn.indexOf(it.over.src)); } continue; }
       if (opts.sel === it) { const [w, d] = dims(it), ox = it.e && (it.r || 0) % 2 ? -.5 : 0, oy = it.e && !((it.r || 0) % 2) ? -.5 : 0, q = [iso(it.x + ox, it.y + oy), iso(it.x + ox + w, it.y + oy), iso(it.x + ox + w, it.y + oy + d), iso(it.x + ox, it.y + oy + d)], col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, q[k], q[(k + 1) % 4], col, true); }
       begin(); drawItem(it, FUR[it.k].over && !FUR[it.k].spr ? 'r' : undefined); drawn.push(it); commit(drawn.length - 1, FUR[it.k].layer !== 'rug');
