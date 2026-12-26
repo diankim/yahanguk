@@ -387,6 +387,7 @@ export function makeRoom(N, defs) {
     if (d.parts) {
       for (const q of [...d.parts].sort((a, b) => (a.top || 0) * 1e3 - (b.top || 0) * 1e3 + (a.y || 0) + (a.t === 'ell' ? 0 : (a.d || 0)) / 2 - (b.y || 0) - (b.t === 'ell' ? 0 : (b.d || 0)) / 2)) {
         const R = it.side === 'R', z = (it.z + (q.z || 0)) / ZU;
+        if (q.t === 'rev') { revBody(it, q, R); continue; }
         if (q.t === 'flat') { for (const [t0, z0, w0, h0, col] of q.rects) { const T = it.t + t0, Z = it.z + z0, y = q.y; fillPoly(layer, R ? [iso(T, y, Z), iso(T + w0, y, Z), iso(T + w0, y, Z + h0), iso(T, y, Z + h0)] : [iso(y, T, Z), iso(y, T + w0, Z), iso(y, T + w0, Z + h0), iso(y, T, Z + h0)], P(col)); } continue; }
         if (q.t === 'ell') { const [cx, cy] = R ? iso(it.t + q.x, q.y || 0, z * ZU) : iso(q.y || 0, it.t + q.x, z * ZU); fillEll(layer, cx, cy, q.rx, q.ry, P(q.c)); continue; }
         const fp = R ? { x: q.x, y: q.y || 0, w: q.w, d: q.d, h: q.h / ZU, z, c: q.c } : { x: q.y || 0, y: q.x, w: q.d, d: q.w, h: q.h / ZU, z, c: q.c };
@@ -427,6 +428,23 @@ export function makeRoom(N, defs) {
       for (const [gx, gy] of glyphs(d.text[0])) { const u = gx - 20, v = gy - 7; put(layer, ox + u, oy + v + u * s, P(d.text[1] || '#d8b25a')); }
     }
     castShadow(it.side, d.depth ?? WALL_DEPTH[d.cat] ?? 1);
+  }
+  function revBody(it, q, R) {
+    const pr = q.prof, zA = pr[0][0], zB = pr[pr.length - 1][0];
+    const rAt = z => { for (let i = 1; i < pr.length; i++) if (z <= pr[i][0]) { const [z0, r0] = pr[i - 1], [z1, r1] = pr[i], f = (z - z0) / (z1 - z0 || 1); return r0 + (r1 - r0) * (q.ease ? (1 - Math.cos(f * Math.PI)) / 2 : f); } return pr[pr.length - 1][1]; };
+    const colAt = z => { let c = q.c; for (const [zb, cb] of q.bands || []) if (z >= zb) c = cb; for (const [zr, cr] of q.ribs || []) if (Math.abs(z - zr) < .5) c = cr; return c; };
+    const tone = u => u < -.62 ? .9 : u < -.2 ? 1.12 : u < .3 ? 1 : u < .72 ? .84 : .68;
+    for (let z = zA; z <= zB; z += 1) {
+      const r = rAt(z); if (r <= .003) continue;
+      const Z = it.z + z, [cx, cy] = R ? iso(it.t + q.x, q.y ?? r, Z) : iso(q.y ?? r, it.t + q.x, Z), rx = r * TW * .7071, ry = r * TH * .7071, top = z > zB - 1, c0 = colAt(z);
+      for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) { const dy = (y + .5 - cy) / ry; if (Math.abs(dy) > 1) continue; const dx = rx * Math.sqrt(1 - dy * dy);
+        for (let x = Math.ceil(cx - dx - .5); x <= Math.floor(cx + dx - .5); x++) {
+          const u = (x + .5 - cx) / Math.max(rx, .5); let c = c0;
+          if (q.win && z >= q.win.z0 && z <= q.win.z1 && (R ? u > -.82 && u < -.05 : u > .05 && u < .82)) { const w = q.win, mid = (w.z0 + w.z1) / 2, inner = Math.abs(z - mid) < (w.z1 - w.z0) * .28 && Math.abs(u - (R ? -.44 : .44)) < .2; c = inner && w.c2 ? w.c2 : w.c; put(layer, x, y, P(c)); continue; }
+          put(layer, x, y, sh(c, top ? 1.12 : tone(u)));
+        } }
+      if (top && q.hollow && r > .05) fillEll(layer, cx, cy + .3, rx * .72, ry * .62, P(q.hollow));
+    }
   }
   function castShadow(side, n) {
     if (!n || bb[2] < 0) return;

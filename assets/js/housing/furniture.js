@@ -9,7 +9,7 @@ import { MORE_PAPER, MORE_GROUND } from './decor_more.js';
 import { YARD_FUR, YARD_PAPER, YARD_GROUND, YARD_BOTH } from './yard_furn.js';
 import { LV_FUR } from './living_furn.js';
 import { RUG_FUR } from './rug_furn.js';
-import { liftAuto } from './wall3d.js';
+import { W3D, WLIFT } from './wall3d.js';
 const C = {
   wood: '#8a5a32', dark: '#553420', deep: '#3e2616', pine: '#a8784a', lac: '#9a3326', lacD: '#6e2219', gold: '#d8b25a', brass: '#b08a40',
   paper: '#f1e8d4', paper2: '#e2d6bb', ink: '#2a2a2e', ind: '#33467a', ind2: '#4b63a0', red: '#b84a3a', jade: '#5f9a82', jade2: '#7fb59c',
@@ -1663,7 +1663,8 @@ for (const k of YARD_BOTH) if (FUR[k]) FUR[k] = { ...FUR[k], yard: true };
 for (const k of ["bedding_silk", "bedding_cotton", "bedding_wonang", "neol_screen", "ug_kelp_screen", "throne_dragon", "mz_mother_chest", "y_pavilion", "ug_empty_throne", "screen_hwajo", "cx_vault_shelf", "y_jars", "ug_rift_stone", "lv_longtable_feast", "bedding_wonang", "screen_ilwol", "sg_hand_stone", "proj_cart", "y_toetdol", "y_spring_box", "y_flower_shelf", "tank_bamboo_eel", "ug_ninefold_screen", "ug_sand_glass", "y_waterwheel", "floor_empty_throne_stool", "y_stone_table", "hw_kit_jars", "rb_dalmaji_1", "hw_kit_hearth", "rg_danbi_stall", "hw_kit_cupboard", "lv_duriban_feast", "y_out_stove", "ug_light_reel", "aquarium", "y_wondumak", "y_mum_row", "wardrobe_najeon", "gg_scale", "floor_cheong_prow", "rg_yeonseohui_kit", "hw_tank_small", "du_vein_lamp", "ug_stone_drum", "ug_ledger_chest", "ug_seven_lamps", "hw_bulssi_brazier_table", "y_mailbox", "y_pepper_rack", "y_armillary", "hw_haeoreum_table", "ug_breath_bellows", "y_bamboo_spout", "ug_great_brushrack", "neol_jar", "hw_kit_stove", "y_pyeongsang", "y_swing", "y_awning_deck"]) if (FUR[k]) FUR[k].depth = true;
 for (const [k, d] of Object.entries(FUR)) if (d.cat === '동무 가구' && !d.yard) FUR[k] = { ...d, yard: true };
 for (const d of Object.values(WALL)) if (d.cat === '조명' && d.glow == null) { d.glow = 1; d.glowAt ||= [.5, .45]; }
-for (const [k, d] of Object.entries(WALL)) { const l = liftAuto(k, d); if (l) WALL[k] = { ...d, lift: l }; }
+for (const [k, v] of Object.entries(W3D)) if (WALL[k]) WALL[k] = { ...WALL[k], parts: v };
+for (const [k, v] of Object.entries(WLIFT)) if (WALL[k]) WALL[k] = { ...WALL[k], lift: v };
 export const DEFAULT_SET = {
   paper: 'dancheong', ground: 'maru',
   items: [
