@@ -70,7 +70,7 @@ function hereSoon() { if (!hereFrame) hereFrame = requestAnimationFrame(() => { 
 if (typeof document !== 'undefined') {
   document.addEventListener('click', e => {
     const el = e.target?.closest?.('.here-locked'); if (!el) return;
-    e.preventDefault(); e.stopImmediatePropagation(); toast(el.title, 'error');
+    e.preventDefault(); e.stopImmediatePropagation(); const b = busyOf(); toast((b && josa(busyText(b.kind, el.dataset.here))) || el.title || '지금은 할 수 없습니다.', 'error');
   }, true);
   const watch = () => new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('[data-here]') || n.querySelector?.('[data-here]'))))) hereSoon(); })
     .observe(document.body, { childList: true, subtree: true });

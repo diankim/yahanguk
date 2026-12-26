@@ -139,7 +139,7 @@ export function paintJobCd(root = document) {
   const els = [...root.querySelectorAll('[data-jobcd]')];
   const left = jobCdLeft(), set = (el, k, v) => { if (el[k] !== v) el[k] = v; };
   for (const el of els) {
-    if (el.dataset.jobcd === 'btn') { set(el, 'disabled', left > 0); set(el, 'textContent', left > 0 ? fmt.remain(left) : (el.dataset.jobcdText || '사용')); set(el, 'title', left > 0 ? `직업을 바꾼 지 얼마 되지 않았습니다. ${fmt.remain(left)} 뒤에 다시 쓸 수 있습니다.` : ''); }
+    if (el.dataset.jobcd === 'btn') { set(el, 'disabled', left > 0); set(el, 'textContent', left > 0 ? fmt.remain(left) : (el.dataset.jobcdText || '사용')); if (!el.classList.contains('here-locked')) set(el, 'title', left > 0 ? `직업을 바꾼 지 얼마 되지 않았습니다. ${fmt.remain(left)} 뒤에 다시 쓸 수 있습니다.` : ''); }
     else { set(el, 'hidden', left <= 0); set(el, 'textContent', left > 0 ? `${fmt.remain(left)} 뒤에 다시 쓸 수 있음` : ''); }
   }
   clearTimeout(jobCdTimer); jobCdTimer = 0;
