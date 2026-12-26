@@ -368,7 +368,7 @@ export function makeRoom(N, defs) {
     const d = WALL[it.k]; if (!d) return;
     const pane = env && d.pane, cols = pane ? (pane.cols || [pane.col]) : null;
     if (d.parts) {
-      for (const q of [...d.parts].sort((a, b) => (a.y || 0) + (a.t === 'ell' ? 0 : (a.d || 0)) / 2 - (b.y || 0) - (b.t === 'ell' ? 0 : (b.d || 0)) / 2)) {
+      for (const q of [...d.parts].sort((a, b) => (a.top ? 1e3 : 0) - (b.top ? 1e3 : 0) + (a.y || 0) + (a.t === 'ell' ? 0 : (a.d || 0)) / 2 - (b.y || 0) - (b.t === 'ell' ? 0 : (b.d || 0)) / 2)) {
         const R = it.side === 'R', z = (it.z + (q.z || 0)) / ZU;
         if (q.t === 'ell') { const [cx, cy] = R ? iso(it.t + q.x, q.y || 0, z * ZU) : iso(q.y || 0, it.t + q.x, z * ZU); fillEll(layer, cx, cy, q.rx, q.ry, P(q.c)); continue; }
         const fp = R ? { x: q.x, y: q.y || 0, w: q.w, d: q.d, h: q.h / ZU, z, c: q.c } : { x: q.y || 0, y: q.x, w: q.d, d: q.w, h: q.h / ZU, z, c: q.c };
@@ -472,15 +472,15 @@ export function makeRoom(N, defs) {
     }
   }
   function glow(it) {
-    if (it.side) { const d = WALL[it.k], q = wallPoly(it.side, it.t, it.z, d.w, d.h), at = d.glowAt || [.5, .5]; return glowAt(q[3][0] + (q[2][0] - q[3][0]) * at[0], q[3][1] + (q[2][1] - q[3][1]) * at[0] + (q[0][1] - q[3][1]) * at[1], d, 1, 20, 20); }
+    if (it.side) { const d = WALL[it.k], q = wallPoly(it.side, it.t, it.z, d.w, d.h), at = d.glowAt || [.5, .5]; const wq = wallPoly(it.side, 0, 0, N, WALLH), inW = (x, y) => { let s0 = 0; for (let i = 0; i < 4; i++) { const [ax, ay] = wq[i], [bx, by] = wq[(i + 1) % 4], c = (bx - ax) * (y - ay) - (by - ay) * (x - ax); if (c) { const g = Math.sign(c); if (s0 && g !== s0) return false; s0 = g; } } return true; }; return glowAt(q[3][0] + (q[2][0] - q[3][0]) * at[0], q[3][1] + (q[2][1] - q[3][1]) * at[0] + (q[0][1] - q[3][1]) * at[1], d, 1, 20, 20, inW); }
     const [w, d] = dims(it), [cx, cy] = iso(it.x + w / 2, it.y + d / 2), f = FUR[it.k];
     const pk = animT != null && f.anim?.glow ? .55 + .45 * Math.sin(2 * Math.PI * (animT / 1000 / f.anim.per + (it.x * 3 + it.y * 5) / 17)) : 1;
     glowAt(cx, cy, f, pk, 26, 13);
   }
-  function glowAt(cx, cy, f, pk, RX, RY) {
+  function glowAt(cx, cy, f, pk, RX, RY, keep) {
     const [gr, gg, gb] = f.glowC || [255, 196, 110];
     for (let y = Math.floor(cy - RY); y <= cy + RY; y++) for (let x = Math.floor(cx - RX); x <= cx + RX; x++) {
-      if (x < 0 || y < 0 || x >= W || y >= H) continue; const r = Math.hypot((x - cx) / RX, (y - cy) / RY); if (r > 1) continue;
+      if (x < 0 || y < 0 || x >= W || y >= H || (keep && !keep(x, y))) continue; const r = Math.hypot((x - cx) / RX, (y - cy) / RY); if (r > 1) continue;
       if (((x + y) & 1) && r > .55) continue; const i = y * W + x, c = main[i], k = (r > .55 ? .22 : .3) * pk;
       if (glowSep) { gsrc[i] = Math.max(gsrc[i], curPos); const a = gk[i], t = a + k - a * k, q = c2 => c2 * a * (1 - k) / t; const o = gc[i]; gc[i] = pack(Math.round(q(o & 255) + gr * k / t), Math.round(q(o >> 8 & 255) + gg * k / t), Math.round(q(o >> 16 & 255) + gb * k / t)); gk[i] = t; continue; }
       main[i] = pack(Math.round((c & 255) * (1 - k) + gr * k), Math.round((c >> 8 & 255) * (1 - k) + gg * k), Math.round((c >> 16 & 255) * (1 - k) + gb * k));
