@@ -284,6 +284,8 @@ export function makeRoom(N, defs) {
   }
   const sh2 = h => { const [r, g, b] = rgb(h); return '#' + [r, g, b].map(v => Math.round(v * .72).toString(16).padStart(2, '0')).join(''); };
   const isGround = p => !!p.flat && (p.z || 0) < .05;
+  const isHigh = p => p.t === 'ell' || p.t === 'spr' ? !p.flat && (p.z || 0) > .15 : (p.z || 0) + (p.h || 0) > .09;
+  const hasHigh = k => FUR[k].layer === 'rug' && (FUR[k]._hi ??= FUR[k].parts.some(isHigh));
   function drawItem(it0, mode) {
     const it = it0.e ? ((it0.r || 0) % 2 ? { ...it0, x: it0.x - .5 } : { ...it0, y: it0.y - .5 }) : it0;
     const z0 = (it.z0 || 0) * ZU;
@@ -292,7 +294,7 @@ export function makeRoom(N, defs) {
     const sw = swayT != null && FUR[it.k].sway, ph = sw ? (it.x * 7 + it.y * 13) % 10 : 0, amp = sw ? (env?.weather === 'wind' ? 1.6 : 1) : 0;
     const an = animT != null && FUR[it.k].anim, at = an ? animT / 1000 / an.per + (it.x * 3 + it.y * 5) / 17 : 0;
     for (const p of rotParts(fd, it.r || 0)) {
-      if (mode && (mode === 'g') !== isGround(p)) continue;
+      if (mode === 'lo' || mode === 'hi') { if ((mode === 'hi') !== isHigh(p)) continue; } else if (mode && (mode === 'g') !== isGround(p)) continue;
       if (an && p.an) { const s = Math.sin(2 * Math.PI * (at + (p.an[2] || 0))); p.z += p.an[0] * s; if (p.an[1]) p.h = Math.max(.01, p.h + p.an[1] * s); }
       shx = sw && p.z >= sw.from && (sw.to == null || p.z <= sw.to) ? Math.round(amp * (p.z - sw.from >= .6 ? 2 : 1) * Math.sin(swayT / 3000 * 2 * Math.PI + ph)) : 0;
       if (p.t === 'spr') { drawFish(it, p, z0); continue; }
@@ -584,7 +586,8 @@ export function makeRoom(N, defs) {
       if (it.draw && it.den) { const inside = denClip(it.den); it.draw(inside ? { ...ctx, free: ctx.put, put: (x, y, c) => { if (inside(x + .5, y + .5)) ctx.put(x, y, c); } } : { ...ctx, free: ctx.put, put: () => {} }); continue; }
       if (it.draw) { it.draw(ctx); if (it.over && FUR[it.over.k]) { begin(); drawItem(it.over); commit(drawn.indexOf(it.over.src)); } continue; }
       if (opts.sel === it) { const [w, d] = dims(it), ox = it.e && (it.r || 0) % 2 ? -.5 : 0, oy = it.e && !((it.r || 0) % 2) ? -.5 : 0, q = [iso(it.x + ox, it.y + oy), iso(it.x + ox + w, it.y + oy), iso(it.x + ox + w, it.y + oy + d), iso(it.x + ox, it.y + oy + d)], col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, q[k], q[(k + 1) % 4], col, true); }
-      begin(); drawItem(it, FUR[it.k].over && !FUR[it.k].spr ? 'r' : undefined); drawn.push(it); commit(drawn.length - 1, FUR[it.k].layer !== 'rug');
+      if (hasHigh(it.k)) { begin(); drawItem(it, 'lo'); drawn.push(it); commit(drawn.length - 1, false); begin(); drawItem(it, 'hi'); commit(drawn.length - 1); }
+      else { begin(); drawItem(it, FUR[it.k].over && !FUR[it.k].spr ? 'r' : undefined); drawn.push(it); commit(drawn.length - 1, FUR[it.k].layer !== 'rug'); }
     }
     return new ImageData(new Uint8ClampedArray(main.buffer.slice(0)), W, H);
   }
@@ -594,7 +597,8 @@ export function makeRoom(N, defs) {
   function thumb(k, r = 0) {
     const tk = r ? k + '@' + r : k; if (thumbs[tk]) return thumbs[tk];
     const keep = main.slice(), keepIds = ids.slice(), keepEnv = env, keepSw = swayT, keepAn = animT; main.fill(0); env = null; swayT = null; animT = null;
-    begin(); if (FUR[k]) drawItem({ k, x: 1, y: 1, r, demo: 1 }); else drawWallItem({ k, side: 'R', t: 2, z: 20 }); commit(0, FUR[k]?.layer !== 'rug');
+    if (FUR[k] && hasHigh(k)) { begin(); drawItem({ k, x: 1, y: 1, r, demo: 1 }, 'lo'); commit(0, false); const b0 = bb.slice(); begin(); drawItem({ k, x: 1, y: 1, r, demo: 1 }, 'hi'); commit(0); bb = [Math.min(b0[0], bb[0]), Math.min(b0[1], bb[1]), Math.max(b0[2], bb[2]), Math.max(b0[3], bb[3])]; }
+    else { begin(); if (FUR[k]) drawItem({ k, x: 1, y: 1, r, demo: 1 }); else drawWallItem({ k, side: 'R', t: 2, z: 20 }); commit(0, FUR[k]?.layer !== 'rug'); }
     const box = bb.slice(), w = box[2] - box[0] + 1, h = box[3] - box[1] + 1, c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h);
     const img = new ImageData(c.width, c.height); const v = new Uint32Array(img.data.buffer); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) v[y * w + x] = main[(y + box[1]) * W + x + box[0]];
     c.getContext('2d').putImageData(img, 0, 0); main.set(keep); ids.set(keepIds); env = keepEnv; swayT = keepSw; animT = keepAn;
