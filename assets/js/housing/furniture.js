@@ -1661,6 +1661,7 @@ Object.assign(FUR, YARD_FUR); Object.assign(PAPER, YARD_PAPER); Object.assign(GR
 for (const k of YARD_BOTH) if (FUR[k]) FUR[k] = { ...FUR[k], yard: true };
 for (const k of ["bedding_silk", "bedding_cotton", "bedding_wonang", "neol_screen", "ug_kelp_screen", "throne_dragon", "mz_mother_chest", "y_pavilion", "ug_empty_throne", "screen_hwajo", "cx_vault_shelf", "y_jars", "ug_rift_stone", "lv_longtable_feast", "bedding_wonang", "screen_ilwol", "sg_hand_stone", "proj_cart", "y_toetdol", "y_spring_box", "y_flower_shelf", "tank_bamboo_eel", "ug_ninefold_screen", "ug_sand_glass", "y_waterwheel", "floor_empty_throne_stool", "y_stone_table", "hw_kit_jars", "rb_dalmaji_1", "hw_kit_hearth", "rg_danbi_stall", "hw_kit_cupboard", "lv_duriban_feast", "y_out_stove", "ug_light_reel", "aquarium", "y_wondumak", "y_mum_row", "wardrobe_najeon", "gg_scale", "floor_cheong_prow", "rg_yeonseohui_kit", "hw_tank_small", "du_vein_lamp", "ug_stone_drum", "ug_ledger_chest", "ug_seven_lamps", "hw_bulssi_brazier_table", "y_mailbox", "y_pepper_rack", "y_armillary", "hw_haeoreum_table", "ug_breath_bellows", "y_bamboo_spout", "ug_great_brushrack", "neol_jar", "hw_kit_stove", "y_pyeongsang", "y_swing", "y_awning_deck"]) if (FUR[k]) FUR[k].depth = true;
 for (const [k, d] of Object.entries(FUR)) if (d.cat === '동무 가구' && !d.yard) FUR[k] = { ...d, yard: true };
+for (const d of Object.values(WALL)) if (d.cat === '조명' && d.glow == null) { d.glow = 1; d.glowAt ||= [.5, .45]; }
 export const DEFAULT_SET = {
   paper: 'dancheong', ground: 'maru',
   items: [

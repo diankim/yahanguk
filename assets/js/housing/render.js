@@ -4,6 +4,7 @@ import { WALL_PAT, FLOOR_PAT } from './patterns.js';
 import { FISH_ART } from './fish_art.js';
 export const TW = 32, TH = 16, ZU = 20, WALLH = 78, PAD = 10;
 const rgb = h => { const n = parseInt(String(h).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+export const WALL_DEPTH = { 족자: 1, 액자: 1, 초상: 1, 지도: 1, 현판: 2, 부채: 2, 탈: 2, 악기: 3, 조명: 2, 장식: 2, 부엌: 2, 수납: 3, 창문: 0, 문: 0, 발: 0, 들보: 2 };
 export const pack = (r, g, b) => (255 << 24 | b << 16 | g << 8 | r) >>> 0;
 export const sh = (h, k) => { const [r, g, b] = rgb(h); const f = c => Math.max(0, Math.min(255, Math.round(c * k))); return pack(f(r), f(g), f(b)); };
 export const P = h => sh(h, 1);
@@ -386,6 +387,19 @@ export function makeRoom(N, defs) {
       const [ox, oy] = it.side === 'R' ? iso(it.t + d.w / 2, 0, it.z + d.h / 2) : iso(0, it.t + d.w / 2, it.z + d.h / 2); const s = it.side === 'R' ? .5 : -.5;
       for (const [gx, gy] of glyphs(d.text[0])) { const u = gx - 20, v = gy - 7; put(layer, ox + u, oy + v + u * s, P(d.text[1] || '#d8b25a')); }
     }
+    relief(it.side, d.depth ?? WALL_DEPTH[d.cat] ?? 2);
+  }
+  function relief(side, n) {
+    if (!n || bb[2] < 0) return;
+    const x0 = Math.max(0, bb[0]), y0 = Math.max(0, bb[1]), x1 = Math.min(W - 1, bb[2]), y1 = Math.min(H - 1, bb[3]), src = [];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = layer[y * W + x]; if (c) src.push([x, y, c]); }
+    const dx = side === 'R' ? 1 : -1;
+    for (let k = n; k >= 1; k--) for (const [x, y, c] of src) {
+      const X = x + dx * k, Y = y - Math.floor((k + 1) / 2); if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+      const i = Y * W + X; if (layer[i]) continue;
+      const f = k === n ? .62 : .78; layer[i] = pack(Math.round((c & 255) * f), Math.round((c >> 8 & 255) * f), Math.round((c >> 16 & 255) * f));
+      if (X < bb[0]) bb[0] = X; if (X > bb[2]) bb[2] = X; if (Y < bb[1]) bb[1] = Y;
+    }
   }
 
   function background(st, bgCol) {
@@ -440,10 +454,15 @@ export function makeRoom(N, defs) {
     }
   }
   function glow(it) {
-    const [w, d] = dims(it), [cx, cy] = iso(it.x + w / 2, it.y + d / 2), f = FUR[it.k], [gr, gg, gb] = f.glowC || [255, 196, 110];
+    if (it.side) { const d = WALL[it.k], q = wallPoly(it.side, it.t, it.z, d.w, d.h), at = d.glowAt || [.5, .5]; return glowAt(q[3][0] + (q[2][0] - q[3][0]) * at[0], q[3][1] + (q[2][1] - q[3][1]) * at[0] + (q[0][1] - q[3][1]) * at[1], d, 1, 20, 20); }
+    const [w, d] = dims(it), [cx, cy] = iso(it.x + w / 2, it.y + d / 2), f = FUR[it.k];
     const pk = animT != null && f.anim?.glow ? .55 + .45 * Math.sin(2 * Math.PI * (animT / 1000 / f.anim.per + (it.x * 3 + it.y * 5) / 17)) : 1;
-    for (let y = Math.floor(cy - 13); y <= cy + 13; y++) for (let x = Math.floor(cx - 26); x <= cx + 26; x++) {
-      if (x < 0 || y < 0 || x >= W || y >= H) continue; const r = Math.hypot((x - cx) / 26, (y - cy) / 13); if (r > 1) continue;
+    glowAt(cx, cy, f, pk, 26, 13);
+  }
+  function glowAt(cx, cy, f, pk, RX, RY) {
+    const [gr, gg, gb] = f.glowC || [255, 196, 110];
+    for (let y = Math.floor(cy - RY); y <= cy + RY; y++) for (let x = Math.floor(cx - RX); x <= cx + RX; x++) {
+      if (x < 0 || y < 0 || x >= W || y >= H) continue; const r = Math.hypot((x - cx) / RX, (y - cy) / RY); if (r > 1) continue;
       if (((x + y) & 1) && r > .55) continue; const i = y * W + x, c = main[i], k = (r > .55 ? .22 : .3) * pk;
       if (glowSep) { gsrc[i] = Math.max(gsrc[i], curPos); const a = gk[i], t = a + k - a * k, q = c2 => c2 * a * (1 - k) / t; const o = gc[i]; gc[i] = pack(Math.round(q(o & 255) + gr * k / t), Math.round(q(o >> 8 & 255) + gg * k / t), Math.round(q(o >> 16 & 255) + gb * k / t)); gk[i] = t; continue; }
       main[i] = pack(Math.round((c & 255) * (1 - k) + gr * k), Math.round((c >> 8 & 255) * (1 - k) + gg * k), Math.round((c >> 16 & 255) * (1 - k) + gb * k));
@@ -489,6 +508,9 @@ export function makeRoom(N, defs) {
   let glowSep = false;
   function render(st, opts = {}) {
     background(st, opts.bg); drawn = []; pics = opts.drawings || {}; env = opts.env || null; wellInfo = opts.well || null; swayT = opts.sway ?? null; animT = opts.anim ?? null; VT = animT || 0;
+    glowSep = !!opts.glowSep; gk.fill(0); gsrc.fill(-1); curPos = -1;
+    if (opts.glow !== false) for (const w of st.wall || []) if (WALL[w.k]?.glow) glow(w);
+    curPos = 0;
     for (const it of st.wall || []) {
       begin(); drawWallItem(it); drawn.push(it); commit(drawn.length - 1);
       if (opts.sel === it) { const d = WALL[it.k]; const p = wallPoly(it.side, it.t, it.z, d.w, d.h); const col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, p[k], p[(k + 1) % 4], col, true); }
@@ -496,7 +518,7 @@ export function makeRoom(N, defs) {
     const items = (st.items || []).filter(i => FUR[i.k]);
     for (const s of items) if (FUR[s.k].layer === 'surface') { s.host = hostOf(items, s); s.z0 = s.host ? FUR[s.host.k].top : 0; }
     const order = depthOrder(items, (opts.pets || []).filter(p => p.draw));
-    glowSep = !!opts.glowSep; gk.fill(0); gsrc.fill(-1); curPos = -1;
+    curPos = -1;
     const isGlow = it => !it.draw && (typeof FUR[it.k].glow === 'function' ? FUR[it.k].glow(wellInfo) : FUR[it.k].glow);
     if (opts.glow !== false) order.forEach((it, n) => { if (isGlow(it)) { curPos = n; glow(it); } });
     curPos = -1;

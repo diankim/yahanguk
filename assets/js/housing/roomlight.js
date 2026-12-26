@@ -26,8 +26,8 @@ function beams(room, wall, phase, wx) {
 }
 
 export function lightRoom(A, out, W, Wt, ex, room, { phase, wx, level, state }) {
-  const items = (state?.items || []).filter(i => FUR[i.k]?.glow);
-  const lamp = items.length > 0, lv = Math.min(level ?? ROOM_LIGHT.def, lamp ? 100 : ROOM_LIGHT.dimCap) / 100;
+  const items = (state?.items || []).filter(i => FUR[i.k]?.glow), walls = (state?.wall || []).filter(w => WALL[w.k]?.glow);
+  const lamp = items.length + walls.length > 0, lv = Math.min(level ?? ROOM_LIGHT.def, lamp ? 100 : ROOM_LIGHT.dimCap) / 100;
   const amb = (AMB[phase] ?? 1) * (DARKWX[wx] ?? 1), b = amb + (1 - amb) * lv, hue = HUE[phase] || HUE.day;
   const share = amb < 1 ? (b - amb) / (1 - amb) * (lamp ? 1 : .4) : 0;
   const mul = [0, 1, 2].map(i => hue[i] * (b + (1 - b) * SHADE[i] * .4) * (1 + (WARM[i] - 1) * share * (1 - amb)));
@@ -36,7 +36,7 @@ export function lightRoom(A, out, W, Wt, ex, room, { phase, wx, level, state }) 
   const standsIn = (it, s) => { const f = FUR[it?.k]; if (!f || it.side) return false; const w = it.r % 2 ? f.D : f.W, d = it.r % 2 ? f.W : f.D; return [[.5, .5], [.15, .15], [.85, .15], [.15, .85], [.85, .85]].some(([u, v]) => inPoly(it.x + w * u, it.y + d * v, s.g)); };
   const litBy = (p, s, n) => { if (fk?.[p]) return false; const id = ids?.[p]; if (id == null || id < 0) return true; const key = id * 64 + n; if (!litAt.has(key)) { const it = room.itemAt?.(id); litAt.set(key, FUR[it?.k]?.layer === 'rug' || standsIn(it, s)); } return litAt.get(key); };
   const gk = room.gk, gc = room.gc, gl = lamp && lv > 0 ? Math.min(1, night * (.2 + .8 * lv)) : 0;
-  const pools = gl ? items.map(it => { const f = FUR[it.k], w = it.r % 2 ? f.D : f.W, d = it.r % 2 ? f.W : f.D, [cx, cy] = room.iso(it.x + w / 2, it.y + d / 2, (it.z0 || 0) + (f.top || 10) * .6); return [cx, cy, f.glowC || [255, 196, 110]]; }) : [];
+  const pools = gl ? items.map(it => { const f = FUR[it.k], w = it.r % 2 ? f.D : f.W, d = it.r % 2 ? f.W : f.D, [cx, cy] = room.iso(it.x + w / 2, it.y + d / 2, (it.z0 || 0) + (f.top || 10) * .6); return [cx, cy, f.glowC || [255, 196, 110]]; }).concat(walls.map(w => { const d = WALL[w.k], at = d.glowAt || [.5, .5], q = room.wallPoly(w.side, w.t + d.w * at[0], w.z + d.h * (1 - at[1]), 0, 0); return [q[0][0], q[0][1], d.glowC || [255, 196, 110]]; })) : [];
   for (let i = 0; i < A.length; i += 4) {
     if (A[i] === 1 && A[i + 1] === 2 && A[i + 2] === 3) continue;
     const p = i >> 2, x = p % W, y = (p / W) | 0, j = ((y * Wt) + x + ex) * 4;
