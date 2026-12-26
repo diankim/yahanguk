@@ -4,7 +4,8 @@ import { WALL_PAT, FLOOR_PAT } from './patterns.js';
 import { FISH_ART } from './fish_art.js';
 export const TW = 32, TH = 16, ZU = 20, WALLH = 78, PAD = 10;
 const rgb = h => { const n = parseInt(String(h).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-export const WALL_DEPTH = { 족자: 1, 액자: 1, 초상: 1, 지도: 1, 현판: 2, 부채: 2, 탈: 2, 악기: 3, 조명: 2, 장식: 2, 부엌: 2, 수납: 3, 창문: 0, 문: 0, 발: 0, 들보: 2 };
+export const WALL_DEPTH = { 족자: 1, 액자: 1, 초상: 1, 지도: 1, 현판: 1, 부채: 1, 탈: 2, 악기: 2, 조명: 2, 장식: 2, 부엌: 2, 수납: 2, 창문: 0, 문: 0, 발: 1, 들보: 1 };
+const ROUND_CATS = new Set(['조명', '탈', '부엌', '장식', '악기', '수납']);
 export const pack = (r, g, b) => (255 << 24 | b << 16 | g << 8 | r) >>> 0;
 export const sh = (h, k) => { const [r, g, b] = rgb(h); const f = c => Math.max(0, Math.min(255, Math.round(c * k))); return pack(f(r), f(g), f(b)); };
 export const P = h => sh(h, 1);
@@ -366,7 +367,17 @@ export function makeRoom(N, defs) {
   function drawWallItem(it) {
     const d = WALL[it.k]; if (!d) return;
     const pane = env && d.pane, cols = pane ? (pane.cols || [pane.col]) : null;
+    const round = d.round ?? ROUND_CATS.has(d.cat);
     for (const [t0, z0, w0, h0, col] of d.rects || []) {
+      if (round && w0 >= .12 && h0 >= 2 && (!pane || !cols.includes(col))) {
+        const nu = Math.max(2, Math.round(w0 * 16));
+        for (let du = 0; du < nu; du++) {
+          const u = (du + .5) / nu, sx = it.side === 'R' ? u : 1 - u, k = 1.14 - .42 * sx ** 1.6 - (du === 0 || du === nu - 1 ? .06 : 0);
+          fillPoly(layer, wallPoly(it.side, it.t + t0 + du * w0 / nu, it.z + z0, w0 / nu + .001, h0), sh(col, k));
+        }
+        if (h0 >= 4) fillPoly(layer, wallPoly(it.side, it.t + t0 + w0 * .08, it.z + z0 + h0 - 1, w0 * .84, 1), sh(col, 1.18));
+        continue;
+      }
       if (!pane || !cols.includes(col)) { fillPoly(layer, wallPoly(it.side, it.t + t0, it.z + z0, w0, h0), P(col)); continue; }
       const u0 = Math.round(t0 * 16), nu = Math.max(1, Math.round(w0 * 16)), nz = Math.max(1, Math.round(h0));
       for (let du = 0; du < nu; du++) for (let dz = 0; dz < nz; dz++) {
@@ -387,20 +398,17 @@ export function makeRoom(N, defs) {
       const [ox, oy] = it.side === 'R' ? iso(it.t + d.w / 2, 0, it.z + d.h / 2) : iso(0, it.t + d.w / 2, it.z + d.h / 2); const s = it.side === 'R' ? .5 : -.5;
       for (const [gx, gy] of glyphs(d.text[0])) { const u = gx - 20, v = gy - 7; put(layer, ox + u, oy + v + u * s, P(d.text[1] || '#d8b25a')); }
     }
-    relief(it.side, d.depth ?? WALL_DEPTH[d.cat] ?? 2);
+    castShadow(it.side, d.depth ?? WALL_DEPTH[d.cat] ?? 1);
   }
-  function relief(side, n) {
+  function castShadow(side, n) {
     if (!n || bb[2] < 0) return;
-    const x0 = Math.max(0, bb[0]), y0 = Math.max(0, bb[1]), x1 = Math.min(W - 1, bb[2]), y1 = Math.min(H - 1, bb[3]), src = [];
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = layer[y * W + x]; if (c) src.push([x, y, c]); }
-    const dx = side === 'R' ? 1 : -1;
-    for (let k = n; k >= 1; k--) for (const [x, y, c] of src) {
-      const X = x + dx * k, Y = y - Math.floor((k + 1) / 2); if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
-      const i = Y * W + X; if (layer[i]) continue;
-      const f = k === n ? .62 : .78; layer[i] = pack(Math.round((c & 255) * f), Math.round((c >> 8 & 255) * f), Math.round((c >> 16 & 255) * f));
-      if (X < bb[0]) bb[0] = X; if (X > bb[2]) bb[2] = X; if (Y < bb[1]) bb[1] = Y;
+    const x0 = Math.max(0, bb[0]), y0 = Math.max(0, bb[1]), x1 = Math.min(W - 1, bb[2]), y1 = Math.min(H - 1, bb[3]), dx = side === 'R' ? 1 : -1, add = [];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (layer[y * W + x]) for (let k = 1; k <= n; k++) {
+      const X = x + dx * k, Y = y + k; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const i = Y * W + X; if (!layer[i]) add.push(i);
     }
+    for (const i of new Set(add)) { const c = main[i], f = .8; main[i] = pack(Math.round((c & 255) * f), Math.round((c >> 8 & 255) * f), Math.round((c >> 16 & 255) * f)); }
   }
+
 
   function background(st, bgCol) {
     const pp = PAPER[st.paper] || Object.values(PAPER)[0], gg = GROUND[st.ground] || Object.values(GROUND)[0];
