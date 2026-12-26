@@ -368,8 +368,9 @@ export function makeRoom(N, defs) {
     const d = WALL[it.k]; if (!d) return;
     const pane = env && d.pane, cols = pane ? (pane.cols || [pane.col]) : null;
     if (d.parts) {
-      for (const q of [...d.parts].sort((a, b) => (a.top ? 1e3 : 0) - (b.top ? 1e3 : 0) + (a.y || 0) + (a.t === 'ell' ? 0 : (a.d || 0)) / 2 - (b.y || 0) - (b.t === 'ell' ? 0 : (b.d || 0)) / 2)) {
+      for (const q of [...d.parts].sort((a, b) => (a.top || 0) * 1e3 - (b.top || 0) * 1e3 + (a.y || 0) + (a.t === 'ell' ? 0 : (a.d || 0)) / 2 - (b.y || 0) - (b.t === 'ell' ? 0 : (b.d || 0)) / 2)) {
         const R = it.side === 'R', z = (it.z + (q.z || 0)) / ZU;
+        if (q.t === 'flat') { for (const [t0, z0, w0, h0, col] of q.rects) { const T = it.t + t0, Z = it.z + z0, y = q.y; fillPoly(layer, R ? [iso(T, y, Z), iso(T + w0, y, Z), iso(T + w0, y, Z + h0), iso(T, y, Z + h0)] : [iso(y, T, Z), iso(y, T + w0, Z), iso(y, T + w0, Z + h0), iso(y, T, Z + h0)], P(col)); } continue; }
         if (q.t === 'ell') { const [cx, cy] = R ? iso(it.t + q.x, q.y || 0, z * ZU) : iso(q.y || 0, it.t + q.x, z * ZU); fillEll(layer, cx, cy, q.rx, q.ry, P(q.c)); continue; }
         const fp = R ? { x: q.x, y: q.y || 0, w: q.w, d: q.d, h: q.h / ZU, z, c: q.c } : { x: q.y || 0, y: q.x, w: q.d, d: q.w, h: q.h / ZU, z, c: q.c };
         drawBox(R ? it.t : 0, R ? 0 : it.t, fp, 0);
