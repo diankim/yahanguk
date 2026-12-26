@@ -367,6 +367,16 @@ export function makeRoom(N, defs) {
   function drawWallItem(it) {
     const d = WALL[it.k]; if (!d) return;
     const pane = env && d.pane, cols = pane ? (pane.cols || [pane.col]) : null;
+    if (d.parts) {
+      for (const q of [...d.parts].sort((a, b) => (a.y || 0) + (a.t === 'ell' ? 0 : (a.d || 0)) / 2 - (b.y || 0) - (b.t === 'ell' ? 0 : (b.d || 0)) / 2)) {
+        const R = it.side === 'R', z = (it.z + (q.z || 0)) / ZU;
+        if (q.t === 'ell') { const [cx, cy] = R ? iso(it.t + q.x, q.y || 0, z * ZU) : iso(q.y || 0, it.t + q.x, z * ZU); fillEll(layer, cx, cy, q.rx, q.ry, P(q.c)); continue; }
+        const fp = R ? { x: q.x, y: q.y || 0, w: q.w, d: q.d, h: q.h / ZU, z, c: q.c } : { x: q.y || 0, y: q.x, w: q.d, d: q.w, h: q.h / ZU, z, c: q.c };
+        drawBox(R ? it.t : 0, R ? 0 : it.t, fp, 0);
+      }
+      castShadow(it.side, 2);
+      return;
+    }
     const round = d.round ?? ROUND_CATS.has(d.cat);
     for (const [t0, z0, w0, h0, col] of d.rects || []) {
       if (round && w0 >= .12 && h0 >= 2 && (!pane || !cols.includes(col))) {
