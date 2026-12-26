@@ -367,6 +367,23 @@ export function makeRoom(N, defs) {
   function drawWallItem(it) {
     const d = WALL[it.k]; if (!d) return;
     const pane = env && d.pane, cols = pane ? (pane.cols || [pane.col]) : null;
+    if (d.lift) {
+      const dk = h => '#' + rgb(h).map(v => Math.round(v * .86).toString(16).padStart(2, '0')).join(''), R = it.side === 'R', rs = (d.rects || []).map((r, i) => ({ r, i, dp: d.lift[i]?.[0] || 0, rd: d.lift[i]?.[1] || 0 }));
+      const ord = [...rs].sort((a, b) => a.dp - b.dp || a.i - b.i);
+      const quad = (T, y, Z, w, h) => R ? [iso(T, y, Z), iso(T + w, y, Z), iso(T + w, y, Z + h), iso(T, y, Z + h)] : [iso(y, T, Z), iso(y, T + w, Z), iso(y, T + w, Z + h), iso(y, T, Z + h)];
+      for (const o of ord) if (o.dp > .015) {
+        const [t0, z0, w0, h0, col] = o.r, fp = R ? { x: t0, y: 0, w: w0, d: o.dp, z: (it.z + z0) / ZU, h: h0 / ZU, c: dk(col) } : { x: 0, y: t0, w: o.dp, d: w0, z: (it.z + z0) / ZU, h: h0 / ZU, c: dk(col) };
+        drawBox(R ? it.t : 0, R ? 0 : it.t, fp, 0);
+      }
+      for (const o of ord) {
+        const [t0, z0, w0, h0, col] = o.r, T = it.t + t0, Z = it.z + z0;
+        if (!o.rd || w0 < .1) { fillPoly(layer, quad(T, o.dp, Z, w0, h0), P(col)); continue; }
+        const nu = Math.max(2, Math.round(w0 * 16));
+        for (let du = 0; du < nu; du++) { const u = (du + .5) / nu, k = .8 + .36 * Math.sin(Math.PI * Math.min(1, u * 1.12)) ** .6 + (Math.abs(u - .34) < .5 / nu + .02 ? .08 : 0); fillPoly(layer, quad(T + du * w0 / nu, o.dp, Z, w0 / nu + .001, h0), sh(col, k)); }
+      }
+      castShadow(it.side, 2);
+      return;
+    }
     if (d.parts) {
       for (const q of [...d.parts].sort((a, b) => (a.top || 0) * 1e3 - (b.top || 0) * 1e3 + (a.y || 0) + (a.t === 'ell' ? 0 : (a.d || 0)) / 2 - (b.y || 0) - (b.t === 'ell' ? 0 : (b.d || 0)) / 2)) {
         const R = it.side === 'R', z = (it.z + (q.z || 0)) / ZU;
