@@ -443,7 +443,7 @@ export function makeRoom(N, defs) {
           if (q.win?.c && z >= q.win.z0 && z <= q.win.z1 && (R ? u > -.6 && u < .3 : u > -.3 && u < .6)) { const w = q.win, mid = (w.z0 + w.z1) / 2, inner = Math.abs(z - mid) < (w.z1 - w.z0) * .3 && Math.abs(u - (R ? -.15 : .15)) < .22; c = inner && w.c2 ? w.c2 : w.c; put(layer, x, y, P(c)); continue; }
           put(layer, x, y, sh(c, top ? 1.12 : tone(u)));
         } }
-      if (top && q.hollow && r > .05) fillEll(layer, cx, cy + .3, rx * .72, ry * .62, P(q.hollow));
+      if (top && q.hollow && r > .05) { fillEll(layer, cx, cy + .3, rx * .74, ry * .66, P(q.hollow)); fillEll(layer, cx + rx * .12, cy + ry * .25, rx * .4, ry * .3, sh(q.hollow, 1.25)); }
     }
   }
   function castShadow(side, n) {
