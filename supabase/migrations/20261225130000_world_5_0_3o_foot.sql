@@ -56,4 +56,3 @@ update public.world_item_catalog set equipment_traits = equipment_traits || '{"f
 do $c$ begin
   if (select count(*) from public.world_item_catalog where equipment_traits ? 'foot') <> 6 then raise exception '밑동 칸 물품 수'; end if;
 end $c$;
-update public.world_app_meta set value = '20261225130000' where key = 'db_version';

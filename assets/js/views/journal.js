@@ -583,6 +583,7 @@ async function gatherCodex(box) {
     ${Object.entries(GCAT).map(([c, cn]) => { const list = items.filter(x => x.cat === c); if (!list.length) return '';
       return panel(`${cn} · ${list.filter(x => x.known).length}/${list.length}`, `<ul class="fish-grid">${list.map(x => x.known ? `<li class="fish-card">
         <b>${esc(x.name)}</b><small>Lv.${x.level}+ · ${fmt.num(x.count)}번 · ${fmt.num(x.qty)}개</small>${x.desc ? `<small>${esc(x.desc)}</small>` : ''}
+        ${(x.cats || []).length > 1 ? `<small class="gx-cats">${(x.cats || []).map(c => esc(GCAT[c] || c)).join('·')} 채집터에서 나옴</small>` : ''}
         ${spotsHtml(x)}</li>` : `<li class="fish-card unknown"><b>???</b><small>${esc(cn)} · Lv.${x.level}+</small><small>아직 거두지 못했습니다</small></li>`).join('')}</ul>`, { ico: 'leaf', cls: 'compact' }); }).join('')}
     ${meishoCodex(o)}
     ${codexTitles(o.titles)}`;
