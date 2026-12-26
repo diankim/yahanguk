@@ -440,7 +440,7 @@ export function makeRoom(N, defs) {
       for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) { const dy = (y + .5 - cy) / ry; if (Math.abs(dy) > 1) continue; const dx = rx * Math.sqrt(1 - dy * dy);
         for (let x = Math.ceil(cx - dx - .5); x <= Math.floor(cx + dx - .5); x++) {
           const u = (x + .5 - cx) / Math.max(rx, .5); let c = c0;
-          if (q.win && z >= q.win.z0 && z <= q.win.z1 && (R ? u > -.82 && u < -.05 : u > .05 && u < .82)) { const w = q.win, mid = (w.z0 + w.z1) / 2, inner = Math.abs(z - mid) < (w.z1 - w.z0) * .28 && Math.abs(u - (R ? -.44 : .44)) < .2; c = inner && w.c2 ? w.c2 : w.c; put(layer, x, y, P(c)); continue; }
+          if (q.win?.c && z >= q.win.z0 && z <= q.win.z1 && (R ? u > -.6 && u < .3 : u > -.3 && u < .6)) { const w = q.win, mid = (w.z0 + w.z1) / 2, inner = Math.abs(z - mid) < (w.z1 - w.z0) * .3 && Math.abs(u - (R ? -.15 : .15)) < .22; c = inner && w.c2 ? w.c2 : w.c; put(layer, x, y, P(c)); continue; }
           put(layer, x, y, sh(c, top ? 1.12 : tone(u)));
         } }
       if (top && q.hollow && r > .05) fillEll(layer, cx, cy + .3, rx * .72, ry * .62, P(q.hollow));
