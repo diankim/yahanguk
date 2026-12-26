@@ -1,4 +1,4 @@
-import { pickRows, pickerHtml, bindPicker, openItemPick, bindSearch } from './itempick.js';
+import { pickRows, pickerHtml, bindPicker, openItemPick, bindSearch, holdRepeat } from './itempick.js';
 import { SKILL_LINE_NAME, deathAt as deathTime, xpGot, rarTag, midBattle, gmBadge, ask, store, on, act, rpc, nameOf, JOBS, FACTIONS, esc, icon, bar, guard, $, $$, fmt, empty, segmented, bindSegmented, effectText, openModal, closeModal, toast, LEVEL_CAP, spOf, RAID_ON, scrollAfterModal, useItemAct, GRADES, JOB_LINE, COMBAT_LINES, userScrolledSince } from '../core.js';
 import { load, invalidate, panel, chip, loading, errorBox, MAJOR_FACTIONS, itemsText, safeZones, currentRegion, foldOpen } from './common.js';
 import { openStatus, yohwaOf, yohwaLine, yohwaDowned } from '../hud.js';
@@ -307,10 +307,10 @@ async function growth(body) {
   const ranks = [...BRANCHES.map(([k, n, , cats]) => [n, c[k + '_rank'], bestOf(mineOnly(cats, c))])];
   body.innerHTML = `
     <div class="grid-2">
-      ${panel('능력치', `<p class="muted small">레벨이 오르면 능력치 포인트를 얻습니다. 남은 포인트: <b class="accent" id="al-left">${pts - allocSum(pend)}</b> / ${pts} · + / − 로 나눈 뒤 「확정」을 눌러야 반영됩니다. 포인트는 직업의 <b>주 능력치 셋</b>(${esc((GAMEDATA.jobChange?.alloc?.[c.job_key] || []).map(nameOf).join('·'))})에만 넣을 수 있고, 한 능력치는 <b>직업 기본값 + ${Math.floor(Math.max(1, Number(c.level) || 1) * 1.5)}</b>까지 올릴 수 있습니다(레벨×1.5, 능력치마다 오른쪽 숫자).</p>
+      ${panel('능력치', `<p class="muted small">레벨이 오르면 능력치 포인트를 얻습니다. 남은 포인트: <b class="accent" id="al-left">${pts - allocSum(pend)}</b> / ${pts} · + / − 로(꾹 누르면 이어서, 칸에 숫자를 넣어도 됨) 나눈 뒤 「확정」을 눌러야 반영됩니다. 포인트는 직업의 <b>주 능력치 셋</b>(${esc((GAMEDATA.jobChange?.alloc?.[c.job_key] || []).map(nameOf).join('·'))})에만 넣을 수 있고, 한 능력치는 <b>직업 기본값 + ${Math.floor(Math.max(1, Number(c.level) || 1) * 1.5)}</b>까지 올릴 수 있습니다(레벨×1.5, 능력치마다 오른쪽 숫자).</p>
         <ul class="stat-list">${STATS.map(([k, n, d]) => `<li><div><b>${n} <span class="stat-val">${fmt.num(c[k])}</span><em class="al-add" data-add="${k}">${pend[k] ? ` +${pend[k]}` : ''}</em> <small class="muted">/ ${statCap(c.level, k, c.job_key)}</small>${isMain(c.job_key, k) ? ' <span class="chip accent">주</span>' : ''}</b><small>${d}</small>
 </div>
-          <span class="al-btns"><button class="icon-btn" data-dec="${k}" aria-label="${n} 내리기">${icon('minus', 16)}</button><button class="icon-btn" data-stat="${k}" aria-label="${n} 올리기">${icon('plus', 16)}</button></span></li>`).join('')}</ul>
+          <span class="al-btns"><button class="icon-btn" data-dec="${k}" aria-label="${n} 내리기">${icon('minus', 16)}</button>${isMain(c.job_key, k) ? `<input type="number" class="al-n" data-n="${k}" min="0" inputmode="numeric" value="${pend[k] || 0}" aria-label="${n}에 넣을 포인트">` : ''}<button class="icon-btn" data-stat="${k}" aria-label="${n} 올리기">${icon('plus', 16)}</button></span></li>`).join('')}</ul>
         <div class="al-foot"><p class="preview" id="al-prev"></p>
           <div class="row-actions"><button class="btn ghost" id="al-reset">되돌리기</button><button class="btn" id="al-preview">미리 보기</button><button class="btn primary" id="al-ok">${icon('check', 16)}<span>확정</span></button></div></div>`, { ico: 'spark' })}
       ${panel('지금 전투 능력', cur ? combatRows(cur) : empty('전투 능력을 불러오지 못했습니다.'), { ico: 'sword' })}
@@ -338,6 +338,7 @@ async function growth(body) {
       const up = $(`[data-stat="${k}"]`, body), cap = statCap(c.level, k, c.job_key);
       up.disabled = !isMain(c.job_key, k) || left <= 0 || c[k] + (pend[k] || 0) >= cap; up.title = !isMain(c.job_key, k) ? '지금 직업의 주 능력치가 아닙니다' : c[k] + (pend[k] || 0) >= cap ? '지금 레벨의 상한입니다' : '';
       $(`[data-dec="${k}"]`, body).disabled = !pend[k];
+      const nb = $(`[data-n="${k}"]`, body); if (nb && document.activeElement !== nb) nb.value = pend[k] || 0;
     });
     const any = allocSum(pend) > 0;
     ['#al-reset', '#al-preview', '#al-ok'].forEach(id => $(id, body).disabled = !any);
@@ -354,8 +355,16 @@ async function growth(body) {
       catch (e) { if (seq === pvSeq && body.isConnected) $('#al-prev', body).innerHTML = `<span class="bad">${esc(e.message || '미리 보지 못했습니다.')}</span>`; }
     }, 600);
   };
-  $$('[data-stat]', body).forEach(b => b.onclick = () => { const k = b.dataset.stat; pend[k] = (pend[k] || 0) + 1; sync(); autoPreview(); });
-  $$('[data-dec]', body).forEach(b => b.onclick = () => { const k = b.dataset.dec; if (pend[k] > 0) pend[k]--; if (!pend[k]) delete pend[k]; sync(); autoPreview(); });
+  const maxAdd = k => isMain(c.job_key, k) ? Math.max(0, Math.min(statCap(c.level, k, c.job_key) - c[k], pts - allocSum(pend) + (pend[k] || 0))) : 0;
+  const setPend = (k, v) => { v = Math.max(0, Math.min(maxAdd(k), Math.floor(Number(v) || 0))); if (v) pend[k] = v; else delete pend[k]; sync(); autoPreview(); };
+  $$('[data-stat]', body).forEach(b => holdRepeat(b, () => setPend(b.dataset.stat, (pend[b.dataset.stat] || 0) + 1)));
+  $$('[data-dec]', body).forEach(b => holdRepeat(b, () => setPend(b.dataset.dec, (pend[b.dataset.dec] || 0) - 1)));
+  $$('[data-n]', body).forEach(nb => {
+    nb.oninput = () => { if (nb.value !== '') { setPend(nb.dataset.n, nb.value); if (Number(nb.value) !== (pend[nb.dataset.n] || 0)) nb.value = pend[nb.dataset.n] || 0; } };
+    nb.onchange = nb.onblur = () => { nb.value = pend[nb.dataset.n] || 0; };
+    nb.onfocus = () => nb.select();
+    nb.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); nb.blur(); } };
+  });
   $('#al-reset', body).onclick = () => { pend = {}; sync(); autoPreview(); };
   const pv = $('#al-preview', body);
   pv.onclick = () => guard(pv, async () => {
