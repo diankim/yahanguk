@@ -4,7 +4,7 @@ import { loading, errorBox, panel, catItem, foldPanel, foldOpen, loadPrices, cat
 import { listFilterHtml, bindListFilter, qtyHtml, bindQty, qtyOf, openItemPick, pickRows } from './itempick.js';
 import { giveable } from './services.js';
 import { makeRoom, TW, TH, WALLH, ZU, PAD, fishIcon } from '../housing/render.js';
-import { FUR, WALL, PAPER, GROUND, footCells, isPartition, edgeKeys } from '../housing/furniture.js';
+import { FUR, WALL, PAPER, GROUND, footCells, footOne, isPartition, edgeKeys } from '../housing/furniture.js';
 import { PETS, PET_SKINS, drawPet, drawEffect, petImage } from '../housing/petsprite.js';
 import { drawAvatar, registerDesigns } from '../housing/avatarsprite.js';
 import { lieSprite } from '../housing/shelter.js';
