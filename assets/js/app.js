@@ -14,6 +14,14 @@ import { applySavedTheme, initSound, mountNotifications } from './settings.js';
 import { mountEnv } from './env.js';
 import { installColorPicker } from './colorpick.js';
 installColorPicker();
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+  if (e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('.ask-layer')) return;
+  const top = [...document.querySelectorAll('.modal-backdrop')].pop();
+  const btn = top?.querySelector('[data-undo]');
+  if (!btn || btn.disabled) return;
+  e.preventDefault(); btn.click();
+});
 import { maybeStartTutorial, markPending } from './tutorial.js';
 import { mountTravelBanner } from './banner.js';
 import { mountCards } from './views/card.js';
