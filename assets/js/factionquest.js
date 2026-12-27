@@ -8,6 +8,7 @@ import { factionColor } from './geo.js';
 import { replayLog } from './replay.js';
 import { logRow } from './spar.js';
 import { pickRows, openItemPick, bundleChips, listRowAttrs, listFilterHtml, bindListFilter, bindSearch, qtyHtml, bindQty, qtyOf, actBox } from './views/itempick.js';
+const cutHome = c => c[0] === '다시' || /조사원/.test(c[2] || '');
 
 const RANK_PERK = {
   night_office: r => `단서 발견 +${(r - 1) * 2}%`, red_moon_cult: r => `주는 피해 +${r - 1}%`, black_lotus: r => `희귀품 +${r - 1}% · 그림자 장부(상점 하루 판매 한도 +${(r - 1) * 300}전)`,
@@ -33,10 +34,10 @@ export function playDialogue(r, fid) {
     const l = lines[i], cut = Array.isArray(l.cut) ? l.cut : null, who = l.s ? (r.cast?.[l.s]?.name || '') + (l.via ? ` · ${l.via}` : '') : '';
     plate.textContent = who; plate.hidden = !who || !!cut;
     const fill = t => esc(fillLine(t)).replace(/\u0001([^\u0002]*)\u0002/g, '<s class="name-broken">$1</s>');
-    text.innerHTML = cut ? `<span class="dlg-cut${cut[0] === '다시' ? ' back' : ''}"><small>${fill(cut[0])}</small><b>${fill(cut[1] || '')}</b><span>${fill(cut[2] || '')}</span></span>` : fill(l.t);
+    text.innerHTML = cut ? `<span class="dlg-cut${cutHome(cut) ? ' back' : ''}"><small>${fill(cut[0])}</small><b>${fill(cut[1] || '')}</b><span>${fill(cut[2] || '')}</span></span>` : fill(l.t);
     text.classList.toggle('narr', !l.s && !cut); text.classList.toggle('cutline', !!cut);
     let k = i; while (k >= 0 && !Array.isArray(lines[k].cut)) k--;
-    const away = k >= 0 && lines[k].cut[0] !== '다시' ? lines[k].cut : null;
+    const away = k >= 0 && !cutHome(lines[k].cut) ? lines[k].cut : null;
     box.classList.toggle('away', !!away); band.hidden = !away || !!cut; band.textContent = away ? [away[1], away[2]].filter(Boolean).join(' · ') : '';
     cnt.textContent = `${i + 1} / ${lines.length}`; prev.disabled = i === 0; nextBtn.disabled = i === lines.length - 1;
     if (i === lines.length - 1) end.classList.add('on');
