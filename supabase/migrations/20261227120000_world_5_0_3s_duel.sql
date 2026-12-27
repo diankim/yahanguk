@@ -2,7 +2,7 @@ do $$ declare r jsonb := public.world_tourney_rules();
 begin
   if (r #>> '{streak,from}')::int <> 2 then raise exception 'streak from %', r #> '{streak}'; end if;
   r := jsonb_set(r, '{streak,from}', '1'::jsonb);
-  r := r || jsonb_build_object('pet_mul', 1, 'judge', jsonb_build_object('team', jsonb_build_object('remain', 0.5, 'dealt', 0.5)));
+  r := r || jsonb_build_object('pet_mul', 0.85, 'judge', jsonb_build_object('team', jsonb_build_object('remain', 0.5, 'dealt', 0.5)));
   execute format('create or replace function public.world_tourney_rules() returns jsonb language plpgsql immutable set search_path to ''pg_catalog, public'' as $f$ begin return (%L)::jsonb; end $f$', r::text);
 end $$;
 
