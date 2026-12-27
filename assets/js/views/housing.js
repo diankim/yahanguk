@@ -389,7 +389,7 @@ function ghost(g) {
   if (pick.type === 'fur') {
     const f = FUR[pick.k]; const [w, d] = (pick.r || 0) % 2 ? [f.D, f.W] : [f.W, f.D];
     const pe = isPartition(f) && pick.e !== 0, odd = (pick.r || 0) % 2, hx = hover.x - (pe && odd ? .5 : 0), hy = hover.y - (pe && !odd ? .5 : 0);
-    const q = [room.iso(hx, hy), room.iso(hx + w, hy), room.iso(hx + w, hy + d), room.iso(hx, hy + d)];
+    const one = footOne(f, pick.r || 0), q = one ? [room.iso(hx, hy), room.iso(hx + 1, hy), room.iso(hx + 1, hy + 1), room.iso(hx, hy + 1)] : [room.iso(hx, hy), room.iso(hx + w, hy), room.iso(hx + w, hy + d), room.iso(hx, hy + d)];
     g.strokeStyle = '#d8b25a'; g.lineWidth = 1; g.setLineDash([2, 2]); g.beginPath(); q.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); g.setLineDash([]);
   }
 }
@@ -747,7 +747,8 @@ function onCanvas(e) {
     const [px, py] = gridFor(bx, by, pick.k);
     if (!(px >= 0 && py >= 0 && px < N && py < N)) return;
     const pe = isPartition(FUR[pick.k]) && pick.e !== 0, odd = (pick.r || 0) % 2;
-    const it = pe ? { k: pick.k, x: odd ? Math.round(px) : Math.floor(px), y: odd ? Math.floor(py) : Math.round(py), r: pick.r || 0, e: 1 } : { k: pick.k, x: Math.floor(px), y: Math.floor(py), r: pick.r || 0 };
+    const one = footOne(FUR[pick.k], pick.r || 0) || [0, 0];
+    const it = pe ? { k: pick.k, x: odd ? Math.round(px) : Math.floor(px), y: odd ? Math.floor(py) : Math.round(py), r: pick.r || 0, e: 1 } : { k: pick.k, x: Math.floor(px) - one[0], y: Math.floor(py) - one[1], r: pick.r || 0 };
     if (tryChange(() => state.items.push(it))) { pick = null; sel = it; }
     return redrawEdit();
   }
@@ -756,7 +757,7 @@ function onCanvas(e) {
   if (!onTop && got && (state.items.includes(got) || state.wall.includes(got))) { sel = got === sel ? null : got; return redrawEdit(); }
   if (sel && state.items.includes(sel)) {
     const [px, py] = gridFor(bx, by, sel.k); if (!(px >= 0 && py >= 0 && px < N && py < N)) return;
-    const s = sel, odd = (s.r || 0) % 2; if (tryChange(() => { s.x = s.e && odd ? Math.round(px) : Math.floor(px); s.y = s.e && !odd ? Math.round(py) : Math.floor(py); })) sel = s; return redrawEdit();
+    const s = sel, odd = (s.r || 0) % 2, one = s.e ? [0, 0] : footOne(FUR[s.k], s.r || 0) || [0, 0]; if (tryChange(() => { s.x = s.e && odd ? Math.round(px) : Math.floor(px) - one[0]; s.y = s.e && !odd ? Math.round(py) : Math.floor(py) - one[1]; })) sel = s; return redrawEdit();
   }
   if (sel && state.wall.includes(sel)) {
     const w = wallAt(bx, by); if (!w) return;

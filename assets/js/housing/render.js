@@ -2,6 +2,7 @@ import { palOf, dimsOf } from './drawing.js';
 import { portraitPic } from './portraits.js';
 import { WALL_PAT, FLOOR_PAT } from './patterns.js';
 import { FISH_ART } from './fish_art.js';
+function footOneR(f, r) { if (!f?.foot || f.foot.length !== 1) return null; let [x, y] = f.foot[0], w = f.W; for (let i = 0; i < r; i++) { [x, y] = [y, w - x - 1]; w = i % 2 ? f.W : f.D; } return [x, y]; }
 export const TW = 32, TH = 16, ZU = 20, WALLH = 78, PAD = 10;
 const rgb = h => { const n = parseInt(String(h).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 export const WALL_DEPTH = { 족자: 1, 액자: 1, 초상: 1, 지도: 1, 현판: 1, 부채: 1, 탈: 2, 악기: 2, 조명: 2, 장식: 2, 부엌: 2, 수납: 2, 창문: 0, 문: 0, 발: 1, 들보: 1 };
@@ -585,9 +586,11 @@ export function makeRoom(N, defs) {
       curPos = isGlow(it) ? -1 : n;
       if (it.draw && it.den) { const inside = denClip(it.den); it.draw(inside ? { ...ctx, free: ctx.put, put: (x, y, c) => { if (inside(x + .5, y + .5)) ctx.put(x, y, c); } } : { ...ctx, free: ctx.put, put: () => {} }); continue; }
       if (it.draw) { it.draw(ctx); if (it.over && FUR[it.over.k]) { begin(); drawItem(it.over); commit(drawn.indexOf(it.over.src)); } continue; }
-      if (opts.sel === it) { const [w, d] = dims(it), ox = it.e && (it.r || 0) % 2 ? -.5 : 0, oy = it.e && !((it.r || 0) % 2) ? -.5 : 0, q = [iso(it.x + ox, it.y + oy), iso(it.x + ox + w, it.y + oy), iso(it.x + ox + w, it.y + oy + d), iso(it.x + ox, it.y + oy + d)], col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, q[k], q[(k + 1) % 4], col, true); }
+      const selFoot = opts.sel === it && !it.e && footOneR(FUR[it.k], it.r || 0), selDraw = () => { if (opts.sel === it) { const one = !it.e && footOneR(FUR[it.k], it.r || 0), [w, d] = one ? [1, 1] : dims(it), ox = (it.e && (it.r || 0) % 2 ? -.5 : 0) + (one ? one[0] : 0), oy = (it.e && !((it.r || 0) % 2) ? -.5 : 0) + (one ? one[1] : 0), q = [iso(it.x + ox, it.y + oy), iso(it.x + ox + w, it.y + oy), iso(it.x + ox + w, it.y + oy + d), iso(it.x + ox, it.y + oy + d)], col = opts.bad ? P('#e05a4c') : P('#d8b25a'); for (let k = 0; k < 4; k++) line(main, q[k], q[(k + 1) % 4], col, true); } };
+      if (!selFoot) selDraw();
       if (hasHigh(it.k)) { begin(); drawItem(it, 'lo'); drawn.push(it); commit(drawn.length - 1, false); begin(); drawItem(it, 'hi'); commit(drawn.length - 1); }
       else { begin(); drawItem(it, FUR[it.k].over && !FUR[it.k].spr ? 'r' : undefined); drawn.push(it); commit(drawn.length - 1, FUR[it.k].layer !== 'rug'); }
+      if (selFoot) selDraw();
     }
     return new ImageData(new Uint8ClampedArray(main.buffer.slice(0)), W, H);
   }

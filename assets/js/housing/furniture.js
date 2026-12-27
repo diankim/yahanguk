@@ -21,6 +21,7 @@ export function footCells(f, r = 0) {
   if (!f?.foot) return null;
   return new Set(f.foot.map(([x, y]) => { let w = f.W; for (let i = 0; i < r; i++) { [x, y] = [y, w - x - 1]; w = i % 2 ? f.W : f.D; } return `${x},${y}`; }));
 }
+export function footOne(f, r = 0) { const ft = footCells(f, r); if (!ft || ft.size !== 1) return null; return [...ft][0].split(',').map(Number); }
 export const isPartition = f => f?.cat === '칸막이';
 export function edgeKeys(it, f) {
   const odd = (it.r || 0) % 2, n = odd ? f.W : f.W;
