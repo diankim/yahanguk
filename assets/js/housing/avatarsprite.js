@@ -99,12 +99,13 @@ export function registerDesigns(map) {
 }
 export function faceOf(look) {
   const id = look?.face_d, d = id != null && designs.get(String(id));
-  return d && d.slot === 'face' && d.px?.length === AV.face.w * AV.face.h ? d : null;
+  const n = AV.face.w * AV.face.h;
+  return d && d.slot === 'face' && (d.px?.length === n || d.px?.length === 2 * n) ? d : null;
 }
-function putFace(px, d) {
-  const F = AV.face;
+function putFace(px, d, shut = false) {
+  const F = AV.face, o = shut && d.px.length === 2 * F.w * F.h ? F.w * F.h : 0;
   for (let j = 0; j < F.h; j++) for (let i = 0; i < F.w; i++) {
-    const v = d.px[j * F.w + i];
+    const v = d.px[o + j * F.w + i];
     if (v == null || v === '.') continue;
     const c = d.pal.slice(+v * 6, +v * 6 + 6);
     if (c.length === 6) px[(F.y + j + 1) * AW + F.x + i + 1] = '#' + c;
@@ -197,7 +198,7 @@ export function avatarPixels(look, frame = 'stand', { front } = {}) {
   const bd = designOf(l, 'bottom'), td = designOf(l, 'top'), fd = faceOf(l);
   const wear = {
     hair: () => { const h = hairOf(l); if (h) putHair(px, h, 'all'); else put(px, hair.front, base); },
-    face: () => fd && putFace(px, fd),
+    face: () => fd && putFace(px, fd, frame === 'blink' || frame === 'sitblink'),
     bottom: () => bd ? putDesign(px, bot[step], designPal({ ...base, ...bot.pal }, bot.mask, bd), bot.mask, bd, step === 'walk' ? bot.mask.walk : null) : put(px, bot[step], { ...base, ...bot.pal }),
     top: () => td ? putDesign(px, top.part, designPal({ ...base, ...top.pal }, top.mask, td), top.mask, td, null) : put(px, top.part, { ...base, ...top.pal }),
   };

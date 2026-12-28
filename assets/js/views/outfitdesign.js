@@ -184,7 +184,11 @@ export function openFreeEditor(slot, snap, done, edit = null, from = null) {
   const src = edit || from;
   const st = src?.px ? { pal: palOf(src.pal), px: src.px.split('') } : slot === 'face' ? faceStart(me) : hairStart(me);
   let pal = st.pal.length ? st.pal.slice(0, max) : ['#2a1c22'], cur = 0, pad = null, look = null, frame = 0, flip = false;
-  const cells = st.px.slice();
+  const nF = slot === 'face' ? FB.w * FB.h : 0, two = nF && st.px.length === 2 * nF;
+  const cells = two ? st.px.slice(0, nF) : st.px.slice();
+  let other = two ? st.px.slice(nF) : null, eye = 0;
+  const pxStr = () => !nF ? cells.join('') : eye ? other.join('') + cells.join('') : cells.join('') + (other ? other.join('') : '');
+  const openCells = () => eye ? other : cells;
   const code = k => slot === 'face' ? String(k) : k.toString(32);
   const at = (x, y) => {
     const ax = x + crop[0] - 1, ay = y + crop[1] - 1;
@@ -193,15 +197,16 @@ export function openFreeEditor(slot, snap, done, edit = null, from = null) {
     return i >= 0 && j >= 0 && i < HB.w && j < HB.h ? j * HB.w + i : -1;
   };
   const palStr = () => pal.map(c => c.slice(1)).join('');
-  const sync = () => { const id = 'e' + (++seq); registerDesigns({ [id]: { slot, base: slot, pal: palStr(), px: cells.join('') } }); look = { ...me, [slot + '_d']: id }; };
-  const first = cells.join('') + palStr();
-  const confirmClose = async () => (!from && cells.join('') + palStr() === first) || ask(edit ? '고친 것을 담지 않고 닫을까요? 고친 칸은 사라집니다.' : '그리던 도안을 담지 않고 닫을까요? 칠한 칸은 사라집니다.', { title: '도안 닫기', ok: '닫기', cancel: '계속 그리기' });
+  const sync = () => { const id = 'e' + (++seq); registerDesigns({ [id]: { slot, base: slot, pal: palStr(), px: pxStr() } }); look = { ...me, [slot + '_d']: id }; };
+  const first = pxStr() + palStr();
+  const confirmClose = async () => (!from && pxStr() + palStr() === first) || ask(edit ? '고친 것을 담지 않고 닫을까요? 고친 칸은 사라집니다.' : '그리던 도안을 담지 않고 닫을까요? 칠한 칸은 사라집니다.', { title: '도안 닫기', ok: '닫기', cancel: '계속 그리기' });
   const note = (slot === 'face'
-    ? '눈·입 자리만 칠합니다. 지운 칸에는 피부가 보이고, 눈 감는 모습은 따로 없습니다.'
+    ? '눈·입 자리만 칠합니다. 지운 칸에는 피부가 보입니다. 「감은 눈」을 그려 두면 그 모습으로 눈을 깜빡이고, 그리지 않으면 깜빡이지 않습니다.'
     : '얼굴 위에 칠한 칸은 눈·입보다 앞으로, 머리 밖으로 나간 칸은 몸 뒤로 그려집니다. 앞머리를 눈·입 칸까지 내려 그릴 수 있습니다.')
     + (from ? ' 원래 도안은 그대로 두고 새 도안으로 담습니다.' : '') + (edit ? ' 고쳐 담으면 바로 바뀝니다.' + (slot === 'hair' ? ' 고칠 때는 빈 도안 조각을 쓰지 않습니다.' : '') : slot === 'face' ? ' 담으면 바로 쓸 수 있습니다.' : ' 담으면 빈 도안 조각 한 장을 쓰고, 바로 쓸 수 있습니다.');
   const layer = openLayer({ title: (slot === 'face' ? '눈·입 ' : '머리 ') + (edit ? '고치기' : from ? '복사해 그리기' : '그리기'), wide: true, confirmClose, body: `<div class="od-ed">
     <div class="od-left">
+      ${nF ? '<div class="dr-tools od-eye"><button class="chip-btn" data-eye="0">뜬 눈</button><button class="chip-btn" data-eye="1">감은 눈</button><button class="chip-btn" data-eyecopy hidden>뜬 눈 베껴 오기</button><button class="chip-btn" data-eyedrop hidden>감은 눈 없애기</button></div>' : ''}
       <canvas class="od-canvas" aria-label="도안 칸"></canvas>
       <div class="dr-tools od-tools">${[['pen', '붓'], ['fill', '채우기'], ['erase', '지우개']].map(([k, l]) => `<button class="chip-btn" data-tool="${k}">${l}</button>`).join('')}<button class="chip-btn" data-undo>되돌리기</button><button class="chip-btn" data-clear>모두 지우기</button></div>
     </div>
@@ -219,7 +224,7 @@ export function openFreeEditor(slot, snap, done, edit = null, from = null) {
   const anim = () => { const img = $('.od-anim', layer); if (img && look) { img.src = avatarImage(wornLook(look, slot), { frame: ['walk', 'stand', 'walk2', 'stand'][frame % 4], scale: 4, job: snap.job }); img.style.transform = flip ? 'scaleX(-1)' : ''; } };
   const draw = () => {
     sync();
-    const [cx, cy, cw, ch] = crop, px = avatarPixels(wornLook(look, slot), 'stand', { front: slot }), sc = cv.width / cw;
+    const [cx, cy, cw, ch] = crop, px = avatarPixels(wornLook(look, slot), eye ? 'blink' : 'stand', { front: slot }), sc = cv.width / cw;
     g.fillStyle = '#efe6d2'; g.fillRect(0, 0, cv.width, cv.height);
     for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
       const v = px[(cy + y) * AW + cx + x];
@@ -247,13 +252,30 @@ export function openFreeEditor(slot, snap, done, edit = null, from = null) {
   $('[data-own]', layer).onclick = async () => { const c = await openColorPicker(pal[cur], { title: `색 ${cur + 1}` }); if (c) { pal[cur] = c.toLowerCase(); pushRecent(pal[cur]); paintPal(); draw(); } };
   $('[data-save]', layer).onclick = e => guard(e.currentTarget, async () => {
     pushRecent(pal);
-    if (!cells.some(c => c !== '.')) throw new Error('한 칸 이상 칠해 주세요.');
+    if (!openCells().some(c => c !== '.')) throw new Error('한 칸 이상 칠해 주세요.');
     const tv = $('[name=t]', layer).value.trim();
-    const r = edit ? await act('world_outfit_design_edit', { p_id: Number(edit.id), p_title: edit.t == null && !tv ? null : tv, p_pal: palStr(), p_px: cells.join(''), p_deco: '' })
-      : await act('world_outfit_design_save', { p_slot: slot, p_base: slot, p_title: tv, p_pal: palStr(), p_px: cells.join(''), p_deco: '' });
+    const r = edit ? await act('world_outfit_design_edit', { p_id: Number(edit.id), p_title: edit.t == null && !tv ? null : tv, p_pal: palStr(), p_px: pxStr(), p_deco: '' })
+      : await act('world_outfit_design_save', { p_slot: slot, p_base: slot, p_title: tv, p_pal: palStr(), p_px: pxStr(), p_deco: '' });
     if (edit) edited(r);
     clearInterval(timer); layer.close(); done?.(r); return r;
   });
+  const paintEye = () => {
+    if (!nF) return;
+    $$('[data-eye]', layer).forEach(b => b.classList.toggle('on', +b.dataset.eye === eye));
+    $('[data-eyecopy]', layer).hidden = !eye; $('[data-eyedrop]', layer).hidden = !eye;
+  };
+  const toEye = k => {
+    if (k === eye) return;
+    if (k && !other) other = cells.slice();
+    const keep = cells.slice(); cells.splice(0, cells.length, ...other); other = keep; eye = k;
+    pad.forget(); paintEye(); draw();
+  };
+  if (nF) {
+    $$('[data-eye]', layer).forEach(b => b.onclick = () => toEye(+b.dataset.eye));
+    $('[data-eyecopy]', layer).onclick = () => { pad.save(); cells.splice(0, cells.length, ...other); draw(); };
+    $('[data-eyedrop]', layer).onclick = async () => { if (!await ask('감은 눈 그림을 없앨까요? 없애면 눈을 깜빡이지 않습니다.', { title: '감은 눈 없애기', ok: '없애기', cancel: '그대로 두기' })) return; cells.splice(0, cells.length, ...other); other = null; eye = 0; pad.forget(); paintEye(); draw(); };
+    paintEye();
+  }
   paintPal();
   return layer;
 }

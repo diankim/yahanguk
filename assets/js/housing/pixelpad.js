@@ -36,6 +36,7 @@ export function pixelPad(canvas, { w, h, scale, at, cells, draw, onChange, nb, m
   pad.undo = () => { const u = undo.pop(); if (u == null) return false; u.split('').forEach((c, i) => { cells[i] = c; }); changed(); return true; };
   pad.clear = () => { pad.save(); cells.fill('.'); changed(); };
   pad.canUndo = () => undo.length > 0;
+  pad.forget = () => { undo.length = 0; };
   canvas.addEventListener('pointerdown', e => {
     const k = cellAt(e); if (k < 0) return;
     e.preventDefault(); down = true; canvas.setPointerCapture?.(e.pointerId);
