@@ -39,7 +39,7 @@ revoke all on function public.world_item_where(text) from public, anon;
 grant execute on function public.world_item_where(text) to authenticated;
 update public.world_patch_notes set body = body || $N$
 - [채팅] 채팅에 「/"물품 이름"」을 쓰면 그 물품 링크가 되고, 누르면 물품 정보가 뜹니다. 「/"」 뒤에 글자를 치면 맞는 물품을 골라 넣을 수 있고, 물품 정보 창의 「채팅에 붙이기」로도 넣을 수 있습니다.
-- [채팅] 「/아이템 물품 이름」으로 그 물품이 가방·창고·거래소 등록·짐 보따리·받지 않은 서신·별채에 몇 개 있는지 볼 수 있습니다.$N$
- where note_id = '5.0.0' and position('「/아이템 물품 이름」' in body) = 0 and right(rtrim(body), 50) like '%선물을 쥐여 보낼 수 있습니다.%';
-do $$ begin if not exists (select 1 from public.world_patch_notes where note_id = '5.0.0' and position('「/아이템 물품 이름」' in body) > 0) then raise exception 'note'; end if; end $$;
+- [채팅] 「/아이템 "물품 이름"」으로 그 물품이 가방·창고·거래소 등록·짐 보따리·받지 않은 서신·별채에 몇 개 있는지 볼 수 있습니다.$N$
+ where note_id = '5.0.0' and position('「/아이템 "물품 이름"」' in body) = 0 and right(rtrim(body), 50) like '%선물을 쥐여 보낼 수 있습니다.%';
+do $$ begin if not exists (select 1 from public.world_patch_notes where note_id = '5.0.0' and position('「/아이템 "물품 이름"」' in body) > 0) then raise exception 'note'; end if; end $$;
 update public.world_app_meta set value = '20261228050000' where key = 'db_version';

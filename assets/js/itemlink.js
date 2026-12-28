@@ -43,7 +43,10 @@ export function searchItems(q, n = 8) {
 }
 
 export function linkQuery(text, caret) {
-  const before = String(text).slice(0, caret), i = before.lastIndexOf('/"');
+  const before = String(text).slice(0, caret);
+  const cm = /^\/아이템(?:\s+검색)?\s*"([^"\n]*)$/.exec(before);
+  if (cm) return cm[1].trim() ? { start: before.length - cm[1].length - 1, q: cm[1], cmd: true } : null;
+  const i = before.lastIndexOf('/"');
   if (i < 0) return null;
   const q = before.slice(i + 2);
   if (q.includes('"') || q.includes('\n') || !q.trim()) return null;
@@ -57,7 +60,7 @@ export function suggestHtml(list) {
 export function insertLink(textarea, name, at = null) {
   const v = textarea.value, caret = textarea.selectionStart ?? v.length;
   const q = at || linkQuery(v, caret);
-  const ins = `/"${name}" `;
+  const ins = q?.cmd ? `"${name}"` : `/"${name}" `;
   const nv = q ? v.slice(0, q.start) + ins + v.slice(caret) : v.slice(0, caret) + (caret && !/\s$/.test(v.slice(0, caret)) ? ' ' : '') + ins + v.slice(caret);
   textarea.value = nv.slice(0, Number(textarea.maxLength) > 0 ? textarea.maxLength : nv.length);
   const pos = Math.min(textarea.value.length, (q ? q.start : caret + (caret && !/\s$/.test(v.slice(0, caret)) ? 1 : 0)) + ins.length);

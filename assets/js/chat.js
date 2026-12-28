@@ -502,7 +502,7 @@ function patchText(t) {
 const hasMark = (r, k) => String(r.mark || '').split(' ').includes(k);
 const diceOf = text => { const m = /^\/주사위(?:\s+(\S+))?\s*$/.exec(text); if (!m) return null; if (m[1] == null) return { n: null }; const n = Number(m[1].replace(/면$/, '').replace(/^[\[(<「]|[\])>」]$/g, '')); return Number.isInteger(n) && n >= DICE.min && n <= DICE.max ? { n } : { bad: true }; };
 const CMDS = [['/주사위', 'dice', () => DICE.hint(), '주사위 쓰는 법'], ['/아이템', 'search', () => ITEM_LINK.cmdHint, '내 물품 찾기'], ['/"', 'chain', () => ITEM_LINK.hint, '물품 링크']];
-function cmdHint(form) { const el = $('#chat-cmd', panel); if (!el) return; const v = form.text.value, w = v.split(/\s/)[0]; const hits = v.startsWith('/') && !v.includes('\n') && !v.startsWith('/"') ? CMDS.filter(([c]) => c.startsWith(w) || (w === '/' && c)) : []; el.hidden = !hits.length; if (hits.length) el.innerHTML = hits.map(([c, ic, tip, t]) => `${icon(ic, 12)}<span>${esc(c === '/"' ? '/"물품 이름"' : c)}</span>${helpQ(tip(), t)}`).join(' '); }
+function cmdHint(form) { const el = $('#chat-cmd', panel); if (!el) return; const v = form.text.value, w = v.split(/\s/)[0]; const hits = v.startsWith('/') && !v.includes('\n') && !v.startsWith('/"') ? CMDS.filter(([c]) => c.startsWith(w) || (w === '/' && c)) : []; el.hidden = !hits.length; if (hits.length) el.innerHTML = hits.map(([c, ic, tip, t]) => `${icon(ic, 12)}<span>${esc(c === '/"' ? '/"물품 이름"' : c === '/아이템' ? '/아이템 "이름"' : c)}</span>${helpQ(tip(), t)}`).join(' '); }
 let ilTimer = 0;
 function ilSuggest(form) { clearTimeout(ilTimer); const el = $('#chat-il', panel); if (!el) return; const ta = form.text, q = linkQuery(ta.value, ta.selectionStart ?? ta.value.length); if (!q) { el.hidden = true; return; } ilTimer = setTimeout(() => { const q2 = linkQuery(ta.value, ta.selectionStart ?? ta.value.length); if (!q2) { el.hidden = true; return; } el.innerHTML = suggestHtml(searchItems(q2.q)); el.hidden = false; }, 150); }
 export function pasteItemLink(name) { const form = $('#chat-form', panel); if (!form) return false; toggleSheet(true); insertLink(form.text, name); setTimeout(() => form.text.focus({ preventScroll: true }), 50); return true; }
@@ -569,7 +569,7 @@ async function send(e) {
   if (!text) return;
   const btn = form.querySelector('button[type=submit]'); if (btn.disabled) return;
   const icmd = /^\/아이템(?:\s+검색)?(?:\s+([\s\S]*))?$/.exec(text);
-  if (icmd) { await itemCommand(icmd[1] || ''); form.text.value = ''; try { sessionStorage.removeItem('yh-chat-draft'); } catch {} form._fit?.(); cmdHint(form); ilSuggest(form); return; }
+  if (icmd) { await itemCommand(String(icmd[1] || '').trim().replace(/^"|"$/g, '')); form.text.value = ''; try { sessionStorage.removeItem('yh-chat-draft'); } catch {} form._fit?.(); cmdHint(form); ilSuggest(form); return; }
   const dice = diceOf(text);
   if (dice && dice.bad) { toast(DICE.bad(), 'error'); return; }
   btn.disabled = true; forceEnd = true;
