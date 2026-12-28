@@ -152,7 +152,7 @@ function validate(st) {
     if (it.k === STAIR && cur) return `${f.name}은(는) 안채에만 놓을 수 있습니다.`;
     const [w, d] = dimsOf(it);
     const ft0 = footCells(f, it.r || 0);
-    if (ft0 ? [...ft0].some(c => { const [fx, fy] = c.split(',').map(Number); return it.x + fx < 0 || it.y + fy < 0 || it.x + fx >= N || it.y + fy >= N; }) : (it.x < 0 || it.y < 0 || it.x + w > N || it.y + d > N)) return '방 밖으로 나갑니다.';
+    if (ft0?.size ? [...ft0].some(c => { const [fx, fy] = c.split(',').map(Number); return it.x + fx < 0 || it.y + fy < 0 || it.x + fx >= N || it.y + fy >= N; }) : (it.x < 0 || it.y < 0 || it.x + w > N || it.y + d > N)) return '방 밖으로 나갑니다.';
     if (it.e) {
       if (!isPartition(f)) return '칸 경계에는 칸막이만 세울 수 있습니다.';
       if ((it.r || 0) % 2 ? it.x < 1 : it.y < 1) return '벽에 붙은 선에는 칸막이를 세울 수 없습니다.';

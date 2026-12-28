@@ -180,12 +180,12 @@ export function makeRoom(N, defs) {
   const W = N * TW + PX * 2, H = O.y + N * TH + 12;
   let shx = 0, swayT = null, animT = null, wellInfo = null;
   const iso = (gx, gy, z = 0) => [O.x + (gx - gy) * TW / 2 + shx, O.y + (gx + gy) * TH / 2 - z];
-  const main = new Uint32Array(W * H), ids = new Int16Array(W * H), layer = new Uint32Array(W * H);
+  const main = new Uint32Array(W * H), ids = new Int16Array(W * H), layer = new Uint32Array(W * H); const gm = new Uint8Array(W * H); let gPart = 0;
   let bb;
   const { FUR, WALL, PAPER, GROUND } = defs;
   let pics = {}, env = null;
   let alphaK = 0;
-  function put(buf, x, y, c) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return; if (alphaK && buf[y * W + x]) { const o = buf[y * W + x], k = alphaK; c = pack(Math.round((o & 255) + ((c & 255) - (o & 255)) * k), Math.round((o >> 8 & 255) + ((c >> 8 & 255) - (o >> 8 & 255)) * k), Math.round((o >> 16 & 255) + ((c >> 16 & 255) - (o >> 16 & 255)) * k)); } buf[y * W + x] = c; if (buf === layer) { if (x < bb[0]) bb[0] = x; if (y < bb[1]) bb[1] = y; if (x > bb[2]) bb[2] = x; if (y > bb[3]) bb[3] = y; } }
+  function put(buf, x, y, c) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return; if (alphaK && buf[y * W + x]) { const o = buf[y * W + x], k = alphaK; c = pack(Math.round((o & 255) + ((c & 255) - (o & 255)) * k), Math.round((o >> 8 & 255) + ((c >> 8 & 255) - (o >> 8 & 255)) * k), Math.round((o >> 16 & 255) + ((c >> 16 & 255) - (o >> 16 & 255)) * k)); } buf[y * W + x] = c; if (buf === layer) { gm[y * W + x] = gPart; if (x < bb[0]) bb[0] = x; if (y < bb[1]) bb[1] = y; if (x > bb[2]) bb[2] = x; if (y > bb[3]) bb[3] = y; } }
   function fillPoly(buf, pts, c) {
     const ys = pts.map(p => p[1]); const y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(H - 1, Math.ceil(Math.max(...ys)));
     for (let y = y0; y <= y1; y++) {
@@ -205,14 +205,15 @@ export function makeRoom(N, defs) {
     let [x0, y0] = a.map(Math.round), [x1, y1] = b.map(Math.round); const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy, n = 0;
     for (;;) { if (!dash || (n++ % 4) < 2) put(buf, x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
   }
-  function begin() { layer.fill(0); bb = [W, H, -1, -1]; }
+  function begin() { layer.fill(0); gm.fill(0); bb = [W, H, -1, -1]; }
   function commit(id, outline = true) {
     if (bb[2] < 0) return;
     if (outline) {
       const add = [];
       for (let y = Math.max(0, bb[1] - 1); y <= Math.min(H - 1, bb[3] + 1); y++) for (let x = Math.max(0, bb[0] - 1); x <= Math.min(W - 1, bb[2] + 1); x++) {
         const i = y * W + x; if (layer[i]) continue;
-        if ((x > 0 && layer[i - 1]) || (x < W - 1 && layer[i + 1]) || (y > 0 && layer[i - W]) || (y < H - 1 && layer[i + W])) add.push(i);
+        const on = j => layer[j] && !gm[j];
+        if ((x > 0 && on(i - 1)) || (x < W - 1 && on(i + 1)) || (y > 0 && on(i - W)) || (y < H - 1 && on(i + W))) add.push(i);
       }
       for (const i of add) layer[i] = OUT;
       bb = [bb[0] - 1, bb[1] - 1, bb[2] + 1, bb[3] + 1];
@@ -295,6 +296,7 @@ export function makeRoom(N, defs) {
     const sw = swayT != null && FUR[it.k].sway, ph = sw ? (it.x * 7 + it.y * 13) % 10 : 0, amp = sw ? (env?.weather === 'wind' ? 1.6 : 1) : 0;
     const an = animT != null && FUR[it.k].anim, at = an ? animT / 1000 / an.per + (it.x * 3 + it.y * 5) / 17 : 0;
     for (const p of rotParts(fd, it.r || 0)) {
+      gPart = isGround(p) ? 1 : 0;
       if (mode === 'lo' || mode === 'hi') { if ((mode === 'hi') !== isHigh(p)) continue; } else if (mode && (mode === 'g') !== isGround(p)) continue;
       if (an && p.an) { const s = Math.sin(2 * Math.PI * (at + (p.an[2] || 0))); p.z += p.an[0] * s; if (p.an[1]) p.h = Math.max(.01, p.h + p.an[1] * s); }
       shx = sw && p.z >= sw.from && (sw.to == null || p.z <= sw.to) ? Math.round(amp * (p.z - sw.from >= .6 ? 2 : 1) * Math.sin(swayT / 3000 * 2 * Math.PI + ph)) : 0;
@@ -302,6 +304,7 @@ export function makeRoom(N, defs) {
       if (p.t === 'ell') { const [cx, cy] = iso(it.x + p.x, it.y + p.y, p.z * ZU + z0); if (p.dith) fillEllDith(layer, cx, cy, p.rx, p.ry, P(p.c), p.dith); else fillEll(layer, cx, cy, p.rx, p.ry, P(p.c)); if (!p.flat && !p.dith) fillEll(layer, cx - p.rx * .3, cy - p.ry * .35, Math.max(1, p.rx * .35), Math.max(1, p.ry * .3), sh(p.c, 1.14)); }
       else { alphaK = p.a || 0; drawBox(it.x, it.y, p, z0); alphaK = 0; if (p.view) drawView(it.x, it.y, p, z0); }
     }
+    gPart = 0;
     shx = 0;
   }
   const DEPTH = new WeakMap();

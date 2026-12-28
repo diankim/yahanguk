@@ -128,7 +128,7 @@ export const YARD = {
     { x: .04, y: .3, w: 1.92, d: .4, h: .08, c: S.st2 }, { x: .04, y: .68, w: 1.92, d: .02, h: .08, c: '#6e6a62' }, { x: .04, y: .3, w: 1.92, d: .4, h: .01, z: .08, c: S.st },
     ...[[.26, S.gold, '#f8e070'], [.74, S.white, '#ffffff'], [1.22, S.purple, S.purpleL], [1.7, S.saffron, '#f8c860']].flatMap(([x, c, cL]) => [...pot(x, .5, .09, .2), ...mum(x, .5, .32, c, cL), { t: 'ell', x: x + .06, y: .52, z: .46, rx: 1.6, ry: 1.4, c, o: x + 1.2 }])] },
   y_persimmon: { name: '감나무', W: 2, D: 2, foot: [[1, 1]], over: 1, spr: persimmonTree() },
-  y_wisteria: { name: '등나무 시렁', W: 3, D: 2, foot: [[0, 0], [2, 0], [0, 1], [2, 1]], over: 1, sway: { from: .9, to: 1.45 }, top: 1.5, pet: 'perch', parts: [
+  y_wisteria: { name: '등나무 시렁', W: 3, D: 2, foot: [], over: 1, sway: { from: .9, to: 1.45 }, top: 1.5, pet: 'perch', parts: [
     ...[[.4, .3], [2.6, 1.7]].map(([x, y]) => ({ ...flat(x, y, 0, 6, 3, '#6a5a3a'), o: -9 })),
     ...[[.14, .14], [2.74, .14], [.14, 1.74], [2.74, 1.74]].map(([x, y]) => ({ x, y, w: .12, d: .12, h: 1.4, c: S.wdD })),
     ...[.2, 1.8].map(y => ({ x: .08, y, w: 2.84, d: .06, h: .08, z: 1.4, c: S.wd })), ...[.2, .8, 1.4, 2.0, 2.6].map(x => ({ x, y: .1, w: .06, d: 1.8, h: .06, z: 1.48, c: S.wdL })),
