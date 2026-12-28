@@ -1,4 +1,5 @@
 import { db, store, rpc, esc, fmt, icon, $, $$, toast, friendlyError, openModal, closeModal, isGM } from './core.js';
+import { linkItems } from './itemlink.js';
 import { cardName } from './views/card.js';
 import { growInput, keepKeyboard } from './grow.js';
 import { playAlarm } from './sound.js';
@@ -209,7 +210,7 @@ function drawThread(loading) {
 function drawMsgs() {
   const list = box && $('#wh-list', box); if (!list || !cur) return;
   const me = store.user?.id;
-  list.innerHTML = msgs.length ? msgs.map(m => `<li class="${m.sender_id === me ? 'mine' : ''}"><div class="meta"><b>${esc(m.sender_id === me ? '나' : (m.sender_name || cur.name))}</b><time>${fmt.time(m.created_at)}</time></div><p>${esc(m.content)}</p></li>`).join('')
+  list.innerHTML = msgs.length ? msgs.map(m => `<li class="${m.sender_id === me ? 'mine' : ''}"><div class="meta"><b>${esc(m.sender_id === me ? '나' : (m.sender_name || cur.name))}</b><time>${fmt.time(m.created_at)}</time></div><p>${linkItems(m.content)}</p></li>`).join('')
     : `<li class="chat-empty">${esc(cur.name)}님에게 첫 귓속말을 보내 보세요.</li>`;
   list.scrollTop = list.scrollHeight;
 }

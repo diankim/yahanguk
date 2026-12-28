@@ -10,7 +10,8 @@ import { helpQ } from './tips.js';
 import { bgroup, bclear } from './rtb.js';
 import { load as loadSnap, invalidate as dropSnap } from './views/common.js';
 import { hit } from './changes.js';
-import { SYS_CHAT, BEAST } from './rules.js';
+import { SYS_CHAT, BEAST, ITEM_LINK } from './rules.js';
+import { linkItems, bindItemLinks, linkQuery, searchItems, suggestHtml, insertLink, itemCommand } from './itemlink.js';
 import { RB_NAME_STYLES } from './realm_cosmetics.js';
 import { DH_NAME_STYLES } from './boss40_cosmetics.js';
 
@@ -48,6 +49,7 @@ export function mountChat(colEl, fabEl) {
       <button class="chat-jump" id="chat-jump" type="button" hidden>${icon('chevron', 14)}<span>새 메시지 · 맨 아래로</span></button></div>
     <form class="chat-form" id="chat-form">
       <p class="chat-cmd" id="chat-cmd" hidden></p>
+      <p class="chat-cmd chat-il" id="chat-il" hidden></p>
       <div class="chat-row"><textarea name="text" rows="1" maxlength="500" placeholder="메시지 입력" aria-label="메시지"></textarea>
       <button class="chat-send" type="submit" aria-label="전송">${icon('chevron', 16)}</button></div>
     </form>
@@ -80,8 +82,12 @@ export function mountChat(colEl, fabEl) {
   try { form.text.value = sessionStorage.getItem('yh-chat-draft') || ''; } catch {}
   form._fit?.();
   form.text.addEventListener('input', () => { try { sessionStorage.setItem('yh-chat-draft', form.text.value); } catch {} });
-  form.text.addEventListener('input', () => cmdHint(form));
+  form.text.addEventListener('input', () => { cmdHint(form); ilSuggest(form); });
+  form.text.addEventListener('click', () => ilSuggest(form));
   $('#chat-cmd', panel)?.addEventListener('pointerdown', e => e.preventDefault());
+  $('#chat-il', panel)?.addEventListener('pointerdown', e => e.preventDefault());
+  $('#chat-il', panel)?.addEventListener('click', e => { const b = e.target.closest('[data-ilpick]'); if (!b) return; insertLink(form.text, b.dataset.ilpick); $('#chat-il', panel).hidden = true; form.text.focus({ preventScroll: true }); });
+  bindItemLinks();
   switchTab(tab);
   subscribe();
   loadBlocks();
@@ -488,11 +494,18 @@ export const NAME_STYLES = {
 export const nameStyle = (v, id) => NAME_STYLES[v] ? { cls: ` ns-${v}`, hu: hue(id) } : { cls: '', hu: Number.isInteger(v) ? v : hue(id) };
 export function hue(id) { let x = 0; for (const c of String(id || '')) x = (x * 31 + c.charCodeAt(0)) % 360; return x; }
 export function richText(t) {
+  return linkItems(t, s => patchText(s));
+}
+function patchText(t) {
   return esc(t).replace(/#패치노트(?::([0-9][0-9.-]{2,11}))?/g, (_, id) => `<a class="patch-link" href="#/patch${id ? `/${id}` : ''}">${icon('scroll', 12)}패치노트${id ? ` ${id}` : ''}</a>`);
 }
 const hasMark = (r, k) => String(r.mark || '').split(' ').includes(k);
 const diceOf = text => { const m = /^\/주사위(?:\s+(\S+))?\s*$/.exec(text); if (!m) return null; if (m[1] == null) return { n: null }; const n = Number(m[1].replace(/면$/, '').replace(/^[\[(<「]|[\])>」]$/g, '')); return Number.isInteger(n) && n >= DICE.min && n <= DICE.max ? { n } : { bad: true }; };
-function cmdHint(form) { const el = $('#chat-cmd', panel); if (!el) return; const v = form.text.value; const show = v.startsWith('/') && !v.includes('\n') && '/주사위'.startsWith(v.split(/\s/)[0]); el.hidden = !show; if (show) el.innerHTML = `${icon('dice', 12)}<span>/주사위</span>${helpQ(DICE.hint(), '주사위 쓰는 법')}`; }
+const CMDS = [['/주사위', 'dice', () => DICE.hint(), '주사위 쓰는 법'], ['/아이템', 'search', () => ITEM_LINK.cmdHint, '내 물품 찾기'], ['/"', 'chain', () => ITEM_LINK.hint, '물품 링크']];
+function cmdHint(form) { const el = $('#chat-cmd', panel); if (!el) return; const v = form.text.value, w = v.split(/\s/)[0]; const hits = v.startsWith('/') && !v.includes('\n') && !v.startsWith('/"') ? CMDS.filter(([c]) => c.startsWith(w) || (w === '/' && c)) : []; el.hidden = !hits.length; if (hits.length) el.innerHTML = hits.map(([c, ic, tip, t]) => `${icon(ic, 12)}<span>${esc(c === '/"' ? '/"물품 이름"' : c)}</span>${helpQ(tip(), t)}`).join(' '); }
+let ilTimer = 0;
+function ilSuggest(form) { clearTimeout(ilTimer); const el = $('#chat-il', panel); if (!el) return; const ta = form.text, q = linkQuery(ta.value, ta.selectionStart ?? ta.value.length); if (!q) { el.hidden = true; return; } ilTimer = setTimeout(() => { const q2 = linkQuery(ta.value, ta.selectionStart ?? ta.value.length); if (!q2) { el.hidden = true; return; } el.innerHTML = suggestHtml(searchItems(q2.q)); el.hidden = false; }, 150); }
+export function pasteItemLink(name) { const form = $('#chat-form', panel); if (!form) return false; toggleSheet(true); insertLink(form.text, name); setTimeout(() => form.text.focus({ preventScroll: true }), 50); return true; }
 const msgText = r => hasMark(r, 'dice') ? `<p class="dice-roll">${icon('dice', 14)}<span>${esc(String(r.text || '').replace(/\s*\d+$/, ''))}</span><b>${esc((/(\d+)$/.exec(r.text || '') || [])[1] || '')}</b></p>` : `<p>${richText(r.text)}</p>`;
 const YOHWA_MARK = '<em class="yohwa-mark" title="요괴화 — 요괴의 힘이 몸을 차지한 채 한 시간을 버티는 중입니다">요괴화</em>';
 function msgRow(r, prev) {
@@ -555,6 +568,8 @@ async function send(e) {
   const form = e.target, text = form.text.value.trim();
   if (!text) return;
   const btn = form.querySelector('button[type=submit]'); if (btn.disabled) return;
+  const icmd = /^\/아이템(?:\s+검색)?(?:\s+([\s\S]*))?$/.exec(text);
+  if (icmd) { await itemCommand(icmd[1] || ''); form.text.value = ''; try { sessionStorage.removeItem('yh-chat-draft'); } catch {} form._fit?.(); cmdHint(form); ilSuggest(form); return; }
   const dice = diceOf(text);
   if (dice && dice.bad) { toast(DICE.bad(), 'error'); return; }
   btn.disabled = true; forceEnd = true;
@@ -570,7 +585,7 @@ async function send(e) {
       if (tabType() === 'beast') { if (r?.id) addMsg({ id: r.id, channel_type: 'beast', sender_id: store.user?.id, sender_name: r.sender_name, content: r.content, created_at: r.created_at }); window.dispatchEvent(new CustomEvent('yh-beast-say', { detail: { who: store.user?.id, content: text } })); }
       else await (live && msgs.length ? loadNew(true) : load());
     }
-    form.text.value = ''; try { sessionStorage.removeItem('yh-chat-draft'); } catch {} form._fit?.(); cmdHint(form);
+    form.text.value = ''; try { sessionStorage.removeItem('yh-chat-draft'); } catch {} form._fit?.(); cmdHint(form); ilSuggest(form);
   } catch (err) { toast(friendlyError(err), 'error'); }
   finally { btn.disabled = false; }
 }

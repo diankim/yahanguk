@@ -5,7 +5,7 @@ import { itemSources, regionBtn, sourcesMore, SRC_KINDS, shopNow, shopNowHtml, n
 import { baseOf, isHq, pairOf, hqOf } from '../hq.js';
 import { isFurniture } from '../housing/count.js';
 import { ownRow, fillOwned } from '../owned.js';
-import { PATTERN_TRADE, GWIRYEONG, weakSafe, gwWhen, BIJANG, weaponRankNeed, CABIN, BUFF_KINDS, SPOT_SRC, YARD, EXG } from '../rules.js';
+import { PATTERN_TRADE, GWIRYEONG, weakSafe, gwWhen, BIJANG, weaponRankNeed, CABIN, BUFF_KINDS, SPOT_SRC, YARD, EXG, ITEM_LINK } from '../rules.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { qtyHtml, bindQty, qtyOf, actBox } from './itempick.js';
 import { PETS, petImage } from '../housing/petsprite.js';
@@ -250,6 +250,11 @@ export async function openItemInfo(id, { mode = 'view' } = {}) {
       load('world_storage_snapshot', undefined, { maxAge: 300000 }).catch(() => null), loadEnh()]);
     draw(box, id, inv, new Map((prices || []).map(p => [p.item_id, p])), mode);
   } catch (e) { box.innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+  const head = m.querySelector('.modal-head, .layer-head, header');
+  if (head && !head.querySelector('[data-ilpaste]')) {
+    head.querySelector('h2, h3, .modal-title')?.insertAdjacentHTML('afterend', `<button type="button" class="chip-btn il-paste" data-ilpaste title="${esc(ITEM_LINK.paste)}">${icon('chain', 12)}<span>${esc(ITEM_LINK.paste)}</span></button>`);
+    head.querySelector('[data-ilpaste]')?.addEventListener('click', async () => { const { pasteItemLink } = await import('../chat.js'); const nm = nameOf(id); if (m.close) m.close(); else closeModal(); pasteItemLink(nm); });
+  }
 }
 
 export function fillGwWhen(root) {

@@ -483,6 +483,17 @@ const BROKEN = '▒▣▤▥▦▧▨▩◈■';
 export const brokenName = name => [...String(name || '')].map((ch, i) => ch === ' ' ? ' ' : BROKEN[(ch.codePointAt(0) + i) % BROKEN.length]).join('');
 const DC = GD.dice || { min: 2, max: 100, def: 100, gap_s: 5 };
 export const DICE = { ...DC, hint: () => `「/주사위」 → 1~${DC.def} 중 하나. 「/주사위 20」처럼 숫자를 붙이면 1~20 중 하나(숫자는 ${DC.min}~${DC.max}). 전체·지역·세력·파티·모임 채팅에서, 한 사람 ${DC.gap_s}초에 한 번 굴릴 수 있습니다.`, bad: () => `주사위 면 수는 ${DC.min}~${DC.max} 사이로 적어 주세요. 예: /주사위 20` };
+export const ITEM_LINK = {
+  hint: '문장 안에 「/"물품 이름"」을 쓰면 그 부분이 물품 링크가 되고, 누르면 물품 정보가 뜹니다. 「/"」 뒤에 글자를 치면 맞는 물품을 골라 넣을 수 있습니다.',
+  cmdHint: '「/아이템 이름」(또는 「/아이템 검색 이름」) → 그 물품이 가방·창고·거래소 등록·짐 보따리·받지 않은 서신·별채에 몇 개 있는지 봅니다. 채팅에는 올라가지 않습니다.',
+  cmdUsage: '「/아이템 물품 이름」처럼 찾을 물품 이름을 붙여 주세요.',
+  none: '이름이 맞는 물품이 없습니다.',
+  worn: '끼고 있음',
+  whereTitle: '내 물품 찾기',
+  whereNote: '우수품은 따로 셉니다. 짐 보따리는 원정에서 넘친 몫입니다.',
+  pickTitle: q => `「${q}」 찾기 · 물품 고르기`,
+  paste: '채팅에 붙이기',
+};
 export const NAMELESS = { mine: '이름을 잃었습니다 — 묵적 봉쇄령의 침식을 낮추면 돌아옵니다', other: '이름이 지워져 읽을 수 없습니다' };
 export const domainFxOf = territory => GD.domains?.[territory]?.fx || null;
 export const gwWhen = (until, warnH = GW.warn_h) => {

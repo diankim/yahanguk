@@ -5550,6 +5550,19 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .lg.vgm { background: color-mix(in srgb, var(--ok) 70%, var(--surface)); clip-path: polygon(50% 0, 100% 40%, 100% 100%, 0 100%, 0 40%); }
 .chat-cmd { display: flex; align-items: center; gap: 6px; margin: 0; padding: 4px 10px; font-size: calc(11.5px * var(--fz, 1)); color: var(--muted); border: var(--bw) solid var(--line); border-radius: var(--r, 8px); background: var(--surface); }
 .chat-cmd[hidden] { display: none; }
+.chat-cmd { flex-wrap: wrap; }
+.chat-il { gap: 4px; max-height: 40vh; overflow-y: auto; }
+.il-opt { border: var(--bw) solid var(--line); border-radius: 999px; background: var(--panel); padding: 2px 9px; font: inherit; font-size: calc(12px * var(--fz, 1)); color: var(--rc, var(--text)); cursor: pointer; }
+.il-opt:hover { border-color: var(--rc, var(--accent)); }
+.il-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.item-link.r-common, .il-opt.r-common, .iw-h.r-common { --rc: var(--text); }
+.item-link { color: var(--rc, var(--accent)); font-weight: 600; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; cursor: pointer; }
+.il-paste { margin-left: auto; margin-right: 6px; display: inline-flex; align-items: center; gap: 3px; }
+.iw-h { margin: 6px 0 4px; color: var(--rc, var(--text)); font-size: calc(14px * var(--fz, 1)); }
+.iw-t { width: 100%; border-collapse: collapse; font-size: calc(13px * var(--fz, 1)); }
+.iw-t th, .iw-t td { padding: 4px 6px; border-bottom: var(--bw) solid var(--line); text-align: left; font-weight: normal; }
+.iw-t td { text-align: right; }
+.iw-t .iw-sum th, .iw-t .iw-sum td { border-bottom: 0; }
 .chat-list .dice-roll { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: var(--bw) solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
 .chat-list .dice-roll .ico { color: var(--gold); flex: none; }
 .chat-list .dice-roll b { color: var(--gold); font-size: calc(15px * var(--fz, 1)); }
