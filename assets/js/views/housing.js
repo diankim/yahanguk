@@ -442,7 +442,7 @@ function guestBar(g) {
 }
 const giftKey = g => `${g.src}:${g.keeper}:${g.id}`;
 function giftBar(g) {
-  const line = [g.src === 'kinder' ? MASIL.waitKinder : MASIL.waitMasil(g.home), g.item ? MASIL.giftBack(g.from_name, g.item_name || nameOf(g.item), g.qty) : '', cur ? `${roomsOf()[0]?.name || '안채'}에 있음` : ''].filter(Boolean).join(' · ');
+  const line = [g.src === 'kinder' ? MASIL.waitKinder : MASIL.waitMasil(g.home), g.item ? MASIL.giftBack(g.from_name, g.item_name || nameOf(g.item), g.qty) : '', g.item2 ? MASIL.giftBack(g.from_name2, g.item2_name || nameOf(g.item2), g.qty2) : '', cur ? `${roomsOf()[0]?.name || '안채'}에 있음` : ''].filter(Boolean).join(' · ');
   return barHtml('', `<img src="${petImage(g.id, g.adult, { scale: 2, skin: g.skin })}" alt="">`, `${g.mine ? '' : `<small class="muted">${esc(MASIL.mateWho(g.keeper_name))}</small> `}<b>${esc(g.name)}</b>`, esc(line),
     g.mine ? `<button class="btn small primary" data-gift-take="${esc(giftKey(g))}">맞이하기</button>` : `<small class="muted">${esc(MASIL.mateTake(g.keeper_name))}</small>`);
 }
