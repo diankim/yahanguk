@@ -651,7 +651,7 @@ export const REGULAR = {
 const KN = GD.kin || { cost: 300, talk_day: 10, gift_day: 1, fx_h: 24, rebond_h: 24, reward: { pct: 50, n: 2 }, faded: '빛바랜 정표', npcs: {} };
 export const KIN = {
   dressTitle: n => `${n}에게 옷 입히기`,
-  dressSlot: { top: '윗옷', bottom: '아랫옷', acc: '장신구 1', acc2: '장신구 2', acc3: '장신구 3' },
+  dressSlot: { top: '윗옷', bottom: '아랫옷', acc: '장신구' },
   dressKeep: '원래대로',
   dressNone: '없음',
   dressDesign: '내 도안',
@@ -659,6 +659,7 @@ export const KIN = {
   dressReset: '원래 옷으로',
   dressSave: '입히기',
   dressBtnTip: '내 옷장의 옷을 입혀 줍니다',
+  dressEmpty: '옷장에 이 칸의 옷이 아직 없습니다. 「내 모습」에서 옷장에 넣은 옷이 여기에도 보입니다.',
   ...KN,
   tip: () => `연담 다섯째 이야기를 마친 사람과 백년지기를 맺을 수 있습니다(한 사람에 한 인물). 그 사람이 있는 곳에서 정표 짓는 값 ${fmtN(KN.cost)}전을 내면 백년지기가 내 별채에 머뭅니다. 별채에서 하루 ${KN.talk_day}번 말을 걸 수 있고, 그날 첫 말 걸기부터 ${KN.fx_h}시간 동안 정표를 차고 있으면 회복 +5%·침식 −5%(연리 효과가 켜져 있으면 겹치지 않음). 정표는 연리 정표와 같은 칸이라 한 번에 하나만 찹니다. 선물은 하루 ${KN.gift_day}번 — 그 사람 분야의 물품이나 좋아하는 음식이면 가끔 답례(그 사람이 만든 물품 ${KN.reward.n}개)를 받습니다. 끊으면 정표는 「${KN.faded}」로 남고 친밀도·연담 주문은 그대로이며, ${KN.rebond_h}시간 뒤에 다시 맺을 수 있습니다.`,
   giftTip: (name, line, npc) => { const f = KN.npcs?.[npc]?.food; return `하루 한 번 건넬 수 있습니다. ${line ? `${name}의 분야(${line}) 물품이면 특별히 반기고, 가끔 답례를 받습니다.` : ''}${f ? ` 좋아하는 음식 「${f}」을(를) 건네면 답례를 받을 때가 더 많습니다.` : ''}`; },

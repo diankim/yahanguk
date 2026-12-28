@@ -5555,13 +5555,9 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .il-opt { border: var(--bw) solid var(--line); border-radius: 999px; background: var(--panel); padding: 2px 9px; font: inherit; font-size: calc(12px * var(--fz, 1)); color: var(--rc, var(--text)); cursor: pointer; }
 .il-opt:hover { border-color: var(--rc, var(--accent)); }
 .il-pick { display: flex; flex-wrap: wrap; gap: 6px; }
-.kin-dress { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: start; }
-.kin-dress .kd-pic img { image-rendering: pixelated; width: 112px; height: auto; display: block; }
-.kin-dress .kd-rows { display: grid; gap: 6px; min-width: 0; }
-.kin-dress .kd-rows label { display: grid; grid-template-columns: 5.5em 1fr; gap: 6px; align-items: center; }
-.kin-dress .kd-rows select { min-width: 0; width: 100%; }
-.kin-dress > p, .kin-dress > .btn-row { grid-column: 1 / -1; }
-.kin-dress > .btn-row { justify-content: flex-end; }
+.kin-dress .lk-wrap { margin: 0; }
+.kin-dress .kd-keep { position: absolute; left: 2px; right: 2px; bottom: 2px; top: auto; width: auto; height: auto; display: block; color: var(--text); border-radius: 4px; font-style: normal; font-size: calc(10.5px * var(--fz, 1)); text-align: center; background: var(--surface); border-radius: 4px; }
+.kin-dress .lk-opt { position: relative; }
 .ready-box { margin-top: 2px; padding: 8px 10px; border: var(--bw) solid var(--accent); border-radius: var(--r, 8px); background: var(--surface); display: grid; gap: 6px; max-width: 360px; }
 .ready-box .rd-head { display: flex; align-items: center; gap: 6px; }
 .ready-box .rd-left { margin-left: auto; color: var(--muted); font-size: calc(12px * var(--fz, 1)); }

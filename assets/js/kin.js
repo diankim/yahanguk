@@ -28,40 +28,60 @@ export function kinLookOf(k) {
   return l;
 }
 export const kinFaceOf = (k, scale = 2) => { const l = kinLookOf(k); return l ? avatarImage(l, { scale, crop: [2, 0, 26, 26] }) : ''; };
+const KD_CROP = { top: [4, 22, 22, 12], bottom: [5, 27, 20, 9], acc: null };
 export async function openKinDress(k, after) {
   const snap = await load('world_avatar_get', undefined, { maxAge: 600000 });
   registerDesigns(snap.designs || {});
-  const owned = snap.owned || [], cur = { ...(k.dress?.look || {}) };
-  const nm = (s, v) => (s.startsWith('acc') ? accOf(v) : AV[s]?.[v])?.name || v;
-  const choice = {};
-  for (const s of DRESS) choice[s] = !(s in cur) ? '' : (s === 'top' || s === 'bottom') && cur[s + '_d'] ? 'd:' + cur[s + '_d'] : s.startsWith('acc') && !cur[s] ? '-' : cur[s] ? 'k:' + cur[s] : '';
-  const optsOf = s => {
-    const t = s.startsWith('acc') ? 'acc' : s;
-    const keys = owned.filter(x => x.startsWith(t + ':') && !x.includes('@')).map(x => x.slice(t.length + 1));
-    const ds = t === 'acc' ? [] : owned.filter(x => x.startsWith(t + ':@')).map(x => x.split('@')[1]).filter(id => snap.designs?.[id]?.base);
-    return [['', KIN.dressKeep], ...(t === 'acc' ? [['-', KIN.dressNone]] : []), ...keys.map(v => ['k:' + v, nm(t, v)]), ...ds.map(id => ['d:' + id, `${snap.designs[id].title || '내 도안'} (${KIN.dressDesign})`])];
+  const owned = snap.owned || [];
+  let d = { ...(k.dress?.look || {}) }, tab = 'top', accK = 'acc';
+  const nm = (s, v) => (s === 'acc' ? accOf(v) : AV[s]?.[v])?.name || '';
+  const keysOf = s => owned.filter(x => x.startsWith(s + ':') && !x.includes('@')).map(x => x.slice(s.length + 1)).filter(v => s === 'acc' ? accOf(v) : AV[s]?.[v]);
+  const woven = s => owned.filter(x => x.startsWith(s + ':@')).map(x => x.split('@')[1]).filter(id => snap.designs?.[id]?.base);
+  const look = dd => kinLookOf({ npc: k.npc, dress: { look: dd } });
+  const img = (dd, crop, scale = 3) => { const l = look(dd); return l ? avatarImage(l, { scale, crop }) : ''; };
+  const withSlot = (s, v, id) => { const n = { ...d }; if (v === null) { delete n[s]; if (s !== 'acc' && !s.startsWith('acc')) delete n[s + '_d']; return n; }
+    n[s] = v; if (s === 'top' || s === 'bottom') { if (id) n[s + '_d'] = Number(id); else delete n[s + '_d']; } return n; };
+  const tile = (on, attrs, src, title, mark = '') => `<button type="button" class="lk-opt${on ? ' on' : ''}" ${attrs} title="${esc(title)}" aria-label="${esc(title)}">${mark}<img src="${src}" alt=""></button>`;
+  const m = openModal({ title: KIN.dressTitle(k.name), wide: true, body: '<div class="kin-dress"></div>' });
+  const box = $('.kin-dress', m);
+  const draw = () => {
+    const s = tab === 'acc' ? accK : tab, crop = KD_CROP[tab];
+    const curV = d[s], curD = d[s + '_d'];
+    let grid = tile(!(s in d), `data-kdv="__keep"`, img(withSlot(s, null), crop), KIN.dressKeep, `<em class="lk-accn kd-keep">${esc(KIN.dressKeep)}</em>`);
+    if (tab === 'acc') grid += tile(s in d && !curV, `data-kdv=""`, img(withSlot(s, ''), crop), KIN.dressNone, `<em class="lk-accn kd-keep">${esc(KIN.dressNone)}</em>`);
+    grid += keysOf(tab).map(v => tile(curV === v && !curD, `data-kdv="${esc(v)}"`, img(withSlot(s, v), crop), nm(tab, v))).join('');
+    const ws = tab === 'acc' ? [] : woven(tab);
+    const accBar = tab === 'acc' ? `<div class="lk-accs">${ACCS.map((a, i) => `<button type="button" class="lk-acck${a === accK ? ' on' : ''}" data-kdacc="${a}"><b>${i + 1}</b><span>${esc(!(a in d) ? KIN.dressKeep : nm('acc', d[a]) || '비어 있음')}</span></button>`).join('')}</div>` : '';
+    box.innerHTML = `<div class="lk-wrap">
+      <div class="panel lk-stage"><img class="lk-big" src="${img(d, null, 6)}" alt="">
+        <div class="lk-side"><div class="lk-frames">${['stand', 'blink', 'walk'].map(f => { const l = look(d); return l ? `<img src="${avatarImage(l, { frame: f, scale: 2 })}" alt="">` : ''; }).join('')}</div>
+          <p class="muted small">${esc(KIN.dressTip)}</p>
+          <div class="lk-act"><button type="button" class="btn ghost sm" data-kd-reset>${esc(KIN.dressReset)}</button><button type="button" class="btn primary sm" data-kd-save>${icon('palette', 16)} ${esc(KIN.dressSave)}</button></div></div></div>
+      <div class="panel lk-pick">
+        <div class="lk-tabs" role="tablist">${['top', 'bottom', 'acc'].map(t => `<button type="button" role="tab" class="lk-tab${t === tab ? ' on' : ''}" data-kdtab="${t}" title="${esc(KIN.dressSlot[t])}"><img src="${img(d, KD_CROP[t] || [0, 0, 30, 34], 2)}" alt=""><span>${esc(KIN.dressSlot[t])}</span></button>`).join('')}</div>
+        ${accBar}<div class="lk-grid">${grid}</div>
+        ${ws.length ? `<p class="lk-cur">지은 도안</p><div class="lk-grid">${ws.map(id => { const ds = snap.designs[id]; return tile(String(curD) === id, `data-kdd="${esc(id)}" data-base="${esc(ds.base)}"`, img(withSlot(s, ds.base, id), crop), `도안 · ${ds.title || nm(tab, ds.base)}`); }).join('')}</div>` : ''}
+        ${keysOf(tab).length || ws.length ? '' : `<p class="muted small">${esc(KIN.dressEmpty)}</p>`}
+      </div></div>`;
   };
-  const lookNow = () => {
-    const d = {};
-    for (const s of DRESS) { const c = choice[s]; if (!c) continue; if (c === '-') d[s] = ''; else if (c.startsWith('d:')) { const id = c.slice(2); d[s] = snap.designs?.[id]?.base; d[s + '_d'] = Number(id); } else d[s] = c.slice(2); }
-    return d;
-  };
-  const m = openModal({ title: KIN.dressTitle(k.name), body: `<div class="kin-dress">
-      <div class="kd-pic"></div>
-      <div class="kd-rows">${DRESS.map(s => `<label><span>${esc(KIN.dressSlot[s])}</span><select data-kd="${s}">${optsOf(s).map(([v, n]) => `<option value="${esc(v)}"${choice[s] === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`).join('')}</div>
-      <p class="muted small">${esc(KIN.dressTip)}</p>
-      <div class="btn-row"><button type="button" class="btn small" data-kd-reset>${esc(KIN.dressReset)}</button><button type="button" class="btn primary small" data-kd-save>${esc(KIN.dressSave)}</button></div>
-    </div>` });
-  const pic = () => { $('.kd-pic', m).innerHTML = `<img src="${kinLookOf({ npc: k.npc, dress: { look: lookNow() } }) ? avatarImage(kinLookOf({ npc: k.npc, dress: { look: lookNow() } }), { scale: 4 }) : ''}" alt="">`; };
-  pic();
-  $$('[data-kd]', m).forEach(sel => sel.addEventListener('change', () => { choice[sel.dataset.kd] = sel.value; pic(); }));
-  const save = (b, d) => guard(b, async () => {
-    const r = await rpc('world_kin_dress', { p_dress: d });
+  box.addEventListener('click', e => {
+    const t = e.target.closest('[data-kdtab]'), a = e.target.closest('[data-kdacc]'), v = e.target.closest('[data-kdv]'), w = e.target.closest('[data-kdd]');
+    const s = tab === 'acc' ? accK : tab;
+    if (t) { tab = t.dataset.kdtab; draw(); }
+    else if (a) { accK = a.dataset.kdacc; draw(); }
+    else if (v) { const val = v.dataset.kdv; d = val === '__keep' ? withSlot(s, null) : withSlot(s, val); if (tab === 'acc' && val && val !== '__keep') for (const x of ACCS) if (x !== s && d[x] === val) d[x] = ''; draw(); }
+    else if (w) { d = withSlot(s, w.dataset.base, w.dataset.kdd); draw(); }
+  });
+  const save = (b, dd) => guard(b, async () => {
+    const r = await rpc('world_kin_dress', { p_dress: dd });
     k.dress = r.dress ? { look: r.dress, designs: Object.fromEntries(Object.entries(snap.designs || {}).filter(([id]) => [r.dress.top_d, r.dress.bottom_d].map(String).includes(id))) } : null;
     closeModal(); after?.(); return r;
   });
-  $('[data-kd-save]', m).addEventListener('click', e => save(e.currentTarget, lookNow()));
-  $('[data-kd-reset]', m).addEventListener('click', e => save(e.currentTarget, {}));
+  box.addEventListener('click', e => {
+    const sv = e.target.closest('[data-kd-save]'), rs = e.target.closest('[data-kd-reset]');
+    if (sv) save(sv, d); else if (rs) save(rs, {});
+  });
+  draw();
 }
 export const kinFace = (npc, scale = 2) => { const l = kinLook(npc); return l ? avatarImage(l, { scale, crop: [2, 0, 26, 26] }) : ''; };
 
