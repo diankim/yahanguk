@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko" data-tone="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6.0 아홉물굽이 영역 효과 시안</title>
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+:root { --flow: #3fb0a6; --flow-dim: #5f8f8a; }
+body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font-family: inherit; }
+.mk-h1 { font-size: 18px; margin: 0 0 4px; }
+.mk-sub { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
+.mk-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: start; }
+@media (max-width: 900px) { .mk-grid { grid-template-columns: minmax(0, 1fr); } }
+.mk-col { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r); background: color-mix(in srgb, var(--surface) 60%, var(--bg)); }
+.mk-col.new { border-color: color-mix(in srgb, var(--flow) 60%, var(--line)); }
+.mk-col > h2 { margin: 0; font-size: 13.5px; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.mk-col > h2 small { color: var(--muted); font-weight: 500; font-size: 11.5px; }
+.mk-tag { font-size: 10.5px; padding: 0 6px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.mk-tag.new { color: var(--flow); border-color: var(--flow); }
+.mk-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.mk-col .hud-strip { display: flex !important; padding: 6px 8px; min-height: 42px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); cursor: default; gap: 6px; }
+.mk-col .hud-strip .hs-name { min-width: 48px; }
+.mk-col .hud-card.vitals { grid-template-columns: 1fr 1fr; }
+.mk-tipbox { font-size: 11.5px; line-height: 1.5; color: var(--muted); padding: 6px 8px; border: 1px dashed var(--line); border-radius: var(--r-sm); }
+.mk-tipbox b { color: var(--text); }
+.mk-none { font-size: 11.5px; color: var(--muted); padding: 4px 0; }
+
+/* ── 아홉물굽이 새 칩·핀 (안) ── */
+.hs-yohwa.flow { color: var(--flow); border-color: color-mix(in srgb, var(--flow) 55%, transparent); }
+.hs-yohwa.flow.s1 { border-style: dashed; }
+.hs-yohwa.flow.off { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 55%, transparent); border-style: solid; }
+.yohwa-pin.flow { background: color-mix(in srgb, var(--flow) 11%, var(--surface-2)); border-left-color: var(--flow); }
+.yohwa-pin.flow .ico { color: var(--flow); }
+.yohwa-pin.flow.s1 { border-left-style: dashed; border-left-width: 4px; }
+.yohwa-pin.flow.off { background: var(--surface-2); border-left-color: var(--ok); } .yohwa-pin.flow.off .ico { color: var(--ok); }
+.yohwa-pin .fl-n { font-style: normal; font-weight: 400; font-size: 11px; color: var(--muted); margin-left: 4px; }
+
+/* 침식 고리 바깥 「아홉 굽이」 고리(안) — 굽이 아홉 칸, 멎음은 띄엄띄엄·멈춤, 엇갈림은 천천히 돎 */
+.er-ring .fl circle { fill: none; stroke-width: 2.4; stroke: var(--flow); }
+.er-ring .fl.s1 circle { opacity: .55; }
+.er-ring .fl.s1 circle:nth-child(3n) { opacity: .15; }
+.er-ring .fl.s2 { transform-origin: 22px 22px; animation: fl-turn 18s linear infinite; }
+@keyframes fl-turn { to { transform: rotate(360deg); } }
+
+/* 덧그림 미리보기 칸 */
+.mk-ov { position: relative; height: 150px; border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--line);
+  background: linear-gradient(#141b22 0 55%, #0f1418 55% 100%); }
+.mk-ov svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mk-ov::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.mk-ov.none::after { display: none; }
+.mk-ov.wn::after { background: radial-gradient(ellipse at center, rgb(255 255 255 / .04) 45%, rgb(255 255 255 / .32) 100%), rgb(255 255 255 / .09); backdrop-filter: saturate(.45); }
+/* body.ahop::after 안 — 가장자리에 청록 물그늘 + 아주 옅은 가로 물결 띠가 천천히 흐르다 멎음 */
+.mk-ov.ah1::after, .mk-ov.ah2::after {
+  background:
+    repeating-linear-gradient(180deg, rgb(63 176 166 / 0) 0 9px, rgb(63 176 166 / .07) 9px 11px, rgb(63 176 166 / 0) 11px 22px),
+    radial-gradient(ellipse at center, rgb(20 60 58 / 0) 48%, rgb(28 92 86 / .42) 100%);
+  backdrop-filter: saturate(.7) hue-rotate(-8deg);
+  animation: ah-drift 14s ease-in-out infinite; }
+.mk-ov.ah2::after { opacity: .55; animation-duration: 7s; }
+@keyframes ah-drift { 0%, 100% { background-position: 0 0, 0 0; } 45%, 55% { background-position: 0 22px, 0 0; } }
+.mk-ov .cap { position: absolute; left: 6px; bottom: 5px; font-size: 10.5px; color: #cfd8d6; background: rgb(0 0 0 / .45); padding: 1px 6px; border-radius: 4px; z-index: 2; }
+.mk-legend { margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.mk-legend b { color: var(--text); }
+</style>
+</head>
+<body>
+<h1 class="mk-h1">6.0 아홉물굽이 영역 효과 시안 <small class="muted">— 지금 상태판(hud.js domainChip·domainPin)·현장 띠(home.js wn-band) 모양을 본뜸 · 화면 코드는 고치지 않음</small></h1>
+<p class="mk-sub">왼쪽 셋이 새 안(아홉물굽이 「물길 멎음」 1단계 · 「물길 엇갈림」 2단계 · 「돌림물」로 막는 중), 오른쪽 둘은 지금 화면(묵적록 이름 흐림 · 백야) 견줌. 줄마다 위에서부터 ① 휴대폰 상단 띠 ② PC 상태판 생존 칸의 핀 ③ 현장 띠 ④ 화면 덧그림.</p>
+<div class="mk-grid" id="grid"></div>
+<p class="mk-legend"><b>읽는 법</b> · 칩 테두리가 점선이면 「멎음」(물이 서 있음), 실선이면 「엇갈림」(돌기 시작함), 초록이면 막는 중. 침식 고리 바깥 아홉 칸은 「아홉 굽이」(안) — 멎음은 세 칸마다 꺼진 채 멈춰 있고, 엇갈림은 천천히 돕니다(그림은 멈춘 한 장면). 14장을 마치면 칩·핀·띠·덧그림이 모두 사라집니다(백야의 「밤을 되찾은 지역」과 같은 틀). 물레터(빈약한 안전지대)에서도 걸리지 않습니다.</p>
+<script>
+const I = {
+  mask: 'M5 5c4-1 10-1 14 0 0 8-3 14-7 14S5 13 5 5zM8 10h3M13 10h3M10 15h4',
+  wave: 'M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  chevron: 'M6 9l6 6 6-6',
+};
+const ico = (n, s = 14) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+const bar = (v, k) => `<div class="bar ${k}"><span style="width:${v}%"></span></div>`;
+const vital = (l, v, k) => `<div class="vital ${k}"><span>${l}</span><b>${v}</b>${bar(v, k)}</div>`;
+function ring(er, mode) {
+  const st = er >= 80 ? 's3' : er >= 55 ? 's2' : er >= 30 ? 's1' : 's0';
+  let ext = '';
+  if (mode?.nb) ext = `<g class="nb s${mode.nb.s}">${Array.from({ length: 9 }, (_, i) => `<circle class="${i < mode.nb.left ? 'on' : ''}" cx="22" cy="22" r="20.4" pathLength="90" stroke-dasharray="7.5 82.5" stroke-dashoffset="${-i * 10 - 1.25}"/>`).join('')}</g>`;
+  if (mode?.fl) ext = `<g class="fl s${mode.fl}">${Array.from({ length: 9 }, (_, i) => `<circle cx="22" cy="22" r="20.4" pathLength="90" stroke-dasharray="${mode.fl === 1 ? 5 : 8} ${mode.fl === 1 ? 85 : 82}" stroke-dashoffset="${-i * 10}"/>`).join('')}</g>`;
+  const big = !!ext;
+  return `<span class="er-ring ${st} mini${big ? ' has-nb' : ''}"><svg viewBox="${big ? '0 0 44 44' : '0 0 36 36'}"><g transform="translate(${big ? 4 : 0} ${big ? 4 : 0})"><circle class="t" cx="18" cy="18" r="15.9"/><circle class="v" cx="18" cy="18" r="15.9" stroke-dasharray="${er} 100" pathLength="100"/></g>${ext}</svg></span>`;
+}
+function strip(v) {
+  return `<div class="hud-strip">
+    <span class="hs-name"><b><span class="hs-nm">윤해담</span></b><small>Lv.59</small></span>
+    <span class="hs-bars"><i style="--v:82%" class="hp"></i><i style="--v:64%" class="mp"></i><i style="--v:71%" class="sp"></i></span>
+    ${ring(v.er, v.ring)}
+    ${v.chip}
+    <span class="hs-status st-calm"><em>${v.status || '대기 중'}</em></span>
+    <span class="hs-slots"><i class="good"></i><i class="good"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="hs-caret">${ico('chevron')}</span></div>`;
+}
+function card(v) {
+  return `<section class="hud-card vitals">${vital('체력', 82, 'hp')}${vital('정신', 64, 'mp')}${vital('영력', 71, 'sp')}${vital('침식', v.er, 'er')}
+    <div class="statuses">${v.pin}<h3>상태 2/10</h3><div class="st-chips"><button class="st-chip good"><b>든든함</b><i>24분</i></button><button class="st-chip good"><b>고기 힘</b><i>41분</i></button></div></div></section>`;
+}
+const SVG_DEEP = `<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice"><g fill="#2a3a40"><path d="M0 0h400v14c-14 5-22 16-34 20-6-10-18-14-28-8-8 8-14 18-26 18-6-12-16-16-26-10-10 8-16 18-28 16-8-10-20-12-30-6-12 6-20 16-32 14L0 30z"/></g><g stroke="#3f5a5e" stroke-width="1.4" fill="none"><path d="M60 24c2 20-6 34 0 56M120 30c-4 18 4 30-2 52M210 20c3 26-5 40 1 62M300 28c-3 22 5 36-1 58M350 22c2 18-4 30 0 48"/></g><g fill="#22363a"><path d="M0 150v-40c40-8 70-4 110 2s90 6 130 0 100-8 160 0v38z"/></g><g fill="none" stroke="#5f8f8a" stroke-width="1.2" opacity=".8"><path d="M20 128c20-4 40 4 60 0s40-4 60 0M170 134c24-4 46 4 70 0M270 126c20-4 40 4 60 0s30-4 50 0"/></g><g fill="#c8a85a"><circle cx="96" cy="112" r="1.8"/><circle cx="232" cy="110" r="1.8"/><circle cx="330" cy="114" r="1.6"/></g></svg>`;
+const SVG_MUK = `<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice"><g fill="#2b2a33"><path d="M0 150v-60l40-20 40 14 50-30 60 24 50-18 60 22 50-12 50 20v60z"/></g><g stroke="#4a4858" stroke-width="1"><path d="M40 0l-8 150M120 0l-8 150M200 0l-8 150M280 0l-8 150M360 0l-8 150" opacity=".5"/></g></svg>`;
+const SVG_DD = `<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice"><g fill="#3a3c44"><path d="M0 150v-30h50v-16h20v16h80v-24l14-10 14 10v24h90v-18h24v18h108v30z"/></g><g fill="#e8d9a0"><circle cx="160" cy="80" r="2"/><circle cx="270" cy="96" r="2"/></g></svg>`;
+const V = [
+  { h: '아홉물굽이 · 1단계', sub: '10장 받음 ~ 11장 마치기 전', tag: 'new', er: 36, ring: { fl: 1 },
+    chip: '<span class="hs-yohwa flow s1" title="물길 멎음 · 정신 손실 +15% · 받는 피해 +5% · 요괴 조우 +5% · 회복량 −10% · 이동 시간 +10% · 단서 발견 +10% · 채집량 +5%">물길 멎음</span>',
+    pin: `<a class="yohwa-pin flow s1">${ico('wave')}<span><b>물길 멎음 <em class="fl-n">굽이 아홉이 서 있음</em></b><small>정신 손실 +15% · 받는 피해 +5% · 요괴 조우 +5% · 회복량 −10% · 이동 시간 +10% · 단서 발견 +10% · 채집량 +5%</small></span></a>`,
+    band: `<p class="hint warn wn-band flow-band">${ico('wave')}<span>물길이 멎은 굽이입니다 — 회복이 더디고 마음이 쉽게 흐트러집니다. 돌림물 차·물길 매듭으로 한 단계 가볍게 할 수 있고, 물레터에서는 걸리지 않습니다.</span></p>`,
+    ov: 'ah1', svg: SVG_DEEP, cap: '덧그림: 가장자리 청록 물그늘 + 가로 물결 띠가 흐르다 멎음(14초)',
+    tip: `<div class="mk-tipbox"><b>핀을 누르면(설명)</b> · 이 땅에 있는 동안 늘 걸리고, 떠나면 사라집니다. 상태 칸 10칸에 세지 않습니다. 아홉물굽이는 물이 멎어 가는 굽이라 경계가 흐릿합니다. 11장에서 굽이 물이 다시 돌기 시작하면 「물길 엇갈림」으로 가벼워지고, 14장을 마치면 걷힙니다.</div>` },
+  { h: '아홉물굽이 · 2단계', sub: '11장 마침 ~ 14장 마치기 전', tag: 'new', er: 42, ring: { fl: 2 },
+    chip: '<span class="hs-yohwa flow s2" title="물길 엇갈림 · 정신 손실 +10% · 받는 피해 +5% · 요괴 조우 +5% · 회복량 −5% · 단서 발견 +10% · 채집량 +5%">물길 엇갈림</span>',
+    pin: `<a class="yohwa-pin flow s2">${ico('wave')}<span><b>물길 엇갈림 <em class="fl-n">굽이가 돌기 시작함</em></b><small>정신 손실 +10% · 받는 피해 +5% · 요괴 조우 +5% · 회복량 −5% · 단서 발견 +10% · 채집량 +5%</small></span></a>`,
+    band: `<p class="hint warn wn-band flow-band">${ico('wave')}<span>굽이 물이 엇갈려 돕니다 — 마음이 조금 쉽게 흐트러집니다. 14장을 마치면 걷힙니다.</span></p>`,
+    ov: 'ah2', svg: SVG_DEEP, cap: '덧그림: 1단계의 절반 세기·물결이 더 빨리 흐름(7초)' },
+  { h: '아홉물굽이 · 막는 중', sub: '2단계 + 「돌림물」 기운', tag: 'new', er: 42, ring: { fl: 2 },
+    chip: '<span class="hs-yohwa flow off" title="물길 엇갈림 · 돌림물로 막는 중">물길 엇갈림</span>',
+    pin: `<a class="yohwa-pin flow off">${ico('wave')}<span><b>물길 엇갈림</b><small>돌림물로 막는 중 · <i>1:42:10</i></small></span></a>`,
+    band: `<p class="mk-none">막는 동안은 현장 띠를 숨김(안)</p>`,
+    ov: 'none', svg: SVG_DEEP, cap: '막는 동안 덧그림 없음(안)' },
+  { h: '묵적록 · 이름 흐림', sub: '지금 화면 · 침식 52 → 「이름 바램」', tag: '', er: 52, ring: { nb: { s: 2, left: 3 } },
+    chip: '<span class="hs-yohwa blur s2" title="이름 바램 · 이름 획 3/9">획 <b>3/9</b></span>',
+    pin: `<a class="yohwa-pin blur s2">${ico('mask')}<span><b>이름 바램 <em class="nb-n">이름 획 3/9</em></b><small>회복량 −10% · 요괴 조우 +10% · 희귀품 발견 +5% · 단서 발견 +5% · 정신 손실 +25% · 주는 피해 −20% · 받는 피해 +10%</small></span></a>`,
+    band: `<p class="mk-none">현장 띠 없음(지금)</p>`, ov: 'none', svg: SVG_MUK, cap: '덧그림 없음(지금)' },
+  { h: '등도 옛터 · 백야', sub: '지금 화면', tag: '', er: 20, ring: null,
+    chip: '<span class="hs-yohwa blur s0" title="백야">백야</span>',
+    pin: `<a class="yohwa-pin blur s0">${ico('mask')}<span><b>백야</b><small>정신 손실 +15% · 받는 피해 +5% · 요괴 조우 +5% · 기척 숨기기 +15 · 조용히 살피기 +10 · 회피 +3</small></span></a>`,
+    band: `<p class="hint warn wn-band">${ico('mask')}<span>흰 밤 — 이곳은 본부 구조대가 오지 못합니다. 쓰러진 지 4시간이 지나면 숨집니다 — 「제 이름 외기」(하루 1번)·회생 부적·같은 곳 조사원의 구조로 일어나세요.</span></p>`,
+    ov: 'wn', svg: SVG_DD, cap: '덧그림 body.wn(지금) — 흰 하늘·9초 숨쉼', status: '백야 · 한낮' },
+];
+document.getElementById('grid').innerHTML = V.map(v => `<div class="mk-col ${v.tag}">
+  <h2>${v.h} <small>${v.sub}</small> ${v.tag ? '<span class="mk-tag new">새 안</span>' : '<span class="mk-tag">지금</span>'}</h2>
+  <div class="mk-lbl">① 휴대폰 상단 띠</div>${strip(v)}
+  <div class="mk-lbl">② PC 상태판 생존 칸 핀</div>${card(v)}${v.tip || ''}
+  <div class="mk-lbl">③ 현장 띠</div>${v.band}
+  <div class="mk-lbl">④ 화면 덧그림</div><div class="mk-ov ${v.ov}">${v.svg}<span class="cap">${v.cap}</span></div>
+</div>`).join('');
+</script>
+</body>
+</html>
