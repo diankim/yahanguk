@@ -63,7 +63,7 @@ export function bindCrop(root, onReady) {
 let notes = [], bell, notesLive = false;
 const selfSoon = throttle(() => loadCharacter({ hud: true }).catch(() => {}).then(() => emit('changed', { name: 'world_notice' })), 5000);
 const shown = new Set();
-const POP_KINDS = new Set(['ride_request', 'housing_merge', 'well', 'party_exp_offer', 'party_expedition', 'party_invite', 'expedition_done', 'bag_overflow', 'trade_offer', 'friend_request', 'circle_invite', 'bond_request', 'bond_broken', 'bond_accepted', 'spar_request', 'spar_result', 'tourney_start', 'raid_invite', 'raid_vote', 'gw_vote', 'gw_invite', 'pfight_invite', 'tourney_partner', 'bond_wedding_ask', 'wedding_invite', 'yohwa', 'guide', 'trade_board', 'trade_raid']);
+const POP_KINDS = new Set(['ready_check', 'ride_request', 'housing_merge', 'well', 'party_exp_offer', 'party_expedition', 'party_invite', 'expedition_done', 'bag_overflow', 'trade_offer', 'friend_request', 'circle_invite', 'bond_request', 'bond_broken', 'bond_accepted', 'spar_request', 'spar_result', 'tourney_start', 'raid_invite', 'raid_vote', 'gw_vote', 'gw_invite', 'pfight_invite', 'tourney_partner', 'bond_wedding_ask', 'wedding_invite', 'yohwa', 'guide', 'trade_board', 'trade_raid']);
 export function mountNotifications(btn) {
   bell = btn;
   bell.onclick = openNotifications;
@@ -125,6 +125,7 @@ function noteToast(n) {
 const FIGHT_NOTE = new Set(['gw_invite', 'raid_invite', 'raid_vote', 'gw_vote', 'pfight_invite', 'trade_raid']);
 const RIDE_MS = (Number(GAMEDATA.ride?.wait_s) || 60) * 1000;
 const rideLeftMs = n => (n.payload?.expires_at ? new Date(n.payload.expires_at).getTime() : new Date(n.created_at).getTime() + RIDE_MS) - Date.now();
+const readyLeftMs = n => (n.payload?.until ? new Date(n.payload.until).getTime() : new Date(n.created_at).getTime() + 60000) - Date.now();
 const boardLeftMs = n => (n.payload?.ends ? new Date(n.payload.ends).getTime() : new Date(n.created_at).getTime() + (Number(GAMEDATA.trade?.sail?.board_s) || 60) * 1000) - Date.now();
 const staleFight = n => (FIGHT_NOTE.has(n.kind) && Date.now() - new Date(n.created_at).getTime() > 3 * 60000) || (n.kind === 'ride_request' && rideLeftMs(n) <= 0) || (n.kind === 'trade_board' && boardLeftMs(n) <= 0);
 export function clearFightNotes(kinds, key, id) {
@@ -145,6 +146,7 @@ async function markRead(n) {
   notes = notes.filter(x => x.id !== n.id); drawDot();
 }
 function noteActs(n) {
+  if (n.kind === 'ready_check' && n.payload?.id && readyLeftMs(n) > 0) return `<button class="btn primary small" data-readyn="${esc(n.id)}" data-acc="1">확인</button><button class="btn small" data-readyn="${esc(n.id)}" data-acc="0">대기</button>`;
   if (n.kind === 'rescue_request' && n.payload?.target_id) return `<button class="btn primary small" data-here="구조" data-rescue="${esc(n.id)}">구조</button>`;
   if (n.kind === 'party_invite' && n.payload?.invite_id) return `<button class="btn primary small" data-invite="${esc(n.id)}" data-acc="1">수락</button><button class="btn small" data-invite="${esc(n.id)}" data-acc="0">거절</button>`;
   if (n.kind === 'ride_request' && n.payload?.request_id && rideLeftMs(n) > 0) return `<button class="btn primary small" data-ride="${esc(n.id)}" data-acc="1">함께 타기</button><button class="btn small" data-ride="${esc(n.id)}" data-acc="0">사양</button>`;
@@ -199,10 +201,11 @@ const GO_KIND = { garden_shoo: 'garden', bond_emote: 'house', masil_arrive: 'hou
   trade_arrive: 'port', trade_sail: 'port', trade_cancel: 'port', trade_board_reply: 'port', trade_raid: 'port', mentor_gift: 'bag/items', mentor_gift_sent: 'party' };
 const pastActs = n => { if (n.kind === 'trade_offer' && n.payload?.trade_id) return '<button class="btn small" data-tview="1">받은 거래 보기</button>';
   const a = noteActs(n); return /data-(invite|trade|tboard|friend|circle|bondn|spar|pexo|pexp|wed|rescue)="|data-join="1"/.test(a) ? '' : a; };
-const ACT_SEL = ['ride', 'tboard', 'invite', 'trade', 'friend', 'circle', 'bondn', 'bug', 'rescue', 'go-exp', 'ov', 'spar', 'sparv', 'sparw', 'pexp', 'pexo', 'raid', 'gw', 'pfight', 'tn', 'wed', 'wedv', 'feastv', 'fdown', 'letter', 'lgone', 'house', 'goto', 'tview'].map(k => `[data-${k}]`).join(',');
+const ACT_SEL = ['ride', 'tboard', 'invite', 'trade', 'friend', 'circle', 'bondn', 'bug', 'rescue', 'go-exp', 'ov', 'spar', 'sparv', 'sparw', 'pexp', 'pexo', 'raid', 'gw', 'pfight', 'tn', 'wed', 'wedv', 'feastv', 'fdown', 'letter', 'lgone', 'house', 'goto', 'tview', 'readyn'].map(k => `[data-${k}]`).join(',');
 async function runAct(btn) {
   if (btn.dataset.tview) { (await import('./views/services.js')).openDirectInbox(); return true; }
   if (btn.dataset.lgone) { const o = byId(btn.dataset.lgone); if (!o) return false; await markRead(o); (await import('./letters.js')).openRemoved(o.payload.removed); return true; }
+  if (btn.dataset.readyn) { const o = byId(btn.dataset.readyn); if (!o) return false; await guard(btn, async () => { try { return await rpc('world_ready_answer', { p_ok: btn.dataset.acc === '1' }); } finally { await markRead(o); } }, { success: '' }); window.dispatchEvent(new CustomEvent('yh-ready', { detail: { id: o.payload?.id } })); return true; }
   if (btn.dataset.ov) { const o = byId(btn.dataset.ov); if (o) await markRead(o); closeModal(); (await import('./overflow.js')).openOverflow(); return true; }
   const n = byId(btn.dataset.ride || btn.dataset.tboard || btn.dataset.rescue || btn.dataset.invite || btn.dataset.trade || btn.dataset.friend || btn.dataset.circle || btn.dataset.bondn || btn.dataset.bug || btn.dataset.goExp || btn.dataset.spar || btn.dataset.sparv || btn.dataset.sparw || btn.dataset.pexp || btn.dataset.pexo || btn.dataset.raid || btn.dataset.gw || btn.dataset.pfight || btn.dataset.tn || btn.dataset.wed || btn.dataset.wedv || btn.dataset.feastv || btn.dataset.fdown || btn.dataset.letter || btn.dataset.house || btn.dataset.goto);
   if (!n) { if (btn.dataset.goExp) { window.dispatchEvent(new CustomEvent('yh-open-expedition')); return true; } return false; }
@@ -286,7 +289,7 @@ async function runAct(btn) {
     } catch {} window.yahangGo(v, sub || ''); return true; }
   return false;
 }
-const POP_ANSWER = new Set(['ride_request', 'housing_merge', 'party_exp_offer', 'party_invite', 'trade_offer', 'friend_request', 'circle_invite', 'bond_request', 'spar_request', 'raid_invite', 'raid_vote', 'gw_vote', 'gw_invite', 'pfight_invite', 'tourney_partner', 'bond_wedding_ask', 'wedding_invite', 'trade_board']);
+const POP_ANSWER = new Set(['ready_check', 'ride_request', 'housing_merge', 'party_exp_offer', 'party_invite', 'trade_offer', 'friend_request', 'circle_invite', 'bond_request', 'spar_request', 'raid_invite', 'raid_vote', 'gw_vote', 'gw_invite', 'pfight_invite', 'tourney_partner', 'bond_wedding_ask', 'wedding_invite', 'trade_board']);
 const popAnswer = n => POP_ANSWER.has(n.kind) && !(n.kind === 'housing_merge' && (n.payload?.moved || n.payload?.home || !n.payload?.from));
 const popKey = () => `yh-pop-closed:${store.user?.id || ''}`;
 const popClosed = () => { try { return new Set(JSON.parse(localStorage.getItem(popKey()) || '[]')); } catch { return new Set(); } };
@@ -310,6 +313,7 @@ function notePop(n) {
     setTimeout(() => card.remove(), Math.max(0, rideLeftMs(n)));
   }
   if (n.kind === 'trade_board') setTimeout(() => card.remove(), Math.max(0, boardLeftMs(n)));
+  if (n.kind === 'ready_check') setTimeout(() => card.remove(), Math.max(0, readyLeftMs(n)));
   stack.append(card);
   window.dispatchEvent(new CustomEvent('yh-sfx', { detail: 'reward' }));
 }

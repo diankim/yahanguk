@@ -10,7 +10,7 @@ import { helpQ } from './tips.js';
 import { bgroup, bclear } from './rtb.js';
 import { load as loadSnap, invalidate as dropSnap } from './views/common.js';
 import { hit } from './changes.js';
-import { SYS_CHAT, BEAST, ITEM_LINK } from './rules.js';
+import { SYS_CHAT, BEAST, ITEM_LINK, READY } from './rules.js';
 import { linkItems, bindItemLinks, linkQuery, searchItems, suggestHtml, insertLink, itemCommand } from './itemlink.js';
 import { RB_NAME_STYLES } from './realm_cosmetics.js';
 import { DH_NAME_STYLES } from './boss40_cosmetics.js';
@@ -88,6 +88,8 @@ export function mountChat(colEl, fabEl) {
   $('#chat-il', panel)?.addEventListener('pointerdown', e => e.preventDefault());
   $('#chat-il', panel)?.addEventListener('click', e => { const b = e.target.closest('[data-ilpick]'); if (!b) return; insertLink(form.text, b.dataset.ilpick); $('#chat-il', panel).hidden = true; form.text.focus({ preventScroll: true }); });
   bindItemLinks();
+  window.addEventListener('yh-ready', e => onReady(e.detail?.id));
+  panel.addEventListener('click', async e => { const b = e.target.closest('[data-readyans]'); if (!b || b.disabled) return; b.disabled = true; try { const r = await rpc('world_ready_answer', { p_ok: b.dataset.readyans === '1' }); onReady(r?.id); } catch (err) { toast(friendlyError(err), 'error'); b.disabled = false; } });
   switchTab(tab);
   subscribe();
   loadBlocks();
@@ -314,6 +316,7 @@ function partyDenied() {
 }
 function subscribeParty() {
   bgroup('party', partySubId && !away ? [`party:${partySubId}`] : [], 'msg', p => partyOnce(p.new), l => { partyLive = l; if (!l) partyLoaded = false; }, partyDenied);
+  bgroup('party-ready', partySubId && !away ? [`party:${partySubId}`] : [], 'ready', p => onReady(p?.id));
 }
 function onPartyMsg(m) {
   if (!m || blocked.has(m.sender_id) || m.sender_id === store.user?.id) return;
@@ -470,6 +473,7 @@ function draw() {
   list.innerHTML = rows.length ? (tab in chanNew && !(tab === 'region' && beastIn) ? topNote(tab) : '') + rows.map((r, i) => msgRow(r, rows[i - 1])).join('')
     : `<li class="chat-empty">아직 메시지가 없습니다.</li>`;
   scrollEnd();
+  if (tab === 'party') paintReady();
 }
 export const NAME_STYLES = {
   1001: ['자개빛', '명품 이상 칭호를 하나 얻으면'], 1002: ['주홍 칠', '신품 칭호를 하나 얻으면'], 1003: ['금박', '칭호를 30개 얻으면'],
@@ -501,12 +505,42 @@ function patchText(t) {
 }
 const hasMark = (r, k) => String(r.mark || '').split(' ').includes(k);
 const diceOf = text => { const m = /^\/주사위(?:\s+(\S+))?\s*$/.exec(text); if (!m) return null; if (m[1] == null) return { n: null }; const n = Number(m[1].replace(/면$/, '').replace(/^[\[(<「]|[\])>」]$/g, '')); return Number.isInteger(n) && n >= DICE.min && n <= DICE.max ? { n } : { bad: true }; };
-const CMDS = [['/주사위', 'dice', () => DICE.hint(), '주사위 쓰는 법'], ['/아이템', 'search', () => ITEM_LINK.cmdHint, '내 물품 찾기'], ['/"', 'chain', () => ITEM_LINK.hint, '물품 링크']];
+const CMDS = [['/준비확인', 'users', () => READY.hint, '준비 확인'], ['/확인', 'check', () => READY.hintAns, '준비 확인에 답하기'], ['/대기', 'hourglass', () => READY.hintAns, '준비 확인에 답하기'], ['/주사위', 'dice', () => DICE.hint(), '주사위 쓰는 법'], ['/아이템', 'search', () => ITEM_LINK.cmdHint, '내 물품 찾기'], ['/"', 'chain', () => ITEM_LINK.hint, '물품 링크']];
 function cmdHint(form) { const el = $('#chat-cmd', panel); if (!el) return; const v = form.text.value, w = v.split(/\s/)[0]; const hits = v.startsWith('/') && !v.includes('\n') && !v.startsWith('/"') ? CMDS.filter(([c]) => c.startsWith(w) || (w === '/' && c)) : []; el.hidden = !hits.length; if (hits.length) el.innerHTML = hits.map(([c, ic, tip, t]) => `${icon(ic, 12)}<span>${esc(c === '/"' ? '/"물품 이름"' : c === '/아이템' ? '/아이템 "이름"' : c)}</span>${helpQ(tip(), t)}`).join(' '); }
 let ilTimer = 0;
 function ilSuggest(form) { clearTimeout(ilTimer); const el = $('#chat-il', panel); if (!el) return; const ta = form.text, q = linkQuery(ta.value, ta.selectionStart ?? ta.value.length); if (!q) { el.hidden = true; return; } ilTimer = setTimeout(() => { const q2 = linkQuery(ta.value, ta.selectionStart ?? ta.value.length); if (!q2) { el.hidden = true; return; } el.innerHTML = suggestHtml(searchItems(q2.q)); el.hidden = false; }, 150); }
 export function pasteItemLink(name) { const form = $('#chat-form', panel); if (!form) return false; toggleSheet(true); insertLink(form.text, name); setTimeout(() => form.text.focus({ preventScroll: true }), 50); return true; }
-const msgText = r => hasMark(r, 'dice') ? `<p class="dice-roll">${icon('dice', 14)}<span>${esc(String(r.text || '').replace(/\s*\d+$/, ''))}</span><b>${esc((/(\d+)$/.exec(r.text || '') || [])[1] || '')}</b></p>` : `<p>${richText(r.text)}</p>`;
+
+const readyOf = r => { const t = String(r.mark || '').split(' ').find(k => k.startsWith('ready:')); return t ? Number(t.slice(6)) : null; };
+const readyCache = new Map(), readyWait = new Set(); let readyTimer = 0;
+function readyBox(id) {
+  const v = readyCache.get(id); if (!v) return `<span class="muted small">${esc(READY.loading)}</span>`;
+  const left = Math.max(0, Math.ceil((new Date(v.until) - Date.now()) / 1000)), done = v.done || left <= 0, me = store.user?.id;
+  const ans = m => m.ans || (done ? 'n' : null), ok = v.members.filter(m => ans(m) === 'y').length;
+  const mine = v.members.find(m => m.id === me);
+  const rows = v.members.map(m => `<li class="rd-${ans(m) || 'wait'}">${icon(ans(m) === 'y' ? 'check' : ans(m) === 'n' ? 'close' : 'hourglass', 12)}<span>${esc(m.name || '')}</span><small>${esc(READY.state(ans(m), !m.ans && done))}</small></li>`).join('');
+  return `<div class="rd-head">${icon('users', 14)}<b>${esc(READY.title(v.by_name))}</b><span class="rd-left">${done ? esc(READY.result(ok, v.members.length)) : esc(READY.left(left))}</span></div><ul class="rd-list">${rows}</ul>`
+    + (!done && mine && !mine.ans ? `<div class="rd-btns"><button type="button" class="btn small primary" data-readyans="1">확인</button><button type="button" class="btn small" data-readyans="0">대기</button></div>` : '');
+}
+function paintReady() {
+  const boxes = $$('[data-ready]', panel); let live = false;
+  for (const b of boxes) { const id = Number(b.dataset.ready); if (!readyCache.has(id)) fetchReady(id); else { b.innerHTML = readyBox(id); const v = readyCache.get(id); if (!v.done && new Date(v.until) > Date.now()) live = true; } }
+  clearTimeout(readyTimer); if (live) readyTimer = setTimeout(paintReady, 1000);
+}
+async function fetchReady(id) {
+  if (!id || readyWait.has(id)) return; readyWait.add(id);
+  try { const v = await rpc('world_ready_view', { p_id: id }); if (v) readyCache.set(id, v); } catch {} finally { readyWait.delete(id); }
+  paintReady();
+}
+function onReady(id) { if (id) { readyCache.delete(Number(id)); fetchReady(Number(id)); } }
+async function readyCmd(kind, form) {
+  try {
+    if (kind === 'start') { const r = await rpc('world_ready_start'); if (tab !== 'party') switchTab('party'); else await loadParty(); if (r?.id) onReady(r.id); }
+    else { const r = await rpc('world_ready_answer', { p_ok: kind === 'yes' }); if (r?.id) onReady(r.id); toast(kind === 'yes' ? READY.saidYes : READY.saidNo); }
+    form.text.value = ''; try { sessionStorage.removeItem('yh-chat-draft'); } catch {} form._fit?.(); cmdHint(form); ilSuggest(form);
+  } catch (e) { toast(friendlyError(e), 'error'); }
+}
+const msgText = r => readyOf(r) ? `<div class="ready-box" data-ready="${readyOf(r)}">${readyBox(readyOf(r))}</div>` : hasMark(r, 'dice') ? `<p class="dice-roll">${icon('dice', 14)}<span>${esc(String(r.text || '').replace(/\s*\d+$/, ''))}</span><b>${esc((/(\d+)$/.exec(r.text || '') || [])[1] || '')}</b></p>` : `<p>${richText(r.text)}</p>`;
 const YOHWA_MARK = '<em class="yohwa-mark" title="요괴화 — 요괴의 힘이 몸을 차지한 채 한 시간을 버티는 중입니다">요괴화</em>';
 function msgRow(r, prev) {
   if (r.sys) return `<li class="chat-notice sys${r.up ? ' up' : r.sys.cls ? ' ' + r.sys.cls : ''}">${icon(r.up ? 'check' : r.sys.icon, 12)}<span>${richText(r.text)}</span><time>${r.at ? fmt.time(r.at) : ''}</time></li>`;
@@ -568,6 +602,8 @@ async function send(e) {
   const form = e.target, text = form.text.value.trim();
   if (!text) return;
   const btn = form.querySelector('button[type=submit]'); if (btn.disabled) return;
+  const rcmd = /^\/(준비확인|확인|ㅇㅇ|대기|ㄴㄴ)$/.exec(text);
+  if (rcmd) { await readyCmd(rcmd[1] === '준비확인' ? 'start' : rcmd[1] === '확인' || rcmd[1] === 'ㅇㅇ' ? 'yes' : 'no', form); return; }
   const icmd = /^\/아이템(?:\s+검색)?(?:\s+([\s\S]*))?$/.exec(text);
   if (icmd) { await itemCommand(String(icmd[1] || '').trim().replace(/^"|"$/g, '')); form.text.value = ''; try { sessionStorage.removeItem('yh-chat-draft'); } catch {} form._fit?.(); cmdHint(form); ilSuggest(form); return; }
   const dice = diceOf(text);
