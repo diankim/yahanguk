@@ -5,7 +5,7 @@ import { pickRows, openItemPick, bundleChips } from './views/itempick.js';
 import { loadLocks } from './views/item.js';
 import { playDialogue } from './factionquest.js';
 import { NPC_LOOKS, NPC_DESIGNS } from './housing/npcs.js';
-import { avatarImage, registerDesigns } from './housing/avatarsprite.js';
+import { avatarImage, registerDesigns, AV, accOf, ACCS } from './housing/avatarsprite.js';
 import { KIN } from './rules.js';
 import { helpQ } from './tips.js';
 import { kinTokenSvg } from './kintoken.js';
@@ -16,6 +16,53 @@ export function kinLook(npc) {
   return NPC_LOOKS[npc] || null;
 }
 const bondAgain = () => import('./bond.js').then(m => m.loadBond(true)).catch(() => {});
+
+const DRESS = ['top', 'bottom', 'acc', 'acc2', 'acc3'];
+export function kinLookOf(k) {
+  const base = kinLook(k?.npc); if (!base) return null;
+  const d = k?.dress?.look; if (!d) return base;
+  if (k.dress.designs) registerDesigns(k.dress.designs);
+  const l = { ...base };
+  for (const s of ['top', 'bottom']) if (d[s]) { l[s] = d[s]; if (d[s + '_d']) l[s + '_d'] = d[s + '_d']; else delete l[s + '_d']; }
+  for (const s of ACCS) if (s in d) { if (d[s]) l[s] = d[s]; else delete l[s]; }
+  return l;
+}
+export const kinFaceOf = (k, scale = 2) => { const l = kinLookOf(k); return l ? avatarImage(l, { scale, crop: [2, 0, 26, 26] }) : ''; };
+export async function openKinDress(k, after) {
+  const snap = await load('world_avatar_get', undefined, { maxAge: 600000 });
+  registerDesigns(snap.designs || {});
+  const owned = snap.owned || [], cur = { ...(k.dress?.look || {}) };
+  const nm = (s, v) => (s.startsWith('acc') ? accOf(v) : AV[s]?.[v])?.name || v;
+  const choice = {};
+  for (const s of DRESS) choice[s] = !(s in cur) ? '' : (s === 'top' || s === 'bottom') && cur[s + '_d'] ? 'd:' + cur[s + '_d'] : s.startsWith('acc') && !cur[s] ? '-' : cur[s] ? 'k:' + cur[s] : '';
+  const optsOf = s => {
+    const t = s.startsWith('acc') ? 'acc' : s;
+    const keys = owned.filter(x => x.startsWith(t + ':') && !x.includes('@')).map(x => x.slice(t.length + 1));
+    const ds = t === 'acc' ? [] : owned.filter(x => x.startsWith(t + ':@')).map(x => x.split('@')[1]).filter(id => snap.designs?.[id]?.base);
+    return [['', KIN.dressKeep], ...(t === 'acc' ? [['-', KIN.dressNone]] : []), ...keys.map(v => ['k:' + v, nm(t, v)]), ...ds.map(id => ['d:' + id, `${snap.designs[id].title || '내 도안'} (${KIN.dressDesign})`])];
+  };
+  const lookNow = () => {
+    const d = {};
+    for (const s of DRESS) { const c = choice[s]; if (!c) continue; if (c === '-') d[s] = ''; else if (c.startsWith('d:')) { const id = c.slice(2); d[s] = snap.designs?.[id]?.base; d[s + '_d'] = Number(id); } else d[s] = c.slice(2); }
+    return d;
+  };
+  const m = openModal({ title: KIN.dressTitle(k.name), body: `<div class="kin-dress">
+      <div class="kd-pic"></div>
+      <div class="kd-rows">${DRESS.map(s => `<label><span>${esc(KIN.dressSlot[s])}</span><select data-kd="${s}">${optsOf(s).map(([v, n]) => `<option value="${esc(v)}"${choice[s] === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`).join('')}</div>
+      <p class="muted small">${esc(KIN.dressTip)}</p>
+      <div class="btn-row"><button type="button" class="btn small" data-kd-reset>${esc(KIN.dressReset)}</button><button type="button" class="btn primary small" data-kd-save>${esc(KIN.dressSave)}</button></div>
+    </div>` });
+  const pic = () => { $('.kd-pic', m).innerHTML = `<img src="${kinLookOf({ npc: k.npc, dress: { look: lookNow() } }) ? avatarImage(kinLookOf({ npc: k.npc, dress: { look: lookNow() } }), { scale: 4 }) : ''}" alt="">`; };
+  pic();
+  $$('[data-kd]', m).forEach(sel => sel.addEventListener('change', () => { choice[sel.dataset.kd] = sel.value; pic(); }));
+  const save = (b, d) => guard(b, async () => {
+    const r = await rpc('world_kin_dress', { p_dress: d });
+    k.dress = r.dress ? { look: r.dress, designs: Object.fromEntries(Object.entries(snap.designs || {}).filter(([id]) => [r.dress.top_d, r.dress.bottom_d].map(String).includes(id))) } : null;
+    closeModal(); after?.(); return r;
+  });
+  $('[data-kd-save]', m).addEventListener('click', e => save(e.currentTarget, lookNow()));
+  $('[data-kd-reset]', m).addEventListener('click', e => save(e.currentTarget, {}));
+}
 export const kinFace = (npc, scale = 2) => { const l = kinLook(npc); return l ? avatarImage(l, { scale, crop: [2, 0, 26, 26] }) : ''; };
 
 export function playKin(name, ...talks) {

@@ -17,7 +17,7 @@ import { helpQ, helpLine } from '../tips.js';
 import { openDesignReport, wornDesigns } from './outfitdesign.js';
 import { reportFlag, pickReport } from '../reportflag.js';
 import { registerFurns } from '../housing/furndef.js';
-import { kinLook, kinFace, kinTalk, kinGreet, kinWear, kinRoom, kinGift } from '../kin.js';
+import { kinLook, kinLookOf, kinFaceOf, kinTalk, kinGreet, kinWear, kinRoom, kinGift, openKinDress } from '../kin.js';
 import { KIN } from '../rules.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { loadBond } from '../bond.js';
@@ -458,16 +458,17 @@ function kinBar(k) {
   const who = k.mine ? '내 백년지기' : `${k.owner === snap.owner_id ? snap.owner_name : snap.mate_name || '정인'}의 백년지기`;
   const on = k.mine && k.wear && k.fx_until && new Date(k.fx_until) > new Date();
   const move = k.mine && roamOk().length > 1 ? `${away && !roam ? `<button class="btn small" data-kinroom="${o}" title="지금 보는 방으로 데려오기">부르기</button>` : ''}${roamBtn('kin', (k.rooms || []).length)}` : '';
-  const btns = k.mine ? `${move}<button class="btn small primary" data-kin="talk" data-ko="${o}" ${k.left > 0 ? '' : 'disabled'} title="말 걸기">말</button><button class="btn small" data-kin="gift" data-ko="${o}" ${k.gift ? '' : 'disabled'} title="${esc(k.gift ? KIN.giftTip(k.name, k.line_name, k.npc) : '오늘은 이미 선물했습니다')}">선물</button><button class="btn small" data-kin="wear" data-ko="${o}">${k.wear ? '벗기' : '차기'}</button>`
+  const btns = k.mine ? `${move}<button class="btn small primary" data-kin="talk" data-ko="${o}" ${k.left > 0 ? '' : 'disabled'} title="말 걸기">말</button><button class="btn small" data-kin="gift" data-ko="${o}" ${k.gift ? '' : 'disabled'} title="${esc(k.gift ? KIN.giftTip(k.name, k.line_name, k.npc) : '오늘은 이미 선물했습니다')}">선물</button><button class="btn small" data-kin="dress" data-ko="${o}" title="${esc(KIN.dressBtnTip)}">옷</button><button class="btn small" data-kin="wear" data-ko="${o}">${k.wear ? '벗기' : '차기'}</button>`
     : `<button class="btn small" data-kin="greet" data-ko="${o}">인사</button>`;
   const info = [!k.mine ? `${kinTokenSvg(k.npc, 14)}${esc(k.token)}` : '', away && !roam ? `${esc(away)}에 있음` : '', roam ? `${k.rooms.length}곳 오감` : '', k.mine ? `${kinTokenSvg(k.npc, 14)}정표 「${esc(k.token)}」 ${k.wear ? '차는 중' : '벗어 둠'} · ${esc(KIN.left(Math.max(0, k.left || 0)))}${on ? ' · <span class="ok">회복 +5%·침식 −5%</span>' : ''}` : ''].filter(Boolean).join(' · ');
-  return barHtml('hs-kinbar', `<img src="${kinFace(k.npc, 1)}" alt="">`, `<small class="muted">${esc(who)}</small> <b>${esc(k.name)}</b>${k.mine ? helpQ(KIN.tip(), '백년지기 안내') : ''}`, info, btns);
+  return barHtml('hs-kinbar', `<img src="${kinFaceOf(k, 1)}" alt="">`, `<small class="muted">${esc(who)}</small> <b>${esc(k.name)}</b>${k.mine ? helpQ(KIN.tip(), '백년지기 안내') : ''}`, info, btns);
 }
 async function kinAct(b, what, o) {
   const k = findKin(o); if (!k) return;
   if (what === 'greet') return guard(b, () => kinGreet(k));
   if (what === 'talk') return guard(b, () => kinTalk(k, r => { k.left = r.left; if (r.fx_until) k.fx_until = r.fx_until; rowsOrDraw(); }));
   if (what === 'gift') return kinGift(k, () => { k.gift = false; rowsOrDraw(); });
+  if (what === 'dress') return openKinDress(k, () => { setupFolks(); rowsOrDraw(); paint(); });
   if (what === 'wear') return guard(b, () => kinWear(k, !k.wear, r => { k.wear = r.wear; rowsOrDraw(); }));
 }
 async function masilGift(b, g) {
@@ -1290,7 +1291,7 @@ function roamTick() {
   for (const m of folks) if (ids.has(m.id) && !lookHere) leave(m);
   if (lookHere && door) for (const a of snap.avatars || []) if (!folks.some(m => m.id === a.id)) folks.push({ id: a.id, name: a.name, look: { ...(a.look || {}) }, job: a.job, x: door[0], y: door[1], path: [], wait: 6, flip: false, f: 0, walking: false });
   for (const m of folks) if (m.kin && kinRoomOf(m.kin) !== cur) leave(m);
-  if (door) for (const k of houseKin()) if (kinRoomOf(k) === cur && !folks.some(m => m.id === 'kin:' + k.owner)) folks.push({ id: 'kin:' + k.owner, kin: k, name: k.name, look: kinLook(k.npc), x: door[0], y: door[1], path: [], wait: 6, flip: false, f: 0, walking: false });
+  if (door) for (const k of houseKin()) if (kinRoomOf(k) === cur && !folks.some(m => m.id === 'kin:' + k.owner)) folks.push({ id: 'kin:' + k.owner, kin: k, name: k.name, look: kinLookOf(k), x: door[0], y: door[1], path: [], wait: 6, flip: false, f: 0, walking: false });
   if (!editing) refreshRows();
   loop(); roamSched();
 }
@@ -1319,7 +1320,7 @@ function setupFolks() {
   for (const k of kins) {
     const free = freeTiles(w, taken); if (!free.length) break;
     const [x, y] = free[Math.floor(Math.random() * free.length)]; taken.push([x, y]);
-    folks.push({ id: 'kin:' + k.owner, kin: k, name: k.name, look: kinLook(k.npc), x, y, path: [], wait: 8 + Math.random() * 20, flip: Math.random() < .5, f: Math.floor(Math.random() * 40), walking: false });
+    folks.push({ id: 'kin:' + k.owner, kin: k, name: k.name, look: kinLookOf(k), x, y, path: [], wait: 8 + Math.random() * 20, flip: Math.random() < .5, f: Math.floor(Math.random() * 40), walking: false });
   }
   for (const a of list) {
     const free = freeTiles(w, taken); if (!free.length) break;
