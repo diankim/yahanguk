@@ -72,7 +72,8 @@ begin
 end $f$;
 
 update public.world_patch_notes set body = body || $N$
-- [백년지기] 별채에서 내 백년지기에게 옷을 입힐 수 있습니다. 내 옷장의 옷·장신구와 지어 둔 내 도안 옷을 고를 수 있고, 머리와 얼굴은 그대로이며 별채에 오는 사람에게도 같은 모습으로 보입니다. 백년지기를 끊으면 원래 옷으로 돌아갑니다.$N$
+- [백년지기] 별채에서 내 백년지기에게 옷을 입힐 수 있습니다. 내 옷장의 옷·장신구와 지어 둔 내 도안 옷을 고를 수 있고, 머리와 얼굴은 그대로이며 별채에 오는 사람에게도 같은 모습으로 보입니다. 백년지기를 끊으면 원래 옷으로 돌아갑니다.
+- [접속] 서버가 잠깐 준비하는 순간에 누른 행동이 실패로 뜨던 것을, 조금 기다렸다 한 번 더 보내도록 고쳤습니다.$N$
  where note_id = '5.0.0' and position('백년지기에게 옷을 입힐' in body) = 0;
 do $$ begin if not exists (select 1 from public.world_patch_notes where note_id = '5.0.0' and position('백년지기에게 옷을 입힐' in body) > 0) then raise exception 'note'; end if; end $$;
 update public.world_app_meta set value = '20261228070000' where key = 'db_version';
