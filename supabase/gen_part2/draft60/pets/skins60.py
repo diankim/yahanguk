@@ -1770,70 +1770,76 @@ S('ah_sapphire_bead_snake', 'ug_bead_snake', '바구니 춤 뱀',
 ..BbBbBbBbBbBb..
 ...bBbBbBbBbB...'''))
 
-P = {'a': '#fff4f9', 'b': '#e890b8', 'n': '#c8608e', 'P': '#fcd0e4', 'Q': '#ec86b6', 'Y': '#f6dc70', 'p': '#ff8cb4', 'e': '#5a2a4a', 'i': '#ffffff'}
+P = {'a': '#fde6f0', 'b': '#f2b4d0', 'c': '#f6c2da', 'P': '#fcd6e8', 'Q': '#e27cae', 'n': '#a8486e', 'p': '#ff7eae', 'e': '#3e1c38', 'i': '#ffffff'}
+MANTIS_HEAD = '''
+..............n.....n....
+...............n...n.....
+................n.n......
+..............caaaaac....
+.............cieaaaiec...
+.............ceeaaaeec...
+..............paaaaap....
+...............aaaaa.....
+................ana......'''
+MANTIS_ADULT = F(P, noline='n', idle=MANTIS_HEAD + '''
+...............b....QQQ..
+..............bb...QPPQ..
+..............b...QPP.Q..
+.............bb..QP...Q..
+..Q..........bbQQQ....n..
+.QPa........bbb......nn..
+..aaa.....bbbb...........
+...aaaaaaabbbb...........
+....baaaaabbb............
+.....bbbbnn.nn...........
+.......PP.n.n.PP.........
+......n..n..n...n........
+.....n...n...n...n.......''', tail='''
+.....bbbbnn.nn...........
+......PP.n..n..PP........
+.....n...n...n...n.......
+....n...n.....n...n......''', sleep=MANTIS_HEAD.replace('cieaaaiec', 'ckkaaakkc').replace('.............ceeaaaeec...\n', '').rstrip('\n').rsplit('\n', 1)[0] + '''
+.Q.............baaa..QQQ.
+QPa...........bb...QPPQ..
+.aaa.........bb..QQPP.Q..
+..aaaaaaaabbbbbQQ.....n..
+...baaaaabbbbbb......nn..
+....bbbbbbbbbb...........
+....PPn.nn.n.PP..........''')
+MANTIS_BHEAD = '''
+...........n.....n...
+............n...n....
+.............n.n.....
+...........caaaaac...
+..........cieaaaiec..
+..........ceeaaaeec..
+...........paaaaap...
+............aaaaa....
+.............ana.....'''
+MANTIS_BABY = F(P, noline='n', idle=MANTIS_BHEAD + '''
+............b...QQQ..
+...........bb..QPPQ..
+.Q.........b..QP..Q..
+QPa.......bbQQQ...n..
+.aaa....bbbb.....nn..
+..aaaaaabbbb.........
+...baaaabbb..........
+....bbbnn.nn.........
+.....PP.n.n.PP.......
+....n..n...n..n......''', tail='''
+....bbbnn.nn.........
+....PP..n.n..PP......
+...n...n...n...n.....''', sleep=MANTIS_BHEAD.replace('cieaaaiec', 'ckkaaakkc').replace('..........ceeaaaeec..\n', '').rstrip('\n').rsplit('\n', 1)[0] + '''
+.Q..........baa..QQQ.
+QPa........bb..QPPQ..
+.aaaaaaabbbbbQQP..Q..
+..baaaabbbbb......n..
+...bbbbbbbbb.....nn..
+...PPn.nn.n.PP.......''')
 S('ah_orchid_mantis', 'mantis', '난초 사마귀',
-  '해 멈춘 아랫마을 난초 화분에 숨어 살던 사마귀입니다. 다리마다 꽃잎 같은 넓적한 잎이 돋고 배가 꽃송이처럼 동그랗게 말려 올라가서, 가만히 있으면 진짜 난초꽃인 줄 압니다.',
+  '해 멈춘 아랫마을 난초 화분에 숨어 살던 꼬마 사마귀입니다. 세모난 머리에 동그란 눈이 양옆으로 볼록 솟았고, 앞발 낫을 가지런히 접어 들고 절하듯 서 있습니다. 몸빛이 연분홍이고 다리 마디마다 꽃잎 같은 잎이 돋았으며 꽁지 끝이 살짝 들려 있어서, 가만히 있으면 진짜 난초꽃인 줄 압니다.',
   'tally:해 멈춘 아랫마을 채집 200번',
-  F(P, noline='n', idle='''
-.........n.....n
-..........n...n.
-..QQ.....aaaaaaa
-.QPPQ....aieaiea
-QPPPPQ...aeeaeea
-QPaaPPQ..apaaapa
-QPaYaPQ...aaaaa.
-.QPaaPPQ...aaa..
-..QPaaaaaaaaa...
-...QQaaaaaaQPPQ.
-..QPPQaaaaQPPPPQ
-.QPPPPQQPPQ.QQQ.
-..QQQb.QQQ..b.b.
-....b...b...b.b.''', tail='''
-..QPPQaaaaQPPPPQ
-.QPPPPQQPPQ.QQQ.
-..QQQ.bQQQ.b..b.
-.....b...b.b..b.''', sleep='''
-..QQ............
-.QPPQ...........
-QPPPPQ...n.....n
-QPaaPPQ...aaaaaa
-QPaYaPQ..aaaaaaa
-.QPaaPPQ.akkakka
-..QPaaaaaapaaapa
-..QPPQaaaQPPPPQ.
-.QPPPPQQPPQQQQQ.'''),
-  F(P, noline='n', idle='''
-............n......n
-.............n....n.
-..QQQ.........n..n..
-.QPPPQ.......aaaaaaa
-QPPPPPQ......aaaaaaa
-QPPaaPPQ.....aieaiea
-QPaaYaPQ.....aeeaeea
-QPaYYaPPQ....apaaapa
-.QPaaaPPQ.....aaaaa.
-..QPaaaaPQ.....aaa..
-...QPaaaaaaaaaaaa...
-....QQaaaaaaaaaQPPQ.
-...QPPQaaaaaaaQPPPPQ
-..QPPPPQ.QPPQ.QPPQQ.
-.QPPPPPQQPPPPQ.QQ...
-..QQQQb..QQQb..b.b..
-.....b.....b...b.b..''', tail='''
-..QPPPPQ.QPPQ.QPPQQ.
-.QPPPPPQQPPPPQ.QQ...
-..QQQQ.b.QQQ.b.b..b.
-......b.....b..b..b.''', sleep='''
-..QQQ...............
-.QPPPQ..............
-QPPPPPQ.............
-QPPaaPPQ.....n.....n
-QPaaYaPQ......aaaaaa
-QPaYYaPPQ....aaaaaaa
-.QPaaaPPQ....akkakka
-..QPaaaaaaaaaapaaapa
-..QPPPQaaaaaQPPPPPQ.
-.QPPPPPQQPPPQQQQQQ..'''))
+  MANTIS_BABY, MANTIS_ADULT)
 
 P = {'a': '#c06c40', 'B': '#4a7ad0', 'd': '#f0e8d0', 'K': '#3a62b0', 'H': '#d8b46a', 'W': '#ffffff', 'n': '#4a2a1c', 'p': '#f3a0a0', **EYE}
 S('ah_iron_ant', 'ug_ledger_ant', '보부상 개미',
