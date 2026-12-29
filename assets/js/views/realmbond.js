@@ -120,10 +120,10 @@ function donate(m, v) {
     const amt = val / rate;
     return { val, n, amt, gain: Math.min(amt, v.room), over: amt - top / rate >= v.room };
   };
-  const sumText = (c, lead = true) => c.n ? `${lead ? `${fmt.num(c.n)}개 · ` : ''}시세 ${fmt.num(c.val)}전 → 인연도 <b>+${num(c.gain)}</b>${c.over ? ` <span class="warn">(오늘 더 쌓을 수 있는 몫 ${num(v.room)}을 크게 넘습니다 — 수량을 줄이세요)</span>` : c.amt > v.room ? ` <span class="muted">(넘는 몫은 쌓이지 않음)</span>` : ''}` : '';
+  const sumText = (c, lead = true) => c.n ? `${lead ? `${fmt.num(c.n)}개 · ` : ''}시세 ${fmt.num(c.val)}전 → 인연도 <b>+${num(c.gain)}</b>${c.over ? ` <span class="muted">(${esc(RB.donateTrim(num(v.room)))})</span>` : c.amt > v.room ? ` <span class="muted">(넘는 몫은 쌓이지 않음)</span>` : ''}` : '';
   const c = calc(picks), sum = $('#rb-don-sum', box), btn = $('#rb-donate', box);
   if (sum) sum.innerHTML = sumText(c);
-  if (btn) btn.disabled = !c.n || c.over || !v.at_hub;
+  if (btn) btn.disabled = !c.n || !v.at_hub;
   $('#rb-pick', box)?.addEventListener('click', () => openItemPick({ title: `${v.name}에 넘길 특산 재료`, rows, many: true, picked: picks, okText: '이대로 담기',
     sumText: sel => { const x = calc(sel); return x.n ? ` · ${sumText(x, false)}` : ''; }, onDone: p => { picks = p; draw(m, v); } }));
   $$('[data-rb-rm]', box).forEach(b => b.onclick = e => { e.preventDefault(); delete picks[b.getAttribute('data-rb-rm')]; draw(m, v); });
@@ -135,7 +135,7 @@ function donate(m, v) {
     const r = await guard(btn, () => act('world_realm_bond_donate', { p_items: Object.fromEntries(chosen) }));
     if (r?.ok) {
       picks = {};
-      for (const [id, q] of chosen) { const x = (v.specials || []).find(y => y.item_id === id); if (x) x.have = Math.max(0, x.have - q); }
+      for (const [id, q] of chosen) { const x = (v.specials || []).find(y => y.item_id === id); if (x) x.have = Math.max(0, x.have - (q - (r.left?.[id] || 0))); }
       patch(m, v, r);
     }
   };
