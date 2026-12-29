@@ -5558,6 +5558,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .kin-dress .lk-wrap { margin: 0; }
 .kin-dress .kd-keep { position: absolute; left: 2px; right: 2px; bottom: 2px; top: auto; width: auto; height: auto; display: block; color: var(--text); border-radius: 4px; font-style: normal; font-size: calc(10.5px * var(--fz, 1)); text-align: center; background: var(--surface); border-radius: 4px; }
 .kin-dress .lk-opt { position: relative; }
+.chat-list li.msg > .ready-box { grid-column: 2; }
 .ready-box { margin-top: 2px; padding: 8px 10px; border: var(--bw) solid var(--accent); border-radius: var(--r, 8px); background: var(--surface); display: grid; gap: 6px; max-width: 360px; }
 .ready-box .rd-head { display: flex; align-items: center; gap: 6px; }
 .ready-box .rd-left { margin-left: auto; color: var(--muted); font-size: calc(12px * var(--fz, 1)); }
