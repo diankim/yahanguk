@@ -37,7 +37,7 @@ SKIN_RULES = {
     'ah_sand_snowman': (E('explore', 100, env_weather='snow'), '설한 날씨에 탐색 100번'),
     'ah_sapphire_wolf': (E('battle_fled', 100, sneak=True), '기척 숨기기 성공 100번'),
     'ah_ninewater_tadpole': (ER('fish', 300, AH), '아홉물굽이 낚시터에서 낚시 300번'),
-    'ah_blue_mandarin': ({'by': 'side', 'q': []}, SIDE_TBD + ' · 물레터'),
+    'ah_blue_mandarin': ({'by': 'gap', 'need': 'side_quest'}, SIDE_TBD + ' · 물레터'),
     'ah_goldline_penguin': ({'by': 'shop'}, UG_SRC),
     'ah_ebony_doll': ({'by': 'craft', 'tier': 11, 'cats': ['tool'], 'n': 1}, '11단계 생활 도구를 처음 만들기'),
     'ah_twofold_jangseung': ({'by': 'gap', 'need': 'twin_summon'}, '쌍둥이섬 소환작을 처음 쓰러뜨리기'),
@@ -49,8 +49,8 @@ SKIN_RULES = {
     'ah_lotuslamp_butterfly': ({'by': 'shop'}, UG_SRC),
     'ah_tea_egg_ghost': (E('craft', 300, line='cooking'), '요리 300번'),
     'ah_sunhalo_spirit': (EP('explore', 300, 'dawn'), '해돋이에 탐색 300번'),
-    'ah_lotuscrown_wisp': ({'by': 'side', 'q': []}, SIDE_TBD + ' · 뿌리물 굽이'),
-    'ah_blue_dokkaebi': ({'by': 'side', 'q': []}, SIDE_TBD + ' · 물빠짐 여울'),
+    'ah_lotuscrown_wisp': ({'by': 'gap', 'need': 'side_quest'}, SIDE_TBD + ' · 뿌리물 굽이'),
+    'ah_blue_dokkaebi': ({'by': 'gap', 'need': 'side_quest'}, SIDE_TBD + ' · 물빠짐 여울'),
     'ah_sand_mirage': ({'by': 'gap', 'need': 'gather_region', 'rule': ER('gather', 200, ['rb_ashdyke'])}, '재받이 담 채집 200번'),
     'ah_water_hanji': ({'by': 'shop'}, UG_SRC),
     'ah_white_samjogo': ({'by': 'gap', 'need': 'twin_shop'}, '쌍둥이섬 소환작 교환'),
@@ -71,6 +71,7 @@ SKIN_RULES = {
     'ah_snow_mammoth': (ER('fish', 100, ['ah_mill']), '물레터 낚시 100번'),
 }
 GAP_NOTE = {
+    'side_quest': '6.0 보조 퀘스트 id가 아직 없음 — by side, q에 그 땅 보조 퀘스트를 모두 넣으면 엔진 손질 없음(빈 q는 셈 0 = 바로 열림이라 넣지 않음)',
     'feast_port': '나눔 잔칫상 셈(feast_full)이 항구를 가리지 않음 — 항구별 셈 키를 더하거나 「잔칫상 10번」으로',
     'twin_summon': '쌍둥이섬 소환작 처치 기록 — 섬 엔진(gen_60/island)의 처치 기록에 by 갈래 하나',
     'twin_shop': '쌍둥이섬 교환 — 섬 교환 물품(by shop)으로 두면 엔진 손질 없음',

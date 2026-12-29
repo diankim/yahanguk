@@ -54,7 +54,8 @@ for s in SKINS:
     if rule['by'] == 'gap':
         gaps[rule['need']] += 1
         if rule['need'] not in D.GAP_NOTE: errors.append(f'gap 설명 없음 {rule["need"]}')
-    if rule['by'] == 'side' and not rule.get('q'): warns.append(f'무늬 {s["key"]}: 보조 퀘스트 id 미정(6.0 보조 퀘스트가 생기면 채움)')
+    if rule['by'] in ('side', 'quest') and not rule.get('q'): errors.append(f'무늬 {s["key"]}: q가 비면 셈이 0이라 바로 열림')
+    if rule['by'] == 'guard' and not rule.get('regs'): errors.append(f'무늬 {s["key"]}: guard에 regs 없음')
     if rule['by'] == 'ev':
         for r in rule['rules']:
             ev_rules.append(r)
