@@ -103,17 +103,17 @@ function caption(j, k, o) {
   $('#brush').textContent = b.brush;
   $('#whojob').textContent = b.name;
 }
-function shake(o) {
-  const f = $('#foe'), cls = o.crit ? 'shake-big' : 'shake';
-  f.classList.remove('shake', 'shake-big'); void f.offsetWidth;
-  f.style.animationDelay = `${o.hit || 90}ms`; f.classList.add(cls);
+function shake(o, k) {
+  const f = $('#foe'), pic = $('#bt-pic'), svg = $('#bt-pic > svg'), big = o.crit || k === 'skill', cls = big ? 'shake-big' : 'shake', mh = big ? 'mon-hit-big' : 'mon-hit';
+  f.classList.remove('shake', 'shake-big', 'hit-flash'); pic.classList.remove('mon-hit', 'mon-hit-big'); void f.offsetWidth;
+  const d = `${o.hit || 90}ms`; f.style.animationDelay = d; svg.style.animationDelay = d; f.classList.add(cls); pic.classList.add(mh);
 }
 window.play = (j, k, o = {}) => {
   job = j; kind = k;
   $('#fxl').innerHTML = '';
   caption(j, k, o);
   jobFx2($('#fxl'), j, k, { ...o, foe: $('#bt-pic > svg'), box: $('#foe'), me: $('#me'), keep: !!o.keep });
-  if (!o.noShake) shake(o);
+  if (!o.noShake) shake(o, k);
 };
 window.old = () => { $('#fxl').innerHTML = ''; inkFx($('#foe-float'), 'slash'); };
 jobs.addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b) return; job = b.dataset.j; [...jobs.children].forEach(x => x.classList.toggle('on', x === b)); play(job, kind, opts()); });
