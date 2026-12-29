@@ -357,10 +357,15 @@ select i.item_id || '_hq', i.item_name || ' (우수)', i.category, i.tier, i.rar
   from public.world_item_catalog i where i.item_id = any(array[{', '.join(T(p['id']) for p in plan)}]) and exists (select 1 from public.world_crafting_recipes r where r.output_item = i.item_id) on conflict (item_id) do nothing;""")
 w("set local yh.hq_sync = 'on';")
 
-for fn, body in (('a_jobs.sql', a), ('b_skills.sql', b), ('c_coop.sql', c), ('d_weapons.sql', dw)):
+import devices60 as DV
+DEV_R = DV.rules()
+DEV_P = DV.patches(DEV_R)
+ev = DV.helpers(DEV_R) + [DV.yh_fix_sql(f, p) for f, p in DEV_P] + DV.grants()
+open(os.path.join(OUT, 'e_check.sql'), 'w').write(DV.check_sql(DEV_P) + '\n')
+for fn, body in (('a_jobs.sql', a), ('b_skills.sql', b), ('c_coop.sql', c), ('d_weapons.sql', dw), ('e_device.sql', ev)):
     open(os.path.join(OUT, fn), 'w').write('\n'.join(body) + '\n')
 open(os.path.join(OUT, '0_head.sql'), 'w').write(HEAD)
-open(os.path.join(OUT, 'all_jobs60.sql'), 'w').write(HEAD + '\n'.join('\n'.join(x) for x in (a, b, c, dw)) + '\n')
+open(os.path.join(OUT, 'all_jobs60.sql'), 'w').write(HEAD + '\n'.join('\n'.join(x) for x in (a, b, c, dw, ev)) + '\n')
 
 def gale_sim(c, dev, runs=4000, seed=7):
     import random
