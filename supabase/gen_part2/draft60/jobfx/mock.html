@@ -215,7 +215,7 @@ if (q.has('sheet')) {
   <div class="ctl" id="jobs">${JOBS.map(([k, n]) => `<button class="jb-${k}${k === cur ? ' on' : ''}" data-j="${k}"><span class="dot"></span>${n}</button>`).join('')}</div>
   <div class="ctl"><button data-a="atk">공격</button><button data-a="skill">기술</button><label><input type="checkbox" id="crit"> 치명타</label><label><input type="checkbox" id="burst"> 몰아치기</label><label><input type="checkbox" id="faint"> 다른 사람</label><label><input type="checkbox" id="quick"> 빠른 차례</label><label>겹 <input type="range" id="n" min="0" max="5" value="0"> <span id="nv">0</span></label><button data-a="loop">연타 5번</button></div>
   ${stageHtml('')}
-  <p class="note">겹: 여명 창객은 창끝 기세(끝 고리 수), 무도승은 질풍보 — 겹마다 바람 선이 늘고 연출이 짧아짐(÷ (1 + 0.14 × 겹)), 세 겹부터 잔상, 「빠른 차례」면 한 번 더 이어 침. 도화가는 번짐 겹(요괴 둘레 먹 얼룩 수). 「연타 5번」은 무도승이면 겹을 0→4로 올리며 차례 사이가 짧아집니다.</p>`;
+  <p class="note">겹: 여명 창객은 창끝 기세(끝 고리 수), 무도승은 질풍걸음 — 겹마다 바람 선이 늘고 연출이 짧아짐(÷ (1 + 0.14 × 겹)), 세 겹부터 잔상, 「빠른 차례」면 한 번 더 이어 침. 도화가는 번짐 겹(요괴 둘레 먹 얼룩 수). 「연타 5번」은 무도승이면 겹을 0→4로 올리며 차례 사이가 짧아집니다.</p>`;
   const st = app.querySelector('.stage');
   const opt = () => ({ crit: app.querySelector('#crit').checked, burst: app.querySelector('#burst').checked, faint: app.querySelector('#faint').checked, quick: app.querySelector('#quick').checked, n: +app.querySelector('#n').value });
   app.querySelector('#n').oninput = e => { app.querySelector('#nv').textContent = e.target.value; };
