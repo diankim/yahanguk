@@ -45,7 +45,7 @@ TABLE = [
 def sql():
     out = []
     cases = ''.join(f"\n    when '{k}' then '{json.dumps(v)}'" for k, v in SOLO.items())
-    out.append(f"select pg_temp.yh_fix('world_solo_aid', array[$q$\n    else '{{}}' end::jsonb$q$, $q${cases}\n    else '{{}}' end::jsonb$q$]);")
+    out.append(f"select pg_temp.yh_fix('world_solo_aid(text)', array[$q$\n    else '{{}}' end::jsonb$q$, $q${cases}\n    else '{{}}' end::jsonb$q$]);")
     out.append(f"select pg_temp.yh_rules('public.world_contrib_rules()'::regprocedure, jsonb_set(public.world_contrib_rules(), '{{job_mul}}', (public.world_contrib_rules() -> 'job_mul') || '{json.dumps(JOB_MUL)}'::jsonb));")
     out.append(f"select pg_temp.yh_rules('public.world_tourney_rules()'::regprocedure, jsonb_set(public.world_tourney_rules(), '{{job}}', (public.world_tourney_rules() -> 'job') || '{json.dumps(DUEL)}'::jsonb));")
     out.append(f"select pg_temp.yh_rules('public.world_boss_rules()'::regprocedure, jsonb_set(public.world_boss_rules(), '{{mukjeok,solo}}', (public.world_boss_rules() -> 'mukjeok' -> 'solo') || '{json.dumps(MK_SOLO, ensure_ascii=False)}'::jsonb));")
