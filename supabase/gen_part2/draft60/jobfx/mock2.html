@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6.0 직업별 공격 이펙트 시안 v4 — 먹 붓</title>
+<link rel="stylesheet" href="/assets/app.css">
+<script type="importmap">{ "imports": { "/assets/js/sound.js": "./sound_stub.js" } }</script>
+<style>
+body { padding: 14px; }
+.wrap { width: 400px; }
+.ctl { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; max-width: 760px; }
+.ctl button { font: inherit; font-size: 12.5px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); cursor: pointer; }
+.ctl button.on { border-color: var(--gold); color: var(--gold); }
+.ctl button i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
+.ctl label { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 3px; }
+#stage { position: relative; }
+#stage .battle { gap: 8px; }
+#stage .foe { border: var(--bw) solid var(--line); border-radius: var(--r); min-height: 220px; display: flex; }
+#stage .me { position: relative; border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--surface); padding: 10px 12px; min-height: 96px; }
+#stage .bt-pic > svg { height: 118px; color: var(--muted); }
+#stage .wr-mon { fill: color-mix(in srgb, var(--muted) 55%, var(--surface-2)); } #stage .wr-meye { fill: var(--bad); } #stage .kd-s { stroke: var(--surface); fill: none; stroke-width: 1.4; }
+#stage .me .who { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+#stage .me .who b { color: var(--text); font-weight: 650; }
+#fxl { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: var(--r); z-index: 5; }
+#cap { height: 26px; margin: 0 0 6px 2px; display: flex; gap: 6px; align-items: center; font-size: 15px; font-weight: 700; }
+#cap .k { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); }
+#cap .k.sk { color: var(--gold); border-color: var(--gold); }
+#cap .st { font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: color-mix(in srgb, var(--jbc) 22%, var(--surface)); color: var(--jbc); }
+#brush { font-size: 12px; color: var(--muted); margin: 6px 2px 0; line-height: 1.45; min-height: 3em; }
+.j2fx { position: absolute; inset: 0; pointer-events: none; color: var(--text); }
+.j2fx.faint { opacity: .4; transform: scale(.75); }
+.j2fx .jb { color: var(--jb); } .j2fx .deep { color: color-mix(in srgb, var(--text) 85%, var(--bg)); --op: 1; } .j2fx .crit { --op: 1; }
+.j2s { position: absolute; opacity: var(--op, .9); transform: rotate(var(--rot)); clip-path: inset(-20% 100% -20% 0); animation: j2draw var(--dd) cubic-bezier(.3, .6, .3, 1) var(--dl) forwards, j2fade var(--fd) ease-in calc(var(--dl) + var(--dd) + var(--hd)) forwards; }
+.j2s svg { display: block; }
+.j2s.fly { animation: j2draw var(--dd) cubic-bezier(.3, .6, .3, 1) var(--dl) forwards, j2fly calc(var(--dd) * 1.2) cubic-bezier(.2, .8, .3, 1) var(--dl) backwards, j2fade var(--fd) ease-in calc(var(--dl) + var(--dd) + var(--hd)) forwards; }
+@keyframes j2draw { to { clip-path: inset(-20% -8% -20% -8%); } }
+@keyframes j2fly { from { translate: var(--fx) var(--fy); } to { translate: 0 0; } }
+@keyframes j2fade { to { opacity: 0; translate: 0 3px; } }
+.j2b { position: absolute; opacity: 0; transform: scale(var(--s0)); animation: j2blot var(--dd) cubic-bezier(.1, .8, .3, 1) var(--dl) forwards, j2fadeB var(--fd) ease-in calc(var(--dl) + var(--dd) + var(--hd)) forwards; }
+@keyframes j2blot { from { opacity: var(--op, .9); transform: scale(var(--s0)); } to { opacity: var(--op, .9); transform: scale(1); } }
+@keyframes j2fadeB { from { opacity: var(--op, .9); transform: scale(1); } to { opacity: 0; transform: scale(1.05); } }
+.j2d { position: absolute; border-radius: 50%; background: currentColor; opacity: 0; transform: rotate(var(--a)); animation: j2drop var(--dd) cubic-bezier(.15, .75, .3, 1) var(--dl) forwards; }
+@keyframes j2drop { 0% { opacity: .95; transform: rotate(var(--a)) translateX(0) scaleX(.5); } 38% { opacity: .92; transform: rotate(var(--a)) translateX(var(--d)) scaleX(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--d) * 1.04)) scaleX(.85); } }
+.j2k { position: absolute; border-radius: 50%; background: currentColor; opacity: 0; animation: j2suck var(--dd) cubic-bezier(.55, 0, .75, .55) var(--dl) forwards; }
+@keyframes j2suck { 0% { opacity: .95; transform: translate(0, 0) scale(1.1); } 85% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(.35); } }
+.j2e { position: absolute; opacity: var(--op, .9); animation: j2fadeE var(--fd) ease-in calc(var(--dl) + var(--dd) + var(--hd)) forwards; }
+.j2e .j2em { stroke-dashoffset: 100; animation: j2ens var(--dd) cubic-bezier(.3, .6, .3, 1) var(--dl) forwards; }
+@keyframes j2ens { to { stroke-dashoffset: 0; } }
+@keyframes j2fadeE { to { opacity: 0; } }
+.j2st { position: absolute; opacity: 0; transform: rotate(var(--rot)) scale(1.9); animation: j2stamp var(--dd) cubic-bezier(.2, .9, .3, 1.15) var(--dl) forwards, j2fadeS var(--fd) ease-in calc(var(--dl) + var(--dd) + var(--hd)) forwards; }
+@keyframes j2stamp { 0% { opacity: 0; transform: rotate(var(--rot)) scale(1.9); } 55% { opacity: 1; } 100% { opacity: 1; transform: rotate(var(--rot)) scale(1); } }
+@keyframes j2fadeS { from { opacity: 1; transform: rotate(var(--rot)) scale(1); } to { opacity: 0; transform: rotate(var(--rot)) scale(1); } }
+.j2p { position: absolute; opacity: 0; animation: j2puff var(--dd) cubic-bezier(.2, .7, .4, 1) var(--dl) forwards; }
+@keyframes j2puff { 0% { opacity: 0; transform: translate(0, 0) scale(.3); } 14% { opacity: var(--op); } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.45); } }
+</style>
+</head>
+<body>
+<div class="ctl" id="jobs"></div>
+<div class="ctl">
+  <button data-a="atk" class="on">공격</button><button data-a="skill">기술</button>
+  <label><input type="checkbox" id="o-crit">치명</label>
+  <label><input type="checkbox" id="o-burst">몰아치기</label>
+  <label><input type="checkbox" id="o-faint">다른 사람</label>
+  <label><input type="checkbox" id="o-extra">덤 행동(무도승)</label>
+  <label>겹 <input type="number" id="o-n" min="0" max="5" value="0" style="width:44px"></label>
+  <button id="old">기존 inkFx</button>
+</div>
+<div class="wrap">
+  <div id="stage">
+    <div id="cap"></div>
+    <section class="battle">
+      <div class="foe has-bg" id="foe">
+        <div class="pf-bosspic bt-pic" id="bt-pic"><div class="raid-hp"><div class="bar boss"><span style="width:72%"></span><i class="bar-name">2,880 / 4,000</i></div></div><b class="foe-name">구릉 거인 <span class="chip">Lv 52</span></b><svg viewBox="0 4 40 36" aria-hidden="true"><path class="wr-mon" d="M5 40l2-14c-2-2-3-5-2-8 2-1 5 0 7 1 1-4 4-8 8-8s7 4 8 8c2-1 5-2 7-1 1 3 0 6-2 8l2 14h-9l-1-6h-10l-1 6z"/><path class="kd-s" d="M15 25h10"/><circle class="wr-meye" cx="16.5" cy="19" r="1.7"/><circle class="wr-meye" cx="23.5" cy="19" r="1.7"/></svg></div>
+        <div class="float-layer" id="foe-float"></div>
+      </div>
+      <div class="me" id="me">
+        <div class="me-bars">
+          <div class="vital"><span>체력</span><b>86</b><div class="bar hp"><span style="width:86%"></span></div></div>
+          <div class="vital"><span>정신</span><b>71</b><div class="bar mp"><span style="width:71%"></span></div></div>
+          <div class="vital"><span>영력</span><b>54</b><div class="bar sp"><span style="width:54%"></span></div></div>
+        </div>
+        <p class="who"><b id="who">조사원</b><span id="whojob"></span></p>
+        <div class="float-layer" id="me-float"></div>
+      </div>
+    </section>
+    <div id="fxl"></div>
+  </div>
+  <p id="brush"></p>
+</div>
+<script type="module">
+import { jobFx2, JOB_BRUSH } from './jobfx2.js';
+import { inkFx } from '/assets/js/inkfx.js';
+const $ = s => document.querySelector(s);
+let job = 'artificer', kind = 'atk';
+const jobs = $('#jobs');
+jobs.innerHTML = Object.entries(JOB_BRUSH).map(([k, v]) => `<button data-j="${k}"><i style="background:${v.jb}"></i>${v.name}</button>`).join('');
+const opts = () => ({ crit: $('#o-crit').checked, burst: $('#o-burst').checked, faint: $('#o-faint').checked, extra: $('#o-extra').checked, n: +$('#o-n').value });
+function caption(j, k, o) {
+  const b = JOB_BRUSH[j], st = [o.crit && '치명', o.burst && '몰아치기', o.faint && '다른 사람', o.n && (j === 'painter' ? `번짐 ${o.n}겹` : `${o.n}겹${j === 'monk' && o.n >= 3 ? ' · 0.7배' : ''}`), o.extra && '덤 행동'].filter(Boolean);
+  $('#cap').style.setProperty('--jbc', b.jb);
+  $('#cap').innerHTML = `<span style="color:${b.jb}">${b.name}</span><span class="k ${k === 'skill' ? 'sk' : ''}">${k === 'skill' ? '현장 기술' : '일반 공격'}</span>${st.map(s => `<span class="st">${s}</span>`).join('')}`;
+  $('#brush').textContent = b.brush;
+  $('#whojob').textContent = b.name;
+}
+function shake(o) {
+  const f = $('#foe'), cls = o.crit ? 'shake-big' : 'shake';
+  f.classList.remove('shake', 'shake-big'); void f.offsetWidth;
+  f.style.animationDelay = `${o.hit || 90}ms`; f.classList.add(cls);
+}
+window.play = (j, k, o = {}) => {
+  job = j; kind = k;
+  $('#fxl').innerHTML = '';
+  caption(j, k, o);
+  jobFx2($('#fxl'), j, k, { ...o, foe: $('#bt-pic > svg'), box: $('#foe'), me: $('#me'), keep: !!o.keep });
+  if (!o.noShake) shake(o);
+};
+window.old = () => { $('#fxl').innerHTML = ''; inkFx($('#foe-float'), 'slash'); };
+jobs.addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b) return; job = b.dataset.j; [...jobs.children].forEach(x => x.classList.toggle('on', x === b)); play(job, kind, opts()); });
+document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { kind = b.dataset.a; document.querySelectorAll('[data-a]').forEach(x => x.classList.toggle('on', x === b)); play(job, kind, opts()); });
+$('#old').onclick = () => window.old();
+const q = new URLSearchParams(location.search);
+caption(q.get('job') || job, q.get('kind') || kind, {});
+</script>
+</body>
+</html>
