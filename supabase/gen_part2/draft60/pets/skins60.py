@@ -1460,7 +1460,7 @@ TT.....hhhaaaaa...
 
 P = {'a': '#fff8ee', 'b': '#efe0cc', 'c': '#e4eefa', 'r': '#e8a060', 'R': '#c87a40', 'w': '#eaf4ff', 'v': '#b8d4f0', 'n': '#5a3a2a', 'p': '#f6a0a0', 'e': '#3a2a1a', 'i': '#ffffff'}
 S('ah_silver_wingwolf', 'golden_wingwolf', '솜구름 날개 강아지',
-  '금빛 날개늑대가 구름 위에서 낮잠을 자다가 털이 솜구름처럼 몽실몽실 부풀고 귀까지 축 늘어져 강아지 모습이 되어 버렸습니다. 등에 붙은 작은 날개로 파닥파닥 날아오르지만, 오래 날지는 못하고 금방 품에 안기러 내려옵니다.',
+  '구름 위에서 낮잠을 자다가 털이 솜구름처럼 몽실몽실 부풀고 귀까지 축 늘어진 강아지입니다. 등에 붙은 작은 날개로 파닥파닥 날아오르지만, 오래 날지는 못하고 금방 품에 안기러 내려옵니다.',
   'boss:6.0 깊은 판 처치 10번',
   F(P, idle='''
 ..........aaaaa..
@@ -2148,7 +2148,7 @@ aacaLLLLLLLaacchHH
 
 P = {'W': '#f4eefc', 'w': '#d8cce8', 'a': '#fff8f0', 'r': '#f6b8c8', 'Y': '#f0c850', 'y': '#c89a30', 'f': '#8a7a9a', 'n': '#d88a9a', 'p': '#f6a0b0', 'e': '#3a2a3a', 'i': '#ffffff'}
 S('ah_obsidian_goat', 'onehorn_goat', '외뿔 솜뭉치',
-  '외뿔 팔족염소가 구름 목장에서 털을 한 번도 깎지 않고 지냈더니, 연보랏빛 털이 솜사탕처럼 부풀어 동그란 솜뭉치가 되어 버렸습니다. 여덟 발굽은 털 밑에 쏙 숨어 종종걸음 칠 때만 보이고, 이마의 외뿔만 금빛으로 빙글 꼬여 있습니다.',
+  '구름 목장에서 털을 한 번도 깎지 않고 지냈더니 연보랏빛 털이 솜사탕처럼 부풀어 동그란 솜뭉치가 되어 버렸습니다. 짤막한 네 발로 종종걸음을 치고, 이마의 외뿔만 금빛으로 빙글 꼬여 있습니다.',
   'boss:6.0 깊은 판 처치 5번',
   F(P, idle='''
 ......Y......
@@ -2162,8 +2162,8 @@ WWWpaanaapWWW
 WWWWaaaaaWWWW
 WwWWWWWWWWWwW
 .WWwWWwWWwWW.
-..ffff.ffff..''', tail='''
-...ffff.ffff.''', sleep='''
+.ff.ff.ff.ff.''', tail='''
+..ff.ff.ff.ff''', sleep='''
 ......Y......
 ......yY.....
 ...W.WyW.W...
@@ -2188,8 +2188,8 @@ WWWWaaaaaaaaWWWW
 WwWWWWWWWWWWWWwW
 WWWwWWwWWwWWwWWW
 .WWWwWWWWWWwWWW.
-..ffff....ffff..''', tail='''
-...ffff..ffff...''', sleep='''
+.ff.ff....ff.ff.''', tail='''
+..ff.ff..ff.ff..''', sleep='''
 ........Y.......
 .......yY.......
 .......Yy.......
