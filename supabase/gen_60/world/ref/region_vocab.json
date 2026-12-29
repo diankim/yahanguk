@@ -1,0 +1,4 @@
+{"db_version": "20261228070000",
+"note": "운영 DB world_map_regions.region_type · world_region_theme.theme 에 지금 있는 값 (SELECT, 12/29)",
+"types": ["abyss","archive","blood_forest","bridge","burial_ground","canyon","celestial_tower","coast","desert","faction_stronghold","forest","frontier_gate","haunted_garden","headquarters","ice_valley","islands","lake","lost_city","market","mine","monastery","mountain_pass","mountain_peak","observatory","pavilion","rift","river_port","ruined_temple","ruins","safe_zone","sealed_shrine","swamp","training","underground","underwater_ruins","underworld_market","village","wilderness"],
+"themes": ["city","deep","desert","mountain","shrine","sky","water","wild"]}

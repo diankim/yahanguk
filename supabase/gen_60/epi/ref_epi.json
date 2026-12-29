@@ -1,0 +1,663 @@
+{
+"alias": {
+"갈대지기": "q:sx_galdae",
+"갈매": "southern_remnant:galmae",
+"갈물": "q:nrc_fd8ab9",
+"강두철": "night_office:kang",
+"개동 영감": "q:sx_md_gaedong",
+"갯마을 아낙": "q:nrc_480932",
+"갯바위 영감": "q:nrs_ad911a",
+"고분": "q:dh_gopun",
+"기술자": "q:hw_bamul",
+"나루 담당자": "q:nr_naru",
+"노들 영감": "river_alliance:nodeul",
+"노을 영감": "q:sx_mk_sagong",
+"대상 짐꾼": "q:nr_daesang_jim",
+"대추솥 할멈": "q:nrc_883288",
+"덕파": "q:hws_977b6e",
+"도화": "q:m_dohwa",
+"따순": "q:nrc_be2f86",
+"마일수": "q:dh_ilsu",
+"막쇠": "q:sx_md_maksoe",
+"매움이": "q:hws_fcbd65",
+"매향": "river_alliance:maehyang",
+"머루댁": "q:sx_md_meoru",
+"메아리댁": "q:nrs_b39f2b",
+"모가람": "night_office:mo",
+"묵창댁": "q:sx_mk_jumak",
+"문서진": "mandate_court:mun",
+"문수": "q:dh_munsu",
+"물소리 영감": "q:nrc_fa0c1a",
+"물지기": "q:nr_mulji",
+"반디": "q:nrc_211d20",
+"복례": "q:sn_bokrye",
+"봉수": "q:sx_ep_bongsu",
+"사마겸": "red_moon_cult:sama",
+"삿대": "q:sx_md_satdae",
+"상쇠": "q:sx_sangsoe",
+"서이연": "mandate_court:seo",
+"석진악": "north_league:seok",
+"섬 아이": "q:nr_seom_ai",
+"소이": "southern_remnant:soi",
+"솥지기": "q:nrc_6319ae",
+"쇠돌": "q:nrc_fdaac2",
+"쇠불": "q:sn_soebul",
+"순덕": "q:hs_bomi",
+"실오리": "q:rb_acd94a",
+"알금": "q:nr_algeum",
+"억보": "q:sx_ep_eokbo",
+"연서희": "q:m_yeon",
+"옹심": "q:sx_md_ongsim",
+"운해": "q:bl_unhae",
+"울새": "q:nrs_92cb60",
+"저울 장수": "q:sx_jeoul",
+"종지기": "q:nr_jongji",
+"진소랑": "river_alliance:jin",
+"쪼롱": "q:nrs_5d8fd6",
+"차랑": "q:ug_charang",
+"춘보": "q:sx_md_chunbo",
+"한설": "night_office:han",
+"함박": "q:sx_md_hambak",
+"혜각": "north_league:hyegak",
+"홍매댁": "q:ug_hongmae",
+"희수": "q:mk_hisu"
+},
+"alias_many": {
+"고분": [
+"약방 할멈 고분",
+"뼈 감정사 고분"
+],
+"복례": [
+"객사 찬모 복례",
+"부엌 어멈 복례"
+],
+"사내": [
+"그물 판 사내",
+"염등촌 사내",
+"주민 사내",
+"떠밀려 온 사내"
+],
+"함박": [
+"곰바위의 딸 함박",
+"쉼막 맏이 함박"
+]
+},
+"db_version": "20261228070000",
+"items": {
+"가늠 저울추": "balance_weight",
+"가죽 철릭": "a2_light",
+"강화 부적목": "reinforced_lumber",
+"고추 양념 볶음밥": "hw_chili_fried_rice",
+"농축 약초액": "herbal_extract",
+"대나무": "hp_bamboo",
+"등심지 기름": "tg_wick_oil",
+"메밀 고깃국": "sp_north_league_1",
+"물 먹은 뱃판": "waterlogged_plank",
+"별 기록 동판": "star_record_plate",
+"봉인 먹": "sealing_ink",
+"부적실": "talisman_thread",
+"생선 가리": "hw_coconut_fish",
+"수유차": "hw_butter_tea",
+"안신탕": "calm_brew",
+"어유 등잔": "fish_oil_lamp",
+"영기 국밥": "spirit_gukbap",
+"정화 부적": "ward_talisman",
+"칠액": "lacquer"
+},
+"note": "운영 DB에서 SELECT로 뽑은 것 — 뒷이야기 대본이 쓰는 이름만(12/29). 온전한 사전은 복제 DB에서 dump_ref.py로. regions 값: [id, min_level, 안전지대, 낚시터 있음, 채집터 있음]",
+"recipes": [
+"a2_light",
+"calm_brew",
+"fish_oil_lamp",
+"herbal_extract",
+"hp_bamboo",
+"hw_butter_tea",
+"hw_chili_fried_rice",
+"hw_coconut_fish",
+"lacquer",
+"reinforced_lumber",
+"sealing_ink",
+"sp_north_league_1",
+"spirit_gukbap",
+"talisman_thread",
+"ward_talisman"
+],
+"regions": {
+"거꾸로 선 사당": [
+"inverted_shrine",
+33,
+false,
+false,
+true
+],
+"검은 고목 숲": [
+"jb_ebony",
+52,
+false,
+true,
+true
+],
+"고임터": [
+"dm_pool",
+55,
+false,
+false,
+true
+],
+"구등대 군도": [
+"nine_lighthouse",
+14,
+false,
+true,
+true
+],
+"구룡 폐수로": [
+"old_canal",
+3,
+false,
+true,
+true
+],
+"구름나루": [
+"river_ferry",
+3,
+true,
+true,
+true
+],
+"구름성": [
+"gr_city",
+55,
+true,
+true,
+true
+],
+"구중 봉연": [
+"sealed_abyss",
+30,
+false,
+true,
+true
+],
+"귀죽림": [
+"ghost_bamboo",
+4,
+false,
+false,
+true
+],
+"귀허": [
+"gwiheo_core",
+38,
+false,
+true,
+true
+],
+"김 오르는 비탈": [
+"bs_geo",
+52,
+false,
+false,
+true
+],
+"깃발 설원": [
+"nm_snow",
+53,
+false,
+true,
+true
+],
+"꺼진 관아 터": [
+"dark_yamen",
+45,
+false,
+false,
+true
+],
+"날개쉼턱": [
+"gr_ledge",
+55,
+false,
+false,
+true
+],
+"남문 수로 선착": [
+"deungdo_landing",
+45,
+true,
+true,
+true
+],
+"너울끝섬": [
+"nk_isle",
+55,
+true,
+true,
+true
+],
+"눈마루 돌마을": [
+"nm_village",
+53,
+true,
+false,
+true
+],
+"달그늘 대숲": [
+"dm_bamboo",
+54,
+false,
+false,
+true
+],
+"달맞이 들녘": [
+"dm_field",
+54,
+false,
+false,
+true
+],
+"달맞이성": [
+"dm_city",
+53,
+true,
+true,
+true
+],
+"대추샘": [
+"rb_spring",
+55,
+true,
+true,
+true
+],
+"뒤집힌 물목": [
+"pd_rift",
+51,
+false,
+true,
+true
+],
+"등잔골 뒷골목": [
+"lamp_alley",
+5,
+false,
+false,
+true
+],
+"등지기 쉼막": [
+"lamp_rest",
+48,
+true,
+false,
+true
+],
+"먹비 숲": [
+"meokbi_forest",
+42,
+false,
+true,
+true
+],
+"먹빛 강 나루터": [
+"jb_ferry",
+53,
+false,
+true,
+true
+],
+"명부 탑": [
+"myeongbu_tower",
+44,
+false,
+true,
+true
+],
+"무관 거리": [
+"martial_row",
+46,
+false,
+false,
+true
+],
+"무극 관성대": [
+"star_observatory",
+25,
+true,
+true,
+true
+],
+"묵창 나루": [
+"mukchang_ferry",
+40,
+true,
+true,
+true
+],
+"물돌이목": [
+"nk_turn",
+55,
+false,
+true,
+true
+],
+"밀물 둑길": [
+"pd_shore",
+50,
+false,
+true,
+true
+],
+"반요촌": [
+"banyo_village",
+30,
+true,
+false,
+true
+],
+"밤울림골": [
+"bu_town",
+55,
+true,
+true,
+true
+],
+"백골 장터": [
+"bone_market",
+5,
+true,
+false,
+true
+],
+"백등 야시장": [
+"lantern_market",
+1,
+true,
+false,
+true
+],
+"백지교": [
+"paper_bridge",
+3,
+false,
+true,
+true
+],
+"별바라기 언덕": [
+"star_hill",
+5,
+false,
+false,
+true
+],
+"본부 객사": [
+"hq_dorm",
+1,
+true,
+false,
+true
+],
+"본부 정청": [
+"hq_yard",
+1,
+true,
+false,
+true
+],
+"불씨 고개": [
+"ember_pass",
+5,
+false,
+false,
+true
+],
+"빈칸 벌판": [
+"blank_field",
+40,
+false,
+true,
+true
+],
+"빙혼곡": [
+"frost_valley",
+11,
+false,
+true,
+true
+],
+"서리꽃 골짜기": [
+"nm_gorge",
+52,
+false,
+true,
+true
+],
+"설피골": [
+"snow_hollow",
+5,
+false,
+true,
+true
+],
+"십삼문 암시장": [
+"hidden_bazaar",
+9,
+true,
+true,
+true
+],
+"야행국 본부 정청": [
+"hq_yard",
+1,
+true,
+false,
+true
+],
+"억새 나루": [
+"jb_village",
+52,
+true,
+true,
+true
+],
+"연밥 둑": [
+"ho_outer",
+55,
+false,
+true,
+true
+],
+"염등촌": [
+"salt_village",
+5,
+false,
+true,
+true
+],
+"옛 나루 저자": [
+"old_ferry_market",
+48,
+false,
+true,
+true
+],
+"옛 의금부 옥사": [
+"old_prison",
+19,
+false,
+false,
+true
+],
+"잔불촌": [
+"ember_village",
+5,
+true,
+false,
+true
+],
+"재갈대숲": [
+"nk_reed",
+55,
+false,
+true,
+true
+],
+"잿빛 갈대숲": [
+"ash_reeds",
+30,
+false,
+true,
+true
+],
+"잿빛 왕궁 터": [
+"ash_palace",
+49,
+false,
+false,
+true
+],
+"적사 황무지": [
+"red_plain",
+5,
+false,
+false,
+true
+],
+"적월 제단터": [
+"crimson_altar",
+22,
+false,
+false,
+true
+],
+"종잦은 굽이": [
+"bu_bend",
+55,
+false,
+false,
+true
+],
+"쪽빛 앞바다": [
+"pd_offsea",
+51,
+false,
+true,
+true
+],
+"천경호": [
+"sky_lake",
+13,
+false,
+true,
+true
+],
+"천둥 우는 등성이": [
+"nm_peak",
+52,
+false,
+false,
+true
+],
+"천엽 연화늪": [
+"lotus_marsh",
+7,
+false,
+true,
+true
+],
+"철벽 고찰": [
+"iron_monastery",
+9,
+true,
+false,
+true
+],
+"철엇갈 숲": [
+"rb_iron",
+55,
+false,
+false,
+true
+],
+"첫볕 물가": [
+"ho_coast",
+55,
+false,
+true,
+true
+],
+"침수된 구시가지": [
+"sunken_district",
+5,
+false,
+true,
+true
+],
+"파도너울성": [
+"pd_city",
+50,
+true,
+true,
+true
+],
+"해오름성": [
+"ho_city",
+55,
+true,
+false,
+true
+],
+"혜성 낙하지": [
+"comet_crater",
+17,
+false,
+false,
+true
+],
+"화덕골": [
+"bs_town",
+51,
+true,
+false,
+true
+],
+"흑련 장부고": [
+"ledger_cellar",
+18,
+false,
+false,
+true
+]
+},
+"spots": {
+"ghost_bamboo": [
+"fd_greens",
+"fd_mushroom",
+"fd_potato",
+"ghost_ash",
+"herb",
+"medicine_base",
+"ore",
+"raw_iron",
+"resin",
+"spirit_bark",
+"spirit_dust",
+"tonic",
+"travel_ration",
+"venom_gland",
+"ward_fragment",
+"wood"
+],
+"old_ferry_market": [
+"fd_ginger",
+"fd_minari",
+"fd_sweet_potato",
+"fd_white_rice",
+"herb",
+"medicine_base",
+"river_reed",
+"waterlogged_plank",
+"white_night_frost",
+"wood"
+]
+}
+}
