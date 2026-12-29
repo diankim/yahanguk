@@ -539,6 +539,7 @@ export function makeRoom(N, defs) {
     for (const f of out.filter(o => o.draw && o.den)) { const j = out.indexOf(f.den); if (j < 0) continue; out.splice(out.indexOf(f), 1); out.splice(out.indexOf(f.den) + 1, 0, f); }
     for (const f of out.filter(o => o.draw && o.after)) { const j = out.indexOf(f.after); if (j < 0) continue; out.splice(out.indexOf(f), 1); out.splice(out.indexOf(f.after) + 1, 0, f); }
     for (const f of out.filter(o => o.draw && o.before)) { const j = out.indexOf(f.before); if (j < 0) continue; out.splice(out.indexOf(f), 1); out.splice(out.indexOf(f.before), 0, f); }
+    for (const g of rugs.filter(i => FUR[i.k].bridge)) { const [gx, gy, gw, gd] = box(g); let j = -1; out.forEach((o, n) => { if (o.draw || !FUR[o.k]?.water) return; const [ox, oy, ow, od] = box(o); if (gx < ox + ow && ox < gx + gw && gy < oy + od && oy < gy + gd) j = n; }); if (j >= 0) { rugs.splice(rugs.indexOf(g), 1); out.splice(j + 1, 0, g); } }
     const res = rugs.slice();
     for (const it of out) { res.push(it); for (const s of surf) if (s.host === it) res.push(s); }
     for (const s of surf) if (!res.includes(s)) res.push(s);
