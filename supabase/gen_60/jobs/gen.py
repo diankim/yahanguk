@@ -171,7 +171,7 @@ def awake(eff):
             if cap is not None and x > cap:
                 warn(f'깨친 판 {k} {x}가 상한 {cap}을 넘어 자름')
                 x = cap
-            o[k] = num(round(x, 2) if k == 'x' else round(x))
+            o[k] = num(round(x, 2) if isinstance(v, float) else round(x))
         elif isinstance(v, dict):
             o[k] = awake(v)
         else:
@@ -362,7 +362,7 @@ for fn, body in (('a_jobs.sql', a), ('b_skills.sql', b), ('c_coop.sql', c), ('d_
 open(os.path.join(OUT, '0_head.sql'), 'w').write(HEAD)
 open(os.path.join(OUT, 'all_jobs60.sql'), 'w').write(HEAD + '\n'.join('\n'.join(x) for x in (a, b, c, dw)) + '\n')
 
-ALLD = {j: dict(name=d['name'], role=d['role'], wtype=d['wtype'], base=d['base'], alloc=d['alloc'], mul=d['mul'], dmg=d['dmg'], crit=d['crit'],
+ALLD = {j: dict(name=d['name'], role=d['role'], wtype=d['wtype'], base=d['base'], alloc=d['alloc'], mul=d['mul'], dmg=d['dmg'], crit=d['crit'], dev=d.get('dev', 1.0),
                 forms=[(f[0], f[2]) for f in W.FORMS60[j]], new=True, line=d['line']) for j, d in S.JOBS.items()}
 for j, d in S.OLD.items():
     ALLD[j] = dict(d, new=False, line=S.OLD_LINES[j])
@@ -392,7 +392,7 @@ def stats60(d):
     return s
 
 
-def expect(d, form_v, t=10, skill=True):
+def expect(d, form_v, t=10, skill=True, dev=False):
     s = stats60(d)
     co = COEF[d['wtype']]
     atk = (sum(s[k] * v for k, v in co.items()) + W.POWER[t]) * d['mul']
@@ -403,23 +403,37 @@ def expect(d, form_v, t=10, skill=True):
     if skill:
         dmg += g.get('damage_pct', 0) * 1.1
         crit += g.get('crit_pct', 0) * 1.1
-    return atk * (1 + dmg / 100) * (1 + min(60, crit) / 100 * 0.5)
+    return atk * (1 + dmg / 100) * (1 + min(60, crit) / 100 * 0.5) * (d.get('dev', 1.0) if dev else 1.0)
 
 
 rep = ['# 6.0 새 직업 다섯 — 검사 결과 (gen.py가 씀)', '', f'오류 {len(ERR)} · 알림 {len(WARN)}', '']
 rep += ['## 오류'] + [f'- {x}' for x in ERR] + ([] if ERR else ['- 없음']) + ['', '## 알림'] + [f'- {x}' for x in WARN] + ([] if WARN else ['- 없음']) + ['']
 rep += ['## Lv60 · 11단계 무기 어림 기대 피해 (역할마다)', '',
-        '식(엔진 식이 아닌 어림): (공격 능력치 계수 합 + 무기 위력) × 직업 공격력 배수 × (1 + 주는 피해%) × (1 + 치명타율×0.5). 능력치는 Lv60 점수 177을 주 능력치 가운데 공격 계수가 큰 것부터 상한(+90)까지 몰아 찍음(0-4 몰빵 기준). 「기술 포함」은 계열 기본 기술 피해·치명타 합 ×1.1(55단계 갈무리)을 더한 것 — 기본 기술 표가 생성기에 있는 계열(새 다섯·혈투·창술·진법)만, 나머지는 「—」. 직업 장치(창끝 기세·흘려 치기·먹 짐승 등)·현장 기술은 넣지 않음.', '',
-        '| 역할 | 직업 | 무기(갈래) | 무기만 | 역할 평균 대비 | 기술 포함 |', '|---|---|---|---|---|---|']
+        '식(엔진 식이 아닌 어림): (공격 능력치 계수 합 + 무기 위력) × 직업 공격력 배수 × (1 + 주는 피해%) × (1 + 치명타율×0.5). 능력치는 Lv60 점수 177을 주 능력치 가운데 공격 계수가 큰 것부터 상한(+90)까지 몰아 찍음(0-4 몰빵 기준). 「기술 포함」은 계열 기본 기술 피해·치명타 합 ×1.1(55단계 갈무리)을 더한 것 — 기본 기술 표가 생성기에 있는 계열(새 다섯·혈투·창술·진법)만, 나머지는 「—」. 현장 기술·협동 기술은 넣지 않음.', '',
+        '「장치 포함」은 무기만 값에 직업 장치 어림 배수(dev — 무도승 가속·화승 장전·도화공 먹 짐승·반요 요기 실은 한 방·창객 창끝 기세; 나머지 기존 직업은 1.0, 조련사 동무 몫은 안 넣음)를 곱한 것, 「장치 포함 대비」는 그 값끼리 역할 평균과 견줌.', '',
+        '| 역할 | 직업 | 무기(갈래) | 무기만 | 역할 평균 대비 | 장치 배수 | 장치 포함 | 장치 포함 대비 | 기술 포함 |', '|---|---|---|---|---|---|---|---|---|']
+DEVCMP = {}
+DEVATK = {}
 for role in S.ROLE_ORDER:
     js = [j for j in ALLD if ALLD[j]['role'] == role]
     vals = {(j, f): expect(ALLD[j], v, skill=False) for j in js for f, v in ALLD[j]['forms']}
+    dvals = {(j, f): expect(ALLD[j], v, skill=False, dev=True) for j in js for f, v in ALLD[j]['forms']}
     avg = sum(vals.values()) / len(vals)
+    davg = sum(dvals.values()) / len(dvals)
     for j in js:
         for f, v in ALLD[j]['forms']:
-            sk_ = expect(ALLD[j], v) if ALLD[j]['line'] in line_fx else None
+            sk_ = expect(ALLD[j], v, dev=True) if ALLD[j]['line'] in line_fx else None
             mark = ' **(새)**' if ALLD[j]['new'] else ''
-            rep.append(f"| {role} | {ALLD[j]['name']}{mark} | {f}({v}) | {vals[(j, f)]:.0f} | {vals[(j, f)] / avg * 100:.0f}% | {'—' if sk_ is None else f'{sk_:.0f}'} |")
+            atk_keys = [k for k in dvals if dict(ALLD[k[0]]['forms'])[k[1]] in ('base', 'keen')]
+            DEVATK[(j, f)] = dvals[(j, f)] / (sum(dvals[k] for k in atk_keys) / len(atk_keys)) * 100
+            DEVCMP[(j, f)] = dvals[(j, f)] / davg * 100
+            rep.append(f"| {role} | {ALLD[j]['name']}{mark} | {f}({v}) | {vals[(j, f)]:.0f} | {vals[(j, f)] / avg * 100:.0f}% | ×{ALLD[j].get('dev', 1.0):.2f} | {dvals[(j, f)]:.0f} | {DEVCMP[(j, f)]:.0f}% | {'—' if sk_ is None else f'{sk_:.0f}'} |")
+for j in S.JOBS:
+    for f, v in ALLD[j]['forms']:
+        if v in ('base', 'keen') and not 90 <= DEVATK[(j, f)] <= 110:
+            warn(f'{S.JOBS[j]["name"]} {f} 장치 포함 기대 피해가 같은 역할 공격 갈래(기본·예리) 평균의 {DEVATK[(j, f)]:.0f}%(90~110% 밖)')
+rep += ['', '같은 역할 공격 갈래(기본·예리 무기만) 평균과 견준 새 직업 값(장치 포함):', '']
+rep += [f"- {S.JOBS[j]['name']} {f}: {DEVATK[(j, f)]:.0f}%" for j in S.JOBS for f, v in ALLD[j]['forms'] if v in ('base', 'keen')]
 rep += ['', '## 기본 기술 3~50단계 합 (같은 꼴 3.4.0 계열과 견줌)', '', '| 계열 | 효과 합 |', '|---|---|']
 for line in ['bloodcraft', 'spear', 'formation'] + [d['line'] for d in S.JOBS.values()]:
     rep.append(f"| {line} | {' · '.join(f'{k} {num(v)}' for k, v in sorted(line_fx[line].items()))} |")
@@ -431,6 +445,9 @@ for ar in AWAKE_ROWS:
 rep += ['', '## 갈래 상성 뒤 셈', '', ' · '.join(f'{KINDS[k]} {len(v)}' for k, v in kind_jobs.items()), '']
 rep += ['## 만든 것 수', '', f'- 기술 줄 {len(rows)}(새 계열 다섯 × 기본 9·택일 8·숙달·갈무리 55 = 각 19, 고유 60 열다섯) · 원정 기술 줄 {len(ex)}',
         f'- 협동 기술 {len(S.COOP)} + 깨친 판 {len(AWAKE_ROWS)}', f'- 무기 {len(plan)}(다섯 직업 × 두 갈래 × 1~11단계), 우수품은 제작법 있는 것만']
+i0, i1 = rep.index('## 오류'), rep.index('## Lv60 · 11단계 무기 어림 기대 피해 (역할마다)')
+rep[2] = f'오류 {len(ERR)} · 알림 {len(WARN)}'
+rep[i0:i1] = ['## 오류'] + [f'- {x}' for x in ERR] + ([] if ERR else ['- 없음']) + ['', '## 알림'] + [f'- {x}' for x in WARN] + ([] if WARN else ['- 없음']) + ['']
 open(os.path.join(OUT, 'check.md'), 'w').write('\n'.join(rep) + '\n')
 print(f'오류 {len(ERR)} · 알림 {len(WARN)}')
 for x in ERR:
