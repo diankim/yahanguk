@@ -4,7 +4,7 @@ import { fightFx } from '../inkfx.js';
 import { sceneHtml, mountScene } from '../scene.js';
 import { feastBandRow, bindFeastBand } from '../feast.js';
 import { snowfestBandRow, bindSnowfestBand } from '../snowfest.js';
-import { SPAR_WATCH, NEOL, FINAL_PACE, RAID_MAP } from '../rules.js';
+import { SPAR_WATCH, NEOL, FINAL_PACE, RAID_MAP, ISLE, PASU } from '../rules.js';
 import { load, invalidate, loading, errorBox, chip } from './common.js';
 import { bgroup, bclear } from '../rtb.js';
 import { mountMeter } from './meter.js';
@@ -163,9 +163,9 @@ function patch() {
     const fx = fxChips((r.boss_fx || []).filter(k => BOSS_FX.includes(k)));
     sy.innerHTML = `<p class="raid-intent ${r.intent ? 'on' : ''}">${icon('flame', 14)}<span>${r.intent ? esc(r.intent) : '요괴가 숨을 고르는 중'}</span></p>
       <div class="raid-charge ${r.charge ? 'on' : ''} ${r.charge?.secs != null ? 'timed' : ''}">${r.charge ? `${r.charge.secs != null ? '<i class="ch-time"></i>' : ''}<span title="${fmt.num(r.charge.need)} 넘게 몰아치면 끊깁니다">${icon('flame', 14)} 기운 모으기 ${r.charge.secs != null ? '<span class="ch-left"><b class="ch-sec"></b>초 남음</span>' : `${r.charge.left}번 남음`} · 끊기까지 ${fmt.num(Math.max(0, r.charge.need - (r.charge.got || 0)))}</span><div class="bar"><span style="width:${Math.min(100, (r.charge.got || 0) / Math.max(1, r.charge.need) * 100)}%"></span></div>` : ''}</div>
-      ${r.neol ? neolBand(r.neol, members, s.map) : ''}
+      ${r.neol ? neolBand(r.neol, members, s.map) : ''}${r.isle ? isleBand(r.isle, members) : ''}${r.pasu ? pasuBand(r.pasu) : ''}
       <div class="chips raid-bfx">${fx}</div>`;
-    sy.classList.toggle('nl', !!r.neol);
+    sy.classList.toggle('nl', !!(r.neol || r.isle || r.pasu));
     chargeEnd = r.charge?.secs != null ? Date.now() + r.charge.secs * 1000 : 0; chargeDur = (r.charge?.dur || 8) * 1000;
     chargeTick(); nlTick();
   }
@@ -224,6 +224,33 @@ function neolBand(n, members, map) {
   if (n.core) rows.push(`<div class="nl-row nl-core" title="${esc(NEOL.core)}">${icon('spiral', 14)}<span>고임 심 · 친 사람 <b>${n.core.hit_n}/${n.hits}</b> · ${fmt.num(Math.round(n.core.got))}/${fmt.num(Math.round(n.core.need))} · ${sec(n.core)}초</span><div class="bar"><span style="width:${Math.min(100, n.core.got / Math.max(1, n.core.need) * 100)}%"></span></div></div>`);
   if (n.open) rows.push(`<div class="nl-row nl-open">${icon('spiral', 14)}<span>물길 트임 · 받는 피해 +${n.open.pct}% · ${sec(n.open)}초</span></div>`);
   return rows.length ? `<div class="nl-band">${rows.join('')}</div>` : '';
+}
+export function isleBand(n, members) {
+  const t0 = Date.now(), who = id => members.find(m => m.id === id)?.name || '누군가';
+  const sec = x => `<b class="nl-sec" data-end="${t0 + (Number(x?.secs) || 0) * 1000}" data-dur="1000">${(Number(x?.secs) || 0).toFixed(1)}</b>`;
+  const B = ISLE.band, rows = [];
+  if (n.brand) rows.push(`<div class="nl-row is-brand">${icon('target', 14)}<span>${Array.isArray(n.brand.tg) ? B.pair(n.brand.tg.map(who).map(esc).join('·'), sec(n.brand)) : B.brand(esc(who(n.brand.tg)), sec(n.brand))}</span></div>`);
+  if (n.tide) rows.push(`<div class="nl-tide tell">${icon('drop', 16)}<strong>${B.tide(sec(n.tide), n.final ? n.tide.high : 0)}</strong></div>`);
+  if (n.weight) rows.push(`<div class="nl-row">${icon('wind', 14)}<span>${B.weight(esc(who(n.weight.tg)), sec(n.weight))}</span></div>`);
+  if (n.song) rows.push(`<div class="nl-row">${icon('bell', 14)}<span>${B.song}${n.song[members.find(m => m.me)?.id] ? ` · 나는 <b>${n.song[members.find(m => m.me).id] === 'a' ? '맏 노래' : '아우 노래'}</b>` : ''}</span></div>`);
+  if (n.wave) rows.push(`<div class="nl-tide">${icon('spiral', 16)}<strong>${B.wave(sec(n.wave))}</strong></div>`);
+  if (n.grip) rows.push(`<div class="nl-row">${icon('hand', 14)}<span>${B.grip(esc(who(n.grip)))}</span></div>`);
+  if (n.split) rows.push(`<div class="nl-row nl-core">${icon('users', 14)}<span>${B.split(fmt.num(n.split.a), fmt.num(n.split.b))}</span><div class="bar"><span style="width:${Math.min(100, n.split.a / Math.max(1, n.split.a + n.split.b) * 100)}%"></span></div></div>`);
+  return rows.length ? `<div class="nl-band is-band">${rows.join('')}</div>` : '';
+}
+export function pasuBand(p) {
+  const t0 = Date.now(), rows = [];
+  const sec = x => `<b class="nl-sec" data-end="${t0 + (Number(x) || 0) * 1000}" data-dur="1000">${(Number(x) || 0).toFixed(1)}</b>`;
+  if (p.bell) rows.push(`<div class="nl-tide ${p.bell.stage === 'tell' ? 'tell' : ''}">${icon('bell', 16)}<strong>${p.bell.stage === 'tell' ? `${PASU.bellTell(sec(p.bell.secs))} · ${(p.bell.seq || []).join(' → ')}` : PASU.bell(p.bell.i, p.bell.n)}</strong></div>`);
+  if (p.echo) rows.push(`<div class="nl-row">${icon('spiral', 14)}<span>${esc(PASU.echo(p.echo.act, p.echo.left))}</span></div>`);
+  if (p.wake) rows.push(`<div class="nl-row">${icon('moon', 14)}<span>${PASU.wake(sec(p.wake.secs))}</span></div>`);
+  if (p.next) rows.push(`<div class="nl-row muted">${icon('hourglass', 14)}<span>${esc(PASU.next(p.next))}</span></div>`);
+  return rows.length ? `<div class="nl-band pasu-band">${rows.join('')}</div>` : '';
+}
+function specialBtns(r) {
+  if (r.boss_key === 'isle_final') return Object.entries(ISLE.acts).map(([k, [nm, tip]]) => `<button class="btn" data-act="${k}" title="${esc(tip)}">${icon(k === 'echo' ? 'spiral' : k === 'high' ? 'flag' : 'users', 16)}<span>${esc(nm)}</span></button>`).join('');
+  if (r.boss_key === 'pasu') return [1, 2, 3, 4].map(n => `<button class="btn" data-act="bell" data-arg="${n}" title="${n}번 종 치기">${icon('bell', 16)}<span>${n}번 종</span></button>`).join('');
+  return '';
 }
 function nlTick() {
   clearTimeout(nlT);
@@ -286,6 +313,7 @@ function actionsShell(me) {
       <button class="btn" id="raid-items" type="button">${icon('heart', 16)}<span>물품</span></button>
       <button class="btn raid-coop-open" id="raid-coop-open" type="button">${icon('users', 16)}<span>기술</span></button>
     </div>
+    ${snap?.raid && specialBtns(snap.raid) ? `<div class="raid-buttons raid-special">${specialBtns(snap.raid)}</div>` : ''}
     <div class="raid-coopbox" id="raid-coopbox"></div>
     <div class="raid-out" id="raid-out" hidden><b id="raid-out-title"></b><span id="raid-out-text"></span></div>
   </div></section>`;
@@ -421,7 +449,7 @@ function bind() {
   if (bb) bb.onclick = () => run(bb, () => rpc('world_raid_begin', { p_raid: r.id }));
   const ml = $('#raid-mem', el);
   if (ml) ml.onclick = e => { const b = e.target.closest('[data-pick]'); if (!b) return; const id = b.dataset.pick; sel = sel === id ? null : id; if (snap?.me?.joined && snap?.raid?.status === 'fight') target = id; patch(); };
-  $$('.raid-buttons [data-act]', el).forEach(b => b.onclick = () => { if (b.dataset.act === 'attack') ammoWarn(snap?.me?.ammo); return run(b, () => rpc('world_raid_action', { p_raid: r.id, p_action: b.dataset.act }), true); });
+  $$('.raid-buttons [data-act]', el).forEach(b => b.onclick = () => { if (b.dataset.act === 'attack') ammoWarn(snap?.me?.ammo); return run(b, () => rpc('world_raid_action', { p_raid: r.id, p_action: b.dataset.act, ...(b.dataset.arg ? { p_skill: b.dataset.arg } : {}) }), true); });
   const ib = $('#raid-items', el); if (ib) ib.onclick = tray.open;
   const rg = $('#raid-ring', el);
   if (rg) rg.onclick = e => { const z = e.target.closest('[data-zone]'); if (!z) return; const b = document.createElement('button'); run(b, () => rpc('world_raid_move', { p_raid: r.id, p_zone: Number(z.dataset.zone) }), true); };
@@ -472,6 +500,7 @@ export async function fillRaidBand(box) {
   if (wed?.wed_id) rows.push(`<a class="raid-band-row hot" href="#" data-wed-band="${esc(wed.wed_id)}">${icon('heart', 14)}<span><b>${esc(wed.a)}·${esc(wed.b)}</b>의 혼례 · ${esc(wed.place || '')} · ${wed.status === 'ceremony' || new Date(wed.starts_at) <= new Date() ? `${left(wed.ends_at)} 남음` : `${left(wed.starts_at)} 뒤 시작`}</span><small>혼례 보기</small></a>`);
   if (sw.length) rows.push(`<a class="raid-band-row${sw.some(x => x.live) ? ' hot' : ''}" href="#" data-sw-band>${icon('sword', 14)}<span>${esc(SPAR_WATCH.band(sw.length))}</span><small>보기</small></a>`);
   if (b?.final) rows.push(`<a class="raid-band-row hot" href="#/raid/${esc(b.final)}">${icon('sword', 14)}<span><b>구중 봉주와의 결전</b>이 열려 있습니다</span><small>들어가기</small></a>`);
+  if (b?.isle) rows.push(...isleRows(b.isle));
   const flows = b?.flows || [], locks = b?.locks || [];
   if (w || flows.length || locks.length) {
     const more = [...flows.map(f => `${f.kind === 'flow' ? NEOL.winName : NEOL.failName} ${f.region}`), ...(locks.length ? [`봉연에 잠김 ${locks.map(l => l.region).join(', ')}`] : [])];
@@ -485,9 +514,36 @@ export async function fillRaidBand(box) {
   if (swb) swb.onclick = async e => { e.preventDefault(); const m = await import('../spar.js'); if (sw.length === 1) m.openSparWatch(sw[0].id); else m.openSparWatchList(sw); };
   const wb = $('[data-wed-band]', box);
   if (wb) wb.onclick = async e => { e.preventDefault(); (await import('../bond.js')).openWedding(wb.dataset.wedBand); };
+  bindIsleBand(box);
   const sbb = $('[data-sb-band]', box);
   if (sbb) sbb.onclick = e => { e.preventDefault(); openServerBoss(b); };
   backPrompt(w);
+}
+export function isleRows(i) {
+  const out = [`<a class="raid-band-row" href="#" data-isle-band title="${esc(ISLE.skillTip)}">${icon('drop', 14)}<span><b>${esc(ISLE.skill(i.skill, i.cap))}</b>${i.job ? ` · ${esc(ISLE.jobs[i.job]?.name || i.job)}` : ''}${i.boss_today ? `<em class="muted"> · ${esc(ISLE.today)}</em>` : i.final_rest ? `<em class="muted"> · ${esc(ISLE.finalRest(left(i.final_rest)))}</em>` : ''}</span><small>${i.port ? '섬 일' : '보기'}</small></a>`];
+  for (const f of i.fights || []) out.push(`<a class="raid-band-row hot" href="#/raid/${esc(f.id)}">${icon('flame', 14)}<span><b>${esc(ISLE.fight(f.boss, f.link))}</b> · ${esc(f.region)} · ${f.status === 'signup' ? `모임 ${left(f.until)} 남음` : `${left(f.until)} 남음`}</span><small>${f.final ? '달래러 가기' : '함께 가기'}</small></a>`);
+  const h = i.hunt;
+  if (h) out.push(h.s === 'guard' ? `<p class="raid-band-row">${icon('star', 14)}<span>${esc(ISLE.hunt.guard(h.n, h.need))} · ${left(h.until)} 남음</span></p>`
+    : `<p class="raid-band-row ${h.here ? 'hot' : ''}">${icon('star', 14)}<span>${h.s === 'found' ? `<b>${esc(ISLE.grades[h.grade] || ISLE.hunt.found)}</b>` : esc(ISLE.hunt.hide)} · ${esc(h.near || '')}${h.patrol != null && h.s !== 'found' ? `<em class="muted"> · ${esc(ISLE.patrol(h.patrol))}</em>` : ''}</span>${h.s === 'found' && h.here ? '<button class="btn sm primary" type="button" data-isle-dig data-here="보물 꺼내기">꺼내기</button>' : ''}</p>`);
+  return out;
+}
+async function bandRun(b, fn) {
+  b.disabled = true;
+  try { await fn(); } catch (e) { toast(e.message || String(e), 'error'); } finally { b.disabled = false; }
+}
+function bindIsleBand(box) {
+  const d = $('[data-isle-dig]', box);
+  if (d) d.onclick = () => bandRun(d, () => act('world_isle_act', { p_act: 'dig' }).then(out => { invalidate('world_raid_brief'); if (out) toast(`${ISLE.grades[out.grade] || ''} · ${fmt.num(out.gil)}전${out.line ? ` — ${out.line}` : ''}`, 'ok'); }));
+  const j = $('[data-isle-band]', box);
+  if (j) j.onclick = e => { e.preventDefault(); openIsleJobs(); };
+}
+async function openIsleJobs() {
+  const b = await load('world_raid_brief', undefined, { maxAge: 0 }).catch(() => null), i = b?.isle;
+  if (!i) return;
+  const rows = Object.entries(ISLE.jobs).map(([k, v]) => `<li class="${i.job === k ? 'on' : ''}"><b>${esc(v.name)}</b> <span class="muted small">${i.jobs?.[k] ?? 0}단계${i.habit === k ? ' · 몸에 밴 일' : ''}</span>
+    ${i.port ? `<button class="btn sm${i.job === k ? ' primary' : ''}" type="button" data-isle-job="${esc(k)}" data-here="섬 일 바꾸기">${i.job === k ? '하는 중' : '이 일 하기'}</button>${(i.jobs?.[k] ?? 0) >= 5 && i.habit !== k ? `<button class="btn sm" type="button" data-isle-habit="${esc(k)}">몸에 배게 하기</button>` : ''}` : ''}</li>`).join('');
+  const m = openModal({ title: '섬 일', body: `<p class="small">${esc(ISLE.skill(i.skill, i.cap))} · 섬 발전 ${i.stage}단계</p><ul class="item-list isle-jobs">${rows}</ul>${i.port ? '' : '<p class="muted small">섬 일은 섬 나루(물참 나루·갯마당 나루)에서 바꿉니다.</p>'}` });
+  $$('[data-isle-job],[data-isle-habit]', m).forEach(x => x.onclick = () => bandRun(x, () => act('world_isle_act', x.dataset.isleJob ? { p_act: 'job', p_arg: x.dataset.isleJob } : { p_act: 'job', p_arg: i.job, p_arg2: x.dataset.isleHabit }).then(() => { invalidate('world_raid_brief'); m.close?.(); })));
 }
 function bossWhat(w) {
   const t = x => x ? left(x) : '';

@@ -30,7 +30,7 @@ export const CHANGES = {
   gearSets: /gear_set_|reset_identity|skill/,
   mounts: /snowfest_hang|mount|travel|stable|faction_vault|realm_bond_buy|story|gw_|tourney|notice/,
   board: /quest|story|faction|raid_final|level|reset_identity|regular_give|realm_bond_(claim|donate)/,
-  raidBrief: /raid_final_start|raid_join/,
+  raidBrief: /raid_final_start|raid_join|isle_act/,
   gwiryeong: /use_item|storage|letter|market|token_trade|trade_(direct|offer)|discard|overflow|field_search|gather|battle_action|expedition_complete|raid_|gw_|ucomm|kin_gift/,
   boardItems: /gather|meisho_|garden_act|battle_action|craft|shop|market|(token|pattern)_trade|trade_(direct|offer)|storage|letter|discard|downgrade|dismantle|^world_fish(_at)?$|expedition|use_item|overflow|ucomm|faction_vault|pet_|project_give|regular_give|kin_gift|trade_(load|ship_part)|hfeast_give|village_give|village_act/,
   boardAway: /expedition|raid_|pfight_|gw_|bijang_|well_/,

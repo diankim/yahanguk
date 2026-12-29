@@ -6,6 +6,7 @@ import { hit } from '../changes.js';
 import { forgetHome } from '../housing/count.js';
 import { dropSources } from '../sources.js';
 import { helpQ } from '../tips.js';
+import { ISLE } from '../rules.js';
 
 const inflight = new Map();
 const cacheAt = new Map();
@@ -121,7 +122,7 @@ on('changed', ({ name = '', data, field } = {}) => {
   if (hit('gearSets', name)) invalidate('world_gear_set_list');
   if (hit('owned', name)) { invalidate('world_pet_snapshot'); forgetHome(); }
   if (hit('avatar', name)) { invalidate('world_avatar_get'); invalidate('world_outfit_design_list'); }
-  if (hit('raidBrief', name)) invalidate('world_raid_brief');
+  if (hit('raidBrief', name) || (/field_(search|move)|battle_action/.test(name) && ISLE.places.has(store.character?.location))) invalidate('world_raid_brief');
   if (hit('gwiryeong', name)) invalidate('world_gwiryeong_mine');
   if (hit('titles', name)) invalidate('world_title_snapshot');
   if (hit('realmBond', name)) invalidate('world_realm_bond_list');

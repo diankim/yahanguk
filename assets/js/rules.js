@@ -28,7 +28,7 @@ const FORECAST_HANUL = {
 };
 export const FORECAST = { main: FORECAST_MAIN, hanul: FORECAST_HANUL };
 export const forecastOf = realm => FORECAST[realm] || FORECAST.main;
-export const REALM_NAMES = { main: '본토', hanul: '건넛누리' };
+export const REALM_NAMES = { main: '본토', hanul: '건넛누리', isle: '쌍둥이섬' };
 const terrRealm = t => (GD.domains?.[t] || Object.values(GD.domains || {}).find(d => d.name === t))?.realm || 'main';
 export const ownerless = t => terrRealm(t) === 'main' ? '무주 금역' : REALM_NAMES[terrRealm(t)] || '무주 금역';
 export function expRoundOf(exp, now = Date.now()) {
@@ -517,6 +517,8 @@ export const SYS_CHAT = {
   '봉연 소식': { icon: 'flame', cls: 'raidnote' },
   '그림자 소식': { icon: 'flame', cls: 'raidnote' },
   '너울 소식': { icon: 'drop', cls: 'raidnote' },
+  '파수꾼 소식': { icon: 'bell', cls: 'raidnote' },
+  '섬 소식': { icon: 'drop', cls: 'raidnote' },
   '비무 소식': { icon: 'sword', cls: 'note' },
   '연리 소식': { icon: 'knot', cls: 'note' },
   '운영 공지': { icon: 'bell', cls: 'note' },
@@ -1217,4 +1219,39 @@ export const FIGHT_WIN = {
   edit: '배치', tip: '싸움 화면 조각을 끌어 옮기고 크기를 고릅니다(이 설정은 계정에 저장됩니다).',
   hint: '조각이나 맵을 잡아 끌어 옮기세요. 이 안내 칸도 잡아 옮길 수 있습니다. 배치하는 동안에는 눌러도 싸움 행동이 나가지 않습니다. 가장자리·맵·다른 조각에 가까이 가면 붙습니다.',
   done: '다 됐어요 · 고정', reset: '처음 배치로',
+};
+
+const IS = GD.isle || {};
+export const ISLE = {
+  name: '쌍둥이섬', news: IS.news || '섬 소식',
+  places: new Set(Object.keys(IS.by_name || { '물참 나루': 1, '맏섬 솔둔덕': 1, '잇갯벌': 2, '갯마당 나루': 3, '아우섬 산호그늘': 3, '짝봉우리': 4 })),
+  jobs: IS.jobs || { guide: { name: '길잡이' }, warder: { name: '결계꾼' }, herbal: { name: '약방꾼' }, carpenter: { name: '목수' } },
+  skill: (lv, cap) => `섬 숙련 ${lv} / ${cap}`,
+  skillTip: '섬 안에서 싸우고 살피고 캐고 낚으면 오르는 숙련입니다. 섬 밖 레벨·장비와 따로, 섬에서 주는 피해·받는 피해를 바꿉니다. 섬 발전 단계가 오를수록 상한이 높아집니다.',
+  hunt: { guard: (n, need) => `꼬마 도깨비 숨바꼭질 · 이 지역 요괴 ${n} / ${need}`, hide: '숨바꼭질 · 보물 찾는 중', found: '보물 상자를 찾았습니다' },
+  grades: { gold: '금빛 상자', silver: '은빛 상자', wood: '나무 상자' },
+  patrol: on => on ? '상자 지기가 지금 이쪽을 봅니다 — 조용히 살피기로 다가가세요' : '상자 지기가 딴 데를 봅니다',
+  fight: (boss, link) => link ? `${boss} · ${link}째 고리` : boss,
+  finalRest: t => `섬지기는 깊이 잠들어 있습니다 · ${t} 뒤 다시 깰 수 있음`,
+  today: '오늘은 이미 달래 보냈습니다 — 다시 이겨도 보상이 없습니다(하루 한 번)',
+  acts: { high: ['높은 데로', '밀물이 올 때 높은 자리로 올라섭니다(자리 수만큼만)'], side: ['자리 바꾸기', '맏 몸 쪽과 아우 몸 쪽을 바꿔 섭니다'], echo: ['맞울림', '짝울림 파도가 올 때 두 쪽에서 함께 치면 파도가 절반이 됩니다'] },
+  band: {
+    brand: (who, s) => `낙인 · <b>${who}</b> · ${s}초 뒤 — 방어`,
+    pair: (who, s) => `짝 낙인 · <b>${who}</b> · ${s}초 뒤 — 둘이 함께 방어`,
+    tide: (s, high) => high ? `밀물 · ${s}초 뒤 — 「높은 데로」 자리 ${high}` : `덮치는 물 · ${s}초 뒤 — 방어`,
+    weight: (who, s) => `바람 무게 · <b>${who}</b> · ${s}초 뒤 — 곁에서 함께 방어`,
+    song: '갈라선 노래 — 맏은 공격·아우는 방어',
+    wave: s => `짝울림 파도 · ${s}초 뒤 — 방어하거나 두 쪽에서 맞울림`,
+    grip: who => `<b>${who}</b> 붙잡힘 — 대신 막기·해독 침으로 떼기`,
+    split: (a, b) => `맏 몸 ${a} · 아우 몸 ${b} — 체력을 나란히`,
+  },
+};
+const PS = GD.pasu || {};
+export const PASU = {
+  name: PS.name || '잠 못 드는 파수꾼', news: PS.news || '파수꾼 소식',
+  bell: (i, n) => `종 차례 ${i + 1} / ${n}`,
+  bellTell: s => `종 순서를 외우세요 · ${s}초`,
+  echo: (act, left) => `메아리 · ${act === 'guard' ? '방어' : '공격'}을 따라 하기 · ${left}박자`,
+  wake: s => `잠을 깨움 · ${s}초`,
+  next: x => `다음 박자 ${x}`,
 };
