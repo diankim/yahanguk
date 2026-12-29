@@ -70,7 +70,7 @@ def build_rules():
                 ports=[dict(id=r['id'], name=r['name']) for r in I.REGIONS if r['safe']],
                 by_name=by_name, by_id=by_id, zones=zones, skill=I.SKILL, jobs=jobs, job_max=I.JOB_MAX, job_step=1000, habit=I.HABIT,
                 chain=I.CHAIN, heads=heads, next=I.NEXT, fight_base=I.FIGHT_BASE, fights=fights, link_mul=I.LINK_MUL,
-                final={k: fin[k] for k in ('key', 'region', 'rest_h', 'gather_min', 'notice_days', 'from', 'to', 'project', 'skill', 'min_n', 'max_n')},
+                final={k: fin[k] for k in ('key', 'region', 'rest_h', 'gather_min', 'notice_days', 'from', 'to', 'project', 'min_n', 'max_n')},
                 hunt=I.HUNT, sparkle=I.SPARKLE, chest=I.CHEST, stages={str(k): v for k, v in I.STAGES.items()}, stories=STORIES)
 
 
@@ -319,6 +319,14 @@ FIXES = [
          "  UPDATE public.world_characters SET current_exploration_node_id = n.node_id, updated_at = now() WHERE owner_id = uid;\n"
          "  IF public.world_isle_zone(c.location) IS NOT NULL THEN PERFORM public.world_isle_on_event(uid, 'move', jsonb_build_object('node_id', n.node_id, 'region_id', r.region_id), true, c.location); END IF;\n"),
     ]),
+    fix('isle', 'world_quest_title_trg', [
+        ("  end loop;\n  return new;",
+         "  end loop;\n"
+         "  if new.quest_id like 'isle\\_%' then\n"
+         "    insert into public.world_isle_marks(owner_id, xp) select new.owner_id, sum((s.reward ->> 'isle_xp')::int) from public.world_quest_steps s where s.quest_id = new.quest_id and s.reward ? 'isle_xp' having sum((s.reward ->> 'isle_xp')::int) > 0\n"
+         "    on conflict (owner_id) do update set xp = public.world_isle_marks.xp + excluded.xp, updated_at = now();\n"
+         "  end if;\n  return new;"),
+    ]),
     fix('isle', 'world_character_purge', [
         ("  delete from public.world_exg_off where owner_id = p_uid;\n", "  delete from public.world_exg_off where owner_id = p_uid;\n  delete from public.world_isle_marks where owner_id = p_uid;\n"),
     ]),
@@ -360,6 +368,8 @@ errors.extend('땅: ' + e for e in GI.errors)
 report.extend(GI.report)
 if GI.GATES != I.DOMAIN['regions']:
     errors.append(f'영역 규칙 지역 열림 {I.DOMAIN["regions"]} ≠ 구역 표 {GI.GATES}')
+QS = _load('isle_quests', os.path.join(HERE, 'quests.py'))
+errors.extend('이야기: ' + e for e in QS.errors)
 check()
 local_names()
 RULES = build_rules()
@@ -383,6 +393,7 @@ if __name__ == '__main__':
     it, rg, mo, ex = names()
     open(os.path.join(OUT, 'check_names.sql'), 'w', encoding='utf-8').write(K.name_check_sql(it, rg, mo, ex))
     open(os.path.join(OUT, 'e_land.sql'), 'w', encoding='utf-8').write('\n'.join(GI.out) + '\n')
+    open(os.path.join(OUT, 'f_quests.sql'), 'w', encoding='utf-8').write(QS.sql)
     open(os.path.join(OUT, 'rules.json'), 'w', encoding='utf-8').write(json.dumps(RULES, ensure_ascii=False, indent=1))
     for r in report:
         print(r)

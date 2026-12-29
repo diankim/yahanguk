@@ -107,7 +107,7 @@ FINAL = {
     'gil_stay': 300, 'gil_share': 1700, 'gil_cap': 1800, 'xp_cap': 0, 'won_word': ' 달래 보냄', 'lost_word': ' 놓침', 'short': '섬지기', 'begin_word': '달래기',
     'drop': {'item': 'isle_pair_pearl', 'win_min': 3, 'win_k': 2, 'win_max': 5, 'fail_min': 0, 'fail_share': 1},
     'gear': {'items': [], 'p': 0, 'p_share': 0},
-    'project': 12000, 'skill': 500,
+    'project': 12000,
     'mk2': {
         'counter_mul': 2,
         'miss': {'pierce': 0.35, 'regrow': 3, 'regrow_none': 3, 'cap': 12},

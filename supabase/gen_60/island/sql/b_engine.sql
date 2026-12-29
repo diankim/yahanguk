@@ -411,7 +411,7 @@ begin
     end if;
   end if;
 
-  if p_tick and not (bf ?| array['ib', 'it', 'iw', 'is', 'iv', 'charge']) and p_now >= coalesce((bf ->> 'free')::numeric, 0) then
+  if p_tick and not (bf ?| array['ib', 'it', 'iw', 'is', 'iv', 'grip', 'charge']) and p_now >= coalesce((bf ->> 'free')::numeric, 0) then
     ord := case when fin then mk -> 'order' -> least(3, p_phase)::text else to_jsonb(array(select jsonb_array_elements_text(rr -> 'mech'))) end;
     n := coalesce((bf ->> 'ix')::int, 0);
     mech := ord ->> (n % jsonb_array_length(ord));
@@ -465,7 +465,7 @@ begin
 
   if p_tick then
     for m in select x.owner_id from public.world_raid_members x where x.raid_id = p_raid and x.fx ? 'ink' and x.out_until is null and x.left_at is null and coalesce((x.fx -> 'ink' ->> 'b')::int, -1) < p_bt loop
-      perform public.world_raid_hit(p_raid, m.owner_id, (mk -> 'ink' ->> 'dmg')::numeric, 'ink');
+      perform public.world_raid_hit(p_raid, m.owner_id, (mk -> 'ink' ->> 'dmg')::numeric, 'ink', 0);
       update public.world_raid_members set fx = case when coalesce((fx -> 'ink' ->> 'n')::int, 1) <= 1 then fx - 'ink' else jsonb_set(fx, '{ink,n}', to_jsonb((fx -> 'ink' ->> 'n')::int - 1)) end
        where raid_id = p_raid and owner_id = m.owner_id;
     end loop;
@@ -476,7 +476,7 @@ begin
         update public.world_raid_members set fx = fx - 'grip' where raid_id = p_raid and fx ? 'grip';
         bf := bf - 'grip';
       else
-        perform public.world_raid_hit(p_raid, pick, (mk -> 'grip' ->> 'dmg')::numeric, 'grip');
+        perform public.world_raid_hit(p_raid, pick, (mk -> 'grip' ->> 'dmg')::numeric, 'grip', 0);
         update public.world_raid_members set fx = case when a <= 1 then fx - 'grip' else jsonb_set(fx, '{grip,left}', to_jsonb(a - 1)) end where raid_id = p_raid and owner_id = pick;
         if a <= 1 then bf := bf - 'grip'; end if;
       end if;

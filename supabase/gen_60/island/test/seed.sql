@@ -1,0 +1,6 @@
+insert into world_map_regions values ('isle_mulcham','물참 나루'),('isle_pine','맏섬 솔둔덕'),('isle_flat','잇갯벌'),('isle_gaet','갯마당 나루'),('isle_coral','아우섬 산호그늘'),('isle_peak','짝봉우리');
+insert into world_region_monsters values ('isle_m_crow','isle_pine','솔둔덕 갯가마귀',55,57,'bird','common',10),('isle_eye_owl','isle_pine','솔둔덕 눈 밝은 부엉이',57,57,'bird','warden',0),('isle_m_rockback','isle_peak','봉우리 바위등 두꺼비',55,57,'giant','common',10);
+insert into world_exploration_nodes values ('00000000-0000-0000-0000-000000000001','isle_pine',null,1),('00000000-0000-0000-0000-000000000002','isle_pine','00000000-0000-0000-0000-000000000001',4),('00000000-0000-0000-0000-000000000003','isle_pine','00000000-0000-0000-0000-000000000002',6),('00000000-0000-0000-0000-000000000004','isle_pine','00000000-0000-0000-0000-000000000003',8);
+insert into world_projects values ('c:isle',4,0,100000,0,now());
+insert into world_characters(owner_id, character_name, location, current_exploration_node_id) select ('00000000-0000-0000-0000-00000000010'||i)::uuid, '조사원'||i, '맏섬 솔둔덕', '00000000-0000-0000-0000-000000000001' from generate_series(1,4) i;
+insert into world_coop_skills values ('isle_trace','isle:guide','{"isle_tell_s":3}'),('isle_pairguard','isle:warder','{"isle_pair_solo":true}'),('isle_poultice','isle:herbal','{"isle_cure":1}'),('isle_stake','isle:carpenter','{"isle_high_add":2}');
