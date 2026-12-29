@@ -160,6 +160,7 @@ function playNote(k, midi, t, dur, vel, o = {}) {
 
 const DRUM_KIND = { big: { f0: 92, f1: 40, dec: 1.1, g: 1.0, hit: 0.5, smp: 0.5 }, mid: { f0: 135, f1: 68, dec: 0.55, g: 0.7, hit: 0.45, smp: 0.55 }, small: { f0: 230, f1: 140, dec: 0.22, g: 0.35, hit: 0.6, smp: 0.6 } };
 const DKIT = {
+  bera: { body: 0.35, big: ['tom', 41, 0.6, 0.85], mid: ['tom', 52, 0.35, 0.8], small: ['woodblock', 74, 0.25, 0.5] },
   hand: { body: 0.3, big: ['tom', 43, 0.6, 0.85], mid: ['tom', 50, 0.4, 0.75], small: ['woodblock', 75, 0.3, 0.55] },
   kendang: { body: 0.45, big: ['tom', 40, 0.7, 0.9], mid: ['tom', 47, 0.4, 0.75], small: ['tom', 56, 0.25, 0.5] },
   forest: { body: 0.15, big: ['tom', 45, 0.5, 0.7], mid: ['woodblock', 70, 0.3, 0.75], small: ['woodblock', 78, 0.2, 0.55] },
@@ -261,6 +262,12 @@ const ACC = {
 };
 const roll = (from, to, step, v0, v1, k = 'small') => { const o = []; for (let x = from, i = 0, n = Math.round((to - from) / step); x < to - 1e-6; x += step, i++) o.push([x, v0 + (v1 - v0) * i / Math.max(1, n - 1), k]); return o; };
 const DRUM = {
+  bera: { main: [[0, 0.8, 'big'], [0.75, 0.3, 'small'], [1.5, 0.55, 'mid'], [2.25, 0.25, 'small'], [3, 0.65, 'big'], [3.5, 0.3, 'small']],
+    alt: [[0, 0.75, 'big'], [1.5, 0.5, 'mid'], [2, 0.3, 'small'], [3, 0.6, 'mid'], [3.5, 0.35, 'small']],
+    fill: [[0, 0.8, 'big'], [1.5, 0.55, 'mid'], [2.5, 0.45, 'mid'], [3, 0.7, 'big'], [3.25, 0.45, 'small'], [3.5, 0.6, 'mid'], [3.75, 0.5, 'small']] },
+  b_bera: { main: [[0, 1, 'big'], [0.5, 0.35, 'small'], [0.75, 0.35, 'small'], [1.5, 0.75, 'mid'], [2, 0.4, 'small'], [2.5, 0.35, 'small'], [3, 0.9, 'big'], [3.5, 0.55, 'mid']],
+    alt: [[0, 1, 'big'], [0.75, 0.4, 'small'], [1.5, 0.7, 'mid'], [2.25, 0.4, 'small'], [3, 0.85, 'big'], [3.25, 0.4, 'small'], [3.5, 0.6, 'mid'], [3.75, 0.4, 'small']],
+    fill: [[0, 1, 'big'], [1, 0.6, 'mid'], [1.5, 0.7, 'mid'], [2, 0.75, 'big'], [2.5, 0.6, 'mid'], [3, 0.85, 'big'], [3.25, 0.6, 'mid'], [3.5, 0.8, 'big'], [3.75, 0.7, 'mid']] },
   e_half: { main: [[0, 1, 'big'], [2, 0.85, 'big'], [3.5, 0.45, 'mid']], alt: [[0, 1, 'big'], [1.5, 0.5, 'mid'], [2, 0.85, 'big'], [3, 0.55, 'mid']],
             fill: [[0, 1, 'big'], [1, 0.8, 'big'], [2, 0.9, 'big'], ...roll(2.5, 4, 0.25, 0.4, 1, 'mid')] },
   e_drive: { main: [[0, 1, 'big'], [0.5, 0.3, 'small'], [1, 0.5, 'mid'], [1.5, 0.3, 'small'], [2, 0.9, 'big'], [2.5, 0.3, 'small'], [3, 0.5, 'mid'], [3.5, 0.4, 'small']],
@@ -459,6 +466,16 @@ const PROFILES = {
       bass: 'march', bassIns: 'marimba', bassOct: -14, gong: ['tubular', -14, 0.8], drum: 'b_haeoreum', kit: 'temple', pad: 'none', bell: 0.35, bellIns: 'tinkle', tremIns: 'xylophone',
       form: [F('A', 'lead', 0.88, { echo: 'dulcimer' }), F('B', 'lead2', 0.95, { duet: 'xylophone' }), F('A2', 'lead', 0.9, { trem: true })] },
     form: [F('intro', 0, 0.35, { n: 2 }), F('A', 'lead', 0.58), F('A2', 'lead', 0.64, { echo: 'dulcimer' }), F('B', 'lead2', 0.74, { duet: 'xylophone' }), F('C', 'dulcimer', 0.62), F('A3', 'lead', 0.6, { trem: true }), F('bridge', 0, 0.3, { n: 1 })] },
+  ahop: { tonic: 57, litWhen: 'lifted', mode: 'minor', prog: 'tango', bpm: 58, meter: 4, rhy: 'oblivion', lead: 'flute', lead2: 'shanai', counter: 'harp', arp: 'kalimba', accIns: 'harp', acc: 'tango',
+    acc2: 'raindrop', acc2Ins: 'kalimba', acc2Oct: 7, acc2Len: 1.2, acc2Vol: 0.45, bass: 'tango', bassIns: 'cello', bassOct: -7, gong: ['tubular', -14, 0.5],
+    drum: 'bera', kit: 'bera', drumIn: ['B', 'A3'], pad: 'open', padIns: 'choir', padOct: -7, padVol: 0.45, bell: 0.25, bellIns: 'tinkle', tremIns: 'harp', soft: 0.85,
+    bt: { bpm: 76, soft: 0.9, rhy: 'oblivion2', lead: 'shanai', lead2: 'flute', counter: 'harp', arp: 'kalimba', accIns: 'harp', acc: 'tango8', acc2: 'raindrop', acc2Ins: 'kalimba', acc2Oct: 7, acc2Len: 0.8, acc2Vol: 0.35,
+      bass: 'tango', bassIns: 'cello', bassOct: -7, gong: ['tubular', -14, 0.65], drum: 'b_bera', kit: 'bera', pad: 'light', padIns: 'choir', bell: 0.2, bellIns: 'tinkle', tremIns: 'harp',
+      form: [F('A', 'lead', 0.85), F('B', 'lead2', 0.95, { duet: 'shanai', trem: true }), F('A2', 'lead', 0.9, { oct: -7, echo: 'kalimba' })] },
+    form: [F('intro', 0, 0.35, { n: 2 }), F('A', 'lead', 0.55), F('A2', 'lead', 0.62, { echo: 'shanai' }), F('B', 'lead2', 0.75, { oct: -7, duet: 'flute' }), F('A3', 'lead', 0.52, { echo: 'kalimba' }), F('bridge', 0, 0.35, { n: 1 })],
+    mix: { lead2: 'koto', counter: 'koto', acc: 'dance3', meter: 3, bass: 'waltz', bpm: 66, drum: null },
+    lit: { mode: 'dorian', prog: 'minor', bpm: 72, rhy: 'calm', counter: 'koto', acc: 'calm', bass: 'half', pad: 'sustain', bell: 0.4, soft: 0.92,
+      form: [F('intro', 0, 0.35, { n: 2 }), F('A', 'lead', 0.6, { echo: 'kalimba' }), F('B', 'lead2', 0.72, { duet: 'koto' }), F('A3', 'lead', 0.62, { trem: true })] } }
 };
 let playing = false, phraseTimer = null, song = null, songKey = '', songLit = false, barNo = 0, nextAt = 0, loopNo = 0, held = false;
 let droneKey = '';
@@ -1059,8 +1076,10 @@ function profile(battle = inBattle()) {
   const rs = REGION_SCORES[scene.territory];
   if (rs) { const sc = battle ? rs.battle : rs.field; return { ...PROFILES[scene.territory], battle, score: sc, meter: sc.meter, bpm: sc.bpm * (scene.safe && !battle ? 0.94 : 1) * (env.phase === 'night' ? 0.96 : 1), tonic: sc.tonic, mode: sc.mode, gain: sc.gain || 1, form: [], drum: null, safe: scene.safe && !battle }; }
   let p = { ...(PROFILES[scene.territory] || PROFILES.capital) };
-  if (p.lit && !scene.wn && !scene.safe) p = { ...p, ...p.lit, isLit: true };
+  if (p.lit && !scene.wn && !scene.safe && (!p.litWhen || scene.flow === p.litWhen)) p = { ...p, ...p.lit, isLit: true };
+  if (p.litWhen && scene.flow === 's1' && !battle && !scene.safe) p.bpm *= 0.92;
   if (battle) p = battleOf(p);
+  if (scene.safe && !battle && p.mix) p = { ...p, ...p.mix };
   if (scene.safe && !battle) { p.bpm *= 0.94; p.drum = null; p.safe = true; }
   if (env.phase === 'night') p.bpm *= 0.96;
   return p;
@@ -1224,7 +1243,7 @@ function playBar(p, S, bar, t, beat) {
 function phrase() {
   if (!playing || !ctx || away) return;
   if (held) { phraseTimer = setTimeout(phrase, 1000); return; }
-  const p = profile(), need = insOf(p), key = scene.fight && FIGHT[scene.fight] ? `fight:${scene.fight}` : p.score && scene.fest && SCORES[scene.fest] === p.score ? `fest:${scene.fest}` : `${scene.territory || 'capital'}:${p.mode}:${p.battle ? 'battle' : 'field'}`;
+  const p = profile(), need = insOf(p), key = scene.fight && FIGHT[scene.fight] ? `fight:${scene.fight}` : p.score && scene.fest && SCORES[scene.fest] === p.score ? `fest:${scene.fest}` : `${scene.territory || 'capital'}:${p.mode}:${p.battle ? 'battle' : 'field'}${p.mix && p.safe ? ':mix' : ''}`;
   if (need.some(k => !buffers[k])) { need.forEach(loadIns); phraseTimer = setTimeout(phrase, 400); return; }
   if (key !== songKey || !song || !!p.isLit !== songLit) { song = p.score ? buildScore(p.score) : makeSong(p, key, 0); songKey = key; songLit = !!p.isLit; barNo = 0; loopNo = 0; }
   if (barNo >= song.bars.length) { loopNo++; if (!p.score) song = makeSong(p, key, loopNo); barNo = song.loopStart; }
@@ -1416,10 +1435,10 @@ function paintWn() {
   wnHigh.gain.setTargetAtTime(on ? 5 : 0, t, 1.2);
 }
 export function setScene(part) {
-  const before = `${scene.territory}:${scene.safe}:${inBattle()}:${!!scene.wn}:${scene.fight || ''}:${scene.fest || ''}`;
+  const before = `${scene.territory}:${scene.safe}:${inBattle()}:${!!scene.wn}:${scene.fight || ''}:${scene.fest || ''}:${scene.flow || ''}`;
   Object.assign(scene, part);
   if ('wn' in part) { scene.wn = !!part.wn; paintWn(); }
-  if (before === `${scene.territory}:${scene.safe}:${inBattle()}:${!!scene.wn}:${scene.fight || ''}:${scene.fest || ''}`) return;
+  if (before === `${scene.territory}:${scene.safe}:${inBattle()}:${!!scene.wn}:${scene.fight || ''}:${scene.fest || ''}:${scene.flow || ''}`) return;
   updateDrone(); updateAmbience();
 }
 export function setEnabled(key, value) {

@@ -6,7 +6,7 @@ import { raidLocks, raidShadow, raidFlows } from './raid.js';
 import { hit as touched } from '../changes.js';
 import { GAMEDATA } from '../gamedata.js';
 import { helpQ, helpLine } from '../tips.js';
-import { weakSafe, TRAVEL_FAMILIAR, MOUNT_REALM, TOKEN_CAP, TOKEN_TIP, CARE, REALM_NAMES, ownerless, FINDS, NEOL, BEAST, VILLAGE } from '../rules.js';
+import { weakSafe, TRAVEL_FAMILIAR, MOUNT_REALM, TOKEN_CAP, TOKEN_TIP, CARE, REALM_NAMES, ownerless, FINDS, NEOL, BEAST, VILLAGE, TWIN_FOLD } from '../rules.js';
 import { mountRealmBar, bindMountRealm, mountRow, mountFold, mountRealmSum, mountFavFirst, mountFavBtn, bindMountFav, loadMountLooks, mountLookBtn, bindMountLook } from './services.js';
 
 function careHatch(r, i, d, tf) {
@@ -18,6 +18,20 @@ function careHatch(r, i, d, tf) {
     path: `<path d="${d}" class="cell-care" style="fill:url(#care-${i});--ck:${k.toFixed(2)};--cf:${col(c.f[0])}"/>` };
 }
 
+const FOLD = Object.values(GAMEDATA.domains || {}).flatMap(d => Object.entries(d.fold || {}).map(([h, f]) => ({ hanul: h, main: f.main, chip: f.chip })));
+function twinOf(id) {
+  const f = FOLD.find(x => x.hanul === id || x.main === id); if (!f || !mapData) return null;
+  const a = mapData.regions.find(r => r.region_id === f.main), b = mapData.regions.find(r => r.region_id === f.hanul); if (!a || !b) return null;
+  return f.hanul === id ? { to: a, realm: realmOf(a), chip: a.region_name } : { to: b, realm: realmOf(b), chip: f.chip || b.region_name };
+}
+let arrive = null;
+function twinGo(id) {
+  const t = twinOf(id); if (!t) return;
+  arrive = t.to.region_id;
+  if (t.realm !== realm) goRealm(t.realm, t.to.region_id); else select(t.to.region_id, true);
+  if (!$('#map-peek', el)?.hidden) showPeek(selected);
+  setTimeout(() => { if (arrive === t.to.region_id) { arrive = null; if ($('#map-svg', el)) paint(); } }, 4800);
+}
 const bjMaps = () => store.hud?.bijang?.maps || [];
 const bjAt = id => bjMaps().filter(m => m.region_id === id);
 const SUBS = [['world', '세계 지도', 'map'], ['travel', '이동·탈것', 'route']];
@@ -91,7 +105,7 @@ async function drawWorld(body, soft) {
           <button class="icon-btn" data-zoom="here" aria-label="현재 위치로">${icon('target')}</button>
           <button class="icon-btn" data-zoom="fit" aria-label="전체 보기">${icon('refresh')}</button>
         </div>
-        <div class="map-realm" id="map-realm"></div><div class="map-edges" id="map-edges"></div>
+        <div class="map-twins" id="map-twins"></div><div class="map-realm" id="map-realm"></div><div class="map-edges" id="map-edges"></div>
         <div class="map-peek" id="map-peek" hidden></div>
         <div class="map-legend${legendOpen() ? '' : ' shut'}">${legendHtml()}</div>
       </div>
@@ -232,7 +246,7 @@ export function routeTo(target) {
 
 const legendOpen = () => foldOpen('map-legend', !matchMedia('(max-width: 640px)').matches);
 function legendHtml() {
-  return `<button type="button" class="lg-toggle" data-legend aria-label="범례 접고 펴기">${icon('chevron', 12)}범례</button><span><i class="lg here"></i>현재 위치</span><span><i class="lg safe"></i>안전지대</span><span><i class="lg lock"></i>레벨 부족</span><span><i class="lg route"></i>경로</span><span><i class="lg care"></i>돌봄</span><span><i class="lg survey"></i>답사 완료</span><span><i class="lg seafish"></i>바다낚시</span>${bjMaps().length ? '<span><i class="lg bj"></i>펼친 비장도</span>' : ''}${mapData?.village?.cur && realm === 'hanul' ? '<span><i class="lg vgm"></i>짓는 주민의 집</span>' : ''}${mapData?.beast ? `<span><i class="lg beast"></i>${realm === 'hanul' ? '큰 짐승' : '큰 짐승 거울 자리'}</span>` : ''}${RAID_ON ? '<span><i class="lg sealed"></i>봉연에 잠김</span><span><i class="lg shadow"></i>사슬 벗은 그림자</span>' : ''}${RAID_ON && realm === 'hanul' ? '<span><i class="lg neol"></i>엉긴 너울</span>' : ''}${RAID_ON && realm === 'hanul' && [...flows.values()].includes('flow') ? `<span><i class="lg flowed"></i>${esc(NEOL.winName)}</span>` : ''}${RAID_ON && realm === 'hanul' && [...flows.values()].some(k => k !== 'flow') ? `<span><i class="lg dried"></i>${esc(NEOL.failName)}</span>` : ''}`;
+  return `<button type="button" class="lg-toggle" data-legend aria-label="범례 접고 펴기">${icon('chevron', 12)}범례</button><span><i class="lg here"></i>현재 위치</span><span><i class="lg safe"></i>안전지대</span><span><i class="lg lock"></i>레벨 부족</span><span><i class="lg route"></i>경로</span><span><i class="lg care"></i>돌봄</span><span><i class="lg survey"></i>답사 완료</span><span><i class="lg seafish"></i>바다낚시</span>${mapData && viewRegions().some(r => twinOf(r.region_id)) ? `<span><i class="lg twin"></i>${esc(TWIN_FOLD.legend)}</span>` : ''}${bjMaps().length ? '<span><i class="lg bj"></i>펼친 비장도</span>' : ''}${mapData?.village?.cur && realm === 'hanul' ? '<span><i class="lg vgm"></i>짓는 주민의 집</span>' : ''}${mapData?.beast ? `<span><i class="lg beast"></i>${realm === 'hanul' ? '큰 짐승' : '큰 짐승 거울 자리'}</span>` : ''}${RAID_ON ? '<span><i class="lg sealed"></i>봉연에 잠김</span><span><i class="lg shadow"></i>사슬 벗은 그림자</span>' : ''}${RAID_ON && realm === 'hanul' ? '<span><i class="lg neol"></i>엉긴 너울</span>' : ''}${RAID_ON && realm === 'hanul' && [...flows.values()].includes('flow') ? `<span><i class="lg flowed"></i>${esc(NEOL.winName)}</span>` : ''}${RAID_ON && realm === 'hanul' && [...flows.values()].some(k => k !== 'flow') ? `<span><i class="lg dried"></i>${esc(NEOL.failName)}</span>` : ''}`;
 }
 function paint() {
   const frame = $('#map-frame', el), svg = $('#map-svg', el); if (!frame || !svg) return;
@@ -254,6 +268,7 @@ function paint() {
     land += `<path d="${pathOf(poly)}" class="cell${cls}" style="--fc:${cellColor(r.region_id)}" data-region="${esc(r.region_id)}"/>`;
     if (r.level_locked) hatch += `<path d="${pathOf(poly)}" class="cell-lock" data-region="${esc(r.region_id)}"/>`;
     if (zones.get(r.region_id)?.contested) hatch += `<path d="${pathOf(poly)}" class="cell-contest"/>`;
+    if (twinOf(r.region_id)) hatch += `<path d="${pathOf(poly)}" class="cell-twin"/>`;
     const ch = careHatch(r, careDefs.length, pathOf(poly), `translate(${X(0).toFixed(1)} ${Y(0).toFixed(1)}) scale(${zoom.toFixed(3)})`); if (ch) { careDefs.push(ch.def); hatch += ch.path; }
   }
   let inner = '', border = '', coast = '', seaCoast = '';
@@ -295,6 +310,8 @@ function paint() {
   const order = [...regions].sort((a, c) => rank(a) - rank(c) || (c.visits || 0) - (a.visits || 0));
   const boxes = regions.map(r => { const [x, y] = P(r); return { x: x - 8, y: y - 8, w: 16, h: 16 }; }).concat(boxes0);
   boxes.push({ x: W - 60, y: 0, w: 60, h: 190 }, { x: 0, y: H - (W < 520 ? 50 : 30), w: W, h: 50 });
+  const chips = [];
+  for (const r of regions) { const t = twinOf(r.region_id); if (!t) continue; const [x, y] = P(r); if (x < 0 || y < 0 || x > W || y > H) continue; const cw = [...t.chip].length * 12 + 34; boxes.push({ x: x - cw / 2, y: y + 12, w: cw, h: 26 }); chips.push({ r, t, x, y: y + 12 }); }
   const hit = bx => bx.x < 0 || bx.y < 0 || bx.x + bx.w > W || bx.y + bx.h > H || boxes.some(o => bx.x < o.x + o.w && bx.x + bx.w > o.x && bx.y < o.y + o.h && bx.y + bx.h > o.y);
   const labels = new Map();
   for (const r of order) {
@@ -351,6 +368,7 @@ function paint() {
              : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sel ? 6.5 : 5}" class="dot" data-region="${esc(r.region_id)}"/>`}
       ${!safe && surveyed.has(r.region_id) ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sel ? 9.6 : 8.1}" class="survey-edge"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sel ? 8.25 : 6.75}" class="survey-ring"/>` : ''}
       ${r.region_id === here?.region_id ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" class="here-ring"/>` : ''}
+      ${r.region_id === arrive ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" class="twin-arrive"/>` : ''}
       ${zones.get(r.region_id)?.contested ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" class="contest-ring"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" class="contest-ring late"/>` : ''}
       ${sealed.has(r.region_id) ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9.5" class="seal-ring"/>` : ''}
       ${flows.has(r.region_id) ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" class="flow-ring ${flows.get(r.region_id) === 'flow' ? 'flow' : 'dry'}"/>` : ''}
@@ -371,6 +389,7 @@ function paint() {
       <pattern id="contest-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="10" class="contest-line"/></pattern>
       ${careDefs.join('')}
       <pattern id="lock-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="hatch-line"/></pattern>
+      <pattern id="twin-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="translate(${X(0).toFixed(1)} ${Y(0).toFixed(1)}) scale(${zoom.toFixed(3)}) rotate(-45)"><line x1="0" y1="0" x2="0" y2="8" class="twin-line"/></pattern>
     </defs>
     <rect width="${W}" height="${H}" class="sea"/><rect width="${W}" height="${H}" fill="url(#sea-wave)"/>
     ${waterUnder(g, X, Y, view.k)}
@@ -380,6 +399,8 @@ function paint() {
     <g class="gates">${gates}</g><g class="terr">${tnames}</g><g class="labels">${texts}</g><g class="nodes">${nodes}</g>`;
   paintRealm();
   paintEdges(edges, here, dest && all.get(dest));
+  const tw = $('#map-twins', el);
+  if (tw) { tw.innerHTML = chips.map(c => `<button type="button" class="twin-chip" style="left:${c.x.toFixed(0)}px;top:${c.y.toFixed(0)}px" data-twin="${esc(c.r.region_id)}" aria-label="${esc(TWIN_FOLD.aria(c.t.realm, c.t.chip))}"><span class="ar">⇄</span><b>${esc(c.t.chip)}</b></button>`).join(''); tw.querySelectorAll('[data-twin]').forEach(b => b.onclick = e => { e.stopPropagation(); twinGo(b.dataset.twin); }); }
 }
 function paintRealm() {
   const lg = $('.faction-legend', el); if (lg && lg.dataset.realm !== realm) lg.outerHTML = factionLegend();
@@ -422,7 +443,7 @@ function tapRegion(id) {
   select(id, false);
 }
 function select(id, center) {
-  selected = id;
+  selected = id; if (id !== arrive) arrive = null;
   const sr = mapData.regions.find(x => x.region_id === id);
   if (sr && realmOf(sr) !== realm) { realm = realmOf(sr); geomKey = ''; realmFit?.(sr); }
   if (center) { const r = mapData.regions.find(x => x.region_id === id); if (r) { view.cx = r.world_x; view.cy = r.world_y; } }
@@ -561,6 +582,7 @@ function drawDetail() {
         ${mapData?.village?.stages?.[r.region_id] ? `<p class="hint">${icon('home', 14)} ${esc(VILLAGE.mapLine(mapData.village.stages[r.region_id][0], mapData.village.stages[r.region_id][1], mapData.village.cur === r.region_id ? mapData.village.name : ''))} <a class="q-link nowrap" href="#/village">마을 되살리기</a></p>` : ''}
         ${(mapData?.beast?.region === r.region_id || mapData?.beast?.mirror === r.region_id) ? `<p class="hint accent">${icon('route', 14)} ${esc(BEAST.mapLine(mapData.beast, mapData.beast.mirror === r.region_id))}</p>` : ''}
         ${bjAt(r.region_id).map(m => `<p class="hint accent">${icon('chest', 14)} 펼친 ${esc(m.name)}이(가) 이곳을 가리킵니다 · 와서 「비장도 따라 파기」</p>`).join('')}
+        ${twinOf(r.region_id) ? (t => `<p class="twin-note"><button type="button" class="twin-chip" data-twin="${esc(r.region_id)}" aria-label="${esc(TWIN_FOLD.aria(t.realm, t.chip))}"><span class="ar">⇄</span><b>${esc(t.chip)}</b></button><span>${esc(TWIN_FOLD.line(t.realm, t.to.region_name))}</span></p>`)(twinOf(r.region_id)) : ''}
         <div class="chips">${zone?.is_safe_zone ? chip('안전지대', 'ok') : danger(r.danger_level)}${chip(nameOf(r.region_type))}${chip(`Lv.${r.min_level}+`)}</div>
         ${zone?.is_safe_zone ? `<p class="hint ok">${icon('shield', 14)} ${esc(zone.shop_name || '상점')}${weakSafe(r.region_id) ? ' · 빈약한 안전지대' : ` · 거래소${zone.has_stable ? ' · 마구간' : ''}`} · 전투 없음</p>` : ''}
         <p class="desc">${esc(r.description || '')}</p>
@@ -587,6 +609,7 @@ function drawDetail() {
   const cdEl = $('[data-tcd]', box);
   if (cdEl) { const t = setInterval(() => { if (!cdEl.isConnected) return clearInterval(t); const left = travelCdLeft(); if (left > 0) cdEl.textContent = fmt.remain(left); else { clearInterval(t); drawDetail(); if (!$('#map-peek', el)?.hidden) showPeek(selected); } }, 1000); }
   $('#go-field', box)?.addEventListener('click', () => window.yahangGo('home'));
+  $$('[data-twin]', box).forEach(b => b.onclick = () => twinGo(b.dataset.twin));
   $$('[data-ride]', box).forEach(b => b.onclick = () => guard(b, async () => {
     try { const res = await act('world_travel_party_invite_v2', { p_passenger_id: b.dataset.ride, p_region_id: r.region_id }); rideGroup = null; rideUntil = res?.expires_at ? new Date(res.expires_at).getTime() : Date.now() + RIDE_WAIT * 1000; rideTick(box); return res; }
     catch (e) { const m = /^ride_wait:(\d+)$/.exec(e?.hint || ''); if (m) { rideUntil = Date.now() + Number(m[1]) * 1000; rideTick(box); } throw e; }

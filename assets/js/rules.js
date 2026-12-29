@@ -459,6 +459,24 @@ export const DOMAIN_FX = {
   guard: `이름 새김 탕(또렷한 이름 2시간)·이름 먹 부적(이름 지킴 1시간)은 한 단계 가볍게 하고, 침식 ${MUK_ER[0] ?? 30} 아래면 막습니다.`,
   blur: `묵적 봉쇄령에서는 침식이 이름을 지웁니다. 침식 ${MUK_ER.join('·')}마다 이름 획 ${MUK_BLUR.strokes}개 가운데 ${Math.floor(MUK_BLUR.strokes / Math.max(1, MUK_ER.length))}개씩 지워지며 이름 흐림이 깊어지고, 침식을 낮추면 바로 돌아옵니다.`,
 };
+export const TWIN_FOLD = {
+  legend: '겹친 땅',
+  line: (realm, other) => `${REALM_NAMES[realm] || realm} 「${other}」과(와) 겹친 땅입니다 — 두 세계가 이 자리에서 포개져 있습니다.`,
+  go: realm => `${REALM_NAMES[realm] || realm} 지도에서 보기`,
+  aria: (realm, name) => `${REALM_NAMES[realm] || realm} ${name}(으)로 넘어가 보기`,
+};
+export const AHOP_FX = {
+  sub: { 1: '물길이 멎어 감', 2: '물길이 서로 거슬러 돎' },
+  liftedSub: '새 순환이 돎',
+  lifted: '효과 없음',
+  guarded: '돌림물로 한 단계 가볍게',
+  guardedOff: '돌림물로 막는 중',
+  tip: '아홉물굽이는 물길이 서로 엇갈려 경계가 흐릿합니다. 마음이 쉽게 흐트러지고 요괴와 자주 마주치지만, 엇갈린 물이 숨은 것을 드러냅니다. 굽이 물이 다시 돌기 시작하면 한 단계 가벼워지고, 새 순환이 돌면 걷힙니다. 물레터에서는 걸리지 않습니다.',
+  guard: '돌림물 차(돌림물 2시간)·물길 매듭 부적(물길 매듭 1시간)은 한 단계 가볍게 합니다.',
+  liftedTip: '새 순환이 돌기 시작해 아홉물굽이의 흐름 엇갈림이 걷혔습니다. 이제 효과는 없습니다.',
+  band: { 1: '물길이 멎은 굽이입니다 — 회복이 더디고 마음이 쉽게 흐트러지며 요괴와 자주 마주칩니다. 대신 채집·단서가 조금 더 나옵니다. 돌림물 차·물길 매듭 부적으로 한 단계 가볍게 할 수 있습니다.',
+          2: '굽이 물이 엇갈려 돕니다 — 마음이 쉽게 흐트러지고 요괴와 자주 마주칩니다. 대신 채집·단서가 조금 더 나옵니다. 새 순환이 돌면 걷힙니다.' },
+};
 const WN = GD.domains?.deungdo?.fx || {};
 const WN_DEATH = GD.rescue?.death_h ?? 4, WN_DAY = WN.recall?.per_day ?? 1;
 const WN_WARN = `이곳은 본부 구조대가 오지 못합니다. 쓰러진 지 ${WN_DEATH}시간이 지나면 숨집니다 — 「제 이름 외기」(하루 ${WN_DAY}번)·회생 부적·같은 곳 조사원의 구조로 일어나세요.`;

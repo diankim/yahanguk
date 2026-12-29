@@ -4,7 +4,7 @@ import { GAMEDATA } from './gamedata.js';
 import { load, invalidate } from './views/common.js';
 import { playAlarm, armAlarm, setScene } from './sound.js';
 import { QS_DEFAULT, qsDesc, presetNow } from './views/character.js';
-import { expRoundOf, DOMAIN_FX, brokenName, NAMELESS, FIGHT_KINDS, onFightRoute, WHITE_NIGHT, TRADE, TOKEN_CAP, TOKEN_TIP, statusActs } from './rules.js';
+import { expRoundOf, DOMAIN_FX, AHOP_FX, brokenName, NAMELESS, FIGHT_KINDS, onFightRoute, WHITE_NIGHT, TRADE, TOKEN_CAP, TOKEN_TIP, statusActs } from './rules.js';
 import { withHq, baseOf } from './hq.js';
 import { hit } from './changes.js';
 
@@ -199,13 +199,15 @@ function qsCard(c) {
 export function messDust() { try { return localStorage.getItem('yh-mess-dust') === '1'; } catch { return false; } }
 export function setMessDust(on) { try { localStorage.setItem('yh-mess-dust', on ? '1' : '0'); } catch {} window.dispatchEvent(new Event('yh-mess-dust')); }
 export function wnSoft() { try { return localStorage.getItem('yh-whitenight-soft') === '1'; } catch { return false; } }
-export function setWnSoft(on) { try { localStorage.setItem('yh-whitenight-soft', on ? '1' : '0'); } catch {} document.body.classList.toggle('wn-soft', !!on && document.body.classList.contains('wn')); }
+export function setWnSoft(on) { try { localStorage.setItem('yh-whitenight-soft', on ? '1' : '0'); } catch {} document.body.classList.toggle('wn-soft', !!on && (document.body.classList.contains('wn') || document.body.classList.contains('ahop'))); }
 function paintWhiteNight() {
-  const on = !!store.hud?.domain?.white_night;
+  const dm = store.hud?.domain, on = !!dm?.white_night, flow = dm?.kind === 'flow' && !dm.lifted && Object.keys(dm.effects || {}).length ? (dm.stage || 1) : 0;
   document.body.classList.toggle('wn', on);
-  setScene({ wn: on });
+  document.body.classList.toggle('ahop', !!flow);
+  document.body.classList.toggle('ahop-2', flow === 2);
+  setScene({ wn: on, flow: dm?.kind === 'flow' ? (dm.lifted ? 'lifted' : `s${flow}`) : null });
   const soft = wnSoft();
-  document.body.classList.toggle('wn-soft', on && soft);
+  document.body.classList.toggle('wn-soft', (on || !!flow) && soft);
 }
 function render() {
   paintWhiteNight();
@@ -274,17 +276,22 @@ export function domainNow() {
   const d = state.hud?.domain;
   if (!d?.name) return null;
   const until = d.guard_until ? new Date(d.guard_until).getTime() : 0, fx = fxText(d.effects);
-  const max = d.blur?.strokes || 0, left = d.blur ? (d.strokes_left ?? max) : 0, stage = d.stage || 0;
-  return { name: d.stage_name || d.name, guarded: until > Date.now(), off: !fx.length, until, max, left, stage,
+  const max = d.blur?.strokes || 0, left = d.blur ? (d.strokes_left ?? max) : 0, stage = d.stage || 0, flow = d.kind === 'flow', lifted = !!d.lifted;
+  return { name: d.stage_name || d.name, guarded: until > Date.now(), off: !fx.length, until, max, left, stage, flow, lifted,
     wn: !!(d.white_night || d.no_rescue), strokes: d.blur ? `이름 획 ${left}/${max}` : '', nameless: !!(stage && d.blur?.stages?.[stage - 1]?.nameless), text: fx.join(' · ') };
 }
+const domainWords = d => d.flow ? AHOP_FX : d.wn ? WHITE_NIGHT : DOMAIN_FX;
+const domainCls = d => d.flow ? `flow s${d.stage}${d.lifted ? ' calm' : d.off ? ' off' : ''}` : `blur s${d.stage}${d.off ? ' off' : ''}`;
+const domainSmall = d => d.lifted ? AHOP_FX.lifted : d.off ? domainWords(d).guardedOff : d.text;
 function domainChip() {
   const d = domainNow();
-  return d ? `<span class="hs-yohwa blur s${d.stage}${d.off ? ' off' : ''}" title="${esc([d.name, d.strokes, d.off ? (d.wn ? WHITE_NIGHT : DOMAIN_FX).guardedOff : d.text].filter(Boolean).join(' · '))}">${d.max ? `획 <b>${d.left}/${d.max}</b>` : esc(d.name)}</span>` : '';
+  return d ? `<span class="hs-yohwa ${domainCls(d)}" title="${esc([d.name, d.strokes, domainSmall(d)].filter(Boolean).join(' · '))}">${d.max ? `획 <b>${d.left}/${d.max}</b>` : esc(d.name)}</span>` : '';
 }
 function domainPin() {
   const d = domainNow(); if (!d) return '';
-  return `<a class="yohwa-pin blur s${d.stage}${d.off ? ' off' : ''}" href="#/char/status" data-tip="${esc(d.wn ? `${DOMAIN_FX.note} ${WHITE_NIGHT.tip}` : `${DOMAIN_FX.note}${d.max ? ` ${DOMAIN_FX.blur} ${DOMAIN_FX.guard}` : ''}`)}">${icon('mask', 14)}<span><b>${esc(d.name)}${d.max ? ` <em class="nb-n">${esc(d.strokes)}</em>` : ''}</b><small>${esc(d.off ? (d.wn ? WHITE_NIGHT : DOMAIN_FX).guardedOff : d.text)}${d.guarded ? ` · ${esc(d.off ? '' : (d.wn ? WHITE_NIGHT : DOMAIN_FX).guarded)} <i data-timer="${d.until}" data-kind="status">${fmt.remain(d.until - Date.now())}</i>` : ''}</small></span></a>`;
+  const tip = d.flow ? (d.lifted ? AHOP_FX.liftedTip : `${DOMAIN_FX.note} ${AHOP_FX.tip} ${AHOP_FX.guard}`) : d.wn ? `${DOMAIN_FX.note} ${WHITE_NIGHT.tip}` : `${DOMAIN_FX.note}${d.max ? ` ${DOMAIN_FX.blur} ${DOMAIN_FX.guard}` : ''}`;
+  const em = d.max ? ` <em class="nb-n">${esc(d.strokes)}</em>` : d.flow ? ` <em class="fl-n">${esc(d.lifted ? AHOP_FX.liftedSub : AHOP_FX.sub[d.stage] || '')}</em>` : '';
+  return `<a class="yohwa-pin ${domainCls(d)}" href="#/char/status" data-tip="${esc(tip)}">${icon(d.flow ? 'wave' : 'mask', 14)}<span><b>${esc(d.name)}${em}</b><small>${esc(domainSmall(d))}${d.guarded && !d.lifted ? ` · ${esc(d.off ? '' : domainWords(d).guarded)} <i data-timer="${d.until}" data-kind="status">${fmt.remain(d.until - Date.now())}</i>` : ''}</small></span></a>`;
 }
 function statusCard() {
   const yo = yohwaOf(state.hud?.statuses), list = yo.rest, yl = yohwaLine(yo);

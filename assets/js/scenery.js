@@ -148,7 +148,31 @@ const piers = (a, b, step, top, bot) => { let d = ''; for (let x = a; x < b; x +
 const rain = (n, seed) => { const r = r1(seed); return Array.from({ length: n }, () => { const x = 250 + r() * 390, y = r() * 100; return `<path d="M${x.toFixed(0)} ${y.toFixed(0)}l-4 ${(14 + r() * 10).toFixed(0)}" class="soft"/>`; }).join(''); };
 const grove = (a, b, step, seed) => { const r = r1(seed); let d = ''; for (let x = a; x < b; x += step) { const h = 34 + r() * 30; d += `M${x} 150v${-h.toFixed(0)}h1.6v${h.toFixed(0)}z`; } return d; };
 
+const stupa = (x, b, s = 1) => `M${x - 15 * s} ${b}h${30 * s}v${-4 * s}h${-30 * s}z M${x - 12 * s} ${b - 4 * s}h${24 * s}v${-3 * s}h${-24 * s}z M${x - 11 * s} ${b - 7 * s}a${11 * s} ${10 * s} 0 0 1 ${22 * s} 0z M${x - 4 * s} ${b - 17 * s}h${8 * s}v${-4 * s}h${-8 * s}z M${x - 1.5 * s} ${b - 21 * s}l${1.5 * s} ${-12 * s}l${1.5 * s} ${12 * s}z`;
+const sluice = (x, b, w, h) => `M${x} ${b}v${-h}h7v${h}z M${x + w - 7} ${b}v${-h}h7v${h}z M${x - 4} ${b - h}h${w + 8}v-7h${-w - 8}z M${x + 7} ${b - h * 0.55}h${w - 14}v-3h${-w + 14}z`;
+const steps = (a, b, base, n, rise) => { let d = ''; for (let i = 0; i < n; i++) { const x0 = a + (b - a) * i / (2 * n), x1 = b - (b - a) * i / (2 * n); d += `M${x0} ${base - i * rise}h${x1 - x0}v${-rise}h${x0 - x1}z`; } return d; };
+const roots = xs => xs.map(([x, len, sw]) => `<path d="M${x} 0c${sw} ${len * 0.3} ${-sw} ${len * 0.6} ${sw * 0.4} ${len}" class="soft"/>`).join('');
+const wheel = (cx, cy, r) => `<path d="M${cx + r} ${cy}a${r} ${r} 0 1 0 0.1 0" class="ring"/><path d="M${cx + r - 4} ${cy}a${r - 4} ${r - 4} 0 1 0 0.1 0"/>${Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI; return `<path d="M${(cx - Math.cos(a) * (r - 2)).toFixed(1)} ${(cy - Math.sin(a) * (r - 2)).toFixed(1)}L${(cx + Math.cos(a) * (r - 2)).toFixed(1)} ${(cy + Math.sin(a) * (r - 2)).toFixed(1)}"/>`; }).join('')}`;
+const CAVE = 'M0 0h640v18c-20 4-30 14-40 22-8-12-20-18-34-14-10 10-14 22-28 26-6-14-18-20-30-14-12 8-20 22-34 22-10-12-24-16-36-10-16 6-26 20-40 18-10-10-26-14-38-6-12 8-22 18-36 14-8-8-18-12-30-8L0 34z';
 const REALM = {
+  ahop: {
+    deep: () => ({
+      far: CAVE,
+      far2: steps(250, 640, 132, 4, 5) + stupa(330, 122, 0.9) + stupa(590, 120, 0.7),
+      mid: sluice(420, 140, 56, 34) + sluice(520, 142, 44, 26) + 'M240 150v-8h400v8z',
+      near: 'M200 150v-5c90-3 200-3 300-1s100 2 140 0v6z' + pad(286, 140, 9) + pad(372, 143, 7) + pad(600, 141, 8),
+      line: roots([[262, 58, 4], [298, 76, 5], [356, 50, -4], [404, 68, 6], [470, 44, -5], [548, 62, 4], [612, 54, -6]]) + '<path d="M260 138h60M340 142h70M480 137h70M560 144h50"/><path d="M448 140c4 -6 12 -6 16 0M528 142c4 -6 10 -6 14 0" class="soft"/>',
+      gold: '<circle cx="330" cy="88" r="1.4"/><circle cx="452" cy="126" r="1.6"/><circle cx="540" cy="130" r="1.4"/><circle cx="300" cy="140" r="1.2"/><circle cx="590" cy="92" r="1.2"/>',
+    }),
+    water: () => ({
+      far: 'M0 0h640v12c-30 6-50 16-80 18s-60-10-90-8-60 14-100 12-70-10-110-6-60 10-90 8L0 30z',
+      far2: steps(240, 640, 128, 3, 6) + stupa(300, 116, 0.6) + hanok(560, 124, 54, 14, 9) + 'M600 110a14 9 0 0 1 28 0z',
+      mid: 'M240 150v-12h400v12z' + 'M454 138v-40h6v40z M494 138v-40h6v40z',
+      near: 'M200 150v-4c90-3 200-3 300-1s100 2 140 0v5z' + 'M270 146a6 3 0 1 0 12 0a6 3 0 1 0 -12 0z M330 147a5 2.5 0 1 0 10 0a5 2.5 0 1 0 -10 0z M600 146a7 3 0 1 0 14 0a7 3 0 1 0 -14 0z',
+      line: wheel(477, 104, 30) + '<path d="M250 140h50M320 144h60M520 141h50M590 145h40"/><path d="M440 134c10 -6 26 -6 38 2" class="soft"/>',
+      gold: '<circle cx="477" cy="104" r="2"/><circle cx="586" cy="112" r="1.4"/><circle cx="300" cy="94" r="1.2"/><circle cx="360" cy="140" r="1.2"/>',
+    }),
+  },
   pado: {
     water: () => ({
       far: ridge(110, [[300, 104], [400, 100], [500, 106], [600, 100], [640, 104]]),

@@ -29,7 +29,7 @@ import { regionIntro } from '../lore.js';
 import { USABLE } from './item.js';
 import { hit } from '../changes.js';
 import { LANTERN } from '../rules.js';
-import { HFEAST, ownerless, BEAST, VILLAGE } from '../rules.js';
+import { HFEAST, ownerless, BEAST, VILLAGE, AHOP_FX } from '../rules.js';
 import { villageArt } from '../village/scene.js';
 
 const THEME_SCENE = { city: '도성', wild: '들과 숲', shrine: '사당', water: '물가', mountain: '산악', desert: '황무지', deep: '지하', sky: '천문' };
@@ -76,6 +76,7 @@ async function peopleCheck() {
   } catch {}
 }
 
+const flowBand = () => { const d = store.hud?.domain; if (d?.kind !== 'flow' || d.lifted || !Object.keys(d.effects || {}).length) return ''; const t = AHOP_FX.band[d.stage] || AHOP_FX.band[2]; return `<p class="hint warn wn-band flow-band">${icon('wave', 14)}<span>${esc(t)}</span></p>`; };
 export async function render(root) {
   if (!store.character) return;
   el = root;
@@ -128,7 +129,7 @@ async function draw() {
     const oldSc = $('.scene', el), oldRide = oldSc && !traveling && oldSc.dataset.rideMid === String(c.mount_id || '') && oldSc.dataset.rideMove !== '1' && oldSc.dataset.rideAt === `${s.region?.region_id}|${store.env?.phase?.key}` ? $('canvas.ride-mount', oldSc) : null;
     const hold = Math.max(el.offsetHeight, back ? fieldH : 0); fieldH = 0;
     if (hold) el.style.minHeight = `${hold}px`;
-    el.innerHTML =`${scene(s, traveling, downed)}${store.hud?.domain?.white_night ? `<p class="hint warn wn-band">${icon('mask', 14)}<span>${esc(WHITE_NIGHT.band)}</span></p>` : ''}${checklistHtml()}${raidBand()}${questBox()}${partyHtml(pty, s)}${s.region.safe ? town(s, roster) : field(s, roster, traveling || downed || !!store.expedition || !!idleSt || s.overflow > 0)}`;
+    el.innerHTML =`${scene(s, traveling, downed)}${store.hud?.domain?.white_night ? `<p class="hint warn wn-band">${icon('mask', 14)}<span>${esc(WHITE_NIGHT.band)}</span></p>` : ''}${flowBand()}${checklistHtml()}${raidBand()}${questBox()}${partyHtml(pty, s)}${s.region.safe ? town(s, roster) : field(s, roster, traveling || downed || !!store.expedition || !!idleSt || s.overflow > 0)}`;
     if (oldQ && $('#quest-box', el)) $('#quest-box', el).innerHTML = oldQ;
     if (oldR && $('#raid-band', el)) $('#raid-band', el).innerHTML = oldR;
     const newSc = $('.scene', el); if (oldRide && newSc && !store.expedition) { newSc.append(oldRide); Object.assign(newSc.dataset, { ride: oldSc.dataset.ride || '', rideMid: oldSc.dataset.rideMid, rideMove: '0', rideAt: oldSc.dataset.rideAt }); }

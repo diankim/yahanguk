@@ -338,6 +338,7 @@ export const fmt = {
 };
 
 const ICONS = {
+  wave: 'M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0',
   potion: 'M9 3h6M10 3v5.5L5.6 16.4A3 3 0 0 0 8.3 21h7.4a3 3 0 0 0 2.7-4.6L14 8.5V3M7 14.5h10',
   home: 'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',
   ship: 'M3 15h18l-3 5H6l-3-5zM12 3v12M12 4l6 9h-6M11 6l-5 7h5',
