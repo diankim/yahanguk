@@ -1670,130 +1670,170 @@ aa.aaaaaaaaaaaaaaa..
 aa.aaaaaaaaaaaaaaa..
 .aaaaaccccccccccaa..'''))
 
-P = {'a': '#8ac8e8', 'H': '#5a98d0', 'h': '#f0d060', 'q': '#3a6ab0', 'o': '#c0dcf8', 'R': '#a8703a', 'B': '#c8904a', 'b': '#8a5a2a', 'p': '#f3a0a0', **EYE}
+P = {'a': '#8ac8e8', 'H': '#4a86c8', 'h': '#f0d060', 'o': '#c8e4fa', 'r': '#e05a6a', 'R': '#a8703a', 'B': '#c8904a', 'b': '#8a5a2a', 'p': '#f3a0a0', **EYE}
 S('ah_sapphire_bead_snake', 'ug_bead_snake', '바구니 춤 뱀',
-  '물레터 장터 피리 소리에 홀려 버들 바구니 속에 들어가 살게 된 주판알 꼬마 뱀입니다. 피리만 불면 바구니에서 쏙 올라와 목덜미 갓을 펴고 몸을 살랑살랑 흔드는데, 그 목덜미 갓이 작아서 무섭기보다 귀엽습니다. 몸통 구슬은 저수지 바닥의 푸른 돌로 바뀌었습니다.',
+  '물레터 장터 피리 소리에 홀려 버들 바구니 속에 들어가 살게 된 주판알 꼬마 뱀입니다. 피리만 불면 바구니에서 쏙 올라와 구슬 목을 살랑살랑 흔들며 춤을 추는데, 동글동글한 얼굴 때문에 무섭기보다 귀엽습니다. 몸통 구슬은 저수지 바닥의 푸른 돌로 바뀌었습니다.',
   'tally:물레터 상점에서 물건 사기 50번',
   F(P, idle='''
+.....aaha.....
 ....aaaaaa....
-...aaaaaaaa...
-.HHaieaaieaHH.
-HhHaeeaaeeaHhH
-HhHapaaaapaHhH
-.HHHaaaaaaHHH.
-.....qoqq.....
-.....qqoq.....
-..RRRoqqqRRR..
+...aieaaiea...
+...aeeaaeea...
+...apaaaapa...
+....aaraaa....
+......HHH.....
+......ooo.....
+.....HHH......
+....ooo.......
+....HHH.......
+.....ooo......
+..RRRRHHHRRR..
 ..BbBbBbBbBb..
 ..bBbBbBbBbB..
 ..BbBbBbBbBb..
 ...bBbBbBbB...''', step='''
+......aaha....
 .....aaaaaa...
-....aaaaaaaa..
-..HHaieaaieaHH
-.HhHaeeaaeeaHh
-.HhHapaaaapaHh
-..HHHaaaaaaHHH
-......qoqq....
-.....qqoq.....
-..RRRoqqqRRR..
+....aieaaiea..
+....aeeaaeea..
+....apaaaapa..
+.....aaraaa...
+.......HHH....
+......ooo.....
+.....HHH......
+.....ooo......
+....HHH.......
+....ooo.......
+..RRRRHHHRRR..
 ..BbBbBbBbBb..
 ..bBbBbBbBbB..
 ..BbBbBbBbBb..
 ...bBbBbBbB...''', sleep='''
+.....aaha.....
 ....aaaaaa....
-...aaaaaaaa...
-.HHakkaakkaHH.
-HhHapaaaapaHhH
-..RRRRRRRRRR..
+...akkaakka...
+...apaaaapa...
+..RRRaaaaRRR..
 ..BbBbBbBbBb..
 ..bBbBbBbBbB..
 ..BbBbBbBbBb..
 ...bBbBbBbB...'''),
   F(P, idle='''
-.....aaaaaa.....
-....aaaaaaaa....
-...aaaaaaaaaa...
-.HHaaieaaieaaHH.
-HhHHaeeaaeeaHHhH
-HhHHapaaaapaHHhH
-.HHHHaaaaaaHHHH.
-......qoqq......
-......qqoq......
-......oqqq......
-..RRRRqoqqRRRR..
+......aahha.....
+.....aaaaaaa....
+....aaaaaaaaa...
+....aieaaaiea...
+....aeeaaaeea...
+....apaaaaapa...
+.....aaaraaa....
+.......HHHH.....
+.......oooo.....
+......HHHH......
+.....oooo.......
+.....HHHH.......
+.....oooo.......
+......HHHH......
+......oooo......
+..RRRRRHHHHRRR..
 ..BbBbBbBbBbBb..
 ..bBbBbBbBbBbB..
 ..BbBbBbBbBbBb..
 ...bBbBbBbBbB...''', step='''
-......aaaaaa....
-.....aaaaaaaa...
-....aaaaaaaaaa..
-..HHaaieaaieaaHH
-.HhHHaeeaaeeaHHh
-.HhHHapaaaapaHHh
-..HHHHaaaaaaHHHH
-.......qoqq.....
-.......qqoq.....
-......oqqq......
-..RRRRqoqqRRRR..
+.......aahha....
+......aaaaaaa...
+.....aaaaaaaaa..
+.....aieaaaiea..
+.....aeeaaaeea..
+.....apaaaaapa..
+......aaaraaa...
+........HHHH....
+.......oooo.....
+......HHHH......
+......oooo......
+.....HHHH.......
+.....oooo.......
+.....HHHH.......
+......oooo......
+..RRRRRHHHHRRR..
 ..BbBbBbBbBbBb..
 ..bBbBbBbBbBbB..
 ..BbBbBbBbBbBb..
 ...bBbBbBbBbB...''', sleep='''
-....aaaaaaaa....
-...aaaaaaaaaa...
-.HHaakkaakkaaHH.
-HhHHapaaaapaHHhH
-..RRRRRRRRRRRR..
+......aahha.....
+.....aaaaaaa....
+....aaaaaaaaa...
+....akkaaakka...
+....apaaaaapa...
+..RRRaaaaaaaRR..
 ..BbBbBbBbBbBb..
 ..bBbBbBbBbBbB..
 ..BbBbBbBbBbBb..
 ...bBbBbBbBbB...'''))
 
-P = {'a': '#fff2f8', 'b': '#f0b0d0', 'P': '#f8c8e0', 'Q': '#e888b8', 'e': '#5a2a4a', 'i': '#ffffff'}
+P = {'a': '#fff4f9', 'b': '#e890b8', 'n': '#c8608e', 'P': '#fcd0e4', 'Q': '#ec86b6', 'Y': '#f6dc70', 'p': '#ff8cb4', 'e': '#5a2a4a', 'i': '#ffffff'}
 S('ah_orchid_mantis', 'mantis', '난초 사마귀',
   '해 멈춘 아랫마을 난초 화분에 숨어 살던 사마귀입니다. 다리마다 꽃잎 같은 넓적한 잎이 돋고 배가 꽃송이처럼 동그랗게 말려 올라가서, 가만히 있으면 진짜 난초꽃인 줄 압니다.',
   'tally:해 멈춘 아랫마을 채집 200번',
-  F(P, lid='a', idle='''
-........aa..
-.......aiea.
-........aa..
-.QQ....bb...
-QPPQ..baQ...
-QPPPaaaaQQ..
-.QPPaaaa.b..
-..Q.QQ.QQb..
-...b..b..b..''', tail='''
-....b..b.b..''', sleep='''
-........aa..
-.......akka.
-........aa..
-.QQ...bbQ...
-QPPQaaaaQQ..
-QPPPaaaab...
-.QQQQQQQQ...'''),
-  F(P, lid='a', idle='''
-..........aaa..
-.........aaiea.
-..........aaa..
-.QQ......bb....
-QPPQ....baQ.Q..
-QPPPQ..baaQQQ..
-QPPPPaaaaa.....
-.QPPaaaaa.b....
-..QPaaaa..b....
-..Q.QQ.QQ.QQ...
-...b..b..b.b...''', tail='''
-....b..b..b.b..''', sleep='''
-..........aaa..
-.........aakka.
-..........aaa..
-.QQ.....bbQQ...
-QPPQ...baaQQ...
-QPPPQaaaaab....
-QPPPaaaaaa.....
-.QQQQQQQQQQ....'''))
+  F(P, noline='n', idle='''
+.........n.....n
+..........n...n.
+..QQ.....aaaaaaa
+.QPPQ....aieaiea
+QPPPPQ...aeeaeea
+QPaaPPQ..apaaapa
+QPaYaPQ...aaaaa.
+.QPaaPPQ...aaa..
+..QPaaaaaaaaa...
+...QQaaaaaaQPPQ.
+..QPPQaaaaQPPPPQ
+.QPPPPQQPPQ.QQQ.
+..QQQb.QQQ..b.b.
+....b...b...b.b.''', tail='''
+..QPPQaaaaQPPPPQ
+.QPPPPQQPPQ.QQQ.
+..QQQ.bQQQ.b..b.
+.....b...b.b..b.''', sleep='''
+..QQ............
+.QPPQ...........
+QPPPPQ...n.....n
+QPaaPPQ...aaaaaa
+QPaYaPQ..aaaaaaa
+.QPaaPPQ.akkakka
+..QPaaaaaapaaapa
+..QPPQaaaQPPPPQ.
+.QPPPPQQPPQQQQQ.'''),
+  F(P, noline='n', idle='''
+............n......n
+.............n....n.
+..QQQ.........n..n..
+.QPPPQ.......aaaaaaa
+QPPPPPQ......aaaaaaa
+QPPaaPPQ.....aieaiea
+QPaaYaPQ.....aeeaeea
+QPaYYaPPQ....apaaapa
+.QPaaaPPQ.....aaaaa.
+..QPaaaaPQ.....aaa..
+...QPaaaaaaaaaaaa...
+....QQaaaaaaaaaQPPQ.
+...QPPQaaaaaaaQPPPPQ
+..QPPPPQ.QPPQ.QPPQQ.
+.QPPPPPQQPPPPQ.QQ...
+..QQQQb..QQQb..b.b..
+.....b.....b...b.b..''', tail='''
+..QPPPPQ.QPPQ.QPPQQ.
+.QPPPPPQQPPPPQ.QQ...
+..QQQQ.b.QQQ.b.b..b.
+......b.....b..b..b.''', sleep='''
+..QQQ...............
+.QPPPQ..............
+QPPPPPQ.............
+QPPaaPPQ.....n.....n
+QPaaYaPQ......aaaaaa
+QPaYYaPPQ....aaaaaaa
+.QPaaaPPQ....akkakka
+..QPaaaaaaaaaapaaapa
+..QPPPQaaaaaQPPPPPQ.
+.QPPPPPQQPPPQQQQQQ..'''))
 
 P = {'a': '#c06c40', 'B': '#4a7ad0', 'd': '#f0e8d0', 'K': '#3a62b0', 'H': '#d8b46a', 'W': '#ffffff', 'n': '#4a2a1c', 'p': '#f3a0a0', **EYE}
 S('ah_iron_ant', 'ug_ledger_ant', '보부상 개미',
@@ -1838,62 +1878,67 @@ aaaaaaa.aa..apaaaapa.
 aaaaaaaaaaaaaaaaaaa..
 .aaaaaaaaaaaaaaaaa...'''))
 
-P = {'a': '#f0902a', 'd': '#2e1a10', 'c': '#fbf2e0', 'n': '#3a2418', 'M': '#1e1e2a', 'W': '#ffffff', 'B': '#3a5ab0', 'R': '#e04a3a', 'p': '#f3a0a0', **EYE}
+P = {'a': '#f0902a', 'd': '#2e1a10', 'c': '#fbf2e0', 'n': '#3a2418', 'M': '#22222e', 'W': '#ffffff', 'B': '#3a5ab8', 'y': '#5a5a66', 'p': '#f3a0a0', **EYE}
 S('ah_white_sangun', 'baby_sangun', '까치 업은 산군',
-  '옛 민화 속 까치호랑이가 그림 밖으로 걸어 나온 것 같은 아기 산군입니다. 머리 위에 단짝 까치가 늘 올라앉아 있는데, 까치가 깍깍 잔소리를 하면 산군은 귀를 납작하게 접고 못 들은 척합니다.',
+  '옛 민화 속 까치호랑이가 그림 밖으로 걸어 나온 것 같은 아기 산군입니다. 등 위에 단짝 까치가 늘 올라앉아 있는데, 까치가 깍깍 잔소리를 하면 산군은 귀를 납작하게 접고 못 들은 척합니다.',
   'boss:6.0 깊은 판 처치 10번',
   F(P, idle='''
-.......MM...
-......MWMM..
-.....MMMWMBB
-....aaMWMaa.
-....aadadaa.
-.d..aieaiea.
-a...deeaeed.
-d...pccnccp.
-.adaadaacccc
-.aadaadacca.
-.aaaaaaaaaa.
-.cc.c...c.cc''', tail='''
-..cc.c.c.cc.''', sleep='''
-.......MM...
-......MMMM..
-.....MMMWMBB
-....aaMWMaa.
-....aadadaa.
-....akkakka.
-dad.pccnccp.
-.adaadaadaaa
-.aaaaaaaaaa.'''),
+.....MMM.........
+....MMMMM........
+....MWMMMy.......
+...MMMMMM.aa...aa
+BB.MWWWWW.aadadaa
+BBBBWBWWW.aieaiea
+.BBBBBWWW.deeaeed
+...BB.y.y.pccnccp
+...daadaadaaccccc
+...aadaadaacccca.
+...aaaaaaaaaaaaa.
+....cc.cc....cc.cc''', tail='''
+....cc.cc...cc.cc.''', sleep='''
+................
+....MMM.........
+...MMMMM........
+...MkMMMy.......
+BBBMWWWWW.......
+BBBBBWWW..aa...aa
+.BBBB.y...aadadaa
+..........akkakka
+.....aa...pccnccp
+...daadaadaaccccc
+...aaaaaaaaaaaaa.'''),
   F(P, idle='''
-...........MM...
-..........MWMM..
-.........MMMWMBB
-.........aaMWMaa
-.........aadadaa
-.d.......aieaiea
-a........deeaeed
-d........pccnccp
-.a.......acccca.
-.d.aadaadaadccca
-..aadaadaadaccca
-..aaadaadaadaaaa
-..aaaaaaaaaaaaa.
-..aa.aa....aa.aa
-..cc.cc....cc.cc''', tail='''
-...aa.aa..aa.aa.
-..cc...cc.cc..cc''', sleep='''
-...........MM...
-..........MMMM..
-.........MMMWMBB
-.........aaMWMaa
-.........aadadaa
-.........akkakka
-.........daaaaad
-dad......pccnccp
-.adaadaadaadccca
-.aaadaadaadaaaaa
-..aaaaaaaaaaaaa.'''))
+........MMM.........
+.......MMMMM........
+.......MWMMMyy......
+......MMMMMMM.......
+......MMWWWWW.aa...aa
+BBB..MWWWWWWW.aadadaa
+BBBBBBBWBWWWW.aieaiea
+.BBBBBBBWBWWW.deeaeed
+...BBBBBBWWW..pccnccp
+......y..y....acccca.
+...aadaadaadaadccccca
+..aadaadaadaadaccccca
+..aaadaadaadaadaaaaaa
+..aaaaaaaaaaaaaaaaaa.
+..aa.aa.......aa.aa..
+..cc.cc.......cc.cc..''', tail='''
+...aa.aa.....aa.aa...
+..cc...cc...cc...cc..''', sleep='''
+.....................
+........MMM..........
+.......MMMMM.........
+.......MkMMMyy.......
+......MMWWWWW........
+BBB..MWWWWWWW........
+BBBBBBBWBWWWW.aa...aa
+.BBBBBBBWBWW..aadadaa
+...BBB.y..y...akkakka
+dad...........pccnccp
+.adaadaadaadaadccccca
+.aaadaadaadaadaaaaaaa
+..aaaaaaaaaaaaaaaaaa.'''))
 
 P = {'a': '#6a6aaa', 'b': '#4a4a80', 'c': '#d0c8f0', 'h': '#e0d0ff', 'f': '#a080e0', 'w': '#d0c8f0', 'L': '#f6e050', 'C': '#eef0fa', 'G': '#b8c0d8', 'n': '#2a2050', 'p': '#ff9ac0', **EYE}
 S('ah_stormcloud_dragon', 'little_hongryong', '구름 탄 꼬마 먹구름 용',
@@ -2265,92 +2310,99 @@ LQLhhhhhhhhhhhLL.....
 bbbbbbbbbbbbbbaaaaa..
 .aaaaaaaaaaaaaaaaa...'''))
 
-P = {'a': '#c8a088', 'b': '#9a7058', 'T': '#dcb89e', 'V': '#b48a70', 'f': '#7a5038', 'U': '#5ab8f0', 'u': '#bfe8ff', 't': '#fffaf0', 'p': '#f3a0a0', **EYE}
+P = {'a': '#c8a088', 'b': '#9a7058', 'T': '#e6c6aa', 'V': '#b48a70', 'f': '#7a5038', 'U': '#5ab8f0', 'u': '#bfe8ff', 't': '#fffaf0', 'p': '#f3a0a0', **EYE}
 S('ah_snow_mammoth', 'ug_seal_mammoth', '물 뿜는 매머드',
-  '물레터 저수지 물가에서 물장난에 맛을 들인 아기 매머드입니다. 봉인 자국이 있던 이마 위로 코를 번쩍 치켜들고 분수처럼 물을 뿜어 올리는데, 물이 다 자기 머리 위로 떨어져서 늘 털이 촉촉합니다.',
+  '물레터 저수지 물가에서 물장난에 맛을 들인 아기 매머드입니다. 코를 옆으로 휘어 번쩍 치켜들고 분수처럼 물을 뿜어 올리는데, 물이 다 자기 머리 위로 떨어져서 늘 털이 촉촉합니다.',
   'tally:물레터 낚시 100번',
-  F(P, noline='u', idle='''
-...U...U...U...
-....u..U..u....
-.....uUUUu.....
-......VTV......
-...fffVTVfff...
-..aaaaVTVaaaa..
-.baaaaVTVaaaab.
-bbaaaaVTVaaaabb
-bbaieaVTVaieabb
-bbaeeaVTVaeeabb
-bbapaaVTVaapabb
-.bbaaaVTVaaabb.
-..aaataaataaa..
-..aaa.....aaa..
-..bb..bb...bb..''', step='''
-..u...U...u....
-...U..U..U.....
-....U.UUU.U....
-......VTV......
-...fffVTVfff...
-..aaaaVTVaaaa..
-.baaaaVTVaaaab.
-bbaaaaVTVaaaabb
-bbaieaVTVaieabb
-bbaeeaVTVaeeabb
-bbapaaVTVaapabb
-.bbaaaVTVaaabb.
-..aaataaataaa..
-..aaa.....aaa..
-...bb.bb..bb...''', sleep='''
-...fffffffff...
+  F(P, noline='uU', idle='''
+.........U..U......
+.....u.......UU....
+...U...U.....u.UU..
+.....fffff......UU.
+...aaaaaaaaa....TVV
+..aaaaaaaaaaa...TV.
+.baaaaaaaaaaab..TV.
+bbaaaaaaaaaaabb.TV.
+bbaieaaaaaieabb.TV.
+bbaeeaaaaaeeabb.TV.
+bbapaaaTaaapabb.TV.
+.bbaaaaTTTTTTTTTTV.
+..aaatafVVVVVVVVf..
+..aaat....taaa.....
+..aaa.....aaa......
+..bb..bb...bb......''', step='''
+........U..U.......
+....U.......U..U...
+..u....U....u.UU...
+.....fffff......UU.
+...aaaaaaaaa....TVV
+..aaaaaaaaaaa...TV.
+.baaaaaaaaaaab..TV.
+bbaaaaaaaaaaabb.TV.
+bbaieaaaaaieabb.TV.
+bbaeeaaaaaeeabb.TV.
+bbapaaaTaaapabb.TV.
+.bbaaaaTTTTTTTTTTV.
+..aaatafVVVVVVVVf..
+..aaat....taaa.....
+..aaa.....aaa......
+...bb.bb..bb.......''', sleep='''
+.....fffff.....
+...aaaaaaaaa...
 ..aaaaaaaaaaa..
 .baaaaaaaaaaab.
 bbaaaaaaaaaaabb
 bbakkaaaaakkabb
-bbapaaVTVaapabb
-.bbaaaVTVaaabb.
-..aaatVTVtaaa..
-.aaaaaaTaaaaaa.'''),
-  F(P, noline='u', idle='''
-...U.....U.....U...
-....u....U....u....
-.....u..UUU..u.....
-........VTV........
-....ffffVTVffff....
-...aaaaaVTVaaaaa...
-..aaaaaaVTVaaaaaa..
-.baaaaaaVTVaaaaaab.
-bbaaaaaaVTVaaaaaabb
-bbaaieaaVTVaaieaabb
-bbaaeeaaVTVaaeeaabb
-bbaapaaaVTVaaapaabb
-.bbaaaaaVTVaaaaabb.
-..aaaataaaaataaaa..
-..aaaaataaataaaaa..
-..aaaaa.....aaaaa..
-..bb.bb.bb...bb.bb.''', step='''
-..u......U......u..
-...U.....U.....U...
-....U...UUU...U....
-........VTV........
-....ffffVTVffff....
-...aaaaaVTVaaaaa...
-..aaaaaaVTVaaaaaa..
-.baaaaaaVTVaaaaaab.
-bbaaaaaaVTVaaaaaabb
-bbaaieaaVTVaaieaabb
-bbaaeeaaVTVaaeeaabb
-bbaapaaaVTVaaapaabb
-.bbaaaaaVTVaaaaabb.
-..aaaataaaaataaaa..
-..aaaaataaataaaaa..
-..aaaaa.....aaaaa..
-...bb.bb.b..bb.bb..''', sleep='''
+bbapaaaTaaapabb
+.bbaaaaTTTaaabb.
+..aaaatfVTaaa..
+.aaaaaaTTVaaaa.'''),
+  F(P, noline='uU', idle='''
+...........U....U......
+.......u.........UU....
+....U.....U......u.UU..
+...........u........UU.
+......fffffff.......TVV
+....aaaaaaaaaaa.....TV.
+...aaaaaaaaaaaaa....TV.
+..aaaaaaaaaaaaaaa...TV.
+.baaaaaaaaaaaaaaab..TV.
+bbaaaaaaaaaaaaaaabb.TV.
+bbaaieaaaaaaaieaabb.TV.
+bbaaeeaaaaaaaeeaabb.TV.
+bbaapaaaaTaaaapaabb.TV.
+.bbaaaaaaTTTTTTTTTTTTV.
+..aaaataafVVVVVVVVVVf..
+..aaaaat......taaaa....
+..aaaaa.......aaaaa....
+..aaaaa.......aaaaa....
+..bb.bb.bb...bb.bb.....''', step='''
+..........U....U.......
+......U.........U..U...
+...u.....U......u.UU...
+...........u........UU.
+......fffffff.......TVV
+....aaaaaaaaaaa.....TV.
+...aaaaaaaaaaaaa....TV.
+..aaaaaaaaaaaaaaa...TV.
+.baaaaaaaaaaaaaaab..TV.
+bbaaaaaaaaaaaaaaabb.TV.
+bbaaieaaaaaaaieaabb.TV.
+bbaaeeaaaaaaaeeaabb.TV.
+bbaapaaaaTaaaapaabb.TV.
+.bbaaaaaaTTTTTTTTTTTTV.
+..aaaataafVVVVVVVVVVf..
+..aaaaat......taaaa....
+..aaaaa.......aaaaa....
+..aaaaa.......aaaaa....
+...bb.bb.b..bb.bb......''', sleep='''
 ....fffffffffff....
 ...aaaaaaaaaaaaa...
 ..aaaaaaaaaaaaaaa..
 .baaaaaaaaaaaaaaab.
 bbaaaaaaaaaaaaaaabb
 bbaakkaaaaaaakkaabb
-bbaapaaaVTVaaapaabb
-.bbaaaaaVTVaaaaabb.
-..aaaataVTVataaaa..
-.aaaaaaaaTaaaaaaaa.'''))
+bbaapaaaaTaaaapaabb
+.bbaaaaaaTTTTaaaabb.
+..aaaatafVVVTaaaa..
+.aaaaaaaaTTTVaaaaa.'''))
