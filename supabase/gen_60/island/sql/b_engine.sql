@@ -22,6 +22,13 @@ create table if not exists public.world_isle_state (
 );
 alter table public.world_isle_state enable row level security;
 revoke all on public.world_isle_state from public, anon, authenticated;
+do $g$
+declare x text;
+begin
+  for x in select rolname from pg_roles where rolname like 'fn\_owner%' or rolname = 'service_role' loop
+    execute format('grant select, insert, update, delete on public.world_isle_marks, public.world_isle_state to %I', x);
+  end loop;
+end $g$;
 
 create or replace function public.world_isle_lvl(p_uid uuid, p_sync boolean default true)
  returns int language plpgsql stable security definer set search_path to 'pg_catalog', 'public'

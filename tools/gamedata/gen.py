@@ -78,6 +78,8 @@ def build(dsn):
     d['contrib'] = q(dsn, "select world_contrib_rules()")
     d['shadow'] = q(dsn, "select world_shadow_rules()")
     d['neol'] = q(dsn, "select world_neol_rules()")
+    d['pasu'] = q(dsn, "select jsonb_build_object('name', r -> 'name', 'short', r -> 'short', 'news', r -> 'news') from world_pasu_rules() r")
+    d['isle'] = q(dsn, "select jsonb_build_object('news', r -> 'news', 'by_name', r -> 'by_name', 'jobs', r -> 'jobs') from world_isle_rules() r")
     d['raidMap'] = q(dsn, "select world_raid_map_rules()")
     d['coopRules'] = q(dsn, "select world_coop_rules()")
     d['expXp'] = q(dsn, "select world_expedition_xp_rules()")
