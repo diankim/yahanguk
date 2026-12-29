@@ -234,12 +234,13 @@ export function jobFx2(layer, job, kind, c = {}) {
   box.style.transformOrigin = `${F.x}px ${F.y}px`;
   let html = (spec[kind] || spec.atk)(F, M, u, c);
   const lastHit = Math.max(0, ...[...html.matchAll(/--dl:(\d+)ms;--dd:(\d+)ms/g)].map(m => +m[1] + +m[2]));
+  const lastStroke = Math.max(0, ...[...html.matchAll(/class="j2s [^"]*" style="[^"]*?--dl:(\d+)ms;--dd:(\d+)ms/g)].map(m => +m[1] + +m[2]));
   const firstHit = Math.min(...[...html.matchAll(/--dl:(\d+)ms;--dd:(\d+)ms/g)].map(m => +m[1] + +m[2]));
   T.k = spec.speed ? spec.speed(c) : 1; T.seq = !!spec.seq;
   html += drops({ x: F.x, y: F.y, n: 6, spread: u * 1.25, dl: spec.seq ? firstHit / T.k : 80, r0: 1.2, r1: 3.2 }) + drops({ x: F.x, y: F.y, n: 3, spread: u * 0.95, dl: spec.seq ? firstHit / T.k + 20 : 90, ink: 'jb', r0: 1.6, r1: 3.4 });
   if (kind === 'skill') { const at = spec.fin === 'me' ? M : F, d = spec.seq ? lastHit / T.k + 40 : 60; html += spec.fin === 'me' ? enso({ x: at.x, y: at.y, size: u * 1.8, w: u * 0.06, sweep: 350, dl: d, dd: 200, hold: 120, fade: 320, dry: 0.7, ink: 'jb', op: 0.7 }) + drops({ x: at.x, y: at.y, n: 8, spread: u * 1.0, dl: d, ink: i => i % 2 ? 'jb' : '', r0: 1.4, r1: 3 })
     : blot({ x: at.x + rnd(-6, 6), y: at.y + rnd(-6, 6), r: u * 0.3, dl: d, dd: 200, hold: 200, halo: 0.34, s0: 0.2, sat: 7, op: 0.85 }) + stroke({ x: at.x, y: at.y + u * 0.05, len: u * 2.0, w: u * 0.08, rot: rnd(-20, -8), dl: d + 30, dd: 70, tail: 'point', dry: 0.85, dryFrom: 0.1, split: 2, ink: 'jb', hold: 140, fade: 300, op: 0.85 }) + drops({ x: at.x, y: at.y, n: 12, spread: u * 1.5, dl: d + 10, ink: i => i % 3 ? '' : 'jb', r0: 1.8, r1: 5 }); }
-  if (c.crit) html += stroke({ x: F.x, y: F.y, len: u * 1.9, w: u * 0.26, rot: rnd(24, 36), ink: 'jb crit', dl: 150, dd: 90, dry: 0.45, split: 3, wet: 0.32 }) + drops({ x: F.x, y: F.y, n: 7, spread: u * 1.0, ink: 'jb crit', dl: 170, r0: 2.4, r1: 5 });
+  if (c.crit) html += stroke({ x: F.x, y: F.y, len: u * 1.9, w: u * 0.26, rot: rnd(24, 36), ink: 'jb crit', dl: spec.seq ? lastStroke / T.k - 45 : 0, dd: 90, dry: 0.45, split: 3, wet: 0.32 }) + drops({ x: F.x, y: F.y, n: 7, spread: u * 1.0, ink: 'jb crit', dl: spec.seq ? lastStroke / T.k - 20 : 60, r0: 2.4, r1: 5 });
   box.innerHTML = html;
   layer.append(box);
   T.k = 1; T.seq = false;
