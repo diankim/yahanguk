@@ -7,7 +7,7 @@ export const CHANGES = {
   survey: /^world_(field_search|expedition_complete)$/,
   journal: /regular_give|quest|story|battle|gather|craft|fish|travel|field_|expedition|faction|raid|(token|pattern)_trade|trade_(direct|offer)|market|shop|meisho_dig/,
   roster: /travel|rescue|party|expedition|downed|idle/,
-  combat: /equip|gear_set_apply|stat|skill|title|reset|enhance|repair|use_item|battle|expedition|rest|purify|cure|raid|faction|bond|kin_|dismantle|level|craft|shop|(token|pattern)_trade|trade_(direct|offer)|discard|downgrade|storage|idle|yohwa|rescue|downed|travel|field_search|gather|fish|meisho_dig|hfeast_/,
+  combat: /equip|gear_set_apply|stat|skill|title|reset|enhance|repair|use_item|battle|expedition|rest|purify|cure|raid|faction|bond|kin_|dismantle|level|craft|shop|(token|pattern)_trade|trade_(direct|offer)|downgrade|storage|idle|yohwa|rescue|downed|travel|field_search|gather|fish|meisho_dig|hfeast_/,
   fishSpot: /fish|travel/,
   fishSpotNone: /fish|travel|craft|shop|(token|pattern)_trade|trade_(direct|offer)|discard|downgrade|equip|storage|letter|market|dismantle|overflow|quest/,
   rest: /field_rest|survival_action/,
