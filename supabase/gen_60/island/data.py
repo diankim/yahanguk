@@ -8,7 +8,8 @@ KIND = {'비금': 'bird', '갑각': 'shell', '영귀': 'ghost', '독충': 'venom
 PHASE = {'해돋이': 'dawn', '한낮': 'noon', '땅거미': 'dusk', '삼경': 'night'}
 WEATHER = {'청명': 'clear', '담운': 'cloudy', '장우': 'rain', '농무': 'fog', '삭풍': 'wind'}
 
-DOMAIN = {'name': '쌍둥이섬', 'realm': REALM, 'pin': True, 'no_shadow': True, 'open_quest': 'nrq_15', 'gap': 78}
+DOMAIN = {'name': '쌍둥이섬', 'realm': REALM, 'no_shadow': True, 'open_quest': 'nrq_15', 'gap': 78, 'mon_cap': 55, 'rare': 'isle_ridge_scale', 'color': '#5d7f86',
+          'regions': {'isle_flat': 'isle:1:4', 'isle_coral': 'isle:3:9', 'isle_gaet': 'isle:3:9', 'isle_peak': 'isle:4:14'}}
 CLIMATE = {'청명': 30, '담운': 25, '장우': 15, '농무': 15, '삭풍': 15}
 
 REGIONS = [
@@ -31,7 +32,7 @@ ZONES = [
 SKILL = {
     'max': 20, 'step_base': 150, 'step_k': 50,
     'gain': {'combat': {'normal': 10, 'elite': 25, 'guardian': 60}, 'gather': 4, 'explore': 3, 'fish': 4, 'expedition_div': 3,
-             'link': [120, 180, 250], 'final': 500, 'share_base': 0.5, 'project_per_k': 6},
+             'link': [60, 90, 130], 'final': 250, 'share_base': 0.5, 'project_per_k': 6},
     'power': {'combat_damage_pct': 1.0, 'incoming_damage_pct': -0.8},
     'gap': {'incoming_damage_pct': 4, 'combat_damage_pct': -3, 'cap_in': 40, 'cap_out': 30},
 }
@@ -41,7 +42,7 @@ JOBS = {
               desc='다음 수법 낌새를 3초 일찍 띄웁니다(모두).')},
     'warder': {'name': '결계꾼', 'each': {'isle_mech_dmg_pct': -4}, 'coop': dict(id='isle_pairguard', name='짝 막이', target='self', effect={'isle_pair_solo': True}, cost=15, cd=40,
                desc='짝 낙인 한 쌍을 혼자 받아 냅니다(짝이 쓰러졌을 때 — 섬지기 판에서만).')},
-    'herbal': {'name': '약방꾼', 'each': {'isle_bad_time_pct': -8}, 'coop': dict(id='isle_poultice', name='갯풀 찜질', target='one', effect={'isle_cure': 1}, cost=12, cd=20,
+    'herbal': {'name': '약방꾼', 'each': {'isle_bad_time_pct': -8}, 'coop': dict(id='isle_poultice', name='갯풀 찜질', target='ally', effect={'isle_cure': 1}, cost=12, cd=20,
                desc='섬 흉한 상태(젖음·어긋남) 하나를 풉니다.')},
     'carpenter': {'name': '목수', 'each': {'isle_project_pct': 3}, 'coop': dict(id='isle_stake', name='말뚝 박기', target='all', effect={'isle_high_add': 2}, cost=15, cd=60,
                   desc='다음 물때 걸음에서 높은 데 자리를 둘 더 만듭니다.')},
@@ -154,7 +155,7 @@ ITEMS = [
     dict(id='isle_sea_mustard', name='섬 돌미역', cat='material', tier=10, price=55, trade=True, desc='맏섬 돌담 밑 갯바위에서 뜯은 돌미역이다.'),
     dict(id='isle_vitex', name='섬 순비기', cat='material', tier=10, price=55, trade=True, desc='모래 둔덕을 덮고 자라는 순비기나무 가지다. 말리면 향이 오래 간다.'),
     dict(id='isle_mud', name='갯벌 진흙', cat='material', tier=10, price=50, trade=True, desc='썰물 때만 드러나는 잇갯벌의 고운 진흙이다.'),
-    dict(id='isle_pair_clam', name='짝조개', cat='material', tier=10, price=70, trade=True, desc='두 껍데기 무늬가 똑같이 맞물리는 잇갯벌 조개다. 짝눈 가자미의 미끼가 된다.'),
+    dict(id='isle_pair_clam', name='짝조개', cat='material', tier=10, price=70, trade=True, desc='두 껍데기 무늬가 똑같이 맞물리는 잇갯벌 조개다. 장에서는 이것으로 셈을 했다.'),
     dict(id='isle_salt_reed', name='짠 갈대', cat='material', tier=10, price=50, trade=True, desc='바닷물이 드나드는 물골 가에서 자란 갈대다. 엮어도 잘 썩지 않는다.'),
     dict(id='isle_coral_white', name='흰 산호 조각', cat='material', tier=10, price=80, trade=True, desc='아우섬 돌담을 쌓는 흰 산호 조각이다.'),
     dict(id='isle_palm_fiber', name='섬 야자 섬유', cat='material', tier=10, price=55, trade=True, desc='아우섬 야자 껍질에서 벗긴 섬유다.'),

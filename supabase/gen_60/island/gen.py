@@ -185,8 +185,10 @@ def check():
     s = I.SKILL
     tot = sum(s['step_base'] + s['step_k'] * l for l in range(1, s['max']))
     report.append(f'섬 숙련 20까지 합 경험 {tot:,} (단계 L→L+1 = {s["step_base"]}+{s["step_k"]}L)')
-    per_h = 14 * s['gain']['combat']['normal'] + 30 * s['gain']['explore'] + 5 * s['gain']['gather'] + 2 * s['gain']['link'][0] * (s['gain']['share_base'] + 0.5)
-    report.append(f'한 시간 직접 플레이 어림 {per_h:.0f} → 20까지 약 {tot / per_h:.0f}시간 (draft 「대략 40시간」)')
+    base_h = 14 * s['gain']['combat']['normal'] + 30 * s['gain']['explore'] + 5 * s['gain']['gather']
+    for fights in (1, 1.5, 2):
+        per_h = base_h + fights * s['gain']['link'][0] * (s['gain']['share_base'] + 0.5)
+        report.append(f'한 시간 어림(토벌 14·탐색 30·채집 5·소동 첫 고리 {fights}판, 몫 50%) {per_h:.0f} → 20까지 약 {tot / per_h:.0f}시간 (draft 「대략 40시간」)')
     solo = 30 * I.FIGHT_BASE['hp_mul']
     report.append(f'작은 소동 혼자 체력 어림: 공격 30 × {I.FIGHT_BASE["hp_mul"]} = {solo:,} (바닥 {I.FIGHT_BASE["hp_min"]:,})')
     if I.HUNT['seen_p'] <= I.HUNT['unseen_p']:
@@ -256,13 +258,13 @@ FIXES = [
     fix('isle', 'world_raid_brief', [("return jsonb_build_object('world', w, 'final', mine,", "return jsonb_build_object('world', w, 'final', mine, 'isle', public.world_isle_brief(uid),")]),
     fix('isle', 'world_event_char_apply', [
         ("  if rare is not null then\n    insert into public.world_events(actor_id, actor_name, event_type, content, payload)",
-         "  if k in ('combat', 'explore', 'gather', 'fish') and public.world_isle_here_loc(c.location) is not null then perform public.world_isle_on_event(uid, k, p, won, c.location); end if;\n"
+         "  if k in ('combat', 'explore', 'gather', 'fish') and public.world_isle_zone(c.location) is not null then perform public.world_isle_on_event(uid, k, p, won, c.location); end if;\n"
          "  if rare is not null then\n    insert into public.world_events(actor_id, actor_name, event_type, content, payload)"),
     ]),
     fix('isle', 'world_status_effect_total', [("+ public.world_island_effect(p_effect_key)\n", "+ public.world_island_effect(p_effect_key) + public.world_isle_fx(p_effect_key)\n")]),
     fix('isle', 'world_combat_stats', [
         ("  lv := c.level;\n  IF (p_delta ->> 'lv_cap') IS NOT NULL AND c.level > (p_delta ->> 'lv_cap')::int THEN",
-         "  IF (p_delta ->> 'lv_cap') IS NULL AND public.world_isle_here_loc(c.location) IS NOT NULL THEN p_delta := coalesce(p_delta, '{}'::jsonb) || jsonb_build_object('lv_cap', (public.world_isle_rules() ->> 'lv')::int); END IF;\n"
+         "  IF (p_delta ->> 'lv_cap') IS NULL AND public.world_isle_zone(c.location) IS NOT NULL THEN p_delta := coalesce(p_delta, '{}'::jsonb) || jsonb_build_object('lv_cap', (public.world_isle_rules() ->> 'lv')::int); END IF;\n"
          "  lv := c.level;\n  IF (p_delta ->> 'lv_cap') IS NOT NULL AND c.level > (p_delta ->> 'lv_cap')::int THEN"),
     ]),
     fix('isle', 'world_notify_group', [("    when p_kind in ('rescue_request') then 'rescue'", "    when p_kind in ('isle_fight', 'isle_boss', 'isle_hunt') then 'isle'\n    when p_kind in ('rescue_request') then 'rescue'")]),
@@ -282,6 +284,44 @@ FIXES = [
                                           "ELSIF p_rule ? 'isle' THEN RETURN public.world_isle_rule_count(p_owner, p_rule) >= n; ELSIF p_rule ? 'raid' THEN RETURN public.world_raid_rule_count(p_owner, p_rule) >= n;")]),
     fix('isle', 'world_title_rule_progress', [("  elsif p_rule ? 'raid' then\n    v := public.world_raid_rule_count(p_owner, p_rule);",
                                                 "  elsif p_rule ? 'isle' then\n    v := public.world_isle_rule_count(p_owner, p_rule);\n  elsif p_rule ? 'raid' then\n    v := public.world_raid_rule_count(p_owner, p_rule);")]),
+] + [
+    fix('isle', 'world_quest_gate_reached', [
+        ("  if left(p_q, 1) = '+' then",
+         "  if left(p_q, 5) = 'isle:' then\n"
+         "    return coalesce((select x.stage from public.world_projects x where x.project_key = public.world_isle_rules() ->> 'project'), 0) >= split_part(p_q, ':', 2)::int\n"
+         "       and public.world_isle_lvl(p_uid, false) >= split_part(p_q, ':', 3)::int;\n"
+         "  end if;\n  if left(p_q, 1) = '+' then"),
+    ]),
+    fix('isle', 'world_raid_action', [
+        ("    if not found or sk.job_key <> c.job_key then raise exception '쓸 수 없는 협동 기술입니다.'; end if;",
+         "    if not found or (sk.job_key <> c.job_key and not (rd.boss_key like 'isle\\_%' and sk.job_key = 'isle:' || coalesce((select ik.job from public.world_isle_marks ik where ik.owner_id = uid), ''))) then raise exception '쓸 수 없는 협동 기술입니다.'; end if;"),
+        ("    k := sk.effect ->> 'type'; v := sk.effect;\n",
+         "    k := sk.effect ->> 'type'; v := sk.effect;\n"
+         "    if sk.job_key like 'isle:%' then perform set_config('yh.isle_coop', '1', true); rfx := public.world_isle_act('coop', sk.skill_id, tgt::text, rfx); perform set_config('yh.isle_coop', '', true); end if;\n"),
+        ("    if rd.kind = 'world' and rd.boss_key = 'shadow' then\n      mk := public.world_shadow_rules() -> 'mk2';",
+         "    if rd.kind = 'world' and (rd.boss_key = 'shadow' or rd.boss_key like 'isle\\_%') then\n      mk := public.world_raid_boss_rules(p_raid) -> 'mk2';"),
+    ]),
+    fix('isle', 'world_raid_snapshot_core', [
+        ("      into coop from public.world_coop_skills s where s.job_key = c.job_key;",
+         "      into coop from public.world_coop_skills s where s.job_key = c.job_key or (rd.boss_key like 'isle\\_%' and s.job_key = 'isle:' || coalesce((select ik.job from public.world_isle_marks ik where ik.owner_id = c.owner_id), ''));"),
+    ]),
+    fix('isle', 'world_raid_settle', [
+        ("        end if;\n      end if;\n    elsif rd.kind = 'world' then",
+         "        end if;\n      end if;\n"
+         "      if rd.boss_key = (public.world_isle_rules() -> 'final' ->> 'key') and exists (select 1 from public.world_isle_marks ik where ik.owner_id = m.owner_id and ik.boss_day = (now() at time zone 'Asia/Seoul')::date) then\n"
+         "        rw_gil := 0; xp := 0; items := '{}'::jsonb;\n      end if;\n    elsif rd.kind = 'world' then"),
+        ("      || case when share < 0.01 and rd.kind = 'world' then ' · 기여도 1% 미만이라 보상이 없습니다' else '' end,",
+         "      || case when share < 0.01 and rd.kind = 'world' then ' · 기여도 1% 미만이라 보상이 없습니다' else '' end\n"
+         "      || case when p_won and share >= 0.01 and rw_gil = 0 and rd.boss_key = (public.world_isle_rules() -> 'final' ->> 'key') then ' · 오늘은 이미 달래 보내 보상이 없습니다(하루 한 번)' else '' end,"),
+    ]),
+    fix('isle', 'world_field_move', [
+        ("  UPDATE public.world_characters SET current_exploration_node_id = n.node_id, updated_at = now() WHERE owner_id = uid;\n",
+         "  UPDATE public.world_characters SET current_exploration_node_id = n.node_id, updated_at = now() WHERE owner_id = uid;\n"
+         "  IF public.world_isle_zone(c.location) IS NOT NULL THEN PERFORM public.world_isle_on_event(uid, 'move', jsonb_build_object('node_id', n.node_id, 'region_id', r.region_id), true, c.location); END IF;\n"),
+    ]),
+    fix('isle', 'world_character_purge', [
+        ("  delete from public.world_exg_off where owner_id = p_uid;\n", "  delete from public.world_exg_off where owner_id = p_uid;\n  delete from public.world_isle_marks where owner_id = p_uid;\n"),
+    ]),
 ]
 
 SIDE_SQL = """create or replace function public.world_quest_is_side(p_kind text, p_cat text, p_quest text)
@@ -315,11 +355,18 @@ on conflict (skill_id) do update set skill_name = excluded.skill_name, descripti
     return '\n\n'.join(out)
 
 
+GI = _load('gen_isle', os.path.join(SUP, 'gen_60', 'world', 'gen_isle.py'))
+errors.extend('땅: ' + e for e in GI.errors)
+report.extend(GI.report)
+if GI.GATES != I.DOMAIN['regions']:
+    errors.append(f'영역 규칙 지역 열림 {I.DOMAIN["regions"]} ≠ 구역 표 {GI.GATES}')
 check()
 local_names()
 RULES = build_rules()
+ZONE_FN = ("create or replace function public.world_isle_zone(p_loc text)\n returns int language plpgsql immutable set search_path to 'pg_catalog'\n"
+           f"as $f$\nbegin\n  return ({J(RULES['by_name'])} ->> p_loc)::int;\nend $f$;")
 parts = {
-    'a_rules.sql': K.rules_fn('world_isle_rules', RULES) + '\n' + K.share('world_isle_rules()'),
+    'a_rules.sql': K.rules_fn('world_isle_rules', RULES) + '\n' + K.share('world_isle_rules()') + '\n' + ZONE_FN + '\n' + K.share('world_isle_zone(text)'),
     'b_engine.sql': open(os.path.join(HERE, 'sql', 'b_engine.sql'), encoding='utf-8').read(),
     'c_patch.sql': '\n\n'.join(FIXES),
     'd_data.sql': data_sql(),
@@ -335,6 +382,7 @@ if __name__ == '__main__':
     open(os.path.join(OUT, 'check_fragments.sql'), 'w', encoding='utf-8').write(K.frag_check_sql('isle'))
     it, rg, mo, ex = names()
     open(os.path.join(OUT, 'check_names.sql'), 'w', encoding='utf-8').write(K.name_check_sql(it, rg, mo, ex))
+    open(os.path.join(OUT, 'e_land.sql'), 'w', encoding='utf-8').write('\n'.join(GI.out) + '\n')
     open(os.path.join(OUT, 'rules.json'), 'w', encoding='utf-8').write(json.dumps(RULES, ensure_ascii=False, indent=1))
     for r in report:
         print(r)
