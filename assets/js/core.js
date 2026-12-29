@@ -135,11 +135,26 @@ export function useItemAct(id, n = 1) {
     throw e;
   });
 }
+const actSolo = new Set();
+async function actCall(name, args) {
+  if (!store.user || actSolo.has(name) || /^world_(battle_action|field_search(_quiet)?)$/.test(name)) return { data: await rpc(name, args) };
+  const fld = onFieldView(), inv = onInvView() && !hit('invQuiet', name), lean = fld && hit('fieldLean', name) && !!placeOf(store.snaps['world_field_snapshotnull']);
+  const seq = ++charSeq, user = store.user.id;
+  let r;
+  try { r = await rpc('world_act', { p_fn: name, p_args: args || {}, p_hud: true, p_field: fld, p_inv: inv, p_lean: lean }); }
+  catch (e) { if (e.code === 'PGRST202' || /world_act:/.test(e.message)) { actSolo.add(name); return { data: await rpc(name, args) }; } throw e; }
+  if (!r?.me?.character) return { data: r?.r ?? null };
+  if (hit('equipped', name)) equipped = null;
+  await Promise.all([stacksFresh ? null : loadStacks(), equipped ? null : loadEquipped()]);
+  applyMe({ data: r.me.character, snaps: r.me }, seq, user);
+  return { data: r.r ?? null, done: true };
+}
 export async function act(name, args) {
-  const data = await rpc(name, args);
+  const { data, done } = await actCall(name, args);
   if (hit('equipped', name)) equipped = null;
   const mid = midBattle({ name, data }), field = mid ? null : onFieldView();
-  if (mid && data?.me && store.character) { Object.assign(store.character, data.me); store.charAt = Date.now(); emit('character', store.character); }
+  if (done) {}
+  else if (mid && data?.me && store.character) { Object.assign(store.character, data.me); store.charAt = Date.now(); emit('character', store.character); }
   else try {
     const lvl = store.character?.level, light = fieldLight(name, data), fld = !mid && onFieldView() && !light;
     await loadCharacter({ hud: !mid, field: fld, lean: fld && hit('fieldLean', name) && !!placeOf(store.snaps['world_field_snapshotnull']), inv: !mid && onInvView() && !hit('invQuiet', name) });
@@ -201,6 +216,9 @@ async function readCharacter({ hud = false, field = false, inv = false, lean = f
     both ? rpc('world_me', field && lean ? { p_hud: hud, p_field: field, p_inv: inv, p_lean: true } : { p_hud: hud, p_field: field, p_inv: inv }).then(d => ({ data: d?.character ?? null, snaps: d }), () => readOwn()) : readOwn(),
     equipped ? null : loadEquipped()]);
   if (res.error) throw new Error(friendlyError(res.error));
+  return applyMe(res, seq, user);
+}
+function applyMe(res, seq, user) {
   const data = res.data;
   if (store.user?.id !== user || seq < charShown) return store.user?.id === user ? store.character : null;
   charShown = seq;
