@@ -366,7 +366,7 @@ function bindYardView(view) {
 }
 function paint() {
   if (!cv || !room) return;
-  const drawn = pets.map(pt => ({ x: pt.x, y: pt.y, den: pt.inDen && pt.state === 'sleep' ? pt.inDen : null, draw: c => drawPetIn(c, pt) })).concat(folks.map(f => ({ x: f.x, y: f.y, over: f.seat?.back ? backOver(f.seat.back) : null, after: f.seat?.lie ? lieBed(f.seat.lie) : null, draw: c => drawFolk(c, f) })), poops.map(([x, y]) => ({ x, y, draw: c => { const [px, py] = c.iso(x + .5, y + .5, 0); drawEffect(c.put, messDust() ? 'dust' : 'poop', px, py + 3); } })));
+  const drawn = pets.map(pt => ({ x: pt.x, y: pt.y, den: pt.inDen && pt.state === 'sleep' ? pt.inDen : null, after: !pt.inDen && pt.state === 'sleep' && pt.z ? lieBed({ cx: pt.x + .5, cy: pt.y + .5 }) : null, draw: c => drawPetIn(c, pt) })).concat(folks.map(f => ({ x: f.x, y: f.y, over: f.seat?.back ? backOver(f.seat.back) : null, after: f.seat?.lie ? lieBed(f.seat.lie) : null, draw: c => drawFolk(c, f) })), poops.map(([x, y]) => ({ x, y, draw: c => { const [px, py] = c.iso(x + .5, y + .5, 0); drawEffect(c.put, messDust() ? 'dust' : 'poop', px, py + 3); } })));
   const bg = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#1b1d24';
   const g = cv.getContext('2d');
   if (isYard()) {
@@ -1165,7 +1165,7 @@ function walkable(kind) {
     for (let x = it.x; x < it.x + w; x++) for (let y = it.y; y < it.y + d; y++) {
       const tank = !!f.tank || f.cat === '어항', inF = !ft || ft.has(`${x - it.x},${y - it.y}`);
       if (!tank && f.den && f.pet === 'bed') { const [dx, dy] = denPoint(it); if (x === Math.min(N - 1, Math.floor(dx)) && y === Math.min(N - 1, Math.floor(dy))) spots.bed.push([x, y, 0, it]); }
-      else if (!tank && (f.pet === 'bed' || f.pet === 'bowl' || f.pet === 'toy')) spots[f.pet].push([x, y, f.nap || 0]); else if (inF) block.add(`${x},${y}`);
+      else if (!tank && (f.pet === 'bed' || f.pet === 'bowl' || f.pet === 'toy')) spots[f.pet].push([x, y, f.pet === 'bed' ? f.petNap || f.nap || 0 : f.nap || 0]); else if (inF) block.add(`${x},${y}`);
       if (f.pet === 'perch' && (!kind || (f.petKind ? f.petKind === kind : PET_CLIMB.includes(kind)))) spots.perch.push([x, y, f.top || 1]);
       if (!tank && f.pet && kind && f.petKind === kind) spots.fav.push([x, y, f.pet, f.top || f.nap || 0]);
       if (isSeat(f)) spots.seat.push([x, y, seatZ(f), it]);
