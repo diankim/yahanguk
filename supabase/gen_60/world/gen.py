@@ -186,16 +186,17 @@ for tid in L.NEW_TERRS:
     if tid in L.TERRS:
         rules[tid] = {'name': L.TERRS[tid], 'open_quest': REGION_OPEN[first], 'no_shadow': True, 'rare': L.HW, 'mon_cap': L.MON_CAP, 'realm': 'hanul', 'gap': D4.REALM_GAP,
                       'color': L.TERR_COLORS[tid], 'mirror_x': D4.MIRROR_X, 'twins': {rg: L.TWIN[rg] for rg in regs if rg in L.TWIN},
-                      'sea': [rg for rg in regs if rg in L.SEA_FISH_REGIONS], 'regions': {rg: REGION_OPEN[rg] for rg in regs}, 'fx': L.DOMAIN_FX.get(tid)}
+                      'sea': [rg for rg in regs if rg in L.SEA_FISH_REGIONS], 'regions': {rg: REGION_OPEN[rg] for rg in regs}, 'fx': L.DOMAIN_FX.get(tid), 'fold': L.FOLD.get(tid, {})}
     else:
-        rules[tid] = {'twins': {rg: L.TWIN[rg] for rg in regs if rg in L.TWIN}, 'regions': {rg: REGION_OPEN[rg] for rg in regs}, 'mon_caps': {rg: L.MON_CAP for rg in regs}}
+        rules[tid] = {'twins': {rg: L.TWIN[rg] for rg in regs if rg in L.TWIN}, 'regions': {rg: REGION_OPEN[rg] for rg in regs}, 'mon_caps': {rg: L.MON_CAP for rg in regs}, 'fold': L.FOLD.get(tid, {})}
 w(f"""do $d$
 declare r jsonb := public.world_domain_rules(); a jsonb := {J(rules)}; k text; j jsonb;
 begin
   for k in select jsonb_object_keys(a) loop
     if r ? k then
       j := r -> k || jsonb_build_object('twins', coalesce(r -> k -> 'twins', '{{}}') || (a -> k -> 'twins'), 'regions', coalesce(r -> k -> 'regions', '{{}}') || (a -> k -> 'regions'),
-                                         'mon_caps', coalesce(r -> k -> 'mon_caps', '{{}}') || coalesce(a -> k -> 'mon_caps', '{{}}'));
+                                         'mon_caps', coalesce(r -> k -> 'mon_caps', '{{}}') || coalesce(a -> k -> 'mon_caps', '{{}}'),
+                                         'fold', coalesce(r -> k -> 'fold', '{{}}') || coalesce(a -> k -> 'fold', '{{}}'));
     else
       j := a -> k;
     end if;

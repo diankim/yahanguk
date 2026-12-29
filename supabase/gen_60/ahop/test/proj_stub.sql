@@ -1,0 +1,17 @@
+alter table public.world_map_regions add column if not exists shop_id text;
+update public.world_map_regions set shop_id = 'ah_mill_shop' where region_id = 'ah_mill';
+insert into public.world_map_regions values ('nk_isle', 'neoul', 'nk_isle_shop') on conflict do nothing;
+create table public.world_item_catalog(item_id text primary key, item_name text, category text, tier int, description text, stackable boolean, tradeable boolean default true, reference_price bigint, stack_size int, equipment_traits jsonb, use_fx jsonb, minimum_level int, required_stats jsonb, market_only boolean default false);
+create table public.world_crafting_recipes(recipe_id text primary key, recipe_name text, output_item text, output_qty int default 1, ingredients jsonb default '{}', required_location text, description text, minimum_level int, recipe_difficulty int, craft_field text);
+create table public.world_shop_catalog(shop_id text, item_id text, base_price bigint, stock_min int, stock_max int, daily_cap int, primary key (shop_id, item_id));
+create table public.world_gathering_spots(spot_id text primary key, loot_items jsonb);
+create table public.world_fish_species(fish_id text primary key, named boolean);
+create table public.world_status_catalog(status_key text primary key, status_name text, polarity text, description text, duration_minutes int, triggers text[], effects jsonb, max_stacks int, active boolean, icon text, cure text, cure_items text[]);
+create table public.world_title_catalog(title_key text primary key, title_name text, description text, condition_text text, bonus jsonb, hidden boolean, rule jsonb, sort int, category text, grade int, active boolean);
+create table public.world_projects(project_key text primary key, stage int default 0, goal bigint);
+insert into public.world_item_catalog(item_id, item_name, reference_price, tradeable) select x, x, p, true from (values ('root_moss',40),('forkwater_stone',90),('still_water_shard',180),('drained_silt',40),('fd_hw_red_rice',45),('fd_hw_jackfruit',45),('fd_hw_buffalo_curd',45),('fd_hw_true_cinnamon',45),('fd_hw_kithul',45),('seal_paper',30),('charcoal',20),('lumber',30),('herbal_extract',40),('grand_pill',500),('heavenly_dew',600),('night_tea',40),
+ ('lt_hammer_t11',9000),('lt_needle_t11',9000),('lt_pick_t11',9000),('lt_sickle_t11',9000),('lt_rod_t11',9000),('lt_compass_t11',9000)) v(x,p);
+insert into public.world_crafting_recipes(recipe_id, output_item, ingredients) select 'r_' || x, x, '{"still_water_shard": 1}' from unnest(array['lt_hammer_t11','lt_needle_t11','lt_pick_t11','lt_sickle_t11','lt_rod_t11','lt_compass_t11']) x;
+insert into public.world_gathering_spots select 's' || x, jsonb_build_array(x) from unnest(array['root_moss','forkwater_stone','still_water_shard','drained_silt','fd_hw_red_rice','fd_hw_jackfruit','fd_hw_buffalo_curd','fd_hw_true_cinnamon','fd_hw_kithul']) x;
+create function public.world_project_goal(k text, s int) returns bigint language sql as $$ select 300000::bigint $$;
+create function public.world_project_rules() returns jsonb language plpgsql immutable set search_path = '' as $$ begin return ('{"v": {"night_tea": 38}, "titles": ["pj_c_x"], "prog_mul": {"common": 2.5}, "projects": {"c:deungdo": {"kind": "common", "stages": [{"base": 300000, "craft": ["night_tea"], "gather": []}, {"base": 330000, "craft": [], "gather": []}, {"base": 360000, "craft": [], "gather": []}, {"base": 390000, "craft": [], "gather": []}, {"base": 420000, "craft": [], "gather": []}]}}}'::jsonb); end $$;

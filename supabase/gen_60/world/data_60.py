@@ -7,8 +7,15 @@ CLIMATES = {
 }
 TERR_COLORS = {'ahop': '#4f6b66'}
 DOMAIN_FX = {
-    'ahop': {'name': '흐름 엇갈림', 'effects': {'mental_loss_pct': 15, 'encounter_pct': 5, 'incoming_damage_pct': 5, 'gather_qty_pct': 5, 'clue_bonus_pct': 10},
-             'lift_quest': 'q60_14'},
+    'ahop': {'name': '흐름 엇갈림', 'kind': 'flow', 'lifted_name': '흐름이 돎', 'weak_safe_off': True,
+             'effects': {'mental_loss_pct': 15, 'encounter_pct': 5, 'incoming_damage_pct': 5, 'gather_qty_pct': 5, 'clue_bonus_pct': 10},
+             'steps': [{'until': 'q60_11', 'name': '물길 멎음', 'effects': {'mental_loss_pct': 15, 'encounter_pct': 5, 'incoming_damage_pct': 5, 'healing_pct': -10, 'gather_qty_pct': 5, 'clue_bonus_pct': 10}},
+                       {'until': 'q60_14', 'name': '흐름 엇갈림', 'effects': {'mental_loss_pct': 15, 'encounter_pct': 5, 'incoming_damage_pct': 5, 'gather_qty_pct': 5, 'clue_bonus_pct': 10}}],
+             'guard': ['ah_turning', 'ah_knot'], 'guard_step': 1},
+}
+FOLD = {
+    'haeoreum': {'ho_twinpalace': {'main': 'ash_palace', 'chip': '포갠 궁터'}},
+    'ahop': {'ah_root': {'main': 'sealed_abyss', 'chip': '아홉물굽이'}},
 }
 QID = 'q60_'
 PREV_LAST = 'nrq_15'
