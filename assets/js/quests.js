@@ -3,6 +3,7 @@ import { load, invalidate, chip, knownRecipes } from './views/common.js';
 import { playDialogue } from './factionquest.js';
 import { itemSources, sourcePlaces, sourceTotal, regionBtn, sourcesMore, regionsMore, shopNow, shopNowHtml, nearAny, nearH, shutHtml } from './sources.js';
 import { TASK_ACTS, CHANGES, hit } from './changes.js';
+import { setFactionDot } from './titledot.js';
 import { baseOf } from './hq.js';
 import { askPartySize, partyHere } from './views/fightui.js';
 import { storyArcOf, isStoryMain, QUEST_CAP } from './rules.js';
@@ -282,7 +283,7 @@ export const questBox = () => `<section class="panel quest-box" id="quest-box"><
 export async function fillQuests(box) {
   if (!box) return;
   let b;
-  try { b = await load('world_quest_board', undefined, { maxAge: 600000 }); if (b !== qbSeen) { qbSeen = b; qbAt = Date.now(); qbWatch = watchOf(b); } } catch { box.remove(); return; }
+  try { b = await load('world_quest_board', undefined, { maxAge: 600000 }); if (b !== qbSeen) { qbSeen = b; qbAt = Date.now(); qbWatch = watchOf(b); setFactionDot({ q: !!(b.faction && !b.faction.locked && b.faction.ready) }); } } catch { box.remove(); return; }
   markNeeded(document, b);
   if (!box.isConnected) return;
   const mainFirst = (x, y) => isStoryMain(y) - isStoryMain(x);

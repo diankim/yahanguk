@@ -40,6 +40,7 @@ export async function render(root, s) {
   off.forEach(f => f());
   off = [on('changed', ({ name } = {}) => { if (touched('survey', name)) loadSurveyed(true); draw(true); }), on('env', () => draw(true))];
   window.addEventListener('yahang:arrived', onArrive);
+  window.removeEventListener('yh-party-move', onPartyMove); window.addEventListener('yh-party-move', onPartyMove);
   raidLocks().then(l => { sealed = new Set(l.map(x => x.region_id)); if (mapData && $('#map-body', el)) { try { paint(); } catch {} } });
   raidFlows().then(l => { flows = new Map(l.map(x => [x.region_id, x.kind])); if (mapData && $('#map-body', el)) { try { paint(); } catch {} } });
   raidShadow().then(w => { shadow = w; if (mapData && $('#map-body', el)) { try { paint(); } catch {} } });
@@ -54,8 +55,17 @@ function loadSurveyed(force) {
     surveyed = next; if (mapData && $('#map-body', el)) { try { paint(); } catch {} }
   }).catch(() => {});
 }
-export function destroy() { off.forEach(f => f()); off = []; window.removeEventListener('yahang:arrived', onArrive); window.removeEventListener('resize', onResize); }
+export function destroy() { off.forEach(f => f()); off = []; window.removeEventListener('yahang:arrived', onArrive); window.removeEventListener('resize', onResize); window.removeEventListener('yh-party-move', onPartyMove); clearTimeout(moveT); moveT = null; }
 function onArrive() { draw(true); }
+let moveT = null;
+function onPartyMove() {
+  clearTimeout(moveT);
+  moveT = setTimeout(() => {
+    moveT = null;
+    if (!el?.isConnected || document.hidden || sub !== 'world' || !mapData || !partyData?.party) return;
+    load('world_party_overview', undefined, { maxAge: 30000 }).then(p => { if (!el?.isConnected || !p) return; partyData = p; if ($('#map-body', el)) drawDetail(); }).catch(() => {});
+  }, 800);
+}
 
 async function draw(soft = false) {
   const body = $('#map-body', el); if (!body) return;

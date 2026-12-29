@@ -184,7 +184,7 @@ export const RESCUE = {
   ask: `본부 구조대를 부를까요? 소지금의 ${RS.pct}%(최소 ${RS.min}전, 레벨×${RS.per_lv}전·레벨 ${RS.low_lv} 미만은 레벨×${RS.per_lv_low}전까지, 오늘 첫 구조 반값, 가까운 안전지대가 내 대세력 지배면 다시 반값)와 이번 레벨에 필요한 경험치의 ${RS.xp_pct}%를 잃고 가장 가까운 안전지대로 옮겨집니다(레벨은 내려가지 않습니다). 그 안전지대가 내 대세력 지배면 경험치는 잃지 않고 체력 50으로 깨어납니다.`,
 };
 
-export const MARKET_SOLD = { days: 7, max: 30 };
+export const MARKET_SOLD = { days: 7, max: 30, toast: (name, qty, stall) => `${stall ? '가판' : '거래소'}에 올린 ${name} ×${qty}이(가) 팔렸습니다` };
 export const MARKET_EXPIRED = '등록 기한이 지나 다른 조사원에게 보이지 않습니다. 10분 안에 가방으로 돌아옵니다(자리가 모자라면 창고로).';
 export const SHOP_CAP = (cap, bought) => `하루 ${cap}개 · 오늘 ${bought}개 삼`;
 export const GW_DAILY = '처치 인정과 보상은 하루 한 번(한국 시각 자정까지)입니다. 그 뒤에도 보상 없이 몇 번이든 다시 설 수 있고, 져도 바로 다시 도전합니다.';

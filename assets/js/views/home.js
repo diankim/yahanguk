@@ -42,10 +42,26 @@ const CAT = GAMEDATA.names.gather;
 const DEPTH = ['초입', '권역', '구역', '깊은 곳', '가장 깊은 곳'];
 
 let el, off = [], snap = null, timer = null, busy = false, peopleTimer = null, peopleKey = '';
-const peopleKeyOf = (r, p) => JSON.stringify([(r || []).map(x => x.owner_id || x.character_name).sort(), (p?.members || []).map(m => [m.owner_id, m.location, !!m.downed, !!m.in_combat, !!m.expedition, m.sailing || ''])]);
-let noPartySeen = 0;
+const peopleKeyOf = (r, p) => JSON.stringify([(r || []).map(x => x.owner_id || x.character_name).sort(), (p?.members || []).map(m => [m.owner_id, m.location, !!m.downed, !!m.in_combat, !!m.expedition, m.sailing || '', m.traveling || '', m.arrived || ''])]);
+let noPartySeen = 0, moveT = null, arriveT = null, peopleAt = 0;
 function partyRead(maxAge) {
-  return load('world_party_overview', undefined, { maxAge }).then(p => { noPartySeen = p?.party ? 0 : Date.now(); return p; }, () => undefined);
+  return load('world_party_overview', undefined, { maxAge }).then(p => { noPartySeen = p?.party ? 0 : Date.now(); planArrive(p); return p; }, () => undefined);
+}
+function planArrive(p) {
+  clearTimeout(arriveT); arriveT = null;
+  const me = store.character?.owner_id, ts = (p?.members || []).filter(m => m.owner_id !== me && m.traveling && m.arrives_at).map(m => new Date(m.arrives_at).getTime()).filter(Number.isFinite);
+  if (!ts.length || !el?.isConnected) return;
+  arriveT = setTimeout(() => { arriveT = null; invalidate('world_party_overview'); invalidate('world_region_roster'); onPartyMove(); }, Math.min(2 ** 31 - 1, Math.max(1500, Math.min(...ts) - Date.now() + 1500)));
+}
+function onPartyMove(e) {
+  if (e?.detail?.k === 'arrive' && Date.now() - peopleAt < 10000) return;
+  noPartySeen = 0; clearTimeout(moveT); moveT = setTimeout(movedCheck, 800);
+}
+function movedCheck() {
+  moveT = null;
+  if (!el?.isConnected) return;
+  if (document.hidden || busy || snap?.battle || document.querySelector('.modal-backdrop')) { moveT = setTimeout(movedCheck, 5000); return; }
+  peopleCheck();
 }
 function patchPeople(roster, pty) {
   const pp = $('.people-panel', el); if (!pp || !snap) return false;
@@ -69,6 +85,7 @@ async function peopleCheck() {
   invalidate('world_region_roster'); if (!skipParty) invalidate('world_party_overview');
   try {
     const [r, p] = await Promise.all([load('world_region_roster').catch(() => []), skipParty ? null : partyRead(0)]);
+    peopleAt = Date.now();
     if (p === undefined && !skipParty) return;
     const key = peopleKeyOf(r, p);
     if (key === peopleKey) return;
@@ -88,10 +105,11 @@ export async function render(root) {
     draw();
   }), on('env', () => { const x = $('.scene .env-slot', el); if (x) x.innerHTML = envChip(); const f = $('.scene .scene-fx', el); if (f) f.outerHTML = sceneFx(snap?.region); }), on('expedition', () => draw())];
   window.addEventListener('yahang:arrived', draw);
+  window.addEventListener('yh-party-move', onPartyMove);
   clearInterval(peopleTimer); peopleKey = ''; peopleTimer = setInterval(peopleCheck, 120000);
   await draw();
 }
-export function destroy() { off.forEach(f => f()); off = []; window.removeEventListener('yahang:arrived', draw); clearInterval(timer); clearInterval(peopleTimer); stopBattle(); }
+export function destroy() { off.forEach(f => f()); off = []; window.removeEventListener('yahang:arrived', draw); window.removeEventListener('yh-party-move', onPartyMove); clearTimeout(moveT); clearTimeout(arriveT); moveT = arriveT = null; clearInterval(timer); clearInterval(peopleTimer); stopBattle(); }
 
 let again = false, fishTown = false, fishSpot = null, restSt = null, idleSt = null;
 const restAt = k => { const t = restSt?.[k + '_ready_at']; return t ? new Date(t).getTime() : 0; };
@@ -195,7 +213,7 @@ function partyHtml(p, s) {
   const state = m => m.downed ? '<b class="bad">전투불능</b>' : m.expedition ? `원정 중 · ${fmt.remain(new Date(m.expedition.ends_at) - Date.now())} 남음` : m.sailing ? `${esc(m.sailing)}(으)로 항해 중` : m.traveling ? `${esc(m.traveling)}(으)로 이동 중` : m.in_combat ? '전투 중' : '';
   const row = m => `<li class="${isNear(m) ? 'near' : ''}"><span class="fdot" style="--fc:${factionColor(m.major_faction_id)}"></span>
       <b>${cardName(m.owner_id, m.character_name)}</b>${m.role === 'leader' ? `<span class="pt-lead">${icon('crown', 12)}파티장</span>` : ''}${mtChip(m, isNear(m))}
-      <small>${esc(m.location || '')}${isNear(m) ? ' (같은 곳)' : ''}${state(m) ? ' · ' + state(m) : ''}</small>
+      <small>${esc(m.arrived || m.location || '')}${isNear(m) ? ' (같은 곳)' : ''}${state(m) ? ' · ' + state(m) : ''}</small>
       <small class="pt-stat">체력 ${m.health} · 정신 ${m.mental ?? '-'}${m.sp ? ` · ${esc(m.sp.name)} ${m.sp.n}` : ''} · 침식 ${m.erosion ?? 0}</small>
       ${m.downed && m.location === here && m.owner_id !== me ? `<button class="btn small primary" data-here="구조" data-rescue="${esc(m.owner_id)}">구조</button>` : ''}
       ${!m.downed && !m.expedition && isNear(m) ? `<button class="btn small" data-aid="${esc(m.owner_id)}" data-aid-name="${esc(m.character_name)}">돌보기</button>` : ''}</li>`;

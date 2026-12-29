@@ -27,10 +27,13 @@ export async function render(root) {
     <button class="btn small ghost" id="party-refresh">${icon('back', 14)}<span>새로 보기</span></button></div><div id="party-body">${loading()}</div>`;
   off.forEach(f => f()); off = [on('changed', ({ name = '' }) => { if (hit('letterLocal', name)) return; draw(hit('people', name)); })];
   $('#party-refresh', el).onclick = e => guard(e.currentTarget, () => draw(true), { success: '' });
+  window.removeEventListener('yh-party-move', onMove); window.addEventListener('yh-party-move', onMove);
   clearInterval(poll); poll = setInterval(() => { if (!document.hidden && Date.now() - seenAt < 300000 && el?.isConnected && !el.contains(document.activeElement?.closest('select,input'))) draw(false, true); }, 45000);
   await draw(true);
 }
-export function destroy() { off.forEach(f => f()); off = []; clearInterval(poll); poll = null; }
+export function destroy() { off.forEach(f => f()); off = []; clearInterval(poll); poll = null; window.removeEventListener('yh-party-move', onMove); clearTimeout(moveT); moveT = null; }
+let moveT = null;
+function onMove() { clearTimeout(moveT); moveT = setTimeout(() => { moveT = null; if (el?.isConnected && !document.hidden && !el.contains(document.activeElement?.closest('select,input'))) draw(); }, 800); }
 
 async function draw(heavy = false, tick = false) {
   const body = $('#party-body', el); if (!body) return;
@@ -42,7 +45,7 @@ async function draw(heavy = false, tick = false) {
     const me = store.character.owner_id, pt = p?.party, isLeader = pt?.leader_id === me;
     const incoming = (p?.invites || []).filter(i => i.incoming), outgoing = (p?.invites || []).filter(i => !i.incoming);
     const member = m => `<li>${face(m.owner_id, m.profile, 36, m.character_name)}<div><b>${cardName(m.owner_id, m.character_name)}${sealMark(m.profile?.seal)}${gmBadge(m.owner_id)} ${m.role === 'leader' ? `<span class="pt-lead">${icon('crown', 13)}파티장</span>` : ''}${m.owner_id === me ? chip('나') : ''}</b>
-        <small>Lv.${m.level} · ${esc(nameOf(m.job_key))} · ${esc(m.location)} · 체력 ${m.health}${m.away ? ' · 원정 중' : m.sailing ? ` · ${esc(m.sailing)}(으)로 항해 중` : m.traveling ? ` · ${esc(m.traveling)}(으)로 이동 중` : ''}${m.in_combat ? ' · 전투 중' : ''}</small></div>
+        <small>Lv.${m.level} · ${esc(nameOf(m.job_key))} · ${esc(m.arrived || m.location)} · 체력 ${m.health}${m.away ? ' · 원정 중' : m.sailing ? ` · ${esc(m.sailing)}(으)로 항해 중` : m.traveling ? ` · ${esc(m.traveling)}(으)로 이동 중` : ''}${m.in_combat ? ' · 전투 중' : ''}</small></div>
         ${m.downed ? (m.owner_id !== me ? `<button class="btn small primary" data-here="구조" data-rescue="${esc(m.owner_id)}">구조</button>` : chip('전투불능', 'bad')) : ''}
         ${isLeader && m.owner_id !== me ? `<div class="btn-row pt-lead-acts"><button class="btn small" data-promote="${esc(m.owner_id)}" data-nm="${esc(m.character_name)}">${icon('crown', 14)}<span>파티장 넘기기</span></button><button class="btn small" data-kick="${esc(m.owner_id)}" data-nm="${esc(m.character_name)}">${icon('close', 14)}<span>내보내기</span></button></div>` : ''}</li>`;
     const canInvite = !pt || isLeader, memberIds = new Set((p?.members || []).map(m => m.owner_id));

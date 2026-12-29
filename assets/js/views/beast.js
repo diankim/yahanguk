@@ -23,19 +23,20 @@ export async function render(root) {
   el.innerHTML = head() + loading();
   el.addEventListener('click', onClick);
   document.addEventListener('visibilitychange', onVis);
-  window.addEventListener('yh-beast-act', onRelay); window.addEventListener('yh-beast-say', onSay); window.addEventListener('yh-beast-in', onIn);
+  window.addEventListener('yh-beast-act', onRelay); window.addEventListener('yh-market-sold', onSold); window.addEventListener('yh-beast-say', onSay); window.addEventListener('yh-beast-in', onIn);
   const img = loadBeast().catch(() => {});
   await reload(img);
 }
 const onVis = () => { if (!el) return; if (document.hidden) { bclear('beast'); round = 0; } else reload(); };
 const onRelay = e => { if (el && beastChatOn()) onAct(e.detail || {}); };
+const onSold = e => { if (el && snap?.open && e.detail?.stall) soonReload(1200); };
 const onSay = e => { if (el) sayBubble(e.detail?.who, e.detail?.content); };
 const onIn = () => { if (el) { round = 0; listen(); } };
 function listen() {
   if (!snap?.open || beastChatOn()) { bclear('beast'); return; }
   if (snap.round !== round) { round = snap.round; bgroup('beast', [`beast:${round}`], 'act', onAct, l => { if (l) soonReload(500); }); }
 }
-export function destroy() { window.removeEventListener('yh-beast-act', onRelay); window.removeEventListener('yh-beast-say', onSay); window.removeEventListener('yh-beast-in', onIn); document.removeEventListener('visibilitychange', onVis); bclear('beast'); clearTimeout(paintT); paintT = null; round = 0; clearTimeout(reloadT); clearTimeout(fxT); clearTimeout(kidT); kidT = null; kids = []; walkers.clear(); warmed = false; el = null; cv = null; }
+export function destroy() { window.removeEventListener('yh-beast-act', onRelay); window.removeEventListener('yh-market-sold', onSold); window.removeEventListener('yh-beast-say', onSay); window.removeEventListener('yh-beast-in', onIn); document.removeEventListener('visibilitychange', onVis); bclear('beast'); clearTimeout(paintT); paintT = null; round = 0; clearTimeout(reloadT); clearTimeout(fxT); clearTimeout(kidT); kidT = null; kids = []; walkers.clear(); warmed = false; el = null; cv = null; }
 
 const head = (sub = '', more = '', act = '') => `<div class="view-head"><div><p class="eyebrow">${icon('map', 14)} 큰 짐승${sub ? ` · ${esc(sub)}` : ''}</p><h1 class="bs-title">등 위 쉼터${helpQ([BEAST.tip(snap?.rules), more].filter(Boolean).join(' '), '쉼터 안내')}</h1></div>${act ? `<div class="head-actions">${act}</div>` : ''}</div>`;
 
@@ -66,6 +67,7 @@ function onAct(p) {
   const list = snap.folks?.list || [];
   if (p.k === 'chat') { if (p.m && p.m.who !== store.user?.id) sayBubble(p.m.who, p.m.content); return; }
   if (p.k === 'leave') { if (list.some(f => f.id === p.who)) soonReload(); return; }
+  if (p.k === 'stall') { if (p.who !== store.user?.id) soonReload(1200); return; }
   if (p.k === 'seat') { if (!list.some(f => f.id === p.who)) return soonReload(); snap.seats[p.who] = p.seat; paint(); return; }
   if (p.k === 'emote') {
     const s = spots.find(x => x.f.id === p.who); if (!s || (s.f.me && !p.to)) return;

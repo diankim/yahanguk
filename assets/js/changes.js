@@ -15,7 +15,7 @@ export const CHANGES = {
   reads: /^world_me$|snapshot|_state$|_board$|overview|roster|_status$|_brief$|_list$|_check$|_quote$|_info$|sources|counts|combat_profile|profile_of|journal|threads|faces|_card$|_rules$|_mine$|_get$|trade_view$|_favs$|_preview$|_spot$|_scene$|_codex|_lore|_bundle/,
   settles: /travel_status|gw_snapshot|pfight_snapshot|bijang_snapshot|well_view|raid_snapshot|hud_snapshot|field_snapshot|expedition_overview/,
   titles: /title|notice|cosmetic|reset_identity|project_give|realm_bond_buy|village_/,
-  faction: /faction|quest|level|reset_identity|notice|project_give/,
+  faction: /faction|quest|level|reset_identity|notice|project_give|battle_action|field_(search|gather|rest)|meisho_dig|craft|fish|expedition_complete|travel|shop_sell|market|trade_(direct|offer)|token_trade|claim_idle|raid_|pfight_|gw_/,
   realmBond: /realm_bond_|quest|travel|rescue|battle_action|field_search|field_gather|expedition_complete|trade_sell|notice/,
   journalView: /regular_give|quest|story|battle|gather|craft|fish|travel|field_|expedition|faction|raid|(token|pattern)_trade|trade_(direct|offer)|market|shop|commission|ucomm|letter|notice|meisho_dig/,
   idle: /idle/,

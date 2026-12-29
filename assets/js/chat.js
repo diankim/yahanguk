@@ -315,8 +315,16 @@ function partyDenied() {
   return true;
 }
 function subscribeParty() {
-  bgroup('party', partySubId && !away ? [`party:${partySubId}`] : [], 'msg', p => partyOnce(p.new), l => { partyLive = l; if (!l) partyLoaded = false; }, partyDenied);
-  bgroup('party-ready', partySubId && !away ? [`party:${partySubId}`] : [], 'ready', p => onReady(p?.id));
+  bgroup('party', partySubId && !away ? [`party:${partySubId}`] : [], '*', (p, ev) => {
+    if (ev === 'msg') partyOnce(p.new);
+    else if (ev === 'ready') onReady(p?.id);
+    else if (ev === 'move' && p?.who !== store.user?.id) partyMoved(p);
+  }, l => { partyLive = l; if (!l) partyLoaded = false; }, partyDenied);
+}
+window.addEventListener('yh-note', e => { if (/^(party_(invite|join|kick|leader|disband|leave)|rescue_request|friend_down|rescued)$/.test(e.detail?.kind || '')) partyMoved({ k: e.detail.kind }); });
+export function partyMoved(p) {
+  dropSnap('world_party_overview'); dropSnap('world_region_roster');
+  window.dispatchEvent(new CustomEvent('yh-party-move', { detail: p || {} }));
 }
 function onPartyMsg(m) {
   if (!m || blocked.has(m.sender_id) || m.sender_id === store.user?.id) return;

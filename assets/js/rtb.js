@@ -7,7 +7,7 @@ function open(topic, event, fn, onUp, onDeny) {
   const join = () => {
     if (slot.dead) return;
     try {
-      const ch = db.channel(topic, { config: { private: true } }).on('broadcast', { event }, m => { try { fn(m?.payload || {}); } catch {} });
+      const ch = db.channel(topic, { config: { private: true } }).on('broadcast', { event }, m => { try { fn(m?.payload || {}, m?.event || event); } catch {} });
       slot.ch = ch;
       ch.subscribe((status, err) => {
         if (slot.ch !== ch || slot.dead) return;

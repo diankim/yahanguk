@@ -1,5 +1,5 @@
 import { gmBadge, ask, db, store, rpc, act, rideGoLater, esc, icon, h, $, openModal, closeModal, toast, guard, fmt, emblem, profileOf, loadCharacter, nameOf, JOBS, on, emit, midBattle, throttle } from './core.js';
-import { IDENTITY_NOTE } from './rules.js';
+import { IDENTITY_NOTE, MARKET_SOLD } from './rules.js';
 import { patternLayer, sealMark } from './cosmetics.js';
 import { logout } from './session.js';
 import { bgroup } from './rtb.js';
@@ -79,7 +79,13 @@ export function mountNotifications(btn) {
       else if (!/^(title|cosmetic|friend_|circle_invite|bug_|faction_open|raid_notice|pet_new)/.test(n.kind)) selfSoon();
       if (POP_KINDS.has(n.kind)) notePop(n); else noteToast(n);
     };
-    if (store.user?.id) bgroup('note', [`note:${store.user.id}`], 'note', onNote, l => {
+    const onSold = p => {
+      const c = store.character; if (!c || !p?.item) return;
+      if (p.gil != null && (!c.updated_at || !p.at || new Date(p.at) >= new Date(c.updated_at))) { c.gil = Number(p.gil); if (p.at) c.updated_at = p.at; emit('character', c); }
+      toast(MARKET_SOLD.toast(nameOf(p.item), Number(p.qty) || 0, !!p.stall), 'ok');
+      window.dispatchEvent(new CustomEvent('yh-market-sold', { detail: p }));
+    };
+    if (store.user?.id) bgroup('note', [`note:${store.user.id}`], '*', (p, ev) => { if (ev === 'note') onNote(p); else if (ev === 'sold') onSold(p); }, l => {
       const was = notesLive; notesLive = l;
       if (l && !was) { if (!first) loadNotes(); first = false; }
     });

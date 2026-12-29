@@ -370,8 +370,13 @@ function soldHtml(sold) {
 }
 
 let marketMode = 'board', boardTab = 'buy';
-let lastSell = null;
+let lastSell = null, mkBox = null, mkSoldT = null;
+window.addEventListener('yh-market-sold', () => {
+  clearTimeout(mkSoldT);
+  mkSoldT = setTimeout(() => { mkSoldT = null; const b = mkBox; if (b?.isConnected && !document.hidden && marketMode !== 'direct' && boardTab === 'sell' && !b.contains(document.activeElement?.closest('input,select,textarea'))) keepScroll(b, () => renderMarket(b)); }, 600);
+});
 export async function renderMarket(box) {
+  mkBox = box;
   const mm = marketMode === 'direct' ? 'direct' : boardTab;
   box.innerHTML = `<div class="seg-mini mk-tabs" role="tablist"><button class="${mm === 'buy' ? 'on' : ''}" data-mm="buy">사기</button><button class="${mm === 'sell' ? 'on' : ''}" data-mm="sell">팔기</button><button class="${mm === 'direct' ? 'on' : ''}" data-mm="direct">직접 거래</button></div><div class="mk-body">${loading()}</div>`;
   $$('[data-mm]', box).forEach(b => b.onclick = () => { if (b.dataset.mm === 'direct') marketMode = 'direct'; else { marketMode = 'board'; boardTab = b.dataset.mm; } renderMarket(box); });

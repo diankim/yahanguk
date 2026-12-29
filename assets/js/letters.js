@@ -8,6 +8,7 @@ import { loadLocks } from './views/item.js';
 import { helpLine } from './tips.js';
 
 let snap = null, at = 0;
+window.addEventListener('yh-note', e => { if (e.detail?.kind === 'letter') at = 0; });
 export async function loadLetters(force) {
   if (snap && !force && Date.now() - at < 60000) return snap;
   at = Date.now();

@@ -3,7 +3,7 @@ import { SKILL_LINE_NAME, deathAt as deathTime, xpGot, rarTag, midBattle, gmBadg
 import { load, invalidate, panel, chip, loading, errorBox, MAJOR_FACTIONS, itemsText, safeZones, currentRegion, foldOpen } from './common.js';
 import { openStatus, yohwaOf, yohwaLine, yohwaDowned } from '../hud.js';
 import { focusRegion } from './map.js';
-import { paintTitleDot, markTitlesSeen, dotSeen } from '../titledot.js';
+import { paintTitleDot, markTitlesSeen, dotSeen, setFactionDot } from '../titledot.js';
 import { SLOTS, USABLE, openItemInfo, weaponRank, openJobChange } from './item.js';
 import { factionColor } from '../geo.js';
 import { loadBond, bindTokenRow } from '../bond.js';
@@ -770,6 +770,7 @@ async function faction(body) {
   const mine = (missions || []).filter(m => m.faction_key === c.faction_key || m.eligible);
   const major = c.major_faction_id;
   fx = { c, mine, base, board, fq };
+  if (major && fq?.faction_id) setFactionDot({ q: !!(fq.rejoin_pending || fq.quest?.ready), r: (fq.requests || []).filter(r => r.ready && !r.claimed).length });
   const supplied = !!store.hud?.supply?.claimed_today;
   const tile = (k, label, ico, dot, extra = '') => `<button class="tile" data-fpop="${k}" ${extra}>${icon(ico, 20)}<span>${esc(label)}</span>${dot ? '<i class="tile-dot" aria-label="할 일 있음"></i>' : ''}</button>`;
   const tiles = [
