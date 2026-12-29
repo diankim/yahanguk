@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6.0 직업별 공격 이펙트 시안</title>
+<style>
+:root {
+  --bg: #0c0a0e; --surface: #16131a; --surface-2: #1e1a23; --line: #2e2733; --text: #efe7da; --muted: #a39889;
+  --accent: #c8432d; --gold: #d1a65a; --ok: #5fb98a; --warn: #e0a64a; --bad: #e0564f; --mine: #4fb0a5;
+  --hp: #d4584c; --mp: #6c8fe0; --sp: #b07ae0; --ki: #d9b23a; --er: #8b6fbf;
+  --smoke: color-mix(in srgb, var(--muted) 70%, var(--bg));
+  color-scheme: dark;
+}
+.jb-artificer { --jb: var(--hp); } .jb-scout { --jb: var(--ok); } .jb-exorcist { --jb: var(--mp); } .jb-medic { --jb: var(--gold); } .jb-sealmaster { --jb: var(--sp); } .jb-analyst { --jb: var(--warn); }
+.jb-tamer { --jb: color-mix(in srgb, var(--ok) 50%, var(--gold)); } .jb-bloodknight { --jb: color-mix(in srgb, var(--hp) 60%, var(--sp)); } .jb-spearman { --jb: color-mix(in srgb, var(--mp) 50%, var(--ok)); } .jb-formation { --jb: color-mix(in srgb, var(--mp) 45%, var(--text)); }
+.jb-banyo { --jb: color-mix(in srgb, var(--mine) 55%, var(--er)); } .jb-monk { --jb: color-mix(in srgb, var(--ki) 60%, var(--hp)); } .jb-diviner { --jb: color-mix(in srgb, var(--gold) 45%, var(--text)); }
+.jb-gunner { --jb: color-mix(in srgb, var(--warn) 55%, var(--hp)); } .jb-painter { --jb: color-mix(in srgb, var(--text) 78%, var(--mp)); }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font-family: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', system-ui, sans-serif; font-size: 14px; }
+h1 { font-size: 18px; margin: 0 0 4px; } .sub { color: var(--muted); font-size: 12.5px; margin: 0 0 12px; }
+.ctl { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.ctl button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); cursor: pointer; }
+.ctl button.on { border-color: var(--jb, var(--gold)); color: var(--jb, var(--gold)); }
+.ctl button .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--jb); margin-right: 5px; vertical-align: 1px; }
+.ctl label { font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; }
+.stage { --w: 420px; --h: 240px; position: relative; width: var(--w); height: var(--h); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.stage .me, .stage .foe { position: absolute; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.stage .me { left: 6%; top: 46%; width: 26%; height: 44%; }
+.stage .foe { left: 52%; top: 12%; width: 42%; height: 76%; }
+.stage .foe svg.mon { position: absolute; left: 50%; top: 52%; width: 62%; height: 70%; transform: translate(-50%, -50%); }
+.stage .me svg.pc { position: absolute; left: 50%; top: 50%; width: 46%; height: 78%; transform: translate(-50%, -50%); }
+.stage .tag { position: absolute; left: 8px; top: 6px; font-size: 11px; color: var(--muted); }
+.stage.crit-flash { animation: critFlash .42s ease-out; }
+@keyframes critFlash { 0% { outline: 3px solid var(--accent); outline-offset: -3px; } 100% { outline: 3px solid transparent; outline-offset: 6px; } }
+.stage .foe.hit { animation: monHit .36s ease-out; }
+@keyframes monHit { 20% { transform: translateX(5px); } 45% { transform: translateX(-4px); } 70% { transform: translateX(2px); } }
+.jfx { position: absolute; inset: 0; pointer-events: none; color: var(--jb); }
+.jfx.faint { opacity: .4; }
+.jfx svg.jf { position: absolute; width: 1px; height: 1px; overflow: visible; transform-origin: 0 0; }
+.jf .k { stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.jf .f { fill: currentColor; } .jf .acc { stroke: var(--accent); } .jf .accf { fill: var(--accent); } .jf .bg { fill: var(--surface); } .jf .smk { fill: var(--smoke); } .jf .pale { stroke: var(--text); } .jf .palef { fill: var(--text); }
+.jf.draw .k { stroke-dasharray: 100 100; stroke-dashoffset: 100; animation: jfDraw calc(var(--ms) * .35) cubic-bezier(.2,.7,.3,1) var(--dl) forwards; }
+.jf.draw { animation: jfFade calc(var(--ms) * .5) ease-in calc(var(--dl) + var(--ms) * .5) both; }
+.jf.shot .k { stroke-dasharray: 30 100; stroke-dashoffset: 30; animation: jfShot var(--ms) cubic-bezier(.3,.6,.4,1) var(--dl) both; }
+.jf.grow { animation: jfGrow var(--ms) cubic-bezier(.15,.7,.3,1) var(--dl) both; }
+.jf.grow .k { vector-effect: non-scaling-stroke; }
+.jf.pop { animation: jfPop var(--ms) cubic-bezier(.2,.8,.3,1) var(--dl) both; }
+.jf.stamp { animation: jfStamp var(--ms) cubic-bezier(.2,.8,.3,1) var(--dl) both; }
+.jf.fly { animation: jfFly var(--ms) cubic-bezier(.2,.7,.4,1) var(--dl) both; }
+.jf.suck { animation: jfSuck var(--ms) cubic-bezier(.6,0,.8,.6) var(--dl) both; }
+.jf.puff { animation: jfPuff var(--ms) ease-out var(--dl) both; }
+.jf.blot { animation: jfBlot var(--ms) cubic-bezier(.1,.8,.3,1) var(--dl) both; }
+.jf.spin { animation: jfSpin var(--ms) cubic-bezier(.2,.7,.3,1) var(--dl) both; }
+.jf.pulse { animation: jfPulse var(--ms) ease-out var(--dl) both; }
+@keyframes jfDraw { to { stroke-dashoffset: 0; } }
+@keyframes jfFade { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes jfShot { 0% { stroke-dashoffset: 30; opacity: 1; } 75% { opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 0; } }
+@keyframes jfGrow { 0% { transform: rotate(var(--rot, 0deg)) scale(.2); opacity: 1; } 60% { opacity: .9; } 100% { transform: rotate(var(--rot, 0deg)) scale(1); opacity: 0; } }
+@keyframes jfPop { 0% { transform: rotate(var(--rot, 0deg)) scale(.3); opacity: 0; } 18% { transform: rotate(var(--rot, 0deg)) scale(1.15); opacity: 1; } 40% { transform: rotate(var(--rot, 0deg)) scale(1); opacity: 1; } 100% { transform: rotate(var(--rot, 0deg)) scale(.9); opacity: 0; } }
+@keyframes jfStamp { 0% { transform: rotate(var(--rot, 0deg)) scale(1.8); opacity: 0; } 22% { transform: rotate(var(--rot, 0deg)) scale(1); opacity: 1; } 70% { opacity: 1; } 100% { transform: rotate(var(--rot, 0deg)) scale(1); opacity: 0; } }
+@keyframes jfFly { 0% { transform: translate(0, 0) rotate(var(--rot, 0deg)) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot2, var(--rot, 0deg))) scale(var(--s2, .5)); opacity: var(--o2, 0); } }
+@keyframes jfSuck { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 15% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(.4); opacity: 0; } }
+@keyframes jfPuff { 0% { transform: translate(0, 0) scale(.3); opacity: .85; } 100% { transform: translate(var(--tx, 0px), var(--ty, -26px)) scale(1); opacity: 0; } }
+@keyframes jfBlot { 0% { transform: rotate(var(--rot, 0deg)) scale(.15); opacity: .95; } 55% { opacity: .85; } 100% { transform: rotate(var(--rot, 0deg)) scale(1); opacity: 0; } }
+@keyframes jfSpin { 0% { transform: rotate(-90deg) scale(.4); opacity: 0; } 25% { opacity: 1; } 70% { transform: rotate(0deg) scale(1); opacity: 1; } 100% { transform: rotate(20deg) scale(1.05); opacity: 0; } }
+@keyframes jfPulse { 0% { transform: scale(.6); opacity: 0; } 25% { transform: scale(1.08); opacity: 1; } 55% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.12); opacity: 0; } }
+.sheet { display: grid; grid-template-columns: repeat(6, 250px); gap: 10px; }
+.cell { display: grid; gap: 4px; }
+.cell .lb { font-size: 12.5px; display: flex; gap: 6px; align-items: baseline; }
+.cell .lb b { color: var(--jb); font-weight: 700; } .cell .lb small { color: var(--muted); font-size: 11px; }
+.cell .stage { --w: 250px; --h: 150px; }
+.note { font-size: 12px; color: var(--muted); margin-top: 8px; max-width: 760px; line-height: 1.55; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const JOBS = [
+  ['artificer', '호위 무사', '파갑참'], ['bloodknight', '혈기사', '피 갑주'], ['banyo', '반요 전사', '요기 삼키기'],
+  ['analyst', '암영 검객', '약점 간파'], ['spearman', '여명 창객', '관통 찌르기'], ['monk', '무도승', '연환권'],
+  ['medic', '의무관', '응급 처방'], ['formation', '진법가', '산가지 진'], ['diviner', '점술사', '괘 뽑기'],
+  ['scout', '월궁 사수', '급소 사격'], ['tamer', '조련사', '휘파람'], ['gunner', '화승 포수', '화승 일발'],
+  ['exorcist', '퇴마관', '퇴마진'], ['sealmaster', '봉인술사', '봉인술'], ['painter', '도화공', '그려 넣기'],
+];
+const CAP = 14;
+const SHOT = { scout: { atk: .3, skill: .5 }, monk: { atk: .3, skill: .55 }, gunner: { atk: .1, skill: .15 }, medic: { skill: .32 }, tamer: { skill: .38 }, exorcist: { atk: .62 } };
+const R = Math.PI / 180, f1 = v => (+v).toFixed(1);
+const css = o => Object.entries(o).filter(([, v]) => v != null).map(([k, v]) => `${k}:${v}`).join(';');
+const sv = (x, y, cls, inner, st = {}) => `<svg class="jf ${cls}" viewBox="0 0 1 1" style="left:${f1(x)}px;top:${f1(y)}px;${css(st)}">${inner}</svg>`;
+const T = (st, c) => ({ '--dl': `${Math.round(st.dl * c.k)}ms`, '--ms': `${Math.round(st.ms * c.k)}ms`, ...(st.v || {}) });
+const P = {
+  arc: (c, o) => { const a0 = o.a0 * R, a1 = o.a1 * R, r = o.r; const p = `M${f1(r * Math.cos(a0))} ${f1(r * Math.sin(a0))} A${r} ${r} 0 ${Math.abs(o.a1 - o.a0) > 180 ? 1 : 0} ${o.a1 > o.a0 ? 1 : 0} ${f1(r * Math.cos(a1))} ${f1(r * Math.sin(a1))}`;
+    return sv(o.x, o.y, 'draw', `<path class="k ${o.cls || ''}" pathLength="100" stroke-width="${o.w}" d="${p}"/>${o.w2 ? `<path class="k pale" pathLength="100" stroke-width="${o.w2}" d="${p}"/>` : ''}`, T(o, c)); },
+  line: (c, o) => sv(o.x, o.y, o.shot ? 'shot' : 'draw', `<path class="k ${o.cls || ''}" pathLength="100" stroke-width="${o.w}" d="M0 0 L${f1(o.dx)} ${f1(o.dy)}"/>${o.w2 ? `<path class="k pale" pathLength="100" stroke-width="${o.w2}" d="M0 0 L${f1(o.dx)} ${f1(o.dy)}"/>` : ''}`, T(o, c)),
+  path: (c, o) => sv(o.x, o.y, 'draw', `<path class="k ${o.cls || ''}" pathLength="100" stroke-width="${o.w}" d="${o.d}"/>`, T(o, c)),
+  ring: (c, o) => sv(o.x, o.y, 'grow', `<circle class="k ${o.cls || ''}" r="${o.r}" stroke-width="${o.w}" ${o.dash ? `stroke-dasharray="${o.dash}"` : ''} ${o.ey ? `transform="scale(1 ${o.ey})"` : ''}/>`, T(o, c)),
+  star: (c, o) => { const n = o.n || 8, pts = []; for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * 360 * R, rr = i % 2 ? o.r * (o.in || .42) : o.r * (i % 4 ? .8 : 1); pts.push(`${f1(rr * Math.cos(a))},${f1(rr * Math.sin(a))}`); }
+    return sv(o.x, o.y, 'pop', `<polygon class="${o.cls || 'f'}" points="${pts.join(' ')}"/>${o.core ? `<circle class="palef" r="${o.r * .28}"/>` : ''}`, T(o, { ...c, }) ); },
+  dot: (c, o) => sv(o.x, o.y, o.suck ? 'suck' : 'fly', o.sq ? `<rect class="${o.cls || 'f'}" x="${-o.r}" y="${-o.r / 2.2}" width="${o.r * 2}" height="${o.r / 1.1}" rx="${o.r / 3}"/>` : `<circle class="${o.cls || 'f'}" r="${o.r}"/>`, T({ ...o, v: { '--tx': `${f1(o.tx)}px`, '--ty': `${f1(o.ty)}px`, '--rot': o.rot ? `${o.rot}deg` : null, '--rot2': o.rot2 ? `${o.rot2}deg` : null } }, c)),
+  puff: (c, o) => sv(o.x, o.y, 'puff', `<circle class="smk" r="${o.r}"/>`, T({ ...o, v: { '--tx': `${o.tx || 0}px`, '--ty': `${o.ty ?? -26}px` } }, c)),
+  glyph: (c, o) => sv(o.x, o.y, o.anim || 'stamp', `<g transform="scale(${o.s || 1})">${G[o.g](o)}</g>`, T({ ...o, v: { '--rot': `${o.rot || 0}deg`, ...(o.v || {}) } }, c)),
+  blot: (c, o) => { const n = 11, pts = []; for (let i = 0; i < n; i++) { const a = i / n * 360 * R, rr = o.r * (0.78 + 0.22 * Math.sin(i * 2.7 + o.seed)); pts.push(`${f1(rr * Math.cos(a))} ${f1(rr * Math.sin(a))}`); }
+    return sv(o.x, o.y, 'blot', `<path class="f" d="M${pts.join(' L')} Z"/>`, T({ ...o, v: { '--rot': `${o.rot || 0}deg` } }, c)); },
+};
+const G = {
+  shard: () => '<path class="f" d="M-5 -3 L4 -5 L6 2 L-2 5 Z"/>',
+  talisman: () => '<rect class="palef" x="-8" y="-12" width="16" height="24" rx="1"/><rect class="k" x="-8" y="-12" width="16" height="24" rx="1" stroke-width="1.6"/><path class="k acc" stroke-width="1.8" d="M0 -8 V8 M-4 -4 H4 M-4 2 H4"/>',
+  seal8: () => { let s = ''; for (let i = 0; i < 8; i++) { const a = i * 45 * R; s += `<path class="k" stroke-width="2" d="M${f1(20 * Math.cos(a))} ${f1(20 * Math.sin(a))} L${f1(30 * Math.cos(a))} ${f1(30 * Math.sin(a))}"/>`; } return `<circle class="k" r="16" stroke-width="2"/>${s}`; },
+  chain: () => '<rect class="k" x="-15" y="-4.5" width="12" height="9" rx="4.5" stroke-width="2.4"/><rect class="k" x="-5" y="-4.5" width="12" height="9" rx="4.5" stroke-width="2.4"/><rect class="k" x="5" y="-4.5" width="12" height="9" rx="4.5" stroke-width="2.4"/>',
+  mark: () => '<path class="k" stroke-width="2" d="M0 -9 L9 0 L0 9 L-9 0 Z"/><circle class="f" r="2.4"/>',
+  target: () => '<circle class="k" r="22" stroke-width="2"/><circle class="k" r="12" stroke-width="2"/><path class="k" stroke-width="2" d="M-30 0 H-24 M24 0 H30 M0 -30 V-24 M0 24 V30"/>',
+  claw: () => '<path class="k" stroke-width="3.2" d="M-12 -14 Q-6 0 -10 14 M-2 -16 Q4 0 0 16 M8 -14 Q14 0 10 14"/>',
+  paw: () => '<ellipse class="f" cx="0" cy="4" rx="7" ry="6"/><circle class="f" cx="-8" cy="-5" r="3"/><circle class="f" cx="-3" cy="-10" r="3"/><circle class="f" cx="3" cy="-10" r="3"/><circle class="f" cx="8" cy="-5" r="3"/>',
+  notes: () => '<path class="k" stroke-width="2" d="M-6 6 V-8 L6 -11 V3"/><circle class="f" cx="-8" cy="6" r="3"/><circle class="f" cx="4" cy="3" r="3"/>',
+  grid: () => { let s = ''; for (const v of [-14, 0, 14]) s += `<path class="k" stroke-width="1.8" d="M${v} -21 V21 M-21 ${v} H21"/>`; for (const x of [-14, 0, 14]) for (const y of [-14, 0, 14]) s += `<circle class="f" cx="${x}" cy="${y}" r="2.6"/>`; return `<rect class="k" x="-21" y="-21" width="42" height="42" stroke-width="2"/>${s}`; },
+  stick: () => '<path class="k" stroke-width="3" d="M-9 0 H9"/><path class="k pale" stroke-width="1" d="M-9 0 H-5"/>',
+  yao: o => { let s = ''; (o.lines || [1, 0, 1]).forEach((l, i) => { const y = (i - ((o.lines || [1, 0, 1]).length - 1) / 2) * 7; s += l ? `<path class="k" stroke-width="3.4" d="M-12 ${y} H12"/>` : `<path class="k" stroke-width="3.4" d="M-12 ${y} H-3 M3 ${y} H12"/>`; }); return s; },
+  leaf: () => '<path class="f" d="M0 -9 Q8 -2 0 9 Q-8 -2 0 -9 Z"/>',
+  cross: () => '<path class="k" stroke-width="5" d="M0 -10 V10 M-10 0 H10"/>',
+  scale: () => '<path class="k" stroke-width="2.4" d="M-24 6 A8 8 0 0 1 -8 6 A8 8 0 0 1 8 6 A8 8 0 0 1 24 6 M-16 -6 A8 8 0 0 1 0 -6 A8 8 0 0 1 16 -6"/>',
+  beast: () => '<path class="k" stroke-width="3" d="M-18 6 Q-20 -10 -12 -16 L-9 -8 Q0 -12 9 -8 L12 -16 Q20 -10 18 6 Q10 16 0 16 Q-10 16 -18 6 Z"/><path class="k" stroke-width="2.6" d="M-8 0 h4 M4 0 h4 M-4 9 Q0 12 4 9"/>',
+  crack: () => '<path class="k" stroke-width="2" d="M0 0 L-6 -10 L-4 -18 M0 0 L9 -6 L16 -4 M0 0 L2 10 L-2 18"/>',
+  muzzle: () => '<polygon class="f" points="0,-4 7,-12 9,-4 18,-9 15,-2 27,0 15,2 18,9 9,4 7,12 0,4"/><polygon class="palef" points="1,-2.5 13,0 1,2.5"/>',
+  hole: () => '<circle class="bg" r="4"/><circle class="k" r="4" stroke-width="1.6"/><path class="k" stroke-width="1.6" d="M5 -5 L10 -9 M-5 5 L-9 10 M6 4 L10 6"/>',
+};
+const rnd = (a, b) => a + Math.random() * (b - a);
+const JOB_FX = {
+  artificer: { atk: (c, a, b) => [{ p: 'arc', x: b.x - 6, y: b.y + 4, r: 46, a0: 210, a1: 320, w: 12, w2: 3, dl: 0, ms: 420 }, ...[0, 1, 2].map(i => ({ p: 'dot', x: b.x + 22, y: b.y - 30, r: 2.4, tx: rnd(8, 26), ty: rnd(-18, 4), dl: 120, ms: 300, cls: 'palef' }))],
+    skill: (c, a, b) => [{ p: 'line', x: b.x + 4, y: b.y - 56, dx: -8, dy: 110, w: 16, w2: 4, dl: 0, ms: 520 }, ...[-1, 1].map(s => ({ p: 'glyph', g: 'shard', x: b.x + s * 6, y: b.y, s: 1.8, anim: 'fly', dl: 160, ms: 380, v: {} })), { p: 'glyph', g: 'crack', x: b.x, y: b.y + 6, s: 1.6, anim: 'stamp', dl: 120, ms: 480 }, { p: 'star', x: b.x, y: b.y, r: 18, n: 6, dl: 110, ms: 300, cls: 'palef' }] },
+  bloodknight: { atk: (c, a, b) => [{ p: 'line', x: b.x - 40, y: b.y - 42, dx: 80, dy: 80, w: 11, w2: 2.5, dl: 0, ms: 420 }, ...[0, 1, 2, 3].map(i => ({ p: 'dot', suck: true, x: b.x + rnd(-10, 10), y: b.y + rnd(-10, 10), r: 3, tx: a.x - b.x, ty: a.y - b.y, dl: 160 + i * 50, ms: 380, cls: 'f' }))],
+    skill: (c, a, b) => [{ p: 'ring', x: a.x, y: a.y, r: 34, w: 5, dash: '10 5', ey: .85, dl: 0, ms: 600 }, { p: 'glyph', g: 'scale', x: a.x, y: a.y - 2, s: 1.1, anim: 'pulse', dl: 60, ms: 560 }, { p: 'line', x: b.x - 34, y: b.y - 34, dx: 68, dy: 68, w: 9, dl: 200, ms: 400 }] },
+  banyo: { atk: (c, a, b) => [{ p: 'path', x: b.x, y: b.y - 40, d: 'M-14 0 L0 28 L-2 34', w: 14, dl: 0, ms: 360 }, { p: 'glyph', g: 'crack', x: b.x - 2, y: b.y + 2, s: 1.7, dl: 110, ms: 420 }, ...[0, 1, 2].map(i => ({ p: 'dot', suck: true, sq: true, x: b.x + rnd(-14, 14), y: b.y + rnd(-6, 14), r: 4, tx: a.x - b.x, ty: a.y - b.y - 6, dl: 190 + i * 60, ms: 360, cls: 'f' }))],
+    skill: (c, a, b) => [...[-22, 0, 22].map((d, i) => ({ p: 'path', x: b.x, y: b.y + d * .6, d: `M0 0 Q${f1((a.x - b.x) / 2)} ${f1(d - 46)} ${f1(a.x - b.x)} ${f1(a.y - b.y - d * .6)}`, w: 5, dl: i * 70, ms: 620 })), { p: 'glyph', g: 'scale', x: a.x, y: a.y, s: 1.3, anim: 'pulse', dl: 260, ms: 440 }] },
+  analyst: { atk: (c, a, b) => [{ p: 'line', x: b.x - 26, y: b.y - 26, dx: 52, dy: 52, w: 4, w2: 1.2, dl: 0, ms: 300 }, { p: 'line', x: b.x + 26, y: b.y - 26, dx: -52, dy: 52, w: 4, w2: 1.2, dl: 70, ms: 300 }, { p: 'line', x: b.x - 30, y: b.y - 22, dx: 52, dy: 52, w: 2, cls: '', dl: 30, ms: 260, v: { opacity: .4 } }],
+    skill: (c, a, b) => [...[[-16, -18], [14, -4], [-4, 16]].map(([dx, dy], i) => ({ p: 'glyph', g: 'mark', x: b.x + dx, y: b.y + dy, dl: i * 90, ms: 520 })), { p: 'line', x: b.x - 40, y: b.y + 20, dx: 80, dy: -40, w: 3, w2: 1, dl: 300, ms: 260 }] },
+  spearman: { atk: (c, a, b) => { const L = 70 + c.n * 6, out = [{ p: 'line', x: b.x - L, y: b.y, dx: L + 6, dy: 0, w: 4, w2: 1.4, dl: 0, ms: 300 }, { p: 'star', x: b.x + 6, y: b.y, r: 9, n: 4, in: .3, dl: 90, ms: 280 }];
+      for (let i = 0; i < Math.min(5, c.n); i++) out.push({ p: 'ring', x: b.x + 6, y: b.y, r: 10 + i * 5, w: 1.6, dl: 100 + i * 25, ms: 260 }); return out; },
+    skill: (c, a, b) => [{ p: 'line', x: b.x - 90, y: b.y, dx: 170, dy: 0, w: 7, w2: 2, dl: 0, ms: 380 }, ...[0, 1, 2].map(i => ({ p: 'ring', x: b.x + 54, y: b.y, r: 14 + i * 9, w: 2, ey: 1.6, dl: 140 + i * 60, ms: 360 }))] },
+  monk: { atk: (c, a, b) => { const n = 2 + Math.floor(c.n / 2), pts = [[-14, -10], [12, 6], [-4, 16], [16, -16], [-18, 8]], out = [];
+      for (let i = 0; i < n; i++) { const [dx, dy] = pts[i]; out.push({ p: 'ring', x: b.x + dx, y: b.y + dy, r: 16, w: 3, dl: i * 80, ms: 260 }, { p: 'star', x: b.x + dx, y: b.y + dy, r: 8, n: 5, dl: i * 80, ms: 200, cls: 'palef' }); } return out; },
+    skill: (c, a, b) => { const out = []; [[-14, -8], [12, 4], [0, 0]].forEach(([dx, dy], i) => out.push({ p: 'ring', x: b.x + dx, y: b.y + dy, r: i === 2 ? 40 : 24, w: i === 2 ? 5 : 3.5, dl: i * 120, ms: 300 })); for (let i = 0; i < 8; i++) { const ag = i * 45 * R; out.push({ p: 'line', x: b.x + 18 * Math.cos(ag), y: b.y + 18 * Math.sin(ag), dx: 22 * Math.cos(ag), dy: 22 * Math.sin(ag), w: 3, dl: 260, ms: 280 }); } return out; } },
+  medic: { atk: (c, a, b) => [0, 1, 2].map(i => ({ p: 'arc', x: b.x - 30, y: b.y + 10, r: 34 + i * 10, a0: -80, a1: 10, w: 3, dl: i * 50, ms: 420 })),
+    skill: (c, a, b) => [{ p: 'glyph', g: 'cross', x: a.x, y: a.y - 6, s: 1.6, anim: 'pulse', dl: 0, ms: 620 }, ...[[-18, 6], [16, 2], [-6, 18]].map(([dx, dy], i) => ({ p: 'glyph', g: 'leaf', x: a.x + dx, y: a.y + dy, anim: 'fly', s: 1, dl: 80 + i * 80, ms: 560, v: { '--tx': '0px', '--ty': '-40px' } }))] },
+  formation: { atk: (c, a, b) => [0, 1, 2].map(i => ({ p: 'glyph', g: 'stick', x: a.x + 20, y: a.y - 20 - i * 8, anim: 'fly', s: 1.2, dl: i * 60, ms: 380, v: { '--tx': `${f1(b.x - a.x - 20 + (i - 1) * 12)}px`, '--ty': `${f1(b.y - a.y + 20 + i * 8 - 6)}px`, '--rot': `${-20 + i * 10}deg`, '--rot2': `${340 + i * 20}deg`, '--s2': 1, '--o2': .9 } })),
+    skill: (c, a, b) => [{ p: 'glyph', g: 'grid', x: a.x, y: a.y, s: 1.2, anim: 'spin', dl: 0, ms: 640 }, { p: 'glyph', g: 'stick', x: b.x, y: b.y, s: 1.6, rot: 40, dl: 120, ms: 400 }] },
+  diviner: { atk: (c, a, b) => [{ p: 'glyph', g: 'yao', lines: [1, 0, 1], x: b.x, y: b.y - 4, s: 1.4, dl: 0, ms: 440 }, { p: 'ring', x: b.x, y: b.y, r: 26, w: 2, dash: '3 5', dl: 120, ms: 320 }],
+    skill: (c, a, b) => [{ p: 'glyph', g: 'yao', lines: [1, 1, 0, 1, 0, 1], x: a.x, y: a.y - 2, s: 1.2, anim: 'pulse', dl: 0, ms: 680 }, { p: 'ring', x: a.x, y: a.y, r: 34, w: 2.4, dash: '6 4', dl: 120, ms: 560, cls: '' }, { p: 'star', x: b.x, y: b.y, r: 12, n: 6, dl: 200, ms: 320 }] },
+  scout: { atk: (c, a, b) => [{ p: 'line', shot: true, x: a.x + 20, y: a.y - 18, dx: b.x - a.x - 20, dy: b.y - a.y + 18, w: 4, w2: 1.2, dl: 0, ms: 380 }, { p: 'line', x: b.x - 2, y: b.y, dx: -22, dy: 5, w: 4, w2: 1.2, dl: 240, ms: 280 }, { p: 'star', x: b.x, y: b.y, r: 8, n: 4, in: .3, dl: 250, ms: 240 }],
+    skill: (c, a, b) => [{ p: 'glyph', g: 'target', x: b.x, y: b.y, anim: 'stamp', s: 1, dl: 0, ms: 600 }, { p: 'line', shot: true, x: a.x + 20, y: a.y - 18, dx: b.x - a.x - 20, dy: b.y - a.y + 18, w: 3, dl: 180, ms: 320 }, { p: 'glyph', g: 'mark', x: b.x + 16, y: b.y - 22, dl: 420, ms: 300 }] },
+  tamer: { atk: (c, a, b) => [{ p: 'path', x: a.x + 20, y: a.y - 18, d: `M0 0 Q${f1((b.x - a.x) / 2)} -40 ${f1(b.x - a.x - 24)} ${f1(b.y - a.y + 14)}`, w: 3.4, dl: 0, ms: 360 }, { p: 'glyph', g: 'claw', x: b.x + 6, y: b.y + 2, s: 1, dl: 200, ms: 320 }],
+    skill: (c, a, b) => [{ p: 'glyph', g: 'notes', x: a.x + 18, y: a.y - 28, anim: 'fly', s: 1.1, dl: 0, ms: 420, v: { '--tx': '18px', '--ty': '-14px', '--s2': 1 } }, ...[0, 1].map(i => ({ p: 'glyph', g: 'paw', x: b.x - 12 + i * 22, y: b.y + 8 - i * 18, s: 1.2, rot: 20, dl: 220 + i * 110, ms: 380 })), { p: 'glyph', g: 'claw', x: b.x, y: b.y, s: 1.5, dl: 420, ms: 260 }] },
+  gunner: { atk: (c, a, b) => [{ p: 'line', shot: true, x: a.x + 40, y: a.y - 20, dx: b.x - a.x - 40, dy: b.y - a.y + 20, w: 3, cls: 'pale', dl: 30, ms: 160 }, { p: 'glyph', g: 'hole', x: b.x, y: b.y, s: 1.3, dl: 120, ms: 380 }, ...[0, 1, 2].map(i => ({ p: 'puff', x: a.x + 30 + i * 6, y: a.y - 18, r: 7 + i * 2, ty: -18 - i * 6, tx: i * 4, dl: 60 + i * 60, ms: 520 })), { p: 'glyph', g: 'muzzle', x: a.x + 22, y: a.y - 16, s: 1.6, rot: f1(Math.atan2(b.y - a.y + 16, b.x - a.x - 22) / R), anim: 'pop', dl: 0, ms: 180 }],
+    skill: (c, a, b) => [{ p: 'line', x: a.x + 46, y: a.y - 22, dx: b.x - a.x + 10, dy: b.y - a.y + 4, w: 3, w2: 1, dl: 40, ms: 360 }, { p: 'star', x: b.x, y: b.y, r: 20, n: 7, dl: 90, ms: 300 }, { p: 'glyph', g: 'hole', x: b.x, y: b.y, s: 2, dl: 120, ms: 420 }, ...[0, 1, 2, 3].map(i => ({ p: 'puff', x: a.x + 30 + i * 8, y: a.y - 18, r: 9 + i * 2, ty: -22 - i * 5, tx: i * 5 - 6, dl: 60 + i * 50, ms: 640 })), { p: 'glyph', g: 'muzzle', x: a.x + 22, y: a.y - 16, s: 2.4, rot: f1(Math.atan2(b.y - a.y + 16, b.x - a.x - 22) / R), anim: 'pop', dl: 0, ms: 240 }] },
+  exorcist: { atk: (c, a, b) => [{ p: 'glyph', g: 'talisman', x: a.x + 18, y: a.y - 26, anim: 'fly', s: .9, dl: 0, ms: 360, v: { '--tx': `${f1(b.x - a.x - 18)}px`, '--ty': `${f1(b.y - a.y + 24)}px`, '--rot': '-30deg', '--rot2': '0deg', '--s2': 1.1, '--o2': .8 } }, { p: 'star', x: b.x, y: b.y - 4, r: 14, n: 5, in: .5, dl: 300, ms: 260, cls: 'accf' }],
+    skill: (c, a, b) => [{ p: 'glyph', g: 'seal8', x: b.x, y: b.y, s: 1.2, anim: 'spin', dl: 0, ms: 620 }, { p: 'glyph', g: 'talisman', x: b.x, y: b.y, s: 1.4, dl: 140, ms: 460 }, ...[-12, 0, 12].map((d, i) => ({ p: 'star', x: b.x + d, y: b.y - 26 - (i % 2) * 8, r: 9, n: 5, in: .5, dl: 280 + i * 40, ms: 300, cls: 'accf' }))] },
+  sealmaster: { atk: (c, a, b) => [0, 1].map(i => ({ p: 'ring', x: b.x, y: b.y, r: 34 + i * 10, w: 3, dash: i ? '2 6' : null, dl: i * 90, ms: 420 })).concat([{ p: 'glyph', g: 'mark', x: b.x, y: b.y, s: .8, dl: 0, ms: 300 }]),
+    skill: (c, a, b) => [{ p: 'glyph', g: 'chain', x: b.x, y: b.y, s: 1.9, rot: 35, dl: 0, ms: 620 }, { p: 'glyph', g: 'chain', x: b.x, y: b.y, s: 1.9, rot: -35, dl: 90, ms: 560 }, { p: 'ring', x: b.x, y: b.y, r: 18, w: 3, dl: 300, ms: 300 }] },
+  painter: { atk: (c, a, b) => [{ p: 'path', x: b.x - 34, y: b.y + 8, d: 'M0 0 Q20 -26 44 -10 Q56 -2 66 -18', w: 7, dl: 0, ms: 380 }, { p: 'blot', x: b.x + 30, y: b.y - 12, r: 18, seed: 1.3, dl: 160, ms: 480 }, { p: 'blot', x: b.x + 6, y: b.y + 14, r: 8, seed: 4, dl: 220, ms: 380 }],
+    skill: (c, a, b) => [{ p: 'glyph', g: 'beast', x: b.x - 26, y: b.y - 4, s: 1.6, anim: 'fly', dl: 0, ms: 600, v: { '--tx': '26px', '--ty': '4px', '--s2': 1.3, '--o2': 0 } }, { p: 'blot', x: b.x, y: b.y, r: 30, seed: 2.2, dl: 300, ms: 360 }, { p: 'glyph', g: 'claw', x: b.x + 4, y: b.y, s: 1.4, dl: 340, ms: 260 }] },
+};
+const critAdd = (c, a, b) => [{ p: 'line', x: b.x - 34, y: b.y + 30, dx: 68, dy: -60, w: 6, cls: 'acc', dl: 70, ms: 360 }, { p: 'star', x: b.x, y: b.y, r: 24, n: 8, dl: 80, ms: 320, cls: 'accf' }];
+function jobFx(stage, job, kind, opt = {}) {
+  const def = JOB_FX[job]; if (!def) return 0;
+  const me = stage.querySelector('.me'), foe = stage.querySelector('.foe'), sr = stage.getBoundingClientRect();
+  const mid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2 - sr.left, y: r.top + r.height / 2 - sr.top }; };
+  const sc = Math.min(1, sr.width / 420);
+  const a0 = mid(me), b0 = mid(foe), A = { x: (a0.x - b0.x) / sc, y: (a0.y - b0.y) / sc }, B = { x: 0, y: 0 };
+  const n = opt.n || 0, k = job === 'monk' ? 1 / (1 + .14 * n) : 1;
+  const c = { n, k, crit: !!opt.crit };
+  let list = def[kind](c, A, B);
+  if (opt.burst) list = list.concat(list.slice(0, 2).map(o => ({ ...o, x: o.x + 6, y: o.y + 5, dl: o.dl + 60, v: { ...(o.v || {}), opacity: .35 } })));
+  if (opt.crit) list = critAdd(c, A, B).concat(list);
+  list = list.slice(0, CAP);
+  const box = document.createElement('div');
+  box.className = `jfx jb-${job}${opt.faint ? ' faint' : ''}`;
+  box.innerHTML = `<div style="position:absolute;left:${f1(b0.x)}px;top:${f1(b0.y)}px;transform:scale(${(sc * (opt.crit ? 1.15 : 1) * (opt.faint ? .7 : 1)).toFixed(3)});transform-origin:0 0">${list.map(o => P[o.p](c, o)).join('')}</div>`;
+  stage.append(box);
+  const end = Math.max(...list.map(o => (o.dl + o.ms) * k));
+  if (!opt.hold) setTimeout(() => box.remove(), end + 60);
+  const hit = Math.min(...list.map(o => o.dl * k)) + 90;
+  if (!opt.hold) setTimeout(() => { foe.classList.remove('hit'); void foe.offsetWidth; foe.classList.add('hit'); if (opt.crit) { stage.classList.remove('crit-flash'); void stage.offsetWidth; stage.classList.add('crit-flash'); } }, hit);
+  return end;
+}
+const MON = '<svg class="mon" viewBox="0 0 100 100"><path fill="var(--muted)" opacity=".55" d="M18 88 Q10 50 30 30 Q38 12 50 14 Q62 12 70 30 Q90 50 82 88 Z"/><circle cx="40" cy="42" r="5" fill="var(--bg)"/><circle cx="60" cy="42" r="5" fill="var(--bg)"/><path d="M40 62 Q50 56 60 62" stroke="var(--bg)" stroke-width="4" fill="none"/></svg>';
+const PC = '<svg class="pc" viewBox="0 0 60 100"><circle cx="30" cy="22" r="14" fill="var(--text)" opacity=".55"/><path d="M8 96 Q8 48 30 42 Q52 48 52 96 Z" fill="var(--text)" opacity=".4"/></svg>';
+const stageHtml = tag => `<div class="stage">${tag ? `<span class="tag">${tag}</span>` : ''}<div class="me">${PC}</div><div class="foe">${MON}</div></div>`;
+const app = document.getElementById('app');
+const q = new URLSearchParams(location.search);
+if (q.has('sheet')) {
+  const cells = [];
+  for (const [k, n, s] of JOBS) { cells.push([k, n, '공격', 'atk', {}]); cells.push([k, n, s, 'skill', {}]); }
+  cells.push(['artificer', '호위 무사', '치명타', 'atk', { crit: true }], ['monk', '무도승', '5겹 공격', 'atk', { n: 5 }], ['spearman', '여명 창객', '기세 5겹', 'atk', { n: 5 }], ['analyst', '암영 검객', '몰아치기', 'atk', { burst: true }], ['gunner', '화승 포수', '치명타', 'atk', { crit: true, at: .3 }], ['painter', '도화공', '다른 사람(옅게)', 'atk', { faint: true, at: .4 }]);
+  app.innerHTML = `<div class="sheet">${cells.map(([k, n, s], i) => `<div class="cell jb-${k}"><div class="lb"><b>${n}</b><small>${s}</small></div><div class="stage-slot" data-i="${i}">${stageHtml('')}</div></div>`).join('')}</div>`;
+  const at = q.get('at') ? +q.get('at') : .45;
+  cells.forEach(([k, , , kind, opt], i) => {
+    const st = app.querySelector(`[data-i="${i}"] .stage`);
+    const end = jobFx(st, k, kind, { ...opt, hold: true });
+    const t = end * (q.get('at') ? at : opt.at ?? SHOT[k]?.[kind] ?? at);
+    for (const an of st.getAnimations({ subtree: true })) { an.pause(); an.currentTime = t; }
+  });
+  document.body.dataset.ready = '1';
+} else {
+  let cur = 'artificer';
+  app.innerHTML = `<h1>6.0 직업별 공격 이펙트 시안</h1><p class="sub">직업을 고르고 「공격」·「기술」을 누르면 요괴 칸 위에 재생됩니다. 평면 도형만(그라데이션·그림자 없음), 조각 ${CAP}개 상한.</p>
+  <div class="ctl" id="jobs">${JOBS.map(([k, n]) => `<button class="jb-${k}${k === cur ? ' on' : ''}" data-j="${k}"><span class="dot"></span>${n}</button>`).join('')}</div>
+  <div class="ctl"><button data-a="atk">공격</button><button data-a="skill">기술</button><label><input type="checkbox" id="crit"> 치명타</label><label><input type="checkbox" id="burst"> 몰아치기</label><label><input type="checkbox" id="faint"> 다른 사람</label><label>겹 <input type="range" id="n" min="0" max="5" value="0"> <span id="nv">0</span></label><button data-a="loop">연타 5번</button></div>
+  ${stageHtml('')}
+  <p class="note">겹: 여명 창객은 창끝 기세(끝 고리 수), 무도승은 칠수록 빨라짐(겹마다 연출 시간 ÷ (1 + 0.14 × 겹), 파문 수 2 + 겹 ÷ 2). 「연타 5번」은 무도승이면 겹을 0→4로 올리며 칩니다.</p>`;
+  const st = app.querySelector('.stage');
+  const opt = () => ({ crit: app.querySelector('#crit').checked, burst: app.querySelector('#burst').checked, faint: app.querySelector('#faint').checked, n: +app.querySelector('#n').value });
+  app.querySelector('#n').oninput = e => { app.querySelector('#nv').textContent = e.target.value; };
+  app.querySelector('#jobs').onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; cur = b.dataset.j; app.querySelectorAll('#jobs button').forEach(x => x.classList.toggle('on', x === b)); };
+  app.onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+    if (a === 'loop') { let t = 0; for (let i = 0; i < 5; i++) { const n = (cur === 'monk' || cur === 'spearman') ? i : 0; setTimeout(() => jobFx(st, cur, 'atk', { ...opt(), n }), t); t += cur === 'monk' ? 520 / (1 + .14 * i) : 520; } return; }
+    jobFx(st, cur, a, opt()); };
+}
+</script>
+</body>
+</html>
