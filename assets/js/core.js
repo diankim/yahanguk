@@ -215,11 +215,11 @@ async function readCharacter({ hud = false, field = false, inv = false, lean = f
   return data;
 }
 
-export const JOB_LINE = { artificer: 'melee', scout: 'ranged', sealmaster: 'sealing', exorcist: 'exorcism', analyst: 'dagger', medic: 'medicine', tamer: 'taming', bloodknight: 'bloodcraft', spearman: 'spear', formation: 'formation' };
-export const JOB_ORDER = ['artificer', 'bloodknight', 'analyst', 'spearman', 'scout', 'tamer', 'exorcist', 'medic', 'formation', 'sealmaster'];
-export const SKILL_LINE_NAME = { sealing: '봉인술', guarding: '막기', formation: '진법', bloodcraft: '혈투', spear: '창술' };
+export const JOB_LINE = { artificer: 'melee', scout: 'ranged', sealmaster: 'sealing', exorcist: 'exorcism', analyst: 'dagger', medic: 'medicine', tamer: 'taming', bloodknight: 'bloodcraft', spearman: 'spear', formation: 'formation', banyo: 'yogicraft', monk: 'fistcraft', diviner: 'astrology', gunner: 'gunnery', painter: 'paintcraft' };
+export const JOB_ORDER = ['artificer', 'bloodknight', 'banyo', 'analyst', 'spearman', 'monk', 'scout', 'tamer', 'gunner', 'exorcist', 'painter', 'medic', 'formation', 'diviner', 'sealmaster'];
+export const SKILL_LINE_NAME = { sealing: '봉인술', guarding: '막기', formation: '진법', bloodcraft: '혈투', spear: '창술', yogicraft: '요기술', fistcraft: '권법', astrology: '점성', gunnery: '포술', paintcraft: '도화술' };
 export const lineName = k => SKILL_LINE_NAME[k] || nameOf(k);
-export const COMBAT_LINES = ['melee', 'ranged', 'sealing', 'dagger', 'exorcism', 'medicine', 'taming', 'bloodcraft', 'spear', 'formation'];
+export const COMBAT_LINES = ['melee', 'ranged', 'sealing', 'dagger', 'exorcism', 'medicine', 'taming', 'bloodcraft', 'spear', 'formation', 'yogicraft', 'fistcraft', 'astrology', 'gunnery', 'paintcraft'];
 export const JOBS = {
   exorcist: { name: '퇴마관', trait: '술법 공격', desc: '【술법 공격】 부적과 방울로 요괴를 치는 술법 공격수. 몸은 약하지만 이목이 낮아(−15) 뒷줄에서 술법을 쏟습니다. 술법 피해 +8%·받는 피해 −6%·의지·영성이 오르면 회피·도주도 함께, 퇴마진(반드시 치명타로 꽂히는 한 방, 결계 깨기). 협동 기술은 약점 진언·멸마 진격 같은 공격 쪽.',
     kit: '영령 방울 · 삼베 도포 · 무명 부적낭',
@@ -251,6 +251,21 @@ export const JOBS = {
   formation: { name: '진법가', trait: '막는 치유', desc: '【막는 치유】 산가지와 나경으로 다칠 자리를 미리 셈해 막는 치유사. 다친 뒤 고치는 의무관과 달리, 맞기 전에 보호막과 피해 감소로 지킵니다. 보호막 세기 +15%·회복량 −10%·정신 손실 −5%·공격력 ×0.85, 산가지 진(산가지를 날리며 세 턴 받는 피해 −25%, 걷힐 때 체력 +10).',
     kit: '복사 산가지 · 삼베 도포 · 쑥 향낭 · 정화 부적 2 · 황지 2',
     fx: ['보호막 세기 +15%', '공격력 ×0.85(치유를 맡은 만큼)', '회복량 −10%(의무관과 반대로, 막는 쪽)', '정신 손실 −5%', '산가지 진: 산가지를 날리며(술법 ×0.7) 세 턴 받는 피해 −25%, 걷힐 때 체력 +10', '원정 기술: 길흉 셈'] },
+  banyo: { name: "반요 전사", trait: "방패", desc: "【방패】 맞을수록 요기(영력)가 차고, 그 요기를 실어 치면 세게 들어가고 다음 한 대를 덜 아프게 받는 방패. 요기 삼킴: 맞으면 받은 피해의 6%를 영력으로 삼킨다(한 방에 4까지). 공격할 때 영력이 30 이상이면 영력을 3 더 써서 「요기 실은 한 방」 — 술법 피해 +20%, 그 뒤 처음 받는 한 대의 피해 −15%.",
+    kit: "무쇠 곤봉 · 쇠미늘 갑옷 · 주사 호신부 · 청심환 2",
+    fx: ["받는 피해 −10%", "이목 +60(방패 — 요괴가 먼저 노림, 상한 300)", "공격력 ×0.72(방패를 든 만큼)", "요기 삼킴: 맞으면 받은 피해 6%를 영력으로(한 방에 4까지)", "요기 실은 한 방: 영력 30 이상이면 영력 3을 더 써 술법 +20%, 그 뒤 처음 받는 한 대 −15%", "요기 토해 내기: 영력을 30까지 더 쏟아 술법 ×0.6~1.5, 세 턴 받는 피해 −10~25%", "원정 기술: 요기 받아 내기"] },
+  monk: { name: "무도승", trait: "근접", desc: "【근접】 연달아 칠수록 발이 빨라져, 남보다 차례가 자주 돌아오는 근접 공격수. 질풍걸음: 공격할 때마다(일반 공격·연환권·치는 협동 기술) 질풍 한 겹, 세 겹까지. 겹마다 글로벌 쿨다운(행동 뒤 단추 잠금 — 화면에서 시계처럼 도는 그것)이 10%씩 짧아져 세 겹이면 30%(1초 → 0.7초). 공격 말고 방어·버티기·물품·치지 않는 협동 기술을 고르면 겹이 모두 사라진다(창객 창끝 기세는 한 겹씩 — 무도승은 한 번 끊기면 처음부터). 칸 옮기기는 겹을 그대로 둔다. 글쿨이 있는 곳(혼자 현장 토벌·합동 토벌)은 서버가 그 사람 간격을 짧게 판정하고, 라운드로 도는 곳(파티 현장 토벌·귀허류·비무)은 세 겹을 몇 라운드 지키면 행동 한 번이 덤으로 붙는다(engines 표).",
+    kit: "수련 철장갑 · 누비 전포 · 짚신 · 청심환 2",
+    fx: ["공격력 ×1.05(가안)", "회피 +5", "질풍걸음: 공격할 때마다 한 겹(세 겹까지) — 겹마다 행동 간격 −10%(세 겹이면 1초 → 0.7초), 공격 말고 다른 행동을 고르면 겹이 모두 사라짐(칸 옮기기는 그대로)", "라운드로 도는 싸움: 세 겹을 몇 차례 이어 가면 그 공격이 한 번 더 들어감", "연환권: 근접 ×0.6, 질풍을 곧바로 세 겹으로", "원정 기술: 맨손 길 트기"] },
+  diviner: { name: "점술사", trait: "치유", desc: "【치유】 라운드마다 조금씩 채우는 회복을 걸어 두고, 흉한 상태를 미리 막아 주는 치유. 길운(吉運): 내가 건 지속 회복은 한 라운드 더 간다.",
+    kit: "맑은 수정 구슬 · 삼베 도포 · 쑥 향낭 · 야령초 2 · 정화 부적 1",
+    fx: ["회복 +5%", "정신 손실 −8%", "공격력 ×0.85(치유를 맡은 만큼)", "길운: 내가 건 지속 회복은 한 라운드 더 감", "점괘 뽑기: 술법 ×0.6, 세 턴 동안 턴마다 체력 6, 그동안 새 흉한 상태 한 번을 막음", "원정 기술: 점지한 길"] },
+  gunner: { name: "화승 포수", trait: "원거리", desc: "【원거리】 막고 버티는 틈에 한 발씩 장전해 두었다가, 쏠 때 몰아서 한꺼번에 터뜨리는 원거리. 장전: 공격이 아닌 행동(방어·버티기·칸 옮기기·물품·공격 아닌 협동 기술)을 할 때마다 한 발 장전, 세 발까지. 다음 공격이 장전한 발을 모두 몰아 쏴 한 발마다 원거리 ×0.5 더(세 발이면 ×2.5), 몰아 쏜 공격은 요괴가 모으는 기운을 끊는 힘 +30%.",
+    kit: "무쇠 화승총 · 무명 철릭 · 짚신 · 청심환 2",
+    fx: ["공격력 ×0.94", "원거리 치명타 +4", "회피 −3", "장전: 공격이 아닌 행동마다 한 발(세 발까지), 다음 공격이 한 발마다 ×0.5 더(세 발 ×2.5)·기운 끊는 힘 +30%", "화승 일발: 장전을 모두 쏘고 원거리 ×1.4를 더함(세 발 ×2.9), 방어 절반 무시", "원정 기술: 화약 냄새"] },
+  painter: { name: "도화가", trait: "술법", desc: "【술법】 치는 획마다 먹이 번져 겹으로 쌓이고, 쌓인 번짐이 요괴를 오래 갉아먹다가 한꺼번에 터지는 술법. 먹 번짐: 술법 공격(일반 공격)이 맞힌 요괴에 「번짐」 한 겹, 다섯 겹까지. 번짐은 겹마다 라운드(혼자 토벌은 내 턴, 합동 토벌은 두 박자)마다 술법 ×0.05의 지속 피해(다섯 겹 ×0.25, 노려지지 않음·방어 무시 아님). 새 겹이 여섯 라운드 동안 안 오면 한 겹씩 마른다. 한 요괴의 번짐은 도화가마다 따로.",
+    kit: "족제비 털 큰 붓 · 삼베 도포 · 쑥 향낭 · 정화 부적 1 · 황지 2",
+    fx: ["공격력 ×0.95", "이목 −10", "먹 번짐: 술법 공격이 맞힌 요괴에 한 겹(다섯 겹까지), 겹마다 시간마다 술법 ×0.05의 지속 피해, 여섯 차례 새 겹이 없으면 한 겹씩 마름", "발묵: 번짐을 모두 터뜨려 겹마다 술법 ×0.3(겹이 없으면 ×0.4)", "원정 기술: 먹 안개"] },
 };
 const STAT_KEYS = ['strength', 'agility', 'vitality', 'perception', 'willpower', 'spirit_affinity'];
 for (const [k, j] of Object.entries(JOBS)) j.base = Object.fromEntries(STAT_KEYS.map(s => [s, GAMEDATA.jobBase?.[k]?.[s] ?? 3]));
@@ -268,7 +283,7 @@ export const FACTIONS = {
 const FIXED = {
   fieldwork: '채집', mining: '채광', fishing: '낚시',
   ...GAMEDATA.names.field,
-  melee: '근접', ranged: '사격', dagger: '단도', exorcism: '퇴마술', medicine: '의술', taming: '조련', bloodcraft: '혈투', spear: '창술', analysis: '분석', first_aid: '응급 처치', guarding: '방어', wardcraft: '봉인 공예', tracking: '탐사', foraging: '채집',
+  melee: '근접', ranged: '사격', dagger: '단도', exorcism: '퇴마술', medicine: '의술', taming: '조련', bloodcraft: '혈투', spear: '창술', yogicraft: '요기술', fistcraft: '권법', astrology: '점성', gunnery: '포술', paintcraft: '도화술', analysis: '분석', first_aid: '응급 처치', guarding: '방어', wardcraft: '봉인 공예', tracking: '탐사', foraging: '채집',
   tool: '도구', weapon: '무기', armor: '방어구', hat: '관모', shoes: '신', norigae: '노리개', amulet: '호신부', mask: '탈', accessory: '장신구', consumable: '소모품', material: '재료', craft_material: '제작 재료', quest: '임무 물품', trade_goods: '교역품', mount: '탈것', equipment: '장비', furniture: '별채 가구', pet: '꼬마 동무', outfit: '옷',
   common: '범품', uncommon: '양품', rare: '진품', epic: '명품', legendary: '신품',
   abyss: '심연', archive: '서고', blood_forest: '혈림', bridge: '다리', burial_ground: '묘역', canyon: '협곡', celestial_tower: '천문탑', coast: '해안', desert: '사막',

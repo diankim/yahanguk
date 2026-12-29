@@ -33,7 +33,10 @@ function jobTableHtml() {
     ${JOB_ORDER.map(row).join('')}</table>`;
 }
 const itemName = id => GD.itemNames?.[id] || nameOf(id);
-const STYLE_JOBS = { melee: ['artificer', 'bloodknight', 'analyst', 'spearman'], ranged: ['scout', 'tamer'], magic: ['exorcist', 'medic', 'sealmaster', 'formation'] };
+const STYLE_JOBS = { melee: ['artificer', 'bloodknight', 'analyst', 'spearman', 'monk'], ranged: ['scout', 'tamer', 'gunner'], magic: ['exorcist', 'medic', 'sealmaster', 'formation', 'banyo', 'diviner', 'painter'] };
+const NEW60 = ['banyo', 'monk', 'diviner', 'gunner', 'painter'];
+const devGuideHtml = () => NEW60.map(k => { const j = JOBS[k], d = GD.jobDevice?.[k]; return j && d ? `<li><b>${esc(LINE_KO[k] || '')} 계열</b>(${esc(j.name)}, ${esc(j.trait)}) — 「${esc(d.name)}」: ${esc((j.fx || []).filter(x => x.startsWith(d.name.split('(')[0])).join(' ') || '')}</li>` : ''; }).join('');
+const LINE_KO = { banyo: '요기술', monk: '권법', diviner: '점성', gunner: '포술', painter: '도화술' };
 const styleWpn = st => esc(STYLE_JOBS[st].flatMap(k => (GD.weaponRules?.forms?.[k] || []).map(f => f[0])).join('·'));
 const skillCostText = () => { const c = GD.jobSkillCost || {}, by = {}; for (const k of JOB_ORDER) (by[c[k] ?? 12] ||= []).push(JOBS[k].name); return Object.entries(by).sort((a, b) => a[0] - b[0]).map(([n, l]) => `${l.join('·')} ${n}`).join(' · '); };
 function weaponFormsHtml() {
@@ -1148,6 +1151,7 @@ const S = [
         <ul><li>A 찌르기: 세 번 찌르기 · 급소 꿰기 · 창끝 표식 · 꿰뚫는 새벽</li>
           <li>B 휘두르기: 반달 베기 · 자루 쳐내기 · 휘몰이 · 언월 회전</li>
           <li>숙달 「여명일섬(黎明一閃)」 요괴 체력 30% 아래에서 마무리 찌르기 +15%</li></ul></li>
+      ${devGuideHtml()}
       <li><b>진법 계열</b>(진법가, 막는 치유)도 모두 택일입니다. 기본 기술은 보호막 세기·술법 피해 중심입니다.
         <ul><li>A 진 치기: 겹진 · 두른 진 · 진 안의 숨 · 무너지지 않는 진</li>
           <li>B 셈 맞추기: 낌새 셈 · 허를 셈 · 수 읽기 · 판 뒤집기</li>

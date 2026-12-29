@@ -1,0 +1,10 @@
+create or replace function public.world_raid_say(uuid, text, text) returns void language sql as $$ select $$;
+create or replace function public.world_raid_credit(uuid, uuid, numeric, text) returns void language sql as $$ select $$;
+create or replace function public.world_gw_say(uuid, int, text, text) returns void language sql as $$ select $$;
+create or replace function public.world_gw_credit(uuid, uuid, numeric, text) returns void language sql as $$ select $$;
+create or replace function public.world_status_effect_total(text) returns numeric language sql as $$ select 0::numeric $$;
+create or replace function public.world_field_status(uuid, text, text) returns void language sql as $$ select $$;
+create or replace function public.world_job_skill_rules() returns jsonb language sql as $$ select '{"monk":{"name":"연환권"},"banyo":{"name":"요기 토해 내기"},"diviner":{"name":"점괘 뽑기"},"gunner":{"name":"화승 일발"},"painter":{"name":"발묵"},"spearman":{"name":"관통 찌르기"}}'::jsonb $$;
+create or replace function public.world_spear_rules() returns jsonb language sql as $$ select '{"drop":1,"max":5}'::jsonb $$;
+create or replace function public.world_leech_of(uuid, numeric) returns int language sql as $$ select 1 $$;
+alter table world_gw_members add column dmg int default 0, add column heal int default 0;

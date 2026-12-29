@@ -358,14 +358,18 @@ select i.item_id || '_hq', i.item_name || ' (우수)', i.category, i.tier, i.rar
 w("set local yh.hq_sync = 'on';")
 
 import devices60 as DV
+import balance60 as BL
 DEV_R = DV.rules()
 DEV_P = DV.patches(DEV_R)
 ev = DV.helpers(DEV_R) + [DV.yh_fix_sql(f, p) for f, p in DEV_P] + DV.grants()
 open(os.path.join(OUT, 'e_check.sql'), 'w').write(DV.check_sql(DEV_P) + '\n')
-for fn, body in (('a_jobs.sql', a), ('b_skills.sql', b), ('c_coop.sql', c), ('d_weapons.sql', dw), ('e_device.sql', ev)):
+fb = [BL.sql()]
+open(os.path.join(OUT, 'sim_bot60.sql'), 'w').write(HEAD + BL.bot_sql())
+open(os.path.join(OUT, 'balance.md'), 'w').write(BL.report_md())
+for fn, body in (('a_jobs.sql', a), ('b_skills.sql', b), ('c_coop.sql', c), ('d_weapons.sql', dw), ('e_device.sql', ev), ('f_balance.sql', fb)):
     open(os.path.join(OUT, fn), 'w').write('\n'.join(body) + '\n')
 open(os.path.join(OUT, '0_head.sql'), 'w').write(HEAD)
-open(os.path.join(OUT, 'all_jobs60.sql'), 'w').write(HEAD + '\n'.join('\n'.join(x) for x in (a, b, c, dw, ev)) + '\n')
+open(os.path.join(OUT, 'all_jobs60.sql'), 'w').write(HEAD + '\n'.join('\n'.join(x) for x in (a, b, c, dw, ev, fb)) + '\n')
 
 def gale_sim(c, dev, runs=4000, seed=7):
     import random

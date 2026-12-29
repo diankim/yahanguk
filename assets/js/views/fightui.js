@@ -25,14 +25,33 @@ export function spearSet(btn, n) {
   const t = r.querySelector('.sp-n'); if (t) t.textContent = t.textContent.replace(/\d+\/\d+/, `${k}/${SP_MAX}`);
 }
 
+const DEV = GD.jobDevice || {};
+export const devJob = j => j === 'monk' || j === 'gunner';
+export const devMax = j => Number(DEV[j]?.max ?? 3);
+export const devCount = (j, f) => Math.max(0, Math.min(devMax(j), Math.floor(Number(j === 'monk' ? f?.gale?.n : j === 'gunner' ? f?.load : 0) || 0)));
+const devSegs = (k, mx) => Array.from({ length: mx }, (_, i) => `<circle class="${i < k ? 'on' : ''}" cx="22" cy="22" r="19.6" pathLength="${mx * 10}" stroke-dasharray="${mx * 10 / mx - 2} ${mx * 10 - (mx * 10 / mx - 2)}" stroke-dashoffset="${-i * 10 - 1}"/>`).join('');
+export const devTitle = (j, n) => j === 'monk' ? `${DEV.monk?.name || '질풍걸음'} ${n}/${devMax(j)} · 공격할 때마다 한 겹, 겹마다 다음 행동이 ${DEV.monk?.per ?? 10}% 빨라집니다(세 겹이면 ${Math.round((DEV.monk?.gap_min ?? 0.7) * 1000) / 1000}초). 공격 말고 다른 행동을 고르면 겹이 모두 사라집니다(칸 옮기기는 그대로)`
+  : `${DEV.gunner?.name || '장전'} ${n}/${devMax(j)} · 공격이 아닌 행동마다 한 발, 다음 공격이 한 발마다 ×${DEV.gunner?.per_x ?? 0.5} 더 · 기운 끊는 힘 +${DEV.gunner?.brk ?? 30}%`;
+export const devRing = (j, n, inner) => { const mx = devMax(j), k = Math.min(mx, n); return `<span class="sp-ring dv-ring jb-${j}" data-sp="${k}" data-full="${k >= mx ? 1 : 0}"><svg viewBox="0 0 44 44" aria-hidden="true"><g transform="rotate(-90 22 22)">${devSegs(k, mx)}</g></svg><span class="sp-in">${inner}</span></span>`; };
+export const devInner = (j, label, n, big = false) => `${big ? icon(j === 'monk' ? 'wind' : 'crosshair', 13) : ''}<b>${esc(label)}</b><small class="sp-n">${big ? (j === 'monk' ? '질풍 ' : '장전 ') : ''}${n}/${devMax(j)}</small>`;
+export function devSet(btn, j, f) {
+  if (!btn || !devJob(j)) return;
+  const k = devCount(j, f), r = btn.querySelector('.dv-ring'); if (!r || r.dataset.sp === String(k)) return;
+  r.dataset.sp = String(k); r.dataset.full = k >= devMax(j) ? '1' : '0'; btn.title = devTitle(j, k);
+  r.querySelectorAll('circle').forEach((c, i) => c.classList.toggle('on', i < k));
+  const t = r.querySelector('.sp-n'); if (t) t.textContent = t.textContent.replace(/\d+\/\d+/, `${k}/${devMax(j)}`);
+}
+export const inkOf = (fx, uid) => Number(fx?.ink?.[uid]?.n || 0);
+export const yogiReady = sp => Number(sp) >= Number(DEV.banyo?.hit_need ?? 30);
+
 export const FX_NAME = { stifle: '숨 막힘', ward: '결계', might: '기세', crit: '약점', crit_next: '급소', critnext: '급소', evade: '피할 길', shield: '보호막', cover: '보호받음', gward: '진언', taunt: '철벽', guard: '방어', bound: '사슬',
-  expose: '약점 드러남', stagger: '휘청임', smoke: '연막', break: '퇴마 결계', block: '손길 묶임', brand: '검은 낙인', grip: '그림자 손아귀', ink: '묵흔', pet_fetch: '물어 와', pet_x2: '한 몸 사냥', nw: '고임 무게', dry: '마름', stiff: '굳음', nopen: '물길 트임', weight: '고임 무게', ebb: '되밀린 물' };
+  expose: '약점 드러남', stagger: '휘청임', smoke: '연막', break: '퇴마 결계', block: '손길 묶임', brand: '검은 낙인', grip: '그림자 손아귀', ink: '묵흔', pet_fetch: '물어 와', pet_x2: '한 몸 사냥', nw: '고임 무게', dry: '마름', stiff: '굳음', nopen: '물길 트임', weight: '고임 무게', ebb: '되밀린 물' , gale: '질풍', load: '장전', rgn: '지속 회복', yogi: '요기 막이', yogi_w: '요기 토해 내기', dv_block: '점괘 막이' };
 export const FX_ICON = { stifle: 'chain', ward: 'ward', might: 'bolt', crit: 'crosshair', crit_next: 'vital', critnext: 'vital', evade: 'dodge', shield: 'bubble', cover: 'hand', gward: 'talisman', taunt: 'star', guard: 'shield', bound: 'chain',
-  expose: 'crosshair', stagger: 'spiral', smoke: 'fog', break: 'ward', block: 'hand', brand: 'target', grip: 'hand', ink: 'drop', pet_fetch: 'heart', pet_x2: 'heart', nw: 'target', dry: 'flame', stiff: 'chain', nopen: 'spiral', weight: 'target', ebb: 'wind' };
+  expose: 'crosshair', stagger: 'spiral', smoke: 'fog', break: 'ward', block: 'hand', brand: 'target', grip: 'hand', ink: 'drop', pet_fetch: 'heart', pet_x2: 'heart', nw: 'target', dry: 'flame', stiff: 'chain', nopen: 'spiral', weight: 'target', ebb: 'wind', gale: 'wind', load: 'crosshair', rgn: 'heart', yogi: 'shield', yogi_w: 'shield', dv_block: 'ward' };
 export const FX_TIP = { stifle: '천형수에게 뱉어져 숨이 막혔다 — 주는 피해가 줄어든다(2라운드).', ward: '받는 피해가 줄어든다(정해진 횟수 동안).', might: '주는 피해가 늘어난다(정해진 횟수 동안).', crit: '치명타가 더 잘 터진다.', crit_next: `다음 공격이 반드시 치명타로 들어가고, 치명타 피해가 ${SURE}배가 된다.`, critnext: `다음 공격이 반드시 치명타로 들어가고, 치명타 피해가 ${SURE}배가 된다.`,
   evade: '요괴의 공격을 피할 확률이 오른다.', shield: '받는 피해를 먼저 막아 주는 보호막.', cover: '잠깐 동안 동료가 대신 맞아 준다.', gward: '다음에 받는 공격 한 번의 피해를 절반으로 줄이고 정신을 지킨다.',
   taunt: '요괴의 눈길을 끌어 대신 맞고, 받는 피해가 줄어든다.', guard: '방어 태세 — 다음 공격의 피해가 줄어든다.', bound: '사슬에 묶여 다음 공격의 피해가 절반이 된다.',
-  expose: '요괴가 받는 피해가 늘어난다.', stagger: '요괴가 휘청여 반격하지 못한다.', smoke: '연막 속에서 요괴의 공격이 빗나갈 수 있다.', break: '다음 광역·기운 터뜨림의 피해가 줄어든다.', block: '손길이 묶여 반격하지 못한다.', brand: '곧 검은 낙인이 내리꽂힌다. 그때 이목이 가장 높은 이가 받는다 — 방패는 방어하고, 나머지는 끌어오지 말 것.', grip: '그림자 손아귀에 잡혀 2초마다 체력이 깎이고 공격이 절반이 된다. 대신 막기·철벽 수호·꺾이지 않는 몸·해독 침으로 떼어 낸다.', ink: '묵흔이 번져 2초마다 체력이 조금 깎인다. 회복을 받으면 바로 지워진다.', pet_fetch: '이번 공격에 동무가 함께 달려들어 동무 공격이 두 배가 된다.', pet_x2: '동무 공격이 두 배가 된다(정해진 횟수 동안).', spch: '연달아 공격할수록 주는 피해가 겹마다 늘어난다. 방어·버티기·물품·움직이기를 하면 끊긴다.', nw: '곧 고인 물이 이 사람에게 떨어진다. 곁의 동료가 방어를 고르면 함께 나눠 진다 — 혼자 받으면 크게 다친다.', dry: '몸이 마르는 중 — 체력을 거의 가득 채워야 풀린다. 못 풀면 굳어 주는 피해가 줄어든다.', stiff: NEOL.stiffTip, nopen: '고임 심이 트여 잠깐 동안 너울이 받는 피해가 늘었다.' };
+  expose: '요괴가 받는 피해가 늘어난다.', stagger: '요괴가 휘청여 반격하지 못한다.', smoke: '연막 속에서 요괴의 공격이 빗나갈 수 있다.', break: '다음 광역·기운 터뜨림의 피해가 줄어든다.', block: '손길이 묶여 반격하지 못한다.', brand: '곧 검은 낙인이 내리꽂힌다. 그때 이목이 가장 높은 이가 받는다 — 방패는 방어하고, 나머지는 끌어오지 말 것.', grip: '그림자 손아귀에 잡혀 2초마다 체력이 깎이고 공격이 절반이 된다. 대신 막기·철벽 수호·꺾이지 않는 몸·해독 침으로 떼어 낸다.', ink: '묵흔이 번져 2초마다 체력이 조금 깎인다. 회복을 받으면 바로 지워진다.', pet_fetch: '이번 공격에 동무가 함께 달려들어 동무 공격이 두 배가 된다.', pet_x2: '동무 공격이 두 배가 된다(정해진 횟수 동안).', spch: '연달아 공격할수록 주는 피해가 겹마다 늘어난다. 방어·버티기·물품·움직이기를 하면 끊긴다.', nw: '곧 고인 물이 이 사람에게 떨어진다. 곁의 동료가 방어를 고르면 함께 나눠 진다 — 혼자 받으면 크게 다친다.', dry: '몸이 마르는 중 — 체력을 거의 가득 채워야 풀린다. 못 풀면 굳어 주는 피해가 줄어든다.', stiff: NEOL.stiffTip, nopen: '고임 심이 트여 잠깐 동안 너울이 받는 피해가 늘었다.' , gale: '질풍걸음 — 겹마다 다음 행동이 빨라진다. 공격 말고 다른 행동을 고르면 사라진다.', load: '장전 — 다음 공격이 장전한 발을 모두 몰아 쏜다.', rgn: '지속 회복 — 차례마다 체력이 조금씩 찬다.', yogi: '요기 실은 한 방 뒤 — 처음 받는 한 대의 피해가 줄어든다.', yogi_w: '요기를 토해 낸 뒤 — 받는 피해가 줄어든다.', dv_block: '점괘 막이 — 새 흉한 상태 한 번을 막는다.' };
 export const SKILL_ICON = { art_mend: 'vital', art_supply: 'crosshair', art_shield: 'dodge', art_array: 'bolt', an_share: 'eye', an_point: 'vital', an_break: 'hourglass', an_command: 'bolt',
   exo_cover: 'hand', exo_mantra: 'talisman', exo_barrier: 'ward', exo_guardian: 'star', med_aid: 'heart', med_needle: 'needle', med_revive: 'refresh', med_pulse: 'heart',
   sc_mark: 'crosshair', sc_path: 'dodge', sc_smoke: 'fog', sc_signal: 'flag', seal_ward: 'ward', seal_might: 'bolt', seal_chain: 'chain', seal_bagua: 'shield',

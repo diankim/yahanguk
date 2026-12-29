@@ -7066,3 +7066,37 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 .pp-ctl button { width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text); border: var(--bw, 1px) solid var(--line); cursor: pointer; }
 .pp-ctl button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .pp-ctl button:disabled { opacity: .35; cursor: default; }
+
+.j2fx { position: absolute; inset: 0; pointer-events: none; color: var(--text); }
+.j2fx.faint { opacity: .4; transform: scale(.75); }
+.j2fx .jb { color: var(--jb); } .j2fx .deep { color: color-mix(in srgb, var(--text) 85%, var(--bg)); --op: 1; } .j2fx .crit { --op: 1; }
+.j2s { position: absolute; opacity: var(--op, .9); transform: rotate(var(--rot)); clip-path: inset(-20% 100% -20% 0); animation: j2draw var(--dd) cubic-bezier(.3, .6, .3, 1) var(--dl) forwards, j2fade var(--fd) ease-in calc(var(--dl) + var(--dd) + var(--hd)) forwards; }
+.j2s svg { display: block; }
+.j2s.fly { animation: j2draw var(--dd) cubic-bezier(.3, .6, .3, 1) var(--dl) forwards, j2fly calc(var(--dd) * 1.2) cubic-bezier(.2, .8, .3, 1) var(--dl) backwards, j2fade var(--fd) ease-in calc(var(--dl) + var(--dd) + var(--hd)) forwards; }
+@keyframes j2draw { to { clip-path: inset(-20% -8% -20% -8%); } }
+@keyframes j2fly { from { translate: var(--fx) var(--fy); } to { translate: 0 0; } }
+@keyframes j2fade { to { opacity: 0; translate: 0 3px; } }
+.j2b { position: absolute; opacity: 0; transform: scale(var(--s0)); animation: j2blot var(--dd) cubic-bezier(.1, .8, .3, 1) var(--dl) forwards, j2fadeB var(--fd) ease-in calc(var(--dl) + var(--dd) + var(--hd)) forwards; }
+@keyframes j2blot { from { opacity: var(--op, .9); transform: scale(var(--s0)); } to { opacity: var(--op, .9); transform: scale(1); } }
+@keyframes j2fadeB { from { opacity: var(--op, .9); transform: scale(1); } to { opacity: 0; transform: scale(1.05); } }
+.j2d { position: absolute; border-radius: 50%; background: currentColor; opacity: 0; transform: rotate(var(--a)); animation: j2drop var(--dd) cubic-bezier(.15, .75, .3, 1) var(--dl) forwards; }
+@keyframes j2drop { 0% { opacity: .95; transform: rotate(var(--a)) translateX(0) scaleX(.5); } 38% { opacity: .92; transform: rotate(var(--a)) translateX(var(--d)) scaleX(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--d) * 1.04)) scaleX(.85); } }
+.j2k { position: absolute; border-radius: 50%; background: currentColor; opacity: 0; animation: j2suck var(--dd) cubic-bezier(.55, 0, .75, .55) var(--dl) forwards; }
+@keyframes j2suck { 0% { opacity: .95; transform: translate(0, 0) scale(1.1); } 85% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(.35); } }
+.j2e { position: absolute; opacity: var(--op, .9); animation: j2fadeE var(--fd) ease-in calc(var(--dl) + var(--dd) + var(--hd)) forwards; }
+.j2e .j2em { stroke-dashoffset: 100; animation: j2ens var(--dd) cubic-bezier(.3, .6, .3, 1) var(--dl) forwards; }
+@keyframes j2ens { to { stroke-dashoffset: 0; } }
+@keyframes j2fadeE { to { opacity: 0; } }
+.j2st { position: absolute; opacity: 0; transform: rotate(var(--rot)) scale(1.9); animation: j2stamp var(--dd) cubic-bezier(.2, .9, .3, 1.15) var(--dl) forwards, j2fadeS var(--fd) ease-in calc(var(--dl) + var(--dd) + var(--hd)) forwards; }
+@keyframes j2stamp { 0% { opacity: 0; transform: rotate(var(--rot)) scale(1.9); } 55% { opacity: 1; } 100% { opacity: 1; transform: rotate(var(--rot)) scale(1); } }
+@keyframes j2fadeS { from { opacity: 1; transform: rotate(var(--rot)) scale(1); } to { opacity: 0; transform: rotate(var(--rot)) scale(1); } }
+.j2p { position: absolute; opacity: 0; animation: j2puff var(--dd) cubic-bezier(.2, .7, .4, 1) var(--dl) forwards; }
+@keyframes j2puff { 0% { opacity: 0; transform: translate(0, 0) scale(.3); } 14% { opacity: var(--op); } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.45); } }
+.bt-fxl { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.battle.has-fxl { position: relative; }
+.jb-banyo { --jt: #239484; --jb: #36b8a6; } .jb-monk { --jt: #d8941a; --jb: #f2b030; } .jb-diviner { --jt: #c9ab0c; --jb: #f7d81a; }
+.jb-gunner { --jt: #d96f17; --jb: #f58a2c; } .jb-painter { --jt: #2fbf22; --jb: #42eb33; }
+.mk-who.jb-banyo, .mk-who.jb-gunner { color: #fff; } .mk-who.jb-monk, .mk-who.jb-diviner, .mk-who.jb-painter { color: #10140c; }
+.dv-ring circle.on { stroke: var(--jb, var(--gold)); }
+.sp-ring.dv-ring[data-full="1"] circle.on { stroke: var(--gold); }
+.bt-dev { font-size: calc(11px * var(--fz, 1)); }

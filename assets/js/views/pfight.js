@@ -3,7 +3,7 @@ import { loading, errorBox, chip } from './common.js';
 import { byRole, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, itemSectionsHtml, itemTray, resultBox, settleFight, tickUntil, serverClock,
   mobileLog, newestFirst, keepLogScroll, logRow, jobName, fightCol, logBox, fitFight, unfitFight, drawLater } from './fightui.js';
 import { INTENT, SKILL, trayList, weakNote, foeTitle, intentHtml } from './battle.js';
-import { spearRing, spearInner, spearTitle, hudClear } from './fightui.js';
+import { spearRing, spearInner, spearTitle, hudClear, devJob, devRing, devInner, devTitle, devCount } from './fightui.js';
 import { mountMeter } from './meter.js';
 import { clearFightNotes } from '../settings.js';
 import { fightFx } from '../inkfx.js';
@@ -173,6 +173,7 @@ function actHtml(s, b, c, turnHtml = '') {
     <div class="raid-me">${vitHtml('체력', c.health, 'hp', c.health < 35)}${vitHtml(spOf()[0], c.spiritual_power, spOf()[1])}${vitHtml('정신', c.mental, 'mp')}</div>
     <div class="raid-buttons pf-btns">
       ${c.job_key === 'spearman' ? `<button class="btn primary sp-atk ${on('attack')}" data-pf="attack" ${off} title="${esc(spearTitle(b.pfx?.chain))}">${spearRing(b.pfx?.chain, spearInner('공격', b.pfx?.chain))}</button>`
+        : devJob(c.job_key) ? `<button class="btn primary sp-atk ${on('attack')}" data-pf="attack" ${off} title="${esc(devTitle(c.job_key, devCount(c.job_key, b.pfx)))}">${devRing(c.job_key, devCount(c.job_key, b.pfx), devInner(c.job_key, '공격', devCount(c.job_key, b.pfx)))}</button>`
         : `<button class="btn primary ${on('attack')}" data-pf="attack" ${off}>${icon('sword', 16)}<span>공격</span></button>`}
       <button class="btn ${on('skill')}" data-pf="skill" ${medUsed || wait || off ? 'disabled' : ''}>${icon('spark', 16)}<span>${esc(skill[0])}${medUsed ? ' (씀)' : wait ? ` (${wait}차례 뒤)` : ''}</span></button>
       <button class="btn ${on('guard')}" data-pf="guard" ${off}>${icon('shield', 16)}<span>방어</span></button>

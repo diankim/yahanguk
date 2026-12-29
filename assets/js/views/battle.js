@@ -5,7 +5,8 @@ import { fxBadge } from '../fxbadge.js';
 import { USABLE } from './item.js';
 import { baseOf, hqOf } from '../hq.js';
 import { GAMEDATA } from '../gamedata.js';
-import { spearRing, spearInner, spearTitle, itemTray, itemSectionsHtml } from './fightui.js';
+import { spearRing, spearInner, spearTitle, itemTray, itemSectionsHtml, devJob, devRing, devInner, devTitle, devCount, inkOf, yogiReady } from './fightui.js';
+import { jobFx, JOB_BRUSH } from '../jobfx.js';
 import { inkFx, fixedOver } from '../inkfx.js';
 import { monsterPic } from './wellroom.js';
 import { sceneBg } from '../scenery.js';
@@ -61,7 +62,8 @@ let host = null, data = null, onEnd = null, cdTimer = null, nextAt = 0;
 let callOpt = null;
 export function renderBattle(box, snap, done, opts) {
   host = box; data = snap; onEnd = done; callOpt = opts?.call ? opts : null;
-  nextAt = Number(snap.battle?.turn || 0) === 0 ? 0 : Math.min(new Date(snap.battle?.next_action_at || 0).getTime(), Date.now() + GAP);
+  gap = Number(snap.battle?.gap_ms) || GAP;
+  nextAt = Number(snap.battle?.turn || 0) === 0 ? 0 : Math.min(new Date(snap.battle?.next_action_at || 0).getTime(), Date.now() + gap);
   draw();
 }
 export function stopBattle() { clearInterval(cdTimer); tray.close(); host = null; }
@@ -90,11 +92,15 @@ function draw(fresh = []) {
   const ready = Number(b.pfx?.skill_ready || 0), turnNow = Number(b.turn || 0) + 1;
   const skillWait = Math.max(0, ready - turnNow);
   const medUsed = c.job_key === 'medic' && !!b.pfx?.med_used, skillCost = GAMEDATA.jobSkillCost?.[c.job_key] ?? 12;
-  const pf = b.pfx || {}, myChips = [pf.pshield > 0 ? fxIc('bubble', 1, '보호막', `받는 피해를 ${pf.pshield}만큼 막아 줍니다`, pf.pshield) : '', pf.zin > 0 ? fxIc('knot', 1, '산가지 진', `받는 피해가 줄어듭니다(${pf.zin}턴 남음)`, pf.zin) : '', pf.bound ? fxIc('chain', 0, '붙잡힘', '요괴에게 붙잡혀 있습니다') : ''].join('');
-  const foeFx = Object.entries(b.fx || {}).filter(([k, v]) => v && FX[k]).map(([k]) => { const [ic, good, tip] = FX_IC[k] || ['spark', 0, '']; return fxIc(ic, good, FX[k], tip); }).join('');
+  const pf = b.pfx || {}, myChips = [pf.pshield > 0 ? fxIc('bubble', 1, '보호막', `받는 피해를 ${pf.pshield}만큼 막아 줍니다`, pf.pshield) : '', pf.zin > 0 ? fxIc('knot', 1, '산가지 진', `받는 피해가 줄어듭니다(${pf.zin}턴 남음)`, pf.zin) : '', pf.bound ? fxIc('chain', 0, '붙잡힘', '요괴에게 붙잡혀 있습니다') : '',
+    pf.rgn?.n > 0 ? fxIc('heart', 1, '지속 회복', `차례마다 체력 +${pf.rgn.hp}(${pf.rgn.n}턴 남음)`, pf.rgn.n) : '', pf.dv_block ? fxIc('ward', 1, '점괘 막이', '새 흉한 상태 한 번을 막습니다') : '',
+    pf.yogi ? fxIc('shield', 1, '요기 막이', `처음 받는 한 대의 피해 −${pf.yogi.pct}%`) : '', pf.yogi_w?.t > 0 ? fxIc('shield', 1, '요기 토해 내기', `받는 피해 −${pf.yogi_w.pct}%(${pf.yogi_w.t}턴 남음)`, pf.yogi_w.t) : ''].join('');
+  const myInk = inkOf(b.fx, c.owner_id);
+  const foeFx = Object.entries(b.fx || {}).filter(([k, v]) => v && FX[k]).map(([k]) => { const [ic, good, tip] = FX_IC[k] || ['spark', 0, '']; return fxIc(ic, good, FX[k], tip); }).join('')
+    + (myInk > 0 ? fxIc('drop', 1, '먹 번짐', `차례마다 술법 지속 피해 · 「${skill[0]}」로 한꺼번에 터뜨립니다`, myInk) : '');
   const log =(b.log || []).slice(-8);
   host.innerHTML = `
-    <section class="battle">
+    <section class="battle has-fxl"><div class="bt-fxl" id="bt-fxl"></div>
       <div class="foe has-bg ${b.rank !== 'normal' ? 'rank-' + esc(b.rank) : ''}" id="foe">${sceneBg()}
         <div class="pf-bosspic bt-pic" id="bt-pic"><div class="raid-hp"><div class="bar boss"><span style="width:${Math.max(0, Math.min(100, (Number(b.hp) || 0) / (b.max_hp || 1) * 100))}%"></span><i class="bar-name">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</i><div class="bt-fx">${foeFx}</div></div><b class="foe-hp">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: b.name, level: b.level, rank: b.rank, kindName: b.kind_name, type: w.type, job: c.job_key, infoId: 'mech-info' })}</b>${monsterPic(KIND_KEY[b.kind_name])}</div>
         ${intentHtml(intent)}
@@ -112,6 +118,8 @@ function draw(fresh = []) {
       </div>
       <div class="actions ${callOpt ? 'has-call' : ''}" id="actions">
         ${c.job_key === 'spearman' ? `<button class="act primary sp-atk" data-a="attack" title="${esc(`${w.name} · ${spearTitle(pf.chain)}`)}">${spearRing(pf.chain, spearInner(`${STYLE[w.type] || '근접'} 공격`, pf.chain, true))}<i class="cd"></i></button>`
+          : devJob(c.job_key) ? `<button class="act primary sp-atk" data-a="attack" title="${esc(`${w.name} · ${devTitle(c.job_key, devCount(c.job_key, pf))}`)}">${devRing(c.job_key, devCount(c.job_key, pf), devInner(c.job_key, `${STYLE[w.type] || '근접'} 공격`, devCount(c.job_key, pf), true))}<i class="cd"></i></button>`
+          : c.job_key === 'banyo' ? `<button class="act primary" data-a="attack">${icon('sword', 20)}<b>${STYLE[w.type] || '근접'} 공격</b><small class="bt-dev">${yogiReady(c.spiritual_power) ? '요기 실은 한 방' : esc(w.name)}</small><i class="cd"></i></button>`
           : `<button class="act primary" data-a="attack">${icon('sword', 20)}<b>${STYLE[w.type] || '근접'} 공격</b><small>${esc(w.name)}</small><i class="cd"></i></button>`}
         <button class="act" data-a="skill" ${medUsed || skillWait ? 'data-wait="' + (medUsed ? 99 : skillWait) + '"' : ''}>${icon('spark', 20)}<b>${esc(skill[0])}</b><small>${medUsed ? '이번 전투에 씀' : skillWait ? `${skillWait}턴 뒤` : `${c.job_key === 'bloodknight' ? '체력 15 · ' : ''}${spOf()[0]} ${skillCost}`}</small><i class="cd"></i></button>
         <button class="act" data-a="guard">${icon('shield', 20)}<b>방어</b><small>피해 크게 감소 · ${spOf()[0]} +4</small><i class="cd"></i></button>
@@ -136,6 +144,7 @@ function draw(fresh = []) {
 }
 
 const GAP = 1000;
+let gap = GAP;
 function tickCooldown() {
   if (!host?.isConnected) return clearInterval(cdTimer);
   const left = nextAt - Date.now();
@@ -144,7 +153,7 @@ function tickCooldown() {
     const blocked = left > 0 || busy || wait > 0;
     btn.disabled = blocked;
     btn.classList.toggle('cooling', left > 0 && !busy && !(wait > 0));
-    if (cd) { cd.textContent = left > 0 ? (left / 1000).toFixed(1) : ''; cd.style.setProperty('--p', left > 0 ? Math.min(1, left / GAP) : 0); }
+    if (cd) { cd.textContent = left > 0 ? (left / 1000).toFixed(1) : ''; cd.style.setProperty('--p', left > 0 ? Math.min(1, left / gap) : 0); }
   });
 }
 
@@ -161,7 +170,8 @@ async function send(action, item) {
   try {
     const c0 = store.character || {}, before = { hp: c0.health, mp: c0.mental, sp: c0.spiritual_power, er: c0.erosion };
     const r = await rpc('world_battle_action', item ? { p_action: action, p_item: item } : { p_action: action });
-    nextAt = Date.now() + GAP;
+    gap = Number(r.gap_ms || r.battle?.gap_ms) || GAP;
+    nextAt = Date.now() + gap;
     const c = store.character;
     if (c) c.health = r.health ?? c.health;
     sfx(r);
@@ -210,12 +220,22 @@ function floats(r, foe, me) {
   if (r.taken) put(me, `-${r.taken}`, 'hurt');
   return put;
 }
+const jobFxOn = j => !!j && Object.hasOwn(JOB_BRUSH, j);
 function pulse(sel, cls, ms) { const n = sel instanceof Element ? sel : $(sel, host); if (!n) return; n.classList.remove(cls); void n.offsetWidth; n.classList.add(cls); setTimeout(() => n.classList.remove(cls), ms); }
 function hitFx(r, action, ended, before = {}) {
   const kind = (data.weapon?.type || 'melee'), sec = $('.battle', host);
   const foe = ended ? fixedOver($('#foe', host)) : $('#foe-float', host), mel = ended ? fixedOver($('#me', host)) : $('#me-float', host);
   const put = floats(r, foe, mel);
-  if (r.damage) {
+  const job = store.character?.job_key;
+  if (r.damage && (action === 'attack' || action === 'skill') && jobFxOn(job)) {
+    const pf = r.battle?.pfx || {}, n = job === 'monk' ? devCount(job, pf) : job === 'spearman' ? Number(pf.chain || 0) : job === 'painter' ? inkOf(r.battle?.fx, store.character?.owner_id) : 0;
+    const lay = ended ? fixedOver(sec) : $('#bt-fxl', host);
+    jobFx(lay, job, action === 'skill' ? 'skill' : 'atk', { foe: $('#bt-pic > svg', host) || $('#bt-pic', host), box: $('#foe', host), me: $('#me', host), crit: !!r.crit, burst: !!pf.might, extra: !!r.extra, n });
+    pulse('#foe', 'hit-flash', 260);
+    pulse('#foe', r.crit || action === 'skill' ? 'shake-big' : 'shake', r.crit ? 520 : 360);
+    pulse('#bt-pic', r.crit ? 'mon-hit-big' : 'mon-hit', r.crit ? 520 : 380);
+    if (r.crit) pulse(sec, 'crit-flash', 420);
+  } else if (r.damage) {
     inkFx(foe, kind === 'ranged' ? 'arrow' : kind === 'magic' ? 'burst' : 'slash', { tone: action === 'skill' ? 'gold' : '' });
     pulse('#foe', 'hit-flash', 260);
     pulse('#foe', r.crit ? 'shake-big' : 'shake', r.crit ? 520 : 360);

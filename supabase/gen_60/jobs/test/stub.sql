@@ -1,0 +1,12 @@
+create role fn_owner_field; create role service_role; create role anon; create role authenticated;
+create table public.world_characters(owner_id uuid primary key, job_key text, skill_progress jsonb default '{}', health int default 100, mental int default 100, spiritual_power int default 50, erosion int default 0, inventory jsonb default '{}', updated_at timestamptz, character_name text, level int default 50, strength int default 5, combat_rank int default 40, location text);
+create table public.world_active_encounters(owner_id uuid primary key, pfx jsonb, fx jsonb, last_action_at timestamptz);
+create table public.world_raid_members(raid_id uuid, owner_id uuid, fx jsonb, last_action_at timestamptz, job_key text, primary key(raid_id, owner_id));
+create table public.world_gw_members(fight_id uuid, owner_id uuid, hp int, fx jsonb, job_key text, bot text, taken int default 0);
+create table public.yh_procs(owner_id uuid, sk text);
+create table public.yh_eff(owner_id uuid, k text, v numeric);
+create or replace function public.world_rate_rules() returns jsonb language sql immutable as $$ select jsonb_build_object('gather_s', 12, 'fish_s', 15, 'search_ms', 900, 'battle_ms', 1000, 'raid_ms', 1000, 'lantern_ms', 1500) $$;
+create or replace function public.world_skill_procs(p uuid) returns text[] language sql stable as $$ select coalesce(array_agg(sk), '{}') from public.yh_procs where owner_id = p $$;
+create or replace function public.world_eff_as(p uuid, k text) returns numeric language sql stable as $$ select coalesce(sum(v), 0) from public.yh_eff where owner_id = p and yh_eff.k = $2 $$;
+create or replace function public.world_job_skill_cost(p_job text) returns integer language sql immutable as $$ select 15 $$;
+create or replace function pg_temp.yh_share(p text) returns void language plpgsql as $f$ begin execute format('revoke all on function %s from public, anon, authenticated', p); execute format('grant execute on function %s to fn_owner_field, service_role', p); end $f$;

@@ -8,7 +8,7 @@ import { SPAR_WATCH, NEOL, FINAL_PACE, RAID_MAP } from '../rules.js';
 import { load, invalidate, loading, errorBox, chip } from './common.js';
 import { bgroup, bclear } from '../rtb.js';
 import { mountMeter } from './meter.js';
-import { spearRing, spearInner, spearTitle, spearSet, isSpear, cdSweep } from './fightui.js';
+import { spearRing, spearInner, spearTitle, spearSet, isSpear, cdSweep, devJob, devRing, devInner, devTitle, devCount, devSet } from './fightui.js';
 import { hudMeter, hudClear, byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, FX_NAME, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemSectionsHtml, battleItems, itemTray,
   resultBox, reloadCharacter, ammoHtml, ammoWarn, settleFight, untilText, tickUntil, mobileLog, newestFirst, atLogEdge, logRow, fitLog, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, drawLater, tokFit, bandFit } from './fightui.js';
 import { catItem } from './common.js';
@@ -281,7 +281,7 @@ function actionsShell(me) {
   return `<section class="panel raid-act"><div class="panel-body">
     <div class="raid-me" id="raid-me"></div>
     <div class="raid-buttons">
-      ${isSpear() ? `<button class="btn primary sp-atk" data-act="attack" title="${esc(spearTitle(me?.fx?.spch))}">${spearRing(me?.fx?.spch, spearInner('공격', me?.fx?.spch))}</button>` : `<button class="btn primary" data-act="attack">${icon('sword', 16)}<span>공격</span></button>`}
+      ${isSpear() ? `<button class="btn primary sp-atk" data-act="attack" title="${esc(spearTitle(me?.fx?.spch))}">${spearRing(me?.fx?.spch, spearInner('공격', me?.fx?.spch))}</button>` : devJob(store.character?.job_key) ? (j => `<button class="btn primary sp-atk" data-act="attack" title="${esc(devTitle(j, devCount(j, me?.fx)))}">${devRing(j, devCount(j, me?.fx), devInner(j, '공격', devCount(j, me?.fx)))}</button>`)(store.character.job_key) : `<button class="btn primary" data-act="attack">${icon('sword', 16)}<span>공격</span></button>`}
       <button class="btn" data-act="guard">${icon('shield', 16)}<span>방어</span></button>
       <button class="btn" id="raid-items" type="button">${icon('heart', 16)}<span>물품</span></button>
       <button class="btn raid-coop-open" id="raid-coop-open" type="button">${icon('users', 16)}<span>기술</span></button>
@@ -303,7 +303,7 @@ function coopButtons(me) {
 }
 function patchActions(me, members) {
   const box = $('#raid-me', el); if (!box) return;
-  spearSet($('.sp-atk', el), me?.fx?.spch);
+  spearSet($('.sp-atk', el), me?.fx?.spch); devSet($('.sp-atk', el), store.character?.job_key, me?.fx);
   const tgt = target && members.some(m => m.id === target) ? target : members.find(m => m.me)?.id;
   const tName = members.find(m => m.id === tgt)?.name || '나';
   const mine = members.find(m => m.me), spName = spOf()[0];
@@ -434,13 +434,14 @@ async function run(btn, fn, isAct) {
   try {
     const out = await fn();
     if (out?.raid) { snap = out; lastFetch = Date.now(); guardFx = btn.dataset.act === 'guard'; }
-    if (isAct) { readyAt = Date.now() + 1000; cdSweep(el, '[data-act]', readyAt, 1000); setTimeout(countdown, 1010); }
+    const gap = Number(snap?.me?.gap_ms) || 1000;
+    if (isAct) { readyAt = Date.now() + gap; cdSweep(el, '[data-act]', readyAt, gap); setTimeout(countdown, gap + 10); }
     if (settled(snap)) await settle();
     else if (btn.dataset.act === 'item' || btn.dataset.use) await reloadCharacter();
     else if (store.character && snap?.me) { store.character = { ...store.character, health: snap.me.hp, spiritual_power: snap.me.sp }; emit('character', store.character); }
     invalidate('world_raid_brief');
     draw();
-    if (isAct) cdSweep(el, '[data-act]', readyAt, 1000);
+    if (isAct) cdSweep(el, '[data-act]', readyAt, gap);
   } catch (e) { toast(e.message || String(e), 'error'); if (!btn.dataset.act) btn.disabled = false; }
   finally { sending = false; countdown(); if (queued) { const q = queued; queued = null; q(); } }
   return null;

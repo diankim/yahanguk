@@ -1,0 +1,16 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/assets/app.css"></head><body><main id="main" style="max-width:720px;margin:16px auto"><div id="box"></div></main>
+<script type="module">
+const core = await import('/assets/js/core.js');
+const B = await import('/assets/js/views/battle.js');
+const job = new URLSearchParams(location.search).get('job') || 'monk';
+const n = +(new URLSearchParams(location.search).get('n') || 0);
+const uid = '00000000-0000-0000-0000-0000000000aa';
+core.store.character = { owner_id: uid, job_key: job, health: 82, mental: 90, spiritual_power: job === 'banyo' ? 42 : 60, erosion: 12, inventory: { tonic: 2 }, skill_progress: {} };
+const pfx = job === 'monk' ? { gale: { n } } : job === 'gunner' ? { load: n } : job === 'diviner' ? { rgn: { n: 3, hp: 6 }, dv_block: 1 } : job === 'banyo' ? { yogi: { pct: 15 } } : {};
+const fx = job === 'painter' ? { ink: { [uid]: { n: Math.max(1, n), t: 1, u: 1 } } } : {};
+const W = { monk: ['melee', '수련 철장갑'], gunner: ['ranged', '무쇠 화승총'], banyo: ['magic', '무쇠 곤봉'], diviner: ['magic', '맑은 수정 구슬'], painter: ['magic', '족제비 털 큰 붓'] }[job] || ['melee', '환도'];
+window.SNAP = { battle: { name: '먹그늘 늑대', level: 52, rank: 'normal', hp: 640, max_hp: 900, turn: 3, intent: 'strike', pfx, fx, log: ['먹그늘 늑대가 덤벼들었다.', '공격이 들어갔다.'], next_action_at: new Date(Date.now() - 5000).toISOString(), gap_ms: job === 'monk' ? 1000 - n * 100 : 1000, kind_name: '목령' }, weapon: { type: W[0], name: W[1] } };
+B.renderBattle(document.getElementById('box'), window.SNAP, () => {});
+window.ready = true;
+</script></body></html>

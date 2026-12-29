@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'assets' / 'js' / 'gamedata.js'
-JOB_KEYS = ['artificer', 'scout', 'exorcist', 'medic', 'sealmaster', 'analyst', 'tamer', 'bloodknight', 'spearman', 'formation']
+JOB_KEYS = ['artificer', 'scout', 'exorcist', 'medic', 'sealmaster', 'analyst', 'tamer', 'bloodknight', 'spearman', 'formation', 'banyo', 'monk', 'diviner', 'gunner', 'painter']
 FACTION_KEYS = ['night_office', 'red_moon_cult', 'black_lotus', 'north_league',
                 'river_alliance', 'southern_remnant', 'mandate_court']
 HOSTILE_AT = -40  # world_faction_stance: base −40 이하 = 적대
@@ -85,6 +85,7 @@ def build(dsn):
     d['idle'] = q(dsn, "select world_idle_rules()")
     d['jobChange'] = q(dsn, "select world_job_change_rules()")
     d['spear'] = q(dsn, "select world_spear_rules()")
+    d['jobDevice'] = q(dsn, "select case when to_regprocedure('public.world_job_device_rules()') is null then null else public.world_job_device_rules() end")
     d['presence'] = q(dsn, "select world_presence_rules()")
     d['jobSkillCost'] = q(dsn, f"select json_object_agg(j, world_job_skill_cost(j)) from unnest({jarr(JOB_KEYS)}) j")
     d['gearSet'] = q(dsn, "select world_gear_set_rules()")
