@@ -47,6 +47,7 @@ exec(open(__file__.replace('data.py', 'art8.py')).read())
 exec(open(__file__.replace('data.py', 'art9.py')).read())
 exec(open(__file__.replace('data.py', 'art10.py')).read())
 exec(open(__file__.replace('data.py', 'art11.py')).read())
+exec(open(__file__.replace('data.py', 'art12.py')).read())
 
 EFFECTS = {
     'poop': {'pal': {'b': '#7a4e2a', 'd': '#5a3519', 'h': '#a8744a'}, 'rows': '''
