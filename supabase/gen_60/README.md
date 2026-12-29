@@ -12,6 +12,7 @@ prep_list §1-1·§1-12·§1-13을 한 것. 모든 값은 draft60/regions.md·lv
 | world/ref/hanul_fish.json · meisho_phase.json · region_vocab.json | 운영에서 읽은 건넛누리 어종(등급·시간대)·명소 시간대·지역 종류/테마 값 |
 | epi/meta.py | 뒷이야기 60편 표(id·받는 곳·cat 「뒷이야기·<곳>」·앞 퀘스트·동행인, Lv60·경험치 0·보상 3.1.0 그대로 400전 + 낙성 떡 셋, 정렬 2100~) |
 | epi/gen.py | scripts_60/v7/epi/*.md(대본은 안 고침)를 읽어 편·장면·대사·할 일을 파싱하고 검사: meta와 머리 줄이 같은지·cat·앞 퀘스트·장면 1·2·3(받기·보고·보고)·장면 1·2에 할 일·장면 3에 할 일 없음·말하는 이·장소·물품·제작법·채집터 재료·안전지대 할 일·낚시터·만들기↔넘기기 짝·경험치 0·연담/세력 갈래 표식(engine_lines.md 키 rg·kin·fac) 읽기와 겹침. `--json`이면 out/epi60.json |
+| jobs/ (skills_data60.py·weapons60.py·gen.py·ref/) | 새 직업 다섯 표(기술 계열·협동 기술·60단계 고유 열다섯·무기 110) — 자세한 것은 jobs/README.md, 검사 오류 0 |
 | epi/ref_epi.json · dump_ref.py | 대본이 쓰는 이름만 운영에서 뽑은 사전(지역 정보·물품·제작법·인물 줄임 이름·채집터 둘). 온전한 사전은 복제 DB에서 `python3 dump_ref.py <db>`로 다시(줄임 이름이 겹치면 첫 키를 고르므로 고분·복례·함박은 손으로 고친 것을 다시 맞출 것) |
 
 실행: `python3 supabase/gen_60/world/gen.py` · `python3 supabase/gen_60/world/land60.py`(열림·이웃 표) · `python3 supabase/gen_60/epi/gen.py`.
