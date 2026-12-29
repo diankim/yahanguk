@@ -202,8 +202,20 @@ export const ammoWarn = a => { if (a && !(Number(a.n) > 0)) weakNote('ammo'); };
 export const vitHtml = (label, v, kind, low = false) => `<div class="raid-vit ${kind} ${low ? 'low' : ''}"><span>${esc(label)}</span><i class="bar"><i style="width:${Math.max(0, Math.min(100, Number(v) || 0))}%"></i><b>${fmt.num(v ?? 0)}</b></i></div>`;
 
 const coopDur = k => Number(k.cdDur) || (Number(GD.coop?.find(x => x.id === k.id)?.cd) || 0) * 1000;
-export const coopBtn = (k, data = '') => `<button type="button" class="coop-btn ${!k.unlocked ? 'locked' : ''} ${k.on ? 'on' : ''}" ${data} ${k.why ? 'data-lock="1" disabled' : ''} ${k.cdEnd > Date.now() && coopDur(k) > 0 ? `data-cd-end="${Math.round(k.cdEnd)}" data-cd-dur="${coopDur(k)}"` : ''} title="${esc(k.desc || '')}">
-  <b>${icon(SKILL_ICON[k.id] || 'spark', 13)}<span class="cb-n">${esc(k.name)}</span></b><small>${esc(k.why || `${spOf()[0]} ${k.cost}`)}${k.target === 'ally' ? ' · 동료' : k.target === 'all' ? ' · 모두' : k.target === 'boss' ? ' · 요괴' : ''}</small></button>`;
+const coopTgt = k => k.target === 'ally' ? ' · 동료' : k.target === 'all' ? ' · 모두' : k.target === 'boss' ? ' · 요괴' : '';
+export const coopBtn = (k, data = '') => `<button type="button" class="coop-btn ${!k.unlocked ? 'locked' : ''} ${k.on ? 'on' : ''}" ${data} ${k.why ? 'data-lock="1" disabled' : ''} ${k.cdEnd > Date.now() && coopDur(k) > 0 ? `data-cd-end="${Math.round(k.cdEnd)}" data-cd-dur="${coopDur(k)}"` : ''} ${k.cdLock ? `data-cd-lock="1" data-cd-after="${esc(k.after || '')}"${k.cdShort ? ' data-cd-short="1"' : ''}` : ''} title="${esc(k.desc || '')}">
+  <b>${icon(SKILL_ICON[k.id] || 'spark', 13)}<span class="cb-n">${esc(k.name)}</span></b><small><span class="cb-why">${esc(k.why || `${spOf()[0]} ${k.cost}`)}</span>${coopTgt(k)}</small></button>`;
+function cdUnlock(b, now) {
+  const end = Number(b.dataset.cdEnd) || 0, why = b.querySelector('.cb-why');
+  if (end > now) { const t = `${Math.ceil((end - now) / 1000)}초`; if (why && why.textContent !== t) why.textContent = t; return; }
+  const after = b.dataset.cdAfter || '';
+  const short = b.dataset.cdShort;
+  delete b.dataset.cdLock; delete b.dataset.cdEnd; delete b.dataset.cdDur; delete b.dataset.cdAfter; delete b.dataset.cdShort;
+  if (why) why.textContent = after || why.textContent;
+  if (short) return;
+  delete b.dataset.lock;
+  if (!(gapSel && gapUntil > now && b.matches(gapSel)) && !b.closest('.raid-wrap')?.querySelector('#raid-out:not([hidden])')) b.disabled = false;
+}
 
 export const isSpItem = k => { const f = catItem(baseOf(k))?.fx; return !!f && f.sp > 0 && !(f.hp > 0) && !(f.mn > 0); };
 export const battleItems = () => (catalogList() || []).filter(i => !isHq(i.id) && i.fx && (i.fx.hp > 0 || i.fx.mn > 0 || i.fx.sp > 0)).map(i => i.id);
@@ -262,6 +274,7 @@ function sweepStep() {
   for (const r of roots) {
     for (const b of $$(`[data-cd-end], .cd-sweep${gapSel ? `, ${gapSel}` : ''}`, r)) {
       if (b.classList.contains('hb-cell')) continue;
+      if (b.dataset.cdLock) { cdUnlock(b, now); if (b.dataset.cdLock) more = true; }
       const p = sweepP(b, now); sweepSet(b, p); if (p > 0) more = true;
     }
     for (const c of $$('.hb-cell', r)) { const p = c._real?.isConnected ? sweepP(c._real, now) : 0; sweepSet(c, p); if (p > 0) more = true; }

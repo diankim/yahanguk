@@ -298,7 +298,7 @@ function coopEnd(k) {
   return coopEnds[k.id];
 }
 function coopButtons(me) {
-  return (me.coop || []).map(k => coopBtn({ ...k, cdEnd: coopEnd(k), why: !k.unlocked ? `전투 숙련 ${k.rank}단계` : k.cd > 0 ? `${k.cd}초` : (me.sp || 0) < k.cost ? `${spOf()[0]} ${k.cost}` : '' },
+  return (me.coop || []).map(k => coopBtn({ ...k, cdEnd: coopEnd(k), cdLock: k.unlocked && k.cd > 0 && coopEnd(k) > Date.now(), after: `${spOf()[0]} ${k.cost}`, cdShort: (me.sp || 0) < k.cost, why: !k.unlocked ? `전투 숙련 ${k.rank}단계` : k.cd > 0 ? `${k.cd}초` : (me.sp || 0) < k.cost ? `${spOf()[0]} ${k.cost}` : '' },
     `data-act="coop" data-skill="${esc(k.id)}" data-tgt="${esc(k.target)}"`)).join('');
 }
 function patchActions(me, members) {
