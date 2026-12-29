@@ -318,10 +318,6 @@ end $d$;""")
         fish.append(dict(fish_id=f['id'], fish_name=f['name'], habitat=f['hab'], rarity=f['rar'], min_level=f['lv'], phase=f['phase'], weather=f['weather'],
                          size_min=f['size'][0], size_max=f['size'][1], description=f['desc'], sort=9000 + i, grounds=[f['ground']] if named else [],
                          bait_for=[D.NAMED['id']] if f.get('bait') else [], named=named))
-    bulk('world_fish_species', fish, [('fish_id', 'text'), ('fish_name', 'text'), ('habitat', 'text'), ('rarity', 'text'), ('min_level', 'int'), ('phase', 'text'), ('weather', 'text'),
-         ('size_min', 'numeric'), ('size_max', 'numeric'), ('description', 'text'), ('sort', 'int'), ('active', 'boolean'), ('grounds', 'jsonb'), ('bait_for', 'jsonb'), ('named', 'boolean'), ('realm', 'text')],
-         'fish_id', ['fish_name', 'habitat', 'rarity', 'min_level', 'phase', 'weather', 'description', 'grounds', 'bait_for', 'named', 'realm'],
-         {'grounds': TA('grounds'), 'bait_for': TA('bait_for'), 'active': 'true', 'realm': f"'{D.REALM}'"})
     tier = {'common': 1, 'uncommon': 2, 'rare': 3, 'epic': 4, 'legendary': 4}
     price = {'common': 40, 'uncommon': 90, 'rare': 180, 'epic': 320, 'legendary': 520}
     items = [dict(item_id=f['id'], item_name=f['name'], category='material', tier=tier[f['rar']], description=f['desc'], stackable=True, required_stats={}, minimum_level=1,
@@ -334,6 +330,10 @@ end $d$;""")
     bulk('world_item_catalog', items, [('item_id', 'text'), ('item_name', 'text'), ('category', 'text'), ('tier', 'int'), ('description', 'text'), ('stackable', 'boolean'), ('required_stats', 'jsonb'),
          ('minimum_level', 'int'), ('rarity', 'text'), ('acquisition_difficulty', 'int'), ('drop_rate_modifier', 'numeric'), ('equipment_traits', 'jsonb'), ('tradeable', 'boolean'),
          ('reference_price', 'bigint'), ('stack_size', 'int')], 'item_id', ['item_name', 'tier', 'description', 'reference_price', 'equipment_traits'])
+    bulk('world_fish_species', fish, [('fish_id', 'text'), ('fish_name', 'text'), ('habitat', 'text'), ('rarity', 'text'), ('min_level', 'int'), ('phase', 'text'), ('weather', 'text'),
+         ('size_min', 'numeric'), ('size_max', 'numeric'), ('description', 'text'), ('sort', 'int'), ('active', 'boolean'), ('grounds', 'jsonb'), ('bait_for', 'jsonb'), ('named', 'boolean'), ('realm', 'text')],
+         'fish_id', ['fish_name', 'habitat', 'rarity', 'min_level', 'phase', 'weather', 'description', 'grounds', 'bait_for', 'named', 'realm'],
+         {'grounds': TA('grounds'), 'bait_for': TA('bait_for'), 'active': 'true', 'realm': f"'{D.REALM}'"})
     alt = [dict(fish=f['id'], base=f['recipe'][0], old=f['recipe'][1], lv=f['lv']) for f in D.FISH]
     w(f"""insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description,
   minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)

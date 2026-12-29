@@ -43,7 +43,7 @@ prep_list §1-7 · §2-2~8을 한 것. 12/29 「6.0 남은 정할 것 모음」 
 2. 비무 kind: 시안의 반요 `shield`는 엔진에 없는 갈래라 `heal`(heal 0.16)로. 무도승 burst 1.8 · 점술사 heal 0.22 · 화승 pierce 1.8 · 도화가 burst 2.0.
 3. 협동 기술 종류: 있는 종류로 못 적는 것을 새 종류로 — `regen`·`regen_all`(점술사 지속 회복)·`gale`(무도승 질풍 겹·겹 지킴·유지 셈)·`load`(화승 장전·몰아 쏘기)·`ink`(도화가 번짐 겹·묻히기·터뜨리기). 새 칸: sp·sp_pct·block·regen·x·release·stack·hold·keep_x·load·spread·burst. 깨친 판 배수가 붙는 칸 AWAKE.scale에 release·load·keep_x·burst를 더함(소수 칸은 소수 둘째 자리까지).
 4. 새 효과 키 열셋(NEW_FX): sp_drink_pct·sp_drink_cap·yogi_hit_pct·yogi_guard_pct·presence·evasion_pct·gale_hit_pct·gale_keep·load_mul·load_max·charge_break_pct·ink_burst_pct·ink_dot_pct — 기술 passive에서 읽게 world_combat_stats·장치 자리에 한 줄씩.
-5. 갈무리 55 이름(요린불파·권심일여·성명통달·화승통달·묵화통신)과 60단계 고유 이름 열다섯(금강불괴·천리일성·팔괘일통·무영난무·파사현정·회춘대성·일심동체·불사혈·여명돌파·구궁대진 / 반요 대현신·팔방귀일·대길천명·천둥 일제·일필통천 — 팔방귀일은 깨친 「팔방 질풍」, 일필통천은 깨친 「묵운」).
+5. 갈무리 55 이름(요린불파·권심일여·성명통달·화승통달·묵화통신)과 60단계 고유 이름 열다섯(금강불괴·천리일성·팔괘일통·무영난무·파사멸마(가안 — 5.0 퇴마술 55 「파사현정」과 겹쳐 바꿈)·회춘대성·일심동행(가안 — 조련 55 「일심동체」와 겹침)·불사혈·여명돌파·구궁대진 / 반요 대현신·팔방귀일·대길천명·천둥 일제·일필통천 — 팔방귀일은 깨친 「팔방 질풍」, 일필통천은 깨친 「묵운」).
 6. 무기 이름 110(NAMES — 단계마다 그 단계 땅 결), 제작 분야(곤봉·쌍철퇴 단조 / 철장갑 단조·쌍절곤 목공 / 수정 구슬 법구·엽전 꾸러미 단조 / 화승총 목공·단총 단조 / 큰 붓 목공·화첩 직조), 1~10단계 제작법·떨굼은 같은 역할 기존 직업의 같은 단계·같은 갈래 무기를 그대로 빌림(재료가 같음), 11단계 재료 MATS11. 운영 world_item_catalog 무기 이름과 겹치지 않음(12/29 SELECT 확인 — 「족자」는 가구 이름에 많아 피함, 「철퇴」는 호위 무사 갈래라 피함).
 7. 원정 기술 줄(택일·숙달 45의 atk·guard·win·heal·글) — 3.4.0 같은 단계 값에 맞춤.
 8. 시작 장비(반요 a1_iron·m1_ward / 무도승 padded_coat·s1_road / 점술사 a1_robe·m1_purify / 화승 a1_light·s1_road / 도화가 a1_robe·m1_purify)·시작 물품.

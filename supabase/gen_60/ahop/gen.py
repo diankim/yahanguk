@@ -152,7 +152,7 @@ begin
       if not exists (select 1 from public.world_crafting_recipes r where r.output_item = id) then bad := bad || ('제작법 없음: ' || id); end if;
     end loop;
     for id in select jsonb_array_elements_text(s -> 'gather') loop
-      if not exists (select 1 from public.world_gathering_spots g where g.loot_items ? id) and not exists (select 1 from public.world_crafting_recipes r where r.output_item = id) then bad := bad || ('얻는 곳 없음: ' || id); end if;
+      if not exists (select 1 from public.world_gathering_spots g where id = any(g.loot_items)) and not exists (select 1 from public.world_crafting_recipes r where r.output_item = id) then bad := bad || ('얻는 곳 없음: ' || id); end if;
     end loop;
     ids := ids || array(select jsonb_array_elements_text(s -> 'craft')) || array(select jsonb_array_elements_text(s -> 'gather'));
   end loop;

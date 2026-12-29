@@ -31,7 +31,7 @@ T60 = {
     'sealing': '천봉', 'medicine': '대의', 'formation': '구궁', 'analysis': '꿰뚫음', 'guarding': '철옹', 'first_aid': '살림',
     'foraging': '산천 대가', 'mining': '광맥 대가', 'fishing': '물길 대가', 'tracking': '길눈 대가', 'smithing': '쇠의 숨',
     'carpentry': '결의 숨', 'artifice': '신묘', 'wardcraft': '부적의 숨', 'weaving': '올의 숨', 'leatherwork': '가죽의 숨',
-    'alchemy': '금단', 'cooking': '손맛',
+    'alchemy': '약의 숨', 'cooking': '맛의 숨',
     'yogicraft': '요기 갈무리', 'fistcraft': '권의 숨', 'astrology': '별의 숨', 'gunnery': '화약 갈무리', 'paintcraft': '먹의 숨',
 }
 T60_DESC = '갈무리 둘째 · 앞서 익힌 기본 기술의 효과가 모두 10% 강해집니다.'

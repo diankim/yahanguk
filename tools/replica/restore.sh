@@ -16,4 +16,5 @@ $P -d $DB -v ON_ERROR_STOP=1 -f $OUT/50_data.sql
 $P -d $DB -v ON_ERROR_STOP=1 -f $OUT/60_rls.sql
 $P -d $DB -v ON_ERROR_STOP=0 -f $OUT/70_grants.sql 2>&1 | grep ERROR || true
 $P -d $DB -v ON_ERROR_STOP=1 -f $OUT/80_triggers.sql
+$P -d $DB -v ON_ERROR_STOP=1 -f $HERE/seqfix.sql
 $P -d $DB -c "alter database $DB set search_path = \"\$user\", public, extensions" -c "analyze"

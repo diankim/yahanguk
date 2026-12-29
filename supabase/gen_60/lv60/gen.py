@@ -265,16 +265,16 @@ insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, o
 select 'r_' || x.item_id, x.item_name || ' 만들기', x.item_id, 2, x.recipe, 1, null, x.item_name || '을(를) 만든다.', {D.NAMED_GOODS_LV}, 4, 0, null, 1, x.field
   from jsonb_to_recordset({J([dict(item_id=g['item_id'], item_name=g['item_name'], recipe=g['recipe'], field=g['field']) for g in goods])}) as x(item_id text, item_name text, recipe jsonb, field text)
 on conflict (recipe_id) do nothing;""")
-w(f"""insert into public.world_fish_species(fish_id, fish_name, habitat, rarity, min_level, phase, weather, size_min, size_max, description, sort, active, grounds, bait_for, named)
-select x.fish_id, x.fish_name, x.habitat, 'legendary', x.min_level, x.phase, x.weather, x.size_min, x.size_max, '이름을 지킨 물고기, 명어(名魚). ' || x.description,
-       (select coalesce(max(sort), 0) from public.world_fish_species) + x.n, true, array[x.ground], '{{}}'::text[], true
-  from jsonb_to_recordset({J(fish_rows)}) as x(fish_id text, fish_name text, habitat text, min_level int, phase text, weather text, size_min numeric, size_max numeric, description text, ground text, n int)
-on conflict (fish_id) do nothing;
-insert into public.world_item_catalog(item_id, item_name, category, tier, description, stackable, required_stats, minimum_level, rarity, acquisition_difficulty, drop_rate_modifier,
+w(f"""insert into public.world_item_catalog(item_id, item_name, category, tier, description, stackable, required_stats, minimum_level, rarity, acquisition_difficulty, drop_rate_modifier,
   equipment_traits, tradeable, reference_price, stack_size)
 select x.fish_id, x.fish_name, 'material', 5, '이름을 지킨 물고기, 명어(名魚). ' || x.description, true, '{{}}', 1, 'legendary', 5, 1, '{{}}', true, {D.NAMED_PRICE}, 1
   from jsonb_to_recordset({J(fish_rows)}) as x(fish_id text, fish_name text, description text)
 on conflict (item_id) do nothing;
+insert into public.world_fish_species(fish_id, fish_name, habitat, rarity, min_level, phase, weather, size_min, size_max, description, sort, active, grounds, bait_for, named)
+select x.fish_id, x.fish_name, x.habitat, 'legendary', x.min_level, x.phase, x.weather, x.size_min, x.size_max, '이름을 지킨 물고기, 명어(名魚). ' || x.description,
+       (select coalesce(max(sort), 0) from public.world_fish_species) + x.n, true, array[x.ground], '{{}}'::text[], true
+  from jsonb_to_recordset({J(fish_rows)}) as x(fish_id text, fish_name text, habitat text, min_level int, phase text, weather text, size_min numeric, size_max numeric, description text, ground text, n int)
+on conflict (fish_id) do nothing;
 update public.world_fish_species s set bait_for = array(select distinct unnest(s.bait_for || array(select jsonb_array_elements_text({J(baits)} -> s.fish_id))) order by 1)
  where s.fish_id in (select jsonb_object_keys({J(baits)}));
 do $c$ begin

@@ -352,8 +352,8 @@ select x.status_key, x.status_name, x.polarity, x.description, x.duration_minute
 on conflict (status_key) do update set status_name = excluded.status_name, polarity = excluded.polarity, duration_minutes = excluded.duration_minutes, effects = excluded.effects;""")
     rows = [dict(skill_id=v['coop']['id'], job_key='isle:' + k, skill_name=v['coop']['name'], description=v['coop']['desc'], target=v['coop']['target'],
                  effect=v['coop']['effect'], cost=v['coop']['cost'], cooldown_s=v['coop']['cd'], sort=900 + i) for i, (k, v) in enumerate(I.JOBS.items())]
-    out.append(f"""insert into public.world_coop_skills(skill_id, job_key, unlock_rank, skill_name, description, target, effect, cost, cooldown_s, sort)
-select x.skill_id, x.job_key, 0, x.skill_name, x.description, x.target, x.effect, x.cost, x.cooldown_s, x.sort
+    out.append(f"""insert into public.world_coop_skills(skill_id, job_key, unlock_rank, skill_name, description, target, effect, cost, cooldown_s, sort, exp_text)
+select x.skill_id, x.job_key, 0, x.skill_name, x.description, x.target, x.effect, x.cost, x.cooldown_s, x.sort, ''
   from jsonb_to_recordset({J(rows)}) as x(skill_id text, job_key text, skill_name text, description text, target text, effect jsonb, cost int, cooldown_s int, sort int)
 on conflict (skill_id) do update set skill_name = excluded.skill_name, description = excluded.description, target = excluded.target, effect = excluded.effect, cost = excluded.cost, cooldown_s = excluded.cooldown_s;""")
     out.append(K.titles_sql(I.TITLES, '쌍둥이섬', 2300))
