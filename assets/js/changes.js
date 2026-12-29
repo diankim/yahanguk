@@ -59,5 +59,5 @@ export const SFX_ACTS = [
 export const TASK_ACTS = { gw: /gw_/, mj: /gw_/, gg: /gw_/, by: /gw_/, dh: /gw_/, du: /gw_/, cx: /gw_/, sg: /gw_/, win: /battle_action|raid_|pfight_|gw_|expedition_complete/, gather: /field_gather|meisho_dig|expedition_complete/, craft: /craft/, fish: /^world_fish(_at)?$/,
   clue: /field_search/, search: /field_search/, rest: /field_rest/, idle: /claim_idle/, travel: /travel/, expedition: /expedition/, sell: /shop_sell|market/, trade: /token_trade|trade_(direct|offer)|market|ucomm/, raid: /raid_/,
   hfeast: /^world_hfeast_give$/, tradesale: /^world_trade_(sell|view|status)$/, lantern: /^world_lantern_(send|reply)$/,
-  beast: /^world_beast_act$/, masil: /^world_pet_masil(_gift|_take)?$/, well: /^world_well_act$/, village: /^world_village_(give|act)$/ };
+  beast: /^world_beast_act$/, masil: /^world_pet_masil(_gift|_take)?$/, well: /^world_well_act$/, village: /^world_village_(give|act)$/, project: /^world_project_give(_merit)?$/, realmreq: /^world_realm_bond_/ };
 export const hit = (key, name) => CHANGES[key].test(name || '');
