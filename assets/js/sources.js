@@ -5,7 +5,8 @@ export const SRC_KINDS = [['gather', '채집'], ['meisho', '명소'], ['sites', 
 const srcCache = new Map();
 let distKey = '', distP = null;
 const distNow = () => { const key = `${store.character?.location || ''}|${store.character?.level || 0}`; if (key !== distKey || !distP) { distKey = key; distP = rpc('world_region_dist_me').then(r => r?.d || {}).catch(() => { distP = null; return {}; }); } return distP; };
-const plainOf = id => { if (!srcCache.has(id)) srcCache.set(id, rpc('world_item_sources_plain', { p_item: id }).catch(e => { srcCache.delete(id); throw e; })); return srcCache.get(id); };
+let spotGen = 0;
+const plainOf = (id, spots) => { const c = srcCache.get(id); if (c && !(spots && c.g < spotGen)) return c.p; const p = rpc('world_item_sources_plain', { p_item: id }).catch(e => { if (srcCache.get(id)?.p === p) srcCache.delete(id); throw e; }); srcCache.set(id, { p, g: spotGen }); return p; };
 const withNear = (s, d) => {
   if (!s) return s;
   const out = { ...s, near: {} };
@@ -18,9 +19,9 @@ const withNear = (s, d) => {
   out.spots = (s.spots || []).map((g, i) => [g, i]).sort((a, b) => w(a[0].r) - w(b[0].r) || a[1] - b[1]).map(([g]) => g).slice(0, 10);
   return out;
 };
-export const itemSources = id => Promise.all([plainOf(id), distNow()]).then(([s, d]) => withNear(s, d));
+export const itemSources = (id, { spots = true } = {}) => Promise.all([plainOf(id, spots), distNow()]).then(([s, d]) => withNear(s, d));
 export const itemSourcesAll = itemSources;
-export const dropSources = () => { srcCache.clear(); };
+export const dropSources = () => { spotGen++; };
 const nowCache = new Map();
 export function shopNow(id) {
   const c = nowCache.get(id); if (c && Date.now() < c.until) return c.p;

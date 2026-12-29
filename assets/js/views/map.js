@@ -69,8 +69,8 @@ async function draw(soft = false) {
 async function drawWorld(body, soft) {
   [mapData, mountData, partyData, zones] = await Promise.all([
     load('world_map_snapshot', undefined, { maxAge: 30000 }),
-    load('world_mount_snapshot', undefined, { maxAge: 60000 }).catch(() => null),
-    load('world_party_overview', undefined, { maxAge: 5000 }).catch(() => null),
+    load('world_mount_snapshot', undefined, { maxAge: 600000 }).catch(() => null),
+    load('world_party_overview', undefined, { maxAge: 30000 }).catch(() => null),
     safeZones().catch(() => new Map()),
   ]);
   const here = currentRegion(mapData);
@@ -465,7 +465,7 @@ function routeEstimate(route) {
   const mr = MOUNT_REALM.of(m), rideHop = (a, b) => !!m && MOUNT_REALM.terr(mountData, a.territory_id) === mr && MOUNT_REALM.terr(mountData, b.territory_id) === mr;
   let rides = 0; for (let i = 1; i < route.length; i++) if (rideHop(route[i - 1], route[i])) rides++;
   const need = m && !m.fare_free && !m.river_free ? (Number(m.fare_tokens) || 0) * rides : 0;
-  const have = Number(mountData?.mount_tokens ?? store.character?.mount_tokens) || 0;
+  const have = Number(store.character?.mount_tokens ?? mountData?.mount_tokens) || 0;
   const walk = need > have;
   const total = speed => { let s = 0; for (let i = 1; i < route.length; i++) s += hopSeconds(route[i - 1], route[i], rideHop(route[i - 1], route[i]) ? speed : 1); return route.length > 2 ? Math.round(s * 0.9) : s; };
   const rideSecs = total((Number(m?.speed_multiplier) || 1) * (Number(m?.river_speed) || 1));
@@ -664,7 +664,7 @@ async function drawTravel(body) {
     </div>
     <div class="mt-bar"><p class="muted small">지금 선 땅: <b>${esc(MOUNT_REALM.name(mounts, MOUNT_REALM.here(mounts)))}</b> · 이 땅의 탈것만 탈 수 있습니다.${helpQ(MOUNT_REALM.tip, '땅마다 탈것')}</p>${mrBar.html}</div>
     ${mountFold('mt-now', '지금 탈것', now ? now.mount_name : '걸어서', `${now ? `<div class="mount-grid">${mountCard(now, false)}</div>` : `<p class="hint">${icon('route', 14)} 지금은 탈것 없이 <b>걸어 다닙니다</b>(속도 ×1, 노정패 운임 없음). 아래 가진 탈것에서 고르면 다시 탑니다.</p>`}
-      ${helpLine(`노정패 ${fmt.num(mounts?.mount_tokens)} / ${fmt.num(TOKEN_CAP)}개 · 탈것은 지나는 구간마다 운임만큼 노정패를 씁니다. 모자라면 탈것에서 내려 걸어갑니다(운임 없음). 노정패는 토벌 승리·탐색·채집(가끔)·이야기·의뢰·원정 귀환으로 얻습니다. ${TOKEN_TIP}`, '노정패 안내', `노정패 ${fmt.num(mounts?.mount_tokens)} / ${fmt.num(TOKEN_CAP)}개`)}`, { first: true })}
+      ${helpLine(`노정패 ${fmt.num(store.character?.mount_tokens ?? mounts?.mount_tokens)} / ${fmt.num(TOKEN_CAP)}개 · 탈것은 지나는 구간마다 운임만큼 노정패를 씁니다. 모자라면 탈것에서 내려 걸어갑니다(운임 없음). 노정패는 토벌 승리·탐색·채집(가끔)·이야기·의뢰·원정 귀환으로 얻습니다. ${TOKEN_TIP}`, '노정패 안내', `노정패 ${fmt.num(store.character?.mount_tokens ?? mounts?.mount_tokens)} / ${fmt.num(TOKEN_CAP)}개`)}`, { first: true })}
     ${mountFold('mt-own', '가진 탈것', mountRealmSum(mounts, spare), spare.length ? `<div class="mount-grid">${spare.map(m => mountCard(m)).join('')}</div>` : empty('다른 탈것이 없습니다.'))}
     ${mountFold('mt-get', '얻을 수 있는 탈것', mountRealmSum(mounts, others), others.length ? `<ul class="spot-list">${others.map(m => `<li ${mountRow(m)}${MOUNT_REALM.ok(mounts, m) ? '' : ' class="realm-off"'}><div><b>${esc(m.mount_name)}</b>
         <small>${esc(MOUNT_REALM.only(mounts, m))} · ${m.acquire_method === 'event' ? (m.tier === '권역' ? '권역 인연 비고에서 인연 표로' : '특별한 사건으로만 얻을 수 있습니다') : m.acquire_method === 'faction' ? `${esc(MAJOR_FACTIONS[m.unlock_faction]?.name || '세력')} 비고에서 공훈으로` : `${esc(m.unlock_region_name || '안전지대')} 마구간 · ${fmt.jeon(m.price)}`} · 속도 ×${m.speed_multiplier} · 정원 ${m.passenger_capacity}</small></div>

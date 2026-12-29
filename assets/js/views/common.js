@@ -106,11 +106,20 @@ export function seed(name, d, args) { const key = name + JSON.stringify(args ?? 
 export function invalidate(prefix) { for (const k of [...cacheAt.keys()]) if (!prefix || k.startsWith(prefix)) cacheAt.delete(k); }
 const invSigOf = c => c ? JSON.stringify([c.inventory, c.level, c.location, c.crafting_rank, c.gathering_rank, c.crafting_profession, c.gathering_profession]) : '';
 let invSig = '';
+function fishLocal(name, d) {
+  const f = store.snaps['world_fish_spotnull'], inv = store.character?.inventory || {};
+  if (!/^world_fish(_at)?$/.test(name) || !f || !d?.ok || d.first || !Array.isArray(f.recent) || !Array.isArray(f.grounds)) return false;
+  if (d.caught) { const was = (Number(inv[d.fish]) || 0) - (Number(d.qty) || 1); if (was <= 0 && !f.grounds.some(g => (g.baits || []).some(b => b.fish_id === d.fish))) return false; }
+  const grounds = f.grounds.map(g => ({ ...g, baits: (g.baits || []).map(b => ({ ...b, n: Number(inv[b.fish_id]) || 0 })).filter(b => b.n > 0) }));
+  const recent = [{ text: d.content, at: new Date().toISOString() }, ...f.recent].slice(0, 5);
+  seed('world_fish_spot', { ...f, grounds, recent, ready_at: d.ready_at || f.ready_at });
+  return true;
+}
 on('changed', ({ name = '', data, field } = {}) => {
   if (field === false && !hit('invQuiet', name)) invalidate('world_field_snapshot');
   const sig = invSigOf(store.character), moved = sig !== invSig; invSig = sig;
   if (!hit('invQuiet', name) && (moved || hit('invAlways', name)) && Date.now() - invFreshAt > 1500) invalidate('world_inventory_snapshot');
-  if (hit('fishSpot', name) || (store.snaps['world_fish_spotnull'] != null && hit('fishSpotNone', name))) invalidate('world_fish_spot');
+  if ((hit('fishSpot', name) || (store.snaps['world_fish_spotnull'] != null && hit('fishSpotNone', name))) && !fishLocal(name, data)) invalidate('world_fish_spot');
   if (hit('rest', name)) invalidate('world_rest_status');
   if (hit('idle', name)) invalidate('world_idle_activity_snapshot');
   if (hit('storage', name) && !(hit('storageIfUsed', name) && !Object.keys(data?.from_storage || {}).length)) invalidate('world_storage_snapshot');
@@ -128,7 +137,7 @@ on('changed', ({ name = '', data, field } = {}) => {
   if (hit('tradeRec', name)) invalidate('world_trade_record_view');
   if (hit('faction', name)) { invalidate('world_faction_snapshot'); invalidate('world_faction_mission_snapshot'); invalidate('world_faction_base_snapshot'); }
 });
-on('changed', ({ name, data }) => { if (hit('combat', name)) invalidate('world_combat_profile'); if (hit('skill', name)) invalidate('world_skill_snapshot'); if (hit('codex', name)) { invalidate('world_monster_codex_snapshot'); invalidate('world_gather_codex_snapshot'); } if (hit('roster', name)) { invalidate('world_region_roster'); invalidate('world_party_overview'); } if (hit('map', name)) invalidate('world_map_snapshot'); if (hit('survey', name) && (name !== 'world_field_search' || ['spot', 'meisho'].includes(data?.outcome))) dropSources(); });
+on('changed', ({ name, data }) => { if (hit('combat', name)) invalidate('world_combat_profile'); if (hit('skill', name)) invalidate('world_skill_snapshot'); if (hit('codex', name)) { invalidate('world_monster_codex_snapshot'); invalidate('world_gather_codex_snapshot'); } if (hit('roster', name)) { invalidate('world_region_roster'); invalidate('world_party_overview'); } if (hit('map', name)) invalidate('world_map_snapshot'); if (hit('journalView', name)) invalidate('world_story_board'); if (hit('survey', name) && (name !== 'world_field_search' || ['spot', 'meisho'].includes(data?.outcome))) dropSources(); });
 window.addEventListener('yahang:arrived', () => invalidate());
 window.addEventListener('yh-note', e => { const k = e.detail?.kind || ''; if (k === 'title') invalidate('world_title_snapshot'); if (k === 'cosmetic') { invalidate('world_title_snapshot'); invalidate('world_cosmetic_snapshot'); } });
 

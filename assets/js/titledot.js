@@ -41,8 +41,14 @@ export async function markTitlesSeen() {
 }
 export function mountTitleDot() {
   setTimeout(refreshTitleDot, 2500);
-  const soon = throttle(refreshTitleDot, 120000);
-  on('character', () => paintTitleDot());
-  on('changed', ev => { if (midBattle(ev)) return; if (hit('dots', ev?.name)) { setTimeout(refreshTitleDot, 300); return; } clearTimeout(timer); timer = setTimeout(soon, 1500); });
+  const soon = throttle(refreshTitleDot, 120000), slow = throttle(refreshTitleDot, 600000), rankSoon = throttle(refreshTitleDot, 30000);
+  let sig = null;
+  on('character', c => {
+    paintTitleDot();
+    const sp = c?.skill_progress || {}, now = c ? JSON.stringify([c.owner_id, c.level, c.job_key, Object.keys(sp).sort().map(k => sp[k]?.rank || 1)]) : null;
+    if (sig != null && now !== sig) { clearTimeout(timer); timer = setTimeout(rankSoon, 1500); }
+    sig = now;
+  });
+  on('changed', ev => { if (midBattle(ev)) return; if (hit('dots', ev?.name)) { setTimeout(refreshTitleDot, 300); return; } const f = (store.character?.level || 0) >= 50 && hit('realmBond', ev?.name) ? soon : slow; clearTimeout(timer); timer = setTimeout(f, 1500); });
   window.addEventListener('yh-note', e => { if (/title|cosmetic/.test(e.detail?.kind || '')) setTimeout(refreshTitleDot, 500); if (e.detail?.kind === 'faction_open') paintTitleDot(); if (e.detail?.kind === 'realm_bond') setTimeout(refreshTitleDot, 500); });
 }

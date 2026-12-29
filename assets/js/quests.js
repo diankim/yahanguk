@@ -46,7 +46,7 @@ async function fillSrc(root = document) {
     el.dataset.f = '1';
     const id = el.dataset.qSrc;
     try {
-      const s = await itemSources(id) || {};
+      const s = await itemSources(id, { spots: false }) || {};
       const places = sourcePlaces(s), total = sourceTotal(s);
       const sh = s.shop ? shopNowHtml(await shopNow(id).catch(() => null), t => `<small class="muted">${t}</small>`) : '';
       if (!el.isConnected) continue;

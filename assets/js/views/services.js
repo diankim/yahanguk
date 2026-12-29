@@ -779,7 +779,7 @@ export async function renderStable(box) {
     const here = (m.mounts || []).filter(x => x.at_stable && x.acquire_method !== 'faction');
     const c = store.character;
     const mine = (m.mounts || []).filter(x => x.owned);
-    let tokens = Number(m.mount_tokens || 0);
+    let tokens = Number(store.character?.mount_tokens ?? m.mount_tokens ?? 0);
     const trainLi = x => { const lv = Number(x.training || 0), cost = 20 * (lv + 1);
       return `<li data-mt="${esc(x.mount_id)}" ${x.equipped ? '' : mountRow(x)}><div><b>${mountFavBtn(m, x)}${esc(x.mount_name)}${x.equipped ? ' · 타는 중' : ''}</b><small>${esc(MOUNT_REALM.name(m, MOUNT_REALM.of(x)))} · 단련 ${lv}/5 · 이동 속도 +${lv * 4}%</small></div>
           <span class="btn-row">${mountLookBtn(looks, x)}${lv >= 5 ? chip('단련 완료', 'ok') : `<button class="btn small" data-here="탈것 단련" data-train="${esc(x.mount_id)}" ${tokens < cost ? 'disabled' : ''}>노정패 ${cost}개로 단련</button>`}</span></li>`; };

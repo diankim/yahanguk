@@ -20,13 +20,15 @@ export const TOKENS = {
 };
 export const tokenSvg = (k, size = 22) => `<svg class="ico token-ico" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${TOKENS[k]?.[2] || TOKENS.knot[2]}"/></svg>`;
 
-let snap = null, loading = null;
+let snap = null, loading = null, snapAt = 0;
 export const bond = () => snap?.bond || null;
 export const bondSnap = () => snap;
+window.addEventListener('yh-note', e => { if (/bond|kin|wedding|housing_merge/.test(e.detail?.kind || '')) snapAt = 0; });
 export async function loadBond(force) {
+  if (force === 'stale') force = Date.now() - snapAt > 300000;
   if (snap && !force) return snap;
   if (loading) return loading;
-  loading = rpc('world_bond_snapshot').then(s => { snap = s || {}; window.dispatchEvent(new CustomEvent('yh-bond', { detail: snap })); return snap; })
+  loading = rpc('world_bond_snapshot').then(s => { snap = s || {}; snapAt = Date.now(); window.dispatchEvent(new CustomEvent('yh-bond', { detail: snap })); return snap; })
     .catch(() => snap || {}).finally(() => { loading = null; });
   return loading;
 }

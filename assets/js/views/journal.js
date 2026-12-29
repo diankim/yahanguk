@@ -155,7 +155,7 @@ const ARCS = [['귀허도', '10장 「구중 봉연」을 마치면 열립니다
 const arcName = n => ARC_NAME[n] || n;
 const arcOf = q => fieldOf(q) === '외전' ? ((q.cat || '').split('·')[1] || '') : '';
 async function story(body, keep) {
-  const [b, j, map] = keep && lastStory ? lastStory : (lastStory = await Promise.all([load('world_story_board'), journal(), load('world_map_snapshot', undefined, { maxAge: 30000 })]));
+  const [b, j, map] = keep && lastStory ? lastStory : (lastStory = await Promise.all([load('world_story_board', undefined, { maxAge: 60000 }), journal(), load('world_map_snapshot', undefined, { maxAge: 30000 })]));
   const ext = (j?.quests || []).filter(q => q.kind === 'side' && arcOf(q));
   const arcs = [...ARCS.map(([n]) => n), ...new Set(ext.map(arcOf).filter(n => !ARCS.some(([a]) => a === n)))];
   if (arc === null) { const on = ext.filter(q => q.status === 'active').sort((x, y) => arcs.indexOf(arcOf(y)) - arcs.indexOf(arcOf(x)))[0]; arc = on && !(j?.quests || []).some(q => q.kind === 'main' && q.status === 'active') ? arcOf(on) : ''; }
