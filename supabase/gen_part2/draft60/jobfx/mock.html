@@ -77,14 +77,14 @@ h1 { font-size: 18px; margin: 0 0 4px; } .sub { color: var(--muted); font-size: 
 <div id="app"></div>
 <script>
 const JOBS = [
-  ['artificer', '호위 무사', '파갑참'], ['bloodknight', '혈기사', '피 갑주'], ['banyo', '반요 전사', '요기 삼키기'],
+  ['artificer', '호위 무사', '파갑참'], ['bloodknight', '혈기사', '피 갑주'], ['banyo', '반요 전사', '요기 토해 내기'],
   ['analyst', '암영 검객', '약점 간파'], ['spearman', '여명 창객', '관통 찌르기'], ['monk', '무도승', '연환권'],
-  ['medic', '의무관', '응급 처방'], ['formation', '진법가', '산가지 진'], ['diviner', '점술사', '괘 뽑기'],
+  ['medic', '의무관', '응급 처방'], ['formation', '진법가', '산가지 진'], ['diviner', '점술사', '점괘 뽑기'],
   ['scout', '월궁 사수', '급소 사격'], ['tamer', '조련사', '휘파람'], ['gunner', '화승 포수', '화승 일발'],
-  ['exorcist', '퇴마관', '퇴마진'], ['sealmaster', '봉인술사', '봉인술'], ['painter', '도화공', '그려 넣기'],
+  ['exorcist', '퇴마관', '퇴마진'], ['sealmaster', '봉인술사', '봉인술'], ['painter', '도화가', '발묵'],
 ];
 const CAP = 14;
-const SHOT = { scout: { atk: .3, skill: .5 }, monk: { atk: .3, skill: .55 }, gunner: { atk: .1, skill: .15 }, medic: { skill: .32 }, tamer: { skill: .38 }, exorcist: { atk: .62 } };
+const SHOT = { scout: { atk: .3, skill: .5 }, monk: { atk: .32, skill: .5 }, diviner: { atk: .62, skill: .5 }, painter: { atk: .45, skill: .35 }, banyo: { atk: .3, skill: .55 }, gunner: { atk: .1, skill: .15 }, medic: { skill: .32 }, tamer: { skill: .38 }, exorcist: { atk: .62 } };
 const R = Math.PI / 180, f1 = v => (+v).toFixed(1);
 const css = o => Object.entries(o).filter(([, v]) => v != null).map(([k, v]) => `${k}:${v}`).join(';');
 const sv = (x, y, cls, inner, st = {}) => `<svg class="jf ${cls}" viewBox="0 0 1 1" style="left:${f1(x)}px;top:${f1(y)}px;${css(st)}">${inner}</svg>`;
@@ -122,6 +122,8 @@ const G = {
   beast: () => '<path class="k" stroke-width="3" d="M-18 6 Q-20 -10 -12 -16 L-9 -8 Q0 -12 9 -8 L12 -16 Q20 -10 18 6 Q10 16 0 16 Q-10 16 -18 6 Z"/><path class="k" stroke-width="2.6" d="M-8 0 h4 M4 0 h4 M-4 9 Q0 12 4 9"/>',
   crack: () => '<path class="k" stroke-width="2" d="M0 0 L-6 -10 L-4 -18 M0 0 L9 -6 L16 -4 M0 0 L2 10 L-2 18"/>',
   muzzle: () => '<polygon class="f" points="0,-4 7,-12 9,-4 18,-9 15,-2 27,0 15,2 18,9 9,4 7,12 0,4"/><polygon class="palef" points="1,-2.5 13,0 1,2.5"/>',
+  coin: () => '<circle class="f" r="9"/><rect class="bg" x="-3" y="-3" width="6" height="6"/><circle class="k" r="9" stroke-width="1.4"/>',
+  wind: () => '<path class="k" stroke-width="2.6" d="M-22 -8 Q-4 -14 10 -8 Q18 -4 12 2 M-26 2 Q-6 -2 16 4 M-20 12 Q-2 8 8 14"/>',
   hole: () => '<circle class="bg" r="4"/><circle class="k" r="4" stroke-width="1.6"/><path class="k" stroke-width="1.6" d="M5 -5 L10 -9 M-5 5 L-9 10 M6 4 L10 6"/>',
 };
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -130,22 +132,25 @@ const JOB_FX = {
     skill: (c, a, b) => [{ p: 'line', x: b.x + 4, y: b.y - 56, dx: -8, dy: 110, w: 16, w2: 4, dl: 0, ms: 520 }, ...[-1, 1].map(s => ({ p: 'glyph', g: 'shard', x: b.x + s * 6, y: b.y, s: 1.8, anim: 'fly', dl: 160, ms: 380, v: {} })), { p: 'glyph', g: 'crack', x: b.x, y: b.y + 6, s: 1.6, anim: 'stamp', dl: 120, ms: 480 }, { p: 'star', x: b.x, y: b.y, r: 18, n: 6, dl: 110, ms: 300, cls: 'palef' }] },
   bloodknight: { atk: (c, a, b) => [{ p: 'line', x: b.x - 40, y: b.y - 42, dx: 80, dy: 80, w: 11, w2: 2.5, dl: 0, ms: 420 }, ...[0, 1, 2, 3].map(i => ({ p: 'dot', suck: true, x: b.x + rnd(-10, 10), y: b.y + rnd(-10, 10), r: 3, tx: a.x - b.x, ty: a.y - b.y, dl: 160 + i * 50, ms: 380, cls: 'f' }))],
     skill: (c, a, b) => [{ p: 'ring', x: a.x, y: a.y, r: 34, w: 5, dash: '10 5', ey: .85, dl: 0, ms: 600 }, { p: 'glyph', g: 'scale', x: a.x, y: a.y - 2, s: 1.1, anim: 'pulse', dl: 60, ms: 560 }, { p: 'line', x: b.x - 34, y: b.y - 34, dx: 68, dy: 68, w: 9, dl: 200, ms: 400 }] },
-  banyo: { atk: (c, a, b) => [{ p: 'path', x: b.x, y: b.y - 40, d: 'M-14 0 L0 28 L-2 34', w: 14, dl: 0, ms: 360 }, { p: 'glyph', g: 'crack', x: b.x - 2, y: b.y + 2, s: 1.7, dl: 110, ms: 420 }, ...[0, 1, 2].map(i => ({ p: 'dot', suck: true, sq: true, x: b.x + rnd(-14, 14), y: b.y + rnd(-6, 14), r: 4, tx: a.x - b.x, ty: a.y - b.y - 6, dl: 190 + i * 60, ms: 360, cls: 'f' }))],
-    skill: (c, a, b) => [...[-22, 0, 22].map((d, i) => ({ p: 'path', x: b.x, y: b.y + d * .6, d: `M0 0 Q${f1((a.x - b.x) / 2)} ${f1(d - 46)} ${f1(a.x - b.x)} ${f1(a.y - b.y - d * .6)}`, w: 5, dl: i * 70, ms: 620 })), { p: 'glyph', g: 'scale', x: a.x, y: a.y, s: 1.3, anim: 'pulse', dl: 260, ms: 440 }] },
+  banyo: { atk: (c, a, b) => [{ p: 'line', x: b.x - 4, y: b.y - 52, dx: 6, dy: 46, w: 16, w2: 4, dl: 0, ms: 300 }, { p: 'ring', x: b.x, y: b.y + 4, r: 22, w: 4, ey: .45, dl: 120, ms: 300 }, { p: 'glyph', g: 'crack', x: b.x - 2, y: b.y + 4, s: 1.7, dl: 120, ms: 420 }, ...[0, 1, 2].map(i => ({ p: 'dot', suck: true, sq: true, x: b.x + rnd(-14, 14), y: b.y + rnd(-6, 14), r: 4, tx: a.x - b.x, ty: a.y - b.y - 6, dl: 200 + i * 60, ms: 360, cls: 'f' }))],
+    skill: (c, a, b) => [{ p: 'glyph', g: 'scale', x: a.x, y: a.y, s: 1.3, anim: 'pulse', dl: 0, ms: 420 }, ...[-18, 0, 18].map((d, i) => ({ p: 'path', x: a.x + 10, y: a.y - 10 + d * .4, d: `M0 0 Q${f1((b.x - a.x) / 2)} ${f1(d - 40)} ${f1(b.x - a.x - 10)} ${f1(b.y - a.y + 10 - d * .4)}`, w: 6, dl: 120 + i * 60, ms: 420 })), { p: 'line', x: b.x - 4, y: b.y - 56, dx: 6, dy: 52, w: 18, w2: 5, dl: 300, ms: 300 }, { p: 'star', x: b.x, y: b.y, r: 22, n: 7, dl: 360, ms: 300 }, { p: 'glyph', g: 'crack', x: b.x, y: b.y + 6, s: 2, dl: 360, ms: 360 }] },
   analyst: { atk: (c, a, b) => [{ p: 'line', x: b.x - 26, y: b.y - 26, dx: 52, dy: 52, w: 4, w2: 1.2, dl: 0, ms: 300 }, { p: 'line', x: b.x + 26, y: b.y - 26, dx: -52, dy: 52, w: 4, w2: 1.2, dl: 70, ms: 300 }, { p: 'line', x: b.x - 30, y: b.y - 22, dx: 52, dy: 52, w: 2, cls: '', dl: 30, ms: 260, v: { opacity: .4 } }],
     skill: (c, a, b) => [...[[-16, -18], [14, -4], [-4, 16]].map(([dx, dy], i) => ({ p: 'glyph', g: 'mark', x: b.x + dx, y: b.y + dy, dl: i * 90, ms: 520 })), { p: 'line', x: b.x - 40, y: b.y + 20, dx: 80, dy: -40, w: 3, w2: 1, dl: 300, ms: 260 }] },
   spearman: { atk: (c, a, b) => { const L = 70 + c.n * 6, out = [{ p: 'line', x: b.x - L, y: b.y, dx: L + 6, dy: 0, w: 4, w2: 1.4, dl: 0, ms: 300 }, { p: 'star', x: b.x + 6, y: b.y, r: 9, n: 4, in: .3, dl: 90, ms: 280 }];
       for (let i = 0; i < Math.min(5, c.n); i++) out.push({ p: 'ring', x: b.x + 6, y: b.y, r: 10 + i * 5, w: 1.6, dl: 100 + i * 25, ms: 260 }); return out; },
     skill: (c, a, b) => [{ p: 'line', x: b.x - 90, y: b.y, dx: 170, dy: 0, w: 7, w2: 2, dl: 0, ms: 380 }, ...[0, 1, 2].map(i => ({ p: 'ring', x: b.x + 54, y: b.y, r: 14 + i * 9, w: 2, ey: 1.6, dl: 140 + i * 60, ms: 360 }))] },
-  monk: { atk: (c, a, b) => { const n = 2 + Math.floor(c.n / 2), pts = [[-14, -10], [12, 6], [-4, 16], [16, -16], [-18, 8]], out = [];
-      for (let i = 0; i < n; i++) { const [dx, dy] = pts[i]; out.push({ p: 'ring', x: b.x + dx, y: b.y + dy, r: 16, w: 3, dl: i * 80, ms: 260 }, { p: 'star', x: b.x + dx, y: b.y + dy, r: 8, n: 5, dl: i * 80, ms: 200, cls: 'palef' }); } return out; },
-    skill: (c, a, b) => { const out = []; [[-14, -8], [12, 4], [0, 0]].forEach(([dx, dy], i) => out.push({ p: 'ring', x: b.x + dx, y: b.y + dy, r: i === 2 ? 40 : 24, w: i === 2 ? 5 : 3.5, dl: i * 120, ms: 300 })); for (let i = 0; i < 8; i++) { const ag = i * 45 * R; out.push({ p: 'line', x: b.x + 18 * Math.cos(ag), y: b.y + 18 * Math.sin(ag), dx: 22 * Math.cos(ag), dy: 22 * Math.sin(ag), w: 3, dl: 260, ms: 280 }); } return out; } },
+  monk: { atk: (c, a, b) => { const out = [{ p: 'ring', x: b.x, y: b.y, r: 18, w: 3.4, dl: 60, ms: 260 }, { p: 'star', x: b.x, y: b.y, r: 9, n: 5, dl: 60, ms: 200, cls: 'palef' }];
+      for (let i = 0; i < 1 + c.n; i++) out.push({ p: 'line', x: b.x - 96 + i * 4, y: b.y - 20 + i * 8, dx: 72 - i * 4, dy: 0, w: 3, dl: i * 14, ms: 240 });
+      if (c.n >= 3) out.push({ p: 'arc', x: b.x - 10, y: b.y, r: 30, a0: 140, a1: 220, w: 3, dl: 0, ms: 220, v: { opacity: .45 } }, { p: 'arc', x: b.x - 22, y: b.y, r: 30, a0: 140, a1: 220, w: 2, dl: 30, ms: 220, v: { opacity: .3 } });
+      return out; },
+    skill: (c, a, b) => { const out = [{ p: 'glyph', g: 'wind', x: b.x - 40, y: b.y, s: 1.3, dl: 0, ms: 360 }]; for (let i = 0; i < 6; i++) out.push({ p: 'line', x: b.x - 110, y: b.y - 26 + i * 10, dx: 84, dy: 0, w: 3, dl: i * 16, ms: 280 });
+      out.push({ p: 'ring', x: b.x, y: b.y, r: 34, w: 5, dl: 200, ms: 300 }, { p: 'star', x: b.x, y: b.y, r: 16, n: 6, dl: 200, ms: 260, cls: 'palef' }, { p: 'ring', x: b.x + 10, y: b.y - 6, r: 18, w: 3, dl: 320, ms: 260 }); return out; } },
   medic: { atk: (c, a, b) => [0, 1, 2].map(i => ({ p: 'arc', x: b.x - 30, y: b.y + 10, r: 34 + i * 10, a0: -80, a1: 10, w: 3, dl: i * 50, ms: 420 })),
     skill: (c, a, b) => [{ p: 'glyph', g: 'cross', x: a.x, y: a.y - 6, s: 1.6, anim: 'pulse', dl: 0, ms: 620 }, ...[[-18, 6], [16, 2], [-6, 18]].map(([dx, dy], i) => ({ p: 'glyph', g: 'leaf', x: a.x + dx, y: a.y + dy, anim: 'fly', s: 1, dl: 80 + i * 80, ms: 560, v: { '--tx': '0px', '--ty': '-40px' } }))] },
   formation: { atk: (c, a, b) => [0, 1, 2].map(i => ({ p: 'glyph', g: 'stick', x: a.x + 20, y: a.y - 20 - i * 8, anim: 'fly', s: 1.2, dl: i * 60, ms: 380, v: { '--tx': `${f1(b.x - a.x - 20 + (i - 1) * 12)}px`, '--ty': `${f1(b.y - a.y + 20 + i * 8 - 6)}px`, '--rot': `${-20 + i * 10}deg`, '--rot2': `${340 + i * 20}deg`, '--s2': 1, '--o2': .9 } })),
     skill: (c, a, b) => [{ p: 'glyph', g: 'grid', x: a.x, y: a.y, s: 1.2, anim: 'spin', dl: 0, ms: 640 }, { p: 'glyph', g: 'stick', x: b.x, y: b.y, s: 1.6, rot: 40, dl: 120, ms: 400 }] },
-  diviner: { atk: (c, a, b) => [{ p: 'glyph', g: 'yao', lines: [1, 0, 1], x: b.x, y: b.y - 4, s: 1.4, dl: 0, ms: 440 }, { p: 'ring', x: b.x, y: b.y, r: 26, w: 2, dash: '3 5', dl: 120, ms: 320 }],
-    skill: (c, a, b) => [{ p: 'glyph', g: 'yao', lines: [1, 1, 0, 1, 0, 1], x: a.x, y: a.y - 2, s: 1.2, anim: 'pulse', dl: 0, ms: 680 }, { p: 'ring', x: a.x, y: a.y, r: 34, w: 2.4, dash: '6 4', dl: 120, ms: 560, cls: '' }, { p: 'star', x: b.x, y: b.y, r: 12, n: 6, dl: 200, ms: 320 }] },
+  diviner: { atk: (c, a, b) => [{ p: 'glyph', g: 'coin', x: a.x + 18, y: a.y - 24, anim: 'fly', s: 1.1, dl: 0, ms: 360, v: { '--tx': `${f1(b.x - a.x - 18)}px`, '--ty': `${f1(b.y - a.y + 20)}px`, '--rot': '0deg', '--rot2': '540deg', '--s2': 1.2, '--o2': .9 } }, { p: 'star', x: b.x, y: b.y - 2, r: 13, n: 4, in: .35, dl: 300, ms: 260 }, { p: 'ring', x: b.x, y: b.y, r: 24, w: 2, dash: '3 5', dl: 320, ms: 300 }],
+    skill: (c, a, b) => [...[[-22, -16], [20, -20], [0, 22]].map(([dx, dy], i) => ({ p: 'glyph', g: 'coin', x: a.x, y: a.y, anim: 'fly', s: 1, dl: i * 70, ms: 420, v: { '--tx': `${dx}px`, '--ty': `${dy}px`, '--rot': '0deg', '--rot2': '360deg', '--s2': 1, '--o2': .9 } })), { p: 'ring', x: a.x, y: a.y, r: 36, w: 2.4, dash: '6 4', dl: 160, ms: 560, cls: '' }, { p: 'star', x: a.x, y: a.y - 34, r: 10, n: 5, in: .45, dl: 260, ms: 400 }, { p: 'star', x: b.x, y: b.y, r: 12, n: 6, dl: 300, ms: 320 }] },
   scout: { atk: (c, a, b) => [{ p: 'line', shot: true, x: a.x + 20, y: a.y - 18, dx: b.x - a.x - 20, dy: b.y - a.y + 18, w: 4, w2: 1.2, dl: 0, ms: 380 }, { p: 'line', x: b.x - 2, y: b.y, dx: -22, dy: 5, w: 4, w2: 1.2, dl: 240, ms: 280 }, { p: 'star', x: b.x, y: b.y, r: 8, n: 4, in: .3, dl: 250, ms: 240 }],
     skill: (c, a, b) => [{ p: 'glyph', g: 'target', x: b.x, y: b.y, anim: 'stamp', s: 1, dl: 0, ms: 600 }, { p: 'line', shot: true, x: a.x + 20, y: a.y - 18, dx: b.x - a.x - 20, dy: b.y - a.y + 18, w: 3, dl: 180, ms: 320 }, { p: 'glyph', g: 'mark', x: b.x + 16, y: b.y - 22, dl: 420, ms: 300 }] },
   tamer: { atk: (c, a, b) => [{ p: 'path', x: a.x + 20, y: a.y - 18, d: `M0 0 Q${f1((b.x - a.x) / 2)} -40 ${f1(b.x - a.x - 24)} ${f1(b.y - a.y + 14)}`, w: 3.4, dl: 0, ms: 360 }, { p: 'glyph', g: 'claw', x: b.x + 6, y: b.y + 2, s: 1, dl: 200, ms: 320 }],
@@ -156,8 +161,10 @@ const JOB_FX = {
     skill: (c, a, b) => [{ p: 'glyph', g: 'seal8', x: b.x, y: b.y, s: 1.2, anim: 'spin', dl: 0, ms: 620 }, { p: 'glyph', g: 'talisman', x: b.x, y: b.y, s: 1.4, dl: 140, ms: 460 }, ...[-12, 0, 12].map((d, i) => ({ p: 'star', x: b.x + d, y: b.y - 26 - (i % 2) * 8, r: 9, n: 5, in: .5, dl: 280 + i * 40, ms: 300, cls: 'accf' }))] },
   sealmaster: { atk: (c, a, b) => [0, 1].map(i => ({ p: 'ring', x: b.x, y: b.y, r: 34 + i * 10, w: 3, dash: i ? '2 6' : null, dl: i * 90, ms: 420 })).concat([{ p: 'glyph', g: 'mark', x: b.x, y: b.y, s: .8, dl: 0, ms: 300 }]),
     skill: (c, a, b) => [{ p: 'glyph', g: 'chain', x: b.x, y: b.y, s: 1.9, rot: 35, dl: 0, ms: 620 }, { p: 'glyph', g: 'chain', x: b.x, y: b.y, s: 1.9, rot: -35, dl: 90, ms: 560 }, { p: 'ring', x: b.x, y: b.y, r: 18, w: 3, dl: 300, ms: 300 }] },
-  painter: { atk: (c, a, b) => [{ p: 'path', x: b.x - 34, y: b.y + 8, d: 'M0 0 Q20 -26 44 -10 Q56 -2 66 -18', w: 7, dl: 0, ms: 380 }, { p: 'blot', x: b.x + 30, y: b.y - 12, r: 18, seed: 1.3, dl: 160, ms: 480 }, { p: 'blot', x: b.x + 6, y: b.y + 14, r: 8, seed: 4, dl: 220, ms: 380 }],
-    skill: (c, a, b) => [{ p: 'glyph', g: 'beast', x: b.x - 26, y: b.y - 4, s: 1.6, anim: 'fly', dl: 0, ms: 600, v: { '--tx': '26px', '--ty': '4px', '--s2': 1.3, '--o2': 0 } }, { p: 'blot', x: b.x, y: b.y, r: 30, seed: 2.2, dl: 300, ms: 360 }, { p: 'glyph', g: 'claw', x: b.x + 4, y: b.y, s: 1.4, dl: 340, ms: 260 }] },
+  painter: { atk: (c, a, b) => { const out = [{ p: 'path', x: b.x - 34, y: b.y + 8, d: 'M0 0 Q20 -26 44 -10 Q56 -2 66 -18', w: 7, dl: 0, ms: 360 }, { p: 'blot', x: b.x + 8, y: b.y - 4, r: 18, seed: 1.3, dl: 160, ms: 520 }];
+      const ring = [[-22, -18], [22, -16], [26, 14], [-20, 18], [0, 26]]; for (let i = 0; i < Math.min(5, 1 + c.n); i++) out.push({ p: 'blot', x: b.x + ring[i][0], y: b.y + ring[i][1], r: 8 + i, seed: i * 1.7, dl: 200 + i * 30, ms: 600 }); return out; },
+    skill: (c, a, b) => { const out = [{ p: 'blot', x: b.x, y: b.y, r: 30, seed: 2.2, dl: 0, ms: 420 }, { p: 'ring', x: b.x, y: b.y, r: 40, w: 3, dash: '2 7', dl: 120, ms: 380 }];
+      for (let i = 0; i < 6; i++) { const ag = i * 60 * R + .4; out.push({ p: 'dot', x: b.x, y: b.y, r: 6, tx: 56 * Math.cos(ag), ty: 56 * Math.sin(ag), dl: 140, ms: 420, cls: 'f' }); } out.push({ p: 'star', x: b.x, y: b.y, r: 18, n: 8, dl: 100, ms: 260, cls: 'palef' }); return out; } },
 };
 const critAdd = (c, a, b) => [{ p: 'line', x: b.x - 34, y: b.y + 30, dx: 68, dy: -60, w: 6, cls: 'acc', dl: 70, ms: 360 }, { p: 'star', x: b.x, y: b.y, r: 24, n: 8, dl: 80, ms: 320, cls: 'accf' }];
 function jobFx(stage, job, kind, opt = {}) {
@@ -170,6 +177,7 @@ function jobFx(stage, job, kind, opt = {}) {
   const c = { n, k, crit: !!opt.crit };
   let list = def[kind](c, A, B);
   if (opt.burst) list = list.concat(list.slice(0, 2).map(o => ({ ...o, x: o.x + 6, y: o.y + 5, dl: o.dl + 60, v: { ...(o.v || {}), opacity: .35 } })));
+  if (opt.quick) list = list.concat(list.map(o => ({ ...o, x: o.x + 12, y: o.y - 10, dl: o.dl + 110, v: { ...(o.v || {}), opacity: .55 } })), [{ p: 'glyph', g: 'wind', x: A.x + 30, y: A.y - 40, s: 1, dl: 0, ms: 300 }]);
   if (opt.crit) list = critAdd(c, A, B).concat(list);
   list = list.slice(0, CAP);
   const box = document.createElement('div');
@@ -190,7 +198,8 @@ const q = new URLSearchParams(location.search);
 if (q.has('sheet')) {
   const cells = [];
   for (const [k, n, s] of JOBS) { cells.push([k, n, '공격', 'atk', {}]); cells.push([k, n, s, 'skill', {}]); }
-  cells.push(['artificer', '호위 무사', '치명타', 'atk', { crit: true }], ['monk', '무도승', '5겹 공격', 'atk', { n: 5 }], ['spearman', '여명 창객', '기세 5겹', 'atk', { n: 5 }], ['analyst', '암영 검객', '몰아치기', 'atk', { burst: true }], ['gunner', '화승 포수', '치명타', 'atk', { crit: true, at: .3 }], ['painter', '도화공', '다른 사람(옅게)', 'atk', { faint: true, at: .4 }]);
+  cells.push(['artificer', '호위 무사', '치명타', 'atk', { crit: true }], ['monk', '무도승', '5겹 공격', 'atk', { n: 5 }], ['spearman', '여명 창객', '기세 5겹', 'atk', { n: 5 }], ['analyst', '암영 검객', '몰아치기', 'atk', { burst: true }], ['gunner', '화승 포수', '치명타', 'atk', { crit: true, at: .3 }], ['painter', '도화가', '번짐 다섯 겹', 'atk', { n: 5, at: .6 }]);
+  cells.push(['monk', '무도승', '빠른 차례(두 번째)', 'atk', { n: 5, at: .3, quick: true }], ['banyo', '반요 전사', '다른 사람(옅게)', 'atk', { faint: true, at: .3 }]);
   app.innerHTML = `<div class="sheet">${cells.map(([k, n, s], i) => `<div class="cell jb-${k}"><div class="lb"><b>${n}</b><small>${s}</small></div><div class="stage-slot" data-i="${i}">${stageHtml('')}</div></div>`).join('')}</div>`;
   const at = q.get('at') ? +q.get('at') : .45;
   cells.forEach(([k, , , kind, opt], i) => {
@@ -204,15 +213,15 @@ if (q.has('sheet')) {
   let cur = 'artificer';
   app.innerHTML = `<h1>6.0 직업별 공격 이펙트 시안</h1><p class="sub">직업을 고르고 「공격」·「기술」을 누르면 요괴 칸 위에 재생됩니다. 평면 도형만(그라데이션·그림자 없음), 조각 ${CAP}개 상한.</p>
   <div class="ctl" id="jobs">${JOBS.map(([k, n]) => `<button class="jb-${k}${k === cur ? ' on' : ''}" data-j="${k}"><span class="dot"></span>${n}</button>`).join('')}</div>
-  <div class="ctl"><button data-a="atk">공격</button><button data-a="skill">기술</button><label><input type="checkbox" id="crit"> 치명타</label><label><input type="checkbox" id="burst"> 몰아치기</label><label><input type="checkbox" id="faint"> 다른 사람</label><label>겹 <input type="range" id="n" min="0" max="5" value="0"> <span id="nv">0</span></label><button data-a="loop">연타 5번</button></div>
+  <div class="ctl"><button data-a="atk">공격</button><button data-a="skill">기술</button><label><input type="checkbox" id="crit"> 치명타</label><label><input type="checkbox" id="burst"> 몰아치기</label><label><input type="checkbox" id="faint"> 다른 사람</label><label><input type="checkbox" id="quick"> 빠른 차례</label><label>겹 <input type="range" id="n" min="0" max="5" value="0"> <span id="nv">0</span></label><button data-a="loop">연타 5번</button></div>
   ${stageHtml('')}
-  <p class="note">겹: 여명 창객은 창끝 기세(끝 고리 수), 무도승은 칠수록 빨라짐(겹마다 연출 시간 ÷ (1 + 0.14 × 겹), 파문 수 2 + 겹 ÷ 2). 「연타 5번」은 무도승이면 겹을 0→4로 올리며 칩니다.</p>`;
+  <p class="note">겹: 여명 창객은 창끝 기세(끝 고리 수), 무도승은 질풍보 — 겹마다 바람 선이 늘고 연출이 짧아짐(÷ (1 + 0.14 × 겹)), 세 겹부터 잔상, 「빠른 차례」면 한 번 더 이어 침. 도화가는 번짐 겹(요괴 둘레 먹 얼룩 수). 「연타 5번」은 무도승이면 겹을 0→4로 올리며 차례 사이가 짧아집니다.</p>`;
   const st = app.querySelector('.stage');
-  const opt = () => ({ crit: app.querySelector('#crit').checked, burst: app.querySelector('#burst').checked, faint: app.querySelector('#faint').checked, n: +app.querySelector('#n').value });
+  const opt = () => ({ crit: app.querySelector('#crit').checked, burst: app.querySelector('#burst').checked, faint: app.querySelector('#faint').checked, quick: app.querySelector('#quick').checked, n: +app.querySelector('#n').value });
   app.querySelector('#n').oninput = e => { app.querySelector('#nv').textContent = e.target.value; };
   app.querySelector('#jobs').onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; cur = b.dataset.j; app.querySelectorAll('#jobs button').forEach(x => x.classList.toggle('on', x === b)); };
   app.onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
-    if (a === 'loop') { let t = 0; for (let i = 0; i < 5; i++) { const n = (cur === 'monk' || cur === 'spearman') ? i : 0; setTimeout(() => jobFx(st, cur, 'atk', { ...opt(), n }), t); t += cur === 'monk' ? 520 / (1 + .14 * i) : 520; } return; }
+    if (a === 'loop') { let t = 0; for (let i = 0; i < 5; i++) { const n = (cur === 'monk' || cur === 'spearman' || cur === 'painter') ? i : 0; setTimeout(() => jobFx(st, cur, 'atk', { ...opt(), n }), t); t += cur === 'monk' ? 520 / (1 + .14 * i) : 520; } return; }
     jobFx(st, cur, a, opt()); };
 }
 </script>

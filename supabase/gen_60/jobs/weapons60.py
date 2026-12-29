@@ -12,16 +12,16 @@ SUBTXT = {'base': '주는 피해가 오른다', 'heavy': '이목을 끌고 받�
 ABBR = {'banyo': 'banyo', 'monk': 'monk', 'diviner': 'divin', 'gunner': 'gun', 'painter': 'paint'}
 
 FORMS60 = {
-    'banyo': [('몽둥이', 'magic', 'base', 'smithing', '비늘을 박아 넣은 굵은 몽둥이. 삼킨 요기가 몽둥이 끝에 고여 휘두를 때 함께 터진다'),
-              ('도리깨', 'magic', 'heavy', 'smithing', '쇠사슬로 이은 묵직한 도리깨. 휘두르는 소리에 요괴가 고개를 돌린다')],
+    'banyo': [('곤봉', 'magic', 'base', 'smithing', '쇠테를 감고 비늘을 박아 넣은 굵은 곤봉. 삼킨 요기가 곤봉 머리에 고여 내리칠 때 함께 터진다'),
+              ('쌍철퇴', 'magic', 'heavy', 'smithing', '양손에 하나씩 드는 가시 박힌 철퇴 한 쌍. 번갈아 내리찍는 소리에 요괴가 고개를 돌린다')],
     'monk': [('철장갑', 'melee', 'base', 'smithing', '손등과 손가락 마디를 쇠로 감싼 장갑. 연달아 칠수록 손이 가벼워진다'),
              ('쌍절곤', 'melee', 'keen', 'carpentry', '짧은 막대 둘을 사슬로 이은 곤. 돌릴수록 빨라져 틈을 찌른다')],
     'diviner': [('수정 구슬', 'magic', 'base', 'artifice', '들여다보면 앞일이 비치는 맑은 구슬'),
                 ('엽전 꾸러미', 'magic', 'silent', 'smithing', '실에 꿴 엽전 한 꾸러미. 던져 떨어진 앞뒤로 길흉을 읽는다')],
     'gunner': [('화승총', 'ranged', 'base', 'carpentry', '불붙인 심지로 화약을 당겨 쏘는 긴 총. 여러 발을 재 두었다 한꺼번에 쏜다'),
                ('단총', 'ranged', 'keen', 'smithing', '한 손으로 드는 짧은 총. 가까이서 급소를 노린다')],
-    'painter': [('큰 붓', 'magic', 'base', 'carpentry', '먹을 듬뿍 머금는 큰 붓. 그린 짐승이 종이 밖으로 걸어 나온다'),
-                ('화첩', 'magic', 'keen', 'weaving', '짐승을 그려 모은 그림책. 펼치면 그려 둔 획이 튀어나온다')],
+    'painter': [('큰 붓', 'magic', 'base', 'carpentry', '먹을 듬뿍 머금는 큰 붓. 휘두른 획마다 먹이 튀어 요괴 몸에 번진다'),
+                ('화첩', 'magic', 'keen', 'weaving', '먹 그림을 모은 그림책. 펼치면 마르지 않은 먹이 번져 나와 틈을 파고든다')],
 }
 
 NAMES = {

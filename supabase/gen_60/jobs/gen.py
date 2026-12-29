@@ -362,6 +362,43 @@ for fn, body in (('a_jobs.sql', a), ('b_skills.sql', b), ('c_coop.sql', c), ('d_
 open(os.path.join(OUT, '0_head.sql'), 'w').write(HEAD)
 open(os.path.join(OUT, 'all_jobs60.sql'), 'w').write(HEAD + '\n'.join('\n'.join(x) for x in (a, b, c, dw)) + '\n')
 
+def gale_sim(c, dev, runs=3000, seed=7):
+    import random
+    rnd = random.Random(seed)
+    net = dev['net_s']
+    atk_t = t_t = skip_t = 0
+    for _ in range(runs):
+        n, g = 0, 0.0
+        for _s in range(c['L']):
+            if rnd.random() < c['p']:
+                atk_t += 1
+                n = min(dev['max'], n + 1)
+            else:
+                n = max(0, n - dev['drop'])
+            t_t += (1 / (1 + c['per'] * n) if c.get('time') else 1) + (net if c.get('time') else 0)
+            g += c['per'] * n
+            if g >= 1:
+                g -= 1
+                if c.get('skip'):
+                    skip_t += 1
+                elif not c.get('time'):
+                    atk_t += 1
+                    n = min(dev['max'], n + 1)
+    base_atk = c['p'] * c['L'] * runs
+    base_t = c['L'] * runs * ((1 + net) if c.get('time') else 1)
+    turns = (atk_t / t_t) / (base_atk / base_t)
+    rate = turns
+    if c.get('sp'):
+        rate = (1 - dev['sp_weight']) * turns + dev['sp_weight'] * (1 + 0.5 * (turns - 1))
+    acts_s = (c['L'] * runs / t_t) / (1 / ((1 + net) if c.get('time') else 1))
+    hurt = acts_s * (1 - skip_t / (c['L'] * runs)) if c.get('skip') else None
+    return dict(turns=turns, rate=rate, sp=acts_s if c.get('time') else turns, hurt=hurt)
+
+
+MD = S.JOBS['monk']['device']
+GALE = {k: gale_sim(c, MD) for k, c in MD['rate'].items()}
+S.JOBS['monk']['dev'] = round(sum(v['rate'] for v in GALE.values()) / len(GALE), 3)
+
 ALLD = {j: dict(name=d['name'], role=d['role'], wtype=d['wtype'], base=d['base'], alloc=d['alloc'], mul=d['mul'], dmg=d['dmg'], crit=d['crit'], dev=d.get('dev', 1.0),
                 forms=[(f[0], f[2]) for f in W.FORMS60[j]], new=True, line=d['line']) for j, d in S.JOBS.items()}
 for j, d in S.OLD.items():
@@ -410,14 +447,16 @@ rep = ['# 6.0 새 직업 다섯 — 검사 결과 (gen.py가 씀)', '', f'오류
 rep += ['## 오류'] + [f'- {x}' for x in ERR] + ([] if ERR else ['- 없음']) + ['', '## 알림'] + [f'- {x}' for x in WARN] + ([] if WARN else ['- 없음']) + ['']
 rep += ['## Lv60 · 11단계 무기 어림 기대 피해 (역할마다)', '',
         '식(엔진 식이 아닌 어림): (공격 능력치 계수 합 + 무기 위력) × 직업 공격력 배수 × (1 + 주는 피해%) × (1 + 치명타율×0.5). 능력치는 Lv60 점수 177을 주 능력치 가운데 공격 계수가 큰 것부터 상한(+90)까지 몰아 찍음(0-4 몰빵 기준). 「기술 포함」은 계열 기본 기술 피해·치명타 합 ×1.1(55단계 갈무리)을 더한 것 — 기본 기술 표가 생성기에 있는 계열(새 다섯·혈투·창술·진법)만, 나머지는 「—」. 현장 기술·협동 기술은 넣지 않음.', '',
-        '「장치 포함」은 무기만 값에 직업 장치 어림 배수(dev — 무도승 가속·화승 장전·도화공 먹 짐승·반요 요기 실은 한 방·창객 창끝 기세; 나머지 기존 직업은 1.0, 조련사 동무 몫은 안 넣음)를 곱한 것, 「장치 포함 대비」는 그 값끼리 역할 평균과 견줌.', '',
+        '「장치 포함」은 무기만 값에 직업 장치 어림 배수(dev — 무도승 질풍보·화승 장전·도화가 먹 번짐·반요 요기 실은 한 방·창객 창끝 기세; 나머지 기존 직업은 1.0, 조련사 동무 몫은 안 넣음)를 곱한 것, 「장치 포함 대비」는 그 값끼리 역할 평균과 견줌.', '',
         '| 역할 | 직업 | 무기(갈래) | 무기만 | 역할 평균 대비 | 장치 배수 | 장치 포함 | 장치 포함 대비 | 기술 포함 |', '|---|---|---|---|---|---|---|---|---|']
 DEVCMP = {}
 DEVATK = {}
+dvals_all = {}
 for role in S.ROLE_ORDER:
     js = [j for j in ALLD if ALLD[j]['role'] == role]
     vals = {(j, f): expect(ALLD[j], v, skill=False) for j in js for f, v in ALLD[j]['forms']}
     dvals = {(j, f): expect(ALLD[j], v, skill=False, dev=True) for j in js for f, v in ALLD[j]['forms']}
+    dvals_all.update(dvals)
     avg = sum(vals.values()) / len(vals)
     davg = sum(dvals.values()) / len(dvals)
     for j in js:
@@ -434,6 +473,21 @@ for j in S.JOBS:
             warn(f'{S.JOBS[j]["name"]} {f} 장치 포함 기대 피해가 같은 역할 공격 갈래(기본·예리) 평균의 {DEVATK[(j, f)]:.0f}%(90~110% 밖)')
 rep += ['', '같은 역할 공격 갈래(기본·예리 무기만) 평균과 견준 새 직업 값(장치 포함):', '']
 rep += [f"- {S.JOBS[j]['name']} {f}: {DEVATK[(j, f)]:.0f}%" for j in S.JOBS for f, v in ALLD[j]['forms'] if v in ('base', 'keen')]
+rep += ['', '## 무도승 초당 피해 (엔진마다 — 질풍보 겹 유지율을 굴린 값)', '',
+        f"굴림: 싸움마다 공격을 고를 확률 p·싸움 길이 L(행동 또는 라운드)로 {3000}판, 처음 겹 0. 공격이면 한 겹(다섯까지), 아니면 두 겹 줄음, 내 차례마다 게이지 += 겹×per, 100%면 빠른 차례 하나. 시간으로 재는 엔진(혼자 현장 토벌·합동 토벌)은 행동 간격 1초 ÷ (1+per×겹) + 손·통신 {MD['net_s']}초로 같은 시간에 친 수, 라운드로 재는 엔진은 라운드당 친 수. 합동 토벌은 기력 소모도 그만큼 빨라지므로 「기력이 넉넉한 판」과 「기력이 바닥나 늘어난 몫이 절반 피해(기력 없음)인 판」을 {MD['sp_weight']}씩 섞음. 초당 피해 대비 = 무기만 값 × 초당 친 수 배율 ÷ 같은 역할 다른 근접 공격 갈래(창객 언월도·장창 ×1.20 창끝 기세, 암영 수리검·단도) 장치 포함 평균.", '',
+        '| 엔진 | per | p | L | 같은 시간 친 수 | 피해 배율(기력 몫 넣음) | 기력 소모 빠르기 | 받는 반격(초당) | 철장갑 대비 | 쌍절곤 대비 |', '|---|---|---|---|---|---|---|---|---|---|']
+oth = [k for k in dvals_all if ALLD[k[0]]['role'] == '근접' and dict(ALLD[k[0]]['forms'])[k[1]] in ('base', 'keen') and k[0] != 'monk']
+oavg = sum(dvals_all[k] for k in oth) / len(oth)
+for k, v in GALE.items():
+    c = MD['rate'][k]
+    cells = []
+    for f, fv in ALLD['monk']['forms']:
+        x = expect(ALLD['monk'], fv, skill=False) * v['rate'] / oavg * 100
+        cells.append(f'{x:.0f}%')
+        if not 90 <= x <= 110:
+            warn(f'무도승 {c["name"]} {f} 초당 피해가 다른 근접 공격 갈래 평균의 {x:.0f}%(90~110% 밖)')
+    rep.append(f"| {c['name']} | {c['per']} | {c['p']} | {c['L']} | ×{v['turns']:.3f} | ×{v['rate']:.3f} | ×{v['sp']:.3f} | {'—' if v['hurt'] is None else '×' + format(v['hurt'], '.3f')} | {cells[0]} | {cells[1]} |")
+rep += ['', f"장치 배수(dev) = 다섯 엔진 피해 배율 평균 ×{S.JOBS['monk']['dev']:.3f} — 위 역할 표의 「장치 포함」이 이 값."]
 rep += ['', '## 기본 기술 3~50단계 합 (같은 꼴 3.4.0 계열과 견줌)', '', '| 계열 | 효과 합 |', '|---|---|']
 for line in ['bloodcraft', 'spear', 'formation'] + [d['line'] for d in S.JOBS.values()]:
     rep.append(f"| {line} | {' · '.join(f'{k} {num(v)}' for k, v in sorted(line_fx[line].items()))} |")
