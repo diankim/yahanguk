@@ -115,6 +115,10 @@ window.play = (j, k, o = {}) => {
   jobFx2($('#fxl'), j, k, { ...o, foe: $('#bt-pic > svg'), box: $('#foe'), me: $('#me'), keep: !!o.keep });
   if (!o.noShake) shake(o, k);
 };
+window.swatch = () => {
+  $('#fxl').innerHTML = `<div style="position:absolute;inset:0;background:var(--bg);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px;align-content:center">${Object.values(JOB_BRUSH).map(b => `<div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:650;color:${b.jb}"><i style="flex:none;width:22px;height:22px;border-radius:50%;background:${b.jb}"></i>${b.name}</div>`).join('')}</div>`;
+  $('#cap').innerHTML = '<span>직업 색 열다섯</span>'; $('#brush').textContent = '';
+};
 window.old = () => { $('#fxl').innerHTML = ''; inkFx($('#foe-float'), 'slash'); };
 jobs.addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b) return; job = b.dataset.j; [...jobs.children].forEach(x => x.classList.toggle('on', x === b)); play(job, kind, opts()); });
 document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { kind = b.dataset.a; document.querySelectorAll('[data-a]').forEach(x => x.classList.toggle('on', x === b)); play(job, kind, opts()); });
