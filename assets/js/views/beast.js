@@ -40,7 +40,8 @@ export function destroy() { window.removeEventListener('yh-beast-act', onRelay);
 const head = (sub = '', more = '', act = '') => `<div class="view-head"><div><p class="eyebrow">${icon('map', 14)} 큰 짐승${sub ? ` · ${esc(sub)}` : ''}</p><h1 class="bs-title">등 위 쉼터${helpQ([BEAST.tip(snap?.rules), more].filter(Boolean).join(' '), '쉼터 안내')}</h1></div>${act ? `<div class="head-actions">${act}</div>` : ''}</div>`;
 
 async function reload(img) {
-  if (!el) return;
+  reloadT = null;
+  if (!el || (document.hidden && snap)) return;
   try { const v = rpc('world_beast_view'); if (img) await img; snap = await v; }
   catch (e) { if (el) el.innerHTML = head() + errorBox(e.message); return; }
   if (!el) return;
@@ -48,13 +49,14 @@ async function reload(img) {
   if (snap.open && snap.here && !snap.me?.inside && !leftHere && !busy) return enter();
   draw();
   listen();
+  if (snap?.open && !reloadT) reloadT = setTimeout(reload, 60000);
 }
 async function enter() {
   busy = true;
   let v = null;
   try { v = await rpc('world_beast_act', { p_act: 'enter', p_arg: {} }); emit('beastIn', snap.round); } catch (e) { leftHere = true; toast(e.message, 'error'); } finally { busy = false; }
   if (!el) return;
-  if (v?.me && 'open' in v) { snap = v; registerDesigns(snap.folks?.designs || {}); draw(); listen(); return; }
+  if (v?.me && 'open' in v) { snap = v; registerDesigns(snap.folks?.designs || {}); draw(); listen(); if (!reloadT) reloadT = setTimeout(reload, 60000); return; }
   return reload();
 }
 const soonReload = (ms = 2500) => { clearTimeout(reloadT); reloadT = setTimeout(reload, ms); };
