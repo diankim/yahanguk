@@ -24,7 +24,7 @@ step engine_ab -1 -f $G/engine/a_lines.sql -f $G/engine/b_domain_lift.sql
 $P -d $DB -v part=after -f $G/engine/c_check.sql >>$LOG 2>&1
 grep -E "lines_diff|scene .*diff|ROLLBACK_TEST" $LOG | tail -4 | sed 's/^/     /'
 $P -d $DB -qc "drop function if exists public.yh_old_lines_for(jsonb,text,text,jsonb), public.yh_old_domain_fx(uuid); drop table if exists public.yh_chk_scene;" >>$LOG 2>&1
-for s in ${STEPS:-land lv60 ahop device jobs pets boss3 island isle_land}; do
+for s in ${STEPS:-land lv60 ahop device jobs pets realm boss3 island isle_land isle_q epi}; do
   case $s in
     land) step land -1 -f $O/a_land60.sql ;;
     lv60) step lv60 -1 -f $O/lv60/a_lv60.sql ;;
@@ -32,6 +32,10 @@ for s in ${STEPS:-land lv60 ahop device jobs pets boss3 island isle_land}; do
     jobs) step jobs -1 -f $O/jobs60/all_jobs60.sql ;;
     device) $P -d $DB -At -F'|' -f $O/jobs60/e_check.sql > /tmp/yh_jobs_check.txt 2>>$LOG; echo "     jobs 조각 확인: $(awk -F'|' '$3!=1' /tmp/yh_jobs_check.txt | wc -l)곳이 한 번이 아님 (전체 $(wc -l < /tmp/yh_jobs_check.txt))" ;;
     jobs_check) step jobs_check -f $O/jobs60/e_check.sql ;;
+    balance) step jobs_balance -1 -f $O/jobs60/0_head.sql -f $O/jobs60/f_balance.sql ;;
+    realm) step realm_bond -1 -f $O/realm_bond60/a_realm_bond60.sql ;;
+    isle_q) step isle_quests -1 -f $O/island/f_quests.sql ;;
+    epi) step epi -1 -f $O/epi60/b_epi60.sql ;;
     pets) step pets -1 -f $O/pets60/a_pets60.sql ;;
     boss3) step boss3 -1 -f $O/jobs60/0_head.sql -f $O/boss3/a_rules.sql -f $O/boss3/b_common.sql -f $O/boss3/c_pasu.sql -f $O/boss3/d_rewards.sql ;;
     island) step island -1 -f $O/jobs60/0_head.sql -f $O/island/a_rules.sql -f $O/island/b_engine.sql -f $O/island/c_patch.sql -f $O/island/d_data.sql ;;
