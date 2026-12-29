@@ -366,7 +366,7 @@ function bindYardView(view) {
 }
 function paint() {
   if (!cv || !room) return;
-  const drawn = pets.map(pt => ({ x: pt.x, y: pt.y, den: pt.inDen && pt.state === 'sleep' ? pt.inDen : null, draw: c => drawPetIn(c, pt) })).concat(folks.map(f => ({ x: f.x, y: f.y, over: f.seat?.back ? backOver(f.seat.back) : null, draw: c => drawFolk(c, f) })), poops.map(([x, y]) => ({ x, y, draw: c => { const [px, py] = c.iso(x + .5, y + .5, 0); drawEffect(c.put, messDust() ? 'dust' : 'poop', px, py + 3); } })));
+  const drawn = pets.map(pt => ({ x: pt.x, y: pt.y, den: pt.inDen && pt.state === 'sleep' ? pt.inDen : null, draw: c => drawPetIn(c, pt) })).concat(folks.map(f => ({ x: f.x, y: f.y, over: f.seat?.back ? backOver(f.seat.back) : null, after: f.seat?.lie ? lieBed(f.seat.lie) : null, draw: c => drawFolk(c, f) })), poops.map(([x, y]) => ({ x, y, draw: c => { const [px, py] = c.iso(x + .5, y + .5, 0); drawEffect(c.put, messDust() ? 'dust' : 'poop', px, py + 3); } })));
   const bg = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#1b1d24';
   const g = cv.getContext('2d');
   if (isYard()) {
@@ -1370,6 +1370,9 @@ function headDir(it) {
   for (let i = 0; i < (it.r || 0); i++) { [hx, hy] = [hy, Wd - hx]; Wd = i % 2 ? f.W : f.D; }
   const [w, d] = dimsOf(it), dx = hx - w / 2, dy = hy - d / 2;
   return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? '-x' : '+x') : (dy < 0 ? '-y' : '+y');
+}
+function lieBed(L) {
+  return state.items.find(it => { const f = FUR[it.k]; if (f?.layer !== 'floor') return false; const [w, d] = dimsOf(it); return L.cx > it.x && L.cx < it.x + w && L.cy > it.y && L.cy < it.y + d; }) || null;
 }
 function backOver(it) {
   const k = it.k + '#back';
