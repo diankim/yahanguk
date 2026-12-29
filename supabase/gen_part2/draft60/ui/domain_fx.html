@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko" data-tone="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6.0 아홉물굽이 영역 효과 시안</title>
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+:root { --flow: #3fb0a6; }
+body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
+.mk-h1 { font-size: 16px; margin: 0 0 4px; }
+.mk-sub { color: var(--muted); font-size: 12px; margin: 0 0 12px; line-height: 1.5; }
+.mk-state { margin: 0 0 18px; }
+.mk-state > h2 { font-size: 14px; margin: 0 0 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.mk-state > h2 small { color: var(--muted); font-weight: 500; font-size: 12px; }
+.mk-screen { display: grid; gap: 10px; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 10px; background: color-mix(in srgb, var(--surface) 40%, var(--bg)); }
+@media (min-width: 900px) { .mk-screen { grid-template-columns: 300px minmax(0, 1fr); align-items: start; } .mk-strip { display: none; } }
+@media (max-width: 899px) { .mk-hud { order: 3; } }
+.mk-lbl { font-size: 11px; color: var(--muted); margin: 0 0 4px; }
+.mk-strip .hud-strip { display: flex !important; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); cursor: default; padding: 6px 8px; gap: 6px; }
+.mk-field .scene-mock { position: relative; height: 128px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: linear-gradient(#17222a 0 52%, #10171b 52% 100%); }
+.scene-mock svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene-mock .sc-name { position: absolute; left: 12px; top: 10px; display: grid; gap: 2px; z-index: 2; }
+.scene-mock .sc-name b { font-size: 17px; } .scene-mock .sc-name small { color: #cfd8d6; font-size: 12px; }
+.scene-mock.flow::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(180deg, rgb(63 176 166 / 0) 0 9px, rgb(63 176 166 / .08) 9px 11px, rgb(63 176 166 / 0) 11px 22px), radial-gradient(ellipse at center, rgb(20 60 58 / 0) 46%, rgb(28 92 86 / .45) 100%); }
+.mk-field .panel { margin-top: 8px; }
+.hs-yohwa.flow { color: var(--flow); border-color: color-mix(in srgb, var(--flow) 60%, transparent); border-style: dashed; }
+.hs-yohwa.flow.calm { border-style: solid; font-weight: 600; }
+.yohwa-pin.flow { background: color-mix(in srgb, var(--flow) 11%, var(--surface-2)); border-left-color: var(--flow); border-left-style: dashed; }
+.yohwa-pin.flow .ico { color: var(--flow); }
+.yohwa-pin.flow.calm { background: var(--surface-2); border-left-style: solid; }
+.yohwa-pin.flow .fl-n { font-style: normal; font-weight: 400; font-size: calc(11px * var(--fz, 1)); color: var(--muted); margin-left: 4px; }
+.hint.flow-band { border-color: color-mix(in srgb, var(--flow) 55%, var(--line)); color: var(--text); background: color-mix(in srgb, var(--flow) 9%, var(--surface)); }
+.hint.flow-band .ico { color: var(--flow); }
+.mk-tip { font-size: 12px; line-height: 1.55; color: var(--muted); padding: 7px 9px; border: 1px dashed var(--line); border-radius: var(--r-sm); margin-top: 6px; }
+.mk-tip b { color: var(--text); }
+.mk-none { font-size: 12px; color: var(--muted); padding: 2px 0; }
+</style>
+</head>
+<body>
+<h1 class="mk-h1">6.0 아홉물굽이 영역 효과 시안 <small class="muted">— 「흐름 엇갈림」 칩·상태판 칸·현장 띠</small></h1>
+<p class="mk-sub">지금 상태판(hud.js domainChip·domainPin)·현장 띠(home.js wn-band) 틀과 app.css 그대로, 색만 청록(--flow). 칩·핀 테두리 점선 = 흐름이 엇갈린 땅. 14장을 마치면 효과가 걷히고 이름 「흐름이 돎」만 실선으로 남음(띠·덧그림 없음). 수치는 가안.</p>
+<div id="root"></div>
+<script type="module">
+import { DOMAIN_FX } from '/assets/js/rules.js';
+const I = { wave: 'M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0', chevron: 'M6 9l6 6 6-6' };
+const ico = (n, s = 14) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+const FX = { mental_loss_pct: ['정신 손실', 15], encounter_pct: ['요괴 조우', 5], incoming_damage_pct: ['받는 피해', 5], gather_qty_pct: ['채집량', 5], clue_bonus_pct: ['단서 발견', 10] };
+const fxText = Object.values(FX).map(([n, v]) => `${n} +${v}%`).join(' · ');
+const AHOP_FX = {
+  name: '흐름 엇갈림', lifted: '흐름이 돎', sub: '물길이 서로 거슬러 돎', subLifted: '새 순환이 돎',
+  tip: '아홉물굽이는 물길이 서로 엇갈려 경계가 흐릿합니다. 마음이 쉽게 흐트러지고 요괴와 자주 마주치지만, 엇갈린 물이 숨은 것을 드러냅니다. 14장을 마치면 걷힙니다. 물레터에서는 걸리지 않습니다.',
+  liftedTip: '14장에서 새 순환이 돌기 시작해 아홉물굽이의 흐름 엇갈림이 걷혔습니다. 이제 효과는 없습니다.',
+  band: '흐름이 엇갈린 굽이입니다 — 마음이 쉽게 흐트러지고 요괴와 자주 마주칩니다. 대신 채집·단서가 조금 더 나옵니다. 14장을 마치면 걷힙니다.',
+};
+const bar = (v, k) => `<div class="bar ${k}"><span style="width:${v}%"></span></div>`;
+const vital = (l, v, k) => `<div class="vital ${k}"><span>${l}</span><b>${v}</b>${bar(v, k)}</div>`;
+const ring = er => `<span class="er-ring s1 mini"><svg viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="15.9"/><circle class="v" cx="18" cy="18" r="15.9" stroke-dasharray="${er} 100" pathLength="100"/></svg></span>`;
+const SVG = `<svg viewBox="0 0 640 128" preserveAspectRatio="xMidYMax slice"><g fill="#22363a"><path d="M0 128v-36c50-8 90-4 140 2s110 6 170 0 120-8 180 0 100 6 150 0v34z"/></g><g fill="#2c4247"><path d="M380 92v-40h14v-12h10v12h14v40zM470 94v-30h10v-10h8v10h10v30z"/></g><g stroke="#3f5a5e" stroke-width="1.4" fill="none"><path d="M90 0c2 20-6 34 0 56M200 0c-4 18 4 30-2 52M300 0c3 26-5 40 1 62"/></g><g fill="none" stroke="#5f8f8a" stroke-width="1.2"><path d="M20 110c20-4 40 4 60 0s40-4 60 0M170 116c24-4 46 4 70 0M300 108c20 4 40-4 60 0M420 114c-20-4-40 4-60 0"/></g></svg>`;
+function state(lifted) {
+  const name = lifted ? AHOP_FX.lifted : AHOP_FX.name, cls = lifted ? 'flow calm' : 'flow';
+  const chip = `<span class="hs-yohwa ${cls}" title="${name}${lifted ? '' : ` · ${fxText}`}">${name}</span>`;
+  const pin = `<a class="yohwa-pin ${cls}" data-tip="">${ico('wave')}<span><b>${name} <em class="fl-n">${lifted ? AHOP_FX.subLifted : AHOP_FX.sub}</em></b><small>${lifted ? '효과 없음' : fxText}</small></span></a>`;
+  return `<section class="mk-state"><h2>${lifted ? '14장을 마친 뒤 — 「흐름이 돎」 이름만' : '10장 받음 ~ 14장 마치기 전 — 「흐름 엇갈림」'} <small>${lifted ? '칩·핀만 실선, 띠·덧그림 없음' : '가안: ' + fxText}</small></h2>
+  <div class="mk-screen">
+    <div class="mk-strip"><div class="mk-lbl">휴대폰 상단 띠</div><div class="hud-strip"><span class="hs-name"><b><span class="hs-nm">윤해담</span></b><small>Lv.59</small></span><span class="hs-bars"><i style="--v:82%" class="hp"></i><i style="--v:58%" class="mp"></i><i style="--v:71%" class="sp"></i></span>${ring(38)}${chip}<span class="hs-env">한낮·담운</span><span class="hs-status st-calm"><em>대기 중</em></span><span class="hs-slots"><i class="good"></i><i class="good"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="hs-caret">${ico('chevron')}</span></div></div>
+    <div class="mk-hud"><div class="mk-lbl">상태판 생존 칸 (PC 왼쪽 · 휴대폰은 띠를 펼치면)</div><section class="hud-card vitals">${vital('체력', 82, 'hp')}${vital('정신', 58, 'mp')}${vital('영력', 71, 'sp')}${vital('침식', 38, 'er')}
+      <div class="statuses">${pin}<h3>상태 2/10</h3><div class="st-chips"><button class="st-chip good"><b>든든함</b><i>24분</i></button><button class="st-chip good"><b>고기 힘</b><i>41분</i></button></div></div></section>
+      <div class="mk-tip"><b>핀을 누르면</b> · ${lifted ? AHOP_FX.liftedTip : `${DOMAIN_FX.note} ${AHOP_FX.tip}`}</div></div>
+    <div class="mk-field"><div class="mk-lbl">현장</div><div class="scene-mock${lifted ? '' : ' flow'}">${SVG}<span class="sc-name"><b>뿌리물 굽이</b><small>아홉물굽이 · Lv.59 · 위험 10</small></span></div>
+      ${lifted ? '<p class="mk-none">현장 띠 없음</p>' : `<p class="hint warn wn-band flow-band">${ico('wave')}<span>${AHOP_FX.band}</span></p>`}
+      <section class="panel"><header class="panel-head"><h2>탐색</h2></header><div class="panel-body"><p class="muted small">탐색력 18/20 · 조용히 살피기 켬</p></div></section></div>
+  </div></section>`;
+}
+document.getElementById('root').innerHTML = state(false) + state(true);
+</script>
+</body>
+</html>

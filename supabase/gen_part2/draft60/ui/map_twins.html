@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko" data-tone="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6.0 지도 짝 표시 시안</title>
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+:root { --twin: #8fc6e6; }
+body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
+.mk-h1 { font-size: 16px; margin: 0 0 4px; }
+.mk-sub { color: var(--muted); font-size: 12px; margin: 0 0 12px; line-height: 1.5; }
+@media (min-width: 900px) { .map-layout { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } .map-frame { height: min(70vh, 640px); } }
+.cell-twin { fill: url(#twin-hatch); stroke: var(--twin); stroke-width: 1.4; stroke-dasharray: 4 3; pointer-events: none; }
+.twin-line { stroke: var(--twin); stroke-width: 1.6; stroke-dasharray: 2.2 2.6; stroke-linecap: round; opacity: .85; }
+.twin-arrive { fill: none; stroke: var(--twin); stroke-width: 2; animation: twin-in 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes twin-in { from { opacity: 1; transform: scale(.5); } to { opacity: 0; transform: scale(1.7); } }
+.map-twins { position: absolute; inset: 0; pointer-events: none; }
+.twin-chip { position: absolute; transform: translate(-50%, 0); pointer-events: auto; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; font: inherit; font-size: calc(11.5px * var(--fz, 1)); font-weight: 700; color: var(--twin); padding: 2px 8px; min-height: 24px; border-radius: 999px; border: 1px dashed var(--twin); background: color-mix(in srgb, var(--bg) 82%, transparent); cursor: pointer; }
+.twin-chip b { font-weight: 800; }
+.twin-chip .ar { font-size: 1.25em; line-height: 1; font-weight: 800; }
+.lg.twin { background: repeating-linear-gradient(-45deg, var(--twin) 0 1.5px, transparent 1.5px 4px); outline: 1px dashed var(--twin); border-radius: 2px; }
+.twin-note { display: flex; gap: 8px; align-items: flex-start; padding: 7px 9px; border-radius: var(--r-sm); border: 1px dashed color-mix(in srgb, var(--twin) 70%, transparent); background: color-mix(in srgb, var(--twin) 8%, var(--surface-2)); font-size: calc(12.5px * var(--fz, 1)); line-height: 1.5; margin: 0 0 8px; }
+.twin-note .twin-chip { position: static; transform: none; flex: none; }
+.mk-shot-tag { font-size: 11px; color: var(--muted); margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<h1 class="mk-h1">6.0 지도 짝 표시 시안 <small class="muted">— 겹친 땅(본토 잿빛 왕궁 터·구중 봉연 ↔ 건넛누리 포갠 궁터·뿌리물 굽이)</small></h1>
+<p class="mk-sub">점선 빗금 + 「⇄ 짝 이름」 칩. 칩을 누르면 다른 땅 지도로 넘어가 짝 지역을 고르고 물결 고리로 짚습니다. 지도 그림은 지금 map.js와 같은 geo.js buildCells·water.js·app.css로 그렸고 짝 표시만 새로 얹음(데이터는 흉내).</p>
+<div class="map-layout">
+  <div class="map-frame" id="map-frame">
+    <svg id="map-svg" role="img" aria-label="세계 지도"></svg>
+    <div class="map-twins" id="map-twins"></div>
+    <div class="map-tools"><button class="icon-btn" aria-label="확대">+</button><button class="icon-btn" aria-label="축소">−</button></div>
+    <div class="map-realm" id="map-realm"></div>
+    <div class="map-legend" id="map-legend"></div>
+  </div>
+  <div class="map-side" id="map-detail"></div>
+</div>
+<script type="module">
+import { buildCells, centroid, factionColor } from '/assets/js/geo.js';
+import { waterUnder, waterOver, SEA_FISH } from '/assets/js/water.js';
+import { GAMEDATA } from '/assets/js/gamedata.js';
+import { REALM_NAMES } from '/assets/js/rules.js';
+
+const D = { ...GAMEDATA.domains, ahop: { name: '아홉물굽이', color: '#4d6e6b', realm: 'hanul' } };
+const FOLD = [
+  { main: 'ash_palace', hanul: 'ho_twinpalace', chip: { main: '포갠 궁터', hanul: '잿빛 왕궁 터' } },
+  { main: 'sealed_abyss', hanul: 'ah_root', chip: { main: '아홉물굽이', hanul: '구중 봉연' } },
+];
+const jw = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c % 28 ? '과' : '와'; };
+const TWIN_TEXT = { line: (here, other, realm) => `${REALM_NAMES[realm]} 「${other}」${jw(other)} 겹친 땅입니다 — 두 세계가 이 자리에서 포개져 있습니다.`, go: realm => `${REALM_NAMES[realm]} 지도에서 보기` };
+const TN = { deungdo: '등도 옛터', abyss: '구중 봉연', gwiheo: '귀허도', underworld: '지하', south: '남명 땅', capital: '직할령', mukjeok: '묵적 봉쇄령' };
+const SAFE = new Set(['hq_yard','hq_dorm','lantern_market','river_ferry','bone_market','ember_village','iron_monastery','hidden_bazaar','star_observatory','banyo_village','mukchang_ferry','deungdo_landing','lamp_rest','pd_city','bs_town','jb_village','nm_village','dm_city','ho_city','nk_isle','ah_mill']);
+const rows = await (await fetch('./map_regions.json')).json();
+const regions = rows.map(([id, n, x, y, t, fc, f]) => ({ region_id: id, region_name: n, world_x: x, world_y: y, territory_id: t, territory_name: D[t]?.name || TN[t] || '', fc, travel_from: f }));
+const realmOf = r => D[r?.territory_id]?.realm || 'main';
+const twinOf = id => { for (const f of FOLD) { if (f.main === id) return { to: f.hanul, realm: 'hanul', chip: f.chip.main }; if (f.hanul === id) return { to: f.main, realm: 'main', chip: f.chip.hanul }; } return null; };
+const byId = new Map(regions.map(r => [r.region_id, r]));
+const isPin = r => !!D[r.territory_id]?.pin;
+const cellColor = r => D[r.territory_id]?.color || factionColor(r.fc);
+const q = new URLSearchParams(location.search);
+let realm = q.get('realm') || 'main', selected = q.get('sel') || 'sealed_abyss', arrive = null;
+const here = 'sealed_abyss';
+const frame = document.getElementById('map-frame'), svg = document.getElementById('map-svg');
+
+function paint() {
+  const W = frame.clientWidth, H = frame.clientHeight, mob = W < 520;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
+  const vr = regions.filter(r => realmOf(r) === realm), vid = new Map(vr.map(r => [r.region_id, r]));
+  const g = buildCells(vr.filter(r => !isPin(r)));
+  const sel = byId.get(selected), cx = realm === 'main' ? 395 : 588, cy = 660;
+  const k = mob ? Math.min(W / 400, H / 330) : Math.min(W / 560, H / 420);
+  const X = x => (x - cx) * k + W / 2, Y = y => (y - cy) * k + H / 2, P = r => [X(r.world_x), Y(r.world_y)];
+  const pathOf = poly => 'M' + poly.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join('L') + 'Z';
+  let land = '', hatch = '', twinBox = '';
+  for (const r of vr) {
+    const poly = g.cells.get(r.region_id); if (!poly?.length) continue;
+    const cls = r.region_id === here ? ' here' : r.region_id === selected ? ' sel' : '';
+    land += `<path d="${pathOf(poly)}" class="cell${cls}" style="--fc:${cellColor(r)}"/>`;
+    if (twinOf(r.region_id)) hatch += `<path d="${pathOf(poly)}" class="cell-twin"/>`;
+  }
+  let inner = '', coast = '', sea = '', border = '';
+  for (const e of g.edges) {
+    const d = `M${X(e.p[0]).toFixed(1)},${Y(e.p[1]).toFixed(1)}L${X(e.q[0]).toFixed(1)},${Y(e.q[1]).toFixed(1)}`;
+    if (!e.b) { if (SEA_FISH.has(e.a)) sea += d; else coast += d; } else if (byId.get(e.a).territory_id !== byId.get(e.b).territory_id) border += d; else inner += d;
+  }
+  let roads = ''; const seen = new Set();
+  for (const r of vr) for (const f of r.travel_from) { const o = vid.get(f); if (!o) continue; const key = [r.region_id, f].sort().join('|'); if (seen.has(key)) continue; seen.add(key); const [a, b] = P(r), [c, d] = P(o); roads += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="road"/>`; }
+  const fs = mob ? 12 : 13, boxes = vr.map(r => { const [x, y] = P(r); return { x: x - 8, y: y - 8, w: 16, h: 16 }; });
+  boxes.push({ x: 0, y: 0, w: 240, h: 44 }, { x: W - 60, y: 0, w: 60, h: 90 }, { x: 0, y: H - 36, w: W, h: 36 });
+  const hit = b => b.x < 0 || b.y < 0 || b.x + b.w > W || b.y + b.h > H || boxes.some(o => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
+  const chips = [];
+  for (const r of vr) { const t = twinOf(r.region_id); if (!t) continue; const [x, y] = P(r); const w = [...t.chip].length * 12 + 34; const b = { x: x - w / 2, y: y + 12, w, h: 26 }; boxes.push(b); chips.push({ r, t, x, y: y + 12 }); }
+  let texts = '', nodes = '';
+  const order = [...vr].sort((a, b) => (a.region_id === selected ? -2 : a.region_id === here ? -1 : twinOf(a.region_id) ? 0 : 1) - (b.region_id === selected ? -2 : b.region_id === here ? -1 : twinOf(b.region_id) ? 0 : 1));
+  for (const r of order) {
+    const [x, y] = P(r); if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue;
+    const w = [...r.region_name].length * fs * 0.98 + 10, h = fs + 8;
+    const tries = [[x - w / 2, y - 12 - h, 'middle'], [x + 11, y - h / 2, 'start'], [x - 11 - w, y - h / 2, 'end'], [x - w / 2, y + 12, 'middle']];
+    let pl = null; for (const [bx, by, an] of tries) { const b = { x: bx, y: by, w, h }; if (!hit(b)) { pl = { b, an }; break; } }
+    const cls = r.region_id === here ? 'here' : 'near', s = r.region_id === selected ? ' sel' : '';
+    if (pl) { boxes.push(pl.b); const tx = pl.an === 'start' ? pl.b.x + 4 : pl.an === 'end' ? pl.b.x + pl.b.w - 4 : pl.b.x + pl.b.w / 2; texts += `<text x="${tx.toFixed(1)}" y="${(pl.b.y + h / 2).toFixed(1)}" text-anchor="${pl.an}" dominant-baseline="central" class="lbl ${cls}${s}" style="font-size:${fs}px">${r.region_name}</text>`; }
+    nodes += `<g class="node ${cls}${s}">${SAFE.has(r.region_id) ? `<rect x="${x - 6}" y="${y - 6}" width="12" height="12" rx="2" transform="rotate(45 ${x} ${y})" class="dot"/>` : `<circle cx="${x}" cy="${y}" r="${s ? 6.5 : 5}" class="dot"/>`}${r.region_id === here ? `<circle cx="${x}" cy="${y}" r="13" class="here-ring"/>` : ''}${r.region_id === arrive ? `<circle cx="${x}" cy="${y}" r="16" class="twin-arrive"/>` : ''}</g>`;
+  }
+  const terr = new Map();
+  for (const r of vr) { if (!r.territory_name) continue; const c = centroid(g.cells.get(r.region_id) || [[r.world_x, r.world_y]]); const o = terr.get(r.territory_id) || { n: r.territory_name, x: 0, y: 0, c: 0 }; o.x += c[0]; o.y += c[1]; o.c++; terr.set(r.territory_id, o); }
+  let tn = ''; for (const t of terr.values()) { const x = X(t.x / t.c), y = Y(t.y / t.c), w = [...t.n].length * 15 * 1.25; const b = { x: x - w / 2, y: y - 10, w, h: 20 }; if (hit(b)) continue; boxes.push(b); tn += `<text x="${x}" y="${y}" class="terr-name" style="opacity:.45;font-size:15px" text-anchor="middle" dominant-baseline="central">${t.n}</text>`; }
+  svg.innerHTML = `<defs><pattern id="sea-wave" width="28" height="14" patternUnits="userSpaceOnUse"><path d="M0 7q7-5 14 0t14 0" class="sea-line"/></pattern>
+    <pattern id="twin-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="8" class="twin-line"/></pattern></defs>
+    <rect width="${W}" height="${H}" class="sea"/><rect width="${W}" height="${H}" fill="url(#sea-wave)"/>${waterUnder(g, X, Y, k)}
+    <g class="land">${land}</g>${waterOver(g, id => vid.has(id), X, Y, k, 2)}<g>${hatch}</g>
+    <path d="${inner}" class="b-inner"/><path d="${coast}" class="b-coast"/><path d="${sea}" class="b-coast sea"/><path d="${border}" class="b-border"/>
+    <g>${roads}</g><g class="terr">${tn}</g><g class="labels">${texts}</g><g class="nodes">${nodes}</g>`;
+  document.getElementById('map-twins').innerHTML = chips.map(c => `<button type="button" class="twin-chip" style="left:${c.x.toFixed(0)}px;top:${c.y.toFixed(0)}px" data-go="${c.t.to}" data-realm="${c.t.realm}" aria-label="${REALM_NAMES[c.t.realm]} ${c.t.chip}(으)로"><span class="ar">⇄</span><b>${c.t.chip}</b></button>`).join('');
+  document.getElementById('map-realm').innerHTML = ['main', 'hanul'].map(k => `<button class="realm-tab${k === realm ? ' on' : ''}" data-tab="${k}">${REALM_NAMES[k]}</button>`).join('');
+  document.getElementById('map-legend').innerHTML = `<span><i class="lg here"></i>현재 위치</span><span><i class="lg safe"></i>안전지대</span><span><i class="lg route"></i>경로</span><span><i class="lg care"></i>돌봄</span><span><i class="lg twin"></i>겹친 땅</span>`;
+  detail();
+  frame.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.realm, b.dataset.go));
+  frame.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { realm = b.dataset.tab; selected = realm === 'main' ? 'sealed_abyss' : 'ah_root'; arrive = null; paint(); });
+}
+function detail() {
+  const r = byId.get(selected), t = twinOf(selected);
+  document.getElementById('map-detail').innerHTML = `<article class="panel region-detail" style="--fc:${cellColor(r)}"><header class="panel-head"><h2>${r.region_name}</h2>${r.region_id === here ? '<span class="chip accent">현재 위치</span>' : ''}</header>
+    <div class="panel-body"><p class="terr-line"><i></i>${r.territory_name} · ${REALM_NAMES[realmOf(r)]}</p>
+    ${t ? `<p class="twin-note"><button type="button" class="twin-chip" data-go2="${t.to}" data-realm="${t.realm}"><span class="ar">⇄</span><b>${t.chip}</b></button><span>${TWIN_TEXT.line(r.region_name, byId.get(t.to).region_name, t.realm)}</span></p>` : ''}
+    <div class="chips"><span class="chip">위험 10</span><span class="chip">Lv.${r.territory_id === 'ahop' ? 59 : r.territory_id === 'haeoreum' ? 58 : r.region_id === 'ash_palace' ? 49 : 30}+</span></div>
+    ${t ? `<button type="button" class="btn sm" data-go2="${t.to}" data-realm="${t.realm}">${TWIN_TEXT.go(t.realm)}</button>` : ''}</div></article>`;
+  document.querySelectorAll('[data-go2]').forEach(b => b.onclick = () => go(b.dataset.realm, b.dataset.go2));
+}
+function go(k, id) { realm = k; selected = id; arrive = id; paint(); }
+paint();
+addEventListener('resize', paint);
+window.__go = go;
+</script>
+</body>
+</html>
