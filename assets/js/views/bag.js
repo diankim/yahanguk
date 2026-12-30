@@ -6,18 +6,19 @@ import { helpQ } from '../tips.js';
 import { weaponJobs, jobGear, canStash, openItemInfo, fillGwWhen, loadLocks, isLocked, lockFree, lockTag, gearBlock, gearReqHtml, USABLE, GEAR, SLOTS, slotOf, useItem, useQtyHtml, traitText, fxHtml, fxKindsOf, FX_KINDS, buffKindsOf, matKindOf, bossUse, cabinUse, yardUse, useMaxOf, useLabel, openArmorBox } from './item.js';
 import { bindQty, qtyOf, actBox, holdRepeat, bindSearch } from './itempick.js';
 import { baseOf, hqOf } from '../hq.js';
-import { EXG_USE, PATTERN_TRADE, GWIRYEONG, BIJANG, WEAK_NAMES, MAT_KINDS, BUFF_KINDS, GEAR_KINDS, gearKindOf, GEAR_POCKET } from '../rules.js';
+import { EXG_USE, PATTERN_TRADE, GWIRYEONG, BIJANG, WEAK_NAMES, MAT_KINDS, BUFF_KINDS, GEAR_KINDS, gearKindOf, GEAR_POCKET, FURN_KINDS, furnKindOf } from '../rules.js';
 import { hit } from '../changes.js';
 import { ownKind, ownSlot, fillOwned } from '../owned.js';
 import { GAMEDATA } from '../gamedata.js';
 import { kitAllHtml, bindKitAll } from './services.js';
 
 const SUBS = [['items', '소지품', 'bag'], ['equip', '장비', 'shield'], ['craft', '제작', 'hammer']];
-const CATS = [['all', '전체'], ['consumable', '소모품'], ['material', '재료'], ['gear', '장비'], ['etc', '기타']];
+const CATS = [['all', '전체'], ['consumable', '소모품'], ['material', '재료'], ['gear', '장비'], ['furniture', '가구'], ['etc', '기타']];
 const LOC_BONUS = 12;
 const LOC_ALIAS = { '야행국 본부 정청': ['본부 로비', '야행국 본부 · 정청'], '연무장·팔괘진': ['훈련실', '야행국 본부 · 연무장'], '장서각 지하서고': ['기록 보관실', '야행국 본부 · 장서각'] };
 const atPlace = (loc, here) => !!loc && (loc === here || (LOC_ALIAS[loc] || []).includes(here));
-let fxPick = new Set(), buffPick = new Set(), matPick = 'all', gearPick = 'all';
+let fxPick = new Set(), buffPick = new Set(), matPick = 'all', gearPick = 'all', furnPick = 'all';
+const craftFurn = new Set();
 let el, sub = 'items', cat = 'all', craftFilter = 'can', off = [], q = '', cq = '';
 const FIELDS = ['smithing', 'carpentry', 'artifice', 'sealing', 'weaving', 'leatherwork', 'alchemy', 'cooking'];
 const craftFields = new Set();
@@ -105,7 +106,7 @@ async function draw(soft) {
 }
 
 function catalogMap(inv) { return new Map((inv.catalog || []).map(i => [i.id, i])); }
-const catOf = i => !i ? 'etc' : GEAR.has(i.category) ? 'gear' : i.category === 'consumable' ? 'consumable' : /material/.test(i.category) ? 'material' : 'etc';
+const catOf = i => !i ? 'etc' : GEAR.has(i.category) ? 'gear' : i.category === 'consumable' ? 'consumable' : /material/.test(i.category) ? 'material' : i.category === 'furniture' ? 'furniture' : 'etc';
 
 const toolCovers = (have, need) => { const h = baseOf(have);
   if (h === need) return true;
@@ -140,13 +141,14 @@ function craftFilterBox(inv, kindCount, jobCount) {
   const sumF = craftFields.size ? [...craftFields].map(f => nameOf(f)).join('·') : '모든 분야';
   const sumK = craftKinds.size ? [...craftKinds].map(k => KIND_LABEL[k]).join('·') : '모든 물품';
   const sumS = (CRAFT_SORTS.find(x => x[0] === craftSort) || CRAFT_SORTS[0])[1];
-  const on = craftFields.size + craftKinds.size + craftJobs.size;
+  const on = craftFields.size + craftKinds.size + craftJobs.size + (craftKinds.has('furniture') ? craftFurn.size : 0);
   const sumJ = craftJobs.size ? ` · ${[...craftJobs].map(j => nameOf(j)).join('·')} 무기·방어구` : '';
   return `<details class="craft-filt" ${craftFiltOpen ? 'open' : ''}>
     <summary>${icon('filter', 14)}<b>거르기·정렬</b>${on ? `<i class="cf-on">${on}</i>` : ''}<span class="cf-sum">${esc(sumF)} · ${esc(sumK)}${esc(sumJ)} · ${esc(sumS)}</span></summary>
     <div class="cf-body">
       <div class="cf-row"><span class="cf-h">분야</span><div class="cf-tags">${FIELDS.map(f => tog('data-field', f, craftFields.has(f), nameOf(f), fieldN(f), inv.crafting_profession === f ? 'mine' : '')).join('')}</div></div>
       ${KIND_GROUPS.map(([g, ks]) => { const list = ks.filter(k => kindCount[k]); return list.length ? `<div class="cf-row"><span class="cf-h">${esc(g)}</span><div class="cf-tags">${list.map(k => tog('data-kind', k, craftKinds.has(k), KIND_LABEL[k], kindCount[k])).join('')}</div></div>` : ''; }).join('')}
+      ${craftKinds.has('furniture') ? `<div class="cf-row"><span class="cf-h">가구 종류</span><div class="cf-tags">${FURN_KINDS.slice(1).map(([k, n]) => tog('data-cfurn', k, craftFurn.has(k), n)).join('')}</div></div>` : ''}
       <div class="cf-row"><span class="cf-h">직업 장비</span><div class="cf-tags">${JOB_ORDER.filter(j => jobCount[j]).map(j => tog('data-cjob', j, craftJobs.has(j), nameOf(j), jobCount[j], store.character?.job_key === j ? 'mine' : '')).join('')}</div></div>
       <div class="cf-row cf-foot"><label class="craft-sort"><span class="muted small">정렬</span><select id="craft-sort">${CRAFT_SORTS.map(([k, t]) => `<option value="${k}" ${craftSort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
         ${on ? '<button class="btn small ghost" id="craft-filt-clear">거르기 모두 풀기</button>' : ''}</div>
@@ -194,6 +196,7 @@ async function items(body, inv, stg) {
     .filter(r => !(fxPick.size || buffPick.size) || !(cat === 'all' || cat === 'consumable') || [...fxKindsOf(r.id)].some(k => fxPick.has(k)) || [...buffKindsOf(r.id)].some(k => buffPick.has(k)))
     .filter(r => cat !== 'material' || matPick === 'all' || matKindOf(r.id) === matPick)
     .filter(r => cat !== 'gear' || gearPick === 'all' || gearKindOf(r.it) === gearPick)
+    .filter(r => cat !== 'furniture' || furnPick === 'all' || furnKindOf(r.it?.equipment_traits) === furnPick)
     .filter(r => !q.trim() || nameOf(r.id).toLowerCase().includes(q.trim().toLowerCase()))
     .sort(sorter(acq)).sort((a, b) => (baseOf(b.id) === 'gwiryeong_cho') - (baseOf(a.id) === 'gwiryeong_cho'));
   const c = store.character, used = bagUsed(c), cap = bagLimit(c), pk = bagPocket(c);
@@ -206,6 +209,7 @@ async function items(body, inv, stg) {
     ${cat === 'all' || cat === 'consumable' ? `<div class="chips fx-pick" role="group" aria-label="회복 종류로 거르기"><span class="muted small">효과</span>${FX_KINDS.map(([k, n]) => `<button type="button" class="chip fxk-${k} ${fxPick.has(k) ? 'on' : ''}" data-fxk="${k}" aria-pressed="${fxPick.has(k)}">${n}</button>`).join('')}</div>
       <div class="chips fx-pick" role="group" aria-label="기운 종류로 거르기"><span class="muted small">기운</span>${BUFF_KINDS.map(([k, n]) => `<button type="button" class="chip ${buffPick.has(k) ? 'on' : ''}" data-bfk="${k}" aria-pressed="${buffPick.has(k)}">${n}</button>`).join('')}</div>` : ''}
     ${cat === 'gear' ? `<div class="chips fx-pick" role="group" aria-label="장비 갈래로 거르기"><span class="muted small">갈래</span>${GEAR_KINDS.map(([k, n]) => `<button type="button" class="chip ${gearPick === k ? 'on' : ''}" data-gk="${k}" aria-pressed="${gearPick === k}">${n}</button>`).join('')}</div>` : ''}
+    ${cat === 'furniture' ? `<div class="chips fx-pick" role="group" aria-label="가구 종류로 거르기"><span class="muted small">종류</span>${FURN_KINDS.map(([k, n]) => `<button type="button" class="chip ${furnPick === k ? 'on' : ''}" data-fnk="${k}" aria-pressed="${furnPick === k}">${n}</button>`).join('')}</div>` : ''}
     ${cat === 'material' ? `<div class="chips fx-pick" role="group" aria-label="재료 갈래로 거르기"><span class="muted small">갈래</span>${MAT_KINDS.map(([k, n]) => `<button type="button" class="chip ${matPick === k ? 'on' : ''}" data-mtk="${k}" aria-pressed="${matPick === k}">${n}</button>`).join('')}</div>` : ''}
     <div class="bag-sort"><label><span>정렬</span><select id="bag-sort">${Object.entries(SORTS).map(([k, [n]]) => `<option value="${k}" ${k === sortKey ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <button class="btn small" id="bag-dir" aria-label="정렬 방향 바꾸기">${icon('back', 14)}<span>${SORTS[sortKey][sortRev ? 2 : 1]}</span></button>
@@ -236,6 +240,7 @@ async function items(body, inv, stg) {
   body.querySelectorAll('[data-bfk]').forEach(b => b.onclick = () => { const k = b.dataset.bfk; buffPick.has(k) ? buffPick.delete(k) : buffPick.add(k); items(body, inv, stg); });
   body.querySelectorAll('[data-mtk]').forEach(b => b.onclick = () => { matPick = b.dataset.mtk; items(body, inv, stg); });
   body.querySelectorAll('[data-gk]').forEach(b => b.onclick = () => { gearPick = b.dataset.gk; items(body, inv, stg); });
+  body.querySelectorAll('[data-fnk]').forEach(b => b.onclick = () => { furnPick = b.dataset.fnk; items(body, inv, stg); });
   $('#bag-sort', body).onchange = e => { sortKey = e.target.value; sortRev = false; saveSort(); items(body, inv, stg); };
   $('#bag-dir', body).onclick = () => { sortRev = !sortRev; saveSort(); items(body, inv, stg); };
   $('#bag-split', body).onchange = e => { splitView = e.target.checked; try { localStorage.setItem('yh-bag-split', splitView ? '1' : '0'); } catch {} items(body, inv, stg); };
@@ -394,6 +399,7 @@ async function craft(body, inv, stg) {
     return [x.r.name, x.r.output_name || nameOf(x.r.output)].join(' ').toLowerCase().includes(t); })
     .filter(x => freeFind || !craftFields.size || craftFields.has(x.r.field || (cookOut.has(x.r.output) ? 'cooking' : '')))
     .filter(x => freeFind || !craftKinds.size || craftKinds.has(x.kind))
+    .filter(x => freeFind || x.kind !== 'furniture' || !craftFurn.size || !craftKinds.has('furniture') || craftFurn.has(furnKindOf(cmap.get(x.r.output)?.equipment_traits)))
     .filter(x => freeFind || !craftJobs.size || (jobGear(cmap.get(x.r.output)) && weaponJobs(cmap.get(x.r.output)).some(j => craftJobs.has(j))))
     .filter(x => cq.trim() || craftFilter === 'all' || (craftFilter === 'fav' ? favs.has(x.r.id) : craftFilter === 'can' ? x.can && (x.kind !== 'quest' || craftKinds.has('quest') || (questHid++, false)) : x.atLoc) || (keepOrder && craftShown.has(x.r.id)))
     .sort(favFirst);
@@ -436,7 +442,8 @@ async function craft(body, inv, stg) {
   $$('[data-field]', body).forEach(b => b.onchange = () => { b.checked ? craftFields.add(b.dataset.field) : craftFields.delete(b.dataset.field); redraw(`[data-field="${b.dataset.field}"]`); });
   $$('[data-kind]', body).forEach(b => b.onchange = () => { b.checked ? craftKinds.add(b.dataset.kind) : craftKinds.delete(b.dataset.kind); redraw(`[data-kind="${b.dataset.kind}"]`); });
   $$('[data-cjob]', body).forEach(b => b.onchange = () => { b.checked ? craftJobs.add(b.dataset.cjob) : craftJobs.delete(b.dataset.cjob); redraw(`[data-cjob="${b.dataset.cjob}"]`); });
-  $('#craft-filt-clear', body)?.addEventListener('click', () => { craftFields.clear(); craftKinds.clear(); craftJobs.clear(); redraw('.craft-filt'); });
+  $$('[data-cfurn]', body).forEach(b => b.onchange = () => { b.checked ? craftFurn.add(b.dataset.cfurn) : craftFurn.delete(b.dataset.cfurn); redraw(`[data-cfurn="${b.dataset.cfurn}"]`); });
+  $('#craft-filt-clear', body)?.addEventListener('click', () => { craftFields.clear(); craftKinds.clear(); craftJobs.clear(); craftFurn.clear(); redraw('.craft-filt'); });
   $('.craft-filt', body)?.addEventListener('toggle', e => { craftFiltOpen = e.target.open; try { localStorage.setItem('yh-craft-filt', craftFiltOpen ? '1' : '0'); } catch {} });
   $('#craft-sort', body).onchange = e => { craftSort = e.target.value; redraw('#craft-sort'); };
   const ci = $('#craft-q', body);

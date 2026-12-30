@@ -3,7 +3,7 @@ import { hit } from '../changes.js';
 import { load, loadPrices, chip, loading, errorBox, foldOpen, rarRow, loadEnh, enhTag, seed } from './common.js';
 import { openItemInfo, loadLocks, isLocked, lockFree, lockTag } from './item.js';
 import { helpQ, helpLine } from '../tips.js';
-import { MARKET_SOLD, MARKET_EXPIRED, SHOP_CAP, WEAK_NAMES, MOUNT_REALM, TOKEN_CAP, MAT_KINDS, GEAR_KINDS, gearKindOf, GEAR_POCKET } from '../rules.js';
+import { MARKET_SOLD, MARKET_EXPIRED, SHOP_CAP, WEAK_NAMES, MOUNT_REALM, TOKEN_CAP, MAT_KINDS, GEAR_KINDS, gearKindOf, GEAR_POCKET, FURN_KINDS, furnKindOf } from '../rules.js';
 import { ownSlot, ownKind, fillOwned } from '../owned.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { hqCount } from '../hq.js';
@@ -604,12 +604,12 @@ export function openDirectTrade(to) {
 let storeMode = 'put';
 const ST = GD.storage, STORE_PRICES = ST.prices;
 const storeSplit = () => { try { return localStorage.getItem('yh-bag-split') !== '0'; } catch { return true; } };
-const ST_CATS = [['all', '전체'], ...GEAR_KINDS.slice(1).map(([k, n]) => [`g:${k}`, n]), ['consumable', '소모품'], ...MAT_KINDS.slice(1).map(([k, n]) => [`m:${k}`, k === 'etc' ? '그 밖 재료' : n]), ['etc', '기타']];
+const ST_CATS = [['all', '전체'], ...GEAR_KINDS.slice(1).map(([k, n]) => [`g:${k}`, n]), ['consumable', '소모품'], ...MAT_KINDS.slice(1).map(([k, n]) => [`m:${k}`, k === 'etc' ? '그 밖 재료' : n]), ...FURN_KINDS.slice(1).map(([k, n]) => [`f:${k}`, n]), ['etc', '기타']];
 export async function renderStorage(box) {
   box.innerHTML = loading();
   try {
     const [s, , , inv] = await Promise.all([load('world_storage_snapshot', undefined, { maxAge: 300000 }), loadLocks(), loadEnh(), load('world_inventory_snapshot', undefined, { maxAge: 30000 }).catch(() => null)]);
-    const catMap = new Map((inv?.catalog || []).map(i => [i.id, pickCat(i.category) === 'material' ? `m:${i.sg || 'etc'}` : pickCat(i.category) === 'gear' ? `g:${gearKindOf(i)}` : pickCat(i.category)]));
+    const catMap = new Map((inv?.catalog || []).map(i => [i.id, pickCat(i.category) === 'material' ? `m:${i.sg || 'etc'}` : pickCat(i.category) === 'gear' ? `g:${gearKindOf(i)}` : i.category === 'furniture' ? `f:${furnKindOf(i.equipment_traits)}` : pickCat(i.category)]));
     const sets = await import('./bag.js').then(m => m.gearSetMap()).catch(() => new Map());
     const PK = Number(s.pocket?.cap) || 0;
     let gearIn = Number(s.pocket?.gear) || 0;

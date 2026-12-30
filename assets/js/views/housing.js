@@ -21,7 +21,7 @@ import { kinLook, kinFace, kinTalk, kinGreet, kinWear, kinRoom, kinGift } from '
 import { KIN } from '../rules.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { loadBond } from '../bond.js';
-import { BEAST, BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL, STORE_KINDS, storeKindOf, HOUSE_MOVE, PET_CLIMB, ROOM_LIGHT_TEXT } from '../rules.js';
+import { BEAST, BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL, STORE_KINDS, storeKindOf, FURN_KINDS, furnKindOf, HOUSE_MOVE, PET_CLIMB, ROOM_LIGHT_TEXT } from '../rules.js';
 import { ROOM_LIGHT } from '../housing/roomlight.js';
 import { furnPic } from '../housing/thumbs.js';
 import { yardDefs, yardEnv, paintYard, paintIndoor } from '../housing/yardscene.js';
@@ -34,7 +34,7 @@ const KIND_CAP = [0, 4, 3, 2, 1, 1];
 const kindCap = g => snap?.kind_caps?.[g - 1] ?? KIND_CAP[g];
 const GATE = [['open', '활짝 엶', '누구나 구경'], ['friends', '벗에게만', '친구만 구경'], ['closed', '닫음', '나만 구경']];
 const FOODS = ['pet_food', 'treat_fish', 'treat_rice', 'treat_honey', 'treat_herb', 'treat_meat', 'treat_box'];
-const PAL_TABS = [['floor', '바닥'], ['wall', '벽'], ['paper', '벽지'], ['ground', '바닥재']];
+const PAL_TABS = [['floor', '가구'], ['rug', '깔개'], ['wall', '벽걸이'], ['paper', '벽지'], ['ground', '바닥재']];
 const YARD_TABS = [['floor', '가구'], ['paper', YARD.fence], ['ground', YARD.ground]];
 const palTabs = () => (isYard() ? YARD_TABS : PAL_TABS);
 const gradeOf = id => (id.startsWith('hp_') ? PAPER[id.slice(3)] : id.startsWith('hg_') ? GROUND[id.slice(3)] : FUR[id.slice(3)] || WALL[id.slice(3)])?.grade || 1;
@@ -420,7 +420,7 @@ function toolbar() {
 function palette() {
   if (!palTabs().some(([k]) => k === palTab)) palTab = 'floor';
   const list = palTab === 'paper' ? Object.entries(PAPER).map(([k, v]) => ['paper', k, v]) : palTab === 'ground' ? Object.entries(GROUND).map(([k, v]) => ['ground', k, v])
-    : palTab === 'wall' ? Object.entries(WALL).map(([k, v]) => ['wall', k, v]) : Object.entries(FUR).map(([k, v]) => ['fur', k, v]);
+    : palTab === 'wall' ? Object.entries(WALL).map(([k, v]) => ['wall', k, v]) : Object.entries(FUR).filter(([, v]) => isYard() || (palTab === 'rug') === (v.layer === 'rug')).map(([k, v]) => ['fur', k, v]);
   const rows = list.map(([type, k, v]) => {
     if (type === 'fur' && k === STAIR && cur) return '';
     if (!placeOk(idOf(type, k))) return '';
@@ -773,7 +773,7 @@ async function save() {
   return { content: `${HEAD_NAME()}을(를) 저장했습니다.` };
 }
 
-let storeTab = 'store', storeKind = 'all';
+let storeTab = 'store', storeKind = 'all', storeFk = 'all';
 async function openTank(it) {
   const args = { p_room: cur, p_x: it.x, p_y: it.y, p_owner: snap.owner_id };
   let v;
@@ -844,9 +844,11 @@ function askDiscard(id, have) {
 }
 async function openStore() {
   const kindOf = id => storeKindOf(traitsOf(id));
+  const fkOf = id => { const t = traitsOf(id); if (t?.kind) return furnKindOf(t); const f = FUR[id.slice(3)]; return furnKindOf(f ? { kind: f.layer === 'rug' ? 'rug' : 'floor', yard: f.yard } : t); };
+  const shown = id => (storeKind === 'all' || storeKind === kindOf(id)) && (storeFk === 'all' || storeFk === fkOf(id));
   const th = id => `<div class="hs-fth" data-th="${esc(id)}"></div>`;
-  const storeLi = (id, n) => `<li data-fid="${esc(id)}" data-k="${kindOf(id)}" ${storeKind === 'all' || storeKind === kindOf(id) ? '' : 'hidden'}>${th(id)}<p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span>${/^hf_fd\d+$/.test(id) ? '' : `<button class="btn small" data-here="곳간 정리" data-st="take:${id}">꺼내기</button>`}<button class="btn small danger" data-here="곳간 정리" data-st="discard:${id}">버리기</button></span></li>`;
-  const bagLi = (id, n) => `<li data-fid="${esc(id)}" data-k="${kindOf(id)}" ${storeKind === 'all' || storeKind === kindOf(id) ? '' : 'hidden'}>${th(id)}<p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span><button class="btn small" data-here="곳간 정리" data-st="put:${id}">곳간에 넣기</button></span></li>`;
+  const storeLi = (id, n) => `<li data-fid="${esc(id)}" data-k="${kindOf(id)}" data-fk="${fkOf(id)}" ${shown(id) ? '' : 'hidden'}>${th(id)}<p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span>${/^hf_fd\d+$/.test(id) ? '' : `<button class="btn small" data-here="곳간 정리" data-st="take:${id}">꺼내기</button>`}<button class="btn small danger" data-here="곳간 정리" data-st="discard:${id}">버리기</button></span></li>`;
+  const bagLi = (id, n) => `<li data-fid="${esc(id)}" data-k="${kindOf(id)}" data-fk="${fkOf(id)}" ${shown(id) ? '' : 'hidden'}>${th(id)}<p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span><button class="btn small" data-here="곳간 정리" data-st="put:${id}">곳간에 넣기</button></span></li>`;
   const EMPTY = { store: '<li class="muted small empty">비어 있습니다.</li>', bag: '<li class="muted small empty">가방에 가구가 없습니다.</li>' };
   const nums = () => { const st = Object.values(snap.store || {}).filter(n => n > 0); return { used: st.reduce((a, n) => a + n, 0), st: st.length, bag: Object.values(snap.bag || {}).filter(n => n > 0).length }; };
   const drawStore = () => {
@@ -854,6 +856,7 @@ async function openStore() {
     return `<p class="muted small">거둔 가구가 들어가는 곳입니다. 곳간 <span data-used>${c.used}</span>/${snap.store_cap}칸 · 꺼내면 가방으로 갑니다. 넣기·꺼내기는 안전지대에서, 버리기는 어디서나 됩니다. 곳간이 차면 새로 얻은 가구는 가방으로 갑니다.${snap.edit_block ? ` <b class="bad-text">넣기·꺼내기: ${esc(snap.edit_block)}</b>` : ''}</p>
       <div class="seg-mini hs-st-tabs" role="tablist"><button class="${storeTab === 'store' ? 'on' : ''}" data-st-tab="store">곳간 <span data-kinds="store">${c.st}</span></button><button class="${storeTab === 'bag' ? 'on' : ''}" data-st-tab="bag">가방 <span data-kinds="bag">${c.bag}</span></button></div>
       <div class="seg-mini hs-st-kinds" role="tablist">${STORE_KINDS.map(([k, n, tip]) => `<button class="${storeKind === k ? 'on' : ''}" data-st-kind="${k}" ${tip ? `title="${esc(tip)}"` : ''}>${esc(n)}</button>`).join('')}</div>
+      <div class="seg-mini hs-st-kinds hs-st-fk" role="tablist" aria-label="가구 종류">${FURN_KINDS.map(([k, n]) => `<button class="${storeFk === k ? 'on' : ''}" data-st-fk="${k}">${esc(k === 'all' ? '모든 종류' : n)}</button>`).join('')}</div>
       <div class="hs-st-cols" data-tab="${storeTab}">
         <section class="hs-st-col" data-col="store"><h4>곳간 <small class="muted"><span data-used>${c.used}</span>/${snap.store_cap}칸</small></h4><ul class="hs-fgrid">${st.map(([id, n]) => storeLi(id, n)).join('') || EMPTY.store}</ul></section>
         <section class="hs-st-col" data-col="bag"><h4>가방의 가구</h4><ul class="hs-fgrid">${bag.map(([id, n]) => bagLi(id, n)).join('') || EMPTY.bag}</ul></section>
@@ -873,7 +876,7 @@ async function openStore() {
     const step = () => { const t0 = performance.now(); while (todo.length && performance.now() - t0 < 12) { const x = todo.shift(); if (x.isConnected) x.innerHTML = furnPic(x.dataset.th); } if (todo.length) setTimeout(step, 0); };
     step();
   };
-  const applyKind = r => $$('.hs-st-col li[data-k]', r).forEach(li => { li.hidden = storeKind !== 'all' && li.dataset.k !== storeKind; });
+  const applyKind = r => $$('.hs-st-col li[data-k]', r).forEach(li => { li.hidden = (storeKind !== 'all' && li.dataset.k !== storeKind) || (storeFk !== 'all' && li.dataset.fk !== storeFk); });
   const bump = (root, dir, id, moved) => {
     snap.store = snap.store || {}; snap.bag = snap.bag || {};
     const ds = dir === 'put' ? moved : -moved, db = dir === 'put' ? -moved : dir === 'take' ? moved : 0;
@@ -889,6 +892,8 @@ async function openStore() {
   root?.addEventListener('click', e => {
     const k = e.target.closest('[data-st-kind]');
     if (k) { storeKind = k.dataset.stKind; $$('[data-st-kind]', root).forEach(x => x.classList.toggle('on', x === k)); applyKind(root); return; }
+    const fk = e.target.closest('[data-st-fk]');
+    if (fk) { storeFk = fk.dataset.stFk; $$('[data-st-fk]', root).forEach(x => x.classList.toggle('on', x === fk)); applyKind(root); return; }
     const t = e.target.closest('[data-st-tab]');
     if (t) { storeTab = t.dataset.stTab; $$('[data-st-tab]', root).forEach(x => x.classList.toggle('on', x === t)); const c = $('.hs-st-cols', root); if (c) c.dataset.tab = storeTab; return; }
     const b = e.target.closest('[data-st]'); if (!b) return;

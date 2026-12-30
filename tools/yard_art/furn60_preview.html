@@ -1,0 +1,46 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>6.0 가구 시안</title>
+<style>body{margin:0;background:#141318;color:#e9e3d6;font:13px/1.5 system-ui,sans-serif;padding:14px}canvas{image-rendering:pixelated;display:block}
+.rooms{display:flex;flex-wrap:wrap;gap:10px}.rooms figure{margin:0}.rooms figcaption{font-size:12px;color:#bbb}
+.g{display:grid;grid-template-columns:repeat(8,150px);gap:6px;margin-top:10px}.c{background:#2a2830;border:1px solid #444;text-align:center;padding-bottom:4px;font-size:11.5px}.c img{image-rendering:pixelated;height:110px;margin:4px auto 0;display:block}h2{font-size:15px;margin:10px 0 4px}</style></head><body>
+<h2 id="t">6.0 새 가구 시안</h2><div class="rooms" id="rooms"></div><h2>하나씩</h2><div class="g" id="g"></div>
+<script type="module">
+import { makeRoom } from '../../assets/js/housing/render.js';
+import { F60_FUR, F60_WALL, F60_PAPER, F60_GROUND } from '../../assets/js/housing/furn60.js';
+const q = new URLSearchParams(location.search), part = q.get('part') || 'rooms';
+const FUR = F60_FUR, WALL = F60_WALL, PAPER = F60_PAPER, GROUND = F60_GROUND;
+const keys = Object.keys(FUR).filter(k => FUR[k].layer !== 'surface');
+const surf = Object.keys(FUR).filter(k => FUR[k].layer === 'surface');
+const tops = keys.filter(k => FUR[k].top && FUR[k].W * FUR[k].D <= 2 && FUR[k].top < 1);
+function place(N, list) {
+  const occ = Array.from({ length: N }, () => Array(N).fill(0)), items = [];
+  for (const k of list) { const { W, D } = FUR[k]; let put = false;
+    for (let s = 0; s < 2 * N && !put; s++) for (let y = 0; y <= N - D && !put; y++) { const x = s - y; if (x < 0 || x > N - W) continue;
+      let ok = true; for (let yy = y; yy < y + D && ok; yy++) for (let xx = x; xx < x + W && ok; xx++) if (occ[yy][xx]) ok = false;
+      if (!ok) continue; for (let yy = y; yy < y + D; yy++) for (let xx = x; xx < x + W; xx++) occ[yy][xx] = 1; items.push({ k, x, y, r: 0 }); put = true; } }
+  return items;
+}
+const wallKeys = Object.keys(WALL), paperKeys = Object.keys(PAPER), groundKeys = Object.keys(GROUND);
+const N = 8, chunk = 13, groups = [];
+const floorOnly = keys.filter(k => FUR[k].layer === 'floor'), rugs = keys.filter(k => FUR[k].layer === 'rug');
+for (let i = 0; i < floorOnly.length; i += chunk) groups.push(floorOnly.slice(i, i + chunk));
+groups.push(rugs);
+const roomsEl = document.getElementById('rooms');
+groups.forEach((g, gi) => {
+  const room = makeRoom(N, { FUR, WALL, PAPER, GROUND });
+  const items = place(N, g);
+  if (gi === 0) surf.forEach((sk, i) => { const base = items.find(it => tops.includes(it.k) && !items.some(o => o.on === it)); if (base) items.push({ k: sk, x: base.x, y: base.y, r: 0, on: base, z0: FUR[base.k].top }); });
+  const w = wallKeys.slice((gi * 3) % wallKeys.length, (gi * 3) % wallKeys.length + 3).map((k, i) => ({ k, side: i % 2 ? 'R' : 'L', t: .6 + Math.floor(i / 2) * 3.2, z: 30 }));
+  const st = { paper: paperKeys[gi % paperKeys.length], ground: groundKeys[gi % groundKeys.length], items, wall: w };
+  const img = room.render(st, {});
+  const cv = document.createElement('canvas'); cv.width = room.W; cv.height = room.H; cv.style.width = room.W * 2 + 'px'; cv.style.height = room.H * 2 + 'px';
+  cv.getContext('2d').putImageData(img, 0, 0);
+  const fig = document.createElement('figure'); fig.appendChild(cv);
+  const cap = document.createElement('figcaption'); cap.textContent = `${gi + 1}: 벽지 ${PAPER[st.paper].name} · 바닥 ${GROUND[st.ground].name} · 벽 ${w.map(x => WALL[x.k].name).join(', ')}`; fig.appendChild(cap);
+  roomsEl.appendChild(fig);
+});
+const room = makeRoom(4, { FUR, WALL, PAPER, GROUND });
+document.getElementById('g').innerHTML = Object.keys(FUR).map(k => `<div class="c"><img src="${room.thumb(k)}"><div>${FUR[k].name}<br><small>${FUR[k].cat} · ${FUR[k].grade}등급${FUR[k].use ? ' · ' + (FUR[k].use === 'sit' ? '앉기' : '눕기') : ''}${FUR[k].pet ? ' · 동무 ' + FUR[k].pet : ''}${FUR[k].glow ? ' · 빛' : ''}${FUR[k].anim ? ' · 움직임' : ''}${FUR[k].tank ? ' · 수조' : ''}</small></div></div>`).join('');
+if (part === 'grid') roomsEl.style.display = 'none';
+if (part === 'rooms') document.getElementById('g').style.display = 'none';
+window.done = 1;
+</script></body></html>
