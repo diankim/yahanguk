@@ -64,6 +64,12 @@ def task(p, ctx, qid):
     m = re.match(r'^요리\s*(\d+)\s*만들기$', body)
     if m:
         return {'t': 'craft', 'field': 'cooking', 'n': int(m.group(1))}
+    m = re.match(r'^(.+?)\s*(\d+)\s*넘기기$', body)
+    if m:
+        iid = ITEMS.get(m.group(1).strip())
+        if not iid:
+            errors.append(f'{qid}: 넘길 물품 모름 {m.group(1)}')
+        return {'give': [iid, int(m.group(2))]}
     m = re.match(r'^(.+?)\s*(\d+)\s*(모으기|처치)$', body)
     if not m:
         errors.append(f'{qid}: 할 일을 못 읽음 — {p}')
@@ -155,7 +161,14 @@ def build(qs):
                     errors.append(f"{q['id']}: 장면 {k} 끝에 할 일이 없음")
                 else:
                     ts = [x for x in (task(p.strip(), sc[k - 1]['place'], q['id']) for p in prev.split('·')) if x]
-                    need['tasks'] = ts
+                    gv = {x['give'][0]: x['give'][1] for x in ts if 'give' in x}
+                    for iid, n in gv.items():
+                        nm = next((a for a, b in ITEMS.items() if b == iid), '')
+                        if not any(re.search(r'에서 ' + re.escape(nm) + r' (\d+) 모으기', x['todo'] or '') and int(re.search(r'에서 ' + re.escape(nm) + r' (\d+) 모으기', x['todo']).group(1)) >= n for x in sc[:k]):
+                            errors.append(f"{q['id']}: {iid} 넘기기 앞에 어디서 모을지(모으기 할 일)가 없음")
+                    need['tasks'] = [x for x in ts if 'give' not in x]
+                    if gv:
+                        need['give'] = gv
             steps.append((s['title'], goal, need, s['lines']))
         if sc[-1]['todo']:
             errors.append(f"{q['id']}: 마지막 장면에 할 일이 있음")

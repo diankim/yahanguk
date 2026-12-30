@@ -123,7 +123,7 @@ FINAL = {
 
 HUNT = {
     'appear_p': 0.015, 'appear_link_p': 0.10, 'guard_s': 180, 'guard_n': 3, 'hunt_min': 20, 'day_n': 3,
-    'patrol_s': 120, 'seen_p': 0.60, 'unseen_p': 0.10,
+    'patrol_s': 120, 'seen_p': 0.60, 'unseen_p': 0.10, 'guard_mul': {'hp': 1.6, 'atk': 1.25},
     'mul': {'fog': 0.6, 'rain': 0.8, 'dusk': 0.8, 'guide_step': 0.06},
     'trap': {'base': 30, 'agile_k': 0.75, 'cap': 90, 'dmg': 12},
     'grade': {'wood': 70, 'silver': 25, 'gold': 5}, 'deep_mul': 1.5, 'flee_max': 2,
@@ -142,7 +142,7 @@ CHEST = {
 
 STAGES = {
     1: {'open': ['isle_flat'], 'lift': {'shop': 1}},
-    2: {'open': [], 'lift': {'storage': 2, 'smithy': 2}, 'fish': True},
+    2: {'open': [], 'lift': {'storage': 2, 'smithy': 2}},
     3: {'open': ['isle_coral', 'isle_gaet'], 'lift': {'repair': 3, 'stable': 3}, 'gate': 'pd_city'},
     4: {'open': ['isle_peak'], 'lift': {'sell': 4, 'letter': 4}, 'final': True, 'meisho': True},
     5: {'open': [], 'lift': {'market': 5}},
@@ -206,3 +206,35 @@ NOTIFY = {'group': 'isle', 'group_name': '쌍둥이섬', 'kinds': ['isle_fight',
 NEWS = '섬 소식'
 
 MEMORY = {'new_fn_kb': 32, 'conn_mb': (0.2, 0.3)}
+
+DISHES = [
+    dict(id='dish_isle_clam_soup', name='짝조개 돌미역국', cat='consumable', tier=10, lv=55, price=150, trade=True,
+         desc='잇갯벌 짝조개와 맏섬 돌미역을 샘 소금으로 간한 국이다. 국밥집 할머니는 장날 아침마다 이 국부터 끓였다.',
+         use_fx={'hp': 60, 'mn': 20, 'sp': 0, 'er': 0, 'stam': 0, 'buffs': ['warm_belly'], 'cures': []}),
+    dict(id='dish_isle_honey_cake', name='봉우리 꿀 순비기떡', cat='consumable', tier=10, lv=55, price=130, trade=True,
+         desc='짝봉우리 꿀에 말린 순비기 잎 향을 입혀 찐 떡이다. 산을 오르는 사람 품에 하나씩 넣어 준다.',
+         use_fx={'hp': 40, 'mn': 30, 'sp': 0, 'er': 0, 'stam': 0, 'buffs': ['well_rested'], 'cures': []}),
+]
+
+RECIPE_TPL = {'cooking': 'r_dish_ah_curd_rice', 'alchemy': 'r_shad_oil'}
+RECIPES = [
+    dict(kind='new', out='dish_isle_clam_soup', qty=2, field='cooking', lv=55, diff=4, loc='물참 나루', mats={'isle_pair_clam': 2, 'isle_sea_mustard': 1, 'isle_spring_salt': 1}, out_price=150),
+    dict(kind='new', out='dish_isle_honey_cake', qty=2, field='cooking', lv=55, diff=4, loc='갯마당 나루', mats={'isle_peak_honey': 2, 'isle_vitex': 1}, out_price=130),
+    dict(kind='new', out='isle_pine_incense', qty=2, field='alchemy', lv=55, diff=4, loc='물참 나루', mats={'isle_pine_resin': 2, 'isle_wind_moss': 1}, out_price=180),
+    dict(kind='new', out='isle_coral_bottle', qty=2, field='alchemy', lv=55, diff=4, loc='갯마당 나루', mats={'isle_coral_white': 1, 'isle_spring_salt': 1, 'isle_peak_dust': 1}, out_price=180),
+    dict(kind='fish', base='oil_crucian', out='lantern_oil', qty=2, mats={'isle_pine_resin': 2}, out_price=140),
+    dict(kind='fish', base='r_shad_oil', out='shad_oil', qty=2, mats={'isle_pine_resin': 1, 'isle_vitex': 1}, out_price=110),
+    dict(kind='alt', base='r_hf_cb_net_pile', out='hf_cb_net_pile', qty=1, mats={'isle_salt_reed': 2}, out_price=110),
+    dict(kind='alt', base='r_hp_cb_sailcloth', out='hp_cb_sailcloth', qty=1, mats={'isle_salt_reed': 2, 'isle_palm_fiber': 1}, out_price=209),
+    dict(kind='alt', base='r_hf_y_hammock', out='hf_y_hammock', qty=1, mats={'isle_salt_reed': 2, 'isle_palm_fiber': 2}, out_price=418),
+    dict(kind='alt', base='r_hf_y_palm', out='hf_y_palm', qty=1, mats={'lumber': 2, 'isle_palm_fiber': 3, 'isle_pine_resin': 1}, out_price=583),
+    dict(kind='alt', base='r_hf_hw_part_bamboo', out='hf_hw_part_bamboo', qty=1, mats={'isle_salt_reed': 3, 'isle_palm_fiber': 1}, out_price=693),
+    dict(kind='alt', base='r_hf_y_salt_lamp', out='hf_y_salt_lamp', qty=1, mats={'isle_spring_salt': 2}, out_price=176),
+    dict(kind='alt', base='r_of_top_hw_gari_apron', out='of_top_hw_gari_apron', qty=1, mats={'isle_palm_fiber': 3, 'isle_spring_salt': 1}, out_price=341),
+    dict(kind='alt', base='r_of_bottom_hw_lotus_wrap', out='of_bottom_hw_lotus_wrap', qty=1, mats={'isle_palm_fiber': 3, 'isle_coral_white': 1}, out_price=396),
+    dict(kind='alt', base='r_of_acc_hw_brow_jewel', out='of_acc_hw_brow_jewel', qty=1, mats={'isle_coral_white': 2}, out_price=242),
+    dict(kind='alt', base='r_of_earring', out='of_acc_earring', qty=1, mats={'isle_coral_white': 2, 'isle_pair_clam': 1}, out_price=300),
+]
+RECIPE_EASIER = 1
+MAT_PRICE_EXTRA = {'lumber': 40}
+MAT_USE_ELSEWHERE = {'isle_ridge_scale': '소동 떨굼 · 은/금 상자 · 섬 벼림 무기(B안)', 'isle_pair_pearl': '섬 벼림 무기 마지막 두 단계(B안)', 'isle_mud': '섬 벼림 무기 1~2단계(B안) — 이번엔 쓰임 없음'}

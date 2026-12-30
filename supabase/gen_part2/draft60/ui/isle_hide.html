@@ -1,0 +1,89 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f4f3f1;--sf:#fff;--sf2:#efedea;--line:#d9d5cf;--tx:#1d1b19;--mu:#7a746c;--ac:#a1301f;--gold:#c08a2e;--ok:#3f9a6b;--bad:#c9453c;--cold:#4f86c6;--warm:#e0a13a;--hot:#d9553f;--sea:#cfe0e6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Pretendard,'Noto Sans KR',system-ui,sans-serif;color:var(--tx);font-size:14px}
+.wrap{max-width:920px;margin:0 auto;padding:14px;display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
+.m .wrap{grid-template-columns:1fr;padding:10px}
+.cap{grid-column:1/-1;background:var(--tx);color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;display:flex;gap:10px;align-items:center}
+.cap b{background:var(--ac);border-radius:999px;padding:2px 10px;font-size:13px}
+.cap span{font-weight:500;opacity:.85;font-size:13px}
+.panel{background:var(--sf);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700}
+.ph small{margin-left:auto;color:var(--mu);font-weight:500}
+.pb{padding:10px 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;background:var(--sf2)}
+.chip.hot{background:#fbe3de;border-color:#eab1a7;color:#9c2c1c}.chip.ok{background:#dff0e6;border-color:#a9d3bb;color:#235f40}
+.ring{--p:60;width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--ac) calc(var(--p)*1%),var(--sf2) 0);display:grid;place-items:center;flex:none}
+.ring i{width:36px;height:36px;border-radius:50%;background:var(--sf);display:grid;place-items:center;font-style:normal;font-size:11.5px;font-weight:700}
+.board svg{display:block;width:100%;height:auto}
+.btn{border:1px solid var(--line);background:var(--sf);border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px}
+.btn.pri{background:var(--tx);color:#fff;border-color:var(--tx)}.btn.red{background:var(--ac);color:#fff;border-color:var(--ac)}
+.row{display:flex;gap:8px;align-items:center}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mu);padding:8px 12px;border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.foes{display:flex;gap:10px}
+.foe{width:62px;text-align:center;font-size:11.5px;color:var(--mu)}
+.foe .f{width:52px;height:52px;margin:0 auto 4px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;background:var(--sf2)}
+.foe.done .f{border-color:var(--ok);background:#e3f3ea}
+.foe.done .f::after{content:'';}
+.hint{font-size:12.5px;color:var(--mu);margin:8px 0 0}
+.bar{height:10px;border-radius:5px;background:var(--sf2);overflow:hidden;border:1px solid var(--line)}.bar>i{display:block;height:100%;background:var(--hp,#d4584c)}
+.big{font-size:22px;font-weight:800}
+.ov{position:relative}.ov .pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--sf);border:2px solid var(--bad);border-radius:12px;padding:12px 16px;text-align:center;min-width:220px}
+.dice{display:flex;justify-content:center;gap:4px;margin:6px 0}
+.dice b{width:30px;height:30px;border-radius:6px;background:var(--sf2);border:1px solid var(--line);display:grid;place-items:center}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}.m .cmp{grid-template-columns:1fr}
+.note{font-size:12.5px;line-height:1.5}
+</style></head><body><div id="app"></div>
+<script>
+const Q=new URLSearchParams(location.search), F=+Q.get('f')||1, M=Q.get('m')==='1'; if(M)document.body.classList.add('m');
+const ROWS=[['솔둔덕 들머리 돌담길'],['돌담 밭 사이 오솔길','갯솔 그늘 작은 사당'],['순비기 덮인 모래 둔덕','갯가마귀 앉는 돌담','송진 흐르는 갯솔 숲','돌미역 붙은 갯바위'],['짝솔 오르는 비탈','끈 삭은 가지 아래','바람 드센 돌담 끝','둔덕 허리 옛 봉화대','가마귀 둥지 고목','바다 내려다보는 너럭바위'],['짝솔 밑동','가장 높은 돌담 위','조개껍데기 묻힌 흙','솔방울 쌓인 구덩이','사당 뒤 이끼 장승','둔덕 끝 낭떠러지','삼 끈 걸린 마른 가지','아우섬 보이는 꼭대기']];
+const W=560,H=470,N=[];
+ROWS.forEach((r,d)=>r.forEach((n,i)=>{const prev=d?N.filter(x=>x.d===d-1):[];const p=d?prev[Math.floor(i*prev.length/r.length)]:null;N.push({id:N.length,d,i,n,x:W*(i+.5)/r.length,y:44+d*86,p:p?p.id:null});}));
+N.forEach(n=>{if(n.d===4)n.x=30+(W-60)*(n.i)/7;});
+const adj=new Map(N.map(n=>[n.id,new Set()]));N.forEach(n=>{if(n.p!=null){adj.get(n.id).add(n.p);adj.get(n.p).add(n.id);}});
+[[3,4],[4,5],[5,6],[9,10],[10,11],[11,17],[11,12],[13,14],[15,16],[17,18],[19,20],[16,17]].forEach(([a,b])=>{adj.get(a).add(b);adj.get(b).add(a);});
+const dist=(a)=>{const D=new Map([[a,0]]),q=[a];while(q.length){const c=q.shift();for(const t of adj.get(c))if(!D.has(t)){D.set(t,D.get(c)+1);q.push(t);}}return D;};
+const BOX=17, GUARD=18, DB=dist(BOX);
+const band=k=>k===0?'here':k===1?'hot':k===2?'warm':'cold';
+const COL={here:'#c08a2e',hot:'var(--hot)',warm:'var(--warm)',cold:'var(--cold)'};
+const STEP={1:{here:5,vis:[0,1,5]},2:{here:5,vis:[0,1,5]},3:{here:10,vis:[0,1,5,10,11]},4:{here:15,vis:[0,1,5,10,11,15]},5:{here:15,vis:[0,1,5,10,11,15]},6:{here:17,vis:[0,1,5,10,11,15,16,17]},7:{here:17,vis:[0,1,5,10,11,15,17]}}[F]||{here:5,vis:[]};
+const watchSet=t=>t?[15,16]:[17,18,10];
+function board(o){
+  const {here,vis=[],guard=false,watch=[],caught=false,found=false,ripple=true,cands=null,eyeAt=null}=o;
+  let s=`<svg viewBox="0 0 ${W} ${H}"><defs><radialGradient id="cone"><stop offset="0" stop-color="#d9553f" stop-opacity=".55"/><stop offset="1" stop-color="#d9553f" stop-opacity=".08"/></radialGradient></defs>`;
+  s+=`<rect width="${W}" height="${H}" rx="10" fill="#eef1ec"/>`;
+  for(const n of N)for(const t of adj.get(n.id))if(t>n.id){const m=N[t];s+=`<line x1="${n.x}" y1="${n.y}" x2="${m.x}" y2="${m.y}" stroke="#c7c2b8" stroke-width="2" stroke-dasharray="${vis.includes(n.id)&&vis.includes(t)?'':'4 4'}"/>`;}
+  if(guard){const g=N[eyeAt??GUARD];for(const w of watch){const m=N[w];if(w===(eyeAt??GUARD))continue;const a=Math.atan2(m.y-g.y,m.x-g.x),r=Math.hypot(m.x-g.x,m.y-g.y)+26,sp=.42;s+=`<path d="M${g.x},${g.y} L${g.x+r*Math.cos(a-sp)},${g.y+r*Math.sin(a-sp)} A${r},${r} 0 0 1 ${g.x+r*Math.cos(a+sp)},${g.y+r*Math.sin(a+sp)} Z" fill="url(#cone)"><animate attributeName="opacity" values=".7;1;.7" dur="2s" repeatCount="indefinite"/></path>`;}
+    for(const w of watch){const m=N[w];s+=`<circle cx="${m.x}" cy="${m.y}" r="21" fill="none" stroke="var(--hot)" stroke-width="2.5" stroke-dasharray="5 3"/>`;}}
+  if(cands)for(const c of cands){const m=N[c];s+=`<circle cx="${m.x}" cy="${m.y}" r="20" fill="#fff6e0" stroke="var(--gold)" stroke-width="2.5"/><text x="${m.x}" y="${m.y+6}" text-anchor="middle" font-size="18" font-weight="800" fill="var(--gold)">?</text>`;}
+  for(const n of N){const seen=vis.includes(n.id),b=band(DB.get(n.id));
+    if(cands&&cands.includes(n.id))continue;
+    s+=`<circle cx="${n.x}" cy="${n.y}" r="${seen?11:8}" fill="${seen&&!cands?COL[b]:seen?'#9aa0a6':'#fff'}" stroke="${seen?'#fff':'#b8b2a8'}" stroke-width="2.5"/>`;}
+  const h=N[here];
+  if(ripple&&!found&&!cands){const k=DB.get(here),nr=k<=1?3:k===2?2:1;for(let i=0;i<nr;i++)s+=`<circle cx="${h.x}" cy="${h.y}" r="18" fill="none" stroke="${COL[band(k)]}" stroke-width="3"><animate attributeName="r" values="16;${46+i*4}" dur="1.8s" begin="${i*.5}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="1.8s" begin="${i*.5}s" repeatCount="indefinite"/></circle><circle cx="${h.x}" cy="${h.y}" r="${22+i*9}" fill="none" stroke="${COL[band(k)]}" stroke-width="2.4" opacity="${.85-i*.22}"/>`;}
+  s+=`<g transform="translate(${h.x},${h.y})"><circle r="15" fill="var(--tx)"/><path d="M0 -8a5 5 0 1 1 0 10a5 5 0 1 1 0 -10M-7 9q7 -7 14 0" fill="none" stroke="#fff" stroke-width="2.4"/></g>`;
+  if(guard){const g=N[eyeAt??GUARD];s+=`<g transform="translate(${g.x},${g.y})"><circle r="17" fill="${caught?'var(--bad)':'#3b302b'}"/><path d="M-11 0q11 -10 22 0q-11 10 -22 0z" fill="#fff"/><circle r="4.5" fill="${caught?'#fff':'var(--hot)'}"/></g>`;}
+  if(found){const b=N[BOX];s+=`<g transform="translate(${b.x},${b.y-2})"><rect x="-20" y="-12" width="40" height="26" rx="4" fill="#d8b04a" stroke="#7a5a18" stroke-width="2.5"/><path d="M-20 -2h40" stroke="#7a5a18" stroke-width="2.5"/><rect x="-4" y="-6" width="8" height="9" rx="2" fill="#7a5a18"/><circle r="30" fill="none" stroke="#e0b84a" stroke-width="2"><animate attributeName="r" values="22;40" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.4s" repeatCount="indefinite"/></circle></g>`;}
+  for(const n of N){if(!(vis.includes(n.id)||n.id===here||(guard&&n.id===(eyeAt??GUARD))||(cands&&cands.includes(n.id))))continue;const below=n.d<4;s+=`<text x="${n.x}" y="${n.y+(below?32:(n.i%2?52:34))}" text-anchor="middle" font-size="${M?15:12.5}" font-weight="${n.id===here?800:600}" fill="${n.id===here?'var(--tx)':'#5d574f'}" paint-order="stroke" stroke="#eef1ec" stroke-width="4">${n.n}</text>`;}
+  return s+'</svg>';
+}
+const dokk=(sz=44)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 44 44"><circle cx="22" cy="25" r="16" fill="#f2c48a" stroke="#1a120e" stroke-width="2"/><path d="M14 12l3 -9l4 8M30 12l-3 -9l-4 8" fill="#e45a3c" stroke="#1a120e" stroke-width="2"/><circle cx="16" cy="24" r="2.4"/><circle cx="28" cy="24" r="2.4"/><circle cx="15.3" cy="23.2" r=".8" fill="#fff"/><circle cx="27.3" cy="23.2" r=".8" fill="#fff"/><path d="M17 31q5 5 10 0" fill="none" stroke="#1a120e" stroke-width="2"/><circle cx="12" cy="29" r="2.4" fill="#f08c8c"/><circle cx="32" cy="29" r="2.4" fill="#f08c8c"/></svg>`;
+const bird=`<svg width="36" height="36" viewBox="0 0 36 36"><path d="M4 20q8 -10 14 -2q6 -8 14 2q-7 -3 -14 4q-7 -7 -14 -4z" fill="#3b302b"/><circle cx="18" cy="17" r="3" fill="#3b302b"/></svg>`;
+const legend=`<div class="legend"><span><i style="background:var(--hot)"></i>한 칸 둘레(뜨거움)</span><span><i style="background:var(--warm)"></i>두 칸(따뜻함)</span><span><i style="background:var(--cold)"></i>멂(차가움)</span><span><i style="background:#fff;border:2px dashed var(--hot)"></i>지기가 보는 칸</span></div>`;
+const head=(t,s)=>`<div class="ph">${t}<small>${s||''}</small></div>`;
+const hsChip=(m)=>`<div class="row" style="gap:10px"><div class="ring" style="--p:${m}"><i>${Math.round(20*m/100)}분</i></div><div><b>숨바꼭질</b> <span class="chip">오늘 2/3</span><div class="hint" style="margin:2px 0 0">꼬마 도깨비 보물 찾기 · 맏섬 솔둔덕</div></div><div style="margin-left:auto">${dokk(40)}</div></div>`;
+const CAP={1:'① 꼬마 도깨비가 나타남 — 쫓는 요괴 셋을 3분 안에 잡아 지켜 주기',2:'② 숨바꼭질 시작 — 내 자리에서 웃음소리 물결: 물결이 많고 빨갈수록 가까움',3:'③ 칸을 옮길 때마다 그 칸 색이 남음 — 뜨거운 쪽으로',4:'④ 두 칸 안 — 상자 지기의 눈이 보이고, 지금 보는 칸이 붉게(2분마다 돌아봄)',5:'⑤ 지기가 다른 쪽을 볼 때 비어 있는 칸으로 파고들기',6:'⑥ 들켰을 때 — 기척 숨기기 굴림 → 실패하면 현장 토벌',7:'⑦ 찾음 — 상자 등급과 「꺼내기」',8:'쉬운 안 — 후보 셋을 처음부터 보이고, 눈이 후보를 차례로 돎'};
+const side={
+1:`<div class="panel">${head('꼬마 도깨비','3분 안에')}<div class="pb"><div class="row">${dokk(56)}<div class="note">「숨바꼭질 하자! 근데 저 녀석들이 자꾸 술래를 방해해!」</div></div><div class="foes" style="margin-top:12px"><div class="foe done"><div class="f">${bird}</div>잡음</div><div class="foe"><div class="f">${bird}</div>남음</div><div class="foe"><div class="f">${bird}</div>남음</div><div class="ring" style="--p:62;margin-left:auto"><i>1:52</i></div></div><p class="hint">이 지역 요괴 셋을 잡으면 도깨비가 보물을 숨기고 숨바꼭질이 시작됩니다. 파티원이 잡은 것도 셈.</p><div class="row" style="margin-top:10px"><button class="btn pri">탐색</button><span class="chip">탐색력 28/31</span></div></div></div>`,
+2:`<div class="panel">${head('웃음소리','지금 자리 기준')}<div class="pb"><div class="row"><span class="big" style="color:var(--cold)">)</span><b>웃음소리가 아득함</b><span class="chip">세 칸 넘게</span></div><p class="hint">칸을 옮기면 물결이 바뀝니다. 「길」을 눌러 칸을 옮기세요(탐색력 없음).</p><div class="chips" style="margin-top:8px"><button class="btn">송진 흐르는 갯솔 숲 ›</button><button class="btn">돌미역 붙은 갯바위 ›</button></div></div></div>`,
+3:`<div class="panel">${head('웃음소리','')}<div class="pb"><div class="row"><span class="big" style="color:var(--warm)">))</span><b>어디선가 킥킥</b><span class="chip">두 칸 안</span></div><p class="hint">지나온 칸에 들은 소리 색이 남습니다 — 파랑 → 주황 → 빨강으로 좁혀 가세요.</p></div></div>`,
+4:`<div class="panel">${head('상자 지기','짝솔 그늘 상자 지기 · 정예')}<div class="pb"><div class="row"><div class="ring" style="--p:40"><i>0:48</i></div><div class="note"><b>지금 보는 칸</b>: 사당 뒤 이끼 장승·둔덕 끝 낭떠러지·둔덕 허리 옛 봉화대<br><span class="hint">48초 뒤 다른 칸들을 돌아봄</span></div></div><div class="chips" style="margin-top:10px"><span class="chip hot">보는 칸에서 행동 · 들킴 높음</span><span class="chip">안 보는 칸 · 낮음</span></div><p class="hint">조용히 살피기를 켜거나 안개·비·땅거미면 덜 들킵니다.</p></div></div>`,
+5:`<div class="panel">${head('웃음소리','')}<div class="pb"><div class="row"><span class="big" style="color:var(--hot)">)))</span><b>바로 옆에서 킥킥!</b><span class="chip hot">한 칸 둘레</span></div><p class="hint">지기가 반대쪽(조개껍데기 묻힌 흙 쪽)을 보는 지금, 붉은 테가 없는 칸으로 파고들어 탐색.</p><div class="chips" style="margin-top:8px"><span class="chip ok">조용히 살피기 켬</span><span class="chip">땅거미 · 덜 들킴</span></div></div></div>`,
+6:`<div class="panel">${head('들켰다!','')}<div class="pb"><div class="row"><b>기척 숨기기</b><span class="chip">성공 확률 45%</span></div><div class="dice"><b>3</b><b>8</b><span style="align-self:center">→ 실패</span></div><div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px"><div class="row"><b>짝솔 그늘 상자 지기</b><span class="chip" style="margin-left:auto">정예 · Lv.57</span></div><div class="bar" style="margin:8px 0"><i style="width:100%"></i></div><div class="hint" style="margin:0">이기면 상자가 한 등급 낮아진 채 남고, 지거나 달아나면 상자가 다른 깊은 칸으로 달아남(두 번째엔 사라짐)</div><div class="row" style="margin-top:8px"><button class="btn red">현장 토벌로</button><button class="btn">동료 부르기</button></div></div></div></div>`,
+7:`<div class="panel">${head('도깨비 보물 상자','금 상자')}<div class="pb"><div class="row" style="gap:14px"><svg width="70" height="56" viewBox="0 0 70 56"><rect x="6" y="14" width="58" height="36" rx="5" fill="#d8b04a" stroke="#7a5a18" stroke-width="3"/><path d="M6 26h58" stroke="#7a5a18" stroke-width="3"/><rect x="29" y="20" width="12" height="13" rx="3" fill="#7a5a18"/></svg><div class="note">「찾았다! 다음엔 더 꽁꽁 숨길 거야」</div></div><div class="chips" style="margin-top:10px"><span class="chip">전 210</span><span class="chip">갯솔 송진 ×3</span><span class="chip">물마루 비늘 ×2</span><span class="chip ok">짝 맺은 진주 ×1</span><span class="chip">섬 징표 ×6</span></div><div class="row" style="margin-top:10px"><button class="btn pri">꺼내기</button><span class="chip ok">들키지 않고 금 상자 · 칭호 셈 +1</span></div></div></div>`,
+8:`<div class="panel">${head('쉬운 안','후보 셋 + 순찰 눈')}<div class="pb note">도깨비가 숨길 수 있는 칸 <b>셋</b>을 처음부터 「?」로 보입니다. 상자는 그중 하나.<br>상자 지기의 눈은 후보 셋을 <b>시계 방향으로 30초씩</b> 돌아봅니다 — 눈이 없는 후보로 가서 탐색하면 열어 봄(헛칸이면 「여기는 아니야~」).<br>웃음소리·색 남기기 없이 「셋 중 하나 · 눈 피하기」만.</div></div>`};
+const opt={1:{here:2,vis:[0,2],ripple:false},2:{here:2,vis:[0,2]},3:{here:5,vis:[0,2,5]},4:{here:11,vis:[0,2,5,11],guard:true,watch:watchSet(0)},5:{here:11,vis:[0,2,5,11],guard:true,watch:watchSet(1)},6:{here:17,vis:[0,2,5,11,17],guard:true,watch:watchSet(0),caught:true},7:{here:17,vis:[0,2,5,11,17],found:true},8:{here:5,vis:[0,2,5],guard:true,cands:[13,17,20],watch:[17],eyeAt:GUARD}}[F];
+document.getElementById('app').innerHTML=`<div class="wrap"><div class="cap"><b>${F===8?'안':F}</b>${CAP[F]}</div><div class="panel board">${head('답사 지도 · 맏섬 솔둔덕', F===1?'':'숨바꼭질 중')}<div class="pb" style="padding-bottom:6px">${F===1?'<div class="hint" style="margin:0 0 6px">탐색 결과: 꼬마 도깨비가 요괴에게 쫓기고 있습니다</div>':hsChip(F===8?70:[0,0,95,80,66,58,45,40][F])}</div>${board(opt)}${F>1&&F<8?legend:''}</div>${side[F]}</div>`;
+</script></body></html>

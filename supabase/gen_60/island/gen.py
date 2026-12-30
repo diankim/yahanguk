@@ -195,8 +195,43 @@ def check():
         errors.append('순찰 칸 들킴이 안 보는 칸보다 낮음')
 
 
+def recipes_sql():
+    price = {i['id']: i['price'] for i in I.ITEMS + I.DISHES}
+    price.update(I.MAT_PRICE_EXTRA)
+    used = set()
+    rows = []
+    for r in I.RECIPES:
+        cost = sum(price.get(m, 0) * n for m, n in r['mats'].items())
+        for m in r['mats']:
+            if m not in price:
+                errors.append(f"제작법 {r['out']}: 재료 값 모름 {m}")
+            used.add(m)
+        if round(cost / r['qty'] * 1.1, 6) > r['out_price']:
+            errors.append(f"제작법 {r['out']}: 재료값 {cost}÷{r['qty']}×1.1 > 시세 {r['out_price']}")
+        rid = ('r_' + r['out']) if r['kind'] == 'new' else (r['base'] + '__isle')
+        rows.append(dict(tag=next(i['name'] for i in I.ITEMS if i['id'] == next(m for m in r['mats'] if m.startswith('isle_'))), id=rid, kind=r['kind'], base=r.get('base') or I.RECIPE_TPL[r['field']], out=r['out'], qty=r['qty'], mats=r['mats'],
+                         lv=r.get('lv'), diff=r.get('diff'), loc=r.get('loc'), field=r.get('field')))
+    for it in I.ITEMS:
+        if it['cat'] == 'material' and it['id'] not in used and it['id'] not in I.MAT_USE_ELSEWHERE:
+            errors.append(f"섬 재료 쓰임 없음: {it['id']}")
+    report.append(f"섬 재료 제작법 {len(rows)}개(새 {sum(r['kind'] == 'new' for r in rows)} · 물고기만 들던 것 {sum(r['kind'] == 'fish' for r in rows)} · 가구·옷 갈래 {sum(r['kind'] == 'alt' for r in rows)}) · 쓰이는 섬 재료 {len([m for m in used if m.startswith('isle_')])}")
+    return f"""insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description,
+  minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
+select x.id, case when x.kind = 'new' then c.item_name else c.item_name || '(' || x.tag || ')' end, x.out, x.qty, x.mats, case when x.kind = 'new' then null else b.required_tool end, b.required_tool_tier,
+       case when x.kind = 'new' then x.loc else null end,
+       case when x.kind = 'new' then c.description else b.description end,
+       case when x.kind = 'new' then x.lv else b.minimum_level end, b.required_job,
+       case when x.kind = 'new' then x.diff else greatest(1, b.recipe_difficulty - {I.RECIPE_EASIER}) end,
+       b.quality_bonus, b.required_skill, b.required_skill_rank, coalesce(x.field, b.craft_field)
+  from jsonb_to_recordset({J(rows)}) as x(tag text, id text, kind text, base text, out text, qty int, mats jsonb, lv int, diff int, loc text, field text)
+  join public.world_crafting_recipes b on b.recipe_id = x.base
+  join public.world_item_catalog c on c.item_id = x.out
+on conflict (recipe_id) do update set recipe_name = excluded.recipe_name, output_qty = excluded.output_qty, ingredients = excluded.ingredients, required_location = excluded.required_location,
+  minimum_level = excluded.minimum_level, recipe_difficulty = excluded.recipe_difficulty;"""
+
+
 def names():
-    items = [(i['id'], i['name']) for i in I.ITEMS]
+    items = [(i['id'], i['name']) for i in I.ITEMS + I.DISHES]
     regs = [(r['id'], r['name']) for r in I.REGIONS]
     mons = [(gid, nm) for gid, nm in I.HUNT['guards'].values()]
     extra = [f['name'] for f in I.FIGHTS.values()] + [I.FINAL['name']] + [t['name'] for t in I.TITLES] + [s['name'] for s in I.STATUSES] + ['쌍둥이섬', '맏섬', '아우섬']
@@ -344,7 +379,7 @@ def data_sql():
     out.append("do $$ declare cur jsonb := public.world_domain_rules(); begin\n"
                f"  execute format('create or replace function public.world_domain_rules() returns jsonb language plpgsql immutable set search_path to %L as $x$ begin return %L::jsonb; end $x$', 'pg_catalog', (cur || jsonb_build_object({T(I.TERR)}, {J({k: v for k, v in I.DOMAIN.items()})}))::text);\n"
                "end $$;")
-    out.append(K.items_sql(I.ITEMS))
+    out.append(K.items_sql(I.ITEMS + I.DISHES))
     rows = [dict(status_key=s['key'], status_name=s['name'], polarity=s['polarity'], description=s['name'], duration_minutes=s['minutes'], effects=s['effects']) for s in I.STATUSES]
     out.append(f"""insert into public.world_status_catalog(status_key, status_name, polarity, description, duration_minutes, effects, max_stacks, active)
 select x.status_key, x.status_name, x.polarity, x.description, x.duration_minutes, x.effects, 2, true
@@ -380,6 +415,7 @@ parts = {
     'b_engine.sql': open(os.path.join(HERE, 'sql', 'b_engine.sql'), encoding='utf-8').read(),
     'c_patch.sql': '\n\n'.join(FIXES),
     'd_data.sql': data_sql(),
+    'g_recipes.sql': recipes_sql(),
 }
 for name, sql in parts.items():
     if '--' in sql:

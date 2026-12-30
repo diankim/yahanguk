@@ -258,7 +258,7 @@ function paint() {
   const pathOf = poly => 'M' + poly.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join('L') + 'Z';
   const regions = viewRegions(), byId = new Map(regions.map(r => [r.region_id, r])), all = new Map(mapData.regions.map(r => [r.region_id, r]));
   const here = currentRegion(mapData), dest = store.character?.travel_destination;
-  const g = geometry(), b = bounds(), fitK = Math.min(W / b.w, H / b.h), zoom = view.k / fitK, boxes0 = [];
+  const g = geometry(), b = bounds(), bm = bounds(mapData.regions.filter(r => realmOf(r) === 'main')), fitK = Math.min(W / b.w, H / b.h), zoom = view.k / Math.min(fitK, Math.min(W / bm.w, H / bm.h) * 1.2), boxes0 = [];
   viewRealm = realm;
 
   let land = '', hatch = ''; const careDefs = [];

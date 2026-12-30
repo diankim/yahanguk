@@ -177,10 +177,10 @@ begin
           if nd = node then h := h || '{"s": "found"}'::jsonb; end if;
         elsif not exists (select 1 from public.world_active_encounters a where a.owner_id = p_uid and not a.defeated and not coalesce(a.fled, false)) then
           select max_level into gl from public.world_region_monsters where monster_id = gid;
-          hp := round((70 + gl * 14) * 1.6);
+          hp := round((70 + gl * 14) * (hu -> 'guard_mul' ->> 'hp')::numeric);
           insert into public.world_active_encounters(owner_id, region_id, monster_id, current_hp, max_hp, defeated, fled, started_at, updated_at,
             turn_count, analysis_turns, guard_until_turn, node_id, mlevel, atk, def, rank, intent, fx, pfx, log, last_action_at, result)
-          values (p_uid, h ->> 'region', gid, hp, hp, false, false, now(), now(), 0, 0, 0, nd, gl, round((8 + gl * 1.1) * 1.25), round(gl * 0.6), 'elite',
+          values (p_uid, h ->> 'region', gid, hp, hp, false, false, now(), now(), 0, 0, 0, nd, gl, round((8 + gl * 1.1) * (hu -> 'guard_mul' ->> 'atk')::numeric), round(gl * 0.6), 'elite',
             public.world_battle_intent_k((select kind from public.world_region_monsters where monster_id = gid), gl, 'ambush', 1, 'elite'), '{}', '{"isle_warden": true}'::jsonb,
             jsonb_build_array(gnm || '이(가) 보물 둘레에서 날아들었다!'), now() - interval '1 second', null)
           on conflict (owner_id) do update set region_id = excluded.region_id, monster_id = excluded.monster_id, current_hp = excluded.current_hp, max_hp = excluded.max_hp, defeated = false,

@@ -334,15 +334,15 @@ end $d$;""")
          ('size_min', 'numeric'), ('size_max', 'numeric'), ('description', 'text'), ('sort', 'int'), ('active', 'boolean'), ('grounds', 'jsonb'), ('bait_for', 'jsonb'), ('named', 'boolean'), ('realm', 'text')],
          'fish_id', ['fish_name', 'habitat', 'rarity', 'min_level', 'phase', 'weather', 'description', 'grounds', 'bait_for', 'named', 'realm'],
          {'grounds': TA('grounds'), 'bait_for': TA('bait_for'), 'active': 'true', 'realm': f"'{D.REALM}'"})
-    alt = [dict(fish=f['id'], base=f['recipe'][0], old=f['recipe'][1], lv=f['lv']) for f in D.FISH]
+    alt = [dict(fish=f['id'], fname=f['name'], base=f['recipe'][0], old=f['recipe'][1], lv=f['lv']) for f in D.FISH]
     w(f"""insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description,
   minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
-select regexp_replace(b.recipe_id, '__.*$', '') || '__' || x.fish, b.recipe_name, b.output_item, b.output_qty,
+select regexp_replace(b.recipe_id, '__.*$', '') || '__' || x.fish, case when b.recipe_name ~ '\(.*\)$' then regexp_replace(b.recipe_name, '\([^()]*\)$', '(' || x.fname || ')') else b.recipe_name || '(' || x.fname || ')' end, b.output_item, b.output_qty,
        (b.ingredients - x.old) || jsonb_build_object(x.fish, (b.ingredients ->> x.old)::int), b.required_tool, b.required_tool_tier, b.required_location, b.description,
        greatest(b.minimum_level, x.lv), b.required_job, b.recipe_difficulty, b.quality_bonus, b.required_skill, b.required_skill_rank, b.craft_field
-  from jsonb_to_recordset({J(alt)}) as x(fish text, base text, old text, lv int)
+  from jsonb_to_recordset({J(alt)}) as x(fish text, fname text, base text, old text, lv int)
   join public.world_crafting_recipes b on b.recipe_id = x.base and b.ingredients ? x.old
-on conflict (recipe_id) do update set ingredients = excluded.ingredients, minimum_level = excluded.minimum_level;""")
+on conflict (recipe_id) do update set recipe_name = excluded.recipe_name, ingredients = excluded.ingredients, minimum_level = excluded.minimum_level;""")
     w(f"""insert into public.world_crafting_recipes(recipe_id, recipe_name, output_item, output_qty, ingredients, required_tool, required_tool_tier, required_location, description,
   minimum_level, required_job, recipe_difficulty, quality_bonus, required_skill, required_skill_rank, craft_field)
 select 'r_{rb}', b.recipe_name || '', '{rb}', 1, jsonb_build_object('fine_paper', 2, 'sealing_ink', 2, '{D.NAMED['id']}', 1), b.required_tool, b.required_tool_tier, b.required_location,

@@ -27,7 +27,7 @@ PASU = {
     },
 }
 
-ROTATION = {'order': ['shadow', 'neol', 'pasu'], 'gap_h': 36, 'jitter_h': 12, 'skip': True, 'lock_pad_h': 3}
+ROTATION = {'order': ['shadow', 'neol', 'pasu'], 'gap_h': 26, 'jitter_h': 8, 'skip': True, 'lock_pad_h': 3}
 
 LOCK_KINDS = ['lock', 'flow', 'dry', 'calm', 'rise']
 
