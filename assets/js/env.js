@@ -20,9 +20,15 @@ function schedule(e) {
   if (!Number.isFinite(next)) return;
   timer = setTimeout(loadEnv, Math.max(5000, next - Date.now() + 3000));
 }
+function sameLand(loc) {
+  const t = store.env?.territory_id, regs = store.snaps?.['world_map_snapshotnull']?.regions;
+  if (!t || !loc || !Array.isArray(regs)) return false;
+  const r = regs.find(x => x.region_name === loc || x.region_id === loc);
+  return !!r?.territory_id && r.territory_id === t;
+}
 export function mountEnv() {
   loadEnv();
-  window.addEventListener('yahang:arrived', () => loadEnv());
+  window.addEventListener('yahang:arrived', e => { if (!sameLand(e?.detail?.location)) loadEnv(); });
   on('changed', ({ name }) => { if (hit('env', name)) setTimeout(loadEnv, 400); });
 }
 
