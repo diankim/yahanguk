@@ -1,4 +1,4 @@
-import { JOBS, FACTIONS, esc, rpc, RAID_ON } from './core.js';
+import { JOBS, FACTIONS, esc, rpc, RAID_ON, store, dbVersion } from './core.js';
 import GAMEDATA from './gamedata.js';
 
 export const WORLD_PRIMER = {
@@ -225,14 +225,26 @@ let bundleP = null;
 export const loreBundle = () => RAID_ON ? (bundleP ||= rpc('world_lore_bundle').catch(() => ({ items: {}, witness: {} }))) : Promise.resolve({ items: {}, witness: {} });
 export const refreshLore = () => { bundleP = null; return loreBundle(); };
 const asked = new Set();
-export async function regionIntro(regionId) {
+const introKey = () => `yh-intro-done:${store.user?.id || ''}`;
+function introDone(v) {
+  try { const d = JSON.parse(localStorage.getItem(introKey()) || 'null'); return d && d.v === v && Array.isArray(d.ids) ? d.ids : []; } catch { return []; }
+}
+function markIntro(v, id) {
+  if (!v || !store.user?.id) return;
+  try { const ids = introDone(v); if (!ids.includes(id)) { ids.push(id); localStorage.setItem(introKey(), JSON.stringify({ v, ids: ids.slice(-400) })); } } catch {}
+}
+export async function regionIntro(regionId, regionName = '') {
   if (!RAID_ON || !regionId || asked.has(regionId)) return;
   asked.add(regionId);
+  const v = await dbVersion().catch(() => null);
+  if (v && introDone(v).includes(regionId)) return;
   await new Promise(r => setTimeout(r, 1500));
   const busy = () => document.querySelector('.tut, #modal, .modal-backdrop.layer');
   if (busy()) { asked.delete(regionId); return; }
   try {
     const r = await rpc('world_region_intro', { p_region: regionId });
+    const c = store.character;
+    if (r?.lines?.length || (regionName && c?.location === regionName && !c?.travel_destination)) markIntro(v, regionId);
     if (r?.lines?.length) (await import('./factionquest.js')).playDialogue({ title: r.title, lines: r.lines, cast: {},
       extra: `<p class="muted small">일지 › 기록 › 지역에 남겼습니다.</p>` }, null);
   } catch { asked.delete(regionId); }

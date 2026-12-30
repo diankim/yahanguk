@@ -140,7 +140,7 @@ async function draw() {
     if (s.battle && !downed) { drawBattle(pty); return; }
     stopBattle();
     noteRegion(s.region);
-    if (!traveling) regionIntro(s.region?.region_id);
+    if (!traveling) regionIntro(s.region?.region_id, s.region?.region_name);
     const back = fieldY != null, y = fieldY ?? window.scrollY, t0 = Date.now(); fieldY = null;
     const oldQ = $('#quest-box', el)?.innerHTML, oldR = $('#raid-band', el)?.innerHTML;
     const oldSc = $('.scene', el), oldRide = oldSc && !traveling && oldSc.dataset.rideMid === String(c.mount_id || '') && oldSc.dataset.rideMove !== '1' && oldSc.dataset.rideAt === `${s.region?.region_id}|${store.env?.phase?.key}` ? $('canvas.ride-mount', oldSc) : null;
