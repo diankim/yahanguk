@@ -31,7 +31,7 @@ function open(topic, event, fn, onUp, onDeny) {
 }
 
 export function bgroup(key, topics, event, fn, onLive, onDeny, onDown) {
-  const g = groups[key] || (groups[key] = { subs: new Map(), up: new Set(), live: null, onLive: null, down: '' });
+  const g = groups[key] || (groups[key] = { subs: new Map(), up: new Set(), since: new Map(), live: null, onLive: null, down: '' });
   g.onLive = onLive || null; g.onDeny = onDeny || null; g.onDown = onDown || null;
   const report = () => {
     const downs = [...g.subs.keys()].filter(t => !g.up.has(t)), dk = downs.join('|');
@@ -42,17 +42,22 @@ export function bgroup(key, topics, event, fn, onLive, onDeny, onDown) {
     try { g.onLive?.(live); } catch {}
   };
   const want = new Set((topics || []).filter(Boolean));
-  for (const [t, close] of g.subs) if (!want.has(t)) { close(); g.subs.delete(t); g.up.delete(t); }
+  for (const [t, close] of g.subs) if (!want.has(t)) { close(); g.subs.delete(t); g.up.delete(t); g.since.delete(t); }
   for (const t of want) if (!g.subs.has(t)) g.subs.set(t, open(t, event, fn, up => {
     if (!g.subs.has(t)) return;
-    if (up) g.up.add(t); else g.up.delete(t);
+    if (up) { if (!g.up.has(t)) g.since.set(t, Date.now()); g.up.add(t); } else { g.up.delete(t); g.since.delete(t); }
     report();
   }, t2 => {
     if (!g.subs.has(t2) || g.onDeny?.(t2) !== true) return false;
-    const close = g.subs.get(t2); g.subs.delete(t2); g.up.delete(t2); close(); report();
+    const close = g.subs.get(t2); g.subs.delete(t2); g.up.delete(t2); g.since.delete(t2); close(); report();
     return true;
   }));
   report();
 }
 
+export function bupSince(topic) {
+  let at = 0;
+  for (const g of Object.values(groups)) if (g.up.has(topic)) { const t = g.since.get(topic) || 0; at = at ? Math.min(at, t) : t; }
+  return at;
+}
 export const bclear = key => bgroup(key, [], '', () => {});

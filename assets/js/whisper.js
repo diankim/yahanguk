@@ -3,7 +3,7 @@ import { linkItems } from './itemlink.js';
 import { cardName } from './views/card.js';
 import { growInput, keepKeyboard } from './grow.js';
 import { playAlarm } from './sound.js';
-import { bgroup, bclear } from './rtb.js';
+import { bgroup, bclear, bupSince } from './rtb.js';
 
 const COLS = 'id,channel_type,sender_id,sender_name,sender_title,recipient_id,content,created_at';
 let btn = null, threads = [], unreadTotal = 0, box = null, cur = null, msgs = [], refreshTimer = null;
@@ -16,9 +16,10 @@ export function mountWhisper(button) {
   whLink();
   setTimeout(refresh, 2000);
   let hiddenAt = 0;
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); return; } if (Date.now() - hiddenAt > 60000) { clearTimeout(backT); backT = setTimeout(() => { if (!document.hidden) refresh(); }, 3000); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); return; } if (Date.now() - hiddenAt > 60000 && !whLiveSince(hiddenAt)) { clearTimeout(backT); backT = setTimeout(() => { if (!document.hidden) refresh(); }, 3000); } });
 }
 let backT = 0;
+const whLiveSince = t => { const at = store.user?.id ? bupSince(`whisper:${store.user.id}`) : 0; return !!at && at <= t; };
 
 let whOut = false, whBeat = 0, wbc = null;
 const isPopWin = () => document.body.classList.contains('pop-win');
@@ -126,7 +127,7 @@ export function mountWhisperPage(el) {
   whLink();
   whisperFeed(true);
   let hiddenAt = 0;
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); return; } if (Date.now() - hiddenAt > 30000) { refresh(); if (cur) reloadMsgs(cur); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); return; } if (Date.now() - hiddenAt > 30000 && !whLiveSince(hiddenAt)) { refresh(); if (cur) reloadMsgs(cur); } });
 }
 export function whisperFeed(on) {
   bgroup('whfeed', on && store.user?.id ? [`whisper:${store.user.id}`] : [], 'msg', p => { if (p.new?.channel_type === 'whisper') onWhisper(p.new); });
