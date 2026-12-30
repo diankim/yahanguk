@@ -1,0 +1,1840 @@
+# 채집터 재료 고르기 (gather_fix)
+
+바탕 DB db_version 20261229040000 · 채집터 6040 · 바뀌는 채집터 1687 · 더한 재료 칸 2000
+오류 0 · 알림 21
+
+- 알림 채울 재료 모자람 main field_outskirts ore: 10곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main ghost_bamboo ore: 9곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main hidden_bazaar ore: 4곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main hidden_bazaar wood: 12곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main hq_archive ore: 12곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main hq_dorm ore: 12곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main hq_training ore: 12곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main hq_yard ore: 12곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main lantern_market ore: 12곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main mirror_pavilion wood: 10곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main old_canal ore: 12곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main paper_bridge ore: 12곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main paper_bridge wood: 1곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main river_ferry wood: 10곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main sealed_garden ore: 9곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main shrine_ruins wood: 3곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main sunken_district ore: 4곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main sunken_district wood: 1곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main sunken_palace wood: 3곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main west_gate ore: 11곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+- 알림 채울 재료 모자람 main west_gate wood: 1곳은 그 갈래에 그 레벨로 나는 재료가 둘뿐이라 둘로 둠
+
+## 규칙
+
+```
+{
+ "min_items": {
+  "main": 3,
+  "hanul": 3
+ },
+ "deep": {
+  "hl": 5,
+  "min_items": {
+   "hanul": 4
+  }
+ },
+ "max_items": {
+  "main": 6,
+  "hanul": 5
+ },
+ "spread": {
+  "terrs": [
+   "capital",
+   "east",
+   "frontier",
+   "heavenward",
+   "north",
+   "south",
+   "underworld",
+   "abyss"
+  ],
+  "min_terrs": 3,
+  "low_band": 5,
+  "low_terrs": 2,
+  "share": 0.5,
+  "per_terr_min": 4,
+  "per_terr_max": 12
+ }
+}
+```
+
+## 땅·레벨 띠별 채집터 재료 가짓수 (같은 재료가 두 칸이면 한 가지로 셈 — 본토는 겹쳐 적어 무게를 줌)
+
+| 땅 | 띠 | 채집터 | 전 평균 | 뒤 평균 | 전 1·2개 | 뒤 1·2개 | 뒤 5개↑ |
+|---|---|---|---|---|---|---|---|
+| hanul | 50 | 1567 | 2.73 | 3.50 | 688 | 0 | 2 |
+| main | 0 | 1176 | 3.06 | 3.20 | 222 | 138 | 53 |
+| main | 10 | 1564 | 3.18 | 3.35 | 202 | 34 | 66 |
+| main | 20 | 796 | 3.49 | 3.70 | 113 | 0 | 116 |
+| main | 30 | 366 | 3.41 | 3.57 | 55 | 0 | 30 |
+| main | 40 | 314 | 3.19 | 3.28 | 27 | 0 | 0 |
+| main | 50 | 257 | 2.77 | 3.16 | 101 | 0 | 0 |
+
+## 본토 재료 퍼뜨림 (한 땅·두 땅에만 나던 재료)
+
+| 재료 | 갈래 | 레벨 | 전 땅 | 전 낮은 띠 땅 | 더한 땅(채집터 수·레벨) |
+|---|---|---|---|---|---|
+| 요수 뼈 (beast_bone) | relics | 3~9 | capital | capital | underworld 6곳 Lv5~9, frontier 5곳 Lv5~9 |
+| 요수 가죽 (beast_hide) | supplies | 5~14 | north | north | capital 12곳 Lv5~14, underworld 12곳 Lv5~14 |
+| 주사 광물 (cinnabar) | ore,relics,supplies | 5~28 | frontier,south | frontier,south | capital 12곳 Lv5~18 |
+| 운면 (cloud_cotton) | herbs,spirit | 5~29 | heavenward | heavenward | capital 12곳 Lv5~25, frontier 12곳 Lv5~23 |
+| 잔화 결정 (ember_crystal) | relics,spirit | 17~28 | frontier | frontier | underworld 12곳 Lv17~27, heavenward 12곳 Lv17~27 |
+| 등롱 어유 (lantern_oil) | spirit,supplies | 7~32 | capital,east,underworld | underworld | frontier 10곳 Lv7~21 |
+| 가공 부적목 (lumber) | wood | 13~30 | east,heavenward | heavenward | north 8곳 Lv13~22 |
+| 강화 부적목 (reinforced_lumber) | wood | 13~30 | east,heavenward | heavenward | north 8곳 Lv13~22 |
+| 각인판 (rune_plate) | ore,relics | 22~32 | capital,frontier | capital,frontier | heavenward 7곳 Lv22~26 |
+| 봉인 먹 (sealing_ink) | relics | 5~32 | capital,underworld | underworld | frontier 12곳 Lv5~28 |
+| 잠복귀 송곳니 (shadow_fang) | spirit | 5~13 | underworld | underworld | capital 12곳 Lv5~13, east 12곳 Lv5~13 |
+| 영사 (silk) | supplies | 5~13 | underworld | underworld | capital 12곳 Lv5~13, east 12곳 Lv7~13 |
+| 천공 깃털 (sky_feather) | spirit,supplies | 17~29 | heavenward | heavenward | underworld 12곳 Lv17~27, north 12곳 Lv17~29 |
+| 영맥 수피 (spirit_bark) | herbs,wood | 7~29 | capital,heavenward,south | capital | north 12곳 Lv7~22 |
+| 응축 영핵 (spirit_core) | spirit | 15~36 | abyss,north,underworld | north | south 11곳 Lv16~34 |
+| 영사 실타래 (spirit_thread) | relics | 13~19 | heavenward | heavenward | frontier 5곳 Lv14~19, underworld 5곳 Lv14~19 |
+| 성진사 (star_sand) | ore,spirit | 17~29 | heavenward | heavenward | underworld 12곳 Lv17~27, north 12곳 Lv17~22 |
+| 강철 주괴 (steel_ingot) | ore,supplies | 11~25 | capital,south | capital,south | north 12곳 Lv11~22 |
+| 뇌철 광석 (thunder_ore) | ore | 14~33 | east,heavenward,north | heavenward | underworld 12곳 Lv15~27 |
+
+## 퀘스트·사업 재료가 묽어지는 곳 (그 재료가 든 바뀐 채집터에서 한 번 채집할 때 그 재료가 나올 몫, 평균)
+
+| 재료 | 쓰임 | 바뀐 채집터 | 전 | 뒤 | 퀘스트 중(×3) 전 | 뒤 |
+|---|---|---|---|---|---|---|
+| 대숲 죽순 껍질 (bamboo_shoot_husk) | quest | 17 | 47% | 28% | 71% | 54% |
+| 옛 방벽 판 조각 (barrier_plate_shard) | quest | 20 | 43% | 27% | 69% | 52% |
+| 푸른 소금 결정 (blue_salt) | quest | 42 | 44% | 28% | 69% | 54% |
+| 숨빛 돌버섯 (breath_mushroom) | quest | 11 | 48% | 28% | 72% | 54% |
+| 정련 숯 (charcoal) | quest | 87 | 41% | 27% | 67% | 53% |
+| 야자 껍질 섬유 (coconut_fiber) | quest | 17 | 45% | 28% | 71% | 54% |
+| 흰 산호석 (coral_stone) | quest | 15 | 44% | 29% | 70% | 55% |
+| 첫볕 비늘 (dawn_scale) | quest | 17 | 46% | 28% | 70% | 54% |
+| 마른 줄기 (dry_stalk) | quest | 17 | 43% | 27% | 69% | 53% |
+| 울림 찰흙 (echo_clay) | quest | 16 | 44% | 28% | 69% | 54% |
+| 빵나무 열매 (fd_hw_breadfruit) | quest | 2 | 50% | 25% | 75% | 50% |
+| 대추야자 (fd_hw_date) | quest | 50 | 43% | 29% | 69% | 54% |
+| 해오름 찹쌀 (fd_hw_glutinous) | quest | 6 | 47% | 29% | 72% | 55% |
+| 섬 라임 (fd_hw_island_lime) | quest | 12 | 44% | 28% | 70% | 54% |
+| 석류 (fd_hw_pomegranate) | quest | 6 | 44% | 29% | 70% | 55% |
+| 향긋한 띠잎 (fragrant_blade_leaf) | quest | 23 | 44% | 28% | 70% | 53% |
+| 반딧돌 (glow_pebble) | quest | 19 | 47% | 29% | 72% | 55% |
+| 농축 약초액 (herbal_extract) | quest | 114 | 45% | 29% | 70% | 54% |
+| 고원 보리 (highland_barley) | quest | 15 | 43% | 28% | 69% | 53% |
+| 산마을 펠트 (hill_felt) | quest | 9 | 44% | 30% | 70% | 56% |
+| 얼음 결정 소금 (ice_salt) | quest | 28 | 47% | 28% | 72% | 54% |
+| 먹비 머금은 껍질 (inkrain_bark) | quest | 12 | 49% | 27% | 72% | 52% |
+| 해초 비늘 껍질 (kelp_scale_shell) | quest | 37 | 45% | 28% | 70% | 54% |
+| 연밥 (lotus_seed) | quest | 25 | 42% | 28% | 68% | 54% |
+| 가공 부적목 (lumber) | quest | 71 | 45% | 28% | 70% | 54% |
+| 맹약 돌가루 (pact_stone_dust) | project | 13 | 50% | 33% | 75% | 60% |
+| 길눈이끼 (path_moss) | quest | 9 | 52% | 28% | 74% | 53% |
+| 고인 빛 부스러기 (pooled_light_shard) | quest | 29 | 47% | 29% | 71% | 54% |
+| 붉은 소금 (red_salt) | quest | 21 | 43% | 27% | 69% | 53% |
+| 붉은 향신 꼬투리 (red_spice_pod) | quest | 27 | 45% | 29% | 71% | 55% |
+| 등성이 돌꽃 (ridge_stone_lichen) | quest | 17 | 46% | 26% | 70% | 52% |
+| 쓸림모래 (scour_sand) | quest | 13 | 51% | 29% | 75% | 55% |
+| 황지 (seal_paper) | quest | 224 | 44% | 30% | 69% | 55% |
+| 사당 향재 (shrine_incense_ash) | quest | 15 | 44% | 28% | 70% | 54% |
+| 요기 결정 (spirit_dust) | quest | 210 | 41% | 27% | 66% | 52% |
+| 별쇠 부스러기 (star_iron_flake) | quest | 11 | 50% | 30% | 73% | 55% |
+| 가는 대 (thin_reed) | quest | 6 | 47% | 29% | 72% | 55% |
+| 강황 뿌리 (turmeric_root) | quest | 6 | 44% | 29% | 70% | 55% |
+| 바래지 않은 가지 (unfaded_twig) | quest | 9 | 44% | 29% | 70% | 54% |
+| 화산 유리 (volcanic_glass) | quest | 24 | 47% | 29% | 72% | 55% |
+| 벽비늘 (wall_scale) | quest | 12 | 46% | 28% | 71% | 54% |
+| 결계 파편 (ward_fragment) | quest | 239 | 43% | 27% | 68% | 52% |
+| 흰올 띠풀 (white_thread_grass) | quest | 9 | 44% | 27% | 70% | 52% |
+| 털소 털 뭉치 (yak_wool) | quest | 28 | 44% | 29% | 70% | 55% |
+
+## 바뀌는 줄 (채집터 id · 전 → 뒤)
+
+- hanul bs_crack ore Lv54 `4310c61d-5476-9a69-8608-a260dfdc902e`: volcanic_glass, raw_iron, charcoal → + cold_ember_filings
+- hanul bs_crack ore Lv53 `65d08d0a-082b-7d51-8372-df88c4b54c0c`: raw_iron, ore → + volcanic_glass
+- hanul bs_crack ore Lv54 `86013245-bc25-04fb-6313-9f64de6e978a`: raw_iron, cold_ember_filings → + ore, charcoal
+- hanul bs_crack ore Lv51 `b16ee34d-bc8f-d7de-d9cc-ae82b2b6fe51`: raw_iron, charcoal → + volcanic_glass
+- hanul bs_crack ore Lv54 `c072904f-ab66-4e55-bf02-7358395f4608`: ore, charcoal → + cold_ember_filings, volcanic_glass
+- hanul bs_crack ore Lv53 `c5eb986f-905c-d23d-1658-eb9c166c6801`: volcanic_glass, raw_iron → + charcoal
+- hanul bs_crack ore Lv54 `d094f527-ef03-1dc0-f31f-c243428883de`: volcanic_glass, ore, charcoal → + cold_ember_filings
+- hanul bs_crack ore Lv54 `d3fb9665-88fc-d2ef-b87a-6b39ae4e9f73`: raw_iron, ore, cold_ember_filings → + charcoal
+- hanul bs_crack relics Lv54 `139d6a0a-5da1-3051-6b51-0527fc51a19e`: raw_iron, charcoal, cold_ember_filings → + ward_fragment
+- hanul bs_crack relics Lv52 `41614d0a-a4e0-ecce-5d8d-1c725b63945f`: ward_fragment, raw_iron → + seal_paper
+- hanul bs_crack relics Lv54 `4f49e7d1-4577-a201-100e-0c9d897330b6`: ward_fragment, charcoal, cold_ember_filings → + seal_paper
+- hanul bs_crack relics Lv54 `9b038c80-cfbe-dc84-26d0-9a2e2b98e192`: seal_paper, ward_fragment, charcoal → + raw_iron
+- hanul bs_crack relics Lv54 `ae35c0b8-da7c-d361-ba28-d3e039094fcc`: ward_fragment, charcoal → + raw_iron, seal_paper
+- hanul bs_crack relics Lv53 `bab235a1-ecb7-5b43-ddc7-20f6471b99e6`: raw_iron, cold_ember_filings → + ward_fragment
+- hanul bs_crack relics Lv51 `c8bce34c-7ac7-c9f0-92f5-bf0ac54ec2da`: seal_paper, charcoal → + ward_fragment
+- hanul bs_crack relics Lv52 `e8ab9f81-9dc8-7c6a-fc2c-9441af3caa53`: seal_paper, cold_ember_filings → + raw_iron
+- hanul bs_crack relics Lv54 `f0424fbf-e049-6a42-0405-dd1f176138ff`: raw_iron, charcoal → + seal_paper, ward_fragment
+- hanul bs_crack water Lv54 `04213b94-4a52-02b0-41f5-c8f4bf4089ed`: volcanic_glass, herbal_extract, fd_hw_taro → + river_reed
+- hanul bs_crack water Lv54 `5e50068c-7dbc-7691-666c-3d8714e6ff10`: kelp_scale_shell, volcanic_glass → + blue_salt, fd_hw_taro
+- hanul bs_crack water Lv52 `7a6397fe-1ba0-48a3-b21d-9b1900b857f7`: blue_salt, volcanic_glass → + kelp_scale_shell
+- hanul bs_crack water Lv53 `ac11d03b-52a6-b7f7-a5c5-3cab62cac4f1`: herbal_extract, fd_hw_taro → + river_reed
+- hanul bs_crack water Lv54 `e06da56d-6638-c404-ff2d-4bc3f3daac96`: blue_salt, herbal_extract → + kelp_scale_shell, fd_hw_taro
+- hanul bs_crack water Lv53 `f07617e4-689e-7097-d16f-2d99c17ebcb5`: volcanic_glass, herbal_extract → + blue_salt
+- hanul bs_geo ore Lv53 `2141d4e1-be25-836a-c4b4-995fda7ecbf9`: ore, cold_ember_filings → + raw_iron
+- hanul bs_geo ore Lv52 `850e8d90-b190-e338-3772-0461157ccaf6`: ore, charcoal → + raw_iron
+- hanul bs_geo ore Lv55 `9cc990ee-afa8-1289-e643-8428d39035f9`: volcanic_glass, cold_ember_filings → + raw_iron, ore
+- hanul bs_geo ore Lv55 `b4391816-4ce2-280d-02d9-7dec86e2e1d7`: ore, volcanic_glass, charcoal → + raw_iron
+- hanul bs_geo ore Lv55 `b7cf64d9-af77-6bc5-2fd6-52b62d6524cf`: volcanic_glass, raw_iron → + ore, cold_ember_filings
+- hanul bs_geo ore Lv55 `c93acd0b-5c7c-bfc1-a32d-313306acbe0a`: raw_iron, charcoal → + volcanic_glass, cold_ember_filings
+- hanul bs_geo ore Lv54 `fa2513b4-9b59-5aa2-2682-f9b8a6642376`: volcanic_glass, charcoal → + raw_iron
+- hanul bs_geo spirit Lv54 `28128b23-942f-7ebb-857a-64333da92b3a`: spirit_dust, ward_fragment → + cold_ember_filings
+- hanul bs_geo spirit Lv55 `4c6d3d66-1704-feed-0240-57053ee7a233`: cold_ember_filings, ward_fragment → + spirit_dust, volcanic_glass
+- hanul bs_geo spirit Lv55 `6ef18707-94a8-02c0-ee71-715cb807866a`: spirit_dust, volcanic_glass → + cold_ember_filings, ward_fragment
+- hanul bs_geo spirit Lv54 `86254acd-0c4f-5f90-3b16-758df391ccc2`: volcanic_glass, ward_fragment → + cold_ember_filings
+- hanul bs_geo spirit Lv52 `8bc36fb9-16cc-c4dd-d7e9-b462b135d40a`: cold_ember_filings, ward_fragment → + spirit_dust
+- hanul bs_geo spirit Lv54 `8bdcfb5b-b974-b349-77bf-9d12f76edc4c`: volcanic_glass, ward_fragment → + spirit_dust
+- hanul bs_geo spirit Lv55 `9e593d00-d0fe-4a3b-01df-42e678b4af6b`: spirit_dust, cold_ember_filings, volcanic_glass → + ward_fragment
+- hanul bs_geo spirit Lv53 `aa633680-8343-bdab-f7ec-6f3dd80286f7`: volcanic_glass → + cold_ember_filings, spirit_dust
+- hanul bs_geo spirit Lv55 `da011079-2b66-1d3d-85e1-33287393fa70`: ward_fragment → + spirit_dust, cold_ember_filings, volcanic_glass
+- hanul bs_geo spirit Lv55 `f550410d-2bbd-3ef3-7831-f8e9488feb98`: spirit_dust, volcanic_glass, ward_fragment → + cold_ember_filings
+- hanul bs_geo supplies Lv55 `2be3cc24-cea2-95ce-5738-abcc52561b5b`: charcoal, fd_hw_taro, travel_ration → + fd_hw_chili
+- hanul bs_geo supplies Lv55 `5273b4dc-225f-06ec-d6c5-4573011c1e70`: charcoal, fd_hw_chili, travel_ration → + fd_hw_taro
+- hanul bs_geo supplies Lv55 `835cbe1d-1098-0ce9-a1bb-026730c778f7`: chili_seed_oil, fd_hw_chili, travel_ration → + charcoal
+- hanul bs_geo supplies Lv54 `89dfb1e3-65b7-04fe-c140-566612d4ea98`: fd_hw_chili, travel_ration → + chili_seed_oil
+- hanul bs_geo supplies Lv53 `8f98547c-8993-7e68-985f-60fd46713d9b`: charcoal, fd_hw_taro → + chili_seed_oil
+- hanul bs_geo supplies Lv53 `b65acc3f-b9a6-453e-a4a1-d9dd872f558e`: fd_hw_taro, travel_ration → + charcoal
+- hanul bs_geo supplies Lv55 `c8b8e2eb-af6f-9679-1d84-fb39bccf1b07`: fd_hw_taro, fd_hw_chili → + charcoal, travel_ration
+- hanul bs_geo supplies Lv55 `ce428f9d-749c-5ace-9c36-c1af11538646`: chili_seed_oil, charcoal, fd_hw_taro → + fd_hw_chili
+- hanul bs_geo supplies Lv54 `d0c68a1b-4c30-2ba8-9e20-0b1fb5948340`: chili_seed_oil, travel_ration → + fd_hw_taro
+- hanul bs_geo supplies Lv54 `e2abbfaa-6f0d-3322-3dff-875733a824c3`: chili_seed_oil, fd_hw_taro → + charcoal
+- hanul bs_town supplies Lv51 `fcf7e9f1-02dc-ef1f-502d-6e6d229a3ab6`: travel_ration, charcoal → + chili_seed_oil
+- hanul bu_bend ore Lv55 `0156e927-fd34-fc57-bb7e-52e1fab547cc`: ore, charcoal → + raw_iron, iron_ingot
+- hanul bu_bend ore Lv55 `1379a46f-c5a9-6d95-e27b-a53d5f0777d2`: ore, iron_ingot → + raw_iron, charcoal
+- hanul bu_bend ore Lv55 `1502763a-372a-0c5f-d63c-49f06168c5c7`: echo_clay, charcoal → + iron_ingot
+- hanul bu_bend ore Lv55 `5b76e4e8-bf57-7324-48a5-2acdfcf9e79c`: echo_clay, raw_iron → + charcoal, iron_ingot
+- hanul bu_bend ore Lv55 `79beb78d-de37-4548-ef8c-2e34e7f41ed7`: echo_clay, ore, iron_ingot → + raw_iron
+- hanul bu_bend ore Lv55 `d0c48887-82ef-4e58-4172-b2dcad152d63`: ore, raw_iron → + iron_ingot
+- hanul bu_bend relics Lv55 `290375b1-2588-fb69-31ea-c1f357ba7347`: seal_paper, echo_clay, lumber → + ward_fragment
+- hanul bu_bend relics Lv55 `341a7028-dee0-e77b-d5f8-88351e053bad`: echo_clay, ward_fragment, lumber → + seal_paper
+- hanul bu_bend relics Lv55 `34dab543-b68b-010e-f2f5-2a51181b3879`: echo_clay, raw_iron → + ward_fragment, seal_paper
+- hanul bu_bend relics Lv55 `587eb909-64ac-81b2-02c3-c006268adb88`: echo_clay, lumber → + ward_fragment, raw_iron
+- hanul bu_bend relics Lv55 `715f3d00-1014-1373-a178-121d5b6915b8`: seal_paper, lumber → + ward_fragment
+- hanul bu_bend relics Lv55 `7803c74c-f2cd-947c-d288-6e1bb3f16162`: seal_paper, raw_iron → + lumber
+- hanul bu_bend relics Lv55 `7ad7b4fd-2815-72fd-6330-af7db110e141`: seal_paper, echo_clay → + lumber
+- hanul bu_bend relics Lv55 `8993741c-d154-efd2-177a-9523d800f0cd`: raw_iron, lumber → + seal_paper
+- hanul bu_bend supplies Lv55 `09dd5348-acd2-813c-0804-683dca7bfff3`: echo_clay, fd_hw_melon → + fd_hw_flat_wheat
+- hanul bu_bend supplies Lv55 `124cc575-ad29-297f-cfac-5aed0d77b9c2`: travel_ration, fd_hw_flat_wheat, fd_hw_melon → + echo_clay
+- hanul bu_bend supplies Lv55 `502949f5-370a-63df-5981-867e0436dcd5`: echo_clay, travel_ration → + fd_hw_flat_wheat
+- hanul bu_bend supplies Lv55 `81aed6e8-dfe2-c740-1690-7aa86a5e40fa`: echo_clay, travel_ration, fd_hw_flat_wheat → + fd_hw_melon
+- hanul bu_bend supplies Lv55 `84925c31-e0f0-56dc-864c-6de97fd2f369`: travel_ration, fd_hw_flat_wheat → + fd_hw_melon
+- hanul bu_bend supplies Lv55 `9aeece61-d521-810d-2e47-f0cfc5ea3b7d`: travel_ration, fd_hw_raisin → + fd_hw_flat_wheat
+- hanul bu_bend supplies Lv55 `c16e74ef-8542-a891-2c0b-a7c345346bda`: echo_clay, fd_hw_raisin, fd_hw_melon → + fd_hw_flat_wheat
+- hanul bu_bend supplies Lv55 `dd4b43c8-2bbc-9b55-5274-7c3f2897dcc2`: travel_ration, fd_hw_raisin, fd_hw_melon → + echo_clay
+- hanul bu_bend supplies Lv55 `ffb7e714-28c8-84d7-6041-d160ebf40a81`: echo_clay, fd_hw_raisin → + fd_hw_melon
+- hanul bu_lab ore Lv55 `023b17f9-9fd2-e1f1-afd1-6b9a1e740ea2`: ore, barrier_plate_shard, iron_ingot → + charcoal
+- hanul bu_lab ore Lv55 `7c1dda9e-e562-62c1-6940-eac0ab74baec`: iron_ingot, charcoal → + ore
+- hanul bu_lab ore Lv55 `86e8ba8a-0ee0-77f7-e9f3-7071495508a5`: ore, raw_iron → + iron_ingot
+- hanul bu_lab ore Lv55 `89e49dac-58d8-a8ad-949d-d58c834c87e0`: ore, raw_iron, iron_ingot → + charcoal
+- hanul bu_lab ore Lv55 `cfdaca1d-c783-cf62-5196-d32522cb78d9`: barrier_plate_shard, charcoal → + ore
+- hanul bu_lab ore Lv55 `e7e78cc8-e7cf-bc4c-022a-4fafc928b4a3`: barrier_plate_shard, iron_ingot, charcoal → + ore
+- hanul bu_lab ore Lv55 `f4b80df0-1514-ffba-6371-0e536f67c3ad`: raw_iron, charcoal → + iron_ingot
+- hanul bu_lab relics Lv55 `36ac499d-f5d7-7b81-d6ac-e7baa777ff68`: ward_fragment, iron_ingot → + seal_paper, raw_iron
+- hanul bu_lab relics Lv55 `43ed3aa6-f7c3-a034-2d6c-97ff822c7458`: seal_paper, iron_ingot → + ward_fragment
+- hanul bu_lab relics Lv55 `7680fec0-6258-fb03-566b-3f366d450f17`: raw_iron, iron_ingot → + seal_paper
+- hanul bu_lab relics Lv55 `79ba8023-40c8-91ae-2c7c-f97fd4778123`: seal_paper, ward_fragment → + raw_iron
+- hanul bu_lab relics Lv55 `7a0bfefc-929d-87fe-8196-ca13d6ee8d2e`: barrier_plate_shard, iron_ingot → + seal_paper
+- hanul bu_lab relics Lv55 `913932f3-54d6-a3c6-1931-202d1fd441ec`: barrier_plate_shard, ward_fragment → + seal_paper, raw_iron
+- hanul bu_lab relics Lv55 `98ef6cfc-5b30-c848-49a2-3b890046a4fe`: barrier_plate_shard, raw_iron → + ward_fragment
+- hanul bu_lab relics Lv55 `aee16eec-00b3-98bf-8a19-438b3ae10da1`: barrier_plate_shard, seal_paper → + ward_fragment, iron_ingot
+- hanul bu_lab relics Lv55 `be375b78-840b-cf77-bdc4-875e7ba6ca79`: barrier_plate_shard, raw_iron, iron_ingot → + seal_paper
+- hanul bu_lab relics Lv55 `db21fa0b-4a1d-ae28-6378-0edd7b6067d4`: seal_paper, raw_iron, iron_ingot → + barrier_plate_shard
+- hanul bu_lab spirit Lv55 `265e4d6e-6465-a837-9ea0-ad9bb2d31a64`: barrier_plate_shard, glow_pebble → + spirit_dust, ward_fragment
+- hanul bu_lab spirit Lv55 `2be64b41-91f8-d49a-4b11-4d783d35f427`: ward_fragment → + spirit_dust, barrier_plate_shard
+- hanul bu_lab spirit Lv55 `3c51d2be-331a-fe21-8ee7-ecfbccc96d36`: ward_fragment, glow_pebble → + spirit_dust
+- hanul bu_lab spirit Lv55 `4431b9c3-445a-ec35-161f-d06da3612b29`: spirit_dust, barrier_plate_shard, ward_fragment → + glow_pebble
+- hanul bu_lab spirit Lv55 `49e9757f-3e82-1e8c-daf2-43897aa3cee1`: spirit_dust, glow_pebble → + barrier_plate_shard
+- hanul bu_lab spirit Lv55 `55d2ee30-e611-f5bc-53a9-58f4e6ada462`: spirit_dust, barrier_plate_shard → + glow_pebble
+- hanul bu_lab spirit Lv55 `8386ed3c-e9b2-7f7a-c565-f2fdf2e8204c`: spirit_dust → + barrier_plate_shard, ward_fragment
+- hanul bu_lab spirit Lv55 `90066c1f-750c-4d93-8779-13d3ecd9794e`: ward_fragment, glow_pebble → + spirit_dust
+- hanul bu_lab spirit Lv55 `963d8be6-e3f4-7903-897b-ac0186a8d3dd`: barrier_plate_shard, ward_fragment, glow_pebble → + spirit_dust
+- hanul bu_lab spirit Lv55 `a893520d-e30b-756d-0337-7305bb45d675`: glow_pebble → + barrier_plate_shard, spirit_dust
+- hanul bu_lab spirit Lv55 `f416fd24-a2c2-6277-2b19-ee6e56ec392c`: barrier_plate_shard, ward_fragment → + glow_pebble, spirit_dust
+- hanul bu_ledge herbs Lv55 `0b079d56-ac32-85db-cc0c-b00d84a4a463`: breath_mushroom, glow_pebble → + medicine_base, herb
+- hanul bu_ledge herbs Lv55 `519ece6a-bf97-5f99-6936-df8f4fa288ed`: breath_mushroom, medicine_base, glow_pebble → + herbal_extract
+- hanul bu_ledge herbs Lv55 `61041d44-acae-100e-f82a-1d0fa53da2b2`: herb, glow_pebble → + medicine_base
+- hanul bu_ledge herbs Lv55 `93a4a44a-39e6-77f5-95ff-f8b9cf5a15c7`: herbal_extract, glow_pebble → + medicine_base
+- hanul bu_ledge herbs Lv55 `a8232019-03a0-fde6-2605-04f048900d3e`: breath_mushroom, herbal_extract, glow_pebble → + medicine_base
+- hanul bu_ledge herbs Lv55 `be00ae28-6428-402d-c853-9830fdda3f2a`: herb, medicine_base, glow_pebble → + breath_mushroom
+- hanul bu_ledge herbs Lv55 `cf37a822-783a-6c21-de16-a24000468bf7`: breath_mushroom, herbal_extract → + herb
+- hanul bu_ledge herbs Lv55 `e5408493-8177-21be-d035-8e994c65e5f1`: herb, herbal_extract → + medicine_base
+- hanul bu_ledge herbs Lv55 `fc6c0d76-3068-1d6a-9650-ed71a2cb9231`: medicine_base, herbal_extract → + herb
+- hanul bu_ledge ore Lv55 `2b5b6589-e4c6-c929-45d4-e7d8e86a9e21`: glow_pebble, raw_iron, echo_clay → + ore
+- hanul bu_ledge ore Lv55 `5eaa80cc-a7eb-f7fc-699b-5aa776c8a4ec`: ore, charcoal → + raw_iron, glow_pebble
+- hanul bu_ledge ore Lv55 `60e8c055-5b07-dfd0-971e-cff98079422d`: raw_iron, echo_clay → + ore, glow_pebble
+- hanul bu_ledge ore Lv55 `9aa14b7f-66bb-a33b-6d18-8b0def5a5e82`: ore, raw_iron, charcoal → + echo_clay
+- hanul bu_ledge ore Lv55 `abe3df3e-32ff-abe8-07d1-05be42039f5e`: glow_pebble, charcoal → + raw_iron
+- hanul bu_ledge spirit Lv55 `0a133beb-b1a0-e491-022e-8cc741bc7f28`: glow_pebble, breath_mushroom → + ward_fragment, spirit_dust
+- hanul bu_ledge spirit Lv55 `473e84eb-a975-b94b-38bf-d73e0a32cbf4`: glow_pebble, spirit_dust → + ward_fragment
+- hanul bu_ledge spirit Lv55 `47e3490a-6430-acd1-7f58-d9ba76053417`: glow_pebble, spirit_dust, breath_mushroom → + ward_fragment
+- hanul bu_ledge spirit Lv55 `6161631c-583a-4b3b-ea6a-ab6ad3adedb0`: spirit_dust, breath_mushroom → + ward_fragment, glow_pebble
+- hanul bu_ledge spirit Lv55 `8560a0de-f56a-0e15-5242-9cc0877595d3`: breath_mushroom → + spirit_dust, ward_fragment
+- hanul bu_ledge spirit Lv55 `9accd433-86e4-33f3-c7a9-2d151e20794b`: glow_pebble, ward_fragment → + spirit_dust, breath_mushroom
+- hanul bu_ledge spirit Lv55 `a0bcaa64-6e04-833b-f494-34bd2d8b5cb2`: glow_pebble, breath_mushroom → + spirit_dust
+- hanul bu_ledge spirit Lv55 `ac5d33c5-e286-248f-6358-7276c16f32e4`: spirit_dust, ward_fragment, breath_mushroom → + glow_pebble
+- hanul bu_ledge spirit Lv55 `e91bd32d-c1a8-761b-da6e-32f03af5ff87`: spirit_dust, breath_mushroom → + ward_fragment
+- hanul bu_ledge spirit Lv55 `f448c608-86ef-2679-8181-ddd86291a07e`: ward_fragment → + spirit_dust, breath_mushroom
+- hanul bu_ledge spirit Lv55 `f9ef9661-d29f-b9b2-ce5d-480a1a24256e`: spirit_dust, ward_fragment → + glow_pebble, breath_mushroom
+- hanul bu_town supplies Lv55 `fd1d351d-f7bb-5a52-af77-467da451bed9`: fd_hw_melon, fd_hw_flat_wheat → + travel_ration
+- hanul bu_town water Lv55 `03697d5d-b0ae-0941-7522-3d83282eec3b`: fd_hw_melon, herbal_extract → + echo_clay
+- hanul bu_town water Lv55 `fde529bf-2611-9ad0-6cc0-aa0323478843`: fd_hw_melon, echo_clay → + herbal_extract
+- hanul dm_aqueduct herbs Lv55 `4c8d99d3-c761-314c-4bf6-912e8696ba6f`: medicine_base, herbal_extract → + fd_hw_date
+- hanul dm_aqueduct herbs Lv55 `62fd0264-1564-151d-0c61-25dd4f910796`: fd_hw_date, fd_hw_rice → + medicine_base
+- hanul dm_aqueduct herbs Lv55 `8ab019f7-b6c9-b3c5-2a10-de66efbe51a5`: fd_hw_date, herb, fd_hw_rice → + medicine_base
+- hanul dm_aqueduct herbs Lv55 `b8049624-b62b-6e9b-96a9-0b2f4a8c305c`: herb, fd_hw_rice → + fd_hw_date, medicine_base
+- hanul dm_aqueduct herbs Lv55 `d88efc06-40a0-dc98-aa90-717e5197417e`: fd_hw_date, herbal_extract, fd_hw_rice → + herb
+- hanul dm_aqueduct herbs Lv55 `f0e1b059-28ce-5547-73d5-b0cc07817aa2`: herb, medicine_base → + fd_hw_date, fd_hw_rice
+- hanul dm_aqueduct herbs Lv55 `f1ed462c-b85c-f3a5-d544-e9be4ecb1e73`: medicine_base, fd_hw_rice → + herbal_extract, fd_hw_date
+- hanul dm_aqueduct ore Lv55 `5fc52f8b-0c8d-46e5-26fd-1c5c27f1ec5a`: raw_iron, charcoal → + ward_fragment, ore
+- hanul dm_aqueduct ore Lv55 `76138b58-625d-a19a-f228-d0b6da77233c`: ore, raw_iron, ward_fragment → + charcoal
+- hanul dm_aqueduct ore Lv55 `819e5db0-7d8e-32a4-283b-c00b949d4c55`: ward_fragment, charcoal → + raw_iron
+- hanul dm_aqueduct ore Lv55 `8ceab5ec-5d29-e034-ad79-0d6b58bdf20b`: raw_iron, pooled_light_shard → + charcoal, ore
+- hanul dm_aqueduct ore Lv55 `9f00c3da-b5a1-ab5e-c94a-d56950c34003`: ore, charcoal → + raw_iron, ward_fragment
+- hanul dm_aqueduct ore Lv55 `a33a5edd-3c89-c189-2c0d-9180d603cedc`: ore, pooled_light_shard → + raw_iron, charcoal
+- hanul dm_aqueduct ore Lv55 `a8a9b848-41a2-166d-f2b4-d9364541cccd`: pooled_light_shard, ward_fragment → + raw_iron
+- hanul dm_aqueduct ore Lv55 `b3e81bd7-363d-b39c-dd92-8beee13e5915`: ore, ward_fragment → + pooled_light_shard
+- hanul dm_aqueduct water Lv55 `21a93acb-36a6-909c-fb43-5c30539ca343`: river_reed, herbal_extract → + fd_hw_chickpea, lotus_seed
+- hanul dm_aqueduct water Lv55 `2c29f90c-d9e8-fdec-2ff5-3344e1c6ab59`: river_reed, dawn_scale → + fd_hw_chickpea
+- hanul dm_aqueduct water Lv55 `31518c0f-9667-36bc-6313-a051ab868013`: lotus_seed, fd_hw_chickpea, herbal_extract → + river_reed
+- hanul dm_aqueduct water Lv55 `4a5b8466-a730-895c-198e-c59ea168dbec`: river_reed, dawn_scale, fd_hw_chickpea → + herbal_extract
+- hanul dm_aqueduct water Lv55 `6c1a998a-ab4e-29e0-7386-736ec64728cb`: lotus_seed, herbal_extract → + river_reed
+- hanul dm_aqueduct water Lv55 `96eeb2eb-e15a-4d15-2f69-60c5dd05ea7c`: lotus_seed, dawn_scale → + river_reed
+- hanul dm_aqueduct water Lv55 `c47143c1-8d79-76fc-0cab-ef9b54c65bcd`: fd_hw_chickpea, herbal_extract → + river_reed
+- hanul dm_aqueduct water Lv55 `e248c441-898a-b760-7598-2dd36855fd24`: dawn_scale, herbal_extract → + fd_hw_chickpea
+- hanul dm_aqueduct water Lv55 `e44436f8-b533-df64-3ca4-8db23e9c083f`: lotus_seed, fd_hw_chickpea → + herbal_extract
+- hanul dm_aqueduct water Lv55 `fc22e703-3e61-bc62-c3fa-812606c46ce6`: lotus_seed, dawn_scale, herbal_extract → + fd_hw_chickpea
+- hanul dm_archive relics Lv55 `247c69e2-d9ee-f7ac-1d67-f914062a9a6b`: seal_paper, charcoal, raw_iron → + lumber
+- hanul dm_archive relics Lv55 `5aa91c61-d69a-ce69-745d-09b08534eae1`: ward_fragment, lumber, charcoal → + raw_iron
+- hanul dm_archive relics Lv55 `b883f94e-568d-4d22-cac8-ea0869a4e4b7`: seal_paper, lumber → + charcoal, raw_iron
+- hanul dm_archive relics Lv54 `e6681ec4-d8d1-5730-9b75-572b66004613`: ward_fragment, raw_iron → + charcoal
+- hanul dm_archive relics Lv55 `e9516718-213a-f548-dd91-693cb2519980`: seal_paper, charcoal → + raw_iron
+- hanul dm_archive relics Lv55 `fa55289b-5575-5a8c-2e04-b394ac7d075a`: ward_fragment, lumber → + charcoal
+- hanul dm_archive spirit Lv55 `04ed50b5-108e-9b51-754d-56923da198cb`: ward_fragment → + pooled_light_shard, spirit_dust
+- hanul dm_archive spirit Lv55 `118da2ee-819b-5497-7ddc-635d0f3eb848`: spirit_dust, seal_paper → + ward_fragment, pooled_light_shard
+- hanul dm_archive spirit Lv55 `16181cf0-a191-3c95-278c-5aa13d8bc42a`: spirit_dust, seal_paper → + ward_fragment, pooled_light_shard
+- hanul dm_archive spirit Lv55 `423bf9be-20b1-7620-0367-cab46fcffc7a`: spirit_dust, pooled_light_shard → + seal_paper
+- hanul dm_archive spirit Lv55 `5199a91c-4b49-8695-b07a-23b9920a09e2`: spirit_dust, pooled_light_shard, ward_fragment → + seal_paper
+- hanul dm_archive spirit Lv54 `603ac224-f900-f9b1-d7e3-22e428a4e9cc`: ward_fragment, seal_paper → + spirit_dust
+- hanul dm_archive spirit Lv55 `609fd767-48a3-4473-41be-11cec2de71cc`: spirit_dust, pooled_light_shard, seal_paper → + ward_fragment
+- hanul dm_archive spirit Lv55 `87f7c029-3882-d0d5-2aca-5a6b2f84bdbe`: pooled_light_shard, seal_paper → + spirit_dust
+- hanul dm_archive spirit Lv55 `945f76c9-c0d1-5786-3da9-1be075f27800`: ward_fragment, seal_paper → + spirit_dust
+- hanul dm_archive spirit Lv55 `e9cff5ed-94a8-09b2-f013-1d578c81488d`: pooled_light_shard → + ward_fragment, seal_paper, spirit_dust
+- hanul dm_archive spirit Lv55 `f4934d99-4980-87cb-d1c7-3e9ea5f616f3`: spirit_dust, pooled_light_shard → + ward_fragment
+- hanul dm_archive supplies Lv55 `1222a163-7a97-9208-afe8-7d6626151e0e`: fd_hw_date, fd_hw_rice → + red_spice_pod
+- hanul dm_archive supplies Lv55 `5e935d1b-76a8-cb20-5139-be2fb770a034`: travel_ration, fd_hw_date, red_spice_pod → + medicine_base
+- hanul dm_archive supplies Lv55 `8ce370a0-ea86-d5d6-0c6c-c5416b4837a6`: red_spice_pod, fd_hw_rice → + medicine_base, travel_ration
+- hanul dm_archive supplies Lv55 `aa085009-f6f4-152a-a8cb-eb97fa76b84c`: fd_hw_rice, medicine_base → + red_spice_pod
+- hanul dm_archive supplies Lv55 `afa3313d-ef6d-235e-b487-0b6e1c693740`: travel_ration, red_spice_pod, medicine_base → + fd_hw_rice
+- hanul dm_archive supplies Lv55 `c9ebb7c0-c614-3317-8fc4-8cb86ce14e9a`: travel_ration, red_spice_pod → + fd_hw_date, fd_hw_rice
+- hanul dm_archive supplies Lv55 `dbc086b7-a684-b770-e020-be33e594e426`: fd_hw_date, red_spice_pod → + medicine_base, travel_ration
+- hanul dm_archive supplies Lv55 `e561a68c-cf16-6f61-b4fc-ad5c12b24df8`: travel_ration, fd_hw_date → + red_spice_pod
+- hanul dm_bamboo herbs Lv55 `03050200-6075-3d91-8695-bc6ad1471b3f`: bamboo_shoot_husk, fd_hw_rice → + medicine_base
+- hanul dm_bamboo herbs Lv55 `0fdd6663-5c31-073b-1b44-6329406c50a2`: herb, bamboo_shoot_husk → + fd_hw_chickpea, fd_hw_rice
+- hanul dm_bamboo herbs Lv55 `33b0247f-8bec-716c-5a01-c6620e5eaa9f`: herb, medicine_base → + fd_hw_chickpea, fd_hw_rice
+- hanul dm_bamboo herbs Lv55 `9802c6fe-de73-4989-ceea-bf8a2719e7b9`: herb, fd_hw_chickpea → + medicine_base
+- hanul dm_bamboo herbs Lv55 `abcd1e94-119e-10ec-d1fd-015de22a5574`: medicine_base, bamboo_shoot_husk → + herb, fd_hw_chickpea
+- hanul dm_bamboo herbs Lv55 `f7f06ee5-0c12-4570-e1d8-98c77ffcad60`: fd_hw_rice, fd_hw_chickpea → + medicine_base, herb
+- hanul dm_bamboo spirit Lv55 `003e747b-db6f-183e-b4bc-48b282584e4a`: spirit_dust, pooled_light_shard → + bamboo_shoot_husk
+- hanul dm_bamboo spirit Lv55 `2f58dfd5-a1f7-aef0-cf87-5a9ebe16deee`: pooled_light_shard, ward_fragment → + spirit_dust
+- hanul dm_bamboo spirit Lv55 `4c6dd89d-bd16-7db5-b5e0-2421758c6ba4`: bamboo_shoot_husk → + pooled_light_shard, ward_fragment
+- hanul dm_bamboo spirit Lv55 `4ea3374b-7f5a-ab3e-e7e0-0b9a49687fbd`: ward_fragment, bamboo_shoot_husk → + pooled_light_shard
+- hanul dm_bamboo spirit Lv55 `677285f9-7145-66a1-8450-2306f38d2f22`: spirit_dust, ward_fragment → + bamboo_shoot_husk
+- hanul dm_bamboo spirit Lv55 `6e2d2f6e-faab-4b8d-a5c1-ddc428a661be`: spirit_dust, pooled_light_shard, ward_fragment → + bamboo_shoot_husk
+- hanul dm_bamboo spirit Lv55 `714cc9cb-8590-a00d-a199-8e255cc11e61`: spirit_dust, ward_fragment, bamboo_shoot_husk → + pooled_light_shard
+- hanul dm_bamboo spirit Lv55 `7c0fc538-03a0-b4f9-4730-bb8005e6c816`: spirit_dust, pooled_light_shard → + ward_fragment, bamboo_shoot_husk
+- hanul dm_bamboo spirit Lv55 `8505794a-f878-c028-c39e-1f6c4e23d0d0`: pooled_light_shard, ward_fragment → + spirit_dust
+- hanul dm_bamboo spirit Lv54 `855b381f-71e0-890f-168e-da9103fd0627`: spirit_dust, bamboo_shoot_husk → + ward_fragment
+- hanul dm_bamboo spirit Lv55 `90b84f82-9875-5646-0269-a324c5f039f1`: spirit_dust, ward_fragment → + pooled_light_shard, bamboo_shoot_husk
+- hanul dm_bamboo spirit Lv55 `f0c83f02-dae4-bd74-4674-a9f1e5b5b09f`: spirit_dust, pooled_light_shard, bamboo_shoot_husk → + ward_fragment
+- hanul dm_bamboo wood Lv55 `0caf1182-8981-f437-c110-c9cf778fc4a7`: bamboo_shoot_husk, fragrant_blade_leaf, fd_hw_date → + lumber
+- hanul dm_bamboo wood Lv55 `136491e5-cad5-3efc-7149-8b907e465795`: lumber, fragrant_blade_leaf → + fd_hw_date, bamboo_shoot_husk
+- hanul dm_bamboo wood Lv55 `6b211797-ad1f-5d55-9035-dcd4c8df8643`: bamboo_shoot_husk, fd_hw_date → + fragrant_blade_leaf
+- hanul dm_bamboo wood Lv55 `996ddb59-b9ad-e3c1-2dd3-503f2ecc928a`: wood, lumber → + fd_hw_date
+- hanul dm_bamboo wood Lv55 `a0f95e11-c782-1db6-7161-739e949dc8ba`: wood, bamboo_shoot_husk, fragrant_blade_leaf → + fd_hw_date
+- hanul dm_bamboo wood Lv54 `b0b0a063-1403-2c8a-1b19-116e1d9695fb`: bamboo_shoot_husk, fragrant_blade_leaf → + wood
+- hanul dm_bamboo wood Lv55 `b78d7e6d-a08f-9b4b-03c0-ba27126fc336`: wood, bamboo_shoot_husk, lumber → + fragrant_blade_leaf
+- hanul dm_bamboo wood Lv55 `bd94f037-0d88-99e1-9491-def109def2c3`: wood, lumber, fragrant_blade_leaf → + fd_hw_date
+- hanul dm_bridge relics Lv55 `2a7b5dff-89fd-05d4-59d0-aa1b934e7d5b`: ward_fragment, lumber → + raw_iron, coconut_fiber
+- hanul dm_bridge relics Lv55 `2bde89c8-bb4c-7700-c54d-f8c4eeba9ca3`: seal_paper, ward_fragment → + raw_iron
+- hanul dm_bridge relics Lv55 `4a751974-d6d2-8822-9fd2-6be3ebf98817`: seal_paper, raw_iron → + lumber
+- hanul dm_bridge relics Lv54 `6946c719-2074-a9f1-61a0-0277423a4d70`: seal_paper, lumber → + raw_iron
+- hanul dm_bridge relics Lv55 `92f70d61-fa70-be02-8f36-7953ef9b22dd`: ward_fragment, coconut_fiber → + lumber, seal_paper
+- hanul dm_bridge relics Lv54 `9ba95cb0-cc66-33b8-b72a-e31660c17311`: lumber, raw_iron → + ward_fragment
+- hanul dm_bridge supplies Lv55 `3ce3caa4-d441-bf98-bac9-927268d3b54b`: travel_ration, fd_hw_date → + highland_barley, yak_wool
+- hanul dm_bridge supplies Lv55 `3f5886db-140b-4412-1c43-6ab0289d76d5`: fd_hw_date, highland_barley → + red_spice_pod, yak_wool
+- hanul dm_bridge supplies Lv53 `570a629c-4d0d-ff22-6709-400f278b1b36`: fd_hw_date, yak_wool → + highland_barley
+- hanul dm_bridge supplies Lv54 `5898d502-42e5-0a74-d58b-cae46c2e6ac7`: red_spice_pod, yak_wool → + travel_ration
+- hanul dm_bridge supplies Lv53 `729db2fb-1a2d-1e26-c932-2b2951f23952`: red_spice_pod, fd_hw_date → + highland_barley
+- hanul dm_bridge supplies Lv53 `c3eaad89-fd3d-56ca-7d22-6a4be35672e7`: red_spice_pod, travel_ration → + yak_wool
+- hanul dm_bridge supplies Lv55 `d516be4c-613a-53c0-029e-ec4281c83021`: travel_ration, highland_barley → + red_spice_pod, yak_wool
+- hanul dm_bridge supplies Lv55 `dcae0184-e2ff-b15e-1897-b0966b5094cf`: travel_ration, yak_wool → + red_spice_pod, highland_barley
+- hanul dm_bridge water Lv53 `0b81b3e4-dc4e-90ed-84d8-cddfe4fab4bf`: fd_hw_rice, lotus_seed → + river_reed
+- hanul dm_bridge water Lv55 `10ef121e-c7e1-2cb1-4443-b1f1eb375314`: river_reed, fd_hw_rice, lotus_seed → + fd_hw_date
+- hanul dm_bridge water Lv54 `28674649-5405-11d0-d28a-5f1c1337fbb5`: fd_hw_date, lotus_seed → + river_reed
+- hanul dm_bridge water Lv55 `2d3e186f-486f-3081-e3b3-3a15a7ef6f0a`: river_reed, fd_hw_chickpea → + fd_hw_date
+- hanul dm_bridge water Lv55 `4bfe294a-5886-a4f0-36bf-2b3f5dbd8a45`: fd_hw_chickpea, lotus_seed → + river_reed, fd_hw_rice
+- hanul dm_bridge water Lv54 `589b8bf1-bfec-7ee7-7b9d-f46fb04baf78`: fd_hw_chickpea, fd_hw_date → + river_reed
+- hanul dm_bridge water Lv55 `8c66e342-4130-5b7b-c5bb-593d3fa39771`: fd_hw_rice, fd_hw_chickpea → + fd_hw_date
+- hanul dm_bridge water Lv55 `c9554479-df5b-6d8c-d461-cc0ebb4b6c4a`: fd_hw_rice, fd_hw_date → + fd_hw_chickpea
+- hanul dm_bridge water Lv55 `cdf36575-463f-52c0-d26c-b2fbee1e03da`: fd_hw_rice, fd_hw_date, lotus_seed → + fd_hw_chickpea
+- hanul dm_bridge water Lv55 `fd4bfb11-6698-9869-7ed5-21f733f71805`: river_reed, fd_hw_chickpea, lotus_seed → + fd_hw_date
+- hanul dm_caravan herbs Lv55 `2cf478b9-2806-5c58-5119-91674df38331`: herb, fd_hw_chickpea → + fd_hw_rice
+- hanul dm_caravan herbs Lv55 `530958b1-d909-b76c-3fd5-51f4d5d20b8c`: fd_hw_date, medicine_base, fd_hw_rice → + herb
+- hanul dm_caravan herbs Lv55 `75068340-ea09-f7e9-36b6-d828faf6027b`: fd_hw_chickpea, fd_hw_rice → + herb, fd_hw_date
+- hanul dm_caravan herbs Lv55 `80de24f7-af28-32a4-bfe9-36c4b37b744d`: fd_hw_chickpea, medicine_base → + fd_hw_rice
+- hanul dm_caravan herbs Lv54 `8878da24-4a65-5028-28d5-3a6a96749d2b`: medicine_base, fd_hw_rice → + fd_hw_chickpea
+- hanul dm_caravan herbs Lv55 `942a795d-61c7-2f7c-bfec-b6db655b8daf`: fd_hw_chickpea, fd_hw_date → + medicine_base
+- hanul dm_caravan herbs Lv55 `bb945394-c82b-0cce-928b-a92c1615bce2`: herb, fd_hw_date → + fd_hw_rice
+- hanul dm_caravan herbs Lv55 `cb426c55-2d2d-b45f-0e83-5fbd37b1c42b`: herb, medicine_base → + fd_hw_date
+- hanul dm_caravan herbs Lv55 `dbf76142-f90e-00cb-51f1-e6582162b00f`: fd_hw_date, medicine_base → + herb
+- hanul dm_caravan herbs Lv55 `e085136e-9bf8-891b-0d1c-47ddd957a21b`: herb, fd_hw_chickpea, medicine_base → + fd_hw_rice
+- hanul dm_caravan ore Lv55 `4ebb9422-6fd3-6bdf-8870-1a5c32aca4c7`: ore, charcoal → + volcanic_glass
+- hanul dm_caravan ore Lv55 `560cc796-26ba-0fd3-0bb6-39dbbb044b1d`: raw_iron, charcoal → + cold_ember_filings, ore
+- hanul dm_caravan ore Lv55 `639b8984-0fa7-a449-46c5-acdbfebb2875`: ore, raw_iron, charcoal → + volcanic_glass
+- hanul dm_caravan ore Lv55 `aca813a1-379d-b125-44ed-930a52da4325`: ore, raw_iron → + charcoal, cold_ember_filings
+- hanul dm_caravan ore Lv55 `c59b18be-c8c4-c9e9-6dcc-ac1082b58ee7`: volcanic_glass, cold_ember_filings → + charcoal
+- hanul dm_caravan ore Lv55 `cc3dcb9f-d1db-48af-176f-32efa154c75e`: volcanic_glass, raw_iron → + charcoal
+- hanul dm_caravan supplies Lv55 `1cbdd42c-d7ac-414a-76c0-4ab7efc50369`: red_spice_pod, fd_hw_rice, yak_wool → + travel_ration
+- hanul dm_caravan supplies Lv55 `2138a5f1-3746-f1e6-7c8b-797aabebd4c9`: fd_hw_date, travel_ration → + red_spice_pod
+- hanul dm_caravan supplies Lv55 `51760aeb-6ee0-355e-c283-3840842e60b8`: fd_hw_rice, yak_wool → + travel_ration
+- hanul dm_caravan supplies Lv55 `755f14eb-a4d2-b61a-5346-f829f80a4100`: fd_hw_date, fd_hw_rice, yak_wool → + red_spice_pod
+- hanul dm_caravan supplies Lv55 `c6a64202-b39a-9fa7-2e0f-c83bc6a80148`: fd_hw_date, travel_ration, fd_hw_rice → + yak_wool
+- hanul dm_caravan supplies Lv55 `cf9f0277-5725-9f60-4f5e-6d5f44f47eff`: red_spice_pod, yak_wool → + travel_ration
+- hanul dm_caravan supplies Lv55 `fba28c4b-f1ec-1594-d418-11e4bfdebbe3`: red_spice_pod, fd_hw_date, yak_wool → + travel_ration
+- hanul dm_city supplies Lv53 `e8639299-09ff-3a90-4ec8-33093c6450c8`: red_spice_pod, fd_hw_date → + fd_hw_rice
+- hanul dm_city water Lv53 `1edcdab7-9891-1b6a-2485-40f1df0d904d`: red_spice_pod, fd_hw_chickpea → + river_reed
+- hanul dm_city water Lv53 `ad4f0466-4022-f2bd-4b2a-58b2f7199610`: river_reed, fd_hw_chickpea → + red_spice_pod
+- hanul dm_field herbs Lv55 `095ed259-bc1d-92f7-0f80-4ae95a8d4a7a`: herb, red_spice_pod → + fd_hw_chickpea
+- hanul dm_field herbs Lv55 `6cc06ed3-a472-8a47-b55f-379b3cacb321`: medicine_base, fd_hw_rice, fd_hw_chickpea → + herb
+- hanul dm_field herbs Lv55 `ba747593-f0cc-e4e7-00e8-149178d189f1`: herb, medicine_base → + fd_hw_chickpea, red_spice_pod
+- hanul dm_field herbs Lv55 `c181557e-3900-7b0f-b347-1035b2fa6372`: medicine_base, fd_hw_rice → + herb
+- hanul dm_field herbs Lv55 `d612e3cd-3e40-490a-7819-ecd0b5bd9fe3`: red_spice_pod, fd_hw_rice → + medicine_base
+- hanul dm_field herbs Lv55 `e12174a5-e9ce-3ec8-7f1e-f3199963dc54`: herb, fd_hw_rice, fd_hw_chickpea → + medicine_base
+- hanul dm_field ore Lv55 `4d7022ea-8e32-082e-1fe0-418dcc140597`: pooled_light_shard, raw_iron, charcoal → + ore
+- hanul dm_field ore Lv55 `c2c93ee2-2c39-bfe8-d3f0-05490e238a43`: ore, raw_iron → + charcoal
+- hanul dm_field ore Lv55 `dbe104f3-dcc7-93d7-866b-e37d2b269f93`: ore, iron_ingot → + pooled_light_shard
+- hanul dm_field ore Lv55 `fb6f18a3-4f56-8f77-6176-6b05530509d7`: ore, pooled_light_shard, iron_ingot → + charcoal
+- hanul dm_field ore Lv55 `fed442c2-51c7-f69e-416e-1d3a4cb21908`: raw_iron, iron_ingot → + pooled_light_shard
+- hanul dm_field ore Lv55 `ff0c8944-2e28-8dc5-1463-e90bc1cd32b8`: ore, charcoal, iron_ingot → + pooled_light_shard
+- hanul dm_field supplies Lv55 `05286f0e-a8f7-2a52-71b3-ca36de9120a1`: fd_hw_chickpea, fd_hw_coconut → + fd_hw_rice
+- hanul dm_field supplies Lv55 `121c02c7-1dba-0ec7-ee31-8781145cb482`: red_spice_pod, fd_hw_date, fd_hw_coconut → + fd_hw_rice
+- hanul dm_field supplies Lv55 `362e92f3-de25-5a43-e969-cac70de57a6d`: red_spice_pod, fd_hw_date → + fd_hw_chickpea, fd_hw_coconut
+- hanul dm_field supplies Lv55 `5b030164-c434-2bd4-5270-670b058e1a72`: red_spice_pod, fd_hw_rice → + fd_hw_date
+- hanul dm_field supplies Lv55 `7d06c41b-7bb1-d2a0-27da-cef71f723802`: red_spice_pod, fd_hw_chickpea → + fd_hw_date, fd_hw_coconut
+- hanul dm_field supplies Lv55 `a50ccd30-838e-56ef-1e86-58b8ae9fcc8e`: fd_hw_rice, fd_hw_chickpea, fd_hw_coconut → + red_spice_pod
+- hanul dm_field supplies Lv54 `ab444b53-e672-50f6-4492-64c86016b4df`: fd_hw_date, fd_hw_rice → + red_spice_pod
+- hanul dm_gate relics Lv55 `0f7eb0d9-a50a-e920-5fa3-07c1e7bf71d3`: raw_iron, spirit_dust → + lumber, ward_fragment
+- hanul dm_gate relics Lv55 `2b4b37cf-a107-8faa-f660-22f6011142aa`: seal_paper, ward_fragment → + lumber, raw_iron
+- hanul dm_gate relics Lv55 `45ae4036-4f32-aa3f-6fa6-d21242a6979b`: raw_iron, lumber → + ward_fragment, seal_paper
+- hanul dm_gate relics Lv55 `505bc56f-796f-f32e-42ac-dd9f23271e0d`: ward_fragment, lumber → + raw_iron
+- hanul dm_gate relics Lv54 `a1387460-59dc-6699-7ce2-dab21467966e`: seal_paper, spirit_dust → + lumber
+- hanul dm_gate relics Lv55 `f9d4ea39-3b4a-ecde-eeba-9ff0a485a502`: seal_paper, lumber → + raw_iron
+- hanul dm_gate spirit Lv55 `130021aa-0cb3-509c-fc0a-0ed597e60807`: ward_fragment, seal_paper → + spirit_dust
+- hanul dm_gate spirit Lv55 `1bddb79b-dfc3-7d19-98d2-69a0ddea24bb`: ward_fragment, seal_paper → + spirit_dust, cold_ember_filings
+- hanul dm_gate spirit Lv55 `3ef7e9b7-1684-417b-601a-7135e73c0bf9`: cold_ember_filings → + ward_fragment, spirit_dust, seal_paper
+- hanul dm_gate spirit Lv55 `6616abf8-1c24-ebd0-1a7b-63ae532e7a41`: cold_ember_filings, seal_paper → + ward_fragment
+- hanul dm_gate spirit Lv55 `676e3dca-0a26-727e-77f8-39f009ec6538`: spirit_dust, cold_ember_filings → + ward_fragment, seal_paper
+- hanul dm_gate spirit Lv55 `9e515c95-e641-a64a-dd61-e6cf6b26dfb7`: spirit_dust, seal_paper → + cold_ember_filings
+- hanul dm_gate spirit Lv55 `b1a98ff0-eef4-f2e2-67ec-a6de09d86246`: spirit_dust, cold_ember_filings, seal_paper → + ward_fragment
+- hanul dm_gate spirit Lv55 `ece0f58d-adf4-46a2-6a14-0c88282fb5da`: cold_ember_filings, seal_paper → + spirit_dust
+- hanul dm_gate spirit Lv55 `eff7a323-047b-d62e-3589-a2a28a023fc0`: spirit_dust, ward_fragment → + cold_ember_filings
+- hanul dm_gate spirit Lv55 `f2ae88fb-d998-5877-1fed-f9a213930f8c`: ward_fragment → + cold_ember_filings, spirit_dust
+- hanul dm_gate spirit Lv55 `f9ae1390-1d71-72bf-abde-d4fcb9959a48`: spirit_dust, seal_paper → + cold_ember_filings, ward_fragment
+- hanul dm_gate wood Lv55 `0dc7509b-453e-2627-8ef4-7a9767430c73`: wood, bamboo_shoot_husk, fd_hw_date → + charcoal
+- hanul dm_gate wood Lv54 `0f643b30-e6ba-e1a3-a57e-b27c16f12232`: wood, fd_hw_date → + charcoal
+- hanul dm_gate wood Lv55 `46dd7eea-d8e7-b795-b4c3-a38b487bb584`: lumber, bamboo_shoot_husk → + wood
+- hanul dm_gate wood Lv55 `a4c9d68c-2c8d-a196-2fbb-0eda4bb611da`: wood, lumber → + charcoal, fd_hw_date
+- hanul dm_gate wood Lv55 `b6d64f7e-4e2f-6d92-232a-e1f520558864`: wood, bamboo_shoot_husk → + charcoal, fd_hw_date
+- hanul dm_gate wood Lv55 `d5639c12-3f68-4edc-46e3-0f216da76102`: lumber, fd_hw_date → + wood
+- hanul dm_gate wood Lv55 `e7126ca7-6b8f-e99c-abba-f1f520555834`: lumber, charcoal, fd_hw_date → + bamboo_shoot_husk
+- hanul dm_gate wood Lv55 `fb1891e2-fbdd-8479-cb45-2e62b5ccf5cb`: bamboo_shoot_husk, charcoal → + wood, fd_hw_date
+- hanul dm_pool ore Lv55 `4e7d84e2-43d4-5a27-8a76-fe90a6c6c6fc`: pooled_light_shard, charcoal, iron_ingot → + raw_iron
+- hanul dm_pool ore Lv55 `5b47fbb2-d4ad-3800-5064-0e5e8ec1659f`: raw_iron, charcoal → + pooled_light_shard
+- hanul dm_pool ore Lv55 `85f54d26-dd67-9cbc-ce37-973dfc506bc8`: ore, iron_ingot → + raw_iron, charcoal
+- hanul dm_pool ore Lv55 `a10b1ebb-7c22-3edb-1d29-5ba58279caad`: pooled_light_shard, iron_ingot → + ore, raw_iron
+- hanul dm_pool ore Lv55 `aaf38e3c-d1eb-9c2b-50f3-37bb00f9f6fb`: pooled_light_shard, charcoal → + iron_ingot
+- hanul dm_pool ore Lv55 `e2a1d888-af68-f468-bc51-24fd29675fb2`: ore, pooled_light_shard → + iron_ingot
+- hanul dm_pool relics Lv55 `065bc403-6959-5714-fba6-5d31398b62ff`: seal_paper, flow_essence → + ward_fragment, red_spice_pod
+- hanul dm_pool relics Lv55 `1a088672-cbab-74f9-7948-a11cc7490126`: flow_essence, ward_fragment, red_spice_pod → + seal_paper
+- hanul dm_pool relics Lv55 `361dc9e4-66d4-9954-7d0e-933a8ac54a3f`: seal_paper, red_spice_pod → + flow_essence
+- hanul dm_pool relics Lv55 `51ecc408-0195-1bf0-3662-098896734cd5`: pooled_light_shard, ward_fragment → + seal_paper, red_spice_pod
+- hanul dm_pool relics Lv55 `5f99e1c4-5d8d-918f-27e9-b692645f3f07`: seal_paper, pooled_light_shard, ward_fragment → + red_spice_pod
+- hanul dm_pool relics Lv55 `6f04910f-ad26-1b74-c46e-2b06b812dd09`: seal_paper, pooled_light_shard → + ward_fragment
+- hanul dm_pool relics Lv55 `b6b1a435-0061-fb65-e18f-2ce8d8ebf234`: pooled_light_shard, red_spice_pod → + ward_fragment
+- hanul dm_pool relics Lv55 `c718aad3-93dc-ceac-99bb-ea88472a02e7`: pooled_light_shard, flow_essence → + seal_paper
+- hanul dm_pool spirit Lv55 `0093eb9c-fd52-5a98-ca68-21854c094684`: spirit_dust, herbal_extract → + flow_essence
+- hanul dm_pool spirit Lv55 `2ad72cec-8f37-f7ca-7263-2908b850d16f`: pooled_light_shard, flow_essence → + ward_fragment, herbal_extract
+- hanul dm_pool spirit Lv55 `66c4095d-f59e-f814-5ac3-438efeb2496e`: spirit_dust, pooled_light_shard, herbal_extract → + flow_essence
+- hanul dm_pool spirit Lv55 `92f81435-01dc-20b9-db43-1b809f1538dc`: spirit_dust, ward_fragment → + pooled_light_shard, herbal_extract
+- hanul dm_pool spirit Lv55 `b78e7766-ff8d-b316-8fc8-4f8cf031939f`: pooled_light_shard, ward_fragment → + spirit_dust
+- hanul gr_city supplies Lv55 `1014d3df-0dbc-2101-ea98-b7fc35c9c319`: fd_hw_walnut, hill_felt → + travel_ration
+- hanul gr_cliff ore Lv55 `235c64e6-551d-7ea0-13dc-faec45b12b5d`: raw_iron, iron_ingot → + charcoal
+- hanul gr_cliff ore Lv55 `29f271e2-12d1-7bdc-2528-e33b597c09c9`: ore, charcoal → + raw_iron
+- hanul gr_cliff ore Lv55 `42e7ec73-9e12-e8ff-32c9-b0d69cc1841b`: ore, iron_ingot, charcoal → + raw_iron
+- hanul gr_cliff ore Lv55 `6872f0f5-99b7-8928-b740-47d191b57ecd`: star_iron_flake, iron_ingot, charcoal → + ore
+- hanul gr_cliff ore Lv55 `772c8cb1-0521-baa3-527a-29c83fe4f8d6`: raw_iron, charcoal → + iron_ingot
+- hanul gr_cliff ore Lv55 `931dda07-1392-d2c6-2839-cb56e8d93cd6`: star_iron_flake, ore → + iron_ingot
+- hanul gr_cliff ore Lv55 `d52b9646-31c0-a56a-a088-341a51c08c72`: star_iron_flake, iron_ingot → + charcoal, ore
+- hanul gr_cliff ore Lv55 `d9525f22-606a-4236-f715-c5c80ac18085`: ore, raw_iron, iron_ingot → + charcoal
+- hanul gr_cliff ore Lv55 `e3792d7f-8b27-7b53-4ad0-878045f1f81a`: ore, raw_iron, charcoal → + iron_ingot
+- hanul gr_cliff ore Lv55 `f020227e-a3cf-2e30-2214-2fa4328e0bfe`: ore, raw_iron → + charcoal
+- hanul gr_cliff relics Lv55 `6200320d-26d9-19c1-e3a3-c144456cae42`: star_iron_flake, lumber → + ridge_stone_lichen
+- hanul gr_cliff relics Lv55 `762efc96-d631-7a1c-28f6-f1ff86f00b00`: seal_paper, lumber → + ridge_stone_lichen
+- hanul gr_cliff relics Lv55 `9661bc6c-bd84-bb09-0ab6-f56f9ebe5b6d`: seal_paper, lumber, ridge_stone_lichen → + ward_fragment
+- hanul gr_cliff relics Lv55 `c26ace38-af17-1586-63c3-ae7af3cd64e0`: lumber, ridge_stone_lichen → + star_iron_flake, ward_fragment
+- hanul gr_cliff relics Lv55 `c8438ecd-555d-015d-0948-30c49e8de58b`: seal_paper, star_iron_flake, ward_fragment → + ridge_stone_lichen
+- hanul gr_cliff relics Lv55 `de869642-d597-2b0d-325c-8ea61403ca5b`: ward_fragment, lumber → + ridge_stone_lichen
+- hanul gr_cliff spirit Lv55 `17b12450-9ee2-cf7a-0d9c-ea41dce8360b`: spirit_dust, ward_fragment → + seal_paper, star_iron_flake
+- hanul gr_cliff spirit Lv55 `215cc974-7773-92a6-1c31-7a8e99ed4864`: star_iron_flake, seal_paper → + ward_fragment
+- hanul gr_cliff spirit Lv55 `33f6b11d-09ef-9932-3331-240d24adc654`: ward_fragment, seal_paper → + spirit_dust, star_iron_flake
+- hanul gr_cliff spirit Lv55 `4bff4b6b-31cd-37da-3789-12eaa5407d75`: spirit_dust, ward_fragment → + seal_paper
+- hanul gr_cliff spirit Lv55 `8e5b0f1a-beab-1a95-5216-1b1ce0f0f1c2`: star_iron_flake, ward_fragment → + seal_paper
+- hanul gr_cliff spirit Lv55 `a62bd5d8-ebce-6def-0f41-25a2f61bf647`: spirit_dust, star_iron_flake → + seal_paper
+- hanul gr_cliff spirit Lv55 `bd4858a3-354f-df12-df91-56a456f60659`: spirit_dust → + seal_paper, ward_fragment
+- hanul gr_cliff spirit Lv55 `d52903f5-e429-7e7d-469c-fda3c5f21a71`: spirit_dust, star_iron_flake, ward_fragment → + seal_paper
+- hanul gr_cliff spirit Lv55 `e289e268-06aa-2d09-60f3-a3261407a75a`: ward_fragment, seal_paper → + spirit_dust, star_iron_flake
+- hanul gr_cliff spirit Lv55 `f9a815c2-1199-bf50-d1b8-b9b042c19261`: star_iron_flake → + spirit_dust, seal_paper
+- hanul gr_cliff spirit Lv55 `fdcab509-bffb-9603-d302-cab59e25765f`: spirit_dust, star_iron_flake → + ward_fragment, seal_paper
+- hanul gr_ledge herbs Lv55 `3aa50b4a-2991-3c62-67a6-d7f32ec32303`: herb, fd_hw_pomegranate → + ridge_stone_lichen
+- hanul gr_ledge herbs Lv55 `60133f18-0055-42c2-ff6a-379a5815bb46`: herb, ridge_stone_lichen → + fd_hw_pomegranate, medicine_base
+- hanul gr_ledge herbs Lv55 `8fda00d1-2e10-ba6e-32ab-66255d3c2f71`: medicine_base, herbal_extract → + herb
+- hanul gr_ledge herbs Lv55 `b69acd44-3ad8-3767-f657-2a4f490068ef`: ridge_stone_lichen, herbal_extract → + herb, fd_hw_pomegranate
+- hanul gr_ledge herbs Lv55 `cc710633-b68f-b21c-9e17-6830b8a59c19`: medicine_base, ridge_stone_lichen, herbal_extract → + herb
+- hanul gr_ledge herbs Lv55 `d633b80b-e714-eda8-dc02-9f68e0159d62`: ridge_stone_lichen, fd_hw_pomegranate, herbal_extract → + medicine_base
+- hanul gr_ledge herbs Lv55 `ee6a8863-71b2-6efc-6c24-bba004271658`: fd_hw_pomegranate, herbal_extract → + ridge_stone_lichen
+- hanul gr_ledge herbs Lv55 `f3b0e05d-20f1-6fcf-a894-0a2114d687dd`: herb, medicine_base, fd_hw_pomegranate → + ridge_stone_lichen
+- hanul gr_ledge supplies Lv55 `5bc6740c-dee8-440f-ddc3-89468d62fcf3`: hill_felt, travel_ration, yak_wool → + fd_hw_walnut
+- hanul gr_ledge supplies Lv55 `62486cea-8f7a-c285-7203-d42c321c56be`: travel_ration, yak_wool → + thin_reed
+- hanul gr_ledge supplies Lv55 `72ffa2f2-4b74-1c55-23e6-0bd3f6ed078c`: hill_felt, yak_wool → + fd_hw_walnut
+- hanul gr_ledge supplies Lv55 `75c6631d-a3d4-c602-f098-1e4ce06fd4f3`: thin_reed, yak_wool → + hill_felt
+- hanul gr_ledge supplies Lv55 `84363ea4-dabe-2ceb-542a-4e97a040e0d4`: travel_ration, thin_reed, fd_hw_walnut → + hill_felt
+- hanul gr_ledge supplies Lv55 `bcff5c2a-8d16-fb94-9d71-a680381db033`: hill_felt, travel_ration → + thin_reed, yak_wool
+- hanul gr_ledge supplies Lv55 `dd363bea-81b8-635b-6ba2-eafe657e54c4`: travel_ration, thin_reed → + fd_hw_walnut, yak_wool
+- hanul gr_ledge wood Lv55 `09c0e27b-a080-d49e-2049-87c45899b20b`: thin_reed, lumber → + wood, hill_felt
+- hanul gr_ledge wood Lv55 `2ecfd4ec-ae89-0410-bae9-db36deda1e8a`: thin_reed, hill_felt → + wood
+- hanul gr_ledge wood Lv55 `423a36c1-fd65-f8ea-66a7-dba26e92bd67`: lumber, hill_felt, fd_hw_walnut → + wood
+- hanul gr_ledge wood Lv55 `46a7749b-d2f3-c3ac-62cc-0d57e1c43440`: wood, lumber, hill_felt → + fd_hw_walnut
+- hanul gr_ledge wood Lv55 `4f310660-947c-56ec-9c11-950fd1cbaf41`: hill_felt, fd_hw_walnut → + wood
+- hanul gr_ledge wood Lv55 `6864d0db-e83f-c982-4de9-ed31cefff9d3`: thin_reed, fd_hw_walnut → + wood
+- hanul gr_ledge wood Lv55 `dd7bc83e-5a1c-5e2b-a579-4f18c4ec611a`: lumber, fd_hw_walnut → + wood, thin_reed
+- hanul gr_ledge wood Lv55 `fd999d9e-4873-e352-e27c-980e39ecfb0d`: lumber, hill_felt → + wood
+- hanul gr_pavilion relics Lv52 `01bbdcf5-bfb3-87cc-054a-24bfe8722a5d`: seal_paper, lumber → + charcoal
+- hanul gr_pavilion relics Lv55 `36f09ecc-8582-9ba9-02fb-830cd5b7c55e`: seal_paper, ward_fragment → + charcoal, raw_iron
+- hanul gr_pavilion relics Lv54 `565b0f20-ab46-bd1c-9a68-dbd2bc4b9693`: ward_fragment, charcoal → + raw_iron
+- hanul gr_pavilion relics Lv55 `94f3ed92-06c3-ec52-5beb-25e332e5c34c`: seal_paper, lumber, charcoal → + raw_iron
+- hanul gr_pavilion relics Lv52 `97edc911-470c-3e34-f8ac-83676f50cde0`: ward_fragment, lumber → + charcoal
+- hanul gr_pavilion relics Lv55 `e7e00f12-3aeb-5b92-aae7-c487b3dcd59b`: raw_iron, lumber → + charcoal, seal_paper
+- hanul gr_pavilion spirit Lv53 `22ca35d6-817a-9f88-7cec-0a4b457f8938`: spirit_dust, seal_paper → + ward_fragment
+- hanul gr_pavilion spirit Lv55 `52400b94-87de-6f30-a5ea-bf2d83ff2bf8`: spirit_dust, herbal_extract → + ward_fragment, seal_paper
+- hanul gr_pavilion spirit Lv55 `54f632fe-ae43-8fd8-0444-f3709d2f5f78`: ward_fragment, herbal_extract → + spirit_dust, seal_paper
+- hanul gr_pavilion spirit Lv54 `6234a43c-05d1-10eb-8674-25b9fc570966`: ward_fragment, seal_paper → + herbal_extract
+- hanul gr_pavilion spirit Lv55 `8f4ce4af-ed41-92c1-1fef-3dd1e6f837b8`: spirit_dust, seal_paper, herbal_extract → + ward_fragment
+- hanul gr_pavilion spirit Lv54 `a65ebf4c-db37-18b7-86cf-2b269b8d1efd`: spirit_dust → + herbal_extract, ward_fragment
+- hanul gr_pavilion spirit Lv53 `a68821ca-7efc-128a-a864-ac038e5f66ef`: spirit_dust, herbal_extract → + ward_fragment
+- hanul gr_pavilion spirit Lv55 `c73fa080-c0b0-4ad8-03f7-4967e822a3ae`: ward_fragment, seal_paper → + spirit_dust, herbal_extract
+- hanul gr_pavilion spirit Lv55 `e78f7bf2-42e0-2a87-c520-f1f01b9817f1`: ward_fragment, seal_paper, herbal_extract → + spirit_dust
+- hanul gr_pavilion supplies Lv53 `1c6ff535-1756-2c13-9539-755b7a7c1a7b`: fd_hw_citrus, fd_hw_rice → + travel_ration
+- hanul gr_pavilion supplies Lv55 `2072e948-517b-ebb6-40b5-e606b585d32c`: yak_wool, travel_ration → + fd_hw_rice, highland_barley
+- hanul gr_pavilion supplies Lv55 `5376c624-11b1-f160-ca1a-8c1d1a3f055f`: highland_barley, yak_wool, fd_hw_citrus → + travel_ration
+- hanul gr_pavilion supplies Lv55 `66a8e19f-df8c-58fd-1b17-a2f72b95df0a`: highland_barley, fd_hw_citrus, fd_hw_rice → + yak_wool
+- hanul gr_pavilion supplies Lv55 `7d7bb896-2b91-6b78-8830-e4fdf04174a8`: travel_ration, fd_hw_citrus, fd_hw_rice → + highland_barley
+- hanul gr_pavilion supplies Lv53 `86ebe819-0fab-c43b-4354-3325469113c7`: highland_barley, yak_wool → + fd_hw_rice
+- hanul gr_pavilion supplies Lv52 `871831ce-741d-2c76-0531-3128d900ae0d`: travel_ration, fd_hw_citrus → + fd_hw_rice
+- hanul gr_pavilion supplies Lv55 `c5b212c7-42b8-b55c-8591-1dec680ce91a`: yak_wool, fd_hw_rice → + travel_ration, fd_hw_citrus
+- hanul gr_pavilion supplies Lv54 `e7c241ad-cb79-ae42-d8af-4120c6a1503b`: highland_barley, travel_ration → + yak_wool
+- hanul gr_ridge herbs Lv55 `233bdcdd-af13-bf4d-3f1b-5bd1aa51a800`: medicine_base, herbal_extract → + fd_hw_pomegranate, herb
+- hanul gr_ridge herbs Lv55 `6feb0eac-4f68-c9a7-b173-b743a024a0cf`: herb, herbal_extract → + fd_hw_pomegranate
+- hanul gr_ridge herbs Lv55 `7511f7fc-a45a-6c38-5e40-4fbd477bb6e5`: herb, ridge_stone_lichen, medicine_base → + fd_hw_pomegranate
+- hanul gr_ridge herbs Lv55 `a2b7a79f-fcb8-cabd-9be4-a158a12b9c1d`: ridge_stone_lichen, medicine_base → + herb
+- hanul gr_ridge herbs Lv55 `b94cda04-bd30-70c3-a4fd-0a670046639f`: fd_hw_pomegranate, herbal_extract → + herb
+- hanul gr_ridge herbs Lv55 `dc7420c1-1e9b-8208-4d67-023b0126aa65`: herb, medicine_base → + fd_hw_pomegranate
+- hanul gr_ridge herbs Lv55 `ff426441-f862-bf07-527c-accb22ef20f0`: ridge_stone_lichen, fd_hw_pomegranate → + medicine_base, herb
+- hanul gr_ridge ore Lv55 `00dcb500-f0bb-406b-b574-142c4351d534`: ore, raw_iron, charcoal → + ridge_stone_lichen
+- hanul gr_ridge ore Lv55 `1759176f-4ef3-2964-87d2-efdb1731eadc`: raw_iron, charcoal → + ward_fragment
+- hanul gr_ridge ore Lv55 `2f659592-e0b3-4fc6-85db-cc56d4baffa3`: ore, charcoal → + ridge_stone_lichen
+- hanul gr_ridge ore Lv55 `4b477927-a2f4-31fb-b397-9405af28b833`: raw_iron, ward_fragment → + ore
+- hanul gr_ridge ore Lv55 `5427c929-c7a3-3b22-cf34-6c561b98bbbf`: ore, raw_iron → + charcoal
+- hanul gr_ridge ore Lv55 `57dae488-4f6c-fedf-6de7-712c6fed165e`: raw_iron, ridge_stone_lichen, charcoal → + ward_fragment
+- hanul gr_ridge ore Lv55 `5fc7d863-dc73-f582-9625-5c16382a4a49`: ore, ward_fragment → + raw_iron, charcoal
+- hanul gr_ridge ore Lv55 `7bafa30c-eff0-f940-afd3-dac486ed6e39`: raw_iron, ridge_stone_lichen → + ore
+- hanul gr_ridge ore Lv55 `beacaba9-75d1-aa5e-9c3a-667edce7f1b4`: ore, ridge_stone_lichen, charcoal → + ward_fragment
+- hanul gr_ridge ore Lv55 `ccca9f7f-79d1-d4d2-5acb-ddf2277eed7d`: raw_iron, ridge_stone_lichen, ward_fragment → + charcoal
+- hanul gr_ridge spirit Lv55 `0a5dec98-2f67-8cb1-4884-35d2331c6482`: spirit_dust, ridge_stone_lichen → + seal_paper, ward_fragment
+- hanul gr_ridge spirit Lv55 `0a99e0f4-7206-492a-9510-9772f0da9ab5`: seal_paper → + ridge_stone_lichen, spirit_dust
+- hanul gr_ridge spirit Lv55 `2c7abba2-6348-6bbd-e00f-e12417b1c822`: spirit_dust, ward_fragment → + seal_paper
+- hanul gr_ridge spirit Lv55 `33c4a565-8a12-dcc5-065c-9d94aa2c8ca4`: spirit_dust, seal_paper → + ridge_stone_lichen
+- hanul gr_ridge spirit Lv55 `33f5c659-2a6d-3388-5858-033d116177ff`: ward_fragment, seal_paper → + ridge_stone_lichen
+- hanul gr_ridge spirit Lv55 `36a28d2f-bfce-1442-4fdc-d7bcfc034562`: ridge_stone_lichen → + seal_paper, spirit_dust, ward_fragment
+- hanul gr_ridge spirit Lv55 `99f131aa-3a53-cc1e-8585-e03b2533704d`: spirit_dust, ward_fragment, seal_paper → + ridge_stone_lichen
+- hanul gr_ridge spirit Lv55 `acf203c9-d473-6362-f3b5-f00d769208c2`: spirit_dust, ward_fragment → + seal_paper
+- hanul gr_ridge spirit Lv55 `ad40b431-6366-a0cb-2be8-4d69c4940aea`: ward_fragment → + seal_paper, spirit_dust, ridge_stone_lichen
+- hanul gr_ridge spirit Lv55 `cf22a402-b9d0-0e03-5e1d-12a30ffd252c`: ridge_stone_lichen, ward_fragment → + seal_paper, spirit_dust
+- hanul gr_ridge spirit Lv55 `cfdf9b17-af8e-2527-f141-5ac058ea2700`: spirit_dust, ridge_stone_lichen → + seal_paper
+- hanul ho_coast spirit Lv55 `058a06cd-f93f-b75b-703b-09c3d60cefac`: spirit_dust, seal_paper → + dawn_scale, ward_fragment
+- hanul ho_coast spirit Lv55 `1cf41f80-dc39-09cc-bbbb-eb2d106feca9`: dawn_scale → + ward_fragment, seal_paper
+- hanul ho_coast spirit Lv55 `9054a1b4-e000-4bc2-97f8-c5c93785ffba`: ward_fragment, seal_paper → + dawn_scale, spirit_dust
+- hanul ho_coast spirit Lv55 `a052c379-d0b8-9b6f-44ae-31ba46d62b0a`: spirit_dust, ward_fragment → + dawn_scale
+- hanul ho_coast spirit Lv55 `db857eb3-0c9c-fe31-2e3d-df71b9a93dab`: dawn_scale, seal_paper → + ward_fragment
+- hanul ho_coast spirit Lv55 `dec2cb3a-62e4-c91d-8ca0-5ed34801418a`: spirit_dust, dawn_scale → + ward_fragment, seal_paper
+- hanul ho_coast spirit Lv55 `e71f40ae-6367-b0f7-69f2-e04bb1d7aaa2`: spirit_dust, dawn_scale, ward_fragment → + seal_paper
+- hanul ho_coast spirit Lv55 `f1ef4ed2-2725-de10-dafd-60849d6e78df`: spirit_dust, seal_paper → + dawn_scale
+- hanul ho_coast spirit Lv55 `f5df6c61-b353-d4db-955c-52b500a9bcc8`: spirit_dust, ward_fragment, seal_paper → + dawn_scale
+- hanul ho_coast supplies Lv55 `1026bd26-6fc6-75ad-e370-ea3a3fde0357`: travel_ration, fd_hw_mango → + fd_hw_glutinous, coconut_fiber
+- hanul ho_coast supplies Lv55 `31395f1d-0924-2b2c-e4eb-aca7af7852a9`: palm_sugar, travel_ration → + fd_hw_glutinous
+- hanul ho_coast supplies Lv55 `85eafaf2-3868-c234-8cdb-0f7420b36846`: palm_sugar, fd_hw_mango → + fd_hw_glutinous
+- hanul ho_coast supplies Lv55 `a00e5340-3356-32a7-df64-70e07fb41e70`: palm_sugar, fd_hw_glutinous → + coconut_fiber
+- hanul ho_coast supplies Lv55 `b3f451fc-a611-8e8f-3475-78edfe131c07`: fd_hw_glutinous, fd_hw_mango → + palm_sugar, travel_ration
+- hanul ho_coast supplies Lv55 `c1aabfa6-2997-3d4b-c3c9-105d7381650b`: coconut_fiber, fd_hw_mango → + palm_sugar, fd_hw_glutinous
+- hanul ho_coast supplies Lv55 `ca9eb8c3-ebd3-d148-a41d-d8e03906a57a`: coconut_fiber, travel_ration → + fd_hw_mango, fd_hw_glutinous
+- hanul ho_coast supplies Lv55 `db055e66-4b2a-7a4d-d35d-eec5c36ab196`: palm_sugar, coconut_fiber → + travel_ration
+- hanul ho_coast water Lv55 `0d263027-9c8f-807d-f3d7-2e9c508ca362`: blue_salt, fd_hw_rice → + river_reed
+- hanul ho_coast water Lv55 `0fb9da60-79a7-b9fb-876d-aea63ad4ff07`: river_reed, fd_hw_rice → + blue_salt
+- hanul ho_coast water Lv55 `24561c56-fc12-0033-7b23-4de65f2821d9`: dawn_scale, river_reed, kelp_scale_shell → + blue_salt
+- hanul ho_coast water Lv55 `42111d19-5940-1749-b6ad-a851e82d765e`: dawn_scale, kelp_scale_shell → + river_reed, blue_salt
+- hanul ho_coast water Lv55 `4860fa64-1698-14f7-2903-b5444aaaaa89`: dawn_scale, river_reed, fd_hw_rice → + blue_salt
+- hanul ho_coast water Lv55 `50b03372-d477-3447-1269-9a714a197cb6`: dawn_scale, kelp_scale_shell, fd_hw_rice → + river_reed
+- hanul ho_coast water Lv55 `77e0d5f3-72e1-f47d-e087-ac1f4a476958`: dawn_scale, fd_hw_rice → + kelp_scale_shell
+- hanul ho_coast water Lv55 `e33a060b-416f-2b0b-de02-7fc9a447e9d8`: kelp_scale_shell, fd_hw_rice → + river_reed
+- hanul ho_outer herbs Lv55 `0976a293-28d9-8ece-22e6-72fbc870710b`: herb, medicine_base → + fd_hw_rice
+- hanul ho_outer herbs Lv55 `2bc67109-ce07-de4a-e33b-51c97b2d029e`: herb, fd_hw_rice → + medicine_base
+- hanul ho_outer herbs Lv55 `3a2d2afa-23a1-5198-81ea-8ee47f13dfcd`: medicine_base, fd_hw_rice → + herb
+- hanul ho_outer herbs Lv55 `42f07a7c-c131-34b4-7e1d-6263bc7477c9`: fd_hw_rice, herbal_extract → + herb
+- hanul ho_outer herbs Lv55 `7e5332cd-0ce8-e3da-afb7-9a5bfe67101e`: herb, lotus_seed, herbal_extract → + medicine_base
+- hanul ho_outer herbs Lv55 `a8df4301-82d7-e1de-7ba5-19110f0a367c`: herb, herbal_extract → + fd_hw_rice
+- hanul ho_outer herbs Lv55 `f4cb7476-af41-003b-6596-6dead18bd624`: lotus_seed, medicine_base, herbal_extract → + herb
+- hanul ho_outer herbs Lv55 `f966c2b3-2d30-0acf-69d1-28d2126d6649`: medicine_base, herbal_extract → + fd_hw_rice, herb
+- hanul ho_outer relics Lv55 `260d78d4-d04b-3dbe-464f-46864a45ff7a`: ward_fragment, lotus_seed → + palm_sugar
+- hanul ho_outer relics Lv55 `368a2dd2-3cdf-56d3-1dfc-d324390d9c3b`: seal_paper, dawn_scale → + palm_sugar
+- hanul ho_outer relics Lv55 `40a7ac8d-497b-5677-5e27-a41705d720cc`: palm_sugar, lotus_seed → + dawn_scale
+- hanul ho_outer relics Lv55 `47203ff5-85a8-42d6-8cf7-a40d670c44dd`: seal_paper, ward_fragment → + dawn_scale
+- hanul ho_outer relics Lv55 `4a981eed-7753-5851-e394-83adec2ea1b7`: palm_sugar, ward_fragment → + dawn_scale
+- hanul ho_outer relics Lv55 `83c95da3-d164-3aac-5c46-ccded897c816`: dawn_scale, ward_fragment → + palm_sugar, seal_paper
+- hanul ho_outer relics Lv55 `95c88c2d-33a6-ba8a-87d0-15737bc14533`: seal_paper, lotus_seed → + ward_fragment, palm_sugar
+- hanul ho_outer relics Lv55 `9f379d2d-4185-f076-3d2d-ae5d6e951226`: seal_paper, palm_sugar → + dawn_scale, lotus_seed
+- hanul ho_outer relics Lv55 `aa12a90d-88b4-0e34-66e8-9173e3472b55`: seal_paper, dawn_scale, lotus_seed → + palm_sugar
+- hanul ho_outer relics Lv55 `c03ca891-c96e-f722-56ad-dd49e999ef98`: seal_paper, ward_fragment, lotus_seed → + dawn_scale
+- hanul ho_outer water Lv55 `028a10c6-1247-ec1f-2fcf-f830d25edb51`: river_reed, fd_hw_rice → + fd_hw_mango
+- hanul ho_outer water Lv55 `1059866f-1b3a-dde4-db9f-6fa4168d889b`: river_reed, fd_hw_mango → + lotus_seed, fd_hw_glutinous
+- hanul ho_outer water Lv55 `7a880e8e-2d82-ed5b-980e-ab9075983299`: lotus_seed, fd_hw_rice, fd_hw_glutinous → + river_reed
+- hanul ho_outer water Lv55 `8bae80c9-4c5b-e6fe-3c8b-fb9e26a06421`: lotus_seed, fd_hw_glutinous → + fd_hw_mango
+- hanul ho_outer water Lv55 `ae2097cd-fbb3-f3ea-eb50-b94296a2ee34`: fd_hw_rice, fd_hw_mango → + river_reed, fd_hw_glutinous
+- hanul ho_outer water Lv55 `d68e29b8-bcfd-64e2-9150-4330c0df794d`: lotus_seed, fd_hw_rice → + fd_hw_mango, river_reed
+- hanul ho_outer water Lv55 `de9324a6-86ef-7451-7f50-174641547cf4`: fd_hw_glutinous, fd_hw_mango → + river_reed
+- hanul ho_outer water Lv55 `f911aaad-164a-68ea-41c4-ccf042695a6b`: lotus_seed, fd_hw_mango → + fd_hw_glutinous
+- hanul ho_outer water Lv55 `f93f12f6-6e15-bf19-f112-ef80f93470ff`: fd_hw_rice, fd_hw_glutinous → + fd_hw_mango, lotus_seed
+- hanul jb_ebony herbs Lv55 `208f01c7-c748-7f20-43bf-4ff6bb7a8786`: turmeric_root, fd_hw_woodear, fd_hw_plantain → + herb
+- hanul jb_ebony herbs Lv52 `46e62662-dbcb-059c-74a0-156da1b985a7`: turmeric_root, fd_hw_plantain → + herb
+- hanul jb_ebony herbs Lv53 `476d7a9b-8f39-0629-a0ee-13da92aab35b`: medicine_base, fd_hw_woodear → + fd_hw_plantain
+- hanul jb_ebony herbs Lv55 `48bbb1d8-c963-cabf-5295-8e822e60e34b`: herb, medicine_base → + fd_hw_plantain, fd_hw_woodear
+- hanul jb_ebony herbs Lv55 `b151a53f-228f-0157-ea49-889d85e215cd`: medicine_base, fd_hw_woodear, fd_hw_plantain → + herb
+- hanul jb_ebony herbs Lv54 `d6d81551-2814-bad9-6481-a272077f413e`: turmeric_root, medicine_base → + fd_hw_plantain
+- hanul jb_ebony herbs Lv55 `d91c837e-4b87-8b80-f1ea-9fec15446868`: turmeric_root, medicine_base, fd_hw_woodear → + herb
+- hanul jb_ebony herbs Lv53 `dbe87b9c-6d82-c8ec-e83e-7ece66fa47e7`: turmeric_root, fd_hw_woodear → + medicine_base
+- hanul jb_ebony spirit Lv54 `1d343d8c-739f-177b-12c6-e2bde63a90e2`: spirit_dust, inkrain_bark → + ward_fragment
+- hanul jb_ebony spirit Lv55 `22b9a40b-d6bd-b287-7a6b-827f8c08c53f`: spirit_dust, ward_fragment → + inkrain_bark, fd_hw_plantain
+- hanul jb_ebony spirit Lv55 `27a3fc55-41e9-419f-efb4-e8efd1ec1667`: inkrain_bark, fd_hw_plantain, ward_fragment → + spirit_dust
+- hanul jb_ebony spirit Lv53 `290567eb-b64f-1640-d2ca-6606094701ad`: spirit_dust → + inkrain_bark, ward_fragment
+- hanul jb_ebony spirit Lv52 `5d691496-136f-ffd1-359e-032d31ad67e2`: inkrain_bark → + spirit_dust, ward_fragment
+- hanul jb_ebony spirit Lv55 `647d3396-ac2b-3a1e-7211-514d3f1490c9`: fd_hw_plantain, ward_fragment → + inkrain_bark, spirit_dust
+- hanul jb_ebony spirit Lv54 `9f999456-630f-faf6-d9ec-2aa3d97a0331`: fd_hw_plantain → + inkrain_bark, ward_fragment
+- hanul jb_ebony spirit Lv55 `b8cfbadf-95fe-7d05-19a4-ffd8f243a5b3`: inkrain_bark, fd_hw_plantain → + spirit_dust, ward_fragment
+- hanul jb_ebony spirit Lv53 `cb343aad-447c-9d8a-ef64-d95b4452737f`: fd_hw_plantain, ward_fragment → + inkrain_bark
+- hanul jb_ebony spirit Lv54 `d9c9ca5a-e3d7-9ad5-2a54-0728364b31e8`: spirit_dust, fd_hw_plantain → + inkrain_bark
+- hanul jb_ebony wood Lv53 `0af5e909-0c89-79d2-e6f3-67947551e1a3`: fragrant_blade_leaf, lumber → + fd_hw_woodear
+- hanul jb_ebony wood Lv55 `4c0d5120-d743-6529-6d73-c4eb1c8ea219`: wood, fragrant_blade_leaf → + fd_hw_woodear, lumber
+- hanul jb_ebony wood Lv55 `4c455827-0d2b-cfd5-9b1a-678f83ec374b`: inkrain_bark, fragrant_blade_leaf → + fd_hw_woodear, wood
+- hanul jb_ebony wood Lv53 `5fa0b075-ee0f-229a-9daf-ee9b53140a05`: wood, inkrain_bark → + fd_hw_woodear
+- hanul jb_ebony wood Lv55 `6ff4fc9c-df77-e852-27e8-c70fbc184636`: inkrain_bark, lumber → + fd_hw_woodear, wood
+- hanul jb_ebony wood Lv55 `90340671-a838-6b40-70aa-7d9849aa43d4`: inkrain_bark, fragrant_blade_leaf, lumber → + wood
+- hanul jb_ferry herbs Lv55 `35fa4588-a6c0-bc8f-5add-a193ba2401c9`: medicine_base, fd_hw_plantain → + herb
+- hanul jb_ferry herbs Lv55 `39bccb0b-cc6b-7f61-fe93-e1b2a2d44965`: fd_hw_plantain, fd_hw_woodear → + medicine_base
+- hanul jb_ferry herbs Lv55 `4dc3394c-3e55-77b5-d6fc-7a1217f9dfa2`: herb, fd_hw_woodear → + fd_hw_plantain, turmeric_root
+- hanul jb_ferry herbs Lv55 `6770e894-bdc1-78fd-6feb-94b932455f00`: medicine_base, fd_hw_woodear → + fd_hw_plantain, herb
+- hanul jb_ferry herbs Lv55 `91c96ffe-b765-c5a4-f476-a4fa192d9f96`: turmeric_root, medicine_base → + herb, fd_hw_plantain
+- hanul jb_ferry herbs Lv55 `c56b7ef7-6616-e86c-e62d-0fca4c02cc7f`: herb, fd_hw_plantain → + turmeric_root, medicine_base
+- hanul jb_ferry water Lv55 `074272db-3a2f-773c-600f-39304af5c7cd`: river_reed, fd_hw_plantain → + fragrant_blade_leaf, herbal_extract
+- hanul jb_ferry water Lv55 `2a8a605b-67ff-86fd-29af-5b8542c46078`: fragrant_blade_leaf, fd_hw_plantain, fd_hw_woodear → + river_reed
+- hanul jb_ferry water Lv55 `715ae25b-a03d-e466-d73f-05aa3ca6aaaa`: river_reed, fragrant_blade_leaf → + fd_hw_woodear
+- hanul jb_ferry water Lv55 `732ec19c-4ecf-5d35-2bbb-edcb069b6619`: fd_hw_plantain, herbal_extract, fd_hw_woodear → + fragrant_blade_leaf
+- hanul jb_ferry water Lv55 `afc6a3af-757a-3dbe-8934-a6da0b1b77ee`: fragrant_blade_leaf, fd_hw_plantain → + herbal_extract
+- hanul jb_ferry water Lv53 `b6af3b0d-5be5-5262-32f6-a1fa10da802f`: fd_hw_plantain, herbal_extract → + fd_hw_woodear
+- hanul jb_ferry water Lv55 `babfe537-d11c-ec5e-706f-023505177f6c`: fragrant_blade_leaf, fd_hw_woodear → + river_reed, herbal_extract
+- hanul jb_ferry water Lv54 `e36b8ac3-0d6b-15ef-ff63-e993df8d386e`: herbal_extract, fd_hw_woodear → + fragrant_blade_leaf
+- hanul jb_ferry water Lv55 `f1e82a54-498f-6f50-d8e4-9e17fe752569`: river_reed, herbal_extract → + fd_hw_woodear, fragrant_blade_leaf
+- hanul jb_ferry wood Lv55 `1a992a82-6c83-875f-d192-550ffea830e0`: inkrain_bark, fragrant_blade_leaf → + wood, fd_hw_plantain
+- hanul jb_ferry wood Lv54 `382fe65e-3c8e-6a93-57de-69ccd87cb939`: lumber, river_reed → + inkrain_bark
+- hanul jb_ferry wood Lv55 `4d096c54-d0a1-d6cc-9b5c-f400391c9be7`: wood, lumber → + inkrain_bark, fragrant_blade_leaf
+- hanul jb_ferry wood Lv55 `53ccca61-a8f4-ffc7-2231-d712babb27d0`: wood, lumber, fragrant_blade_leaf → + river_reed
+- hanul jb_ferry wood Lv55 `6d6dfb1c-dbb6-1ce5-da6c-b18ef178885e`: inkrain_bark, lumber, fd_hw_plantain → + wood
+- hanul jb_ferry wood Lv55 `9265d440-0c4b-5180-0013-324e1e3eb5ae`: fragrant_blade_leaf, river_reed → + wood
+- hanul jb_ferry wood Lv55 `c441305d-4631-af4f-b42b-4e4d8b46bcfc`: inkrain_bark, fragrant_blade_leaf, river_reed → + wood
+- hanul jb_village herbs Lv52 `34874e09-8b34-7e3f-39ad-ef6e5bd065d3`: herb, fd_hw_woodear → + medicine_base
+- hanul jb_village herbs Lv52 `a5602c49-4a05-aa7f-c778-e0d1257fcbdf`: herb, fragrant_blade_leaf → + medicine_base
+- hanul jb_village supplies Lv52 `d946103c-eae8-c7b8-85e5-2ed8440e64c8`: travel_ration, fd_hw_plantain → + herb
+- hanul nk_band ore Lv55 `0bd57b1a-e022-66d0-5361-acf0eea131e6`: ore, raw_iron → + coral_stone, charcoal
+- hanul nk_band ore Lv55 `1fd2c824-4b2c-5ada-e267-704652cb3159`: raw_iron, blue_salt → + coral_stone, charcoal
+- hanul nk_band ore Lv55 `35444ce7-0ea1-bd4e-3576-0fd95c11386d`: ore, blue_salt → + coral_stone
+- hanul nk_band ore Lv55 `42784749-c48e-125e-e641-358c4355a0c6`: ore, raw_iron, blue_salt → + charcoal
+- hanul nk_band ore Lv55 `76be1077-8ba9-984b-af4a-2ff551a7cf66`: coral_stone, blue_salt → + ore
+- hanul nk_band ore Lv55 `b6a150a9-2b4e-4fca-0542-fd79f3cef7a8`: coral_stone, raw_iron, blue_salt → + ore
+- hanul nk_band ore Lv55 `de847e99-96bc-43e0-9ecb-d44524792370`: raw_iron, charcoal → + coral_stone, ore
+- hanul nk_band ore Lv55 `e4179077-5879-8ad1-7f9a-b58112d5288e`: ore, charcoal → + raw_iron
+- hanul nk_band ore Lv55 `eaa70751-9d3b-0e89-1292-eae2c253cae1`: coral_stone, ore → + raw_iron
+- hanul nk_band relics Lv55 `75f9b4da-ec29-17b5-b20e-aded6b215e03`: coral_stone, barrier_plate_shard → + seal_paper, ward_fragment
+- hanul nk_band relics Lv55 `bdd6006c-8df2-9ce5-0358-da89e3341294`: seal_paper, coral_stone, ward_fragment → + barrier_plate_shard
+- hanul nk_band relics Lv55 `d7c4c636-bb66-e273-ddc1-efa95ced9227`: seal_paper, ward_fragment → + barrier_plate_shard
+- hanul nk_band relics Lv55 `f044908c-19b0-8b3b-dfa1-87c23f4a6cbd`: ward_fragment, kelp_scale_shell → + barrier_plate_shard, seal_paper
+- hanul nk_band relics Lv55 `f8d683bc-4f2b-06f5-c33b-1bce7dd965b5`: coral_stone, kelp_scale_shell → + barrier_plate_shard
+- hanul nk_band relics Lv55 `fe705f17-6846-0f86-9b35-4edae315bcb6`: seal_paper, barrier_plate_shard, kelp_scale_shell → + ward_fragment
+- hanul nk_band water Lv55 `38e20ad3-772a-a838-d0d1-0d56bb5c606a`: coral_stone, blue_salt, herbal_extract → + fd_hw_island_lime
+- hanul nk_band water Lv55 `42759cee-8bf3-9056-5878-bc74f698f2b8`: coral_stone, kelp_scale_shell → + blue_salt
+- hanul nk_band water Lv55 `66f6e9bf-d0fb-b60c-b7b0-8a0afb65619d`: coral_stone, blue_salt → + kelp_scale_shell
+- hanul nk_band water Lv55 `8a4bf454-9e3b-b96c-868c-c4a53fa2db40`: blue_salt, fd_hw_island_lime → + herbal_extract, kelp_scale_shell
+- hanul nk_band water Lv55 `a26511b5-4ea3-7197-9b7d-9e29b1c8a2b8`: kelp_scale_shell, herbal_extract → + blue_salt, fd_hw_island_lime
+- hanul nk_band water Lv55 `d362834b-88ca-b0d6-6ed0-c89a2a0d9deb`: coral_stone, fd_hw_island_lime → + blue_salt
+- hanul nk_reed herbs Lv55 `1c9cf152-2fe5-421b-e576-927a57aadf13`: fd_hw_island_lime, herbal_extract → + white_thread_grass
+- hanul nk_reed herbs Lv55 `26ceac2b-7e4a-b4c5-48f2-c3bd227f50a5`: herb, fd_hw_island_lime → + white_thread_grass
+- hanul nk_reed herbs Lv55 `2753c53e-fd7f-1c3b-2b09-43ecd326a28b`: white_thread_grass, herb, fd_hw_island_lime → + medicine_base
+- hanul nk_reed herbs Lv55 `66d8c8e4-6d98-34cc-bbc3-3412aa64a3f8`: herb, herbal_extract → + medicine_base
+- hanul nk_reed herbs Lv55 `80f7a7f3-04e5-37c7-077f-978767c6fb08`: white_thread_grass, herbal_extract → + herb
+- hanul nk_reed herbs Lv55 `990cec67-1cfd-912e-9a0d-b885a0f6a82f`: medicine_base, herbal_extract → + herb
+- hanul nk_reed herbs Lv55 `a076310c-0a50-e920-a3c7-317d2e57750a`: herb, medicine_base → + white_thread_grass, fd_hw_island_lime
+- hanul nk_reed herbs Lv55 `a4754f55-fe46-33f4-d344-028a52273658`: medicine_base, fd_hw_island_lime, herbal_extract → + herb
+- hanul nk_reed herbs Lv55 `d611b429-3939-057e-9b1d-639ba6a802f2`: herb, medicine_base, fd_hw_island_lime → + white_thread_grass
+- hanul nk_reed supplies Lv55 `6462eb77-9596-402f-df37-280852aa9f0e`: travel_ration, coral_stone → + coconut_fiber
+- hanul nk_reed supplies Lv55 `6e69f68d-f328-9ba8-cd44-1001a7251829`: fd_hw_breadfruit, travel_ration → + coral_stone, coconut_fiber
+- hanul nk_reed supplies Lv55 `a7e62e3a-95ef-4a94-82e3-2f814c3190c1`: white_thread_grass, coconut_fiber, coral_stone → + travel_ration
+- hanul nk_reed supplies Lv55 `af022e31-af0a-bef8-49e5-321d767fbe78`: white_thread_grass, coconut_fiber → + travel_ration, coral_stone
+- hanul nk_reed supplies Lv55 `dad5ee59-3b97-0c7b-274c-5fce0c35d526`: white_thread_grass, fd_hw_breadfruit → + coconut_fiber, coral_stone
+- hanul nk_reed water Lv55 `02c2de54-94a9-bd20-0f19-27951ce5fb2a`: river_reed, blue_salt → + herbal_extract
+- hanul nk_reed water Lv55 `112a65e8-390b-2630-2673-91aef4d5d067`: blue_salt, fd_hw_island_lime → + river_reed
+- hanul nk_reed water Lv55 `214e5099-55f2-9601-39e7-a20f6b7c43e6`: river_reed, herbal_extract → + fd_hw_island_lime
+- hanul nk_reed water Lv55 `65397f86-95b5-66cc-b29c-d5034e6858f4`: white_thread_grass, river_reed → + fd_hw_island_lime
+- hanul nk_reed water Lv55 `753cb216-615e-59e9-4530-5902bbc6d3c9`: white_thread_grass, river_reed, blue_salt → + herbal_extract
+- hanul nk_reed water Lv55 `9d155564-03fe-a5c4-4040-ec3ac38e8fe6`: river_reed, blue_salt, herbal_extract → + fd_hw_island_lime
+- hanul nk_reed water Lv55 `9fe5c60a-81ed-9016-975b-67658210fd5c`: white_thread_grass, fd_hw_island_lime → + herbal_extract, river_reed
+- hanul nk_reed water Lv55 `e59f4150-2f9f-fa1f-6e94-5a7219d6ef44`: white_thread_grass, blue_salt → + river_reed, herbal_extract
+- hanul nk_turn herbs Lv55 `2c8addb3-57ff-7ee6-c311-a6be2d8aaad0`: herb, herbal_extract → + fd_hw_island_lime, path_moss
+- hanul nk_turn herbs Lv55 `41c6f2a1-4062-baff-23d5-f6e3e11ba549`: path_moss, medicine_base, herbal_extract → + herb
+- hanul nk_turn herbs Lv55 `7bb44d66-e20e-bb5e-b135-a1498036bdc3`: herb, fd_hw_island_lime → + herbal_extract
+- hanul nk_turn herbs Lv55 `9eb39f53-b719-51b5-fa73-d30b20e1fdc8`: path_moss, herb → + fd_hw_island_lime, medicine_base
+- hanul nk_turn herbs Lv55 `aae40028-a2de-02ec-4c7d-846ccdf1d391`: medicine_base, herbal_extract → + herb
+- hanul nk_turn herbs Lv55 `c0d29283-3550-5e83-4d0a-43d533670bd7`: path_moss, herbal_extract → + fd_hw_island_lime
+- hanul nk_turn herbs Lv55 `ce697af1-398f-2b55-3984-6a1fbbbbbfa9`: medicine_base, fd_hw_island_lime → + herbal_extract, herb
+- hanul nk_turn herbs Lv55 `fb3b865d-771f-5d90-ebf7-589e4ca1d1ea`: herb, medicine_base, fd_hw_island_lime → + herbal_extract
+- hanul nk_turn spirit Lv55 `0a84e9f6-65b7-4f6f-2273-c7c8c3ebe679`: path_moss, ward_fragment → + spirit_dust, seal_paper
+- hanul nk_turn spirit Lv55 `1baaaa56-462c-e8a9-8720-8d15e908f643`: ward_fragment → + spirit_dust, path_moss
+- hanul nk_turn spirit Lv55 `38fa8843-9327-3035-185e-9c42035cd90a`: seal_paper → + ward_fragment, spirit_dust
+- hanul nk_turn spirit Lv55 `3e241b6e-5e29-8757-2d18-cbaf62ba9bc4`: path_moss → + seal_paper, ward_fragment
+- hanul nk_turn spirit Lv55 `75f13477-4cb9-1bce-f7c3-f410a0b4e91a`: path_moss, ward_fragment → + seal_paper, spirit_dust
+- hanul nk_turn spirit Lv55 `9e0c3ad0-b98f-7262-dd24-d13f5be93b45`: spirit_dust, path_moss → + ward_fragment, seal_paper
+- hanul nk_turn spirit Lv55 `b7c5be6a-aae6-e8dc-154c-22aff6453fbe`: ward_fragment, seal_paper → + spirit_dust
+- hanul nk_turn spirit Lv55 `f1061082-2869-1699-dc5e-5de9de6cee45`: spirit_dust, ward_fragment → + path_moss, seal_paper
+- hanul nk_turn spirit Lv55 `f5fad22f-4a35-8821-3882-5ea2d493df5e`: ward_fragment, seal_paper → + spirit_dust, path_moss
+- hanul nk_turn spirit Lv55 `ffdc6a39-546a-0213-abbc-b50ac16dc100`: spirit_dust, seal_paper → + ward_fragment
+- hanul nk_turn water Lv55 `3788a8e6-df59-41bd-20d2-d149c871ca8b`: herbal_extract, coral_stone → + river_reed, path_moss
+- hanul nk_turn water Lv55 `54e29b98-c8b6-3676-2130-67167a74e20f`: path_moss, blue_salt → + river_reed
+- hanul nk_turn water Lv55 `80da107b-6ca1-0de1-e9ad-2ed95611cc9e`: blue_salt, coral_stone → + river_reed, herbal_extract
+- hanul nk_turn water Lv55 `9779edf2-34d0-d21c-aa4a-38e2743d8d44`: blue_salt, herbal_extract → + coral_stone
+- hanul nk_turn water Lv55 `a0a8bfab-dfbd-ddb8-d953-4a4bfb823b8e`: river_reed, blue_salt, herbal_extract → + coral_stone
+- hanul nk_turn water Lv55 `efb1c5d5-479b-a431-c0fd-d6c91e7c0f6f`: river_reed, blue_salt → + coral_stone
+- hanul nk_turn water Lv55 `fb2b19ad-e320-d9e3-5776-e85962fc6618`: path_moss, blue_salt, coral_stone → + river_reed
+- hanul nk_wall ore Lv55 `1bed0171-a805-972a-8440-171227e2eea7`: scour_sand, ore → + wall_scale
+- hanul nk_wall ore Lv55 `ab606f4e-f43b-ac9a-9f57-49dab53407c8`: scour_sand, raw_iron → + ore, charcoal
+- hanul nk_wall ore Lv55 `b7a5b527-2ee0-712f-90d0-9887a3d60da3`: scour_sand, wall_scale → + raw_iron, ore
+- hanul nk_wall ore Lv55 `c786683f-9bee-ec19-e009-43f97eb506f0`: wall_scale, charcoal → + raw_iron
+- hanul nk_wall ore Lv55 `d85fd9b6-68b5-514e-c0e1-f038dc0c33a8`: scour_sand, charcoal → + ore, raw_iron
+- hanul nk_wall ore Lv55 `d9c92ea0-aae2-9ec3-413d-04c4162db0fd`: wall_scale, raw_iron → + charcoal, ore
+- hanul nk_wall relics Lv55 `1ba98fed-6567-8222-76ee-e96d996194ac`: seal_paper, ward_fragment, barrier_plate_shard → + scour_sand
+- hanul nk_wall relics Lv55 `21e7f7b1-789a-dbfa-d617-1d26bc611c3f`: ward_fragment, barrier_plate_shard → + seal_paper, scour_sand
+- hanul nk_wall relics Lv55 `4403ecb3-4e0c-4644-ff63-5501f8295653`: wall_scale, scour_sand → + seal_paper
+- hanul nk_wall relics Lv55 `4a989aa6-6e81-9c82-4c96-8ae87ed8025e`: wall_scale, barrier_plate_shard → + seal_paper
+- hanul nk_wall relics Lv55 `8117010f-6abf-4eb7-7096-d8e8e7a5d206`: barrier_plate_shard, scour_sand → + seal_paper, ward_fragment
+- hanul nk_wall relics Lv55 `b128b18c-93ac-36c8-394b-b8208acd92b1`: wall_scale, barrier_plate_shard, scour_sand → + seal_paper
+- hanul nk_wall relics Lv55 `ccf2ed80-ceb5-bf52-0229-8ae372dc76c6`: ward_fragment, scour_sand → + seal_paper, barrier_plate_shard
+- hanul nk_wall spirit Lv55 `0813b2a5-c633-8d2d-dce0-fbcfef9153e1`: spirit_dust, scour_sand → + ward_fragment
+- hanul nk_wall spirit Lv55 `439d681b-47a4-699a-c949-ddb00eb57fd5`: spirit_dust, wall_scale, ward_fragment → + scour_sand
+- hanul nk_wall spirit Lv55 `ada8c12a-4a4c-bfb5-68b4-84837d9705a9`: scour_sand, ward_fragment → + spirit_dust
+- hanul nk_wall spirit Lv55 `b3373f3a-41a7-2f63-9dda-1aff1b06e4c9`: wall_scale, scour_sand, ward_fragment → + spirit_dust
+- hanul nk_wall spirit Lv55 `b588b1f9-4d20-a61a-dd51-c3958ee71b79`: spirit_dust, wall_scale → + ward_fragment, scour_sand
+- hanul nk_wall spirit Lv55 `b6ca5ae2-b5b6-06d2-9c94-be896fab0fca`: scour_sand → + wall_scale, ward_fragment
+- hanul nk_wall spirit Lv55 `bbb98b6e-f5ed-46ae-4c3c-f2c9481a880b`: spirit_dust, ward_fragment → + wall_scale, scour_sand
+- hanul nk_wall spirit Lv55 `dfbf7d2e-4e03-08fc-97ae-29b586b1d46f`: wall_scale, ward_fragment → + spirit_dust, scour_sand
+- hanul nk_wall spirit Lv55 `eafee92d-09d9-7ced-23ff-1fe64a78bda2`: spirit_dust, wall_scale → + ward_fragment
+- hanul nk_wall spirit Lv55 `f7b6fd6a-ea80-3340-02c0-77769a5f22ae`: wall_scale, scour_sand → + spirit_dust
+- hanul nm_gorge herbs Lv54 `067bdbaf-c738-dd53-e299-b612c9ec2eeb`: herb, medicine_base → + fd_hw_butter
+- hanul nm_gorge herbs Lv55 `90453b27-00a8-d8d2-27a8-ff6aa62e7278`: herb, medicine_base, fragrant_blade_leaf → + fd_hw_butter
+- hanul nm_gorge herbs Lv54 `958d3efb-03d0-f5e1-dfc6-7055cb6a2255`: herbal_extract, fd_hw_butter → + herb
+- hanul nm_gorge herbs Lv53 `aee5df7b-3ccc-6844-49b2-dfc920ebaf9f`: medicine_base, fd_hw_butter → + herb
+- hanul nm_gorge herbs Lv52 `bebed001-b969-8a9c-95f8-b40fce340759`: fd_hw_butter, fragrant_blade_leaf → + medicine_base
+- hanul nm_gorge herbs Lv55 `d0888308-f531-08d3-0302-cf87e0b840cd`: medicine_base, fragrant_blade_leaf → + herb, fd_hw_butter
+- hanul nm_gorge herbs Lv55 `d7286670-f085-3d32-ff05-c147d7be28e7`: herb, fd_hw_butter → + fragrant_blade_leaf, medicine_base
+- hanul nm_gorge herbs Lv55 `dd839119-2217-5b3c-5cc8-919aa16f077f`: herbal_extract, fragrant_blade_leaf → + medicine_base, herb
+- hanul nm_gorge herbs Lv55 `f6d39287-e780-aba0-b120-bfec013ee5b7`: herb, fragrant_blade_leaf → + medicine_base, herbal_extract
+- hanul nm_gorge water Lv52 `05fcb84d-79c5-f092-953b-99ef83963be5`: river_reed, herb → + herbal_extract
+- hanul nm_gorge water Lv55 `546ca9d3-9589-2d9c-59bd-55cb30cb0f27`: river_reed, fd_hw_butter → + herbal_extract, ice_salt
+- hanul nm_gorge water Lv55 `6affbb19-9346-c1f8-e35b-2b73a373c9b5`: river_reed, herb, herbal_extract → + fd_hw_butter
+- hanul nm_gorge water Lv54 `6c501fa9-24a0-e9de-bf79-2eea893993f1`: ice_salt, fd_hw_butter → + herbal_extract
+- hanul nm_gorge water Lv55 `a67b66b2-3cbd-3c50-e137-3ce5a13fa848`: ice_salt, herb → + herbal_extract, fd_hw_butter
+- hanul nm_gorge water Lv55 `b2cb0390-1094-ef90-fc01-508da9c19987`: ice_salt, river_reed → + herbal_extract, fd_hw_butter
+- hanul nm_gorge water Lv54 `c2767a15-2c9e-c02d-f9b5-f009d842fada`: herb, herbal_extract → + ice_salt
+- hanul nm_gorge wood Lv55 `1e83c785-7707-bcf6-6248-71cf1d4d1571`: wood, lumber → + inkrain_bark, fd_hw_tuber
+- hanul nm_gorge wood Lv53 `831c9e71-fd4d-9973-eb08-49e74bf73c94`: charcoal, fd_hw_tuber → + inkrain_bark
+- hanul nm_gorge wood Lv55 `a29c80a5-1f5d-0047-9d85-ce3e0388f514`: wood, charcoal → + inkrain_bark, fd_hw_tuber
+- hanul nm_gorge wood Lv55 `b688d92f-d5ee-a327-d3d3-a346010baf4f`: lumber, inkrain_bark → + charcoal, wood
+- hanul nm_gorge wood Lv55 `bf0c4515-f095-918f-4385-cff49e176367`: wood, fd_hw_tuber → + inkrain_bark, charcoal
+- hanul nm_gorge wood Lv54 `ec87cb3d-f333-d151-fd07-70f085a1fa8b`: lumber, charcoal → + fd_hw_tuber
+- hanul nm_lake relics Lv55 `0c49e200-8a3e-46dd-0487-8cdd3010b3bd`: ward_fragment, highland_barley → + seal_paper, travel_ration
+- hanul nm_lake relics Lv53 `231fc588-cc98-cc10-902c-336f4d7f59cc`: seal_paper, ward_fragment → + highland_barley
+- hanul nm_lake relics Lv55 `2c27a6c9-3804-a533-46bd-f9747b74412f`: yak_wool, travel_ration, highland_barley → + ward_fragment
+- hanul nm_lake relics Lv54 `40761244-2d8a-b9fd-39a7-82652374e67a`: ward_fragment, yak_wool → + highland_barley
+- hanul nm_lake relics Lv55 `8e0269c6-061a-60cf-710e-06ada6df1bb1`: seal_paper, travel_ration → + highland_barley, yak_wool
+- hanul nm_lake relics Lv54 `c1fa794e-20d9-e4c0-fdc8-ba0e8936f47a`: yak_wool, travel_ration → + highland_barley
+- hanul nm_lake relics Lv55 `ca2e52fe-0ce7-8e9c-6eed-50a28ea52220`: yak_wool, highland_barley → + travel_ration, seal_paper
+- hanul nm_lake relics Lv53 `ec2da0de-abe3-30c6-65ea-e08e631c178f`: seal_paper, yak_wool → + highland_barley
+- hanul nm_lake relics Lv54 `f5822a30-b365-b2bc-4524-cc3ce28b5836`: ward_fragment, travel_ration → + yak_wool
+- hanul nm_lake spirit Lv53 `24892dd5-dd2f-8e38-3c51-4a64720c35f5`: spirit_dust, ward_fragment → + seal_paper
+- hanul nm_lake spirit Lv52 `253e54a8-e5a4-bf13-e5c3-732211c31565`: ice_salt, ward_fragment → + spirit_dust
+- hanul nm_lake spirit Lv55 `2936f15f-f0e1-7bc3-2c45-4ae1196c3417`: ward_fragment → + spirit_dust, ice_salt, seal_paper
+- hanul nm_lake spirit Lv53 `2c968120-6ffc-5689-e02b-658823cee5c8`: ice_salt, ward_fragment → + spirit_dust
+- hanul nm_lake spirit Lv54 `32a43b19-8119-8eae-42fb-4d615eed1226`: ice_salt → + spirit_dust, ward_fragment
+- hanul nm_lake spirit Lv54 `36e735ac-ce97-221a-22c8-1576ceafaa2f`: ward_fragment, seal_paper → + spirit_dust
+- hanul nm_lake spirit Lv55 `404d87ce-5f99-e8de-4fb6-cfdae2b895b3`: spirit_dust, ice_salt → + seal_paper, ward_fragment
+- hanul nm_lake spirit Lv55 `477d3df3-6814-2226-209c-6b6671779742`: spirit_dust, ice_salt → + seal_paper, ward_fragment
+- hanul nm_lake spirit Lv54 `9427759e-1a78-9c3b-fa58-fe8363b10c9d`: seal_paper → + ice_salt, spirit_dust
+- hanul nm_lake spirit Lv55 `97ac9c59-8794-197a-2635-a6961a08ea6f`: spirit_dust, ward_fragment, seal_paper → + ice_salt
+- hanul nm_lake spirit Lv55 `e0a44734-30d4-e5ac-b6ff-f80c362e4b5e`: ice_salt, ward_fragment, seal_paper → + spirit_dust
+- hanul nm_lake spirit Lv54 `ec954e29-d14c-569f-f511-e8eb4c64e494`: ice_salt, seal_paper → + ward_fragment
+- hanul nm_lake water Lv54 `10dec2b6-90dc-6044-3780-a298697a8595`: ice_salt, medicine_base → + herbal_extract
+- hanul nm_lake water Lv55 `32d0e0e7-bb4c-9ce3-b371-119624315fc7`: river_reed, fd_hw_tuber, medicine_base → + herbal_extract
+- hanul nm_lake water Lv55 `32e21a16-f9f6-0a08-ce4c-1e3409916c46`: ice_salt, fd_hw_tuber → + herbal_extract, river_reed
+- hanul nm_lake water Lv52 `3f0dcd49-b266-40af-3b76-93c22348c91c`: river_reed, medicine_base → + fd_hw_tuber
+- hanul nm_lake water Lv55 `a8d0982e-51f0-98c9-7026-b4988e650ce2`: river_reed, fd_hw_tuber → + herbal_extract, medicine_base
+- hanul nm_lake water Lv55 `c017f4dc-cd4d-dd74-6d86-35e946246df4`: ice_salt, river_reed, herbal_extract → + fd_hw_tuber
+- hanul nm_lake water Lv55 `f157d496-6e76-b6b0-a08c-12d088c0b024`: ice_salt, herbal_extract → + river_reed, fd_hw_tuber
+- hanul nm_peak herbs Lv55 `1ac63689-d502-2a52-4030-634b9513f67d`: medicine_base, fd_hw_tuber, fd_hw_butter → + herb
+- hanul nm_peak herbs Lv55 `47c488dc-da48-4730-13de-0c45e161a522`: herb, fd_hw_tuber → + medicine_base, fd_hw_butter
+- hanul nm_peak herbs Lv55 `4c10c6c7-beb1-ff2b-664f-ba3809001e7c`: fd_hw_tuber, herbal_extract, fd_hw_butter → + medicine_base
+- hanul nm_peak herbs Lv53 `55c7c64b-a0aa-f715-25da-20ea27fbb967`: herb, herbal_extract → + fd_hw_butter
+- hanul nm_peak herbs Lv53 `5faaea89-0760-2b04-63d3-33a988df9a76`: fd_hw_tuber, fd_hw_butter → + medicine_base
+- hanul nm_peak herbs Lv55 `7e2614dc-fe61-017d-9617-8b0b7409a00f`: herb, fd_hw_butter → + medicine_base, fd_hw_tuber
+- hanul nm_peak herbs Lv54 `885263d2-ab89-d69b-03dc-ff97f701a738`: fd_hw_tuber, herbal_extract → + fd_hw_butter
+- hanul nm_peak herbs Lv55 `8b19147b-5e52-db1c-9a5b-b78d57d55c9b`: medicine_base, fd_hw_tuber → + herb, fd_hw_butter
+- hanul nm_peak herbs Lv54 `f6f5efe1-616e-58f0-bc61-67ff820659a9`: medicine_base, herbal_extract → + herb
+- hanul nm_peak ore Lv54 `1836917d-69ea-c975-2094-f03356fc4c65`: ore, raw_iron → + ice_salt
+- hanul nm_peak ore Lv55 `25e789d8-bb53-f77a-ea4f-756efdaf8069`: raw_iron, ward_fragment, charcoal → + ice_salt
+- hanul nm_peak ore Lv55 `3c341f17-1a75-55c2-d215-c48a25c41ded`: ore, ice_salt, ward_fragment → + charcoal
+- hanul nm_peak ore Lv55 `57317b9a-9d7d-a8c7-3bf6-643752bd716c`: ore, ice_salt → + charcoal, raw_iron
+- hanul nm_peak ore Lv55 `854a7c81-fa1e-d2ad-2964-907f02b33c7b`: ore, ward_fragment → + ice_salt, charcoal
+- hanul nm_peak ore Lv53 `8c6f02f6-4575-18dc-32a6-048701b4a5e9`: raw_iron, ward_fragment → + ice_salt
+- hanul nm_peak spirit Lv55 `250f8275-300a-71c9-f5a3-d639f774997c`: ward_fragment, seal_paper → + spirit_dust, herbal_extract
+- hanul nm_peak spirit Lv55 `29fb34a5-1a8c-5b82-c942-c6b606863790`: spirit_dust, ward_fragment → + seal_paper, herbal_extract
+- hanul nm_peak spirit Lv54 `3925597a-0fbe-d53d-97d3-ecf96ff7e4d4`: spirit_dust, seal_paper → + ward_fragment
+- hanul nm_peak spirit Lv53 `43d97bb8-905d-aa4f-13a9-4e8f63c81090`: herbal_extract → + spirit_dust, seal_paper
+- hanul nm_peak spirit Lv54 `717d3316-710a-ea9d-6d04-eed83249b6e5`: spirit_dust → + ward_fragment, herbal_extract
+- hanul nm_peak spirit Lv55 `77c7a64e-a6b1-5cce-219a-71ffd5ed4def`: ward_fragment, herbal_extract → + spirit_dust, seal_paper
+- hanul nm_peak spirit Lv55 `81b44459-1d1a-ef83-2b6b-cb1497080414`: spirit_dust, seal_paper, herbal_extract → + ward_fragment
+- hanul nm_peak spirit Lv55 `89916f49-7eec-1c87-ae8c-57e3cf7ebcca`: spirit_dust, ward_fragment, herbal_extract → + seal_paper
+- hanul nm_peak spirit Lv54 `c5a74f73-2e11-c371-7eae-3070835e85c3`: ward_fragment, seal_paper → + spirit_dust
+- hanul nm_peak spirit Lv54 `ff232ed1-c038-5025-60b0-d97d70611bd4`: seal_paper, herbal_extract → + spirit_dust
+- hanul nm_snow spirit Lv53 `0e334692-2876-b06e-5bbe-b5b665ab62d3`: ice_salt, flow_essence → + yak_wool
+- hanul nm_snow spirit Lv55 `2d4c2b92-e341-c927-4017-617a132eb2e7`: spirit_dust, ice_salt → + yak_wool, flow_essence
+- hanul nm_snow spirit Lv55 `2f357709-1b49-d7fd-9dac-811de766d376`: spirit_dust, ice_salt, flow_essence → + ward_fragment
+- hanul nm_snow spirit Lv55 `3e42781c-5e7e-4e4c-6242-41050d86675d`: flow_essence, ward_fragment, yak_wool → + spirit_dust
+- hanul nm_snow spirit Lv55 `4704075a-4446-c76d-a76d-907ae59ae82b`: ward_fragment, yak_wool → + flow_essence
+- hanul nm_snow spirit Lv55 `6e2d5062-ecf3-156a-a990-0b3444f6c583`: flow_essence, ward_fragment → + ice_salt
+- hanul nm_snow spirit Lv55 `822b3f5d-71bd-606f-6708-898b918f563e`: spirit_dust, ice_salt, yak_wool → + flow_essence
+- hanul nm_snow spirit Lv54 `995be1fa-ddc3-1673-68db-2b3ec08fb59f`: spirit_dust, flow_essence → + ice_salt
+- hanul nm_snow spirit Lv55 `9bc9ba16-62e7-ff22-0537-fd2b57fdc9ee`: spirit_dust, ice_salt, ward_fragment → + flow_essence
+- hanul nm_snow supplies Lv54 `1864a21c-cdf2-79fd-ed5c-93f0033cf2fd`: travel_ration, fd_hw_butter → + highland_barley
+- hanul nm_snow supplies Lv55 `414dbc76-90e3-ae9e-b698-66359a396427`: yak_wool, fd_hw_tuber → + travel_ration
+- hanul nm_snow supplies Lv55 `939a396c-24e1-4faa-b233-eb2b69d32b5d`: fd_hw_tuber, travel_ration → + yak_wool, highland_barley
+- hanul nm_snow supplies Lv55 `95f905e9-cc11-9613-0322-d2847b92ad22`: fd_hw_tuber, travel_ration, fd_hw_butter → + yak_wool
+- hanul nm_snow supplies Lv55 `9e24de74-bbf1-a32d-d91c-e83d1c2dd494`: fd_hw_tuber, fd_hw_butter → + travel_ration, yak_wool
+- hanul nm_snow supplies Lv55 `9ea9ec01-3607-2eac-0703-c19e9d419604`: highland_barley, yak_wool, fd_hw_butter → + travel_ration
+- hanul nm_snow supplies Lv55 `a1da37a0-2292-ec0a-f8cc-d9341a4047bd`: yak_wool, fd_hw_tuber, fd_hw_butter → + travel_ration
+- hanul nm_snow supplies Lv55 `b9faa82b-3c84-3899-9600-5b3d42b4320f`: highland_barley, travel_ration → + fd_hw_butter
+- hanul nm_snow supplies Lv54 `cf3c44ff-c43d-0b52-c395-0ed232341329`: yak_wool, fd_hw_butter → + travel_ration
+- hanul nm_snow supplies Lv53 `db39686d-f59e-a994-988f-5e0d6d4cf048`: highland_barley, fd_hw_butter → + yak_wool
+- hanul nm_snow supplies Lv55 `de4034ea-0cd9-48d9-2426-b2cb93afebf0`: highland_barley, fd_hw_tuber, fd_hw_butter → + yak_wool
+- hanul nm_snow water Lv55 `2ff79bfd-73b5-1570-b311-48f6913fecae`: ice_salt, fd_hw_tuber → + highland_barley
+- hanul nm_snow water Lv54 `3491514b-41ec-37eb-e6ad-a8737c7363ff`: highland_barley, herbal_extract → + fd_hw_tuber
+- hanul nm_snow water Lv54 `4d5bf12a-891d-8e3b-827e-3bde439e38a2`: herbal_extract, fd_hw_tuber → + highland_barley
+- hanul nm_snow water Lv55 `4f69a73f-8ebb-3b5b-b119-ca044e206479`: ice_salt, river_reed → + highland_barley
+- hanul nm_snow water Lv55 `942f91b4-f2e6-9b89-fe4f-b2b8bc9531dc`: ice_salt, river_reed, herbal_extract → + fd_hw_tuber
+- hanul nm_snow water Lv55 `b42302a3-0c43-9b32-bb72-3c5901c90537`: ice_salt, river_reed, highland_barley → + fd_hw_tuber
+- hanul nm_snow water Lv55 `b9427061-ced1-fdf4-800b-e3e39004b6bc`: ice_salt, herbal_extract → + river_reed, fd_hw_tuber
+- hanul nm_village water Lv53 `144e5dca-8a6d-d015-97bd-14a18647146f`: ice_salt, fd_hw_tuber → + river_reed
+- hanul nm_village water Lv53 `7d27ba74-6ef0-ccad-90cb-85a6bb485552`: ice_salt, river_reed → + fd_hw_tuber
+- hanul pd_city supplies Lv50 `01751709-5c2b-f596-a428-99a826adc60f`: coconut_fiber, fd_hw_coconut → + palm_sugar
+- hanul pd_offsea relics Lv54 `07762be4-a826-3433-e28b-1ccc45bd6bce`: kelp_scale_shell, ward_fragment, lumber → + seal_paper
+- hanul pd_offsea relics Lv53 `20e87f96-11ea-1f26-d169-8cf4a900a90b`: kelp_scale_shell, lumber → + ward_fragment
+- hanul pd_offsea relics Lv52 `3c454925-a93a-3478-619f-1fb3c2124db5`: coconut_fiber, ward_fragment → + lumber
+- hanul pd_offsea relics Lv54 `7fce7fa5-6a25-1eb5-2321-437ded54e44e`: seal_paper, coconut_fiber → + kelp_scale_shell, lumber
+- hanul pd_offsea relics Lv53 `8b3ee85d-4d95-dc12-d253-f8017489741d`: coconut_fiber, kelp_scale_shell → + ward_fragment
+- hanul pd_offsea relics Lv52 `a53737ad-75a1-e85e-5300-8e55fd9e8554`: coconut_fiber, lumber → + seal_paper
+- hanul pd_offsea relics Lv54 `e8999341-24fd-95d3-3d12-e9cdcf542264`: seal_paper, coconut_fiber, lumber → + ward_fragment
+- hanul pd_offsea spirit Lv52 `0a105430-9ec2-5b56-9b1c-39de71a024fd`: kelp_scale_shell, seal_paper → + spirit_dust
+- hanul pd_offsea spirit Lv54 `10268f09-c62f-ac3b-5440-31922ea784f5`: spirit_dust, ward_fragment → + kelp_scale_shell, seal_paper
+- hanul pd_offsea spirit Lv54 `120d4503-cda8-ad6f-c4d1-e5024be1573c`: kelp_scale_shell, seal_paper → + spirit_dust, ward_fragment
+- hanul pd_offsea spirit Lv52 `27102240-e21b-1851-d3cf-55834469ac4c`: kelp_scale_shell, ward_fragment → + spirit_dust
+- hanul pd_offsea spirit Lv53 `3b49b8ce-e23d-8708-8a38-e8cd22121171`: ward_fragment, seal_paper → + spirit_dust
+- hanul pd_offsea spirit Lv54 `5a354c52-de01-7dd0-e48c-9e7254f9ed93`: ward_fragment → + kelp_scale_shell, spirit_dust, seal_paper
+- hanul pd_offsea spirit Lv54 `6226fd23-ac12-d8a0-1529-1ac0c5aefba6`: kelp_scale_shell → + spirit_dust, ward_fragment, seal_paper
+- hanul pd_offsea spirit Lv54 `8725f828-95f3-66f1-a572-638f10fe0f5d`: kelp_scale_shell, ward_fragment, seal_paper → + spirit_dust
+- hanul pd_offsea spirit Lv53 `a2a86b01-f9ac-6dc3-2ff8-f1cde23151a1`: spirit_dust, seal_paper → + kelp_scale_shell
+- hanul pd_offsea water Lv54 `32a11b34-9d56-25d5-1721-d569c0f86f97`: kelp_scale_shell, river_reed, herbal_extract → + blue_salt
+- hanul pd_offsea water Lv54 `76a9e17c-58ea-220b-b6ff-b4fc8646d84d`: kelp_scale_shell, river_reed, fd_hw_citrus → + herbal_extract
+- hanul pd_offsea water Lv54 `8b8c6ee1-c595-f1e2-26e4-506297446b25`: blue_salt, river_reed, herbal_extract → + fd_hw_citrus
+- hanul pd_offsea water Lv54 `aeb65d16-17cc-8054-cb5a-b5ef4713f925`: herbal_extract, fd_hw_citrus → + blue_salt, river_reed
+- hanul pd_offsea water Lv51 `d0f084c1-c0fc-d1a0-506e-28b4d995c23b`: river_reed, fd_hw_citrus → + herbal_extract
+- hanul pd_offsea water Lv52 `d4cc5367-6c43-6fba-201d-7a52fdee98bc`: kelp_scale_shell, herbal_extract → + blue_salt
+- hanul pd_offsea water Lv53 `e2c3687d-e3e5-6c78-e23e-64d01f477f97`: river_reed, herbal_extract → + fd_hw_citrus
+- hanul pd_offsea water Lv54 `e47cbaf6-fa87-efc5-6304-94032ef53910`: blue_salt, kelp_scale_shell, fd_hw_citrus → + herbal_extract
+- hanul pd_rift ore Lv54 `0b9e959f-7377-5651-a4a6-a00ba80e1fce`: ore, blue_salt → + charcoal, raw_iron
+- hanul pd_rift ore Lv54 `0d61b9a5-19ea-df60-1855-2e15c9c94db2`: raw_iron, blue_salt, kelp_scale_shell → + charcoal
+- hanul pd_rift ore Lv53 `1509cc60-7778-97a6-bc98-54b01708bedb`: ore, raw_iron → + kelp_scale_shell
+- hanul pd_rift ore Lv54 `489237b8-2b1d-4b00-07de-c948dfd3e493`: blue_salt, charcoal → + raw_iron, kelp_scale_shell
+- hanul pd_rift ore Lv53 `c3282ac1-f6d2-231a-0005-b23af72bbb95`: ore, charcoal → + blue_salt
+- hanul pd_rift ore Lv53 `d4b42c5c-8cf7-48eb-44e5-eed3c0e69e49`: ore, kelp_scale_shell → + charcoal
+- hanul pd_rift spirit Lv51 `0e3bbbdf-65f2-ebf7-cc67-20b6702f46fa`: spirit_dust, seal_paper → + ward_fragment
+- hanul pd_rift spirit Lv54 `281cbf3f-f212-994b-ac45-d94b134afee8`: kelp_scale_shell, flow_essence, ward_fragment → + spirit_dust
+- hanul pd_rift spirit Lv52 `304f9d4a-eb1a-e7f2-2ffb-cce2681c1bde`: spirit_dust, flow_essence → + ward_fragment
+- hanul pd_rift spirit Lv51 `44a9f02c-ccc2-348c-cd5f-75557515e1de`: kelp_scale_shell, flow_essence → + seal_paper
+- hanul pd_rift spirit Lv54 `5dcaf34e-84bc-debe-dc35-23ca38e4b286`: flow_essence, ward_fragment, seal_paper → + spirit_dust
+- hanul pd_rift spirit Lv54 `73b10de2-d710-20ae-53f8-f49cc214a3e9`: spirit_dust, kelp_scale_shell → + ward_fragment, seal_paper
+- hanul pd_rift spirit Lv54 `b96a2877-9e90-7d54-97c8-0e8ce686ed2b`: spirit_dust, flow_essence, ward_fragment → + seal_paper
+- hanul pd_rift spirit Lv54 `baea5d0f-b072-a56f-6b4c-dfe590fae652`: spirit_dust, kelp_scale_shell, seal_paper → + ward_fragment
+- hanul pd_rift spirit Lv54 `cb19af4b-6453-96b0-9209-94dd1c0dd53a`: spirit_dust, flow_essence, seal_paper → + ward_fragment
+- hanul pd_rift water Lv53 `059ece5a-12c9-a9fe-b65c-62070e78c80b`: river_reed, medicine_base → + blue_salt
+- hanul pd_rift water Lv52 `06d3cc8f-fdae-e53f-7db7-f7adc21529d3`: kelp_scale_shell, medicine_base → + river_reed
+- hanul pd_rift water Lv54 `0fccf4a7-efb1-1efd-93cc-88cc3e9fca72`: kelp_scale_shell, herbal_extract → + river_reed, medicine_base
+- hanul pd_rift water Lv54 `17149e0e-ecdd-a001-5600-6c259f3b7a60`: kelp_scale_shell, river_reed, fd_hw_coconut → + herbal_extract
+- hanul pd_rift water Lv54 `491e0fb7-323f-a7a0-d0c1-c190bd4f96c9`: blue_salt, medicine_base, fd_hw_coconut → + herbal_extract
+- hanul pd_rift water Lv54 `a794c9d8-6d08-dd0e-2079-c25b54263b5c`: kelp_scale_shell, medicine_base, fd_hw_coconut → + blue_salt
+- hanul pd_rift water Lv52 `cd5b214a-7184-cceb-4fab-20700c8595b5`: river_reed, fd_hw_coconut → + medicine_base
+- hanul pd_rift water Lv54 `e609c622-50ec-413e-34f7-a6df63eadf7b`: blue_salt, herbal_extract, fd_hw_coconut → + river_reed
+- hanul pd_shore herbs Lv51 `01f1e677-3847-d66b-f69a-63af9e280346`: herb, medicine_base → + fd_hw_citrus
+- hanul pd_shore herbs Lv53 `797a9063-bb4a-41cb-711f-198cea95b15f`: medicine_base, herbal_extract → + herb, fd_hw_citrus
+- hanul pd_shore herbs Lv52 `7d4777f7-eb5b-bf15-927c-c1f4ffaa624f`: fd_hw_citrus, herbal_extract → + herb
+- hanul pd_shore herbs Lv53 `a6cd8782-fc7c-a91c-635e-5bb8e4678af9`: herb, blue_salt → + fd_hw_citrus, medicine_base
+- hanul pd_shore herbs Lv53 `ea0367cb-5247-bf78-19fe-1b734a802f60`: medicine_base, fd_hw_citrus, herbal_extract → + herb
+- hanul pd_shore herbs Lv51 `efd8dfaf-6315-bd97-ad6f-c27ae015b7cc`: medicine_base, blue_salt → + herb
+- hanul pd_shore supplies Lv52 `26086e77-fc02-09de-0062-a2a1e9e0ce84`: travel_ration, blue_salt → + coconut_fiber
+- hanul pd_shore supplies Lv51 `73f68c94-7403-1020-8533-c5065f77c6a1`: coconut_fiber, palm_sugar → + travel_ration
+- hanul pd_shore supplies Lv51 `79aed0e6-95e4-8e96-f9f1-e70a280e4685`: blue_salt, fd_hw_coconut → + coconut_fiber
+- hanul pd_shore supplies Lv53 `7d80c7fe-2b0e-ab88-90f4-a42b36afdb44`: fd_hw_coconut, palm_sugar → + coconut_fiber, travel_ration
+- hanul pd_shore supplies Lv53 `87aa85da-a75c-182d-f9ad-e85ea24f716d`: coconut_fiber, travel_ration, blue_salt → + palm_sugar
+- hanul pd_shore supplies Lv52 `89d869bb-b525-cfdf-b4ab-ab3f3209c857`: coconut_fiber, fd_hw_coconut → + blue_salt
+- hanul pd_shore supplies Lv53 `d4b73999-d4e3-3713-3a16-ae3c9884e0f5`: coconut_fiber, travel_ration, palm_sugar → + fd_hw_coconut
+- hanul pd_shore supplies Lv53 `d9cc2147-d42d-3e2b-d5e9-af3593f23cf3`: coconut_fiber, fd_hw_coconut, palm_sugar → + travel_ration
+- hanul pd_shore water Lv53 `14d619fe-574d-c704-37b2-66c33ec5ac01`: kelp_scale_shell, herbal_extract → + blue_salt, river_reed
+- hanul pd_shore water Lv52 `1cdaffd1-f515-3a31-e7c0-8f8f3ee36993`: kelp_scale_shell, fd_hw_rice → + blue_salt
+- hanul pd_shore water Lv50 `4f189c67-a4b4-4f1a-c173-1b442a51586d`: river_reed, herbal_extract → + kelp_scale_shell
+- hanul pd_shore water Lv52 `529a2612-304e-8924-96c3-071def0fe1cf`: blue_salt, fd_hw_rice → + river_reed
+- hanul pd_shore water Lv53 `5900007f-5abd-cdd0-98d7-7bb89e062452`: blue_salt, river_reed, fd_hw_rice → + kelp_scale_shell
+- hanul pd_shore water Lv51 `75d97db3-178c-d335-9942-999ff215fc23`: blue_salt, herbal_extract → + fd_hw_rice
+- hanul pd_shore water Lv51 `91568fcd-bab8-b7ff-6ef1-f5990eb583a0`: river_reed, fd_hw_rice → + kelp_scale_shell
+- hanul pd_shore water Lv53 `954e21ca-2142-f8f8-ca35-f17aa268a234`: blue_salt, kelp_scale_shell, fd_hw_rice → + river_reed
+- hanul pd_shore water Lv53 `a8d6522d-7ef3-8d81-30c3-706ddf5132ee`: river_reed, kelp_scale_shell, herbal_extract → + blue_salt
+- hanul pd_shore water Lv53 `b518af43-09b6-5f83-b1d3-86a7fb5b641b`: fd_hw_rice, herbal_extract → + river_reed, kelp_scale_shell
+- hanul pd_shore water Lv53 `b63f359f-bc55-252e-dd32-7be7cce8989c`: river_reed, fd_hw_rice, herbal_extract → + blue_salt
+- hanul pd_shore water Lv52 `f582832d-a7ad-2459-1b1e-bcf6a0abc196`: river_reed, kelp_scale_shell → + herbal_extract
+- hanul rb_glass ore Lv55 `1c757e0a-1cc8-3322-b244-bd6222c597da`: mirror_glass_shard, charcoal → + ore, raw_iron
+- hanul rb_glass ore Lv55 `3bce12e1-4886-af9a-9b6c-eec2ad2c3693`: mirror_glass_shard, raw_iron → + ore, charcoal
+- hanul rb_glass ore Lv55 `3fb81dca-917e-b462-6f8d-b78e0efa6b47`: volcanic_glass, charcoal → + raw_iron, ore
+- hanul rb_glass ore Lv55 `4b71ac2a-90d2-2812-f42f-1a7628266d11`: mirror_glass_shard, ore, charcoal → + volcanic_glass
+- hanul rb_glass ore Lv55 `6592bade-dc07-854f-8cf9-9b1f0defc209`: mirror_glass_shard, raw_iron, charcoal → + volcanic_glass
+- hanul rb_glass ore Lv55 `69cde817-1cfc-6e33-a1e2-8bdbee12cf54`: mirror_glass_shard, ore → + raw_iron
+- hanul rb_glass ore Lv55 `978bf919-d211-8901-3cd8-dcbf2592ff7d`: volcanic_glass, raw_iron → + charcoal
+- hanul rb_glass ore Lv55 `c007c05f-3232-29d2-0a06-aa1a1130dbf9`: volcanic_glass, ore → + raw_iron
+- hanul rb_glass ore Lv55 `fcb48c52-62d1-2ef5-f9ad-c08426f8bb67`: mirror_glass_shard, volcanic_glass, raw_iron → + charcoal
+- hanul rb_glass relics Lv55 `115004dd-841b-5feb-bb98-75343fa28531`: seal_paper, lumber, red_salt → + ward_fragment
+- hanul rb_glass relics Lv55 `6035e365-475f-4c77-b2ec-f38e71497560`: seal_paper, red_salt → + lumber, mirror_glass_shard
+- hanul rb_glass relics Lv55 `6f008bd7-c1d7-b6d3-b216-d1d8a5a97c56`: seal_paper, ward_fragment → + lumber
+- hanul rb_glass relics Lv55 `8ea4b505-a0e6-1529-8581-89016772de53`: seal_paper, mirror_glass_shard, ward_fragment → + lumber
+- hanul rb_glass relics Lv55 `9052245c-1f3f-f49a-70ff-8607f759e678`: mirror_glass_shard, lumber, red_salt → + ward_fragment
+- hanul rb_glass relics Lv55 `a393b5e7-ea94-331b-44dc-091338a60e23`: mirror_glass_shard, ward_fragment → + lumber
+- hanul rb_glass relics Lv55 `dd11507f-f461-acf4-9f81-cd46d318e54e`: ward_fragment, red_salt → + lumber
+- hanul rb_glass water Lv55 `3197f7e1-c8aa-e459-13c2-ad0d7ce16254`: mirror_glass_shard, river_reed, fd_hw_date → + red_salt
+- hanul rb_glass water Lv55 `7f67c07c-8671-9f5f-afdd-ebff9cf7903f`: mirror_glass_shard, river_reed, herbal_extract → + red_salt
+- hanul rb_glass water Lv55 `8c3f0ea3-9f42-3167-3216-1c6591dddf05`: herbal_extract, fd_hw_date → + red_salt
+- hanul rb_glass water Lv55 `8dee5a46-d5ce-71d0-7e4e-3a93a314a20a`: mirror_glass_shard, herbal_extract, red_salt → + river_reed
+- hanul rb_glass water Lv55 `cc79bdaa-f230-69b9-56bb-8a346028107d`: river_reed, red_salt, fd_hw_date → + herbal_extract
+- hanul rb_glass water Lv55 `e7d4c563-5522-d1b3-698a-1ee5ae394e32`: river_reed, herbal_extract → + red_salt, fd_hw_date
+- hanul rb_glass water Lv55 `edaf0b1a-51b5-e958-3ce6-066ffef8ff92`: mirror_glass_shard, fd_hw_date → + herbal_extract
+- hanul rb_iron herbs Lv55 `360fc0aa-21ff-6622-ddee-cf3e2def855a`: herb, fd_hw_saffron → + medicine_base
+- hanul rb_iron herbs Lv55 `7b3fe2d8-bf69-f7da-8a7f-57bdcc413cc0`: medicine_base, herbal_extract → + herb
+- hanul rb_iron herbs Lv55 `8b28d65d-ff37-2fe1-4c81-93e6751e9395`: herb, fd_hw_saffron, herbal_extract → + medicine_base
+- hanul rb_iron herbs Lv55 `8ddb578b-e6f1-931d-098f-474abe0147c9`: dry_stalk, fd_hw_saffron → + medicine_base
+- hanul rb_iron herbs Lv55 `90f70ff3-e9ce-02b9-4a21-012945b6f330`: medicine_base, fd_hw_saffron, herbal_extract → + herb
+- hanul rb_iron herbs Lv55 `bf5a8d5d-3b34-7243-3b20-8abda0e869a3`: herb, herbal_extract → + medicine_base, dry_stalk
+- hanul rb_iron herbs Lv55 `cd067a88-2ba0-a113-f754-faf447afbf71`: dry_stalk, fd_hw_saffron, herbal_extract → + herb
+- hanul rb_iron herbs Lv55 `f9585134-ea4b-9635-8ffd-14ca75b93619`: dry_stalk, herbal_extract → + medicine_base
+- hanul rb_iron supplies Lv55 `106d4517-6980-d100-d5c4-54121ba76864`: travel_ration, fd_hw_date → + fd_hw_flat_wheat, dry_stalk
+- hanul rb_iron supplies Lv55 `1c610950-89c5-74e1-bb42-6a4052fdef7c`: travel_ration, red_spice_pod → + fd_hw_flat_wheat
+- hanul rb_iron supplies Lv55 `37c99503-dbc5-5078-0356-8271949dca09`: dry_stalk, travel_ration, red_spice_pod → + fd_hw_flat_wheat
+- hanul rb_iron supplies Lv55 `4d76b1a7-f168-c546-6afc-39372600ac07`: dry_stalk, red_spice_pod → + fd_hw_date, fd_hw_flat_wheat
+- hanul rb_iron supplies Lv55 `81c63200-84d2-8525-6934-b70c0edff927`: dry_stalk, fd_hw_flat_wheat, fd_hw_date → + red_spice_pod
+- hanul rb_iron supplies Lv55 `b4ec5bc8-299e-e69a-9874-2ec4dd0d0766`: dry_stalk, travel_ration → + fd_hw_date, fd_hw_flat_wheat
+- hanul rb_iron wood Lv55 `0b091894-ea0e-c89c-106f-f4d77e026278`: dry_stalk, fd_hw_date → + lumber
+- hanul rb_iron wood Lv55 `30a69753-868d-21a4-1461-e16091226a31`: charcoal, fd_hw_date → + wood
+- hanul rb_iron wood Lv55 `4cf77ea8-e55b-9379-3e2d-92ab1ce3b118`: wood, charcoal, fd_hw_date → + lumber
+- hanul rb_iron wood Lv55 `60d93f72-7f02-35ad-cd55-dd401276a541`: lumber, fd_hw_date → + wood
+- hanul rb_iron wood Lv55 `8304e209-acb9-22f4-4eba-e2e5d1eff6e9`: wood, lumber → + charcoal, dry_stalk
+- hanul rb_iron wood Lv55 `8503367c-23ff-2963-0d61-bfe39ce9cb1b`: dry_stalk, charcoal → + lumber, wood
+- hanul rb_iron wood Lv55 `a68cae1b-f40e-88a2-6642-07392b555755`: dry_stalk, wood → + charcoal
+- hanul rb_iron wood Lv55 `b06b4606-6076-0891-91d7-72c0b84580f9`: lumber, charcoal, fd_hw_date → + wood
+- hanul rb_iron wood Lv55 `cb69219e-d558-d9bc-7c5d-69dc53be3c04`: dry_stalk, lumber → + charcoal, wood
+- hanul rb_iron wood Lv55 `d9ab0e88-82dd-7709-d079-4ac525d77631`: dry_stalk, wood, charcoal → + lumber
+- hanul rb_salt ore Lv55 `1f0a081e-ed8d-f797-793e-840b42a468ce`: ore, raw_iron → + charcoal, volcanic_glass
+- hanul rb_salt ore Lv55 `21c70128-96a4-c2f7-857a-bd62ad738aef`: ore, red_salt → + charcoal, volcanic_glass
+- hanul rb_salt ore Lv55 `c7287372-2b6c-4c5b-3f7a-4f444547cf62`: red_salt, volcanic_glass → + charcoal, ore
+- hanul rb_salt ore Lv55 `cdbec8eb-8cc3-db57-b5a1-afb15419f082`: red_salt, raw_iron → + charcoal, ore
+- hanul rb_salt ore Lv55 `e446a0b3-23f1-bf43-1355-7957508664e2`: red_salt, raw_iron, charcoal → + volcanic_glass
+- hanul rb_salt supplies Lv55 `2a6f9053-062b-1c8f-b7e6-36836b3fc50f`: travel_ration, fd_hw_flat_wheat → + fd_hw_date
+- hanul rb_salt supplies Lv55 `6daba214-de53-840a-54a5-fa8d923b1d20`: red_salt, red_spice_pod → + fd_hw_flat_wheat
+- hanul rb_salt supplies Lv55 `88cc6bc0-01ba-5a86-628d-9784701bfb48`: red_salt, fd_hw_date → + fd_hw_flat_wheat, travel_ration
+- hanul rb_salt supplies Lv55 `a87216b8-82cd-b32e-1d43-c1871866fb1e`: red_salt, fd_hw_flat_wheat, red_spice_pod → + fd_hw_date
+- hanul rb_salt supplies Lv55 `bfd2ffb2-8650-b7e8-9cb6-7ad9a3a55696`: red_salt, fd_hw_flat_wheat → + travel_ration
+- hanul rb_salt supplies Lv55 `d93ecb8d-ae36-3491-fb55-f440d87d77a6`: red_salt, travel_ration, fd_hw_date → + red_spice_pod
+- hanul rb_salt supplies Lv55 `e47783af-b66c-7b9d-ac7f-a4424cb3d8ce`: travel_ration, fd_hw_date → + fd_hw_flat_wheat, red_spice_pod
+- hanul rb_salt water Lv55 `05b35abb-0b91-710f-ce6b-6a619cc4c3a0`: red_salt, blue_salt, river_reed → + fd_hw_saffron
+- hanul rb_salt water Lv55 `0e3a8ce3-070d-1503-72b3-b91732cbfb0c`: red_salt, fd_hw_saffron → + blue_salt
+- hanul rb_salt water Lv55 `18489521-d12a-eba5-eb5d-565f5ac62cd6`: river_reed, herbal_extract → + fd_hw_saffron
+- hanul rb_salt water Lv55 `1d9d5414-391f-f44e-9995-8c50f85baa41`: red_salt, river_reed → + blue_salt
+- hanul rb_salt water Lv55 `2e74ad9e-3642-19f5-5d38-f64de59f81e6`: blue_salt, fd_hw_saffron → + herbal_extract, river_reed
+- hanul rb_salt water Lv55 `54fd7d92-1e62-9f26-0768-1e3a8d98ad60`: red_salt, blue_salt → + river_reed
+- hanul rb_salt water Lv55 `a95080e3-22a8-32e7-0ead-9f19e6c6c35a`: blue_salt, herbal_extract → + fd_hw_saffron, river_reed
+- hanul rb_salt water Lv55 `b8b0a7ac-913b-ed86-cfe6-5d5dc2527977`: red_salt, herbal_extract, fd_hw_saffron → + blue_salt
+- hanul rb_salt water Lv55 `f72dfae6-177f-f5b8-d700-ab992fe0a481`: red_salt, herbal_extract → + fd_hw_saffron, blue_salt
+- hanul rb_shrine relics Lv55 `177f1b2c-599f-2a27-b073-36c9523ebae4`: seal_paper, ward_fragment → + fd_hw_saffron, lumber
+- hanul rb_shrine relics Lv55 `320b3565-b2d9-cb58-eb4a-86c670e3189a`: shrine_incense_ash, fd_hw_saffron → + ward_fragment
+- hanul rb_shrine relics Lv55 `41a36c37-a1a4-8bf0-6b85-f0b79997f50a`: shrine_incense_ash, ward_fragment → + seal_paper
+- hanul rb_shrine relics Lv55 `41a99a63-de8d-5b8c-b505-6ed050daa843`: seal_paper, lumber → + fd_hw_saffron, shrine_incense_ash
+- hanul rb_shrine relics Lv55 `5199a186-8a5a-f118-f1a5-c40e9463f7f3`: seal_paper, shrine_incense_ash → + ward_fragment, lumber
+- hanul rb_shrine relics Lv55 `b30a4989-d204-a21b-602b-9422950dc274`: ward_fragment, lumber → + fd_hw_saffron
+- hanul rb_shrine relics Lv55 `c2034869-4fd8-a186-e578-2b5436aa3af6`: shrine_incense_ash, ward_fragment, lumber → + fd_hw_saffron
+- hanul rb_shrine relics Lv55 `f58110de-1121-9e4a-3b1c-9db6fdf19b4a`: lumber, fd_hw_saffron → + shrine_incense_ash
+- hanul rb_shrine spirit Lv55 `1222cd9a-3f9e-9288-82cb-c9a6ac9957ff`: shrine_incense_ash, ward_fragment, seal_paper → + spirit_dust
+- hanul rb_shrine spirit Lv55 `8daae556-5c74-f981-9c0c-ed5d78c960d3`: spirit_dust, ward_fragment → + seal_paper
+- hanul rb_shrine spirit Lv55 `913f5d78-43b7-5383-35bb-2fa9e2621fcc`: spirit_dust, seal_paper → + ward_fragment
+- hanul rb_shrine spirit Lv55 `a2e7895e-c5b4-bf03-6230-b429b6fc957a`: shrine_incense_ash, ward_fragment → + seal_paper
+- hanul rb_shrine spirit Lv55 `a9c285a5-236e-4a71-2e8a-05cd2b61ad0b`: seal_paper → + spirit_dust, ward_fragment
+- hanul rb_shrine spirit Lv55 `ba1f1db5-2c8c-8979-932a-866267a7eed0`: spirit_dust, shrine_incense_ash → + seal_paper, ward_fragment
+- hanul rb_shrine spirit Lv55 `c47ac35a-b7f6-ede0-309a-90629eaeadc7`: spirit_dust, shrine_incense_ash, ward_fragment → + seal_paper
+- hanul rb_shrine spirit Lv55 `e8e8f9bf-49d6-a036-e3ad-da363cc1e1a1`: shrine_incense_ash, seal_paper → + spirit_dust, ward_fragment
+- hanul rb_shrine spirit Lv55 `f0c8951e-d99c-c37c-6261-be55c04e365f`: spirit_dust → + shrine_incense_ash, seal_paper
+- hanul rb_shrine water Lv55 `16e6a301-f976-d96c-cc0d-aa46862e9167`: shrine_incense_ash, fd_hw_date → + lotus_seed, river_reed
+- hanul rb_shrine water Lv55 `4af1971f-24c9-2006-0dec-a2fc818de9c6`: river_reed, shrine_incense_ash → + fd_hw_date
+- hanul rb_shrine water Lv55 `5628ea55-d648-a2e7-3b9d-f23fa388f2c8`: herbal_extract, lotus_seed → + fd_hw_date, shrine_incense_ash
+- hanul rb_shrine water Lv55 `5934519f-6e6e-1fc8-154e-6034e9d88a73`: herbal_extract, fd_hw_date, lotus_seed → + river_reed
+- hanul rb_shrine water Lv55 `764c64e5-cfe4-8c5e-f110-482f961d117e`: river_reed, herbal_extract, fd_hw_date → + lotus_seed
+- hanul rb_shrine water Lv55 `b0141942-9347-371f-e76d-f2a6504f56cf`: river_reed, herbal_extract → + lotus_seed
+- hanul rb_shrine water Lv55 `cae9230a-8064-0ac7-3fba-0a94e4a5118a`: shrine_incense_ash, herbal_extract → + fd_hw_date
+- hanul rb_shrine water Lv55 `fc8989ff-c9da-8abd-6e1d-e4c3fc0e829a`: river_reed, shrine_incense_ash, lotus_seed → + fd_hw_date
+- hanul rb_spring supplies Lv55 `be9538e3-fc95-b8bc-05ef-9789097ada6d`: travel_ration, fd_hw_saffron → + red_salt
+- hanul rb_spring water Lv55 `f5ab6c57-5574-5325-dff5-7515a6ad0571`: fd_hw_saffron, herbal_extract → + fd_hw_date
+- hanul rb_vault relics Lv55 `0c8b224d-7c71-e320-f7d6-43337be0749d`: seal_paper, lumber, shrine_incense_ash → + unfaded_twig
+- hanul rb_vault relics Lv55 `4088d0ba-6ead-7017-7b72-db21f7940d2e`: unfaded_twig, ward_fragment → + shrine_incense_ash
+- hanul rb_vault relics Lv55 `40c329a0-99f0-c7c5-fee6-869db9a1b498`: unfaded_twig, lumber → + shrine_incense_ash
+- hanul rb_vault relics Lv55 `86a18349-9f35-226d-8518-4d78492a77ed`: ward_fragment, lumber → + shrine_incense_ash, seal_paper
+- hanul rb_vault relics Lv55 `9eab46e4-5181-8de8-cd0d-2f738e3bd94b`: seal_paper, ward_fragment, lumber → + shrine_incense_ash
+- hanul rb_vault relics Lv55 `b09aa059-04ca-e9b3-9264-fc5724df02ce`: seal_paper, ward_fragment → + shrine_incense_ash, lumber
+- hanul rb_vault relics Lv55 `e06c8c70-5b99-9399-ca8e-d8bc8b152abd`: unfaded_twig, seal_paper → + shrine_incense_ash, lumber
+- hanul rb_vault relics Lv55 `f6b8d2c6-ca51-9b82-83bb-07530183b9c0`: lumber, shrine_incense_ash → + ward_fragment
+- hanul rb_vault relics Lv55 `fae6ad9e-6667-5302-ca1b-6350d5b9d635`: seal_paper, lumber → + shrine_incense_ash, ward_fragment
+- hanul rb_vault spirit Lv55 `1dc313e5-bd57-3c9a-3db8-7a324d14941f`: spirit_dust, ward_fragment → + unfaded_twig, seal_paper
+- hanul rb_vault spirit Lv55 `20e429e9-fdde-687d-b0db-133624b5f892`: unfaded_twig, seal_paper → + spirit_dust, ward_fragment
+- hanul rb_vault spirit Lv55 `39505631-be50-4308-d14d-cee9060b9d63`: seal_paper → + spirit_dust, unfaded_twig
+- hanul rb_vault spirit Lv55 `7a8b0788-b450-38e6-035f-e8a99cdef3ff`: ward_fragment, seal_paper → + spirit_dust, unfaded_twig
+- hanul rb_vault spirit Lv55 `7f6f2a7c-8bab-e18f-9324-e7cea7ac2178`: spirit_dust → + ward_fragment, seal_paper, unfaded_twig
+- hanul rb_vault spirit Lv55 `874f4b50-73ab-44e9-6864-c88eafdeb596`: unfaded_twig, seal_paper → + ward_fragment
+- hanul rb_vault spirit Lv55 `9d775d78-6b15-b627-8cc5-832f92aa168d`: ward_fragment → + spirit_dust, seal_paper
+- hanul rb_vault spirit Lv55 `a3f19dd6-38f0-08f2-caaf-86956f8d0321`: ward_fragment, seal_paper → + spirit_dust, unfaded_twig
+- hanul rb_vault spirit Lv55 `e258944b-2c2b-4ae0-b860-3f77a1e8a82d`: spirit_dust, seal_paper → + ward_fragment
+- hanul rb_vault wood Lv55 `169825bb-03d2-007f-5b88-0c6105a035aa`: unfaded_twig, wood → + charcoal
+- hanul rb_vault wood Lv55 `1d8f1392-36aa-d3a2-1c0b-ba27125a4560`: wood, lumber → + dry_stalk
+- hanul rb_vault wood Lv55 `3935ded9-716f-a508-34b6-faa0cb0930b0`: wood, lumber, dry_stalk → + charcoal
+- hanul rb_vault wood Lv55 `5c667951-4547-b89d-d221-da10cbbdc010`: dry_stalk, charcoal → + wood, lumber
+- hanul rb_vault wood Lv55 `9e536876-2654-56de-875a-b3b68343345f`: unfaded_twig, wood, charcoal → + dry_stalk
+- hanul rb_vault wood Lv55 `b3978392-2e84-ca4e-3f2e-829ee09a73c3`: unfaded_twig, lumber, dry_stalk → + wood
+- hanul rb_vault wood Lv55 `ceea4926-cd97-e123-e473-05a932e0911a`: lumber, dry_stalk → + wood
+- hanul rb_vault wood Lv55 `d5525afb-d961-47ca-4caf-f4e45515aebc`: unfaded_twig, dry_stalk, charcoal → + wood
+- hanul rb_vault wood Lv55 `ee12e4e1-b8e4-6af9-d342-fa351c602ca8`: lumber, charcoal → + dry_stalk
+- main ash_coast spirit Lv16 `535d95bf-86dc-4069-899e-25f6f7480354`: spirit_dust, ghost_ash, ward_fragment, spirit_glass → + spirit_core
+- main ash_coast wood Lv12 `09bfcd9e-0814-4c3f-9893-561ac325c948`: wood, wood, resin → + charcoal
+- main ash_coast wood Lv14 `2418ac3a-a5f0-4ef1-92f2-f4729eea3b69`: wood, wood, resin → + charcoal
+- main ash_coast wood Lv14 `3f7bd1d6-b6d0-4077-bb7c-0854b81019e7`: wood, wood, resin → + charcoal
+- main ash_coast wood Lv16 `574a7869-43a3-4000-a290-c0e3f269406a`: wood, wood, resin → + charcoal
+- main ash_coast wood Lv16 `60716c05-3c1a-4449-93bb-53346a2482c9`: wood, wood, resin → + charcoal
+- main ash_coast wood Lv16 `7f3daadf-a3c6-45a6-922d-d3cf66adcc5f`: wood, wood, resin → + charcoal
+- main ash_coast wood Lv16 `9c636b78-0f6c-4d4e-b3e0-9d3b99e7b032`: wood, wood, resin → + charcoal
+- main ash_coast wood Lv16 `b14e797f-109d-419c-a8b3-e0850015ce7e`: wood, wood, resin → + charcoal
+- main ash_coast wood Lv16 `cb52a2d4-abad-4cb2-9c93-7cf61c1ffa86`: wood, wood, resin → + charcoal
+- main ash_coast wood Lv16 `f0f41a6d-b0e1-4034-b21d-aa96ca552bb3`: wood, wood, resin → + charcoal
+- main ash_mountain ore Lv7 `031c15b2-4354-48e7-9479-25ea263ca1e1`: ore, ore, raw_iron, raw_iron → + steel_ingot
+- main ash_mountain ore Lv7 `0737e704-0fd1-4d53-abd4-50670707404c`: ore, ore, raw_iron, raw_iron → + steel_ingot
+- main ash_mountain ore Lv9 `11dbd6ac-0e27-4284-b3e6-8f78e35fe189`: ore, ore, raw_iron, raw_iron → + cinnabar
+- main ash_mountain ore Lv9 `1667a5d5-acc3-4045-ae77-79b0211fe2f5`: ore, ore, raw_iron, raw_iron → + cinnabar
+- main ash_mountain ore Lv7 `a93165b1-3b1d-400f-835e-852522d81a1b`: ore, ore, raw_iron, raw_iron → + steel_ingot
+- main ash_mountain spirit Lv13 `e7084561-ea97-42c3-af8c-4c5296f4cf74`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main ash_mountain supplies Lv13 `fecf3731-be71-4052-8ef9-d93c9c75b946`: herb, travel_ration, tonic, fd_buckwheat → + silk
+- main ash_palace relics Lv50 `07d31b84-57e0-ec60-ded8-43bb89d71941`: seal_paper, king_ember_ash, king_ember_ash → + pact_stone_dust
+- main ash_palace relics Lv50 `116cc4cf-3d28-9597-4af2-4d682f319494`: seal_paper, king_ember_ash, king_ember_ash → + pact_stone_dust
+- main ash_palace relics Lv50 `1bdadd35-8b18-64a2-fdbd-2d332009ee24`: seal_paper, king_ember_ash, king_ember_ash → + pact_stone_dust
+- main ash_palace relics Lv50 `21cb736c-bd46-779e-bbbb-233733930a53`: seal_paper, king_ember_ash, king_ember_ash → + bleached_lantern_paper
+- main ash_palace relics Lv50 `2c837c68-2c3a-e375-a597-17dacc5f62d2`: seal_paper, king_ember_ash, king_ember_ash → + bleached_lantern_paper
+- main ash_palace relics Lv50 `359acdc8-3dce-ea12-e5a9-dec45c6c6daa`: seal_paper, king_ember_ash, king_ember_ash → + pact_stone_dust
+- main ash_palace relics Lv49 `390c337c-2c50-50a5-82ef-c70de1886cf9`: seal_paper, king_ember_ash, king_ember_ash → + bleached_lantern_paper
+- main ash_palace relics Lv50 `4b8bbb81-94f9-67d7-416a-7e113ebaa02c`: seal_paper, king_ember_ash, king_ember_ash → + pact_stone_dust
+- main ash_palace relics Lv49 `5a96722e-5ce9-28f6-9f6a-35d9361f4b33`: seal_paper, king_ember_ash, king_ember_ash → + bleached_lantern_paper
+- main ash_palace relics Lv50 `61c1058c-d23d-123f-6622-af6bfde738f5`: seal_paper, king_ember_ash, king_ember_ash → + pact_stone_dust
+- main ash_palace relics Lv49 `79488650-b3ad-3893-0583-9bd5744eed6e`: seal_paper, king_ember_ash, king_ember_ash → + bleached_lantern_paper
+- main ash_palace relics Lv50 `7ceca08c-ac4f-d5e1-d8a4-6d9293bdd37d`: seal_paper, king_ember_ash, king_ember_ash → + pact_stone_dust
+- main ash_palace relics Lv50 `97fc7d04-8a8f-0119-f1f9-ccca8fac78d9`: seal_paper, king_ember_ash, king_ember_ash → + pact_stone_dust
+- main ash_palace relics Lv50 `d93b12e7-a2bf-acfc-41af-51761cdd0780`: seal_paper, king_ember_ash, king_ember_ash → + bleached_lantern_paper
+- main ash_palace relics Lv50 `dfbdf6e5-5dd9-af51-3ff7-ff5097b14ca0`: seal_paper, king_ember_ash, king_ember_ash → + pact_stone_dust
+- main black_sand_temple herbs Lv12 `11588c54-0be3-4a55-9414-ac3486c8c86b`: herb, herb, medicine_base, fd_jujube → + cloud_cotton
+- main black_sand_temple herbs Lv16 `a1f21c1e-1fbd-45d8-947f-97b8dd72c291`: herb, herb, medicine_base, fd_jujube → + cloud_cotton
+- main black_sand_temple relics Lv10 `00e5e077-1e31-46d4-834c-e88e465ee8a7`: seal_paper, seal_paper, inkstone, talisman_thread → + sealing_ink
+- main black_sand_temple relics Lv10 `0a0281da-8993-4565-8fb4-ad5c92ffd6a9`: seal_paper, seal_paper, inkstone, talisman_thread → + sealing_ink
+- main black_sand_temple relics Lv16 `7eb438ee-246f-47a1-a283-428da7a1d5c1`: seal_paper, seal_paper, inkstone, talisman_thread → + sealing_ink
+- main black_sand_temple relics Lv16 `9a2dee6c-06b5-43cf-9dac-118aac3e2fc0`: seal_paper, seal_paper, inkstone, talisman_thread → + spirit_thread
+- main black_sand_temple spirit Lv10 `09e99da0-b190-467f-b94c-a3b8241beed0`: spirit_dust, ghost_ash, ward_fragment, ward_fragment → + lantern_oil
+- main black_sand_temple spirit Lv10 `0fd83f9c-0d65-4047-b392-1b19ec8e1eef`: spirit_dust, ghost_ash, ward_fragment, ward_fragment → + cloud_cotton
+- main black_sand_temple supplies Lv12 `116fb261-5cdd-4758-9fa2-611bc778d1c2`: herb, travel_ration, tonic → + lantern_oil
+- main black_tide_rift ore Lv28 `015e0eb7-d3c2-4d81-a1e3-9199699fed3a`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv28 `0bb64ad3-a207-468e-98eb-e1bf6dbb24ab`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv30 `19ca7458-2c27-4383-b414-21c0a03d759d`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv28 `1ccab4a1-5263-4f83-ae65-e5874c23401d`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv32 `1e189e5a-d74c-40c6-835d-2c4bdb04e7b2`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv32 `288159a6-8d5f-440f-bb66-c97063930b74`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv32 `2a4c1624-6840-405f-a63f-5d4263d32d10`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv32 `3078cbdb-af21-428d-a78c-461b6a1e30c1`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv32 `34f6233e-c8a9-4375-8cb0-1d92ec54a724`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv34 `5001f984-1049-4a76-b5eb-083627285f02`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv34 `54ecac47-69f7-4741-9926-638b648c3cc1`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv34 `6e222bc6-3bc5-4c92-ad20-1233a1d676a7`: ore, ore, raw_iron → + steel_ingot
+- main black_tide_rift ore Lv34 `7770652c-fe1e-49d0-915c-333c84930808`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv34 `86d3a86f-a5e3-4a15-a001-9f03b35825c4`: ore, ore, raw_iron → + steel_ingot
+- main black_tide_rift ore Lv34 `8de8f504-168d-4728-967d-9b0794320f33`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv34 `9a66b311-9e4c-4c3e-b042-d13b2e4820a9`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv34 `a15a398b-7584-4e0e-bba2-84e0a2c35906`: ore, ore, raw_iron → + steel_ingot
+- main black_tide_rift ore Lv34 `aa0302c2-7f46-4810-bddd-dc849d4da558`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv34 `b4a0533d-e25c-43bf-840a-326c334f1d69`: ore, ore, raw_iron → + steel_ingot
+- main black_tide_rift ore Lv34 `c47b4a8d-b0f5-43d4-b33e-0fbddb80f99b`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv34 `cbb7a6cf-c6b0-4c5e-a29b-49d7326fd3f6`: ore, ore, raw_iron → + steel_ingot
+- main black_tide_rift ore Lv34 `e1451ad6-e1ce-4157-9cfc-26941e77e1d7`: ore, ore, raw_iron → + steel_ingot
+- main black_tide_rift ore Lv34 `e54e3060-1e9b-4530-9634-ce3b2721fdd4`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift ore Lv34 `ed95b6c0-fa2e-49b7-842e-ad543e530dbc`: ore, ore, raw_iron → + steel_ingot
+- main black_tide_rift ore Lv34 `f6f2ed5a-e524-4bbc-9838-3acb90d9773e`: ore, ore, raw_iron → + cinnabar
+- main black_tide_rift spirit Lv34 `d4a1527f-7f4f-4289-9d67-f158a81abbeb`: spirit_dust, ghost_ash, ward_fragment, spirit_glass → + spirit_core
+- main black_tide_rift spirit Lv34 `e524db74-27d8-47bf-bc47-4bbbd913a388`: spirit_dust, ghost_ash, ward_fragment, spirit_glass → + spirit_core
+- main blank_field water Lv45 `1192a6cb-a156-6f22-4c5b-6f2988a04bd4`: river_reed, river_reed, mukchang_ink → + meokbi_moss
+- main blank_field water Lv45 `18c87f75-7fff-5f25-e723-6e0757ec3365`: river_reed, river_reed, mukchang_ink → + meokbi_moss
+- main blank_field water Lv43 `210b7cd6-9081-114a-491e-4480edef67d3`: river_reed, river_reed, mukchang_ink → + meokbi_moss
+- main blank_field water Lv43 `2e787b8b-e45d-9877-0b75-44e43eec754b`: river_reed, river_reed, mukchang_ink → + meokbi_moss
+- main blank_field water Lv45 `6bc8f5b3-bb87-b6e7-23a1-658eb6049c5b`: river_reed, river_reed, mukchang_ink → + meokbi_moss
+- main blank_field water Lv45 `83925520-3368-5a84-e2ad-26dba15998c4`: river_reed, river_reed, mukchang_ink → + meokbi_moss
+- main blank_field water Lv41 `8d971a9f-8b92-b17b-99f6-e2ad866803e5`: river_reed, river_reed, mukchang_ink → + frost_salt
+- main blank_field water Lv45 `9118f9ce-82d6-71c4-8d56-55a6b9c085fb`: river_reed, river_reed, mukchang_ink → + meokbi_moss
+- main blank_field water Lv40 `d285ff61-a24e-e4fb-e929-0f00d1143104`: river_reed, river_reed, mukchang_ink → + frost_salt
+- main blank_field water Lv45 `d3b3d456-242d-cc03-6724-2633d7d43b70`: river_reed, river_reed, mukchang_ink → + meokbi_moss
+- main blank_field water Lv45 `e0a03d37-c2be-6b9e-83d9-e6ff8683eb94`: river_reed, river_reed, mukchang_ink → + meokbi_moss
+- main blood_dunes herbs Lv23 `b321eaa3-0b3b-d023-33b2-2f5b62fc6f4b`: herb, medicine_base, herbal_extract, fd_spice_seed → + cloud_cotton
+- main bone_market ore Lv7 `11e96528-af93-450a-8cbe-94d6abfaaaa8`: ore, ore, raw_iron → + cinnabar
+- main bone_market ore Lv9 `2ea35414-4a1c-4173-a40d-b53ba03486fe`: ore, ore, raw_iron → + jade_shard
+- main bone_market ore Lv9 `3d9116cf-b36c-4bf8-a39a-b5b168c5c26a`: ore, ore, raw_iron → + jade_shard
+- main bone_market ore Lv9 `47f3979c-a656-455b-98a3-593029b0874e`: ore, ore, raw_iron → + jade_shard
+- main bone_market ore Lv11 `51c8aca1-cdf5-400a-bdfa-d52c42a98049`: ore, ore, raw_iron → + jade_shard
+- main bone_market ore Lv11 `6d1e9be0-61f7-4600-b2dd-e67a86e800ce`: ore, ore, raw_iron → + jade_shard
+- main bone_market ore Lv11 `7dd2240a-c716-43c3-a5ac-9570a94bfd6a`: ore, ore, raw_iron → + jade_shard
+- main bone_market ore Lv11 `8c55a056-3672-4d8a-b0a5-c9931ff6e102`: ore, ore, raw_iron → + jade_shard
+- main bone_market ore Lv11 `a95d6bf6-ce28-42bf-a3a7-e7a154e04535`: ore, ore, raw_iron → + jade_shard
+- main bone_market ore Lv11 `c12630fd-0b54-40b7-aaa2-70c8a823ce61`: ore, ore, raw_iron → + jade_shard
+- main bone_market ore Lv11 `d33ac6c4-f319-47e9-873e-6a585c28b07a`: ore, ore, raw_iron → + jade_shard
+- main bone_market ore Lv11 `f0e8660d-524e-46c8-a7e6-0aad30827054`: ore, ore, raw_iron → + jade_shard
+- main burial_steps relics Lv14 `1a72a6a2-f04e-4eac-be79-f500f3c68484`: seal_paper, seal_paper, inkstone, talisman_thread → + spirit_thread
+- main burial_steps relics Lv14 `2d7b9057-10ce-42a7-b6b8-d9628dd8865a`: seal_paper, seal_paper, inkstone, talisman_thread → + spirit_thread
+- main burial_steps relics Lv16 `e6c284dd-7313-44aa-b2cd-0256fe47c93c`: seal_paper, seal_paper, inkstone, talisman_thread → + spirit_thread
+- main burial_steps supplies Lv14 `24bab94d-e6f3-4dd2-b3d8-0e9f6717ffb8`: herb, travel_ration, tonic → + beast_hide
+- main cloud_corridor spirit Lv27 `9d336682-147a-9aca-be99-ed53b2edb0e1`: spirit_dust, cloud_cotton, sky_feather, star_sand → + ember_crystal
+- main comet_crater spirit Lv17 `0d23588d-4faa-c286-9f8a-a6c774b24e9a`: spirit_dust, spirit_glass, star_sand → + ember_crystal
+- main comet_crater spirit Lv23 `2369adf4-2214-6df0-44b2-f433a8339687`: spirit_dust, spirit_glass, star_sand → + ember_crystal
+- main comet_crater spirit Lv21 `777b1289-1564-8201-4401-f69e41f6275b`: spirit_dust, spirit_glass, star_sand → + ember_crystal
+- main comet_crater spirit Lv21 `b4cf8e42-4e4d-af83-6588-e73643069f3d`: spirit_dust, spirit_glass, star_sand → + ember_crystal
+- main crimson_altar relics Lv28 `2b55ff3b-7e09-e69b-7507-5108edb600f3`: seal_paper, cinnabar, ghost_ash, ember_crystal → + sealing_ink
+- main crimson_mine ore Lv12 `079437c2-087d-4418-a5dd-6e996fbaa611`: ore, ore, raw_iron, ore → + steel_ingot
+- main crimson_mine ore Lv12 `10118a7a-975a-40ac-954a-44eba24adf2b`: ore, ore, raw_iron, ore → + steel_ingot
+- main crimson_mine ore Lv14 `1d60cc2d-6b3e-4139-94a4-bac65cb8e716`: ore, ore, raw_iron, ore → + steel_ingot
+- main crimson_mine ore Lv12 `71551918-7964-4f74-9ee8-eeaf7a1b372c`: ore, ore, raw_iron, ore → + steel_ingot
+- main crimson_mine spirit Lv16 `3724f12f-a9ae-4858-96b3-e374cc1fefe4`: spirit_dust, ghost_ash, ward_fragment → + spirit_core
+- main crimson_mine spirit Lv16 `4485cea7-cea6-4864-903b-2f8d9e561652`: spirit_dust, ghost_ash, ward_fragment → + spirit_core
+- main crimson_mine spirit Lv18 `751e3710-27a0-47e1-b179-62b518ab30ea`: spirit_dust, ghost_ash, ward_fragment → + spirit_core
+- main crimson_mine spirit Lv18 `7f1f60e3-20f1-4151-9972-b525b4879872`: spirit_dust, ghost_ash, ward_fragment → + spirit_core
+- main crimson_mine spirit Lv18 `99f0da64-a9a6-4af3-b66e-24b581d6a142`: spirit_dust, ghost_ash, ward_fragment → + spirit_core
+- main ember_village ore Lv7 `1f93d3c0-8667-420b-92fc-8e59a85a8466`: ore, ore, raw_iron, raw_iron → + cinnabar
+- main ember_village ore Lv9 `34d1a523-5111-45cd-b109-df20a46a7970`: ore, ore, raw_iron, raw_iron → + cinnabar
+- main ember_village ore Lv9 `4696dfe6-0aed-458d-bc67-2348c5f662cb`: ore, ore, raw_iron, raw_iron → + cinnabar
+- main ember_village ore Lv11 `5aed4049-7e53-4966-bdcd-aa94c9337075`: ore, ore, raw_iron, raw_iron → + cinnabar
+- main ember_village ore Lv11 `6baa30c4-f440-471c-b983-c3d551c69e03`: ore, ore, raw_iron, raw_iron → + cinnabar
+- main ember_village ore Lv11 `91241f66-bb71-4c95-859b-18d1bb7e4462`: ore, ore, raw_iron, raw_iron → + cinnabar
+- main ember_village ore Lv11 `a52172cc-70dc-4e13-a024-bc87b46c3df4`: ore, ore, raw_iron, raw_iron → + cinnabar
+- main ember_village ore Lv11 `bd8b0d05-11d4-4ffa-9203-f55959059f01`: ore, ore, raw_iron, raw_iron → + cinnabar
+- main ember_village ore Lv11 `d6d1359c-8fe7-41db-9175-50d6cde1d797`: ore, ore, raw_iron, raw_iron → + cinnabar
+- main ember_village ore Lv11 `f5d0f2af-24ab-4fc2-8ef5-38e142cef8a4`: ore, ore, raw_iron, raw_iron → + cinnabar
+- main field_outskirts spirit Lv7 `74bf5729-8195-407d-baab-7edf5d7c0bf2`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main field_outskirts supplies Lv7 `9e017dae-65c0-4541-ab4f-3492e908021f`: herb, travel_ration, tonic → + beast_hide
+- main first_observatory ore Lv50 `085d4e0e-ad3e-ba4c-9738-b05611616fbd`: ore, faded_star_glass, faded_star_glass → + frost_bell_iron
+- main first_observatory ore Lv50 `38481339-b0f5-c2c7-85c8-dcb2bf4f0d76`: ore, faded_star_glass, faded_star_glass → + raw_iron
+- main first_observatory ore Lv49 `6cb4e74a-4d7f-9622-7442-47c2dfad3265`: ore, faded_star_glass, faded_star_glass → + frost_bell_iron
+- main first_observatory ore Lv50 `7b1374ba-3270-3a62-ec39-53aaecf8f0a4`: ore, faded_star_glass, faded_star_glass → + frost_bell_iron
+- main first_observatory ore Lv50 `7d3b9712-446d-d03c-ff20-2f5167201aa5`: ore, faded_star_glass, faded_star_glass → + raw_iron
+- main first_observatory ore Lv50 `8156ded8-7484-3f09-079f-59122efc1fda`: ore, faded_star_glass, faded_star_glass → + raw_iron
+- main first_observatory ore Lv50 `844b4efd-bbaa-1146-c6c1-a1571bdd61f2`: ore, faded_star_glass, faded_star_glass → + frost_bell_iron
+- main first_observatory ore Lv50 `9fe09ed2-96d8-6bd4-2612-3222f4b000e7`: ore, faded_star_glass, faded_star_glass → + raw_iron
+- main first_observatory ore Lv50 `c18ffc22-6d43-30d4-04e0-a668926a4c80`: ore, faded_star_glass, faded_star_glass → + frost_bell_iron
+- main first_observatory ore Lv50 `cec27a72-5aa0-ff50-b386-dacd6896ceea`: ore, faded_star_glass, faded_star_glass → + raw_iron
+- main first_observatory ore Lv49 `cfe85a89-b29c-f3ea-ff50-e1c9772a517e`: ore, faded_star_glass, faded_star_glass → + frost_bell_iron
+- main first_observatory ore Lv50 `d74b0f16-6239-2deb-89c7-1ae2ca0b1e91`: ore, faded_star_glass, faded_star_glass → + frost_bell_iron
+- main first_observatory ore Lv50 `ede6bffe-b0ee-db8b-7ae7-9022c22b7a99`: ore, faded_star_glass, faded_star_glass → + raw_iron
+- main first_observatory ore Lv50 `f680e335-e087-f918-cb26-dce7156c6a57`: ore, faded_star_glass, faded_star_glass → + frost_bell_iron
+- main first_observatory relics Lv50 `0d9fb496-620f-3cce-d457-9cc9fa82db19`: seal_paper, star_record_plate, star_record_plate → + pact_stone_dust
+- main first_observatory relics Lv50 `13539783-6b00-4771-37ce-bb721a8cf786`: seal_paper, star_record_plate, star_record_plate → + pact_stone_dust
+- main first_observatory relics Lv50 `275f9af7-ea0d-4be9-d797-ca595bd7618a`: seal_paper, star_record_plate, star_record_plate → + pact_stone_dust
+- main first_observatory relics Lv50 `39c3e001-5dec-430a-87ce-b29bd2eb5ddf`: seal_paper, star_record_plate, star_record_plate → + bleached_lantern_paper
+- main first_observatory relics Lv50 `7249177c-26d3-506b-7c8d-88b94d9294ff`: seal_paper, star_record_plate, star_record_plate → + pact_stone_dust
+- main first_observatory relics Lv50 `74fc0681-05e9-dd14-e52f-21782b1405e6`: seal_paper, star_record_plate, star_record_plate → + bleached_lantern_paper
+- main first_observatory relics Lv50 `79746e85-49a9-5130-2662-d0a1a12d7384`: seal_paper, star_record_plate, star_record_plate → + bleached_lantern_paper
+- main first_observatory relics Lv50 `9d7db892-8a6e-04a3-25b2-a506fce42615`: seal_paper, star_record_plate, star_record_plate → + pact_stone_dust
+- main first_observatory relics Lv49 `bb4c33ae-e73e-fceb-0f09-e7c0cc60e7a0`: seal_paper, star_record_plate, star_record_plate → + bleached_lantern_paper
+- main first_observatory relics Lv50 `bf35d4c3-c6a3-b8f5-5b33-fedf76b84b52`: seal_paper, star_record_plate, star_record_plate → + pact_stone_dust
+- main first_observatory relics Lv50 `c5c8e2b6-edea-661f-f027-efa4f9e9f64f`: seal_paper, star_record_plate, star_record_plate → + bleached_lantern_paper
+- main first_observatory relics Lv50 `d4ea4e8e-5c8c-1bc1-a4f9-16b5b9353c9e`: seal_paper, star_record_plate, star_record_plate → + pact_stone_dust
+- main first_observatory relics Lv50 `ec7b912a-6df6-b02e-4bcf-d20ec6f6707d`: seal_paper, star_record_plate, star_record_plate → + bleached_lantern_paper
+- main forgotten_city ore Lv15 `012b5ae0-505e-44f1-8161-6eb44195a626`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv15 `0b0060c2-2e45-47d5-8388-acc5ecb9361d`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv17 `12e67f19-35d1-4790-9eda-111edde6b177`: ore, ore, raw_iron → + star_sand, thunder_ore
+- main forgotten_city ore Lv19 `17173442-3c42-4aff-a980-cc3146f60e90`: ore, ore, raw_iron → + star_sand
+- main forgotten_city ore Lv19 `218d7337-3f5b-4f83-8097-890008d24d39`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv19 `2c06a551-0567-44ae-afcb-7b2516530955`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv19 `3729486c-d341-4f01-af93-3f02de682694`: ore, ore, raw_iron → + star_sand
+- main forgotten_city ore Lv19 `39d39928-2786-40c4-908c-08f27ce2a51a`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv21 `450fd3a2-8c22-4772-805a-383c4784c374`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv21 `4640cf54-2d04-40a6-9dca-29e23a148b08`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv21 `596a9467-5e23-436b-b651-243a0e41ed1d`: ore, ore, raw_iron → + star_sand
+- main forgotten_city ore Lv21 `5d94527b-6f03-4115-8f7c-677094ed58c5`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv21 `62783cde-b9f9-49de-85fa-fdf7896398c9`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv21 `69cc659d-e2ac-49a4-9faa-2d705178a331`: ore, ore, raw_iron → + star_sand
+- main forgotten_city ore Lv21 `83a0bbef-7705-44db-9b93-82a4762b6901`: ore, ore, raw_iron → + star_sand
+- main forgotten_city ore Lv21 `8a237eb1-f124-4dfb-bc99-6ea2a13f3238`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv21 `a1b3a9c3-b4c2-4b50-8555-3d0b34d2bb38`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv21 `a2f09fd8-f2a2-4396-9366-25669ae6391e`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv21 `aa5204db-7d5d-494c-b06e-93c4a0cc442b`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv21 `b5876fc3-7bc3-4ec9-95cd-ad93f6e067b1`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv15 `b5d54a93-8a79-49c0-ab66-4db4f46a8fa7`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv21 `c77bbbf4-4b7e-4f2b-a332-57629bbec3a4`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv21 `ca86f090-5b6e-424b-9360-68272f21ce49`: ore, ore, raw_iron → + star_sand, thunder_ore
+- main forgotten_city ore Lv21 `d64e1006-5e83-4208-8cf2-7a40e1a5c4bd`: ore, ore, raw_iron → + thunder_ore
+- main forgotten_city ore Lv21 `e8a29026-2c33-47db-a0bf-63930cf1bb0d`: ore, ore, raw_iron → + star_sand
+- main forgotten_city relics Lv17 `104018c0-f160-488d-90ee-5fc002584ae3`: seal_paper, seal_paper, inkstone, talisman_thread → + ember_crystal, spirit_thread
+- main forgotten_city relics Lv19 `3dbc518f-1b68-448d-bfbb-e3d8257a5fed`: seal_paper, seal_paper, inkstone, talisman_thread → + spirit_thread
+- main forgotten_city relics Lv21 `815d7563-2152-4b3c-a686-0b1256c45a2b`: seal_paper, seal_paper, inkstone, talisman_thread → + ember_crystal
+- main forgotten_city relics Lv21 `f040c8ce-512e-4bc1-8f8d-c5de4dfbf15d`: seal_paper, seal_paper, inkstone, talisman_thread → + ember_crystal
+- main forgotten_city spirit Lv17 `163b2e1d-9b80-4999-947e-a02800a39415`: spirit_dust, ghost_ash, ward_fragment, ghost_ash → + ember_crystal, sky_feather
+- main forgotten_city spirit Lv19 `2caa526e-cb8c-4985-bb95-c78b3cb2cd2d`: spirit_dust, ghost_ash, ward_fragment, ghost_ash → + ember_crystal
+- main forgotten_city spirit Lv21 `5d7c3c85-ec08-4fdd-b102-83dbaa069f34`: spirit_dust, ghost_ash, ward_fragment, ghost_ash → + sky_feather
+- main forgotten_city spirit Lv21 `8883368f-572d-4ba1-af7b-14a05f2e3038`: spirit_dust, ghost_ash, ward_fragment, ghost_ash → + star_sand
+- main forgotten_city spirit Lv21 `ba77efc1-7f12-4e4d-86f8-5deb76712c41`: spirit_dust, ghost_ash, ward_fragment, ghost_ash → + star_sand
+- main forgotten_city spirit Lv21 `cb4d0bd3-219b-4e8d-926b-cc0ae017f424`: spirit_dust, ghost_ash, ward_fragment, ghost_ash → + ember_crystal, sky_feather
+- main forgotten_city spirit Lv21 `ea852cd3-c2b1-42f2-9a44-92f8fbdbffb1`: spirit_dust, ghost_ash, ward_fragment, ghost_ash → + ember_crystal
+- main forgotten_city supplies Lv17 `11748cf2-9ec4-45e1-95bf-9d51a25b408f`: herb, travel_ration, tonic → + sky_feather
+- main forgotten_city supplies Lv19 `43e5a11b-f769-4607-aa20-12a9166d0bfc`: herb, travel_ration, tonic → + sky_feather
+- main forgotten_city supplies Lv21 `6212129d-66ef-492e-820b-da9bb3551edf`: herb, travel_ration, tonic → + sky_feather
+- main forgotten_city supplies Lv21 `c6919c45-310c-4036-90f8-56aa54fdf9e2`: herb, travel_ration, tonic → + sky_feather
+- main forgotten_city supplies Lv21 `d5da6ac2-2471-4610-9177-6fabf049002d`: herb, travel_ration, tonic → + sky_feather
+- main frost_valley ore Lv11 `05568472-9ed1-4cd9-bfe7-9c520c5f92ea`: ore, ore, raw_iron, frost_salt → + steel_ingot
+- main frost_valley ore Lv11 `071234ab-255a-45a8-bf23-e6c9da3eb1ea`: ore, ore, raw_iron, frost_salt → + steel_ingot
+- main frost_valley ore Lv13 `1c698b3f-1cd1-4437-889d-d7b7c2d42dfd`: ore, ore, raw_iron, frost_salt → + steel_ingot
+- main frost_valley ore Lv13 `1faceeb0-4ea2-4a5a-8da4-6a78c84aa90c`: ore, ore, raw_iron, frost_salt → + steel_ingot
+- main frost_valley ore Lv15 `4477ca02-a850-440e-8c7f-611287a5f86d`: ore, ore, raw_iron, frost_salt → + steel_ingot
+- main frost_valley ore Lv17 `7a5c35fe-3ed5-43c7-a2a0-a988d326b14a`: ore, ore, raw_iron, frost_salt → + star_sand
+- main frost_valley ore Lv17 `98c3f1b8-4d22-4817-b543-b6d8bbf1cf99`: ore, ore, raw_iron, frost_salt → + star_sand
+- main frost_valley ore Lv17 `d0cde956-094a-4987-a09c-4629aac719d3`: ore, ore, raw_iron, frost_salt → + steel_ingot
+- main frost_valley ore Lv17 `ec28dbd7-20be-48a1-8411-1c3270d02d03`: ore, ore, raw_iron, frost_salt → + star_sand
+- main frost_valley spirit Lv17 `b9756352-9759-4c28-acba-78d89baa593c`: spirit_dust, ghost_ash, ward_fragment, spirit_core → + sky_feather
+- main frost_valley spirit Lv17 `f561018b-7cd5-467c-938a-cdda71912ac2`: spirit_dust, ghost_ash, ward_fragment, spirit_core → + sky_feather
+- main frost_valley supplies Lv17 `a6f8ae42-0de5-4b76-9179-57248bc0ebfe`: herb, travel_ration, tonic, fd_buckwheat → + sky_feather
+- main frost_valley wood Lv11 `1257fe5e-34b0-4ee8-a715-a4c2d2d027f9`: wood, wood, resin → + spirit_bark
+- main frost_valley wood Lv15 `2a3ec6d7-2963-47ac-afcd-f993a35b28c7`: wood, wood, resin → + lumber
+- main frost_valley wood Lv15 `371345c2-ccca-4784-a5b0-bbda96a97d47`: wood, wood, resin → + charcoal
+- main frost_valley wood Lv15 `4731d545-6c03-4d39-98ab-625247ff33ab`: wood, wood, resin → + reinforced_lumber
+- main frost_valley wood Lv17 `54c46ee3-83a8-4ff5-a7cf-2a604ca59ae9`: wood, wood, resin → + charcoal
+- main frost_valley wood Lv17 `701f2d6e-c8f7-4251-af64-7cb495935c3e`: wood, wood, resin → + charcoal
+- main frost_valley wood Lv17 `81a6f4ce-600c-4a71-bb6a-a5ce7b88e8fb`: wood, wood, resin → + charcoal
+- main frost_valley wood Lv17 `9973b6ae-ac96-4398-99ad-f6db455b68ca`: wood, wood, resin → + charcoal
+- main frost_valley wood Lv17 `b0715b48-97cf-44e4-9b33-1e2df4a3d47f`: wood, wood, resin → + lumber, reinforced_lumber
+- main frost_valley wood Lv17 `ced5c93e-01ef-43b1-a65f-c7a36db86926`: wood, wood, resin → + reinforced_lumber
+- main frost_valley wood Lv17 `da3a9457-6463-4b34-b701-34d4bea09839`: wood, wood, resin → + reinforced_lumber
+- main frost_valley wood Lv17 `eed5e9e8-044f-4217-b8e5-e8dda91b9378`: wood, wood, resin → + charcoal
+- main ghost_bamboo ore Lv10 `fd3156a4-02a5-47f6-95bc-6b6b77ffb065`: ore, ore, raw_iron → + cinnabar
+- main ghost_bamboo spirit Lv10 `8431d224-6313-44a9-86aa-3866dc917c70`: spirit_dust, ghost_ash, ward_fragment → + cloud_cotton
+- main ghost_bamboo spirit Lv10 `c192b852-8113-4e3c-9d27-b70ba58905d4`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main ghost_bamboo supplies Lv10 `687a6a2b-0079-422e-9bb5-d72016de7e86`: herb, travel_ration, tonic → + silk
+- main ghost_bamboo supplies Lv10 `89eebc58-007c-47a0-9e4e-a510210c768a`: herb, travel_ration, tonic → + beast_hide
+- main ghost_bamboo supplies Lv10 `a3d764fe-ed3d-418a-9184-d3a4894f05a7`: herb, travel_ration, tonic → + silk
+- main glass_canyon herbs Lv10 `18c49c85-c1e4-443b-a82a-6ca8f52920b2`: herb, herb, medicine_base, fd_jujube → + cloud_cotton
+- main glass_canyon ore Lv8 `0185a2d9-4d69-474e-b2aa-5b57c4e84922`: ore, ore, raw_iron → + jade_shard
+- main glass_canyon ore Lv8 `05b5a55c-078d-44ec-8e06-826babdd0281`: ore, ore, raw_iron → + jade_shard
+- main glass_canyon ore Lv10 `1ca4d68e-92e3-48a4-bd85-e31b268d5f2f`: ore, ore, raw_iron → + jade_shard
+- main glass_canyon ore Lv10 `226c6696-ebb0-40a3-a38f-44a27051e7f2`: ore, ore, raw_iron → + jade_shard
+- main glass_canyon ore Lv8 `d7773370-3906-4517-8070-4122d9e20db4`: ore, ore, raw_iron → + jade_shard
+- main glass_canyon relics Lv8 `0ae83a91-0f95-4c80-aeaf-221e53a4a1eb`: seal_paper, seal_paper, inkstone, talisman_thread → + beast_bone, sealing_ink
+- main glass_canyon relics Lv14 `4feb95b5-3362-4c68-902e-7802574329b5`: seal_paper, seal_paper, inkstone, talisman_thread → + sealing_ink
+- main glass_canyon relics Lv14 `c4edb2a0-e1d1-408f-8880-8a3f42a83a33`: seal_paper, seal_paper, inkstone, talisman_thread → + spirit_thread
+- main glass_canyon relics Lv14 `e3097318-6441-4628-9bb4-c4857a32323a`: seal_paper, seal_paper, inkstone, talisman_thread → + spirit_thread
+- main glass_canyon spirit Lv8 `08dbbeb5-6a8c-4c91-be48-2680cde31346`: spirit_dust, ghost_ash, ward_fragment, spirit_glass → + cloud_cotton
+- main glass_canyon spirit Lv12 `45c2f105-d205-4de3-ad11-aebd7d9b43ee`: spirit_dust, ghost_ash, ward_fragment, spirit_glass → + lantern_oil
+- main glass_canyon spirit Lv14 `85bf524e-ea7f-497d-b976-c02d41ce8694`: spirit_dust, ghost_ash, ward_fragment, spirit_glass → + cloud_cotton
+- main hidden_bazaar herbs Lv9 `064b08d0-8ef1-4a12-bb0b-cdb54a85383b`: herb, herb, medicine_base → + venom_gland
+- main hidden_bazaar herbs Lv13 `2d77a051-dfe9-4d69-948d-fbf8cc028116`: herb, herb, medicine_base → + venom_gland
+- main hidden_bazaar herbs Lv13 `42db644e-70d5-4d0b-9298-700a726bfd2a`: herb, herb, medicine_base → + venom_gland
+- main hidden_bazaar herbs Lv13 `65546964-9b51-4bf1-a05c-aad5e910f28e`: herb, herb, medicine_base → + venom_gland
+- main hidden_bazaar herbs Lv15 `7dbe114e-23c9-4ff4-961a-80baed234294`: herb, herb, medicine_base → + herbal_extract
+- main hidden_bazaar herbs Lv15 `8a10fd4d-8ae4-437d-8fc0-107460c85f00`: herb, herb, medicine_base → + venom_gland
+- main hidden_bazaar herbs Lv15 `96d2ed66-37fd-4c5b-b546-b8c1859a66f0`: herb, herb, medicine_base → + venom_gland
+- main hidden_bazaar herbs Lv15 `b06bc8cd-fcd3-4bdb-9475-5e87e14643e5`: herb, herb, medicine_base → + herbal_extract
+- main hidden_bazaar herbs Lv15 `bf25276c-77ad-4871-8c32-efb21a3cd30c`: herb, herb, medicine_base → + herbal_extract
+- main hidden_bazaar herbs Lv15 `cc45c0d1-d71f-4f5b-9048-8e78f64e3a1d`: herb, herb, medicine_base → + venom_gland
+- main hidden_bazaar herbs Lv15 `e313f267-018a-410c-a189-01277b8a9dbd`: herb, herb, medicine_base → + herbal_extract
+- main hidden_bazaar herbs Lv15 `f7888700-d0c6-4372-94a5-845b5a646582`: herb, herb, medicine_base → + venom_gland
+- main hidden_bazaar ore Lv15 `8353c430-d947-4360-be6c-5aa67be0620a`: ore, ore, raw_iron → + thunder_ore
+- main hidden_bazaar ore Lv15 `8aa8fe27-94d2-4408-a36a-6540f57ffbdf`: ore, ore, raw_iron → + thunder_ore
+- main hidden_bazaar ore Lv15 `a0b5d081-390e-4025-a4c9-46404e7d7ab6`: ore, ore, raw_iron → + thunder_ore
+- main hidden_bazaar ore Lv15 `b2584538-858c-403f-b465-a6fe6882ecf0`: ore, ore, raw_iron → + thunder_ore
+- main hidden_bazaar ore Lv15 `c297448f-a404-437d-b03f-8e302083cfd2`: ore, ore, raw_iron → + thunder_ore
+- main hidden_bazaar ore Lv15 `d76a731f-cd1a-4ceb-acad-98b25d7d122e`: ore, ore, raw_iron → + thunder_ore
+- main hidden_bazaar ore Lv15 `e3f9e982-c483-47a4-bd10-6813e6bc6fa0`: ore, ore, raw_iron → + thunder_ore
+- main hidden_bazaar ore Lv15 `f9506d36-f2dd-41d2-a557-4d97df46c6d4`: ore, ore, raw_iron → + thunder_ore
+- main hq_archive spirit Lv7 `9907b1ba-5b07-4507-990e-b5a26c2b4131`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main hq_archive spirit Lv7 `fbec14f5-3879-4464-a8c8-dfb0865018fb`: spirit_dust, ghost_ash, ward_fragment → + cloud_cotton
+- main hq_archive supplies Lv7 `692e7e4f-63fe-4eef-863c-deb1f181b803`: herb, travel_ration, tonic → + beast_hide
+- main hq_archive supplies Lv7 `ec9efe28-efc8-41e5-8909-67275c1cf400`: herb, travel_ration, tonic → + silk
+- main hq_training herbs Lv5 `3868cc33-1896-40c4-9566-a9e0a598becb`: herb, herb, medicine_base, fd_potato → + cloud_cotton
+- main hq_training herbs Lv7 `a1baeabb-9fcd-4277-ba98-0b2d860b00ce`: herb, herb, medicine_base, fd_potato → + cloud_cotton
+- main hq_training relics Lv5 `4e0c1a34-54dd-43a4-9452-62d147d8bdea`: seal_paper, seal_paper, inkstone, talisman_thread → + cinnabar
+- main hq_training spirit Lv5 `41ff86ac-8449-409b-94d8-2221d9a7ece6`: spirit_dust, ghost_ash, ward_fragment, ward_fragment → + shadow_fang
+- main hq_training spirit Lv7 `e23ec8bc-3a20-41cf-acc6-9dca27dedc0b`: spirit_dust, ghost_ash, ward_fragment, ward_fragment → + cloud_cotton
+- main hq_training supplies Lv5 `6912b8ae-157f-4773-86a7-24f8f4236c4c`: herb, travel_ration, tonic → + beast_hide, silk
+- main hq_training supplies Lv7 `7b4e3f18-1a68-4dd5-8e2d-fb5034761766`: herb, travel_ration, tonic → + silk
+- main hq_training supplies Lv7 `9040e6dd-86c5-4112-991d-ddbe7056bca7`: herb, travel_ration, tonic → + cinnabar, silk
+- main hq_training supplies Lv7 `ad447bbb-e5f4-46ef-ac5e-0b0945412d6c`: herb, travel_ration, tonic → + cinnabar
+- main iron_monastery wood Lv11 `140f56b1-27b1-4bf9-93dd-a90aeafe1651`: wood, wood, resin → + charcoal
+- main iron_monastery wood Lv13 `2021a4eb-f33d-4d46-a45d-f7b662aa9d5e`: wood, wood, resin → + charcoal
+- main iron_monastery wood Lv13 `2e3f9f3c-4b2b-492a-bccb-c643e4d9b54c`: wood, wood, resin → + charcoal
+- main iron_monastery wood Lv15 `4e71c257-24b1-4756-9377-c4dab4f6556a`: wood, wood, resin → + charcoal
+- main iron_monastery wood Lv15 `72b6756f-138f-46ed-8bcd-bd22253edd2b`: wood, wood, resin → + charcoal
+- main iron_monastery wood Lv15 `97abd91f-5e88-4663-9d35-074073173a84`: wood, wood, resin → + charcoal
+- main iron_monastery wood Lv15 `a8c2d27b-1da2-4dfc-8581-74c1bc74f797`: wood, wood, resin → + charcoal
+- main iron_monastery wood Lv15 `c7e81091-8f0c-4950-b007-a43aa4ee3499`: wood, wood, resin → + charcoal
+- main iron_monastery wood Lv15 `d1528b8b-78d3-4475-8bf9-37864a001c40`: wood, wood, resin → + charcoal
+- main iron_monastery wood Lv15 `f2b44b57-df18-4a12-bdd5-f3d3f2059d1f`: wood, wood, resin → + charcoal
+- main jade_pass ore Lv10 `0390451e-f0f9-48d8-ad2e-7fec8e373d6c`: ore, ore, raw_iron → + thunder_ore
+- main jade_pass ore Lv10 `043a3170-8889-45d6-bb39-4c717b02cebc`: ore, ore, raw_iron → + jade_shard
+- main jade_pass ore Lv12 `14644402-9de2-44b1-a69c-76f88a9a6dca`: ore, ore, raw_iron → + jade_shard
+- main jade_pass ore Lv12 `15956eae-784a-422a-b0cf-347d78f612a1`: ore, ore, raw_iron → + thunder_ore
+- main jade_pass ore Lv10 `f93dafeb-0216-4708-8fed-eb9d429f2d5a`: ore, ore, raw_iron → + jade_shard
+- main jeongni_vault relics Lv50 `25e76cf6-c052-6c4e-54f6-e2682e640be0`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `2dd69906-6d60-e327-20c4-7b84b0a9f4dc`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `3e9daa38-4b7e-7f9e-50bf-79487f88c918`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `430c00f5-17d9-c6e5-974f-4f70d6941172`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `4588d832-3fc4-242c-9e4d-7121c1b41c36`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `480c7263-39f2-44e7-8115-092b81a7c816`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `4a02ce73-d4df-1952-5c6a-1af7c2baf42e`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `4c1640ff-942d-b4ba-5f1e-3d9171371cb4`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv49 `72ff7c21-1c44-5785-644c-8bcc55def033`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `7ccc8573-9035-27a7-c660-b0af4980f3db`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `832a72b0-3b9e-4227-08ad-2b3202ecf99b`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `87c0cbb6-4a33-eb8b-5c89-4d23fe6765a4`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `a74aaf90-f7f6-14ce-507f-024e8e965906`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `b7ee867f-fb5f-2ae0-6ec3-1d46570c08b7`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `b87552a7-ed73-2494-98bb-d509dadfc611`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `cc9779f4-09ee-ff0d-4c27-0a624135989c`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `ccafed54-1aff-47bb-2a61-04e2a1f4f7ce`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `d5074d2d-b54d-6cce-89d1-5414fcec6227`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv50 `de006f5b-c001-8a23-a3a9-6e0deb6a1294`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main jeongni_vault relics Lv49 `f7031e00-cde7-5d71-d880-fa38e8989d15`: seal_paper, ledger_tab, ledger_tab → + fine_paper
+- main lamp_alley relics Lv7 `59843679-30a8-04e3-d981-5fa578ac5540`: inkstone, seal_paper, fine_paper, sealing_ink → + beast_bone
+- main lamp_alley relics Lv9 `74fd093e-be39-1a7b-a887-3dc91358d469`: inkstone, seal_paper, fine_paper, sealing_ink → + beast_bone
+- main lamp_alley relics Lv7 `931a2946-1096-eb62-36d6-32a1a95d8cf0`: inkstone, seal_paper, fine_paper, sealing_ink → + beast_bone
+- main lamp_alley relics Lv9 `b8e1ae01-6b74-2dd5-2415-44edb3a701e8`: inkstone, seal_paper, fine_paper, sealing_ink → + beast_bone
+- main lamp_alley relics Lv5 `cc72d13c-bcfd-7bf4-d22b-02926ec260d9`: inkstone, seal_paper, fine_paper, sealing_ink → + beast_bone
+- main lamp_alley relics Lv7 `e47fc479-fdd7-5acc-f0db-89dbd802ecac`: inkstone, seal_paper, fine_paper, sealing_ink → + beast_bone
+- main lamp_alley supplies Lv5 `0d73cbd6-3a74-aca0-b9bc-0bdb0d181cf8`: herb, travel_ration, tonic, silk → + beast_hide
+- main lamp_alley supplies Lv11 `11a699d0-a3af-cd33-6fb6-3d86bb9ba149`: herb, travel_ration, tonic, silk → + beast_hide
+- main lamp_alley supplies Lv9 `78b37230-8ac8-ef7d-8ea2-d7f20c601e12`: herb, travel_ration, tonic, silk → + beast_hide
+- main lamp_alley supplies Lv5 `a50aeee8-ba19-1dbb-564e-1c6fc2f2c9b2`: herb, travel_ration, tonic, silk → + beast_hide
+- main lamp_alley supplies Lv5 `f3480b61-5602-b201-0a13-b1997c9e6331`: herb, travel_ration, tonic, silk → + beast_hide
+- main lamp_alley supplies Lv7 `f7bc6b28-8f8a-7db1-6dde-f5bb4578ac37`: herb, travel_ration, tonic, silk → + beast_hide
+- main lamp_alley supplies Lv9 `fcf8cf9a-c15a-343e-783d-b3e80eba661f`: herb, travel_ration, tonic, silk → + beast_hide
+- main ledger_cellar spirit Lv22 `a7bcedee-7a0d-ecca-f53c-1a463ce9db2a`: ghost_ash, spirit_dust, ward_fragment, mirror_shard → + ember_crystal
+- main ledger_cellar spirit Lv22 `ab97fea5-3c6c-ac8d-44f6-08bcd1c147de`: ghost_ash, spirit_dust, ward_fragment, mirror_shard → + sky_feather
+- main ledger_cellar supplies Lv24 `1c635403-8e78-d975-2183-8e60a10675ea`: herb, travel_ration, tonic, lantern_oil → + sky_feather
+- main lotus_marsh spirit Lv7 `0eff7ccb-5a00-494a-88a9-65e5467affe0`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main lotus_marsh spirit Lv11 `28488fc3-8a0c-4a9c-ad9d-e506449fbda7`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main lotus_marsh spirit Lv11 `38fec122-3a5f-4a32-8d76-2f5640a13e57`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main lotus_marsh spirit Lv13 `5f3905ab-188f-4430-8906-b5d69a5985da`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main lotus_marsh spirit Lv13 `eba9aef3-70bb-4eb6-b6f5-ca4aff327346`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main lotus_marsh supplies Lv9 `1515f6ed-5b31-4a9b-9b43-a24e06761436`: herb, travel_ration, tonic, fd_rice → + silk
+- main lotus_marsh supplies Lv13 `4d2729ba-9f8c-4189-bd82-8026ec5dc917`: herb, travel_ration, tonic, fd_rice → + silk
+- main lotus_marsh supplies Lv13 `85dedcd8-69c1-4e2f-90e7-5896290a45ff`: herb, travel_ration, tonic, fd_rice → + silk
+- main lotus_marsh supplies Lv13 `ec292a12-14ad-4412-8f8d-a62d0bc1dedf`: herb, travel_ration, tonic, fd_rice → + silk
+- main lotus_sewer supplies Lv13 `0a25d10c-5eca-b3af-1c8e-cebadece1799`: herb, travel_ration, tonic, silk → + beast_hide
+- main lotus_sewer supplies Lv11 `34edbd8c-2cdd-6916-b779-4ff015b73e0a`: herb, travel_ration, tonic, silk → + beast_hide
+- main lotus_sewer supplies Lv9 `8dc2b8a2-725a-f9df-04ec-ff4a85c29a73`: herb, travel_ration, tonic, silk → + beast_hide
+- main lotus_sewer supplies Lv9 `e5ae163c-4a64-8a78-34fd-93e22c72a0d9`: herb, travel_ration, tonic, silk → + beast_hide
+- main martial_row wood Lv50 `0f859d76-7575-1dc2-cee6-ff66a24840ce`: wood, frozen_arrow_shaft, frozen_arrow_shaft → + resin
+- main martial_row wood Lv50 `1a8e810c-7c99-37cd-946f-80e798e75af6`: wood, frozen_arrow_shaft, frozen_arrow_shaft → + resin
+- main martial_row wood Lv48 `428c5fe1-dd1f-4483-a9f8-cb5b1acba573`: wood, frozen_arrow_shaft, frozen_arrow_shaft → + resin
+- main martial_row wood Lv46 `5da59153-5a4f-79f4-bf6e-b86a524a0e65`: wood, frozen_arrow_shaft, frozen_arrow_shaft → + resin
+- main martial_row wood Lv48 `67a18810-9fbe-9dcd-14f3-9b07fefaa78f`: wood, frozen_arrow_shaft, frozen_arrow_shaft → + resin
+- main martial_row wood Lv46 `76829fb2-c0d3-241f-be2d-f14a75031252`: wood, frozen_arrow_shaft, frozen_arrow_shaft → + resin
+- main martial_row wood Lv50 `80f7a1b0-6600-f0b6-a431-0f5261d4ef0a`: wood, frozen_arrow_shaft, frozen_arrow_shaft → + resin
+- main martial_row wood Lv50 `93ac3059-a06c-3862-8698-957eaf0258de`: wood, frozen_arrow_shaft, frozen_arrow_shaft → + resin
+- main martial_row wood Lv50 `c9e28797-afee-43a3-a5db-8ad347c6fe94`: wood, frozen_arrow_shaft, frozen_arrow_shaft → + resin
+- main martial_row wood Lv48 `ce835159-28c9-5190-46af-c95f0838f4a5`: wood, frozen_arrow_shaft, frozen_arrow_shaft → + resin
+- main martial_row wood Lv50 `d3d8cb49-308f-42d5-8bc9-18d07687bbae`: wood, frozen_arrow_shaft, frozen_arrow_shaft → + resin
+- main martial_row wood Lv50 `d617cf8a-ed32-257a-4da7-3155ece05814`: wood, frozen_arrow_shaft, frozen_arrow_shaft → + resin
+- main martial_row wood Lv50 `e49b4ab2-d115-3dc9-241f-279a4f6a8904`: wood, frozen_arrow_shaft, frozen_arrow_shaft → + resin
+- main martial_row wood Lv50 `fe068807-4c2a-4a68-b210-ea86ae2e06aa`: wood, frozen_arrow_shaft, frozen_arrow_shaft → + resin
+- main mirror_pavilion spirit Lv9 `07fe7a76-d8a7-4e88-a38c-379640532437`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main mirror_pavilion spirit Lv13 `3b792465-ba5e-446e-b734-a56d0bbdd5a0`: spirit_dust, ghost_ash, ward_fragment, mirror_shard → + shadow_fang
+- main mirror_pavilion supplies Lv13 `211e099b-fa43-4109-b92e-754383492ad1`: herb, travel_ration, tonic, fd_rice → + silk
+- main nine_lighthouse spirit Lv20 `9d9ed71e-512d-4c95-8f86-16a97a96f8cd`: spirit_dust, ghost_ash, ward_fragment, mirror_shard → + spirit_core
+- main nine_lighthouse spirit Lv20 `bbc278cc-e564-45a6-82a1-dad115c293b8`: spirit_dust, ghost_ash, ward_fragment, mirror_shard → + spirit_core
+- main nine_lighthouse water Lv14 `0c6092fe-7c61-4aed-b863-65e6d2a3e223`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv14 `0ee0e061-48c4-4c48-97e6-ac1d278d6b8c`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv16 `2df545ef-1676-48c8-8e15-2a952f7416a9`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv18 `2e24451c-debb-452d-8510-f25af6e6e26b`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv18 `43d683d4-8462-415c-9c08-b4bb082d3fdb`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv18 `450b494a-d213-406d-9ebb-c8b5b6a0da4e`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv18 `61b613c4-ce4b-499a-834c-4e96505257f2`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv18 `671092ad-2d44-4958-b819-286c767f4e98`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv20 `843c8225-10dd-4214-b23c-f89fb1cd2f44`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv20 `84bdcf29-bff1-4d17-bb7a-b06d6937d17b`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv20 `988a5e62-ba80-46b3-820c-4d5b781d4738`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv20 `9ba1ebc8-83ce-4b3d-8ef6-7fc3042a58a2`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv20 `a15ce483-d10c-4180-8ce0-3272227df05a`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv20 `a1ed93b6-190c-4990-a852-6c71b583d199`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv20 `b682b66b-015b-47ba-93c2-02a73bf81024`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv20 `b6b0879b-1900-46a4-9ea5-c43578b68145`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv20 `cab19a4a-f77e-49fc-aa85-cde61ba1d711`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv20 `cffa5b8b-14ae-4016-8309-bd15d1064549`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv20 `da7ec71a-082d-4390-b049-f8e8d9ddad09`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv20 `e67c7de6-b301-40f5-961c-7c475735b738`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv20 `fbc75243-5cb3-4e44-87d6-e542fdcd54dd`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse water Lv20 `fe73df05-03b7-44c3-954d-7589209efec8`: river_reed, river_reed, drowned_scale → + frost_salt
+- main nine_lighthouse wood Lv16 `2862d448-7f90-46de-8de7-12622f045461`: wood, wood, resin → + charcoal
+- main nine_lighthouse wood Lv18 `3aa90ed1-784c-408c-9054-3e633b66b39b`: wood, wood, resin → + charcoal
+- main nine_lighthouse wood Lv18 `58f0434d-a4e9-47e6-885d-4c2718d5ea24`: wood, wood, resin → + charcoal
+- main nine_lighthouse wood Lv20 `74ff5624-735c-4d9a-94ad-f749c71d341e`: wood, wood, resin → + charcoal
+- main nine_lighthouse wood Lv20 `8c85e2fc-7b80-46b5-b799-6fe6429b2db9`: wood, wood, resin → + charcoal
+- main nine_lighthouse wood Lv20 `9e618c2f-3594-4122-a894-117ebdaa6e67`: wood, wood, resin → + charcoal
+- main nine_lighthouse wood Lv20 `ad460d4d-db4d-4f27-ae49-8538ca8ae07e`: wood, wood, resin → + charcoal
+- main nine_lighthouse wood Lv20 `bcd66b76-8ea1-4a25-8083-732ae49c7974`: wood, wood, resin → + charcoal
+- main nine_lighthouse wood Lv20 `d4c68d6a-47c5-4475-867b-44448e6e7dac`: wood, wood, resin → + charcoal
+- main nine_lighthouse wood Lv20 `f621e5b5-800a-4e51-80b1-e73dc100b39b`: wood, wood, resin → + charcoal
+- main old_canal spirit Lv5 `17167594-7660-4d70-a2fe-d99a2c3ed0b3`: spirit_dust, ghost_ash, ward_fragment → + cloud_cotton, shadow_fang
+- main old_canal supplies Lv5 `1e05c2b1-5263-4674-8fb7-9e2f99724225`: herb, travel_ration, tonic → + beast_hide
+- main old_canal supplies Lv9 `64d453f9-08af-467b-a098-4c42bb96bd1f`: herb, travel_ration, tonic → + beast_hide
+- main old_canal supplies Lv9 `89380144-6176-4e0f-bf9b-3e539729cbec`: herb, travel_ration, tonic → + silk
+- main old_ferry_market wood Lv50 `0239e186-cc0c-e177-a0ff-101b61578e83`: wood, waterlogged_plank, waterlogged_plank → + resin
+- main old_ferry_market wood Lv48 `2f7e15bb-16f4-4182-9f70-cf148f42ee3c`: wood, waterlogged_plank, waterlogged_plank → + resin
+- main old_ferry_market wood Lv50 `32d1b504-3e0f-51bc-88cc-af3b7595c496`: wood, waterlogged_plank, waterlogged_plank → + resin
+- main old_ferry_market wood Lv50 `3a227c17-25c5-b277-e9a4-75c0d0869f83`: wood, waterlogged_plank, waterlogged_plank → + resin
+- main old_ferry_market wood Lv50 `3f729d0e-f10e-815a-9c05-4f2aa91d0aa2`: wood, waterlogged_plank, waterlogged_plank → + resin
+- main old_ferry_market wood Lv50 `5004902f-f133-a55a-be38-93072a6c84a6`: wood, waterlogged_plank, waterlogged_plank → + resin
+- main old_ferry_market wood Lv48 `83c60713-a766-31f4-b1c3-c509a5e23c15`: wood, waterlogged_plank, waterlogged_plank → + resin
+- main old_ferry_market wood Lv50 `9c7a06db-eb5f-89f0-de20-5a2cab38631a`: wood, waterlogged_plank, waterlogged_plank → + resin
+- main old_ferry_market wood Lv48 `a0ac3f00-3f77-c44f-88a0-3f3fa8dc6372`: wood, waterlogged_plank, waterlogged_plank → + resin
+- main old_ferry_market wood Lv50 `a481a819-8e98-a952-7663-fcff7f3a811b`: wood, waterlogged_plank, waterlogged_plank → + resin
+- main old_ferry_market wood Lv50 `b94e4a74-b545-3fcc-b0b1-57d283c6d3bd`: wood, waterlogged_plank, waterlogged_plank → + resin
+- main old_ferry_market wood Lv50 `cd68b079-2585-72b9-9fd6-f8975125b52c`: wood, waterlogged_plank, waterlogged_plank → + resin
+- main old_ferry_market wood Lv50 `d2a15fa1-5990-fd4b-cc54-14f765a0d82b`: wood, waterlogged_plank, waterlogged_plank → + resin
+- main old_ferry_market wood Lv50 `e9e951f3-3f4e-2093-8ad7-728b160bc3f3`: wood, waterlogged_plank, waterlogged_plank → + resin
+- main old_ferry_market wood Lv50 `f27df626-73d7-a456-7609-d358beab991f`: wood, waterlogged_plank, waterlogged_plank → + red_shrine_lacquer
+- main old_glacier spirit Lv29 `cf87c31d-2a5a-1b68-e9e4-ffeceee04a51`: ghost_ash, spirit_dust, spirit_glass, monster_core → + sky_feather
+- main old_prison spirit Lv25 `bf0522bc-49a7-54ae-3ae8-4120e5cf9ee4`: ghost_ash, ghost_ash, spirit_dust, mirror_shard → + cloud_cotton
+- main pact_court relics Lv50 `0852bf5b-e8e2-9d28-12b7-e011a8c6608e`: seal_paper, pact_stone_dust → + bleached_lantern_paper
+- main pact_court relics Lv50 `08e70758-033a-0315-5d02-4b2718215fdd`: seal_paper, pact_stone_dust → + bleached_lantern_paper
+- main pact_court relics Lv50 `2878d58d-37ff-e031-5d52-f854d379c519`: seal_paper, pact_stone_dust → + bleached_lantern_paper
+- main pact_court relics Lv50 `36c50518-75eb-2deb-e35e-25a599f64e4b`: seal_paper, pact_stone_dust → + bleached_lantern_paper
+- main pact_court relics Lv50 `4f3a3aa8-00c1-6e3f-e14e-0d490c8a8944`: seal_paper, pact_stone_dust → + bleached_lantern_paper
+- main pact_court relics Lv50 `7997cdc3-024e-7031-6998-5cb6f942ebb6`: seal_paper, pact_stone_dust → + bleached_lantern_paper
+- main pact_court relics Lv50 `8581e0b3-5cc9-c88e-b1c5-968e68816ddc`: seal_paper, pact_stone_dust → + bleached_lantern_paper
+- main pact_court relics Lv50 `a326d134-a7d6-a0fc-8430-980a88de20a8`: seal_paper, pact_stone_dust → + bleached_lantern_paper
+- main pact_court relics Lv50 `ad93fc39-2986-2568-4396-abb6ce326837`: seal_paper, pact_stone_dust → + bleached_lantern_paper
+- main pact_court relics Lv50 `b9df7264-5ad6-8a0d-c033-5c7ce4852217`: seal_paper, pact_stone_dust → + bleached_lantern_paper
+- main pact_court relics Lv50 `c11224a5-be21-3f18-0294-9f5114976e1a`: seal_paper, pact_stone_dust → + bleached_lantern_paper
+- main pact_court relics Lv50 `ed76e071-7dd3-a326-457f-16fbec280fcc`: seal_paper, pact_stone_dust → + star_record_plate
+- main pact_court relics Lv50 `f13c3190-cac5-777d-e904-887cd5e49a6f`: seal_paper, pact_stone_dust → + bleached_lantern_paper
+- main pact_court spirit Lv50 `1773ddeb-525f-1ab0-8555-bddb1b127864`: spirit_dust, white_night_frost, white_night_frost → + king_ember_ash
+- main pact_court spirit Lv50 `19be48ab-1f93-5ebf-789e-65dffd29deb5`: spirit_dust, white_night_frost, white_night_frost → + ghost_ash
+- main pact_court spirit Lv50 `2d27ea22-62e1-9f6c-ed67-ec91add96f7f`: spirit_dust, white_night_frost, white_night_frost → + king_ember_ash
+- main pact_court spirit Lv50 `362ba1fc-4d1d-e316-bb8b-2d550364298e`: spirit_dust, white_night_frost, white_night_frost → + star_sand
+- main pact_court spirit Lv50 `4c96031e-fb43-5405-4e07-fe3ad4db67df`: spirit_dust, white_night_frost, white_night_frost → + ghost_ash
+- main pact_court spirit Lv50 `752339f9-0522-e628-b525-88f76896d037`: spirit_dust, white_night_frost, white_night_frost → + faded_star_glass
+- main pact_court spirit Lv50 `7b92dbf3-9b7f-8c2b-0a53-f464ce4f1f2b`: spirit_dust, white_night_frost, white_night_frost → + king_ember_ash
+- main pact_court spirit Lv50 `9cc5255f-0f03-cfcc-b637-8bae40a8cddc`: spirit_dust, white_night_frost, white_night_frost → + ghost_ash
+- main pact_court spirit Lv50 `9f49a311-9df7-0c4c-102c-32a58cdb5ffd`: spirit_dust, white_night_frost, white_night_frost → + faded_star_glass
+- main pact_court spirit Lv50 `b2617a2a-f073-682c-9dbd-955ad4c7966c`: spirit_dust, white_night_frost, white_night_frost → + star_sand
+- main pact_court spirit Lv50 `c74a3a3c-6e2a-cc22-19fd-5f470f0c44ee`: spirit_dust, white_night_frost, white_night_frost → + faded_star_glass
+- main pact_court spirit Lv50 `d03d2ff8-e393-693c-c67f-7ed2b4999302`: spirit_dust, white_night_frost, white_night_frost → + ghost_ash
+- main pact_court spirit Lv50 `e5443f6e-e3ca-12c7-56f1-4f6ba49e6c00`: spirit_dust, white_night_frost, white_night_frost → + star_sand
+- main paper_bridge herbs Lv3 `0d166a84-206b-45b3-b84c-4ac42e318138`: herb, herb, medicine_base → + moon_moss
+- main paper_bridge herbs Lv3 `0f6fdb7f-522b-4338-94bb-d0cf2f8930fb`: herb, herb, medicine_base → + moon_moss
+- main paper_bridge herbs Lv7 `2fac17ca-0655-4c43-ad39-f7616fd385a3`: herb, herb, medicine_base → + venom_gland
+- main paper_bridge herbs Lv7 `4259ad34-db59-44ab-a883-fc5e3d6b780e`: herb, herb, medicine_base → + cloud_cotton
+- main paper_bridge herbs Lv7 `4dff6f41-2e29-4eb7-b5dc-e4b3b6abfd43`: herb, herb, medicine_base → + venom_gland
+- main paper_bridge herbs Lv9 `676babdb-8aee-4e33-b33f-aa901819b37a`: herb, herb, medicine_base → + moon_moss
+- main paper_bridge herbs Lv9 `784f141a-6654-462e-9bc2-e86f7bf0368a`: herb, herb, medicine_base → + venom_gland
+- main paper_bridge herbs Lv9 `936ec9b5-e426-4f2f-a0ff-50678c77c16a`: herb, herb, medicine_base → + herbal_extract
+- main paper_bridge herbs Lv9 `a2fd7b2e-5abb-4672-9e74-e99307148e72`: herb, herb, medicine_base → + moon_moss
+- main paper_bridge herbs Lv9 `b55b06f4-9a47-432a-ade0-66d74247aa50`: herb, herb, medicine_base → + venom_gland
+- main paper_bridge herbs Lv9 `c5d6de96-b559-4667-8187-936681f02bdd`: herb, herb, medicine_base → + moon_moss
+- main paper_bridge herbs Lv9 `df56d74f-fe3e-4c63-a769-8953b4d1db7e`: herb, herb, medicine_base → + cloud_cotton
+- main paper_bridge herbs Lv9 `f294d928-63a4-48a4-97e2-8dda60223ebf`: herb, herb, medicine_base → + herbal_extract
+- main paper_bridge spirit Lv9 `87c93db0-c5fb-4b67-aabd-8f808089e82c`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main paper_bridge spirit Lv9 `d168e9f2-4ab2-4eb0-981c-6d6e2b137aab`: spirit_dust, ghost_ash, ward_fragment → + cloud_cotton
+- main paper_bridge supplies Lv9 `b38325c0-8597-4850-a3a5-9079c04efe1b`: herb, travel_ration, tonic, fd_rice → + beast_hide
+- main paper_bridge supplies Lv9 `d8356d37-c746-4f31-871a-19d3bafd085f`: herb, travel_ration, tonic, fd_rice → + silk
+- main paper_bridge wood Lv7 `36afc76b-6fb2-4f4f-bd62-e507c7cad2a4`: wood, wood, resin → + spirit_bark
+- main paper_bridge wood Lv7 `435c8b6b-ab0b-4892-80ec-bb5d389593cd`: wood, wood, resin → + spirit_bark
+- main paper_bridge wood Lv7 `508f6b0a-6531-40d5-b294-8c1c29104106`: wood, wood, resin → + spirit_bark
+- main paper_bridge wood Lv9 `69ec81c4-e23e-4f7d-8a7a-3119b58e6706`: wood, wood, resin → + spirit_bark
+- main paper_bridge wood Lv9 `79c0a621-e179-49a0-9bee-be8156e6dc2c`: wood, wood, resin → + spirit_bark
+- main paper_bridge wood Lv9 `93ac3fb6-250f-4ab1-96f1-7112ba3c7544`: wood, wood, resin → + spirit_bark
+- main paper_bridge wood Lv9 `a7c8f2ab-b283-4fc9-a3c6-0fad2989c3a0`: wood, wood, resin → + spirit_bark
+- main paper_bridge wood Lv9 `b63a3e04-6196-4698-805a-2f81b8b2bb00`: wood, wood, resin → + spirit_bark
+- main paper_bridge wood Lv9 `c921bfa9-792f-4954-b0a8-24e8c74886d0`: wood, wood, resin → + spirit_bark
+- main paper_bridge wood Lv9 `e1306d0f-6c80-4d73-ae68-d5e7ae06f27e`: wood, wood, resin → + spirit_bark
+- main paper_bridge wood Lv9 `f46d190a-dc5b-4458-b27e-b4b614bc7108`: wood, wood, resin → + spirit_bark
+- main patrol_office ore Lv18 `0b15ca13-d904-2121-faad-3c3e27f521f4`: ore, raw_iron, raw_iron, steel_ingot → + cinnabar
+- main patrol_office supplies Lv14 `33b2ea59-25b3-a812-aba7-6e2f56287d5c`: herb, travel_ration, tonic, charcoal → + beast_hide
+- main red_forest ore Lv20 `0ee39d62-47ca-4bed-89d4-cd88ac9de5f8`: ore, ore, raw_iron → + cinnabar
+- main red_forest ore Lv22 `24bead6a-6f48-422a-99ca-f148a55d323e`: ore, ore, raw_iron → + cinnabar
+- main red_forest ore Lv22 `2fff4b2e-a0ab-435a-abcf-9486c00fefb3`: ore, ore, raw_iron → + cinnabar
+- main red_forest ore Lv24 `42f5c776-be44-46a2-8ad8-64dd5af1422b`: ore, ore, raw_iron → + cinnabar
+- main red_forest ore Lv24 `571694e4-1363-4569-bbe2-ef98846c7929`: ore, ore, raw_iron → + cinnabar
+- main red_forest ore Lv24 `6a1ef261-20c9-4073-9b77-d6c11a2bef25`: ore, ore, raw_iron → + cinnabar
+- main red_forest ore Lv24 `90b722f6-1d07-4ab9-a3ad-08f140458467`: ore, ore, raw_iron → + cinnabar
+- main red_forest ore Lv24 `c3127ca3-df2d-4935-b3d0-0f01661bb29b`: ore, ore, raw_iron → + cinnabar
+- main red_forest ore Lv24 `ddf20a10-aef7-4041-9b37-b2dae11b8858`: ore, ore, raw_iron → + cinnabar
+- main red_forest ore Lv24 `ee8a8dc9-cbc5-451d-b8b9-f8a277942629`: ore, ore, raw_iron → + cinnabar
+- main red_forest spirit Lv24 `69059226-6c7f-4e04-9283-887ba623325f`: spirit_dust, ghost_ash, ward_fragment → + spirit_core
+- main red_moon_fort herbs Lv21 `cefa3309-cd19-4d4b-87f4-e37207c5b77e`: herb, herb, medicine_base, fd_spice_seed → + cloud_cotton
+- main red_moon_fort relics Lv17 `0bbb3650-0642-42a6-8e6b-4f4476cfb7aa`: seal_paper, seal_paper, inkstone, talisman_thread, seal_paper → + spirit_thread
+- main red_moon_fort relics Lv19 `12024c6a-864d-456f-9968-1f7026473863`: seal_paper, seal_paper, inkstone, talisman_thread, seal_paper → + spirit_thread
+- main red_moon_fort relics Lv19 `451feafd-1e14-41ef-a640-142d62045c3d`: seal_paper, seal_paper, inkstone, talisman_thread, seal_paper → + sealing_ink
+- main red_moon_fort relics Lv21 `df6d109a-f82e-485b-b565-7554b9aa7542`: seal_paper, seal_paper, inkstone, talisman_thread, seal_paper → + sealing_ink
+- main red_moon_fort spirit Lv15 `0408530c-e2a3-4ceb-8542-1f5b256e7549`: spirit_dust, ghost_ash, ward_fragment, fd_spice_seed → + lantern_oil
+- main red_moon_fort spirit Lv19 `13a0cb6f-7ba1-4da6-a56e-cd7d885186a5`: spirit_dust, ghost_ash, ward_fragment, fd_spice_seed → + lantern_oil
+- main red_moon_fort supplies Lv21 `af3ca6f1-8924-4b9d-8eee-0462e0bc7c9d`: herb, travel_ration, tonic, tonic, ward_talisman → + lantern_oil
+- main red_plain herbs Lv7 `09c617bd-9246-43a3-bcfe-a64cad16a393`: herb, herb, medicine_base, fd_jujube → + cloud_cotton
+- main red_plain relics Lv5 `07fc7f2a-3ea3-4b34-8eb1-c1825e76dff6`: seal_paper, seal_paper, inkstone, talisman_thread → + beast_bone, sealing_ink
+- main red_plain relics Lv9 `173de8b0-2507-4d25-827b-66b46d58f177`: seal_paper, seal_paper, inkstone, talisman_thread → + beast_bone, sealing_ink
+- main red_plain relics Lv9 `2b0f96f5-4298-4d8b-841f-012394547506`: seal_paper, seal_paper, inkstone, talisman_thread → + beast_bone, sealing_ink
+- main red_plain relics Lv9 `443691be-6e08-45e6-b040-e4f5af22796a`: seal_paper, seal_paper, inkstone, talisman_thread → + beast_bone, sealing_ink
+- main red_plain spirit Lv5 `05015500-c943-4e2b-98b4-096ee3dad8fb`: spirit_dust, ghost_ash, ward_fragment → + cloud_cotton
+- main red_plain spirit Lv9 `101e1c84-abb1-4091-b957-5967c6df3c71`: spirit_dust, ghost_ash, ward_fragment → + lantern_oil
+- main red_plain spirit Lv9 `29aef442-0b99-4557-80ab-0440a73019b7`: spirit_dust, ghost_ash, ward_fragment → + cloud_cotton
+- main red_plain spirit Lv9 `43bc8605-4558-4996-a3a5-c6d4295b9d46`: spirit_dust, ghost_ash, ward_fragment → + cloud_cotton
+- main red_plain supplies Lv7 `0840298c-f723-40bd-a971-0a2956a95194`: herb, travel_ration, tonic → + lantern_oil
+- main red_plain supplies Lv11 `73058383-4b6b-418d-9594-5207bc2efc56`: herb, travel_ration, tonic → + lantern_oil
+- main red_plain supplies Lv11 `a8e1830e-394f-4916-ada3-f53848e08290`: herb, travel_ration, tonic → + lantern_oil
+- main salt_village spirit Lv5 `062bb779-a961-41f4-b00e-84ba57ac2111`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main salt_village spirit Lv9 `2869ede4-bf38-4b1d-9396-7eaa92662ec4`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main salt_village spirit Lv9 `39578252-f7f8-4a94-889c-adacb9529e7f`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main salt_village spirit Lv11 `a0bac6f5-cb9f-48df-96d9-c62225be60b9`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main salt_village spirit Lv11 `d3e9dc9b-16de-4da4-97cd-19d97e088e0a`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main salt_village supplies Lv7 `0a246b3a-19df-4741-a6c7-5565b973a80f`: herb, travel_ration, tonic, fd_rice → + silk
+- main salt_village supplies Lv9 `2873637b-aa47-4d50-bad4-7281ec1affb6`: herb, travel_ration, tonic, fd_rice → + silk
+- main salt_village supplies Lv9 `42e623f4-be89-47e3-b076-42d0e5e0aede`: herb, travel_ration, tonic, fd_rice → + silk
+- main salt_village supplies Lv11 `58814a25-b77f-4831-9490-54261808130b`: herb, travel_ration, tonic, fd_rice → + silk
+- main salt_village supplies Lv11 `a261326b-7fcb-4a67-b152-36ccf91ffe0c`: herb, travel_ration, tonic, fd_rice → + silk
+- main salt_village supplies Lv11 `bb6d6920-c683-48b8-a4b1-298b3b3113e9`: herb, travel_ration, tonic, fd_rice → + silk
+- main salt_village supplies Lv11 `e4429e37-b345-4f45-9f88-6c331ce84f11`: herb, travel_ration, tonic, fd_rice → + silk
+- main sealed_abyss ore Lv30 `00171e97-c6b4-4dc6-8e9e-91bddfac27a3`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv30 `03de2fc3-aa76-428c-a4c7-a2902bcd3b8a`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv32 `217273de-2486-4723-8c80-8ac6b16e8569`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv34 `2b258a33-a5d2-4511-943f-6c962700d8c3`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv34 `458a1e77-cd9a-48dc-b18b-e4a39e2de82a`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv30 `458ab935-2c7d-4a21-8b0c-0429524f63f3`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv34 `562a4264-145c-480a-b0eb-bf412766d462`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv34 `5ce49577-c626-4851-aec5-c9d968c9690d`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv34 `671c4428-b7b1-4bcd-af14-0d2e2ae81bbf`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `6aa40fed-9afa-4d19-a933-fb23775af6ed`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `726d1fbf-fc7a-4b3c-885d-6e2b58d57d89`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `8524860c-f71f-454a-a52e-5d3262212306`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `87462a86-bcfe-4154-86f7-75ced2fbb28a`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `9d7695bb-6b29-4480-9d71-3516a340c906`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `9e88fc82-c2a8-4e30-8170-b931d57ad421`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `a78658d5-a848-4990-8764-5731f47a7a58`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `aeb3a354-e64d-4137-8566-d00ce169de82`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `bdfebf8e-7ff2-4991-a079-5a15ffce7583`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `c476f849-2d60-4058-9665-ad53c5896d1d`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `cc72956f-b184-4b4a-a09f-9ab2b0851964`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `ce9d456c-7cb7-4721-a794-3fc5d411f92a`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `d9425ee4-1ae6-485e-bb57-1646b24dd473`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `df36cfbe-b92e-488b-8040-47e89627a333`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `ec04ef46-1b94-4e13-bf68-ef7ff889d663`: ore, ore, raw_iron → + thunder_ore
+- main sealed_abyss ore Lv36 `f1e497ee-f87e-428e-96bc-859f3f7a577e`: ore, ore, raw_iron → + thunder_ore
+- main sealed_garden ore Lv7 `28d3f716-330e-490c-a08d-54add9c1ed2f`: ore, ore, raw_iron → + cinnabar
+- main sealed_garden spirit Lv9 `437c39df-040e-4e31-b441-e527b2a9a51e`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main sealed_garden supplies Lv9 `c4a2d5d5-3905-4b29-b297-bbf8a63db2f5`: herb, travel_ration, tonic → + beast_hide
+- main shrine_ruins relics Lv7 `e02bbbf5-dd30-4f59-85e2-a8dcf19b5a7f`: seal_paper, seal_paper, inkstone, talisman_thread → + cinnabar
+- main shrine_ruins spirit Lv7 `76071976-955d-4077-acbc-db13cb91e06a`: spirit_dust, ghost_ash, ward_fragment, ward_fragment → + shadow_fang
+- main shrine_ruins spirit Lv7 `9867e017-8571-4a86-b9e7-d7b81b270b2b`: spirit_dust, ghost_ash, ward_fragment, ward_fragment → + cloud_cotton
+- main shrine_ruins spirit Lv7 `c537e8e8-c18a-4463-909a-55aee6d19b14`: spirit_dust, ghost_ash, ward_fragment, ward_fragment → + shadow_fang
+- main shrine_ruins supplies Lv7 `913dcfe6-5c54-48d5-aa60-6bd94be5853e`: herb, travel_ration, tonic → + beast_hide
+- main shrine_ruins supplies Lv7 `e589fcdc-9a2d-409e-9cd8-10d9f84420f8`: herb, travel_ration, tonic → + cinnabar
+- main shrine_ruins wood Lv7 `7b65b0f0-2de5-48c6-93b0-2adb1bdc5257`: wood, wood, resin → + spirit_bark
+- main shrine_ruins wood Lv7 `9692b7b8-f0af-4867-b4cb-e6781a342036`: wood, wood, resin → + spirit_bark
+- main shrine_ruins wood Lv7 `ad6baf6b-232d-492d-9505-443560901daf`: wood, wood, resin → + spirit_bark
+- main shrine_ruins wood Lv7 `b6f39b61-501c-4225-b7e5-e074b749fc91`: wood, wood, resin → + spirit_bark
+- main shrine_ruins wood Lv7 `cef5d8e9-afa8-422a-bed1-603587da06a4`: wood, wood, resin → + spirit_bark
+- main shrine_ruins wood Lv7 `de45952b-503b-4ea5-8050-469bfef8fdd3`: wood, wood, resin → + spirit_bark
+- main shrine_ruins wood Lv7 `f0327f7c-cd88-4e3a-86f2-4f3f238b8550`: wood, wood, resin → + spirit_bark
+- main sky_lake ore Lv13 `0698a9c7-b955-489a-8f95-0cbf925caae1`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv13 `069f7013-09d0-4966-8024-e31175c4289b`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv15 `2428d7e2-1c4b-4294-8ac8-fc486750bb5d`: ore, ore, raw_iron → + steel_ingot
+- main sky_lake ore Lv15 `2e14df27-da82-426d-b673-93a14f805808`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv17 `3be3fdf7-29c7-4711-96e6-c00022919d18`: ore, ore, raw_iron → + star_sand, steel_ingot
+- main sky_lake ore Lv17 `3d89b9ec-4486-41aa-80bf-1b4c00ee7049`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv17 `4aef318c-cd45-4ca1-9de8-6c8993924a34`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv17 `4d4ffe64-d2ec-46e0-b123-aafb84a7ddd0`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv19 `54c1dc0a-fdb3-4d64-bc69-d40bebaff959`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv19 `568ba2d3-cc29-466a-a817-8fbe3b52a27e`: ore, ore, raw_iron → + star_sand
+- main sky_lake ore Lv19 `70bb00ca-aeb6-4044-a0df-4a7a1ddbad31`: ore, ore, raw_iron → + steel_ingot
+- main sky_lake ore Lv19 `722d7709-b7f6-4e97-ab28-f7e4d36eaace`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv19 `815f32b8-94e0-42a7-b617-9d3a37ea34c1`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv19 `85edf98b-0cdd-4311-ab36-5f91d4e1ca1b`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv19 `9dc79b0e-e7b6-4573-bbb6-e2173132ed9d`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv19 `a8cb349b-a7d6-434f-97f3-b2fd1629c766`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv19 `b91d9ccb-e2d6-45aa-89e5-5998f76441d5`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv19 `b97a2dc6-c128-4456-bb7a-460b0458e2cd`: ore, ore, raw_iron → + star_sand
+- main sky_lake ore Lv19 `c94f4331-0115-4552-99f8-4450a1139e5d`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv19 `cce1a54f-e165-4adb-b050-4479a13ea149`: ore, ore, raw_iron → + star_sand
+- main sky_lake ore Lv19 `e3fd5c0b-4549-4a4d-ae0a-b633458fac21`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv19 `e5e8eb86-be84-4fd8-8bd1-ca08138a1269`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv19 `f3cdf7b2-849c-4155-8e08-60ebd9eee23b`: ore, ore, raw_iron → + frost_salt
+- main sky_lake ore Lv19 `f5449447-771c-4f37-a429-6a0e045ad6ef`: ore, ore, raw_iron → + star_sand
+- main sky_lake spirit Lv17 `5311604b-9bbc-4e2b-abb1-ed4a85331941`: spirit_dust, ghost_ash, ward_fragment, mirror_shard → + sky_feather
+- main sky_lake supplies Lv19 `80abffae-6551-49f4-82be-fd56b43a86cb`: herb, travel_ration, tonic, fd_garlic → + sky_feather
+- main sky_lake supplies Lv19 `b448df77-1849-4f45-8714-ae77e0a574f6`: herb, travel_ration, tonic, fd_garlic → + sky_feather
+- main sky_lake supplies Lv19 `ef5f1880-008b-4d23-b744-bbb909ecbeb2`: herb, travel_ration, tonic, fd_garlic → + sky_feather
+- main sky_lake supplies Lv19 `fb77979a-d355-4a43-8b01-13d460fdaadb`: herb, travel_ration, tonic, fd_garlic → + sky_feather
+- main sky_lake wood Lv13 `09df9aca-aa18-47f5-adce-bcce1d30eef8`: wood, wood, resin → + lumber, reinforced_lumber
+- main sky_lake wood Lv17 `321ef9f4-99b3-4793-884d-dca66a5629cd`: wood, wood, resin → + lumber, spirit_bark
+- main sky_lake wood Lv17 `441ab107-856b-42e5-9c43-12775c14f03e`: wood, wood, resin → + lumber
+- main sky_lake wood Lv17 `50002a9a-049c-4c9f-9c70-575c6ef52ff6`: wood, wood, resin → + lumber, reinforced_lumber
+- main sky_lake wood Lv19 `5d1089ec-5778-484e-9596-7d86e832df33`: wood, wood, resin → + reinforced_lumber
+- main sky_lake wood Lv19 `76c6e2b2-f90f-4967-9861-f4cb3aa7fbbb`: wood, wood, resin → + charcoal
+- main sky_lake wood Lv19 `90709470-c744-45af-a52a-f527fd33c46f`: wood, wood, resin → + charcoal
+- main sky_lake wood Lv19 `af92c535-6ee6-4aa6-a6f9-af5071c68662`: wood, wood, resin → + charcoal
+- main sky_lake wood Lv19 `bd8ce7ce-72ae-415f-aa5e-230595395fec`: wood, wood, resin → + charcoal
+- main sky_lake wood Lv19 `d3f39926-19e5-4c9b-bbdb-36179381084f`: wood, wood, resin → + charcoal
+- main sky_lake wood Lv19 `e91c8e5e-717e-475f-94d0-b475014cd82d`: wood, wood, resin → + charcoal
+- main sky_lake wood Lv19 `faa23368-c441-475c-a912-24a2388b199c`: wood, wood, resin → + spirit_bark
+- main snow_hollow wood Lv11 `3c49f260-dd33-d270-aa0b-7f1f23baa570`: wood, wood, charcoal, resin → + spirit_bark
+- main snow_hollow wood Lv7 `60bb9976-c4f1-ef64-79d9-1043ad747bb3`: wood, wood, charcoal, resin → + spirit_bark
+- main snow_hollow wood Lv9 `63055abe-adb0-9307-f3a5-a2657a2f57c4`: wood, wood, charcoal, resin → + spirit_bark
+- main snow_hollow wood Lv7 `7520b61a-7ee2-9f9f-d480-0b895ccc2477`: wood, wood, charcoal, resin → + spirit_bark
+- main snow_hollow wood Lv11 `85c0358d-e6b1-48d6-9156-53272993bb90`: wood, wood, charcoal, resin → + spirit_bark
+- main snow_hollow wood Lv9 `af5fef07-9735-493c-67e4-9f0f7ea51615`: wood, wood, charcoal, resin → + spirit_bark
+- main star_hill spirit Lv9 `04454e54-88ac-c160-9fdb-5e5a590e3f80`: spirit_dust, spirit_dust, moon_moss → + cloud_cotton
+- main star_hill spirit Lv7 `04990bc5-475a-b125-912e-e3a2c1686060`: spirit_dust, spirit_dust, moon_moss → + cloud_cotton
+- main star_hill spirit Lv11 `09230b84-a8b9-2b4f-949e-6957d27081b8`: spirit_dust, spirit_dust, moon_moss → + cloud_cotton
+- main star_hill spirit Lv9 `22b02f26-620f-34d9-c5a4-8de2aefc6e94`: spirit_dust, spirit_dust, moon_moss → + cloud_cotton
+- main star_hill spirit Lv11 `2969283b-b676-1f07-1a1a-5b2f425efb58`: spirit_dust, spirit_dust, moon_moss → + cloud_cotton
+- main star_hill spirit Lv11 `594243c9-6eea-fcd1-0c34-20be9e2780e2`: spirit_dust, spirit_dust, moon_moss → + cloud_cotton
+- main star_hill spirit Lv11 `5f5b3c8a-d2c7-da1e-5d58-37d306588389`: spirit_dust, spirit_dust, moon_moss → + cloud_cotton
+- main star_hill spirit Lv7 `6981d157-5068-06fe-7426-7986eef89006`: spirit_dust, spirit_dust, moon_moss → + cloud_cotton
+- main star_hill spirit Lv9 `861045d0-a542-88b6-dc41-a09607159b82`: spirit_dust, spirit_dust, moon_moss → + cloud_cotton
+- main star_hill spirit Lv11 `b03ecdf7-218c-756a-0ca2-f00e1638ca8a`: spirit_dust, spirit_dust, moon_moss → + cloud_cotton
+- main star_hill spirit Lv9 `e09656e5-0237-8a00-e071-50e746052431`: spirit_dust, spirit_dust, moon_moss → + cloud_cotton
+- main star_hill spirit Lv5 `ee194378-05a9-9012-3b3a-e2277e7007e2`: spirit_dust, spirit_dust, moon_moss → + cloud_cotton
+- main star_hill spirit Lv7 `f71b23ad-6b05-ad11-6f59-0eecdd6358e9`: spirit_dust, spirit_dust, moon_moss → + cloud_cotton
+- main star_observatory ore Lv25 `03e819df-374d-459f-bf52-eace1ecbc8fc`: ore, ore, raw_iron → + spirit_glass
+- main star_observatory ore Lv29 `0ddbf0ec-19c5-4dbc-bb1b-65f37024ef30`: ore, ore, raw_iron → + spirit_glass
+- main star_observatory ore Lv29 `1c1cf2fa-53b6-4e81-90f4-a0a403276c3d`: ore, ore, raw_iron → + spirit_glass
+- main star_observatory ore Lv29 `3fc91d81-a81d-4b96-b186-a0955b8c4820`: ore, ore, raw_iron → + spirit_glass
+- main star_observatory ore Lv31 `4df98c1e-7627-483b-9e2b-e529c9ba109c`: ore, ore, raw_iron → + spirit_glass
+- main star_observatory ore Lv31 `63f3b951-9254-4e0e-8d7d-c1d1811fa3e3`: ore, ore, raw_iron → + spirit_glass
+- main star_observatory ore Lv31 `700706c8-bae5-4bba-9298-ce6030f049c5`: ore, ore, raw_iron → + star_sand
+- main star_observatory ore Lv31 `95e8133e-2e79-4c26-bb2b-1ae79ad55f58`: ore, ore, raw_iron → + spirit_glass
+- main star_observatory ore Lv31 `b2b1d30d-eaa9-45a9-a315-20f1a5137248`: ore, ore, raw_iron → + star_sand
+- main star_observatory ore Lv31 `c6178002-7f3d-4b98-aa94-38dde382446a`: ore, ore, raw_iron → + star_sand
+- main star_observatory ore Lv31 `d686c5c3-2266-4fe1-9be6-006f5b548c1d`: ore, ore, raw_iron → + spirit_glass
+- main star_observatory ore Lv31 `f66768d2-3d63-4ebc-96b0-30cc6657dee8`: ore, ore, raw_iron → + spirit_glass
+- main sunken_district ore Lv11 `5b355c9d-ff23-446f-89dd-c1224087655d`: ore, ore, raw_iron → + steel_ingot
+- main sunken_district ore Lv11 `6a335bc4-a21f-44c7-aa00-cea6f344d27c`: ore, ore, raw_iron → + steel_ingot
+- main sunken_district ore Lv11 `8d91e295-8636-42ac-be1f-58eb573ffb1b`: ore, ore, raw_iron → + steel_ingot
+- main sunken_district ore Lv11 `ada9e8e3-e30d-4d53-9567-ec8a692ba172`: ore, ore, raw_iron → + steel_ingot
+- main sunken_district ore Lv11 `ce0bea82-e81b-4613-95d7-d3b09cf634de`: ore, ore, raw_iron → + steel_ingot
+- main sunken_district ore Lv11 `e998c59e-e7ce-40f3-bb22-c7d28c5f8a02`: ore, ore, raw_iron → + steel_ingot
+- main sunken_district ore Lv11 `eeb4e4ea-bc87-4ce3-bafc-8f561d796140`: ore, ore, raw_iron → + steel_ingot
+- main sunken_district ore Lv11 `fe2abcd5-7376-4ae4-b22f-145a8383e5f3`: ore, ore, raw_iron → + steel_ingot
+- main sunken_district relics Lv11 `a4745bc5-e1f3-469a-997c-1142834f129b`: seal_paper, seal_paper, inkstone, talisman_thread → + cinnabar
+- main sunken_district spirit Lv11 `ec1e9995-5e47-45ef-bf74-2ce4269f55a5`: spirit_dust, ghost_ash, ward_fragment → + cloud_cotton
+- main sunken_district supplies Lv5 `0e2788b9-44ad-4ab1-95eb-9ae27cd8548e`: herb, travel_ration, tonic → + silk
+- main sunken_district supplies Lv11 `73acb569-5537-45a6-ba19-fe13832aa250`: herb, travel_ration, tonic → + beast_hide
+- main sunken_district wood Lv9 `23fe4a22-fe68-401d-8a06-7c52bc5b88c4`: wood, wood, resin → + spirit_bark
+- main sunken_district wood Lv9 `309cb2b9-a96e-48aa-8768-ad3229a21f8f`: wood, wood, resin → + spirit_bark
+- main sunken_district wood Lv9 `49a28309-a288-4ef7-8fa2-d6ad3eb5f268`: wood, wood, resin → + spirit_bark
+- main sunken_district wood Lv11 `5a90e262-0972-45c2-84f0-9d8f741db228`: wood, wood, resin → + spirit_bark
+- main sunken_district wood Lv11 `65ec3db5-fa64-485c-859a-4806ba1d19f9`: wood, wood, resin → + spirit_bark
+- main sunken_district wood Lv11 `85633054-6c3a-4751-b076-293926ba9fb4`: wood, wood, resin → + spirit_bark
+- main sunken_district wood Lv11 `ab423c70-2765-4105-9c3d-68259fc14e94`: wood, wood, resin → + spirit_bark
+- main sunken_district wood Lv11 `ccdd691e-054a-4e04-9789-24309051fb37`: wood, wood, resin → + spirit_bark
+- main sunken_district wood Lv11 `e250c703-2f05-4053-9e9f-233689df208e`: wood, wood, resin → + spirit_bark
+- main sunken_district wood Lv11 `edf8dfa9-69dd-470d-bd2f-55207089ddc0`: wood, wood, resin → + spirit_bark
+- main sunken_district wood Lv11 `f9e0eaca-c06d-468e-9d44-caaf0a00c6be`: wood, wood, resin → + spirit_bark
+- main sunken_palace water Lv14 `1561799a-9c00-4bd9-a4c3-5e70862e8fa5`: river_reed, river_reed, drowned_scale, drowned_scale → + frost_salt
+- main sunken_palace water Lv14 `1b820560-23f0-491e-b75e-37090808224a`: river_reed, river_reed, drowned_scale, drowned_scale → + frost_salt
+- main sunken_palace water Lv16 `25b0f6e7-d615-415d-aff4-6d85d2d4e198`: river_reed, river_reed, drowned_scale, drowned_scale → + frost_salt
+- main sunken_palace water Lv18 `31baec6d-8594-4349-9d7f-87d9aed0843b`: river_reed, river_reed, drowned_scale, drowned_scale → + frost_salt
+- main sunken_palace water Lv18 `3f660938-db02-470a-9611-f4ad0c9f1868`: river_reed, river_reed, drowned_scale, drowned_scale → + frost_salt
+- main sunken_palace water Lv18 `413d96cd-cf61-4275-b7d9-8430b8081499`: river_reed, river_reed, drowned_scale, drowned_scale → + frost_salt
+- main sunken_palace water Lv18 `4b2ca1bc-9557-4b62-8d4d-d4cc7a1f098c`: river_reed, river_reed, drowned_scale, drowned_scale → + frost_salt
+- main sunken_palace water Lv18 `4b8e0d91-e74e-4ee2-acf5-fbb3b31fd305`: river_reed, river_reed, drowned_scale, drowned_scale → + frost_salt
+- main sunken_palace water Lv20 `625d9456-3164-46a6-9141-72a5a79f2c1e`: river_reed, river_reed, drowned_scale, drowned_scale → + jade_shard
+- main sunken_palace water Lv20 `632d09f8-96a5-4255-95cb-fd87ccd09ff4`: river_reed, river_reed, drowned_scale, drowned_scale → + jade_shard
+- main sunken_palace water Lv20 `732baa21-7ad1-4454-9b23-def2e53c0d4d`: river_reed, river_reed, drowned_scale, drowned_scale → + jade_shard
+- main sunken_palace water Lv20 `77ea9030-0820-42d2-ab34-f6140ac4e0f5`: river_reed, river_reed, drowned_scale, drowned_scale → + jade_shard
+- main sunken_palace water Lv20 `89ccd3b8-8e1d-4d46-9319-9dfa9ae3b23f`: river_reed, river_reed, drowned_scale, drowned_scale → + jade_shard
+- main sunken_palace water Lv20 `93fd4b20-58e9-4509-9e6a-aa27c0f91dbe`: river_reed, river_reed, drowned_scale, drowned_scale → + jade_shard
+- main sunken_palace water Lv20 `aa1f6587-f637-4ebe-b5ce-ff6c799fbb21`: river_reed, river_reed, drowned_scale, drowned_scale → + jade_shard
+- main sunken_palace water Lv20 `ad71abed-23ec-438d-9941-850566a2dde8`: river_reed, river_reed, drowned_scale, drowned_scale → + jade_shard
+- main sunken_palace water Lv20 `b9ebf422-d842-452d-97c5-518d9969058e`: river_reed, river_reed, drowned_scale, drowned_scale → + jade_shard
+- main sunken_palace water Lv20 `be509ae3-c029-46bc-97c2-2d5d34cde241`: river_reed, river_reed, drowned_scale, drowned_scale → + jade_shard
+- main sunken_palace water Lv20 `ddc757a7-0348-4e12-9fba-774e29d822f3`: river_reed, river_reed, drowned_scale, drowned_scale → + jade_shard
+- main sunken_palace water Lv20 `e031c49c-cf45-45d0-9a09-4b0279e798e2`: river_reed, river_reed, drowned_scale, drowned_scale → + jade_shard
+- main sunken_palace water Lv20 `fc395e93-8696-4a59-bd32-2b69258c9a52`: river_reed, river_reed, drowned_scale, drowned_scale → + jade_shard
+- main sunken_palace water Lv20 `fde997da-b7f0-4d26-b74e-b07a97d84832`: river_reed, river_reed, drowned_scale, drowned_scale → + jade_shard
+- main sunken_palace wood Lv20 `579063f1-cd6a-4141-a73c-5686d75380dd`: wood, wood, resin → + lumber
+- main sunken_palace wood Lv20 `692accc9-5f32-4156-b6af-ba47ebbeca97`: wood, wood, resin → + reinforced_lumber
+- main sunken_palace wood Lv20 `84ebad0e-33be-41f4-94e5-4e1bb25457db`: wood, wood, resin → + lumber
+- main sunken_palace wood Lv20 `9fecc203-ab00-4cfe-81e1-9fbe008f2143`: wood, wood, resin → + reinforced_lumber
+- main sunken_palace wood Lv20 `b6482de3-220b-481e-925d-d382c8d4cf6d`: wood, wood, resin → + reinforced_lumber
+- main sunken_palace wood Lv20 `d4cecbe4-0dd5-4fec-b525-6c1f3447d013`: wood, wood, resin → + lumber
+- main sunken_palace wood Lv20 `f1079078-f76e-4e0b-870a-b12fdc7a8ea2`: wood, wood, resin → + lumber
+- main thunder_peak herbs Lv20 `3fe05476-c49c-415f-abee-037fcc56932c`: herb, herb, medicine_base, fd_deodeok → + spirit_bark
+- main thunder_peak ore Lv16 `0a0d06e7-9116-4d4e-a814-8390aa54efd2`: ore, ore, raw_iron → + steel_ingot
+- main thunder_peak ore Lv16 `0c993e06-cff8-4b75-9e9b-021953da141b`: ore, ore, raw_iron → + thunder_ore
+- main thunder_peak ore Lv18 `34d35576-a449-47a1-99bc-c0d1090df581`: ore, ore, raw_iron → + thunder_ore
+- main thunder_peak ore Lv18 `34dda3ad-e222-4dfc-95c5-7363ce93d315`: ore, ore, raw_iron → + thunder_ore
+- main thunder_peak ore Lv20 `4fc27a06-2e8d-4c7d-9a53-bbf171d08c2e`: ore, ore, raw_iron, thunder_ore → + steel_ingot
+- main thunder_peak ore Lv22 `6bd2fe12-21c5-4b72-b37a-6e4b558cdebb`: ore, ore, raw_iron, thunder_ore → + steel_ingot
+- main thunder_peak ore Lv22 `72e33522-e08a-4c35-bd58-78c5ef00c3dd`: ore, ore, raw_iron, thunder_ore → + star_sand
+- main thunder_peak ore Lv22 `ad3a98ca-4dbe-456e-aed4-9868b51b7a40`: ore, ore, raw_iron, thunder_ore → + star_sand
+- main thunder_peak ore Lv16 `b7f19086-3feb-41c5-9ac5-d5bff406f48e`: ore, ore, raw_iron → + thunder_ore
+- main thunder_peak ore Lv22 `d1296666-4acb-45f6-94d8-422404c6afe5`: ore, ore, raw_iron, thunder_ore → + star_sand
+- main thunder_peak ore Lv22 `eb5b64c2-a867-4997-8be2-036c5a984c32`: ore, ore, raw_iron, thunder_ore → + star_sand
+- main thunder_peak spirit Lv22 `69bbb7ab-1178-4bbb-98b9-66f6fb223dcf`: spirit_dust, ghost_ash, ward_fragment, spirit_core → + sky_feather
+- main thunder_peak spirit Lv22 `98d3bda5-bcb0-4feb-b722-856c21e92814`: spirit_dust, ghost_ash, ward_fragment, spirit_core → + sky_feather
+- main thunder_peak spirit Lv22 `b5110ebc-e081-4b40-9cbe-5395de572e60`: spirit_dust, ghost_ash, ward_fragment, spirit_core → + sky_feather
+- main thunder_peak wood Lv16 `1db64c5c-e253-4d1c-a532-6e79f0e99ba7`: wood, wood, resin, fd_chestnut → + spirit_bark
+- main thunder_peak wood Lv20 `381a0a6a-274e-4776-badd-d4e264c8b7c8`: wood, wood, resin, fd_chestnut → + lumber
+- main thunder_peak wood Lv22 `983697db-3818-40b0-b248-7274762bce13`: wood, wood, resin, fd_chestnut → + spirit_bark
+- main thunder_peak wood Lv22 `a9b52cc4-8300-45f0-ac76-a0284e72414d`: wood, wood, resin, fd_chestnut → + lumber
+- main thunder_peak wood Lv22 `f6c12b68-d9f0-4d57-bfb6-33fad37613ae`: wood, wood, resin, fd_chestnut → + reinforced_lumber
+- main under_root ore Lv21 `06f284cd-0788-4495-8504-078528e03503`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv21 `0d942e59-144e-4edf-81b6-e829a09680fa`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv23 `2e80375c-0d1d-41e5-8c76-51351f4fbe93`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv25 `360d5eb0-e1c7-45d0-b8f0-5f05e2c9b8ce`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv25 `441e15f0-a182-4044-a787-abb015152c31`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv25 `47f83bbe-e9a1-427f-a88f-b986880a2536`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv25 `564ef638-7a45-40ec-9a50-965bc0270536`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv25 `6e8bb9bd-3952-45af-b6ee-a686153db26b`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv27 `7636a475-bb2b-428d-bc22-7f9ccd447526`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv27 `7bfa50cc-921e-4400-999c-6e0a20f341dd`: ore, ore, raw_iron → + star_sand
+- main under_root ore Lv27 `832a7a1a-f2dd-4343-9399-55c1310c64f1`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv27 `8a505b15-d286-4c05-8bbe-5a7d13be371b`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv27 `98100531-243d-4053-af25-841c00f7d028`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv27 `a11bbe13-8fbd-439d-bdc1-b81f296a3a72`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv27 `a5d2ee1a-7040-4f48-b7a5-349623331f4b`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv27 `ab26e909-1920-48ac-b05c-6bd3066450d3`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv27 `b24765df-79e2-401f-b1ac-1df07160f340`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv27 `ba065ca2-79eb-4e67-94dc-60f6547589a4`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv27 `c93c5ddf-5a88-4390-bf68-46d98403ec10`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv27 `cde1920f-fb44-479f-bb01-bcc13517d94c`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv21 `dcc30f9d-0d45-4fa7-be6d-cc0603127652`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv27 `e16a18ec-f52e-474b-a6ab-341b6a71cedf`: ore, ore, raw_iron → + star_sand
+- main under_root ore Lv27 `e553a209-94ef-40e7-abc0-e109042ae3a1`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv27 `f3ba8b56-e705-4745-8f29-b13d9a59a85f`: ore, ore, raw_iron → + thunder_ore
+- main under_root ore Lv27 `f7157649-649d-43ae-9921-8d6e144e23ea`: ore, ore, raw_iron → + thunder_ore
+- main under_root spirit Lv21 `1223fe4a-ac65-4990-a369-57ef65e11874`: spirit_dust, ghost_ash, ward_fragment → + ember_crystal
+- main under_root spirit Lv25 `510ca194-930b-41bb-8a24-6024cc1eed39`: spirit_dust, ghost_ash, ward_fragment, spirit_core → + ember_crystal
+- main under_root spirit Lv27 `a88d3e9a-1d7e-47ec-88ca-3bbc7de3f0c4`: spirit_dust, ghost_ash, ward_fragment, spirit_core → + sky_feather
+- main under_root spirit Lv27 `abc89a34-8e66-4da0-83d5-57a4ffd05368`: spirit_dust, ghost_ash, ward_fragment, spirit_core → + ember_crystal
+- main under_root spirit Lv27 `ba0a698a-76fb-47dc-95ab-a785de38bf05`: spirit_dust, ghost_ash, ward_fragment, spirit_core → + ember_crystal
+- main under_root spirit Lv27 `d55413f1-5844-490f-a7ba-5db29e7c8a21`: spirit_dust, ghost_ash, ward_fragment, spirit_core → + sky_feather
+- main water_clock relics Lv19 `613af683-b643-822e-1974-936e2f127adc`: inkstone, seal_paper, talisman_thread, spirit_thread → + ember_crystal
+- main water_clock relics Lv19 `8bfcdc61-bdb5-4555-93ed-f381742ee63d`: inkstone, seal_paper, talisman_thread, spirit_thread → + ember_crystal
+- main water_clock relics Lv17 `d0a4377f-1692-9270-dc65-7cb18d481e4d`: inkstone, seal_paper, talisman_thread, spirit_thread → + ember_crystal
+- main west_gate herbs Lv3 `08fce637-96e5-447e-a946-bdd75f0c0198`: herb, herb, medicine_base → + moon_moss
+- main west_gate herbs Lv7 `153288bb-8d87-48d5-8356-b8b45069ea40`: herb, herb, medicine_base → + venom_gland
+- main west_gate herbs Lv7 `1f88f0de-b775-4a63-a70d-fac1e97a3cce`: herb, herb, medicine_base → + moon_moss
+- main west_gate herbs Lv7 `2fc66aca-8261-46f2-9a72-22705a4b64a8`: herb, herb, medicine_base → + venom_gland
+- main west_gate herbs Lv3 `44742986-69db-484a-b20c-6b3f43740cfa`: herb, herb, medicine_base → + moon_moss
+- main west_gate herbs Lv9 `4626be5a-823f-4e0b-8c49-ade0babeada3`: herb, herb, medicine_base → + venom_gland
+- main west_gate herbs Lv9 `596ee760-f5c2-4356-91e9-05a630c6d6be`: herb, herb, medicine_base → + venom_gland
+- main west_gate herbs Lv9 `7006659a-b4b4-4820-a44c-9999d140a4ad`: herb, herb, medicine_base → + moon_moss
+- main west_gate herbs Lv9 `7cd16457-f7f1-4564-86b3-ec69ef73cf04`: herb, herb, medicine_base → + herbal_extract
+- main west_gate herbs Lv9 `94e3d7bf-d76e-46ea-adb5-8a5cda035a20`: herb, herb, medicine_base → + venom_gland
+- main west_gate herbs Lv9 `b8f6bc29-4ed3-4acb-ba3f-fec4a6067919`: herb, herb, medicine_base → + moon_moss
+- main west_gate herbs Lv9 `cf2b27ae-c910-448c-8a02-8ba450c6b13d`: herb, herb, medicine_base → + herbal_extract
+- main west_gate herbs Lv9 `e3f9f764-1d02-4eb6-b4a6-34caf34fa549`: herb, herb, medicine_base → + venom_gland
+- main west_gate ore Lv5 `0c7535d2-95f0-47ac-b3b3-e4699de8ac01`: ore, ore, raw_iron → + cinnabar
+- main west_gate spirit Lv7 `35198f74-b0bf-4ee9-b7a4-208e2ee685bc`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main west_gate spirit Lv9 `c5aa1f07-1763-4d37-898f-00a024793fe0`: spirit_dust, ghost_ash, ward_fragment → + shadow_fang
+- main west_gate supplies Lv7 `1efe4342-26fc-4de0-bb7a-fe2aa17d3cd1`: herb, travel_ration, tonic, ward_talisman → + beast_hide
+- main west_gate supplies Lv7 `2da9630f-e012-4150-a4c2-279e256ef206`: herb, travel_ration, tonic, ward_talisman → + silk
+- main west_gate supplies Lv9 `916918b9-9881-4cab-86f4-52c3ba33ea57`: herb, travel_ration, tonic, ward_talisman → + silk
+- main west_gate wood Lv7 `178906e4-cd6a-48cc-866f-489b82fdf3b1`: wood, wood, resin → + spirit_bark
+- main west_gate wood Lv7 `238e99d1-9389-41e3-b8f1-abc87de8915e`: wood, wood, resin → + spirit_bark
+- main west_gate wood Lv7 `32bed374-4337-4f2d-927f-6614d25d00db`: wood, wood, resin → + spirit_bark
+- main west_gate wood Lv9 `4e4f03cf-0983-424d-9fed-df689269f2fc`: wood, wood, resin → + spirit_bark
+- main west_gate wood Lv9 `5b8189e0-55fc-4d80-8c5e-5a5cddd1bd88`: wood, wood, resin → + spirit_bark
+- main west_gate wood Lv9 `7272f41a-1a17-42b5-abb3-b283c2f181d4`: wood, wood, resin → + spirit_bark
+- main west_gate wood Lv9 `7f992360-7113-484e-81f6-8acb4dce1504`: wood, wood, resin → + spirit_bark
+- main west_gate wood Lv9 `95e458f4-dd33-493d-ba2c-573ff2e2fac3`: wood, wood, resin → + spirit_bark
+- main west_gate wood Lv9 `bf8ca353-7138-4947-baa8-4e08f58f9b5c`: wood, wood, resin → + spirit_bark
+- main west_gate wood Lv9 `d229fd8e-207f-4adc-85d7-78adea56f057`: wood, wood, resin → + spirit_bark
+- main west_gate wood Lv9 `ed74037d-6fdf-4c38-a294-755aab65c244`: wood, wood, resin → + spirit_bark
+- main white_tower ore Lv20 `0b67dad5-969f-4ffa-b0ee-c3c0285e19fa`: ore, ore, raw_iron → + spirit_glass
+- main white_tower ore Lv24 `24d6527d-b06e-470d-bf1f-d0a41ee280b9`: ore, ore, raw_iron → + spirit_glass
+- main white_tower ore Lv24 `38f43301-4d6e-4dc1-8719-9d17f6310051`: ore, ore, raw_iron → + spirit_glass
+- main white_tower ore Lv24 `422ab55a-a446-4178-945a-9f809c518ceb`: ore, ore, raw_iron → + spirit_glass
+- main white_tower ore Lv20 `57f20aa4-2463-484d-9c87-ea197abc7fd0`: ore, ore, raw_iron → + spirit_glass
+- main white_tower ore Lv26 `5aece004-4248-4045-83c6-18c22ee8a600`: ore, ore, raw_iron → + spirit_glass
+- main white_tower ore Lv26 `7bd8a2d8-59cc-43a5-b358-4050385f108f`: ore, ore, raw_iron → + star_sand
+- main white_tower ore Lv26 `8d5ebf50-222c-4136-be24-c3c13ca6c553`: ore, ore, raw_iron → + rune_plate
+- main white_tower ore Lv26 `aa0aafcd-5d62-466a-97c2-c30653886590`: ore, ore, raw_iron → + rune_plate
+- main white_tower ore Lv26 `c4e6b6f2-ab58-4267-a21f-861afa1342d8`: ore, ore, raw_iron → + star_sand
+- main white_tower ore Lv26 `d90c6cb0-73d1-4fbf-9b13-a85ee67d9ca3`: ore, ore, raw_iron → + spirit_glass
+- main white_tower ore Lv26 `e3fc6c0d-8f45-4846-b814-9b7ecc20ea5f`: ore, ore, raw_iron → + spirit_glass
+- main white_tower ore Lv26 `fbc36f3b-fc3d-4bbf-9031-2ba82e2d9d1f`: ore, ore, raw_iron → + rune_plate
+- main white_tower relics Lv22 `194e858b-550e-406a-a0ee-8f83f995a300`: seal_paper, seal_paper, inkstone, talisman_thread → + ember_crystal
+- main white_tower relics Lv22 `1fed1b49-d11d-4b11-9974-c5c478e8c012`: seal_paper, seal_paper, inkstone, talisman_thread → + rune_plate
+- main white_tower relics Lv24 `2da4ff7a-54b7-4533-9710-82c4f9cce9f3`: seal_paper, seal_paper, inkstone, talisman_thread → + rune_plate
+- main white_tower relics Lv26 `56e29bbc-d27b-481b-a339-64be2ba2debf`: seal_paper, seal_paper, inkstone, talisman_thread → + rune_plate
+- main white_tower relics Lv26 `6276454a-aaa0-4b99-ba1a-777b5995dbf5`: seal_paper, seal_paper, inkstone, talisman_thread → + rune_plate
+- main white_tower relics Lv26 `7a88ba59-67e7-4be6-90db-212f64d45271`: seal_paper, seal_paper, inkstone, talisman_thread → + ember_crystal
+- main white_tower relics Lv26 `dc807bf2-6df4-4f1a-9af0-5ef6336cb7fd`: seal_paper, seal_paper, inkstone, talisman_thread → + ember_crystal
+- main white_tower spirit Lv20 `12c4bae2-6bdb-419a-b29d-808d13155797`: spirit_dust, ghost_ash, ward_fragment → + ember_crystal
