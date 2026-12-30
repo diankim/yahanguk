@@ -106,8 +106,8 @@ export function mountChat(colEl, fabEl) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { hiddenAt = Date.now(); return; }
     if (away) return;
-    const gone = Date.now() - hiddenAt > 30000;
-    if (!live || gone) loadNew();
+    const gone = Date.now() - hiddenAt > 30000, at = store.character?.travel_arrives_at, due = at && new Date(at).getTime() <= Date.now();
+    if ((!live || gone) && !due) loadNew();
     if (gone) {
       [...circleLoaded].forEach(x => { if (x !== circleId) circleLoaded.delete(x); });
       if (tab === 'circle') loadCircleNew(); else if (tab === 'party') loadParty(); else partyLoaded = false;

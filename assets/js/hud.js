@@ -40,6 +40,8 @@ export function mountHud(el) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { hiddenAt = Date.now(); return; }
     if (Date.now() - hiddenAt < 30000) return;
+    const at = store.character?.travel_arrives_at;
+    if (at && new Date(at).getTime() <= Date.now()) { lastArriveTry = 0; onTick(); return; }
     refresh({ char: Date.now() - (store.charAt || 0) > 45000, idle: !!state.idle?.active });
   });
 }
@@ -349,7 +351,7 @@ function onTick() {
   if (c?.travel_arrives_at && new Date(c.travel_arrives_at).getTime() <= now && !arriving && now - lastArriveTry > 5000) {
     arriving = true; lastArriveTry = now;
     let where = null;
-    rpc('world_travel_status').then(s => { if (!s?.in_transit) where = s.location; return refresh(); })
+    rpc('world_travel_status').then(s => { if (!s?.in_transit) where = s.location; return refresh({ idle: !!state.idle?.active }); })
       .catch(() => {}).finally(() => { arriving = false; if (where) window.dispatchEvent(new CustomEvent('yahang:arrived', { detail: { location: where } })); });
   }
   const ready = idleReadyAt(state.idle);

@@ -231,6 +231,7 @@ const itemArg = a => a?.p_item_id || a?.p_item || null;
 function gains(w, name, data, args) {
   if (!w.give.size || !hit('boardItems', name)) return false;
   if (name === 'world_battle_action') return won(name, data) && Object.keys(data?.result?.loot || {}).some(id => w.give.has(baseOf(id)));
+  if (name === 'world_regular_give') return !!data?.item && w.give.has(baseOf(data.item));
   if (GATHERS.has(name) && data?.item_id) return gotIds(data).some(id => w.give.has(id));
   if (FISHING(name)) return !!data?.caught && w.give.has(baseOf(data.fish));
   const id = itemArg(args);
@@ -255,7 +256,7 @@ on('changed', ev => {
   if (!qbWatch) { if (hit('journal', name)) invalidate('world_quest_journal'); return; }
   const w = qbWatch;
   const p = progress(w, name, ev?.data);
-  if (hit('board', name) || (store.character && w.level != null && store.character.level !== w.level)
+  if (hit('board', name) || (name === 'world_regular_give' && (!ev?.data || ev.data.stage_up)) || (store.character && w.level != null && store.character.level !== w.level)
     || p === 'now' || (p === 'soon' && Date.now() - qbAt > 60000) || gains(w, name, ev?.data, ev?.args)) { invalidate('world_quest_board'); invalidate('world_quest_journal'); }
 });
 window.addEventListener('yahang:arrived', () => invalidate('world_quest_board'));

@@ -29,7 +29,7 @@ export const CHANGES = {
   owned: /snowfest_hang|housing_|cabin_save|lantern_catch|realm_bond_buy|portrait_take|furn_weave|pet_|ultimate_buy|mentor_shop|faction_vault|reset_identity|wardrobe|beast_act/,
   gearSets: /gear_set_|reset_identity|skill/,
   mounts: /snowfest_hang|mount|stable|faction_vault|realm_bond_buy|story|gw_|tourney|notice/,
-  board: /quest|story|faction|raid_final|level|reset_identity|regular_give|realm_bond_(claim|donate)/,
+  board: /quest|story|faction|raid_final|level|reset_identity|realm_bond_(claim|donate)/,
   raidBrief: /raid_final_start|raid_join/,
   gwiryeong: /use_item|storage|letter|market|token_trade|trade_(direct|offer)|discard|overflow|field_search|gather|battle_action|expedition_complete|raid_|gw_|ucomm|kin_gift/,
   boardItems: /gather|meisho_|garden_act|battle_action|craft|shop|market|(token|pattern)_trade|trade_(direct|offer)|storage|letter|discard|downgrade|dismantle|^world_fish(_at)?$|expedition|use_item|overflow|ucomm|faction_vault|pet_|project_give|regular_give|kin_gift|trade_(load|ship_part)|hfeast_give|village_give|village_act/,

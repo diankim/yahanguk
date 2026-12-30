@@ -16,8 +16,9 @@ export function mountWhisper(button) {
   whLink();
   setTimeout(refresh, 2000);
   let hiddenAt = 0;
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); return; } if (Date.now() - hiddenAt > 60000) refresh(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); return; } if (Date.now() - hiddenAt > 60000) { clearTimeout(backT); backT = setTimeout(() => { if (!document.hidden) refresh(); }, 3000); } });
 }
+let backT = 0;
 
 let whOut = false, whBeat = 0, wbc = null;
 const isPopWin = () => document.body.classList.contains('pop-win');

@@ -105,7 +105,13 @@ export function mountNotifications(btn) {
   setInterval(() => { if (!document.hidden && (!notesLive || Date.now() - lastRead > 300000)) read(); }, 60000);
   window.addEventListener('yh-local-note', e => { if (e.detail) notePop(e.detail); });
 }
-async function loadNotes(first) {
+let notesFlight = null, notesAt = 0;
+function loadNotes(first) {
+  if (notesFlight) return notesFlight;
+  if (!first && Date.now() - notesAt < 2500) return Promise.resolve();
+  return (notesFlight = loadNotesNow(first).finally(() => { notesFlight = null; notesAt = Date.now(); }));
+}
+async function loadNotesNow(first) {
   try {
     const { data, error } = await db.from('world_notifications').select('*').is('read_at', null).order('created_at', { ascending: false }).limit(30);
     if (error) throw error;
