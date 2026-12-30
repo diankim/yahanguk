@@ -442,7 +442,7 @@ function field(s, roster, blocked) {
       </div>
       ${fishPanel(blocked, false)}
     </div>
-    <details class="panel fold fw-map" data-fold="field-map" ${foldOpen('field-map', false) ? 'open' : ''}><summary class="panel-head"><h2>${icon('map', 16)}${esc(s.region.region_name)} 답사 지도 · ${s.survey?.pct ?? 0}%</h2></summary>
+    <details class="panel fold fw-map" data-fold="field-map" ${foldOpen('field-map', false) ? 'open' : ''}><summary class="panel-head"><h2>${icon('map', 16)}${esc(s.region.region_name)} 답사 지도 · ${s.survey?.pct ?? 0}%</h2>${(s.meisho?.open || []).length ? `<span class="chip accent t-mz">${icon('spark', 11)}명소 열림 ${s.meisho.open.length}</span>` : ''}</summary>
       <div class="panel-body">${tree(s)}</div></details>
     <details class="panel fold fw-foes" data-fold="field-foes" ${foldOpen('field-foes', false) ? 'open' : ''}><summary class="panel-head"><h2>${icon('eye', 16)}${esc(FOCUS.panel)}</h2>${store.hud?.focus?.l > 0 ? `<span class="muted small fc-sum">${esc(FOCUS.left(store.hud.focus))}</span>` : ''}</summary>
       <div class="panel-body">${focusBox()}<h3 class="sub-h fc-foes">${icon('sword', 14)}<span>출몰 요괴</span></h3><ul class="foe-list">${(s.monsters || []).map(m => m.revealed === false
@@ -538,10 +538,12 @@ function tree(s) {
   const nodes = s.nodes || [], byParent = new Map();
   for (const n of nodes) { const k = n.parent_id || 'root'; (byParent.get(k) || byParent.set(k, []).get(k)).push(n); }
   const left = n => (n.paths_total - n.paths_found) + (n.spots_total - n.spots_found);
+  const mzOpen = new Map(); for (const x of s.meisho?.open || []) (mzOpen.get(x.node_id) || mzOpen.set(x.node_id, []).get(x.node_id)).push(x);
   const walk = pid => (byParent.get(pid) || []).map(n => {
     const missing = Math.max(0, n.paths_total - n.paths_found), done = !left(n);
-    return `<li><button class="${n.here ? 'here' : ''} ${done ? 'done' : ''}" data-move="${esc(n.node_id)}">
-        ${icon(done ? 'check' : n.here ? 'pin' : 'chevron', 13)}<span class="t-name">${esc(n.name)}${n.here ? '<em>지금 여기</em>' : ''}</span>
+    const mz = mzOpen.get(n.node_id);
+    return `<li><button class="${n.here ? 'here' : ''} ${done ? 'done' : ''} ${mz ? 'mz-on' : ''}" data-move="${esc(n.node_id)}"${mz ? ` title="${esc(mz.map(x => `${x.name} 열림 · ${fmt.time(x.close_at)}까지`).join(' / '))}"` : ''}>
+        ${icon(done ? 'check' : n.here ? 'pin' : 'chevron', 13)}<span class="t-name">${esc(n.name)}${n.here ? '<em>지금 여기</em>' : ''}${mz ? `<span class="chip accent t-mz">${icon('spark', 11)}명소 열림</span><span hidden data-mz-at="${new Date(mz[0].close_at).getTime()}" data-mz-open="1"></span>` : ''}</span>
         <small>${n.paths_total ? `길 ${n.paths_found}/${n.paths_total}` : '막다른 곳'}${n.spots_total ? ` · 채집터 ${n.spots_found}/${n.spots_total}` : ''}</small></button>
       ${byParent.has(n.node_id) || missing ? `<ul>${walk(n.node_id)}${Array.from({ length: missing }, () => `<li class="t-unknown">${icon('help', 13)}<span>찾지 못한 곳</span><small>${esc(n.name)}에서 탐색</small></li>`).join('')}</ul>` : ''}</li>`;
   }).join('');
