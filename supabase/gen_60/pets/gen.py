@@ -122,6 +122,9 @@ TRG_NEW = ("    if public.world_pet_skin_rules() -> 'ev_types' ? new.event_type 
            "      perform public.world_pet_skin_check(new.actor_id, 'ev');\n"
            "    end if;\n" + TRG_OLD)
 w(f"select pg_temp.yh_fix_all('public.world_pet_skin_prog(uuid,jsonb,jsonb)'::regprocedure, {T(PROG_OLD)}, {T(PROG_NEW)}, 1);")
+GATHER_OLD = "'node_id', s.node_id, 'line', line,"
+GATHER_NEW = "'node_id', s.node_id, 'region_id', rg.region_id, 'line', line,"
+w(f"select pg_temp.yh_fix_all('public.world_field_gather(uuid)'::regprocedure, {T(GATHER_OLD)}, {T(GATHER_NEW)}, 1);")
 w(f"select pg_temp.yh_fix_all('public.world_pet_skin_trg()'::regprocedure, {T(TRG_OLD)}, {T(TRG_NEW)}, 1);")
 w(f"""select pg_temp.yh_setjson('public.world_events_keep_rules()'::regprocedure, public.world_events_keep_rules()
   || jsonb_build_object('extra', (public.world_events_keep_rules() -> 'extra') || (select coalesce(jsonb_agg(r), '[]'::jsonb) from jsonb_array_elements({J(ev_rules)}) r

@@ -11,6 +11,7 @@ import data as D
 import data_60 as L
 
 J = lambda o: '$J$' + json.dumps(o, ensure_ascii=False, separators=(',', ':')) + '$J$::jsonb'
+T = lambda s: "'" + str(s).replace("'", "''") + "'"
 FX0 = {'er': 0, 'hp': 0, 'mn': 0, 'sp': 0, 'stam': 0, 'buffs': [], 'cures': []}
 FIELDS = {'cooking', 'sealing', 'smithing', 'artifice', 'carpentry', 'weaving', 'alchemy', 'leatherwork'}
 
@@ -94,18 +95,18 @@ on conflict (status_key) do update set status_name = excluded.status_name, descr
                          minimum_level=lv, use_fx=None if fx is None else dict(FX0, **fx)))
     keys = [v[0] for v in D.FURN.values()]
     fur = furniture(keys)
-    shop_furn = []
+    shop_furn, memento = [], []
     for iid, (hk, desc, price, trade, how) in D.FURN.items():
         f = fur.get(hk)
         if not f:
             err.append(f'가구 그림 없음(furniture.js): {hk}')
             continue
-        if how == 'stage5':
-            warn.append(f'5단계 기념 가구 {iid}: 사업별 기념품을 줄 엔진 자리(memento)가 없어 이번 SQL에 안 넣음')
-            continue
         tr = {'hk': hk, 'kind': f['layer'], 'cat': f['cat'], 'grade': f['grade'], 'w': f['W'], 'd': f['D'], 'top': f['top']}
-        rows.append(dict(item_id=iid, item_name=f['name'], category='furniture', tier=f['grade'], stack_size=1, reference_price=price, tradeable=trade, minimum_level=1,
+        rows.append(dict(item_id=iid, item_name=f['name'], category='furniture', tier=f['grade'], stack_size=1, reference_price=0 if how == 'stage5' else price, tradeable=trade, minimum_level=1,
                          description=f"별채 가구 · {f['cat']}. {desc} 별채에 놓으면 가방에서 빠지고, 거두면 곳간으로 갑니다.", equipment_traits=tr, use_fx=None))
+        if how == 'stage5':
+            memento.append(iid)
+            continue
         shop_furn.append(dict(item=iid, price=price))
     parts = json.load(open(os.path.join(ROOT, 'supabase', 'gen_avatar', 'parts.json')))
     for iid, (look, desc) in D.OUTFITS.items():
@@ -116,6 +117,14 @@ select x.item_id, x.item_name, x.category, x.tier, x.description, x.stack_size >
   from jsonb_to_recordset({J(rows)}) as x(item_id text, item_name text, category text, tier int, description text, tradeable boolean, reference_price bigint, stack_size int, equipment_traits jsonb, use_fx jsonb, minimum_level int)
 on conflict (item_id) do update set item_name = excluded.item_name, category = excluded.category, tier = excluded.tier, description = excluded.description, stackable = excluded.stackable,
   tradeable = excluded.tradeable, reference_price = excluded.reference_price, stack_size = excluded.stack_size, equipment_traits = excluded.equipment_traits, use_fx = excluded.use_fx, minimum_level = excluded.minimum_level;""")
+    hq = [iid for iid, nm, cat, tier, stack, price, trade, lv, desc, fx in D.ITEMS if fx is not None and iid in {r[0] for r in D.RECIPES}]
+    w(f"""insert into public.world_item_catalog(item_id, item_name, category, tier, description, stackable, required_stats, required_job, required_faction, minimum_level,
+  rarity, acquisition_difficulty, drop_rate_modifier, equipment_traits, crafting_specialization, tradeable, reference_price, stack_size, base_item_id, quality_grade, use_fx)
+select i.item_id || '_hq', i.item_name || ' (우수)', i.category, i.tier, i.description || ' ' || public.world_item_hq_note(i.item_id, i.category), i.stackable,
+  i.required_stats, i.required_job, i.required_faction, i.minimum_level, i.rarity, i.acquisition_difficulty, i.drop_rate_modifier, i.equipment_traits,
+  i.crafting_specialization, i.tradeable, ceil(coalesce(i.reference_price, 0) * 1.3), i.stack_size, i.item_id, 1, i.use_fx
+  from public.world_item_catalog i where i.item_id in (select jsonb_array_elements_text({J(hq)}))
+on conflict (item_id) do nothing;""")
     names = {i[0]: i[1] for i in D.ITEMS}
     rc = [dict(id=f'r_{o}', name=f'{names[o]} 만들기', out=o, n=n, ing=ing, field=f, lv=lv, diff=df, loc=D.PLACE, desc=f'{names[o]}을(를) 만든다.')
           for o, n, ing, f, lv, df in D.RECIPES]
@@ -134,6 +143,10 @@ select r.shop_id, x.item, x.price, 1, 1, 2 from jsonb_to_recordset({J(shop_furn)
 on conflict (shop_id, item_id) do update set base_price = excluded.base_price, daily_cap = excluded.daily_cap;""")
     p = D.PROJECT
     q = dict(kind=p['kind'], name=p['name'], hubs=p['hubs'], shop=p['shop'], domain=p['domain'], story=p['story'], route=p['route'], stages=[])
+    if len(memento) > 1:
+        err.append('5단계 기념 가구는 사업마다 하나')
+    if memento:
+        q['memento'] = memento[0]
     w(f"""do $d$
 declare j jsonb := public.world_project_rules(); q jsonb := {J(q)}; base jsonb; s jsonb; i int; id text; bad text[] := '{{}}'; sh text[]; ids text[] := '{{}}'; src jsonb; vv jsonb := '{{}}'::jsonb; st jsonb := {J(p['stages'])};
 begin
@@ -174,6 +187,16 @@ begin
   j := jsonb_set(j, '{{titles}}', (select to_jsonb(array(select distinct x from (select jsonb_array_elements_text(j -> 'titles') x union all select jsonb_array_elements_text({J([t[0] for t in D.TITLES])})) z order by 1))));
   execute format('create or replace function public.world_project_rules() returns jsonb language plpgsql immutable set search_path = '''' as %L', ' begin return (' || quote_literal(j::text) || '::jsonb); end ');
 end $d$;""")
+    MEM_OLD = "        insert into public.world_character_cosmetics(owner_id, cosmetic_key) values (x.owner_id, m ->> 'seal') on conflict do nothing;\n"
+    MEM_NEW = MEM_OLD + "        if p ? 'memento' then update public.world_storage set items = public.world_inv_add(items, p ->> 'memento', 1), updated_at = now() where owner_id = x.owner_id; end if;\n"
+    w(f"""do $m$
+declare d text := pg_get_functiondef('public.world_project_stage_up(text,uuid)'::regprocedure); o text := {T(MEM_OLD)}; n int;
+begin
+  if position({T("p ? 'memento'")} in d) > 0 then return; end if;
+  n := (length(d) - length(replace(d, o, ''))) / length(o);
+  if n <> 1 then raise exception 'world_project_stage_up 기념품 자리 % 번', n; end if;
+  execute replace(d, o, {T(MEM_NEW)});
+end $m$;""")
     w(f"""insert into public.world_projects(project_key, goal) values ({J(D.KEY)} #>> '{{}}', public.world_project_goal({J(D.KEY)} #>> '{{}}', 0)) on conflict (project_key) do nothing;""")
     tr = [dict(title_key=k, title_name=n, grade=g, bonus=b, rule=r, cond=c, hidden=h, description=c + '.', n=i) for i, (k, n, g, b, r, c, h) in enumerate(D.TITLES)]
     w(f"""insert into public.world_title_catalog(title_key, title_name, description, condition_text, bonus, hidden, rule, sort, category, grade, active)

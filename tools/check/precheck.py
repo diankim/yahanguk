@@ -13,11 +13,11 @@ ACCOUNT_TABLES = {
     'world_events', 'world_chat_messages', 'world_party_messages', 'world_circles', 'world_circle_invites',
     'world_gwiryeong_plants', 'world_case_state', 'world_party_loot_pool',
 }
-UNUSED_OK = {'pet_token', 'channel_timber', 'forge_tool_set', 'wood_bird_toy', 'wood_toy_pair', 'field_sickle'}
+UNUSED_OK = {'pet_token', 'channel_timber', 'forge_tool_set', 'wood_bird_toy', 'wood_toy_pair', 'field_sickle', 'ah_wheel_spoke'}
 HQ_SKIP = {'travel_ration'}
-GEAR_LV = [1, 5, 10, 15, 20, 32, 42, 47, 53]
+GEAR_LV = [1, 5, 10, 15, 20, 32, 42, 47, 53, 55, 60]
 GEAR_LV_OK = {'raid_norigae', 'raid_amulet', 'raid_mask', 'n5_lighthouse'}
-NOSRC_OK = {'pet_token', 'seal_shard', 'neol_drop'}
+NOSRC_OK = {'pet_token', 'seal_shard', 'neol_drop', 'pasu_shard'}
 HQ_OK_JS = {'QS_DEFAULT'}
 HQ_OK_FN = {'world_case_combine_regional'}
 BASE_KEYED = re.compile(r"\.output\s*===\s*([\w$.]+)|ingredients\??\.?\[([\w$.]+)\]|lore\.items\??\.?\[([\w$.]+)\]|l\.items\??\.?\[([\w$.]+)\]")

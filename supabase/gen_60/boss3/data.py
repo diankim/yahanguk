@@ -36,13 +36,15 @@ SPECIAL_ACTS = ['bell', 'high', 'side', 'echo']
 ITEMS = [
     dict(id='pasu_shard', name='파수꾼 부스러기', cat='material', tier=10, price=260, trade=True,
          desc='잠 못 드는 파수꾼이 세웠다 거둔 결이 부서져 남은 조각이다. 손바닥에 올리면 박자를 세듯 미세하게 떨린다.'),
-    dict(id='raid3_hat', name='파수꾼 결 관', cat='hat', tier=11, lv=60, price=0, trade=False,
+    dict(id='raid3_hat', name='파수꾼 결 관', cat='hat', tier=11, lv=60, price=13622, trade=False,
+         traits={'trait': '관모', 'crit_pct': 10.5, 'clue_bonus_pct': 37},
          desc='잠 못 드는 파수꾼의 결 조각을 엮어 만든 관이다. 쓰면 머릿속에서 옛 종소리가 박자를 짚어 준다.'),
-    dict(id='raid3_shoes', name='파수꾼 종 짚신', cat='shoes', tier=11, lv=60, price=0, trade=False,
+    dict(id='raid3_shoes', name='파수꾼 종 짚신', cat='shoes', tier=11, lv=60, price=13622, trade=False,
+         traits={'trait': '신', 'flee_pct': 31, 'evasion_pct': 15.5},
          desc='옛 종걸이의 끈을 꼬아 바닥에 댄 짚신이다. 걸을 때마다 발밑에서 아주 작은 종이 울린다.'),
 ]
 
-GEAR_RECIPE = {'place': 'dm_city', 'mats': {'pasu_shard': 12, 'set_waterlight_shard': 2}}
+GEAR_RECIPE = {'place': 'ah_mill', 'mats': {'pasu_shard': 12, 'still_water_shard': 2}}
 
 FURNITURE = [
     dict(id='hf_pasu_bell', name='파수꾼 종', source='raid_pasu_first', trade=False),

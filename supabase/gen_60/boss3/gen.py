@@ -215,6 +215,14 @@ select x.recipe_id, x.recipe_name, x.output_item, 1, x.ingredients, 1, (select r
                        ('raid3_shoes', '파수꾼 종 짚신 삼기', '옛 종걸이 끈과 파수꾼 부스러기로 종 짚신을 삼는다.', 'leatherwork')]])}) as x(recipe_id text, recipe_name text, output_item text, ingredients jsonb, description text, craft_field text)
 on conflict (recipe_id) do update set recipe_name = excluded.recipe_name, output_item = excluded.output_item, ingredients = excluded.ingredients, required_location = excluded.required_location,
   description = excluded.description, minimum_level = excluded.minimum_level, recipe_difficulty = excluded.recipe_difficulty, craft_field = excluded.craft_field;""")
+    hq = [i['id'] for i in P.ITEMS if i['cat'] in K.GEAR_CATS]
+    out.append(f"""insert into public.world_item_catalog(item_id, item_name, category, tier, description, stackable, required_stats, required_job, required_faction, minimum_level,
+  rarity, acquisition_difficulty, drop_rate_modifier, equipment_traits, crafting_specialization, tradeable, reference_price, stack_size, base_item_id, quality_grade, use_fx)
+select i.item_id || '_hq', i.item_name || ' (우수)', i.category, i.tier, i.description || ' ' || public.world_item_hq_note(i.item_id, i.category), i.stackable,
+  i.required_stats, i.required_job, i.required_faction, i.minimum_level, i.rarity, i.acquisition_difficulty, i.drop_rate_modifier, public.world_item_hq_traits(i.equipment_traits),
+  i.crafting_specialization, i.tradeable, ceil(coalesce(i.reference_price, 0) * 1.3), i.stack_size, i.item_id, 1, i.use_fx
+  from public.world_item_catalog i where i.item_id in (select jsonb_array_elements_text({J(hq)}))
+on conflict (item_id) do nothing;""")
     out.append(K.furn_sources_sql(P.FURNITURE))
     out.append(K.titles_sql(P.TITLES, '토벌', 421))
     out.append(K.cosmetics_sql(P.COSMETICS, P.TITLES, '토벌', 1795))

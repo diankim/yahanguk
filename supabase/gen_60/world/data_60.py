@@ -142,6 +142,9 @@ RM = 'root_moss'
 FS = 'forkwater_stone'
 SW = 'still_water_shard'
 DR = 'drained_silt'
+SC = 'stilled_shade_cane'
+HR = 'hanging_root'
+WT = 'wheel_spun_thread'
 JF = 'fd_hw_jackfruit'
 KT = 'fd_hw_kithul'
 BC = 'fd_hw_buffalo_curd'
@@ -163,17 +166,17 @@ SPOT_POOL = {
                     'supplies': [CHILI, 'travel_ration', TARO, CO, 'charcoal']},
     'rb_ashdyke': {'supplies': [DATE, 'travel_ration', SAF, AB, 'red_spice_pod'], 'spirit': ['spirit_dust', HW, AB, 'ward_fragment', 'seal_paper'],
                    'relics': ['seal_paper', AB, 'ward_fragment', 'spirit_dust', DATE]},
-    'gr_lowtown': {'herbs': ['herb', 'medicine_base', RC, POM, 'herbal_extract'], 'wood': ['wood', 'lumber', RC, WAL, 'herb'],
+    'gr_lowtown': {'herbs': ['herb', 'medicine_base', RC, POM, 'herbal_extract'], 'wood': ['wood', 'lumber', RC, WAL, 'herb', SC],
                    'supplies': [WAL, 'travel_ration', POM, RC, 'highland_barley']},
     'bu_scribe': {'relics': ['seal_paper', TS, 'ward_fragment', 'spirit_dust', RAI], 'spirit': ['spirit_dust', HW, TS, 'ward_fragment', 'seal_paper'],
                   'water': ['river_reed', TS, MEL, 'herbal_extract', RAI]},
     'ho_twinpalace': {'relics': ['seal_paper', TP, 'ward_fragment', 'spirit_dust', GLU], 'water': ['river_reed', TP, MAN, 'herbal_extract', GLU],
                       'wood': ['wood', 'lumber', TP, MAN, 'herb']},
-    'ah_root': {'wood': [RM, 'wood', 'lumber', JF, FS], 'water': ['river_reed', FS, RR, 'herbal_extract', RM], 'herbs': ['herb', RM, 'medicine_base', CN, 'herbal_extract']},
+    'ah_root': {'wood': [RM, 'wood', 'lumber', JF, FS, HR], 'water': ['river_reed', FS, RR, 'herbal_extract', RM, WT], 'herbs': ['herb', RM, 'medicine_base', CN, 'herbal_extract', KT]},
     'ah_mill': {'water': ['river_reed', RR, BC, 'herbal_extract', FS], 'supplies': [RR, 'travel_ration', BC, KT, JF]},
     'ah_mid': {'spirit': ['spirit_dust', HW, SW, 'ward_fragment', 'seal_paper'], 'ore': [SW, 'ore', 'raw_iron', FS, 'charcoal'],
                'relics': ['seal_paper', SW, 'ward_fragment', 'spirit_dust', CN]},
-    'ah_drain': {'water': ['river_reed', DR, BC, 'herbal_extract', RR], 'herbs': ['herb', DR, 'medicine_base', CN, 'herbal_extract'],
+    'ah_drain': {'water': ['river_reed', DR, BC, 'herbal_extract', RR, WT], 'herbs': ['herb', DR, 'medicine_base', CN, 'herbal_extract'],
                  'spirit': ['spirit_dust', HW, DR, 'ward_fragment', 'seal_paper']},
 }
 
@@ -275,6 +278,9 @@ ITEMS = [
     ('forkwater_stone', '갈래물 돌', 'material', 2, 50, 90, True, 59, '아홉 물길이 갈라지는 자리에서 닳은 돌이다. 결이 두 갈래로 나 있어 물에 넣으면 물살이 돌을 비켜 갈라진다.'),
     ('still_water_shard', '굳은 물빛 조각', 'material', 3, 50, 180, True, 60, '가운뎃물 굽이에서 유리처럼 굳은 물빛이 떨어져 나온 조각이다. 들여다보면 물결이 멈춘 채 갇혀 있다.'),
     ('drained_silt', '빠진 기운 앙금', 'material', 1, 50, 40, True, 60, '물빠짐 여울 바닥에 모래처럼 쌓이는 옅은 빛 앙금이다. 손에 쥐면 빛이 손금 사이로 천천히 빠져나간다.'),
+    ('stilled_shade_cane', '멈춘 그림자 대', 'material', 2, 50, 90, True, 57, '해 멈춘 아랫마을 처마 그늘에서 자란 대다. 그림자가 같은 자리에 머물러 마디가 한쪽으로만 굵어, 활 등이나 자루로 쓰면 휘지 않는다.'),
+    ('hanging_root', '늘어진 뿌리 줄기', 'material', 2, 50, 90, True, 59, '뿌리물 굽이 천장에서 늘어진 뿌리 줄기다. 물을 머금어 낭창하게 휘다가, 마르면 쇠처럼 단단해진다.'),
+    ('wheel_spun_thread', '물레 무명실', 'material', 2, 50, 90, True, 59, '물빠짐 여울과 뿌리물 굽이 물가 무명 덤불에서 거둔 솜을 물바퀴 물레로 자아 둔 실이다. 물에 젖어도 올이 풀리지 않는다.'),
     ('fd_hw_jackfruit', '잭프루트', 'material', 3, 50, 45, True, 59, '아홉물굽이 둑가에 열리는 커다란 열매다. 덜 익은 것은 고기처럼 졸이고, 익은 것은 노란 살을 떼어 단맛을 낸다.'),
     ('fd_hw_kithul', '키툴 야자 당밀', 'material', 3, 50, 45, True, 59, '키툴 야자 꽃대에서 받은 수액을 졸인 검은 당밀이다. 물레터 사람들은 응유에 이것을 끼얹어 먹는다.'),
     ('fd_hw_buffalo_curd', '물소 젖 응유', 'material', 3, 50, 45, True, 59, '물소 젖을 흙 단지에 굳힌 응유다. 단지째 서늘한 물가에 두면 며칠을 간다.'),

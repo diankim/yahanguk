@@ -224,7 +224,7 @@ end $d$;""")
 
     def spot_loot(rid, cat):
         pool = list(dict.fromkeys(D.POOL[rid][cat]))
-        combos = [c for n in (2, 3) for c in itertools.combinations(pool, n)]
+        combos = [c for n in (3, 4) for c in itertools.combinations(pool, n)]
         combos.sort(key=lambda c: hashlib.md5((rid + cat + '|'.join(c)).encode()).hexdigest())
         k = seq.get((rid, cat), 0)
         seq[(rid, cat)] = k + 1

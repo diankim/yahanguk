@@ -265,7 +265,7 @@ SPOT_SEQ = {}
 
 def spot_loot(rid, cat):
     pool = L.SPOT_POOL[rid][cat]
-    combos = [c for n in (2, 3, 4) for c in itertools.combinations(pool, n)]
+    combos = [c for n in (3, 4, 5) for c in itertools.combinations(pool, n)]
     combos.sort(key=lambda c: hashlib.md5((rid + cat + '|'.join(c)).encode()).hexdigest())
     k = SPOT_SEQ.get((rid, cat), 0)
     SPOT_SEQ[(rid, cat)] = k + 1

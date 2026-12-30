@@ -27,6 +27,7 @@ $P -d $DB -qc "drop function if exists public.yh_old_lines_for(jsonb,text,text,j
 for s in ${STEPS:-land lv60 ahop device jobs pets realm epi boss3 island isle_land isle_q}; do
   case $s in
     land) step land -1 -f $O/a_land60.sql ;;
+    gfix) step gather_fix -1 -f $O/gather_fix/a_gather_fix.sql ;;
     lv60) step lv60 -1 -f $O/lv60/a_lv60.sql ;;
     ahop) step ahop -1 -f $O/b_project_ahop.sql ;;
     jobs) step jobs -1 -f $O/jobs60/all_jobs60.sql ;;

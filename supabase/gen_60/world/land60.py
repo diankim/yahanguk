@@ -103,8 +103,8 @@ for rid, cats in L.SPOT_POOL.items():
     for c, pool in cats.items():
         if c not in D4.SPOT_NOUN:
             errors.append(f'채집터 갈래 모름: {rid} {c}')
-        if len(pool) != 5 or len(set(pool)) != 5:
-            errors.append(f'채집터 재료 다섯이 아님: {rid} {c}')
+        if len(pool) not in (5, 6) or len(set(pool)) != len(pool):
+            errors.append(f'채집터 재료가 다섯·여섯이 아님: {rid} {c}')
         for it in pool:
             used.add(it)
             if it not in items:
