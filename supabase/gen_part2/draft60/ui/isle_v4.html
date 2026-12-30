@@ -1,0 +1,91 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f4f3f1;--sf:#fff;--sf2:#efedea;--line:#d9d5cf;--tx:#1d1b19;--mu:#7a746c;--gold:#c08a2e;--ok:#3f9a6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Pretendard,'Noto Sans KR',system-ui,sans-serif;color:var(--tx);font-size:14px}
+.wrap{max-width:1000px;margin:0 auto;padding:14px;display:grid;grid-template-columns:1.35fr 1fr;gap:12px}.m .wrap{grid-template-columns:1fr;padding:10px}
+.cap{grid-column:1/-1;background:var(--tx);color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;display:flex;gap:10px;align-items:center}.cap small{font-weight:500;opacity:.7;margin-left:auto}
+.panel{background:var(--sf);border:1px solid var(--line);border-radius:12px;overflow:hidden}.full{grid-column:1/-1}
+.ph{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-weight:700}.ph small{margin-left:auto;color:var(--mu);font-weight:500}
+.pb{padding:10px 12px}svg{display:block;width:100%;height:auto}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11.5px;background:var(--sf2);font-weight:700}
+.row{display:flex;gap:8px;align-items:center}
+.hint{font-size:11.5px;color:var(--mu);margin:6px 0 0}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--mu);margin-top:6px}.lg span{display:inline-flex;align-items:center;gap:4px}.lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.wk{display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;margin:4px 0}.wk>b{font-size:11px;text-align:right;color:var(--mu)}
+.wk .cell{display:flex;gap:4px;flex-wrap:wrap;align-items:center;min-height:26px;border-radius:8px;padding:3px 6px;background:var(--sf2);border-left:5px solid var(--c)}
+.wk .cell.pt{background:#fff;outline:1.5px solid var(--c)}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;background:#fff;border:1px solid var(--line);display:inline-flex;gap:3px;align-items:center}
+.tag svg{width:13px;height:13px;display:inline-block}
+.zb{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:150px;margin-top:6px}
+.zb div{border-radius:5px 5px 0 0;position:relative;background:var(--c)}.zb div span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:10.5px;font-weight:800}
+.zl{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;font-size:10px;text-align:center;color:var(--mu);margin-top:3px}
+.stack{display:flex;height:22px;border-radius:7px;overflow:hidden;margin:4px 0;border:1px solid var(--line)}.stack i{display:grid;place-items:center;font-size:10.5px;font-weight:800;color:#fff;font-style:normal}
+.tw{display:flex;flex-direction:column-reverse;gap:4px}.fl{border:2px solid var(--c);border-radius:10px;padding:7px 9px;display:flex;align-items:center;gap:8px;background:#fff}.fl.lock{border-style:dashed;opacity:.55}
+.fl .n{width:28px;height:28px;border-radius:8px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.cal{display:grid;grid-template-columns:repeat(14,1fr);gap:2px}.cal div{height:26px;border-radius:5px;background:var(--sf2);position:relative}.cal div i{position:absolute;left:2px;right:2px;border-radius:3px}
+</style></head><body><div id="app"></div><script>
+const Q=new URLSearchParams(location.search),F=+Q.get('f')||1,M=Q.get('m')==='1';if(M)document.body.classList.add('m');
+const C={t:'#5f8fa0',f:'#8e9aa4',h:'#d8612e',x:'#6c5a8e'};
+const blob=(cx,cy,rx,ry,fill,st,seed=1)=>{let d='';for(let i=0;i<=16;i++){const a=i/16*Math.PI*2,k=1+.11*Math.sin(a*3+seed)+.06*Math.cos(a*5+seed*2);d+=(i?'L':'M')+(cx+rx*k*Math.cos(a)).toFixed(1)+','+(cy+ry*k*Math.sin(a)).toFixed(1);}return `<path d="${d}Z" fill="${fill}" stroke="${st}" stroke-width="2.5"/>`;};
+const zone=(x,y,c,n,lbl,lock,dy=19,an='middle',dx=0)=>`<g><circle opacity="${lock?.5:1}" cx="${x}" cy="${y}" r="10" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${n}</text><text x="${x+dx}" y="${y+dy}" text-anchor="${an}" font-size="10.5" font-weight="700" fill="#33302c" paint-order="stroke" stroke="#fff" stroke-width="3">${lbl}</text>${lock?`<path d="M${x+7},${y-12} h8 v7 h-8z M${x+8.5},${y-12} v-3 a2.5 2.5 0 0 1 5 0 v3" fill="#fff" stroke="#555" stroke-width="1.3"/>`:''}</g>`;
+const safe=(x,y,lbl,dy=-12)=>`<g><rect x="${x-6}" y="${y-6}" width="12" height="12" transform="rotate(45 ${x} ${y})" fill="#3f9a6b" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+dy}" text-anchor="middle" font-size="10" font-weight="700" fill="#2f6b4c">${lbl}</text></g>`;
+const route=(a,b,dash,col='#7a8f98')=>`<path d="M${a[0]},${a[1]} Q${(a[0]+b[0])/2},${(a[1]+b[1])/2-26} ${b[0]},${b[1]}" fill="none" stroke="${col}" stroke-width="2.5" stroke-dasharray="${dash?'6 6':'0'}"/>`;
+function mapSvg(){
+ let s=`<svg viewBox="0 0 640 480"><rect width="640" height="480" rx="10" fill="#cfe0e6"/>`;
+ for(let i=0;i<7;i++)s+=`<path d="M${20+i*90},${452-i*5} q15 -8 30 0 t30 0" fill="none" stroke="#a9c6d0" stroke-width="2"/>`;
+ s+=`<path d="M0,0 H100 Q72,150 110,260 Q80,370 110,480 H0Z" fill="#e7e1d4" stroke="#b9ae98" stroke-width="2.5"/><text x="16" y="36" font-size="13" font-weight="800" fill="#6d6250">본토</text>`;
+ s+=`<path d="M640,0 H552 Q580,130 540,250 Q570,370 532,480 H640Z" fill="#e3ead8" stroke="#a7b593" stroke-width="2.5"/><text x="570" y="36" font-size="13" font-weight="800" fill="#5b6a48">건넛누리</text>`;
+ s+=`<circle cx="92" cy="318" r="6" fill="#999"/><text x="92" y="338" text-anchor="middle" font-size="10.5" font-weight="700">구등대 군도</text><circle cx="556" cy="340" r="6" fill="#999"/><text x="556" y="360" text-anchor="middle" font-size="10.5" font-weight="700">파도너울성</text>`;
+ s+=blob(222,322,70,46,'#e9e4d6','#8f8670',1)+blob(368,338,62,44,'#e3eee9','#7fa093',2)+`<path d="M276,322 Q296,352 316,334" stroke="#b9a98a" stroke-width="13" fill="none" opacity=".55"/>`;
+ s+=safe(170,300,'물참 나루')+safe(392,312,'갯마당 나루');
+ s+=zone(214,336,C.t,'①','솔둔덕')+zone(292,346,C.t,'②','잇갯벌',false,22)+zone(352,362,C.t,'③','산호그늘')+zone(300,292,C.t,'④','짝봉우리',false,-14);
+ s+=`<g transform="translate(300,270)"><rect x="-8" y="-30" width="16" height="30" fill="#5f8fa0"/><rect x="-7" y="-46" width="14" height="16" fill="#8e9aa4"/><rect x="-6" y="-60" width="12" height="14" fill="#d8612e"/><rect x="-6" y="-46" width="12" height="16" fill="none" stroke="#444" stroke-dasharray="3 2"/><circle cx="0" cy="-66" r="4.5" fill="#f2c14e"/></g>`;
+ s+=`<text x="296" y="408" text-anchor="middle" font-size="13.5" font-weight="800" fill="${C.t}">쌍둥이섬 · 숙련 1~13</text>`;
+ s+=blob(300,126,98,52,'#e6eaee','#8e9aa4',3);for(let i=0;i<5;i++)s+=`<ellipse cx="${246+i*28}" cy="${104+(i%2)*30}" rx="30" ry="8" fill="#fff" opacity=".55"/>`;
+ s+=safe(200,152,'뱃고동 나루',22)+zone(250,116,C.f,'⑤','이슬 솔숲',true,4,'end',-14)+zone(320,96,C.f,'⑥','헤매는 모래톱',true,-15)+zone(372,122,C.f,'⑦','메아리 굴',true,4,'start',15)+zone(300,150,C.f,'⑧','해무 마루',true,24);
+ s+=`<text x="300" y="44" text-anchor="middle" font-size="13.5" font-weight="800" fill="#5e6b75">해무섬 · 숙련 13~22 · 6.0.4</text>`;
+ s+=blob(492,196,70,60,'#efe0d6','#b0623a',4)+`<path d="M470,186 L490,146 L510,186Z" fill="#7a4a35"/><path d="M486,148 q4 -14 -2 -24" stroke="#cfc4bb" stroke-width="3" fill="none"/>`;
+ s+=safe(430,226,'따순물 포구',22)+zone(536,212,C.h,'⑨','검은 모래 기슭',true,24)+zone(486,236,C.h,'⑩','돌물 고랑',true,22)+zone(452,170,C.h,'⑪','유황 샘터',true,4,'end',-15)+zone(526,160,C.h,'⑫','들끓는 마루',true,-15);
+ s+=`<text x="492" y="282" text-anchor="middle" font-size="13.5" font-weight="800" fill="${C.h}">솟을섬 · 숙련 22~30 · 6.0.8</text>`;
+ s+=route([98,318],[166,302])+route([398,314],[550,338])+route([170,292],[200,160],true)+route([208,154],[424,226],true)+route([398,306],[430,234],true,'#b07a5a');
+ return s+'</svg>';
+}
+const SCHED=[
+ ['W0','6.0','t',['쌍둥이 ①②','섬 일 넷','소동 둘(무리·모으기)','섬 무기 1']],
+ ['W1','','t',['③ 산호그늘','소동 둘(큰 하나·지키기)']],
+ ['W2','6.0.2','t',['④ 짝봉우리','소동(쫓기·큰 하나)','짝 잃은 섬지기','무기 2~3']],
+ ['W3','','t',['짝탑 1층','사리 문','교환 1차']],
+ ['W4','6.0.4','f',['해무 ⑤⑥','물길 판','등지기','따라잡기(쌍둥이)']],
+ ['W5','','f',['⑦ 메아리 굴','길 찾기 소동','쫓기']],
+ ['W6','6.0.6','f',['⑧ 해무 마루','안개지기','짝탑 2층','짙은 해무 문']],
+ ['W7','','f',['해무 이야기 끝','교환 2차','무기 4']],
+ ['W8','6.0.8','h',['솟을 ⑨⑩','새김돌','돌쟁이','따라잡기(해무)']],
+ ['W9','','h',['⑪ 유황 샘터','돌물 피하기','지키기']],
+ ['W10','6.0.10','h',['⑫ 들끓는 마루','돌물지기','짝탑 3층 · 세 물머리','들끓음 문']],
+ ['W11','','h',['교환 3차','무기 5~6','섬 칭호·이름 색']],
+];
+function f1(){return `<div class="cap">섬 셋 · 지역 넷씩 — 지도 탭 「물참 열도」<small>시안 · 숫자·이름 가안</small></div>
+<div class="panel"><div class="ph">물참 열도 <small>① ~ ⑫ = 구역(사냥 땅)</small></div><div class="pb">${mapSvg()}
+<div class="lg"><span><i style="background:#3f9a6b;transform:rotate(45deg)"></i>나루(빈약한 안전지대)</span><span><i style="background:${C.t}"></i>쌍둥이섬</span><span><i style="background:${C.f}"></i>해무섬</span><span><i style="background:${C.h}"></i>솟을섬</span><span>자물쇠 = 날짜 전</span><span>- - 섬 뱃길</span></div></div></div>
+<div class="panel"><div class="ph">짝탑 — 한 판, 섬마다 층 하나 <small>짝봉우리 위</small></div><div class="pb"><div class="tw">
+${[['1',C.t,'갯벌 층 · 짝 잃은 밤','W3 · 사리 썰물',0],['2',C.f,'안개 층 · 길 지운 밤','W6 · + 짙은 해무',1],['3',C.h,'불 층 · 세 물머리','W10 · + 들끓음 가득',1]].map(([n,c,t,d,l])=>`<div class="fl ${l?'lock':''}" style="--c:${c}"><div class="n">${n}</div><div style="flex:1"><b style="font-size:12.5px">${t}</b><div class="hint" style="margin:2px 0 0">${d}</div></div>${l?'':`<span class="chip" style="border-color:${c}">지금 1층까지</span>`}</div>`).join('')}
+</div>
+<div class="ph" style="border:0;padding:12px 0 4px">문 열리는 때 <small>2주 예시</small></div>
+<div class="cal">${Array.from({length:14},(_,i)=>{let s='';if(i===2||i===3)s+=`<i style="background:${C.t};top:3px;height:6px"></i>`;if(i%3!==1)s+=`<i style="background:${C.f};top:11px;height:6px;opacity:.6"></i>`;if(i===6||i===11)s+=`<i style="background:${C.h};top:19px;height:5px;opacity:.6"></i>`;return `<div>${s}</div>`}).join('')}</div>
+<div class="lg"><span><i style="background:${C.t}"></i>사리 썰물</span><span><i style="background:${C.f};opacity:.6"></i>짙은 해무(2층 뒤)</span><span><i style="background:${C.h};opacity:.6"></i>들끓음 가득(3층 뒤)</span></div>
+<p class="hint">셋 중 하나라도 열리면 들어감 — 섬이 늘수록 문 열리는 날이 늘어남</p></div></div>`;}
+const HRS=[2.9,3.4,4.5,5.9,4.0,4.6,5.0,6.5,4.5,5.0,5.5,6.0];
+const TOK=[7,7.5,8,9,9.5,10,10.5,11.5,12,12.5,13,14];
+function f2(){const mx=8;const col=i=>i<4?C.t:i<8?C.f:C.h;
+return `<div class="cap">시간표 — 숙련 약 60시간 · 다 모으기 약 90시간<small>손계산 가안 · 시뮬 뒤 다시</small></div>
+<div class="panel"><div class="ph">구역마다 숙련 시간 <small>막대 위 = 시간, 아래 = 한 시간 짝 패</small></div><div class="pb">
+<div class="zb">${HRS.map((h,i)=>`<div style="--c:${col(i)};height:${h/mx*100}%"><span>${h}</span></div>`).join('')}</div>
+<div class="zl">${HRS.map((_,i)=>`<div><b style="color:${col(i)}">${'①②③④⑤⑥⑦⑧⑨⑩⑪⑫'[i]}</b><br>${TOK[i]}</div>`).join('')}</div>
+<div style="margin-top:12px;font-size:12px;font-weight:700">90시간은 어디에</div>
+<div class="stack"><i style="background:${C.t};width:19%">쌍둥이 17</i><i style="background:${C.f};width:22%">해무 20</i><i style="background:${C.h};width:24%">솟을 21</i><i style="background:#c08a2e;width:9%">섬 일</i><i style="background:#7a6a55;width:9%">무기</i><i style="background:#6c5a8e;width:7%">${M?"판":"판·새김"}</i><i style="background:#3f9a6b;width:10%">교환</i></div>
+<p class="hint">하루 1~1.5시간 → 9~12주 · 섬이 열리는 간격 4주 ≈ 한 섬 30시간</p></div></div>
+<div class="panel"><div class="ph">주마다 여는 것 <small>테 두른 칸 = 패치</small></div><div class="pb">
+${SCHED.map(([w,v,t,xs])=>`<div class="wk"><b>${w}${v?`<br><span style="color:${C[t]}">${v}</span>`:''}</b><div class="cell ${v?'pt':''}" style="--c:${C[t]}">${xs.map(x=>`<span class="tag">${x}</span>`).join('')}</div></div>`).join('')}
+<p class="hint">패치 사이 주는 규칙 표 open_at 날짜로 엶(배포 없음) — 빈 주 없음</p></div></div>`;}
+document.getElementById('app').innerHTML=`<div class="wrap">${F===2?f2():f1()}</div>`;
+</script></body></html>
