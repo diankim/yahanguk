@@ -67,9 +67,17 @@ export function stopSessionGuard() {
   mounted = null; blive = false; clearInterval(timer); timer = null;
   if (bchannel) { try { db.removeChannel(bchannel); } catch {} bchannel = null; }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && mounted) check(); });
-window.addEventListener('focus', () => { if (mounted) check(); });
-window.addEventListener('pageshow', () => { if (mounted) check(); });
+let hiddenAt = document.hidden ? Date.now() : 0;
+const backCheck = () => {
+  if (!mounted) return;
+  const away = hiddenAt ? Date.now() - hiddenAt : 0;
+  if (!document.hidden) hiddenAt = 0;
+  if (blive && away < 300000) return;
+  check();
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!hiddenAt) hiddenAt = Date.now(); } else backCheck(); });
+window.addEventListener('focus', backCheck);
+window.addEventListener('pageshow', e => { if (e.persisted) hiddenAt = hiddenAt || 1; backCheck(); });
 window.addEventListener('yh-auth-lost', () => { if (mounted) check(true); });
 
 export async function logout(note = '') {
