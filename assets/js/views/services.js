@@ -130,7 +130,7 @@ function tradePane(box, s, { kind, sell, prices = [], equipment = {}, catalog = 
     window.dispatchEvent(new CustomEvent('yh-sfx', { detail: 'trade' }));
     btn.dataset.busy = '';
     await loadCharacter().catch(() => {});
-    emit('changed', { name: m === 'buy' ? 'world_shop_buy' : 'world_shop_sell' });
+    emit('changed', { name: m === 'buy' ? 'world_shop_buy' : 'world_shop_sell', args: { p_items: Object.fromEntries(items) } });
   };
   foot();
   bindInfo(box);

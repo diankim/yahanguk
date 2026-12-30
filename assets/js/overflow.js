@@ -39,7 +39,7 @@ async function draw(body) {
   const all = $('[data-drop-all]', body);
   all.onclick = async () => {
     if (!await ask(`보따리에 남은 ${items.length}가지를 모두 버릴까요? 되찾을 수 없습니다.`, { title: '모두 버리기', ok: '모두 버리기', danger: true })) return;
-    await guard(all, async () => { for (const i of items) await rpc('world_overflow_discard', { p_item: i.item_id, p_qty: null }); emit('changed', { name: 'world_overflow_discard' }); return { content: '보따리를 비웠습니다.' }; });
+    await guard(all, async () => { for (const i of items) await rpc('world_overflow_discard', { p_item: i.item_id, p_qty: null }); emit('changed', { name: 'world_overflow_discard', args: { p_items: items.map(i => i.item_id) } }); return { content: '보따리를 비웠습니다.' }; });
     draw(body);
   };
 }

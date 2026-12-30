@@ -115,7 +115,24 @@ function fishLocal(name, d) {
   seed('world_fish_spot', { ...f, grounds, recent, ready_at: d.ready_at || f.ready_at });
   return true;
 }
-on('changed', ({ name = '', data, field } = {}) => {
+function giveIds(args) {
+  if (!args || typeof args !== 'object') return null;
+  const out = []; let seen = false;
+  for (const k of ['p_item_id', 'p_item', 'p_items', 'p_give']) {
+    const v = args[k]; if (v == null) continue; seen = true;
+    if (typeof v === 'string') out.push(v);
+    else if (Array.isArray(v)) for (const x of v) { const id = typeof x === 'string' ? x : x?.id ?? x?.item_id ?? x?.item; if (id) out.push(String(id)); }
+    else if (typeof v === 'object') out.push(...Object.keys(v));
+  }
+  return seen ? out : null;
+}
+function enhTouched(name, args) {
+  if (hit('enhAlways', name)) return true;
+  if (hit('enhRecv', name) || !enhMap) return false;
+  const ids = giveIds(args);
+  return !ids || ids.some(id => enhMap[id]);
+}
+on('changed', ({ name = '', data, field, args } = {}) => {
   if (field === false && !hit('invQuiet', name)) invalidate('world_field_snapshot');
   const sig = invSigOf(store.character), moved = sig !== invSig; invSig = sig;
   if (!hit('invQuiet', name) && (moved || hit('invAlways', name)) && Date.now() - invFreshAt > 1500) invalidate('world_inventory_snapshot');
@@ -125,7 +142,7 @@ on('changed', ({ name = '', data, field } = {}) => {
   if (hit('storage', name) && !(hit('storageIfUsed', name) && !Object.keys(data?.from_storage || {}).length)) invalidate('world_storage_snapshot');
   if (!hit('invQuiet', name)) for (const k of ['world_shop_snapshot', 'world_smithy_snapshot', 'world_enhance_quote', 'world_repair_quote']) invalidate(k);
   if (hit('dismantle', name)) invalidate('world_dismantle_info');
-  if (hit('enh', name)) enhAt = 0;
+  if (hit('enh', name) && enhTouched(name, args)) enhAt = 0;
   if (hit('mounts', name)) invalidate('world_mount_snapshot');
   if (hit('gearSets', name)) invalidate('world_gear_set_list');
   if (hit('owned', name)) { invalidate('world_pet_snapshot'); forgetHome(); }

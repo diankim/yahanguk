@@ -25,6 +25,8 @@ export const CHANGES = {
   storage: /craft_(item|batch)|storage|mount_acquire|travel|garden_act|trade_ship_part|enhance|outfit_design_weave|furn_weave|housing_expand|housing_move|project_give|regular_give|kin_gift|beast_act|village_give|village_act/,
   storageIfUsed: /mount_acquire$|pet_masil_take$|garden_act$|trade_ship_part$|craft_(item|batch)$|outfit_design_weave$|furn_weave$|housing_expand$|housing_move$|ultimate_buy$|project_give$|regular_give$|village_give$|village_act$/,
   enh: /enhance|dismantle|sell|discard|downgrade|market|trade|letter|ucomm/,
+  enhAlways: /enhance|dismantle/,
+  enhRecv: /letter_(claim|mark)|offer_(buy|cancel)|direct_cancel|board_respond|trade_buy$/,
   dismantle: /dismantle|skill|craft|level|reset_identity|regular_give/,
   avatar: /avatar|outfit|wardrobe|reset_identity|furn_|realm_bond_buy/,
   owned: /snowfest_hang|housing_|cabin_save|lantern_catch|realm_bond_buy|portrait_take|furn_weave|pet_|ultimate_buy|mentor_shop|faction_vault|reset_identity|wardrobe|beast_act/,
