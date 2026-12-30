@@ -637,7 +637,7 @@ function drawList(filter, q) {
 
 async function drawTravel(body) {
   const [status, mounts, ride, looks] = await Promise.all([
-    load('world_travel_status'), load('world_mount_snapshot', undefined, { maxAge: 600000 }), load('world_travel_party_snapshot').catch(() => null), loadMountLooks(),
+    load('world_travel_status', undefined, { maxAge: 15000 }), load('world_mount_snapshot', undefined, { maxAge: 600000 }), load('world_travel_party_snapshot').catch(() => null), loadMountLooks(),
   ]);
   const c = store.character, me = c.owner_id;
   const incoming = (ride?.requests || []).filter(r => r.passenger_id === me && r.status === 'pending');
