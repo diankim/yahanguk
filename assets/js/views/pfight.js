@@ -1,4 +1,4 @@
-import { rpc, esc, icon, fmt, $, $$, toast, store, spOf, myWeaponStyle } from '../core.js';
+import { rpc, emit, esc, icon, fmt, $, $$, toast, store, spOf, myWeaponStyle } from '../core.js';
 import { loading, errorBox, chip } from './common.js';
 import { byRole, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, itemSectionsHtml, itemTray, resultBox, settleFight, tickUntil, serverClock,
   mobileLog, newestFirst, keepLogScroll, logRow, jobName, fightCol, logBox, fitFight, unfitFight, drawLater } from './fightui.js';
@@ -47,10 +47,11 @@ async function refresh() {
   if (!el) return;
   clearTimeout(timer);
   try {
-    const prev = snap?.status, prevRound = snap?.round, prevTurn = snap?.turn_id, before = snap ? fxOf(snap) : null, logN = snap?.log?.length || 0;
+    const prev = snap?.status, prevRound = snap?.round, prevTurn = snap?.turn_id, before = snap ? fxOf(snap) : null, logN = snap?.log?.length || 0, meOut = myOut();
     snap = await rpc('world_pfight_snapshot', { p_fight: fid });
     clock.sync(snap);
-    if ((prev && prev !== snap.status && ended()) || (prevRound && prevRound !== snap.round) || (prevTurn && prevTurn !== snap.turn_id)) await settle();
+    if (prev && prev !== snap.status && ended()) await settle();
+    else if ((prevRound && prevRound !== snap.round) || (prevTurn && prevTurn !== snap.turn_id)) await patchMe(meOut);
     draw(); plan();
     inkAfter(before, logN);
   } catch (e) { if (el) el.innerHTML = errorBox(e.message); }
@@ -64,6 +65,17 @@ function inkAfter(before, logN, act) {
 }
 const fxOf = s => s && { boss: s.hp, mem: Object.fromEntries((s.members || []).map(m => [m.id, { hp: m.health, sp: m.sp, dmg: m.dmg, heal: m.heal, out: !!m.out }])) };
 const settle = () => settleFight('world_pfight_act');
+const myRow = () => (snap?.members || []).find(m => m.id === store.character?.owner_id);
+const myOut = () => myRow()?.out || null;
+function patchMe(outBefore) {
+  const c = store.character, m = myRow();
+  if (!c || !m || (m.out || null) !== outBefore) return settle();
+  const next = { health: m.health, mental: m.mental, spiritual_power: m.sp };
+  if (Object.entries(next).some(([k, v]) => v == null || !Number.isFinite(Number(v)))) return settle();
+  if (Object.entries(next).every(([k, v]) => c[k] === v)) return Promise.resolve();
+  Object.assign(c, next); store.charAt = Date.now(); emit('character', c);
+  return Promise.resolve();
+}
 
 function rtWatch(off) {
   const id = !off && el && fid && snap && !ended() ? fid : null;
@@ -272,10 +284,11 @@ async function run(btn, fn) {
   if (sending) { queued = () => run(btn, fn); return; }
   sending = true; btn.disabled = true;
   try {
-    const prev = snap?.status, prevRound = snap?.round, prevTurn = snap?.turn_id, before = snap ? fxOf(snap) : null, logN = snap?.log?.length || 0;
+    const prev = snap?.status, prevRound = snap?.round, prevTurn = snap?.turn_id, before = snap ? fxOf(snap) : null, logN = snap?.log?.length || 0, meOut = myOut();
     const out = await fn();
     if (out) { snap = out; clock.sync(out); }
-    if ((ended() && prev !== snap.status) || prevRound !== snap.round || prevTurn !== snap.turn_id || btn.id === 'pf-join') await settle();
+    if ((ended() && prev !== snap.status) || btn.id === 'pf-join' || btn.dataset?.use || btn.dataset?.pf === 'item') await settle();
+    else if (prevRound !== snap.round || prevTurn !== snap.turn_id) await patchMe(meOut);
     draw(); plan();
     if (out) inkAfter(before, logN, btn.dataset?.use ? 'item' : btn.dataset?.pf);
   } catch (e) { toast(e.message || String(e), 'error'); btn.disabled = false; }
