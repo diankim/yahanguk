@@ -1,334 +1,404 @@
 const Q = {
-  wood: '#8a5e3a', woodD: '#5a3a22', woodL: '#b08458', teak: '#7a4a2a', teakD: '#4e2e18', rattan: '#c49a5c', rattanD: '#9a7440', rattanL: '#dcb878',
-  teal: '#2f8a86', tealD: '#1f5e5c', tealL: '#6ab8b0', lime: '#ece6d8', limeD: '#cfc6b2', saffron: '#d98a2b', saffD: '#a8641c', earth: '#a5492f', earthD: '#7a3420',
-  brass: '#c49a4a', brassD: '#8e6c2c', brassL: '#e2c070', pearl: '#ebe5da', shell: '#d8c6ac', shellD: '#b4a088', coral: '#eee3d2', coralP: '#e2a598',
-  lotus: '#e3a1a8', lotusD: '#c27a84', leaf: '#4f7a3a', leafD: '#365a26', leafL: '#7aa456', palm: '#6f8a3c', ink: '#2a2a2e', paper: '#f1e8d4', paper2: '#e2d6bb',
-  water: '#3d7f9c', waterL: '#7fc0d6', still: '#9fe0e0', stillD: '#5fb0b4', stone: '#8c8f86', stoneD: '#62655e', stoneL: '#b4b6ac', ash: '#7a7470',
-  cloth: '#c84a3a', clothD: '#8e2e24', indigo: '#33467a', indigoL: '#5a70a8', cream: '#efe2c4', flame: '#ffd27a', flameW: '#fff0c0', ember: '#e8702a',
-  kithul: '#3a2a1e', curd: '#f2ecd8', clay: '#a8704a', clayD: '#7a4c30', moss: '#6f8a5a', black: '#24242a', silk: '#7a3a5a', silkL: '#a8587e',
+  oak: '#c49a6c', oakL: '#d6b388', oakD: '#9a7450', wal: '#6e4a32', walL: '#86603f', walD: '#4e3424', teak: '#8a5a3a', teakL: '#a6714c',
+  rat: '#c8a26a', ratL: '#dcbd86', ratD: '#a07c4c', lin: '#e6ddcc', linL: '#f2ece0', linD: '#cbbfa9', oat: '#d4c3a3', oatD: '#b8a684',
+  sage: '#93a48e', sageL: '#adbca8', sageD: '#72836e', terra: '#b8735a', terraL: '#cc8c72', terraD: '#8e5442', clay: '#c9a080', clayL: '#dcb898',
+  iron: '#2f2e2e', ironL: '#4a4846', brass: '#b89a68', brassL: '#d4bb88', brassD: '#8c7350', ivory: '#eee8dc', ivoryD: '#d6cebf', glaze: '#9aa8a4', glazeD: '#768682',
+  trav: '#d6c8ac', travL: '#e4d8c0', travD: '#b8a98c', leaf: '#5e7a4a', leafL: '#7f9c60', leafD: '#435a35', olive: '#7d8a5c', oliveL: '#9aa678',
+  dry: '#c9ad7e', pampas: '#e6d9bc', pampasD: '#cdbd9a', ind: '#5f6b7e', indL: '#7e899b', indD: '#47515f', must: '#c4a050', rust: '#a8603e', wine: '#8a5252', wineL: '#a46a68',
+  char: '#3c3a3a', charL: '#545150', paper: '#f2e6c8', glow: '#fff1cc', flame: '#ffd27a', flameW: '#fff4d0', book1: '#8a5252', book2: '#5f6b7e', book3: '#c4a050', book4: '#72836e', book5: '#d8cfbf',
+  water: '#6e9aa6', waterL: '#a6c8cc', moss: '#7a8a56',
 };
-const legs4 = (x0, y0, x1, y1, h, c, s = .07, z = 0) => [
+const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const tone = (c, k) => '#' + hx(c).map(v => Math.max(0, Math.min(255, Math.round(k > 1 ? v + (255 - v) * (k - 1) : v * k))).toString(16).padStart(2, '0')).join('');
+const legs4 = (x0, y0, x1, y1, h, c, s = .06, z = 0) => [
   { x: x0, y: y0, w: s, d: s, h, z, c }, { x: x1, y: y0, w: s, d: s, h, z, c }, { x: x0, y: y1, w: s, d: s, h, z, c }, { x: x1, y: y1, w: s, d: s, h, z, c }];
-const flame = (x, y, z, s = 1) => [{ x: x - .03 * s, y: y - .03 * s, w: .06 * s, d: .06 * s, h: .08 * s, z, c: Q.flame }, { x: x - .015 * s, y: y - .015 * s, w: .03 * s, d: .03 * s, h: .06 * s, z: z + .04 * s, c: Q.flameW }];
-const pot = (x, y, z, rx, c, rim) => [{ t: 'ell', x, y, z: z + .12, rx, ry: rx * .8, c }, { t: 'ell', x, y, z: z + .2, rx: rx * .7, ry: rx * .3, c: rim || c }];
-const stripes = (x, y, w, d, z, n, cs, h = .01) => Array.from({ length: n }, (_, i) => ({ x: x + i * w / n, y, w: w / n, d, h, z, c: cs[i % cs.length] }));
-const leafy = (x, y, z, r, cs) => [{ t: 'ell', x, y, z, rx: r, ry: r * .8, c: cs[0] }, { t: 'ell', x: x - .08, y: y + .06, z: z + .08, rx: r * .7, ry: r * .6, c: cs[1] }, { t: 'ell', x: x + .06, y: y - .05, z: z + .16, rx: r * .55, ry: r * .45, c: cs[2] || cs[0] }];
-
+const at = (pr, z) => { for (let i = 1; i < pr.length; i++) if (z <= pr[i][0] + 1e-9) { const [z0, r0] = pr[i - 1], [z1, r1] = pr[i]; return r0 + (r1 - r0) * (z1 > z0 ? (z - z0) / (z1 - z0) : 1); } return pr[pr.length - 1][1]; };
+const lathe = (x, y, z0, pr, c, o = {}) => {
+  const out = [], st = o.step || .05, top = pr[pr.length - 1][0], sq = o.sq || .5, dk = tone(c, .72), lt = tone(c, 1.12);
+  for (let z = pr[0][0]; z <= top + 1e-9; z += st) {
+    const r = Math.round(at(pr, z) * 2) / 2; if (r <= .3) continue; const sh = Math.max(1, Math.round(r * .3)) / 32, hs = Math.round(r * .45) / 32;
+    out.push({ t: 'ell', x, y, z: z0 + z, rx: r, ry: r * sq, c: dk, flat: 1 });
+    out.push({ t: 'ell', x: x - sh, y: y + sh, z: z0 + z, rx: r - sh * 32, ry: r * sq, c, flat: 1 });
+    if (o.hi && r > 3) out.push({ t: 'ell', x: x - hs, y: y + hs, z: z0 + z, rx: Math.max(1, Math.round(r * .2)), ry: r * sq * .6, c: lt, flat: 1 });
+  }
+  const rt = at(pr, top);
+  out.push({ t: 'ell', x, y, z: z0 + top + .01, rx: rt, ry: rt * sq, c: o.rim || tone(c, 1.06), flat: 1 });
+  if (o.open) out.push({ t: 'ell', x, y, z: z0 + top + .015, rx: rt * .72, ry: rt * sq * .7, c: o.open, flat: 1 });
+  return out;
+};
+const disc = (x, y, z, r, c, th = .05) => [{ t: 'ell', x, y, z, rx: r, ry: r / 2, c: tone(c, .7), flat: 1 }, { t: 'ell', x, y, z: z + th, rx: r, ry: r / 2, c, flat: 1 }, { t: 'ell', x: x - r / 140, y: y + r / 140, z: z + th + .003, rx: r * .8, ry: r * .38, c: tone(c, 1.06), flat: 1 }];
+const leaf = (x, y, z, r, c, ang = 0) => { const dx = Math.cos(ang) * r / 40, dy = Math.sin(ang) * r / 40; return [
+  { t: 'ell', x, y, z, rx: r, ry: r * .55, c: tone(c, .78), flat: 1 }, { t: 'ell', x: x - .01, y: y + .01, z: z + .01, rx: r * .86, ry: r * .45, c, flat: 1 },
+  { t: 'ell', x: x - dx * .3 - .02, y: y - dy * .3 + .02, z: z + .02, rx: r * .4, ry: r * .2, c: tone(c, 1.14), flat: 1 },
+  { t: 'ell', x: x + dx * .4, y: y + dy * .4, z: z + .025, rx: .8, ry: .8, c: tone(c, .6), flat: 1 }]; };
+const tuft = (x, y, z, list, cs) => list.map(([dx, dy, dz, r], i) => ({ t: 'ell', x: x + dx, y: y + dy, z: z + dz, rx: r, ry: r * .72, c: cs[i % cs.length], flat: 1 }));
+const books = (x, y, z, w, d, cs, hs) => { const n = cs.length, out = []; let cx = x; for (let i = 0; i < n; i++) { const bw = w / n * (i % 3 === 1 ? .8 : 1.05); out.push({ x: cx, y, w: Math.max(.03, bw - .008), d, h: hs[i % hs.length], z, c: cs[i] }); cx += bw; } return out; };
+const ring = (x, y, z, R, n, r, c, a0 = 0, a1 = 6.283) => Array.from({ length: n }, (_, i) => { const a = a0 + (a1 - a0) * i / (n - 1); return { t: 'ell', x: x + Math.cos(a) * R, y: y + Math.sin(a) * R, z, rx: r, ry: r * .7, c, flat: 1 }; });
+const slatsX = (x0, x1, y, z, h, n, c, d = .012) => Array.from({ length: n }, (_, i) => ({ x: x0 + (x1 - x0) * (i + .5) / n - .012, y, w: .024, d, h, z, c }));
+const slatsY = (y0, y1, x, z, h, n, c, w = .012) => Array.from({ length: n }, (_, i) => ({ x, y: y0 + (y1 - y0) * (i + .5) / n - .012, w, d: .024, h, z, c }));
+const pillow = (x, y, z, w, h, c, d = .1) => [{ x, y, w, d, h, z, c }, { x: x + .02, y: y + d - .01, w: w - .04, d: .012, h: .02, z: z + h - .05, c: tone(c, 1.12) }];
+const SOFA_BASE = [
+  ...legs4(.12, .22, 1.84, .82, .06, Q.walD, .06),
+  { x: .06, y: .16, w: 1.88, d: .78, h: .2, z: .06, c: Q.oat },
+  { x: .22, y: .38, w: .76, d: .54, h: .1, z: .26, c: Q.lin }, { x: 1.02, y: .38, w: .76, d: .54, h: .1, z: .26, c: Q.lin },
+  { x: .22, y: .16, w: .76, d: .22, h: .4, z: .26, c: Q.lin }, { x: 1.02, y: .16, w: .76, d: .22, h: .4, z: .26, c: Q.lin },
+  { x: .06, y: .16, w: .16, d: .78, h: .3, z: .26, c: Q.oat }, { x: 1.78, y: .16, w: .16, d: .78, h: .3, z: .26, c: Q.oat }];
 export const F60_FUR = {
-  f6_moon_bench: { name: '반달 돌 걸상', grade: 2, W: 2, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', parts: [
-    { x: .18, y: .2, w: .22, d: .6, h: .3, c: Q.stoneD }, { x: 1.6, y: .2, w: .22, d: .6, h: .3, c: Q.stoneD },
-    { x: .1, y: .16, w: 1.8, d: .68, h: .1, z: .3, c: Q.stone }, { x: .14, y: .2, w: 1.72, d: .6, h: .02, z: .4, c: Q.stoneL },
-    ...Array.from({ length: 5 }, (_, i) => ({ x: .4 + i * .26, y: .74, w: .2, d: .1, h: .08, z: .32, c: i % 2 ? Q.teal : Q.stoneL })),
-    { x: .9, y: .3, w: .2, d: .4, h: .01, z: .42, c: Q.lotus }] },
-  f6_rattan_daybed: { name: '등나무 낮침상', grade: 3, W: 2, D: 1, layer: 'floor', cat: '침구', use: 'lie', nap: .34, pet: 'bed', parts: [
-    ...legs4(.1, .12, 1.82, .8, .16, Q.rattanD, .08),
-    { x: .08, y: .1, w: 1.84, d: .8, h: .12, z: .16, c: Q.rattan }, ...stripes(.1, .12, 1.8, .76, .28, 9, [Q.rattanL, Q.rattan]),
-    { x: .14, y: .16, w: 1.72, d: .68, h: .06, z: .29, c: Q.cream }, { x: .14, y: .16, w: .36, d: .68, h: .1, z: .35, c: Q.cloth },
-    { x: .08, y: .1, w: .1, d: .8, h: .42, z: .16, c: Q.rattanD }, { x: 1.82, y: .1, w: .1, d: .8, h: .3, z: .16, c: Q.rattanD }] },
-  f6_cushion_heap: { name: '겹방석 더미', grade: 1, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', pet: 'bed', parts: [
-    { x: .1, y: .1, w: .8, d: .8, h: .1, c: Q.indigo }, { x: .14, y: .14, w: .72, d: .72, h: .1, z: .1, c: Q.saffron }, { x: .18, y: .18, w: .64, d: .64, h: .1, z: .2, c: Q.cloth },
-    { x: .44, y: .44, w: .12, d: .12, h: .02, z: .3, c: Q.brassL }, { x: .1, y: .1, w: .08, d: .08, h: .06, z: .04, c: Q.brass }, { x: .82, y: .82, w: .08, d: .08, h: .06, z: .04, c: Q.brass }] },
-  f6_swing_seat: { name: '매단 등나무 그네 의자', grade: 3, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', sway: { from: .3 }, parts: [
-    { x: .08, y: .08, w: .84, d: .84, h: .04, c: Q.woodD }, { x: .06, y: .44, w: .08, d: .08, h: 1.7, z: .04, c: Q.woodD }, { x: .86, y: .44, w: .08, d: .08, h: 1.7, z: .04, c: Q.woodD },
-    { x: .06, y: .44, w: .88, d: .08, h: .08, z: 1.7, c: Q.wood }, { x: .46, y: .46, w: .04, d: .04, h: .9, z: .8, c: Q.rattanD },
-    { t: 'ell', x: .5, y: .5, z: .44, rx: 11, ry: 6, c: Q.rattanD }, { t: 'ell', x: .5, y: .5, z: .5, rx: 9, ry: 5, c: Q.rattan },
-    { x: .22, y: .3, w: .56, d: .1, h: .4, z: .46, c: Q.rattan }, { x: .26, y: .3, w: .48, d: .4, h: .04, z: .52, c: Q.teal }] },
-  f6_palm_sofa: { name: '야자 섬유 낮은 긴의자', grade: 2, W: 2, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', parts: [
-    { x: .06, y: .1, w: 1.88, d: .8, h: .22, c: Q.teakD }, { x: .1, y: .14, w: 1.8, d: .72, h: .1, z: .22, c: Q.palm },
-    { x: .1, y: .1, w: 1.8, d: .14, h: .36, z: .22, c: Q.teak }, { x: .06, y: .14, w: .12, d: .72, h: .2, z: .22, c: Q.teak }, { x: 1.82, y: .14, w: .12, d: .72, h: .2, z: .22, c: Q.teak },
-    { x: .26, y: .26, w: .3, d: .1, h: .22, z: .32, c: Q.saffron }, { x: 1.44, y: .26, w: .3, d: .1, h: .22, z: .32, c: Q.teal }] },
-  f6_lotus_stool: { name: '연꽃 걸상', grade: 1, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', parts: [
-    { x: .34, y: .34, w: .32, d: .32, h: .26, c: Q.woodD }, { t: 'ell', x: .5, y: .5, z: .28, rx: 8, ry: 5, c: Q.lotusD },
-    { t: 'ell', x: .5, y: .5, z: .34, rx: 6.5, ry: 4, c: Q.lotus }, { t: 'ell', x: .5, y: .5, z: .38, rx: 3, ry: 2, c: Q.saffron }] },
-  f6_net_canopy: { name: '모기장 두른 침상', grade: 4, W: 2, D: 2, layer: 'floor', cat: '침구', use: 'lie', nap: .4, parts: [
-    ...legs4(.08, .08, 1.84, 1.84, .26, Q.teakD, .1),
-    { x: .06, y: .06, w: 1.88, d: 1.88, h: .12, z: .26, c: Q.teak }, { x: .12, y: .12, w: 1.76, d: 1.76, h: .06, z: .38, c: Q.curd },
-    { x: .12, y: .12, w: 1.76, d: .5, h: .08, z: .44, c: Q.indigoL }, { x: .3, y: .7, w: 1.4, d: 1.1, h: .04, z: .44, c: Q.cloth },
-    ...legs4(.06, .06, 1.86, 1.86, 1.4, Q.teakD, .06, .38),
-    { x: .06, y: .06, w: 1.88, d: 1.88, h: .06, z: 1.78, c: Q.teak },
-    { x: .08, y: .08, w: 1.84, d: 1.84, h: 1.3, z: .46, c: '#eef4f6', a: .22, o: 9 }] },
-  f6_isle_hammock: { name: '갯솔 그물 그네침상', grade: 3, W: 2, D: 1, layer: 'floor', cat: '침구', use: 'lie', nap: .5, sway: { from: .35, to: .7 }, parts: [
-    { x: .06, y: .42, w: .1, d: .1, h: 1.1, c: Q.woodD }, { x: 1.84, y: .42, w: .1, d: .1, h: 1.1, c: Q.woodD },
-    { x: .2, y: .2, w: 1.6, d: .6, h: .06, z: .44, c: Q.shell }, ...stripes(.2, .22, 1.6, .56, .5, 8, [Q.coral, Q.shellD]),
-    { x: .16, y: .46, w: .1, d: .06, h: .5, z: .5, c: Q.shellD }, { x: 1.74, y: .46, w: .1, d: .06, h: .5, z: .5, c: Q.shellD }] },
-  f6_writing_chair: { name: '서안 딸린 교의', grade: 3, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', parts: [
-    ...legs4(.14, .14, .78, .78, .38, Q.teakD), { x: .12, y: .12, w: .76, d: .76, h: .06, z: .38, c: Q.teak }, { x: .16, y: .16, w: .68, d: .68, h: .02, z: .44, c: Q.indigo },
-    { x: .12, y: .12, w: .76, d: .1, h: .6, z: .44, c: Q.teak }, { x: .12, y: .12, w: .08, d: .76, h: .3, z: .44, c: Q.teakD },
-    { x: .8, y: .12, w: .14, d: .76, h: .04, z: .62, c: Q.woodL }, { x: .82, y: .4, w: .1, d: .14, h: .02, z: .66, c: Q.paper }] },
-
-  f6_lamp_tree: { name: '일곱 등잔 나무', grade: 3, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, anim: { per: 5, glow: true }, parts: [
-    { x: .28, y: .28, w: .44, d: .44, h: .08, c: Q.brassD }, { x: .46, y: .46, w: .08, d: .08, h: 1.4, z: .08, c: Q.brass },
-    ...[[.2, .5, .6], [.8, .5, .7], [.5, .2, .8], [.5, .8, .9], [.25, .25, 1.05], [.75, .75, 1.15], [.5, .5, 1.48]].flatMap(([x, y, z]) => [
-      { x: Math.min(x, .5) , y: .48, w: Math.abs(x - .5) + .02, d: .04, h: .03, z: z - .04, c: Q.brass }, { x: x - .06, y: y - .06, w: .12, d: .12, h: .04, z, c: Q.brassL }, ...flame(x, y, z + .04, .8)])] },
-  f6_shell_lamp: { name: '짝조개 등', grade: 2, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, glowC: [255, 220, 190], parts: [
-    { x: .32, y: .32, w: .36, d: .36, h: .06, c: Q.shellD }, { x: .46, y: .46, w: .08, d: .08, h: .7, z: .06, c: Q.woodD },
-    { t: 'ell', x: .5, y: .5, z: .9, rx: 8, ry: 6, c: Q.shell }, { t: 'ell', x: .5, y: .5, z: .96, rx: 6, ry: 4, c: '#fff0dc' }, { t: 'ell', x: .5, y: .5, z: 1.02, rx: 8, ry: 3, c: Q.shellD }] },
-  f6_pierced_brass: { name: '놋 구멍 등롱', grade: 3, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, glowC: [255, 200, 120], parts: [
-    { x: .3, y: .3, w: .4, d: .4, h: .06, c: Q.brassD }, { x: .32, y: .32, w: .36, d: .36, h: .5, z: .06, c: Q.brass },
-    ...Array.from({ length: 6 }, (_, i) => ({ x: .36 + (i % 3) * .1, y: .68, w: .04, d: .01, h: .06, z: .16 + Math.floor(i / 3) * .2, c: Q.flame })),
-    ...Array.from({ length: 6 }, (_, i) => ({ x: .68, y: .36 + (i % 3) * .1, w: .01, d: .04, h: .06, z: .16 + Math.floor(i / 3) * .2, c: Q.flame })),
-    { x: .34, y: .34, w: .32, d: .32, h: .14, z: .56, c: Q.brassD }, { x: .44, y: .44, w: .12, d: .12, h: .14, z: .7, c: Q.brass }, { x: .48, y: .48, w: .04, d: .04, h: .1, z: .84, c: Q.brassL }] },
-  f6_paper_lotus: { name: '연꽃 종이등', grade: 1, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, glowC: [255, 190, 200], parts: [
-    { x: .34, y: .34, w: .32, d: .32, h: .04, c: Q.woodD }, { t: 'ell', x: .5, y: .5, z: .16, rx: 10, ry: 6, c: Q.lotusD },
-    { t: 'ell', x: .5, y: .5, z: .24, rx: 8, ry: 5, c: Q.lotus }, { t: 'ell', x: .5, y: .5, z: .32, rx: 5, ry: 3, c: '#fbd6da' }, ...flame(.5, .5, .32)] },
-  f6_still_lamp: { name: '굳은 물빛 등', grade: 4, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, glowC: [150, 235, 235], anim: { per: 6, glow: true }, parts: [
-    { x: .26, y: .26, w: .48, d: .48, h: .1, c: Q.stoneD }, { x: .3, y: .3, w: .4, d: .4, h: .04, z: .1, c: Q.stone },
-    { x: .38, y: .38, w: .24, d: .24, h: .5, z: .14, c: Q.stillD }, { x: .42, y: .42, w: .16, d: .16, h: .54, z: .14, c: Q.still, an: [.02, 0, 0] },
-    { x: .46, y: .46, w: .08, d: .08, h: .2, z: .68, c: '#e8ffff', an: [.04, 0, .3] }] },
-  f6_candle_shelf: { name: '촛대 계단 선반', grade: 2, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, parts: [
-    { x: .1, y: .1, w: .8, d: .3, h: 1.2, c: Q.woodD },
-    ...[0, 1, 2].flatMap(i => [{ x: .1, y: .4, w: .8, d: .4 - i * .1, h: .05, z: .3 + i * .36, c: Q.wood }, ...flame(.25 + i * .25, .5, .35 + i * .36), { x: .21 + i * .25, y: .46, w: .08, d: .08, h: .04, z: .35 + i * .36, c: Q.cream }])] },
-  f6_firefly_jar: { name: '반딧불 항아리', grade: 2, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, glowC: [200, 255, 140], anim: { per: 3, glow: true }, parts: [
-    { t: 'ell', x: .5, y: .5, z: .26, rx: 8, ry: 7, c: '#9ab8a8' }, { t: 'ell', x: .5, y: .5, z: .3, rx: 6, ry: 5, c: '#c8e8d0' },
-    { x: .44, y: .44, w: .12, d: .12, h: .08, z: .44, c: Q.woodD },
-    { x: .44, y: .5, w: .03, d: .03, h: .03, z: .22, c: '#e8ff90', an: [.05, 0, 0] }, { x: .56, y: .44, w: .03, d: .03, h: .03, z: .3, c: '#e8ff90', an: [.05, 0, .5] }, { x: .5, y: .56, w: .03, d: .03, h: .03, z: .36, c: '#f4ffb0', an: [.04, 0, .25] }] },
-  f6_low_stone_lamp: { name: '낮은 연못 석등', grade: 2, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, yard: true, parts: [
-    { x: .2, y: .2, w: .6, d: .6, h: .12, c: Q.stoneD }, { x: .34, y: .34, w: .32, d: .32, h: .24, z: .12, c: Q.stone },
-    { x: .26, y: .26, w: .48, d: .48, h: .16, z: .36, c: Q.stoneL }, { x: .34, y: .64, w: .32, d: .02, h: .08, z: .4, c: Q.flame },
-    { x: .2, y: .2, w: .6, d: .6, h: .06, z: .52, c: Q.stone }, { x: .4, y: .4, w: .2, d: .2, h: .08, z: .58, c: Q.stoneD }] },
-
-  f6_step_shelf: { name: '계단 꽃 선반', grade: 2, W: 1, D: 1, layer: 'floor', cat: '수납', parts: [
-    { x: .1, y: .1, w: .1, d: .8, h: 1, c: Q.woodD }, { x: .8, y: .1, w: .1, d: .8, h: .4, c: Q.woodD },
-    ...[0, 1, 2].map(i => ({ x: .1, y: .1 + i * .26, w: .8 - i * .2, d: .26, h: .05, z: .36 + i * .3, c: Q.wood })),
-    ...pot(.6, .22, .41, 3.5, Q.clay), ...leafy(.6, .22, .66, 3.5, [Q.leaf, Q.leafL]), ...pot(.3, .5, .71, 3, Q.teal), { t: 'ell', x: .3, y: .5, z: .95, rx: 3, ry: 2, c: Q.lotus }] },
-  f6_spice_cabinet: { name: '서랍 많은 향신료 장', grade: 3, W: 1, D: 1, layer: 'floor', cat: '수납', top: 1.06, parts: [
-    { x: .1, y: .2, w: .8, d: .6, h: 1, c: Q.teak }, { x: .06, y: .16, w: .88, d: .68, h: .06, z: 1, c: Q.teakD },
-    ...Array.from({ length: 12 }, (_, i) => ({ x: .14 + (i % 3) * .25, y: .8, w: .22, d: .01, h: .2, z: .1 + Math.floor(i / 3) * .23, c: [Q.saffron, Q.earth, Q.leaf, Q.wood][(i + Math.floor(i / 3)) % 4] })),
-    ...Array.from({ length: 12 }, (_, i) => ({ x: .23 + (i % 3) * .25, y: .81, w: .04, d: .01, h: .03, z: .18 + Math.floor(i / 3) * .23, c: Q.brassL }))] },
-  f6_lac_chest: { name: '칠 무늬 궤짝', grade: 2, W: 2, D: 1, layer: 'floor', cat: '수납', top: .52, parts: [
-    { x: .1, y: .2, w: 1.8, d: .6, h: .46, c: Q.earthD }, { x: .08, y: .18, w: 1.84, d: .64, h: .06, z: .46, c: Q.earth },
-    ...stripes(.14, .8, 1.72, .01, .1, 6, [Q.saffron, Q.ink]).map(p => ({ ...p, h: .3 })),
-    { x: .9, y: .8, w: .2, d: .02, h: .12, z: .2, c: Q.brassL }, { x: .1, y: .8, w: .06, d: .02, h: .46, c: Q.brass }, { x: 1.84, y: .8, w: .06, d: .02, h: .46, c: Q.brass }] },
-  f6_scroll_rack: { name: '두루마리 꽂이', grade: 1, W: 1, D: 1, layer: 'floor', cat: '수납', parts: [
-    { x: .14, y: .3, w: .72, d: .4, h: .7, c: Q.woodD }, { x: .18, y: .34, w: .64, d: .36, h: .62, z: .04, c: Q.wood },
-    ...Array.from({ length: 9 }, (_, i) => ({ x: .2 + (i % 3) * .2, y: .66, w: .14, d: .06, h: .14, z: .08 + Math.floor(i / 3) * .2, c: i % 2 ? Q.paper : Q.paper2 })),
-    ...Array.from({ length: 9 }, (_, i) => ({ x: .24 + (i % 3) * .2, y: .72, w: .06, d: .01, h: .06, z: .12 + Math.floor(i / 3) * .2, c: [Q.cloth, Q.indigo, Q.saffron][i % 3] }))] },
-  f6_basket_heap: { name: '야자 바구니 더미', grade: 1, W: 1, D: 1, layer: 'floor', cat: '수납', pet: 'bed', parts: [
-    { t: 'ell', x: .38, y: .58, z: .1, rx: 9, ry: 6, c: Q.rattanD }, { t: 'ell', x: .38, y: .58, z: .18, rx: 8, ry: 5, c: Q.rattan },
-    { t: 'ell', x: .62, y: .36, z: .12, rx: 7, ry: 5, c: Q.rattanD }, { t: 'ell', x: .62, y: .36, z: .2, rx: 6, ry: 4, c: Q.rattanL },
-    { t: 'ell', x: .5, y: .5, z: .36, rx: 5, ry: 3.5, c: Q.rattan }, { t: 'ell', x: .5, y: .5, z: .42, rx: 3, ry: 2, c: Q.saffron }] },
-  f6_tile_cupboard: { name: '청록 타일 찬장', grade: 3, W: 2, D: 1, layer: 'floor', cat: '수납', top: .9, parts: [
-    { x: .1, y: .2, w: 1.8, d: .6, h: .84, c: Q.lime }, { x: .06, y: .16, w: 1.88, d: .68, h: .06, z: .84, c: Q.wood },
-    ...Array.from({ length: 16 }, (_, i) => ({ x: .16 + (i % 8) * .21, y: .8, w: .19, d: .01, h: .18, z: .5 + Math.floor(i / 8) * .2, c: i % 2 ? Q.teal : Q.tealL })),
-    { x: .16, y: .8, w: .82, d: .01, h: .38, z: .06, c: Q.teak }, { x: 1.02, y: .8, w: .82, d: .01, h: .38, z: .06, c: Q.teak },
-    { x: .9, y: .81, w: .04, d: .01, h: .1, z: .2, c: Q.brassL }, { x: 1.06, y: .81, w: .04, d: .01, h: .1, z: .2, c: Q.brassL }] },
-  f6_slate_stack: { name: '겹친 기록판 서가', grade: 4, W: 2, D: 1, layer: 'floor', cat: '수납', parts: [
-    { x: .06, y: .2, w: .1, d: .6, h: 1.5, c: Q.stoneD }, { x: 1.84, y: .2, w: .1, d: .6, h: 1.5, c: Q.stoneD },
-    ...[0, 1, 2, 3].map(i => ({ x: .06, y: .2, w: 1.88, d: .6, h: .05, z: .1 + i * .44, c: Q.clay })),
-    ...Array.from({ length: 18 }, (_, i) => ({ x: .2 + (i % 6) * .27, y: .28 + (i % 2) * .08, w: .2, d: .36, h: .3 - (i % 3) * .05, z: .15 + Math.floor(i / 6) * .44, c: [Q.ash, Q.stone, Q.stoneL][i % 3] })),
-    { x: .9, y: .7, w: .3, d: .02, h: .04, z: 1.4, c: Q.tealL }] },
-
-  f6_brass_tray_table: { name: '놋 쟁반 탁자', grade: 2, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', top: .44, parts: [
-    { x: .44, y: .2, w: .1, d: .6, h: .36, c: Q.teakD, o: 1 }, { x: .2, y: .44, w: .6, d: .1, h: .36, c: Q.teakD, o: 1.1 },
-    { t: 'ell', x: .5, y: .5, z: .38, rx: 15, ry: 8.5, c: Q.brassD, o: 2 }, { t: 'ell', x: .5, y: .5, z: .42, rx: 14, ry: 8, c: Q.brass, o: 2.1 }, { t: 'ell', x: .5, y: .5, z: .43, rx: 9, ry: 5, c: Q.brassL, o: 2.2 }] },
-  f6_long_desk: { name: '붓 놓는 긴 서안', grade: 2, W: 2, D: 1, layer: 'floor', cat: '좌석·탁자', top: .4, parts: [
-    { x: .1, y: .2, w: .12, d: .6, h: .34, c: Q.teakD }, { x: 1.78, y: .2, w: .12, d: .6, h: .34, c: Q.teakD },
-    { x: .04, y: .16, w: 1.92, d: .68, h: .06, z: .34, c: Q.teak }, { x: 0, y: .16, w: .08, d: .68, h: .06, z: .36, c: Q.teakD }, { x: 1.92, y: .16, w: .08, d: .68, h: .06, z: .36, c: Q.teakD }] },
-  f6_tea_counter: { name: '차 내리는 대', grade: 3, W: 2, D: 1, layer: 'floor', cat: '부엌', top: .7, parts: [
-    { x: .1, y: .2, w: 1.8, d: .6, h: .64, c: Q.lime }, ...stripes(.1, .8, 1.8, .01, .06, 9, [Q.teal, Q.tealL]).map(p => ({ ...p, h: .12 })),
-    { x: .06, y: .16, w: 1.88, d: .68, h: .06, z: .64, c: Q.teak },
-    { x: .2, y: .3, w: .3, d: .3, h: .16, z: .7, c: Q.brass, o: 3 }, { x: .3, y: .4, w: .1, d: .1, h: .1, z: .86, c: Q.brassD, o: 3 }, ...flame(.35, .45, .6, .7)] },
-  f6_driftwood_table: { name: '유목 탁자', grade: 2, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', top: .42, yard: true, parts: [
-    { x: .3, y: .36, w: .16, d: .16, h: .36, c: Q.ash }, { x: .56, y: .5, w: .14, d: .14, h: .36, c: Q.stone },
-    { x: .1, y: .14, w: .82, d: .7, h: .06, z: .36, c: '#a89c8a' }, { x: .14, y: .2, w: .6, d: .1, h: .01, z: .42, c: '#c4b8a4' }] },
-  f6_forkstone_table: { name: '갈래물 돌 탁자', grade: 4, W: 2, D: 2, layer: 'floor', cat: '좌석·탁자', top: .5, parts: [
-    { x: .7, y: .7, w: .6, d: .6, h: .44, c: Q.stoneD }, { x: .1, y: .1, w: 1.8, d: 1.8, h: .08, z: .42, c: Q.stone },
-    { x: .14, y: .9, w: 1.72, d: .04, h: .01, z: .5, c: Q.waterL }, { x: .9, y: .14, w: .04, d: 1.72, h: .01, z: .5, c: Q.waterL },
-    { x: .14, y: .14, w: .3, d: .3, h: .01, z: .5, c: Q.stoneL }, { x: 1.56, y: 1.56, w: .3, d: .3, h: .01, z: .5, c: Q.stoneL }] },
-
-  f6_s_teaset: { name: '키툴 찻잔 한 벌', grade: 1, W: 1, D: 1, layer: 'surface', cat: '소품', parts: [
-    { x: .2, y: .2, w: .6, d: .6, h: .02, c: Q.brass }, { x: .38, y: .38, w: .22, d: .22, h: .16, z: .02, c: Q.lime }, { x: .6, y: .44, w: .1, d: .04, h: .04, z: .1, c: Q.lime },
-    { x: .24, y: .62, w: .1, d: .1, h: .06, z: .02, c: Q.teal }, { x: .64, y: .24, w: .1, d: .1, h: .06, z: .02, c: Q.teal }, { x: .26, y: .26, w: .08, d: .08, h: .04, z: .02, c: Q.kithul }] },
-  f6_s_curd_pots: { name: '응유 단지 셋', grade: 1, W: 1, D: 1, layer: 'surface', cat: '소품', parts: [
-    ...[[.3, .3], [.66, .4], [.42, .66]].flatMap(([x, y]) => [{ t: 'ell', x, y, z: .08, rx: 4, ry: 3.2, c: Q.clay }, { t: 'ell', x, y, z: .14, rx: 3, ry: 1.6, c: Q.curd }])] },
-  f6_s_conch: { name: '소라 장식', grade: 2, W: 1, D: 1, layer: 'surface', cat: '소품', parts: [
-    { x: .26, y: .36, w: .48, d: .3, h: .04, c: Q.woodD }, { t: 'ell', x: .5, y: .5, z: .12, rx: 6, ry: 4, c: Q.coral }, { t: 'ell', x: .42, y: .5, z: .18, rx: 4, ry: 3, c: Q.coralP }, { t: 'ell', x: .36, y: .5, z: .22, rx: 2, ry: 1.6, c: Q.coral }] },
-  f6_s_offering_bowl: { name: '놋 꽃 공양 그릇', grade: 1, W: 1, D: 1, layer: 'surface', cat: '소품', parts: [
-    { t: 'ell', x: .5, y: .5, z: .06, rx: 7, ry: 4.5, c: Q.brassD }, { t: 'ell', x: .5, y: .5, z: .1, rx: 6, ry: 3.6, c: Q.brass },
-    ...[[.4, .46, Q.lotus], [.56, .44, '#f4f0e4'], [.5, .58, Q.saffron], [.6, .56, Q.lotus]].map(([x, y, c]) => ({ t: 'ell', x, y, z: .14, rx: 2, ry: 1.4, c }))] },
-  f6_s_water_clock: { name: '거꾸로 맺히는 물시계', grade: 4, W: 1, D: 1, layer: 'surface', cat: '장치', anim: { per: 6 }, parts: [
-    { x: .3, y: .3, w: .4, d: .4, h: .04, c: Q.stoneD }, { x: .36, y: .36, w: .28, d: .28, h: .2, z: .04, c: Q.waterL }, { x: .38, y: .38, w: .24, d: .24, h: .1, z: .04, c: Q.water, an: [0, .06, 0] },
-    { x: .36, y: .36, w: .28, d: .28, h: .04, z: .24, c: Q.stone }, { x: .48, y: .48, w: .04, d: .04, h: .04, z: .3, c: Q.still, an: [.08, 0, .2] }] },
-  f6_s_book_pile: { name: '겹쳐 적힌 책 더미', grade: 1, W: 1, D: 1, layer: 'surface', cat: '소품', parts: [
-    { x: .2, y: .3, w: .5, d: .4, h: .06, c: Q.indigo }, { x: .24, y: .26, w: .48, d: .38, h: .05, z: .06, c: Q.cloth }, { x: .22, y: .32, w: .46, d: .36, h: .05, z: .11, c: Q.leafD },
-    { x: .3, y: .3, w: .4, d: .3, h: .01, z: .16, c: Q.paper }, { x: .6, y: .62, w: .2, d: .14, h: .03, c: Q.paper2 }] },
-  f6_s_incense: { name: '연기 오르는 향꽂이', grade: 1, W: 1, D: 1, layer: 'surface', cat: '소품', anim: { per: 4 }, parts: [
-    { x: .36, y: .36, w: .28, d: .28, h: .06, c: Q.brassD }, { x: .48, y: .48, w: .03, d: .03, h: .26, z: .06, c: Q.earthD }, { x: .48, y: .48, w: .03, d: .03, h: .02, z: .32, c: Q.ember },
-    { t: 'ell', x: .5, y: .48, z: .44, rx: 1.6, ry: 1.6, c: '#d8d4cc', an: [.06, 0, 0] }, { t: 'ell', x: .52, y: .46, z: .54, rx: 2, ry: 1.6, c: '#c8c4bc', an: [.08, 0, .4] }] },
-  f6_s_pearl_box: { name: '짝 진주함', grade: 3, W: 1, D: 1, layer: 'surface', cat: '소품', parts: [
-    { x: .28, y: .34, w: .44, d: .32, h: .12, c: Q.teakD }, { x: .28, y: .34, w: .44, d: .04, h: .16, z: .12, c: Q.teak },
-    { x: .32, y: .4, w: .36, d: .22, h: .02, z: .1, c: Q.silk }, { t: 'ell', x: .44, y: .5, z: .14, rx: 1.6, ry: 1.6, c: Q.pearl }, { t: 'ell', x: .54, y: .52, z: .14, rx: 1.6, ry: 1.6, c: Q.pearl }] },
-  f6_s_spice_jars: { name: '향신료 유리병 줄', grade: 2, W: 1, D: 1, layer: 'surface', cat: '부엌', parts: [
-    { x: .14, y: .42, w: .72, d: .2, h: .02, c: Q.wood }, ...[Q.saffron, Q.earth, Q.leafL, Q.kithul].map((c, i) => [
-      { x: .16 + i * .17, y: .44, w: .14, d: .14, h: .14, z: .02, c: '#cfe0e0' }, { x: .18 + i * .17, y: .46, w: .1, d: .1, h: .08, z: .02, c }, { x: .18 + i * .17, y: .46, w: .1, d: .1, h: .03, z: .16, c: Q.woodD }]).flat()] },
-
-  f6_clay_stove: { name: '흙 아궁이 화덕', grade: 2, W: 1, D: 1, layer: 'floor', cat: '부엌', glow: true, glowC: [255, 150, 70], anim: { per: 3, glow: true }, top: .46, parts: [
-    { x: .1, y: .1, w: .8, d: .8, h: .4, c: Q.clay }, { x: .3, y: .88, w: .4, d: .02, h: .2, z: .06, c: Q.black }, { x: .36, y: .9, w: .28, d: .01, h: .1, z: .06, c: Q.ember, an: [0, .03, 0] },
-    { x: .06, y: .06, w: .88, d: .88, h: .06, z: .4, c: Q.clayD }, { t: 'ell', x: .5, y: .5, z: .5, rx: 9, ry: 5, c: Q.black }] },
-  f6_rice_pots: { name: '붉은 쌀 항아리', grade: 1, W: 1, D: 1, layer: 'floor', cat: '부엌', parts: [
-    ...pot(.36, .38, 0, 7, Q.clayD, Q.earth), ...pot(.66, .64, 0, 5.5, Q.clay, '#a83a2a'), { x: .32, y: .34, w: .1, d: .1, h: .04, z: .26, c: Q.woodD }] },
-  f6_curd_shelf: { name: '응유 식히는 시렁', grade: 2, W: 1, D: 1, layer: 'floor', cat: '부엌', parts: [
-    ...legs4(.1, .2, .84, .74, .9, Q.woodD), ...[0, 1].map(i => ({ x: .1, y: .2, w: .8, d: .6, h: .04, z: .3 + i * .4, c: Q.rattan })),
-    ...[[.3, .5, .34], [.6, .4, .34], [.4, .44, .74], [.66, .6, .74]].flatMap(([x, y, z]) => [{ t: 'ell', x, y, z: z + .08, rx: 3.6, ry: 2.8, c: Q.clay }, { t: 'ell', x, y, z: z + .13, rx: 2.6, ry: 1.4, c: Q.curd }])] },
-  f6_coconut_grater: { name: '야자 긁는 걸상', grade: 1, W: 1, D: 1, layer: 'floor', cat: '부엌', use: 'sit', parts: [
-    ...legs4(.2, .3, .74, .64, .22, Q.woodD), { x: .16, y: .26, w: .7, d: .48, h: .06, z: .22, c: Q.wood },
-    { x: .8, y: .44, w: .14, d: .1, h: .1, z: .22, c: Q.stoneD }, { t: 'ell', x: .6, y: .9, z: .08, rx: 4, ry: 3, c: Q.teakD }, { t: 'ell', x: .6, y: .9, z: .12, rx: 3, ry: 1.6, c: Q.curd }] },
-
-  f6_cat_tower: { name: '산호석 오름 기둥', grade: 2, W: 1, D: 1, layer: 'floor', cat: '동무 가구', pet: 'perch', petKind: 'shadow', top: 1.1, parts: [
-    { x: .12, y: .12, w: .76, d: .76, h: .08, c: Q.coral }, { x: .42, y: .42, w: .16, d: .16, h: 1.1, z: .08, c: Q.shellD },
-    { x: .2, y: .2, w: .4, d: .4, h: .06, z: .5, c: Q.coral }, { x: .3, y: .3, w: .5, d: .5, h: .06, z: 1.04, c: Q.coral }, { x: .36, y: .36, w: .36, d: .36, h: .02, z: 1.1, c: Q.lotus }] },
-  f6_pet_basket: { name: '흔들 동무 바구니', grade: 1, W: 1, D: 1, layer: 'floor', cat: '동무 가구', pet: 'bed', petKind: 'beast', nap: .16, anim: { per: 4 }, parts: [
-    { t: 'ell', x: .5, y: .5, z: .08, rx: 11, ry: 7, c: Q.rattanD, an: [.01, 0, 0] }, { t: 'ell', x: .5, y: .5, z: .14, rx: 10, ry: 6, c: Q.rattan, an: [.01, 0, 0] }, { t: 'ell', x: .5, y: .5, z: .16, rx: 8, ry: 4.6, c: Q.saffron, an: [.01, 0, 0] }] },
-  f6_pet_bowl_lotus: { name: '연잎 물그릇', grade: 1, W: 1, D: 1, layer: 'floor', cat: '동무 가구', pet: 'bowl', petKind: 'water', parts: [
-    { t: 'ell', x: .5, y: .5, z: .04, rx: 9, ry: 5.5, c: Q.leafD }, { t: 'ell', x: .5, y: .5, z: .08, rx: 8, ry: 4.8, c: Q.leaf }, { t: 'ell', x: .5, y: .5, z: .09, rx: 5, ry: 3, c: Q.waterL }] },
-  f6_pet_shell_toy: { name: '짝조개 굴림 장난감', grade: 1, W: 1, D: 1, layer: 'floor', cat: '동무 가구', pet: 'toy', petKind: 'shell', parts: [
-    { t: 'ell', x: .4, y: .5, z: .08, rx: 4, ry: 3, c: Q.shell }, { t: 'ell', x: .6, y: .5, z: .08, rx: 4, ry: 3, c: Q.shellD }, { x: .48, y: .46, w: .04, d: .08, h: .04, z: .06, c: Q.cloth }] },
-  f6_pet_perch_palm: { name: '야자 횃대', grade: 2, W: 1, D: 1, layer: 'floor', cat: '동무 가구', pet: 'perch', petKind: 'bird', top: .9, parts: [
-    { x: .3, y: .3, w: .4, d: .4, h: .06, c: Q.woodD }, { x: .46, y: .46, w: .08, d: .08, h: .84, z: .06, c: Q.teak },
-    { x: .16, y: .46, w: .68, d: .06, h: .06, z: .84, c: Q.teak }, ...leafy(.5, .5, 1.0, 5, [Q.palm, Q.leafL])] },
-  f6_pet_mud_bath: { name: '갯벌 진흙 목욕통', grade: 3, W: 1, D: 1, layer: 'floor', cat: '동무 가구', pet: 'bed', petKind: 'wood', nap: .1, parts: [
-    { x: .08, y: .08, w: .84, d: .84, h: .16, c: Q.woodD }, { x: .14, y: .14, w: .72, d: .72, h: .02, z: .14, c: '#6a5444' }, { t: 'ell', x: .4, y: .4, z: .17, rx: 2, ry: 1.2, c: '#8a7060' }] },
-
-  f6_isle_wall: { name: '흰 산호 돌담 칸막이', grade: 2, W: 2, D: 1, layer: 'floor', cat: '칸막이', yard: true, parts: [
-    ...Array.from({ length: 12 }, (_, i) => ({ x: .05 + (i % 6) * .32 + (Math.floor(i / 6) % 2) * .1, y: .4, w: .28, d: .22, h: .2, z: Math.floor(i / 6) * .2, c: [Q.coral, Q.shell, '#f4ece0'][i % 3] }))] },
-  f6_tile_screen: { name: '청록 타일 투각 가리개', grade: 3, W: 2, D: 1, layer: 'floor', cat: '칸막이', parts: [
-    { x: .04, y: .44, w: 1.92, d: .1, h: .1, c: Q.teakD }, { x: .04, y: .46, w: 1.92, d: .06, h: 1.2, z: .1, c: Q.lime },
-    ...Array.from({ length: 12 }, (_, i) => ({ x: .14 + (i % 6) * .3, y: .52, w: .2, d: .01, h: .26, z: .2 + Math.floor(i / 6) * .4, c: i % 2 ? Q.teal : Q.tealD })),
-    { x: .04, y: .44, w: 1.92, d: .1, h: .06, z: 1.3, c: Q.teak }] },
-  f6_rattan_partition: { name: '등나무 발 칸막이', grade: 1, W: 2, D: 1, layer: 'floor', cat: '칸막이', parts: [
-    { x: .04, y: .44, w: .08, d: .1, h: 1.2, c: Q.rattanD }, { x: 1.88, y: .44, w: .08, d: .1, h: 1.2, c: Q.rattanD },
-    ...stripes(.12, .48, 1.76, .02, .1, 12, [Q.rattan, Q.rattanL]).map(p => ({ ...p, h: 1.04 })), { x: .04, y: .44, w: 1.92, d: .1, h: .06, z: 1.16, c: Q.rattanD }] },
-
-  f6_pond_basin: { name: '돌 테 연꽃 수조', grade: 3, W: 1, D: 1, layer: 'floor', cat: '어항', tank: 2, parts: [
-    { x: .08, y: .08, w: .84, d: .84, h: .16, c: Q.stoneD, o: -20 }, { x: .08, y: .08, w: .84, d: .84, h: .02, z: .16, c: Q.stone, o: -19 },
-    { x: .14, y: .14, w: .72, d: .72, h: .03, z: .18, c: '#b8a888', o: -18 },
-    { x: .24, y: .3, w: .03, d: .03, h: .36, z: .2, c: Q.leaf, o: -16 }, { x: .7, y: .64, w: .03, d: .03, h: .28, z: .2, c: Q.leafL, o: -16 },
-    { t: 'ell', x: .46, y: .52, z: .36, rx: 3, ry: 1.4, c: '#f0903a', o: -15 },
-    { x: .14, y: .14, w: .72, d: .72, h: .42, z: .2, c: '#3f8a9c', a: .3, o: -10 }, { x: .14, y: .14, w: .72, d: .72, h: .01, z: .62, c: '#9fd6e0', a: .5, o: -9 },
-    { x: .1, y: .1, w: .8, d: .8, h: .46, z: .18, c: '#e0f4f0', a: .16, o: -8 },
-    { x: .1, y: .1, w: .06, d: .06, h: .48, z: .18, c: Q.stone, o: -7 }, { x: .84, y: .1, w: .06, d: .06, h: .48, z: .18, c: Q.stone, o: -7 },
-    { x: .1, y: .84, w: .06, d: .06, h: .48, z: .18, c: Q.stone, o: -7 }, { x: .84, y: .84, w: .06, d: .06, h: .48, z: .18, c: Q.stone, o: -7 },
-    { x: .1, y: .1, w: .8, d: .06, h: .03, z: .66, c: Q.stoneL, o: 1 }, { x: .1, y: .84, w: .8, d: .06, h: .03, z: .66, c: Q.stoneL, o: 1 }, { x: .1, y: .1, w: .06, d: .8, h: .03, z: .66, c: Q.stoneL, o: 1 }, { x: .84, y: .1, w: .06, d: .8, h: .03, z: .66, c: Q.stoneL, o: 1 },
-    { t: 'ell', x: .34, y: .36, z: .64, rx: 3.6, ry: 2, c: Q.leaf, flat: 1, o: 2 }, { t: 'ell', x: .36, y: .34, z: .67, rx: 1.6, ry: 1.2, c: Q.lotus, o: 2.1 }] },
-  f6_tiered_fountain: { name: '세 겹 물 분수', grade: 4, W: 1, D: 1, layer: 'floor', cat: '장치', anim: { per: 2.5 }, yard: true, depth: true, parts: [
-    { x: .06, y: .06, w: .88, d: .88, h: .2, c: Q.stone }, { x: .1, y: .1, w: .8, d: .8, h: .02, z: .18, c: Q.water },
-    { x: .44, y: .44, w: .12, d: .12, h: .7, z: .2, c: Q.stoneL }, { x: .26, y: .26, w: .48, d: .48, h: .06, z: .5, c: Q.stone }, { x: .3, y: .3, w: .4, d: .4, h: .02, z: .54, c: Q.waterL },
-    { x: .36, y: .36, w: .28, d: .28, h: .05, z: .8, c: Q.stone }, { x: .47, y: .47, w: .06, d: .06, h: .14, z: .86, c: Q.waterL, an: [0, .06, 0] }] },
-  f6_wheel_toy: { name: '작은 물레 바퀴 장난감', grade: 2, W: 1, D: 1, layer: 'floor', cat: '장치', anim: { per: 2 }, parts: [
-    { x: .2, y: .5, w: .6, d: .3, h: .12, c: Q.woodD }, { x: .24, y: .54, w: .52, d: .22, h: .02, z: .1, c: Q.water },
-    { x: .26, y: .44, w: .06, d: .06, h: .5, c: Q.woodD }, { x: .68, y: .44, w: .06, d: .06, h: .5, c: Q.woodD },
-    { t: 'ell', x: .5, y: .5, z: .42, rx: 8, ry: 8, c: Q.wood }, { t: 'ell', x: .5, y: .52, z: .42, rx: 6, ry: 6, c: Q.woodL }, { x: .46, y: .52, w: .08, d: .04, h: .08, z: .38, c: Q.teal, an: [.06, 0, 0] }] },
-  f6_orchestrion: { name: '태엽 가야금 함', grade: 4, W: 1, D: 1, layer: 'floor', cat: '악기', anim: { per: 1.6 }, top: .62, parts: [
-    ...legs4(.14, .2, .78, .72, .22, Q.teakD), { x: .1, y: .16, w: .8, d: .66, h: .36, z: .22, c: Q.teak },
-    { x: .14, y: .2, w: .72, d: .58, h: .02, z: .58, c: Q.brassL }, ...Array.from({ length: 6 }, (_, i) => ({ x: .18 + i * .11, y: .24, w: .02, d: .5, h: .02, z: .6, c: Q.cream, an: [.01, 0, i / 6] })),
-    { x: .86, y: .44, w: .08, d: .08, h: .08, z: .38, c: Q.brass }] },
-  f6_hanging_garden: { name: '매단 꽃바구니 시렁', grade: 2, W: 1, D: 1, layer: 'floor', cat: '화분', sway: { from: .9 }, parts: [
-    { x: .1, y: .44, w: .08, d: .08, h: 1.5, c: Q.woodD }, { x: .1, y: .46, w: .8, d: .06, h: .06, z: 1.44, c: Q.wood },
-    { x: .66, y: .48, w: .02, d: .02, h: .4, z: 1.04, c: Q.rattanD }, ...pot(.66, .5, .86, 4, Q.rattan), ...leafy(.66, .5, 1.12, 4, [Q.leafL, Q.leaf, Q.lotus])] },
-  f6_palm_pot: { name: '키툴 야자 화분', grade: 2, W: 1, D: 1, layer: 'floor', cat: '화분', yard: true, parts: [
-    { t: 'ell', x: .5, y: .5, z: .14, rx: 8, ry: 6, c: Q.clay }, { x: .46, y: .46, w: .08, d: .08, h: .9, z: .2, c: Q.teak },
-    ...[[-.3, 0], [.3, 0], [0, -.3], [0, .3], [-.22, .22], [.22, -.22]].map(([dx, dy]) => ({ x: .5 + dx * .9 - .12, y: .5 + dy * .9 - .05, w: .26, d: .1, h: .04, z: 1.08, c: Q.palm })),
-    { t: 'ell', x: .5, y: .5, z: 1.12, rx: 5, ry: 3, c: Q.leafD }] },
-  f6_betel_vine: { name: '구장 덩굴 기둥', grade: 1, W: 1, D: 1, layer: 'floor', cat: '화분', yard: true, parts: [
-    { t: 'ell', x: .5, y: .5, z: .1, rx: 7, ry: 5, c: Q.clayD }, { x: .46, y: .46, w: .08, d: .08, h: 1.2, z: .12, c: Q.woodD },
-    ...[.4, .62, .84, 1.06, 1.24].map((z, i) => ({ t: 'ell', x: .5 + (i % 2 ? .08 : -.08), y: .5, z, rx: 4, ry: 3, c: i % 2 ? Q.leaf : Q.leafL }))] },
-  f6_cinnamon_bundle: { name: '계피 대롱 묶음 바구니', grade: 1, W: 1, D: 1, layer: 'floor', cat: '장식', parts: [
-    { t: 'ell', x: .5, y: .5, z: .1, rx: 7, ry: 5, c: Q.rattanD },
-    ...[[.42, .44], [.54, .46], [.48, .56], [.6, .56], [.4, .58]].map(([x, y], i) => ({ x, y, w: .06, d: .06, h: .5 + (i % 2) * .1, z: .1, c: i % 2 ? '#a8643a' : '#c07a48' })),
-    { x: .38, y: .44, w: .26, d: .14, h: .04, z: .3, c: Q.cloth }] },
-  f6_elephant_relief: { name: '코끼리 돋을새김 받침돌', grade: 3, W: 1, D: 1, layer: 'floor', cat: '장식', top: .5, parts: [
-    { x: .08, y: .12, w: .84, d: .76, h: .44, c: Q.stone }, { x: .06, y: .1, w: .88, d: .8, h: .06, z: .44, c: Q.stoneL },
-    { x: .2, y: .88, w: .3, d: .01, h: .2, z: .12, c: Q.stoneD }, { x: .5, y: .88, w: .1, d: .01, h: .14, z: .06, c: Q.stoneD }, { x: .24, y: .88, w: .06, d: .01, h: .1, z: .02, c: Q.stoneD }, { x: .42, y: .88, w: .06, d: .01, h: .1, z: .02, c: Q.stoneD },
-    { x: .88, y: .3, w: .01, d: .3, h: .2, z: .12, c: Q.stoneD }] },
-  f6_twin_pillar: { name: '두 땅 등 기둥', grade: 4, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, glowC: [255, 210, 160], parts: [
-    { x: .2, y: .2, w: .6, d: .6, h: .1, c: Q.lime }, { x: .3, y: .3, w: .18, d: .4, h: 1.4, z: .1, c: Q.teal }, { x: .52, y: .3, w: .18, d: .4, h: 1.4, z: .1, c: Q.earth },
-    { x: .24, y: .24, w: .52, d: .52, h: .08, z: 1.5, c: Q.brass }, { x: .36, y: .36, w: .28, d: .28, h: .2, z: 1.58, c: '#fff0d0' }, { x: .34, y: .34, w: .32, d: .32, h: .06, z: 1.78, c: Q.brassD }] },
-  f6_mill_model: { name: '물레터 본뜬 모형', grade: 4, W: 2, D: 1, layer: 'floor', cat: '장식', anim: { per: 3 }, parts: [
-    { x: .06, y: .14, w: 1.88, d: .72, h: .2, c: Q.teakD }, { x: .1, y: .18, w: 1.8, d: .64, h: .02, z: .2, c: Q.leafD },
-    { x: .2, y: .5, w: 1.6, d: .14, h: .02, z: .21, c: Q.waterL }, { x: .3, y: .24, w: .6, d: .3, h: .3, z: .22, c: Q.lime }, { x: .26, y: .2, w: .68, d: .38, h: .06, z: .52, c: Q.earth },
-    { t: 'ell', x: 1.3, y: .57, z: .4, rx: 8, ry: 8, c: Q.wood }, { t: 'ell', x: 1.3, y: .59, z: .4, rx: 6, ry: 6, c: Q.woodL }, { x: 1.26, y: .6, w: .08, d: .04, h: .08, z: .36, c: Q.teal, an: [.08, 0, 0] }] },
-  f6_bell_pair: { name: '짝 울림 풍경', grade: 2, W: 1, D: 1, layer: 'floor', cat: '장식', sway: { from: .8 }, yard: true, parts: [
-    { x: .44, y: .44, w: .08, d: .08, h: 1.3, c: Q.woodD }, { x: .2, y: .44, w: .6, d: .06, h: .06, z: 1.26, c: Q.wood },
-    { x: .24, y: .46, w: .02, d: .02, h: .3, z: .96, c: Q.ink }, { x: .74, y: .46, w: .02, d: .02, h: .24, z: 1.02, c: Q.ink },
-    { t: 'ell', x: .25, y: .47, z: .9, rx: 2.4, ry: 2, c: Q.brass }, { t: 'ell', x: .75, y: .47, z: .96, rx: 2.4, ry: 2, c: Q.shell }] },
-  f6_cold_anvil: { name: '식은 쇠 모루 장식', grade: 3, W: 1, D: 1, layer: 'floor', cat: '장식', parts: [
-    { x: .26, y: .3, w: .48, d: .4, h: .24, c: Q.woodD }, { x: .34, y: .38, w: .32, d: .24, h: .12, z: .24, c: Q.stoneD },
-    { x: .18, y: .34, w: .66, d: .32, h: .12, z: .36, c: '#5a6070' }, { x: .12, y: .42, w: .14, d: .16, h: .08, z: .38, c: '#5a6070' }, { x: .3, y: .38, w: .5, d: .24, h: .01, z: .48, c: '#8ab0c0' }] },
-  f6_ash_urn: { name: '재꽃 꽂은 항아리', grade: 2, W: 1, D: 1, layer: 'floor', cat: '도자', parts: [
-    { t: 'ell', x: .5, y: .5, z: .3, rx: 8, ry: 7, c: Q.ash }, { t: 'ell', x: .5, y: .5, z: .44, rx: 5, ry: 2, c: '#5a5450' },
-    ...[[.42, .5, .7], [.56, .48, .78], [.5, .56, .64]].flatMap(([x, y, z]) => [{ x: x - .01, y: y - .01, w: .02, d: .02, h: z - .4, z: .44, c: Q.leafD }, { t: 'ell', x, y, z, rx: 2.4, ry: 2, c: '#cfc8c4' }])] },
-  f6_rewind_clock: { name: '되감기는 물시계 탑', grade: 4, W: 1, D: 1, layer: 'floor', cat: '장치', anim: { per: 8 }, parts: [
-    { x: .2, y: .2, w: .6, d: .6, h: .1, c: Q.stoneD }, { x: .28, y: .28, w: .44, d: .44, h: .4, z: .1, c: Q.stone },
-    { x: .32, y: .32, w: .36, d: .36, h: .4, z: .5, c: Q.waterL }, { x: .34, y: .34, w: .32, d: .32, h: .2, z: .5, c: Q.water, an: [0, .16, 0] },
-    { x: .26, y: .26, w: .48, d: .48, h: .06, z: .9, c: Q.stoneL }, { x: .46, y: .46, w: .08, d: .08, h: .16, z: .96, c: Q.brass }, { x: .48, y: .7, w: .04, d: .01, h: .04, z: .3, c: Q.still, an: [.06, 0, .5] }] },
-
-  f6_r_moonstone_rug: { name: '반달무늬 문간 깔개', grade: 2, W: 2, D: 1, layer: 'rug', cat: '깔개', pet: 'bed', parts: [
-    { x: .06, y: .12, w: 1.88, d: .76, h: .02, c: Q.earthD }, { x: .12, y: .18, w: 1.76, d: .64, h: .01, z: .02, c: Q.earth },
-    ...Array.from({ length: 5 }, (_, i) => ({ x: .3 + i * .3, y: .32 + Math.abs(i - 2) * .05, w: .2, d: .36 - Math.abs(i - 2) * .1, h: .01, z: .03, c: [Q.saffron, Q.cream, Q.teal][i % 3] }))] },
-  f6_r_lotus_mat: { name: '연꽃 둥근 돗자리', grade: 1, W: 2, D: 2, layer: 'rug', cat: '깔개', pet: 'bed', parts: [
-    { t: 'ell', x: 1, y: 1, z: .01, rx: 28, ry: 16, c: Q.rattanD, flat: 1 }, { t: 'ell', x: 1, y: 1, z: .02, rx: 25, ry: 14, c: Q.rattan, flat: 1 },
-    { t: 'ell', x: 1, y: 1, z: .03, rx: 16, ry: 9, c: Q.lotus, flat: 1 }, { t: 'ell', x: 1, y: 1, z: .04, rx: 7, ry: 4, c: Q.saffron, flat: 1 }] },
-  f6_r_kolam: { name: '흰 가루 문간 무늬', grade: 1, W: 1, D: 1, layer: 'rug', cat: '깔개', parts: [
-    { x: .1, y: .1, w: .8, d: .8, h: .01, c: Q.earthD },
-    ...[[.5, .2], [.2, .5], [.8, .5], [.5, .8], [.5, .5]].map(([x, y]) => ({ x: x - .06, y: y - .06, w: .12, d: .12, h: .01, z: .01, c: Q.lime })),
-    { x: .2, y: .48, w: .6, d: .04, h: .01, z: .01, c: Q.lime }, { x: .48, y: .2, w: .04, d: .6, h: .01, z: .01, c: Q.lime }] },
-  f6_r_isle_mat: { name: '짠 갈대 섬 돗자리', grade: 2, W: 2, D: 2, layer: 'rug', cat: '깔개', pet: 'bed', yard: true, parts: [
-    { x: .06, y: .06, w: 1.88, d: 1.88, h: .02, c: Q.rattanD }, ...stripes(.1, .1, 1.8, 1.8, .02, 10, ['#b4a070', '#c8b484']),
-    { x: .1, y: .3, w: 1.8, d: .06, h: .01, z: .03, c: Q.teal }, { x: .1, y: 1.64, w: 1.8, d: .06, h: .01, z: .03, c: Q.teal }] },
-  f6_r_silk_runner: { name: '사리 비단 긴 깔개', grade: 3, W: 2, D: 1, layer: 'rug', cat: '깔개', parts: [
-    { x: .04, y: .2, w: 1.92, d: .6, h: .02, c: Q.silk }, { x: .1, y: .26, w: 1.8, d: .48, h: .01, z: .02, c: Q.silkL },
-    ...stripes(.04, .2, 1.92, .06, .03, 12, [Q.brassL, Q.silk]), ...stripes(.04, .74, 1.92, .06, .03, 12, [Q.brassL, Q.silk])] },
-  f6_r_still_pool: { name: '굳은 물빛 바닥판', grade: 4, W: 2, D: 2, layer: 'rug', cat: '깔개', parts: [
-    { x: .06, y: .06, w: 1.88, d: 1.88, h: .02, c: Q.stoneD }, { x: .16, y: .16, w: 1.68, d: 1.68, h: .01, z: .02, c: Q.stillD },
-    { x: .3, y: .5, w: 1.2, d: .06, h: .01, z: .03, c: Q.still }, { x: .5, y: 1.1, w: .9, d: .06, h: .01, z: .03, c: Q.still }, { x: .9, y: .3, w: .06, d: 1.3, h: .01, z: .03, c: '#c8f4f4' }] },
-  f6_r_tiger_hide: { name: '줄무늬 털 깔개', grade: 3, W: 2, D: 1, layer: 'rug', cat: '깔개', pet: 'bed', parts: [
-    { x: .14, y: .16, w: 1.72, d: .68, h: .02, c: Q.saffron }, { x: .04, y: .3, w: .14, d: .4, h: .02, c: Q.saffron }, { x: 1.82, y: .36, w: .16, d: .28, h: .02, c: Q.saffD },
-    ...Array.from({ length: 7 }, (_, i) => ({ x: .3 + i * .21, y: .2, w: .06, d: .6, h: .01, z: .02, c: Q.ink }))] },
+  f6_rattan_arm: { name: '등나무 팔걸이 의자', grade: 2, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', parts: [
+    ...legs4(.2, .24, .74, .78, .28, Q.ratD, .06),
+    { x: .18, y: .22, w: .64, d: .62, h: .06, z: .26, c: Q.rat }, { x: .2, y: .8, w: .6, d: .02, h: .05, z: .265, c: Q.ratD },
+    { x: .22, y: .32, w: .56, d: .48, h: .08, z: .32, c: Q.lin }, { x: .24, y: .34, w: .52, d: .44, h: .02, z: .4, c: Q.linL },
+    { x: .18, y: .2, w: .64, d: .07, h: .5, z: .32, c: Q.ratL }, ...slatsX(.2, .8, .275, .34, .44, 7, Q.ratD), { x: .18, y: .2, w: .64, d: .08, h: .05, z: .82, c: Q.rat },
+    { x: .14, y: .22, w: .07, d: .62, h: .05, z: .56, c: Q.rat }, { x: .79, y: .22, w: .07, d: .62, h: .05, z: .56, c: Q.rat },
+    { x: .15, y: .76, w: .05, d: .05, h: .26, z: .32, c: Q.ratD }, { x: .8, y: .76, w: .05, d: .05, h: .26, z: .32, c: Q.ratD },
+    ...pillow(.32, .28, .42, .34, .24, Q.terra)] },
+  f6_linen_sofa: { name: '리넨 모듈 소파', grade: 2, W: 2, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', parts: [
+    ...SOFA_BASE, ...pillow(.3, .34, .36, .3, .26, Q.sage), ...pillow(.62, .34, .36, .24, .22, Q.ivory), ...pillow(1.48, .34, .36, .26, .24, Q.rust),
+    { x: 1.78, y: .3, w: .17, d: .5, h: .02, z: .56, c: Q.ind }, { x: 1.93, y: .3, w: .02, d: .5, h: .34, z: .24, c: Q.ind }, ...slatsY(.32, .78, 1.945, .24, .3, 4, Q.indL)] },
+  f6_sofa_corner: { name: '리넨 소파 모서리', grade: 2, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', parts: [
+    ...legs4(.12, .12, .84, .84, .06, Q.walD, .06), { x: .06, y: .06, w: .88, d: .88, h: .2, z: .06, c: Q.oat },
+    { x: .28, y: .28, w: .64, d: .64, h: .1, z: .26, c: Q.lin },
+    { x: .06, y: .06, w: .88, d: .22, h: .4, z: .26, c: Q.lin }, { x: .06, y: .28, w: .22, d: .66, h: .4, z: .26, c: Q.lin },
+    ...pillow(.32, .26, .36, .3, .26, Q.ind), { x: .26, y: .4, w: .1, d: .26, h: .22, z: .36, c: Q.must }] },
+  f6_knit_pouf: { name: '뜨개 둥근 앉은방석', grade: 1, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', pet: 'bed', parts: [
+    ...lathe(.5, .5, 0, [[0, 8], [.04, 10], [.22, 10.5], [.28, 9]], Q.oat, { rim: tone(Q.oat, 1.05) }),
+    ...[.06, .12, .18, .24].map(z => ({ t: 'ell', x: .5, y: .5, z, rx: 10.4, ry: 5.2, c: Q.oatD, flat: 1, dith: 2 })), { t: 'ell', x: .5, y: .5, z: .295, rx: 2, ry: 1, c: Q.oatD, flat: 1 }] },
+  f6_spindle_chair: { name: '살 등받이 원목 의자', grade: 1, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', parts: [
+    { x: .22, y: .3, w: .05, d: .05, h: .32, c: Q.wal }, { x: .72, y: .3, w: .05, d: .05, h: .32, c: Q.wal }, { x: .26, y: .74, w: .05, d: .05, h: .32, c: Q.wal }, { x: .68, y: .74, w: .05, d: .05, h: .32, c: Q.wal },
+    { x: .24, y: .5, w: .5, d: .03, h: .03, z: .12, c: Q.walD },
+    { x: .18, y: .24, w: .64, d: .6, h: .05, z: .32, c: Q.walL }, { x: .2, y: .26, w: .6, d: .56, h: .02, z: .37, c: tone(Q.walL, 1.1) },
+    { x: .2, y: .24, w: .06, d: .05, h: .6, z: .37, c: Q.wal }, { x: .74, y: .24, w: .06, d: .05, h: .6, z: .37, c: Q.wal },
+    ...slatsX(.26, .74, .25, .37, .54, 5, Q.walL, .03), { x: .18, y: .22, w: .64, d: .07, h: .07, z: .9, c: Q.walL },
+    { x: .3, y: .36, w: .4, d: .38, h: .04, z: .39, c: Q.sage }] },
+  f6_egg_chair: { name: '매단 등나무 둥지 의자', grade: 3, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', sway: { from: .2 }, parts: [
+    ...disc(.5, .5, 0, 9, Q.iron, .03), { x: .16, y: .16, w: .05, d: .05, h: 1.9, z: .04, c: Q.iron, o: .3 },
+    { x: .16, y: .16, w: .38, d: .38, h: .04, z: 1.9, c: Q.iron, o: .4 }, { x: .5, y: .5, w: .025, d: .025, h: .4, z: 1.5, c: Q.ironL, o: .45 },
+    ...lathe(.5, .5, .2, [[0, 3], [.12, 9], [.36, 12], [.6, 12], [.9, 10], [1.1, 6], [1.24, 2]], Q.rat, { rim: Q.ratD }),
+    ...[.4, .6, .8, 1].map(z => ({ t: 'ell', x: .5, y: .5, z: .2 + z, rx: at([[0, 3], [.12, 9], [.36, 12], [.6, 12], [.9, 10], [1.1, 6], [1.24, 2]], z), ry: at([[0, 3], [.12, 9], [.36, 12], [.6, 12], [.9, 10], [1.1, 6], [1.24, 2]], z) / 2, c: Q.ratD, flat: 1, dith: 2 })),
+    { t: 'ell', x: .62, y: .62, z: .62, rx: 9, ry: 7, c: '#4a3a28', flat: 1 }, { t: 'ell', x: .64, y: .64, z: .56, rx: 8, ry: 4, c: Q.lin, flat: 1 }, { t: 'ell', x: .58, y: .66, z: .72, rx: 4, ry: 3, c: Q.sage, flat: 1 }] },
+  f6_bench_cushion: { name: '방석 얹은 긴 걸상', grade: 2, W: 2, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', parts: [
+    ...legs4(.12, .36, 1.82, .7, .28, Q.oakD, .06), { x: .14, y: .5, w: 1.72, d: .04, h: .04, z: .1, c: Q.oakD },
+    { x: .08, y: .32, w: 1.84, d: .46, h: .06, z: .28, c: Q.oak }, { x: .14, y: .36, w: 1.4, d: .38, h: .05, z: .34, c: Q.lin },
+    { x: 1.5, y: .34, w: .32, d: .42, h: .1, z: .34, c: Q.rust }, { x: 1.5, y: .34, w: .32, d: .42, h: .02, z: .44, c: Q.terraL }, { x: 1.5, y: .76, w: .32, d: .02, h: .18, z: .2, c: Q.rust }] },
+  f6_floor_cushions: { name: '쪽빛 홀치기 방석 더미', grade: 1, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', pet: 'bed', parts: [
+    { x: .1, y: .14, w: .78, d: .74, h: .08, c: Q.indD }, { x: .12, y: .16, w: .74, d: .7, h: .01, z: .08, c: Q.ind },
+    ...[[.22, .26], [.56, .26], [.22, .58], [.56, .58]].map(([x, y]) => ({ x, y, w: .14, d: .14, h: .01, z: .09, c: Q.indL })),
+    { x: .2, y: .22, w: .64, d: .6, h: .08, z: .09, c: Q.oat }, { x: .22, y: .24, w: .6, d: .56, h: .01, z: .17, c: tone(Q.oat, 1.06) }, { x: .48, y: .48, w: .06, d: .06, h: .01, z: .18, c: Q.oatD },
+    ...pillow(.24, .18, .18, .44, .2, Q.rust, .14)] },
+  f6_teak_daybed: { name: '티크 낮은 데이베드', grade: 3, W: 2, D: 1, layer: 'floor', cat: '침구', use: 'lie', nap: .34, pet: 'bed', parts: [
+    ...legs4(.1, .14, 1.84, .82, .16, Q.teak, .07), { x: .08, y: .12, w: 1.84, d: .78, h: .08, z: .16, c: Q.teak },
+    { x: .12, y: .16, w: 1.76, d: .7, h: .1, z: .24, c: Q.lin }, { x: .14, y: .18, w: 1.72, d: .66, h: .02, z: .34, c: Q.linL },
+    { x: .08, y: .08, w: 1.84, d: .06, h: .3, z: .24, c: Q.teakL }, ...slatsX(.14, 1.86, .14, .26, .26, 14, Q.teak, .01), { x: .08, y: .08, w: 1.84, d: .08, h: .04, z: .54, c: Q.teak },
+    { x: .14, y: .2, w: .5, d: .14, h: .14, z: .34, c: Q.sage }, { x: .2, y: .33, w: .38, d: .01, h: .02, z: .44, c: Q.sageL },
+    { x: 1.2, y: .4, w: .5, d: .48, h: .03, z: .34, c: Q.ind }, { x: 1.2, y: .86, w: .5, d: .02, h: .16, z: .2, c: Q.ind }, ...slatsX(1.22, 1.68, .87, .14, .06, 6, Q.indL)] },
+  f6_low_bed: { name: '낮은 원목 침대', grade: 3, W: 2, D: 2, layer: 'floor', cat: '침구', use: 'lie', nap: .36, parts: [
+    { x: .08, y: .08, w: 1.84, d: 1.84, h: .14, c: Q.oak }, { x: .08, y: .08, w: 1.84, d: 1.84, h: .02, z: .14, c: Q.oakL },
+    { x: .14, y: .14, w: 1.72, d: 1.72, h: .14, z: .14, c: Q.linL },
+    { x: .06, y: .04, w: 1.88, d: .1, h: .6, c: Q.oakD }, { x: .1, y: .08, w: 1.8, d: .04, h: .5, z: .06, c: Q.oak },
+    { x: .22, y: .18, w: .66, d: .3, h: .14, z: .28, c: Q.ivory }, { x: 1.1, y: .18, w: .66, d: .3, h: .14, z: .28, c: Q.ivory },
+    { x: .32, y: .4, w: .5, d: .12, h: .14, z: .3, c: Q.sage }, { x: 1.2, y: .4, w: .5, d: .12, h: .14, z: .3, c: Q.oat },
+    { x: .12, y: .7, w: 1.76, d: 1.2, h: .04, z: .28, c: Q.lin }, { x: .12, y: 1.86, w: 1.76, d: .04, h: .14, z: .18, c: Q.lin },
+    { x: .12, y: 1.36, w: 1.76, d: .42, h: .02, z: .32, c: Q.rust }, { x: .12, y: 1.36, w: .02, d: .42, h: .14, z: .2, c: Q.rust }, { x: 1.86, y: 1.36, w: .02, d: .42, h: .14, z: .2, c: Q.rust }] },
+  f6_round_side: { name: '세 다리 둥근 곁탁자', grade: 1, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', top: .52, parts: [
+    { x: .32, y: .3, w: .05, d: .05, h: .46, c: Q.walD, o: .5 }, { x: .64, y: .36, w: .05, d: .05, h: .46, c: Q.walD, o: .8 }, { x: .42, y: .66, w: .05, d: .05, h: .46, c: Q.walD, o: 1.1 },
+    ...disc(.5, .5, .2, 7, Q.wal, .03).map(p => ({ ...p, o: .95 })), ...disc(.5, .5, .46, 11, Q.oak).map(p => ({ ...p, o: 2 }))] },
+  f6_round_coffee: { name: '둥근 원목 낮은 탁자', grade: 2, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', top: .3, parts: [
+    ...lathe(.5, .5, 0, [[0, 9], [.2, 9]], Q.wal, { rim: Q.wal }), ...disc(.5, .5, .2, 14, Q.oak, .05).map(p => ({ ...p, o: 2 })), { t: 'ell', x: .5, y: .5, z: .254, rx: 9, ry: 4.5, c: tone(Q.oak, .95), flat: 1, o: 2.1 }] },
+  f6_trav_coffee: { name: '돌 낮은 차탁', grade: 3, W: 2, D: 1, layer: 'floor', cat: '좌석·탁자', top: .3, parts: [
+    { x: .3, y: .28, w: 1.4, d: .44, h: .22, c: Q.travD }, { x: .14, y: .16, w: 1.72, d: .68, h: .08, z: .22, c: Q.trav }, { x: .16, y: .18, w: 1.68, d: .64, h: .005, z: .3, c: Q.travL },
+    ...[[.4, .3], [.9, .5], [1.4, .26], [.6, .66], [1.6, .64]].map(([x, y]) => ({ x, y, w: .08, d: .03, h: .005, z: .305, c: Q.travD }))] },
+  f6_console: { name: '좁은 원목 콘솔', grade: 2, W: 2, D: 1, layer: 'floor', cat: '수납', top: .66, parts: [
+    { x: .12, y: .2, w: .05, d: .05, h: .62, c: Q.wal }, { x: 1.83, y: .2, w: .05, d: .05, h: .62, c: Q.wal }, { x: .12, y: .5, w: .05, d: .05, h: .62, c: Q.wal }, { x: 1.83, y: .5, w: .05, d: .05, h: .62, c: Q.wal },
+    { x: .14, y: .2, w: 1.72, d: .34, h: .03, z: .14, c: Q.walL }, ...books(.3, .24, .17, .5, .24, [Q.book5, Q.book2, Q.book4], [.06, .05, .07]).map(b => ({ ...b, h: .05 })),
+    { x: 1.2, y: .24, w: .4, d: .26, h: .14, z: .17, c: Q.rat }, { x: 1.2, y: .24, w: .4, d: .26, h: .02, z: .31, c: Q.ratD },
+    { x: .08, y: .16, w: 1.84, d: .42, h: .06, z: .62, c: Q.wal }, { x: .1, y: .18, w: 1.8, d: .38, h: .005, z: .68, c: Q.walL }] },
+  f6_nest_tables: { name: '겹쳐 놓는 탁자 한 벌', grade: 2, W: 1, D: 1, layer: 'floor', cat: '좌석·탁자', top: .48, parts: [
+    ...legs4(.44, .44, .82, .82, .32, Q.iron, .04), { x: .42, y: .42, w: .44, d: .44, h: .04, z: .32, c: Q.wal },
+    ...legs4(.14, .14, .62, .62, .44, Q.iron, .04), { x: .12, y: .12, w: .54, d: .54, h: .04, z: .44, c: Q.oak }, { x: .14, y: .14, w: .5, d: .5, h: .005, z: .48, c: Q.oakL }] },
+  f6_desk: { name: '서랍 달린 원목 책상', grade: 2, W: 2, D: 1, layer: 'floor', cat: '좌석·탁자', top: .7, parts: [
+    { x: .14, y: .16, w: .06, d: .06, h: .62, c: Q.oakD }, { x: .14, y: .72, w: .06, d: .06, h: .62, c: Q.oakD }, { x: 1.8, y: .16, w: .06, d: .06, h: .62, c: Q.oakD }, { x: 1.8, y: .72, w: .06, d: .06, h: .62, c: Q.oakD },
+    { x: 1.2, y: .16, w: .64, d: .62, h: .3, z: .32, c: Q.oak }, { x: 1.24, y: .78, w: .56, d: .01, h: .12, z: .44, c: Q.oakD }, { x: 1.46, y: .79, w: .12, d: .01, h: .02, z: .5, c: Q.brass },
+    { x: .1, y: .12, w: 1.8, d: .7, h: .06, z: .62, c: Q.oak }, { x: .12, y: .14, w: 1.76, d: .66, h: .005, z: .68, c: Q.oakL },
+    { x: .3, y: .3, w: .46, d: .32, h: .01, z: .685, c: Q.paper }, { x: .34, y: .34, w: .3, d: .02, h: .005, z: .695, c: Q.char }, { x: .8, y: .4, w: .14, d: .03, h: .02, z: .685, c: Q.wal }] },
+  f6_open_shelf: { name: '원목 트인 책장', grade: 2, W: 1, D: 1, layer: 'floor', cat: '수납', top: 1.62, parts: [
+    { x: .14, y: .14, w: .05, d: .44, h: 1.62, c: Q.oakD }, { x: .81, y: .14, w: .05, d: .44, h: 1.62, c: Q.oakD },
+    { x: .19, y: .14, w: .62, d: .03, h: 1.6, c: tone(Q.oak, .9) },
+    ...[0, .4, .8, 1.2, 1.58].map(z => ({ x: .14, y: .14, w: .72, d: .44, h: .04, z, c: Q.oak })),
+    ...books(.22, .2, .04, .4, .3, [Q.book1, Q.book4, Q.book5, Q.book2], [.3, .26, .32, .24]), ...lathe(.7, .38, .04, [[0, 2.6], [.08, 3.6], [.2, 2.4], [.24, 1.6]], Q.glaze),
+    { x: .22, y: .2, w: .3, d: .3, h: .06, z: .44, c: Q.book2 }, { x: .23, y: .2, w: .28, d: .3, h: .05, z: .5, c: Q.book5 }, ...lathe(.66, .36, .44, [[0, 3], [.12, 3.6]], Q.ivory, { open: '#4e3a2c' }),
+    ...leaf(.6, .42, .64, 2.6, Q.leaf), ...leaf(.72, .32, .68, 2.4, Q.leafL), { x: .64, y: .5, w: .02, d: .02, h: .3, z: .32, c: Q.leaf }, { x: .74, y: .46, w: .02, d: .02, h: .36, z: .2, c: Q.leafL },
+    ...books(.4, .2, .84, .38, .3, [Q.book3, Q.book1, Q.book5, Q.book4, Q.book2], [.28, .32, .26, .3, .27]), { x: .24, y: .26, w: .12, d: .12, h: .1, z: .84, c: Q.brass },
+    ...lathe(.34, .36, 1.24, [[0, 3], [.12, 4.4], [.22, 2.6], [.28, 1.6]], Q.terra), { x: .56, y: .22, w: .22, d: .24, h: .14, z: 1.24, c: Q.rat }, { x: .56, y: .22, w: .22, d: .24, h: .02, z: 1.38, c: Q.ratD }] },
+  f6_cane_sideboard: { name: '등나무 문 낮은 장', grade: 3, W: 2, D: 1, layer: 'floor', cat: '수납', top: .62, parts: [
+    ...legs4(.14, .26, 1.8, .74, .12, Q.walD, .06), { x: .08, y: .2, w: 1.84, d: .6, h: .5, z: .12, c: Q.wal },
+    ...[.12, .58, 1.04, 1.5].flatMap(x => [{ x, y: .8, w: .42, d: .01, h: .42, z: .16, c: Q.ratL }, ...slatsX(x + .02, x + .4, .805, .16, .42, 6, Q.ratD, .005), { x: x + .02, y: .805, w: .38, d: .005, h: .02, z: .36, c: Q.ratD }]),
+    { x: .5, y: .815, w: .03, d: .01, h: .08, z: .34, c: Q.brass }, { x: .96, y: .815, w: .03, d: .01, h: .08, z: .34, c: Q.brass }, { x: 1.42, y: .815, w: .03, d: .01, h: .08, z: .34, c: Q.brass },
+    { x: .06, y: .18, w: 1.88, d: .64, h: .04, z: .6, c: Q.walL }] },
+  f6_ladder_shelf: { name: '기대 세운 사다리 선반', grade: 1, W: 1, D: 1, layer: 'floor', cat: '수납', parts: [
+    { x: .14, y: .5, w: .05, d: .05, h: 1.6, c: Q.oak }, { x: .78, y: .5, w: .05, d: .05, h: 1.6, c: Q.oak },
+    ...[.4, .8, 1.2].map(z => ({ x: .14, y: .5, w: .69, d: .04, h: .04, z, c: Q.oakD })),
+    { x: .2, y: .46, w: .56, d: .1, h: .02, z: 1.24, c: Q.oat }, { x: .2, y: .55, w: .56, d: .02, h: .4, z: .86, c: Q.oat }, ...slatsX(.22, .74, .565, .86, .4, 5, Q.oatD, .005),
+    { x: .24, y: .45, w: .4, d: .12, h: .02, z: .84, c: Q.rust }, { x: .24, y: .56, w: .4, d: .02, h: .34, z: .52, c: Q.rust },
+    ...lathe(.5, .3, 0, [[0, 4], [.18, 5]], Q.ivory, { open: '#4e3a2c' }), ...leaf(.44, .36, .3, 3.4, Q.leaf), ...leaf(.56, .24, .36, 3, Q.leafL), ...leaf(.5, .32, .42, 2.6, Q.leafD)] },
+  f6_baskets: { name: '엮은 수납 바구니 셋', grade: 1, W: 1, D: 1, layer: 'floor', cat: '수납', parts: [
+    ...lathe(.34, .38, 0, [[0, 6], [.24, 7]], Q.rat, { open: Q.ratD }), ...[.06, .12, .18].map(z => ({ t: 'ell', x: .34, y: .38, z, rx: 6.6, ry: 3.3, c: Q.ratD, flat: 1, dith: 2 })),
+    { x: .26, y: .3, w: .2, d: .18, h: .1, z: .2, c: Q.lin },
+    ...lathe(.66, .62, 0, [[0, 5], [.18, 5.6]], Q.sageD, { open: '#4e4434' }), ...[.06, .12].map(z => ({ t: 'ell', x: .66, y: .62, z, rx: 5.4, ry: 2.7, c: Q.sage, flat: 1, dith: 2 })),
+    ...lathe(.68, .28, 0, [[0, 4], [.14, 4.4]], Q.ratL, { open: Q.ratD })] },
+  f6_clothes_rack: { name: '옷 걸린 원목 행거', grade: 2, W: 2, D: 1, layer: 'floor', cat: '수납', parts: [
+    { x: .14, y: .4, w: .06, d: .06, h: 1.5, c: Q.oak }, { x: 1.8, y: .4, w: .06, d: .06, h: 1.5, c: Q.oak }, { x: .1, y: .3, w: .14, d: .26, h: .04, c: Q.oakD }, { x: 1.76, y: .3, w: .14, d: .26, h: .04, c: Q.oakD },
+    { x: .14, y: .41, w: 1.72, d: .04, h: .04, z: 1.42, c: Q.oak },
+    ...[[.36, Q.lin, .8], [.56, Q.sage, .9], [.78, Q.oat, .7], [1.0, Q.ind, .95], [1.24, Q.rust, .75], [1.48, Q.ivory, .85]].flatMap(([x, c, h]) => [
+      { x: x + .07, y: .42, w: .02, d: .02, h: .06, z: 1.38, c: Q.brassD }, { x, y: .34, w: .16, d: .18, h, z: 1.38 - h, c }, { x: x - .02, y: .36, w: .2, d: .14, h: .05, z: 1.33, c: tone(c, .9) }]),
+    { x: .3, y: .28, w: 1.4, d: .3, h: .03, z: .14, c: Q.oakD }, { x: .4, y: .32, w: .22, d: .16, h: .1, z: .17, c: Q.char }, { x: .7, y: .32, w: .22, d: .16, h: .08, z: .17, c: Q.terraD }] },
+  f6_glass_cabinet: { name: '유리문 그릇 진열장', grade: 3, W: 1, D: 1, layer: 'floor', cat: '수납', parts: [
+    { x: .14, y: .14, w: .72, d: .46, h: .1, c: Q.walD }, { x: .14, y: .14, w: .72, d: .46, h: 1.44, z: .1, c: Q.wal, o: .2 },
+    { x: .2, y: .18, w: .6, d: .4, h: 1.3, z: .16, c: '#3c2c22', o: .25 },
+    ...[.52, .94].map(z => ({ x: .2, y: .18, w: .6, d: .4, h: .03, z, c: Q.walL, o: .3 })),
+    ...lathe(.34, .4, .19, [[0, 2.4], [.12, 3.6], [.24, 2], [.3, 2.2]], Q.glaze), ...lathe(.62, .38, .19, [[0, 3], [.14, 3.4]], Q.ivory, { open: Q.ivoryD }),
+    ...lathe(.4, .38, .55, [[0, 3.6], [.06, 4.4]], Q.ivory, { open: Q.ivoryD }), ...lathe(.66, .4, .55, [[0, 2], [.16, 3.4], [.26, 1.4]], Q.terra),
+    ...lathe(.5, .4, .97, [[0, 2.4], [.18, 4], [.3, 2.6]], Q.sage), { x: .24, y: .5, w: .12, d: .1, h: .14, z: .97, c: Q.char },
+    { x: .14, y: .14, w: .72, d: .46, h: .06, z: 1.54, c: Q.walL },
+    { x: .18, y: .59, w: .64, d: .01, h: 1.36, z: .14, c: '#cfe0e0', a: .55, o: 9 }, { x: .49, y: .6, w: .02, d: .01, h: 1.36, z: .14, c: Q.walD, o: 9.1 },
+    { x: .18, y: .6, w: .64, d: .01, h: .04, z: 1.48, c: Q.walD, o: 9.1 }, { x: .24, y: .605, w: .04, d: .005, h: .5, z: .8, c: '#eef6f6', o: 9.2 }, { x: .43, y: .61, w: .03, d: .01, h: .1, z: .76, c: Q.brass, o: 9.3 }] },
+  f6_paper_floorlamp: { name: '둥근 한지 스탠드', grade: 1, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, parts: [
+    { x: .3, y: .48, w: .04, d: .04, h: .78, c: Q.wal, o: .5 }, { x: .64, y: .44, w: .04, d: .04, h: .78, c: Q.wal, o: .6 }, { x: .48, y: .68, w: .04, d: .04, h: .78, c: Q.wal, o: 1.3 },
+    { x: .3, y: .44, w: .4, d: .28, h: .03, z: .3, c: Q.wal, o: .9 },
+    ...lathe(.5, .54, .76, [[0, 2], [.06, 7.5], [.16, 10], [.3, 10], [.42, 7.5], [.48, 3]], Q.paper),
+    ...[.86, .98, 1.1].map((z, i) => ({ t: 'ell', x: .5, y: .54, z, rx: [9.4, 10.1, 9.4][i], ry: [4.7, 5.05, 4.7][i], c: tone(Q.paper, .86), flat: 1, o: 3 + i })),
+    ...[.86, .98, 1.1].map((z, i) => ({ t: 'ell', x: .5, y: .54, z: z + .02, rx: [9.4, 10.1, 9.4][i], ry: [4.7, 5.05, 4.7][i] - .6, c: Q.paper, flat: 1, o: 3.01 + i })),
+    { x: .48, y: .52, w: .04, d: .04, h: .06, z: 1.24, c: Q.wal, o: 7 }] },
+  f6_drum_floorlamp: { name: '천 갓 놋 스탠드', grade: 2, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, parts: [
+    ...disc(.5, .5, 0, 8, Q.brassD, .04), { x: .48, y: .48, w: .04, d: .04, h: 1.1, z: .04, c: Q.brass },
+    ...lathe(.5, .5, 1.04, [[0, 9.5], [.34, 8.5]], Q.lin, { rim: Q.linD, open: Q.glow }), { t: 'ell', x: .5, y: .5, z: 1.035, rx: 9.5, ry: 4.75, c: Q.glow, flat: 1, o: -1 }] },
+  f6_rattan_floorlamp: { name: '등나무 갓 큰 스탠드', grade: 3, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, parts: [
+    ...disc(.5, .5, 0, 6, Q.iron, .03), { x: .48, y: .48, w: .035, d: .035, h: 1.2, z: .04, c: Q.iron },
+    ...lathe(.5, .5, 1.02, [[0, 13], [.08, 12], [.24, 8], [.36, 3], [.4, 1.5]], Q.rat, { hi: 1 }),
+    ...[.06, .14, .22].map(z => ({ t: 'ell', x: .5, y: .5, z: 1.02 + z, rx: at([[0, 13], [.08, 12], [.24, 8], [.36, 3]], z), ry: at([[0, 13], [.08, 12], [.24, 8], [.36, 3]], z) / 2, c: Q.ratD, flat: 1, dith: 2 })),
+    { t: 'ell', x: .5, y: .5, z: 1.015, rx: 11, ry: 5.5, c: Q.glow, flat: 1, o: -1 }] },
+  f6_brass_oil_lamp: { name: '층층 놋 기름 등잔대', grade: 3, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, glowC: [255, 200, 120], anim: { per: 2.4, glow: true }, parts: [
+    ...disc(.5, .5, 0, 8, Q.brassD, .04), ...lathe(.5, .5, .05, [[0, 4], [.06, 2], [.12, 1.6]], Q.brass), { x: .475, y: .475, w: .05, d: .05, h: .92, z: .16, c: Q.brass },
+    ...[[.42, 9], [.72, 7], [1.0, 5]].flatMap(([z, r]) => [...disc(.5, .5, z, r, Q.brass, .03), ...ring(.5, .5, z + .07, r / 38, 7, .9, Q.flame, 0, 5.4), ...ring(.5, .5, z + .1, r / 38, 7, .5, Q.flameW, 0, 5.4).map(p => ({ ...p, an: [.01, 0, 0] }))]),
+    ...lathe(.5, .5, 1.08, [[0, 2], [.08, 2.6], [.16, 1]], Q.brass, { hi: 1 }), { t: 'ell', x: .5, y: .5, z: 1.3, rx: 1.2, ry: 1.6, c: Q.flame, flat: 1 }] },
+  f6_iron_lantern: { name: '철 테 바닥 등롱', grade: 1, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, yard: true, anim: { per: 3, glow: true }, parts: [
+    { x: .32, y: .32, w: .36, d: .36, h: .04, c: Q.iron }, ...legs4(.32, .32, .64, .64, .5, Q.iron, .04, .04),
+    { x: .34, y: .34, w: .32, d: .32, h: .46, z: .04, c: '#dfe8e4', a: .35 }, ...lathe(.5, .5, .06, [[0, 3], [.16, 3]], Q.ivory), { t: 'ell', x: .5, y: .5, z: .28, rx: 1.2, ry: 1.8, c: Q.flame, flat: 1, an: [.01, .0, 0] },
+    { x: .3, y: .3, w: .4, d: .4, h: .04, z: .54, c: Q.iron }, { x: .36, y: .36, w: .28, d: .28, h: .06, z: .58, c: Q.ironL }, { x: .47, y: .47, w: .06, d: .06, h: .1, z: .64, c: Q.iron }] },
+  f6_monstera: { name: '구멍잎 화분', grade: 2, W: 1, D: 1, layer: 'floor', cat: '화분', parts: [
+    ...lathe(.5, .5, 0, [[0, 6], [.12, 7.4], [.3, 8.4]], Q.terra, { open: '#4e3a2c', rim: Q.terraL }),
+    ...[[.44, .54, .54], [.56, .44, .66], [.5, .5, .78], [.4, .4, .6], [.6, .6, .5]].map(([x, y, h]) => ({ x, y, w: .025, d: .025, h, z: .3, c: Q.leafD })),
+    ...leaf(.3, .66, .82, 6.5, Q.leaf, 2.2), ...leaf(.7, .3, .96, 6.5, Q.leafD, -.8), ...leaf(.5, .46, 1.12, 7, Q.leafL, -2), ...leaf(.28, .32, 1, 5.5, Q.leafD, 3.5), ...leaf(.72, .7, .84, 5.5, Q.leaf, .8), ...leaf(.56, .6, 1.02, 5, Q.leafL, 1.4)] },
+  f6_olive_tree: { name: '올리브 나무 화분', grade: 2, W: 1, D: 1, layer: 'floor', cat: '화분', parts: [
+    ...lathe(.5, .5, 0, [[0, 6], [.34, 7]], Q.char, { open: '#4e3a2c', rim: Q.charL }),
+    { x: .48, y: .5, w: .04, d: .04, h: .7, z: .34, c: Q.walD }, { x: .5, y: .46, w: .03, d: .03, h: .4, z: .8, c: Q.walD }, { x: .44, y: .52, w: .03, d: .03, h: .36, z: .9, c: Q.walD },
+    ...tuft(.5, .5, 1.1, [[-.16, .1, 0, 4], [.14, -.1, .06, 4], [0, 0, .2, 4.6], [-.1, -.14, .32, 3.6], [.12, .14, .28, 3.6], [-.2, .02, .2, 3], [.2, -.02, .16, 3.2], [.02, .04, .42, 3.4], [-.04, .16, .06, 3], [.06, -.18, .3, 3]],
+      [Q.olive, tone(Q.olive, .82), Q.oliveL, Q.olive, tone(Q.olive, .82), Q.oliveL, Q.olive, Q.oliveL, tone(Q.olive, .82), Q.olive]),
+    ...tuft(.5, .5, 1.12, [[-.12, .12, .04, 1], [.16, -.06, .12, 1], [.04, .06, .3, 1], [-.08, -.1, .38, 1]], [tone(Q.oliveL, 1.15)])] },
+  f6_pampas_vase: { name: '마른 억새 큰 화병', grade: 2, W: 1, D: 1, layer: 'floor', cat: '화분', parts: [
+    ...lathe(.5, .5, 0, [[0, 4], [.1, 7.5], [.3, 8.5], [.48, 6], [.58, 3], [.66, 3.4]], Q.clay, { open: '#5a4a3a' }),
+    ...[[-.12, .1, .7], [.12, -.12, .76], [.0, .0, .86], [.16, .12, .6], [-.16, -.1, .66]].flatMap(([dx, dy, h], i) => [
+      ...Array.from({ length: 6 }, (_, k) => ({ x: .49 + dx * k / 6, y: .49 + dy * k / 6, w: .02, d: .02, h: h / 6 + .01, z: .64 + h * k / 6, c: i % 2 ? Q.dry : Q.pampasD })),
+      ...tuft(.5 + dx * 1.2, .5 + dy * 1.2, .64 + h, [[0, 0, 0, 2.2], [.02, -.02, .08, 2], [-.02, .02, .15, 1.8], [0, 0, .22, 1.4]], [Q.pampas, tone(Q.pampas, 1.08), Q.pampasD])])] },
+  f6_banana_plant: { name: '파초 화분', grade: 3, W: 1, D: 1, layer: 'floor', cat: '화분', parts: [
+    ...lathe(.5, .5, 0, [[0, 7], [.3, 8.5]], Q.ivoryD, { open: '#4e3a2c', rim: Q.ivory }),
+    ...[[.4, .56, 1.3, 2.4], [.58, .42, 1.5, -.7], [.52, .58, 1.1, 1.2], [.44, .42, 1.4, 3.6]].flatMap(([x, y, h, a], i) => {
+      const ex = .5 + Math.cos(a) * .32, ey = .5 + Math.sin(a) * .32, c = [Q.leaf, Q.leafL, Q.leafD, Q.leaf][i];
+      return [{ x, y, w: .03, d: .03, h: h * .5, z: .3, c: Q.leafD },
+        ...Array.from({ length: 5 }, (_, k) => ({ t: 'ell', x: x + (ex - x) * k / 4, y: y + (ey - y) * k / 4, z: .3 + h * (.5 + .45 * Math.sin(k / 4 * 2.6)), rx: 3.6 - Math.abs(k - 2) * .5, ry: 3, c: k % 2 ? c : tone(c, .9), flat: 1 })),
+        ...Array.from({ length: 4 }, (_, k) => ({ t: 'ell', x: x + (ex - x) * (k + .5) / 4, y: y + (ey - y) * (k + .5) / 4, z: .32 + h * (.5 + .45 * Math.sin((k + .5) / 4 * 2.6)), rx: .8, ry: .8, c: tone(c, 1.2), flat: 1 }))];
+    })] },
+  f6_plant_stand: { name: '층층 화분대와 덩굴', grade: 2, W: 1, D: 1, layer: 'floor', cat: '화분', parts: [
+    { x: .2, y: .3, w: .05, d: .05, h: 1, c: Q.oakD }, { x: .74, y: .3, w: .05, d: .05, h: 1, c: Q.oakD }, { x: .2, y: .62, w: .05, d: .05, h: .5, c: Q.oakD }, { x: .74, y: .62, w: .05, d: .05, h: .5, c: Q.oakD },
+    { x: .18, y: .28, w: .64, d: .44, h: .04, z: .48, c: Q.oak }, { x: .18, y: .28, w: .64, d: .24, h: .04, z: .96, c: Q.oak }, { x: .18, y: .28, w: .64, d: .44, h: .04, z: .08, c: Q.oak },
+    ...lathe(.34, .48, .52, [[0, 3.2], [.16, 4]], Q.terra, { open: '#4e3a2c' }), ...lathe(.64, .5, .52, [[0, 3], [.14, 3.6]], Q.ivory, { open: '#4e3a2c' }), ...lathe(.5, .4, 1, [[0, 3], [.16, 3.8]], Q.sage, { open: '#4e3a2c' }),
+    ...lathe(.46, .52, .12, [[0, 4], [.2, 4.6]], Q.clay, { open: '#4e3a2c' }),
+    ...tuft(.34, .48, .74, [[0, 0, 0, 2.6], [-.06, .04, .06, 2], [.05, -.04, .04, 2]], [Q.leafL, Q.leaf]), ...tuft(.64, .5, .7, [[0, 0, 0, 2.2], [.04, .04, .06, 1.8]], [Q.olive, Q.oliveL]),
+    ...tuft(.46, .52, .36, [[0, 0, 0, 3], [-.06, .06, .04, 2.4], [.06, -.04, .06, 2.4]], [Q.leaf, Q.leafD]),
+    ...[[.3, .66], [.5, .62], [.64, .3]].flatMap(([x, y], i) => Array.from({ length: 6 }, (_, k) => ({ t: 'ell', x: x + (i - 1) * .04 * k / 5, y, z: 1.14 - k * .14, rx: 1.6, ry: 1.2, c: k % 2 ? Q.leafL : Q.leaf, flat: 1 }))),
+    ...tuft(.5, .4, 1.2, [[0, 0, 0, 2.4], [-.06, .06, -.04, 2], [.06, -.04, -.02, 2]], [Q.leaf, Q.leafL])] },
+  f6_snake_plant: { name: '칼잎 바구니 화분', grade: 1, W: 1, D: 1, layer: 'floor', cat: '화분', parts: [
+    ...lathe(.5, .5, 0, [[0, 6], [.3, 7.5]], Q.rat, { open: '#4e3a2c' }), ...[.08, .16, .24].map(z => ({ t: 'ell', x: .5, y: .5, z, rx: at([[0, 6], [.3, 7.5]], z), ry: at([[0, 6], [.3, 7.5]], z) / 2, c: Q.ratD, flat: 1, dith: 2 })),
+    ...[[.42, .5, .7], [.5, .44, .86], [.56, .54, .64], [.46, .58, .54], [.58, .42, .74], [.38, .42, .6]].flatMap(([x, y, h], i) => [
+      { x, y, w: .05, d: .03, h, z: .28, c: i % 2 ? Q.leaf : Q.leafD }, { x: x + .01, y: y + .025, w: .03, d: .005, h: h * .8, z: .3, c: i % 2 ? '#a9b46c' : Q.leafL }])] },
+  f6_s_dried_vase: { name: '마른 꽃 작은 화병', grade: 1, W: 1, D: 1, layer: 'surface', cat: '소품', parts: [
+    ...lathe(.5, .5, 0, [[0, 3], [.08, 4.4], [.18, 3.6], [.26, 1.6], [.3, 2]], Q.glaze, { open: '#4e4a42' }),
+    { x: .47, y: .5, w: .02, d: .02, h: .26, z: .28, c: Q.dry }, { x: .53, y: .47, w: .02, d: .02, h: .22, z: .28, c: Q.oliveL }, { x: .5, y: .54, w: .02, d: .02, h: .18, z: .28, c: Q.dry },
+    ...tuft(.5, .5, .52, [[-.04, .02, 0, 2], [.05, -.04, -.04, 1.6], [.01, .06, -.08, 1.6]], [Q.wineL, Q.dry, Q.pampas])] },
+  f6_s_book_candle: { name: '책 더미와 놋 촛대', grade: 1, W: 1, D: 1, layer: 'surface', cat: '소품', glow: true, anim: { per: 2.6, glow: true }, parts: [
+    { x: .2, y: .3, w: .44, d: .34, h: .05, c: Q.book2 }, { x: .22, y: .32, w: .4, d: .3, h: .04, z: .05, c: Q.book5 }, { x: .21, y: .3, w: .38, d: .32, h: .05, z: .09, c: Q.book1 },
+    ...disc(.7, .7, 0, 3.6, Q.brass, .02), { x: .68, y: .68, w: .05, d: .05, h: .1, z: .02, c: Q.brass }, { x: .67, y: .67, w: .07, d: .07, h: .22, z: .12, c: Q.ivory, o: 3 }, { t: 'ell', x: .705, y: .705, z: .39, rx: .9, ry: 1.6, c: Q.flame, flat: 1, an: [.01, 0, 0], o: 3.1 }] },
+  f6_s_ceramics: { name: '흙빛 도자 한 쌍', grade: 2, W: 1, D: 1, layer: 'surface', cat: '소품', parts: [
+    ...lathe(.36, .4, 0, [[0, 3], [.1, 4.6], [.24, 4], [.34, 1.6], [.4, 2]], Q.ivory, { open: Q.ivoryD }), ...lathe(.64, .62, 0, [[0, 3.5], [.06, 4.5], [.14, 4.2], [.18, 3.4]], Q.terraD, { open: '#4e3a2c' }),
+    { x: .6, y: .26, w: .18, d: .16, h: .04, c: Q.oak }] },
+  f6_s_teapot: { name: '무쇠 주전자와 찻잔', grade: 2, W: 1, D: 1, layer: 'surface', cat: '소품', parts: [
+    { x: .26, y: .3, w: .4, d: .34, h: .02, c: Q.walD }, ...lathe(.46, .47, .02, [[0, 4], [.08, 5.6], [.18, 5], [.22, 2.4]], Q.char, { hi: 1 }), { x: .44, y: .45, w: .04, d: .04, h: .04, z: .26, c: Q.charL },
+    { x: .52, y: .38, w: .08, d: .03, h: .03, z: .12, c: Q.char }, { x: .36, y: .44, w: .02, d: .02, h: .08, z: .18, c: Q.char }, { x: .52, y: .44, w: .02, d: .02, h: .08, z: .18, c: Q.char },
+    ...lathe(.7, .62, .02, [[0, 1.6], [.06, 2.2]], Q.ivory, { open: Q.must }), ...lathe(.32, .68, .02, [[0, 1.6], [.06, 2.2]], Q.ivory, { open: Q.must })] },
+  f6_s_fruit: { name: '과일 담은 나무 그릇', grade: 1, W: 1, D: 1, layer: 'surface', cat: '소품', parts: [
+    ...lathe(.5, .5, 0, [[0, 3], [.04, 6], [.08, 7]], Q.wal, { open: Q.walD }),
+    ...tuft(.5, .5, .1, [[-.08, .04, 0, 2.2], [.08, -.04, 0, 2.2], [0, .08, .02, 2], [.02, -.1, .02, 2], [0, 0, .06, 2.2]], [Q.must, Q.rust, Q.oliveL, '#d68a3c', Q.wineL])] },
+  f6_s_succulent: { name: '다육 작은 화분 셋', grade: 1, W: 1, D: 1, layer: 'surface', cat: '소품', parts: [
+    ...[[.3, .36, Q.terra], [.62, .34, Q.ivory], [.46, .66, Q.char]].flatMap(([x, y, c]) => [...lathe(x, y, 0, [[0, 2.6], [.1, 3]], c, { open: '#4e3a2c' }),
+      ...tuft(x, y, .14, [[0, 0, 0, 1.8], [-.04, .02, .02, 1.4], [.04, -.02, .02, 1.4], [0, 0, .06, 1.2]], [Q.sage, Q.sageL, '#8fa89a'])])] },
+  f6_s_jar_candle: { name: '유리 단지 향초', grade: 1, W: 1, D: 1, layer: 'surface', cat: '소품', glow: true, anim: { per: 3, glow: true }, parts: [
+    ...lathe(.5, .5, 0, [[0, 3.6], [.18, 3.6]], Q.ivory, { open: '#e8dcc0' }), { x: .43, y: .48, w: .12, d: .04, h: .04, z: .06, c: Q.sage }, { t: 'ell', x: .5, y: .5, z: .22, rx: .8, ry: 1.4, c: Q.flame, flat: 1, an: [.01, 0, 0] },
+    { x: .66, y: .58, w: .1, d: .1, h: .04, c: Q.wal }] },
+  f6_s_music_box: { name: '태엽 소리 상자', grade: 3, W: 1, D: 1, layer: 'surface', cat: '악기', anim: { per: 2 }, parts: [
+    { x: .2, y: .26, w: .6, d: .48, h: .14, c: Q.wal }, { x: .22, y: .28, w: .56, d: .44, h: .01, z: .14, c: Q.walL },
+    ...disc(.5, .5, .15, 6.5, Q.char, .01), { t: 'ell', x: .5, y: .5, z: .17, rx: 1.4, ry: .7, c: Q.must, flat: 1 },
+    { x: .66, y: .3, w: .04, d: .04, h: .1, z: .15, c: Q.brass }, { x: .5, y: .3, w: .18, d: .03, h: .03, z: .24, c: Q.brass, an: [.01, 0, 0] },
+    { x: .2, y: .2, w: .16, d: .1, h: .3, z: .14, c: Q.brassD }, { t: 'ell', x: .3, y: .16, z: .5, rx: 5, ry: 3.6, c: Q.brass }, { t: 'ell', x: .28, y: .18, z: .5, rx: 3, ry: 2, c: Q.brassD, flat: 1 }] },
+  f6_r_jute: { name: '둥근 황마 깔개', grade: 1, W: 2, D: 2, layer: 'rug', cat: '깔개', pet: 'bed', parts: [
+    ...[[30, Q.oatD], [28.6, Q.oat], [25, tone(Q.oat, .92)], [23.6, Q.oat], [19, tone(Q.oat, .92)], [17.6, Q.oat], [13, tone(Q.oat, .92)], [11.6, Q.oat], [7, tone(Q.oat, .92)], [5.6, Q.oat]]
+      .map(([r, c], i) => ({ t: 'ell', x: 1, y: 1, z: .005 + i * .001, rx: r, ry: r * .5, c, flat: 1 }))] },
+  f6_r_berber: { name: '마름모 줄 흰 깔개', grade: 2, W: 2, D: 2, layer: 'rug', cat: '깔개', pet: 'bed', parts: [
+    { x: .12, y: .12, w: 1.76, d: 1.76, h: .012, c: Q.linL },
+    ...Array.from({ length: 4 }, (_, i) => Array.from({ length: 4 }, (_, j) => { const cx = .34 + i * .44, cy = .34 + j * .44; return [[-.16, 0], [-.08, -.08], [0, -.16], [.08, -.08], [.16, 0], [.08, .08], [0, .16], [-.08, .08]].map(([dx, dy]) => ({ x: cx + dx - .03, y: cy + dy - .03, w: .04, d: .04, h: .004, z: .012, c: Q.charL })); }).flat()).flat(),
+    ...slatsX(.12, 1.88, 1.88, 0, .01, 22, Q.linD, .06), ...slatsY(.12, 1.88, 1.88, 0, .01, 22, Q.linD, .06)] },
+  f6_r_faded: { name: '빛바랜 꽃무늬 깔개', grade: 3, W: 2, D: 2, layer: 'rug', cat: '깔개', parts: [
+    { x: .1, y: .1, w: 1.8, d: 1.8, h: .012, c: Q.terraD }, { x: .18, y: .18, w: 1.64, d: 1.64, h: .002, z: .012, c: Q.ind },
+    { x: .26, y: .26, w: 1.48, d: 1.48, h: .002, z: .014, c: Q.terra }, { x: .3, y: .3, w: 1.4, d: 1.4, h: .002, z: .016, c: tone(Q.terra, 1.08) },
+    ...[[.7, .1], [.5, .3], [.3, .5]].map(([o, s]) => ({ x: .3 + o - .3 + .4, y: 1 - s - .1, w: .2 + (1 - o) * .0, d: .2, h: .002, z: .018, c: Q.oat })),
+    { x: .76, y: .76, w: .48, d: .48, h: .002, z: .018, c: Q.indD }, { x: .86, y: .86, w: .28, d: .28, h: .002, z: .02, c: Q.oat }, { x: .95, y: .95, w: .1, d: .1, h: .002, z: .022, c: Q.rust },
+    ...[[.42, .42], [1.42, .42], [.42, 1.42], [1.42, 1.42]].flatMap(([x, y]) => [{ x: x - .06, y: y - .06, w: .28, d: .28, h: .002, z: .018, c: Q.oat }, { x, y, w: .16, d: .16, h: .002, z: .02, c: Q.indL }]),
+    ...[[1, .44], [1, 1.56], [.44, 1], [1.56, 1]].map(([x, y]) => ({ x: x - .08, y: y - .08, w: .16, d: .16, h: .002, z: .018, c: Q.must })),
+    ...slatsX(.1, 1.9, 1.9, 0, .01, 20, Q.oat, .05)] },
+  f6_r_sheepskin: { name: '양털 깔개', grade: 2, W: 1, D: 1, layer: 'rug', cat: '깔개', pet: 'bed', parts: [
+    ...tuft(.5, .5, .005, [[0, 0, 0, 11.6], [-.2, -.1, 0, 7.6], [.2, .14, 0, 7.6], [-.14, .22, 0, 6.6], [.18, -.2, 0, 6.6], [-.28, .1, 0, 5.6], [.3, -.04, 0, 5.6]], [Q.ivoryD]),
+    ...tuft(.5, .5, .01, [[0, 0, 0, 11], [-.2, -.1, 0, 7], [.2, .14, 0, 7], [-.14, .22, 0, 6], [.18, -.2, 0, 6], [-.28, .1, 0, 5], [.3, -.04, 0, 5]], [Q.ivory]),
+    ...Array.from({ length: 22 }, (_, i) => ({ t: 'ell', x: .5 + Math.cos(i * 2.4) * (.08 + (i % 5) * .05), y: .5 + Math.sin(i * 2.4) * (.08 + (i % 5) * .05), z: .012, rx: 1.4, ry: .8, c: i % 2 ? Q.ivoryD : Q.linL, flat: 1 })),
+    ...tuft(.5, .5, .015, [[-.04, -.04, 0, 7], [.12, .1, 0, 3], [-.16, .1, 0, 3], [.06, -.16, 0, 3]], [tone(Q.ivory, 1.06), Q.linL, tone(Q.ivory, .96)]), { t: 'ell', x: .5, y: .5, z: .02, rx: 2, ry: 1, c: Q.ivoryD, flat: 1 }] },
+  f6_r_runner: { name: '술 달린 줄무늬 긴 깔개', grade: 1, W: 2, D: 1, layer: 'rug', cat: '깔개', parts: [
+    { x: .14, y: .14, w: 1.72, d: .72, h: .012, c: Q.oat },
+    ...[.22, .28, .66, .72].map(y => ({ x: .14, y, w: 1.72, d: .03, h: .002, z: .012, c: Q.char })), { x: .14, y: .46, w: 1.72, d: .08, h: .002, z: .012, c: Q.rust },
+    ...slatsY(.14, .86, .06, 0, .006, 12, Q.oatD, .08), ...slatsY(.14, .86, 1.86, 0, .006, 12, Q.oatD, .08)] },
+  f6_r_check: { name: '세이지 바둑 무늬 깔개', grade: 2, W: 2, D: 2, layer: 'rug', cat: '깔개', pet: 'bed', parts: [
+    { x: .12, y: .12, w: 1.76, d: 1.76, h: .012, c: Q.lin },
+    ...Array.from({ length: 36 }, (_, n) => { const i = n % 6, j = Math.floor(n / 6); return (i + j) % 2 ? null : { x: .2 + i * .27, y: .2 + j * .27, w: .26, d: .26, h: .002, z: .012, c: Q.sage }; }).filter(Boolean),
+    { x: .12, y: .12, w: 1.76, d: .06, h: .003, z: .013, c: Q.sageD }, { x: .12, y: 1.82, w: 1.76, d: .06, h: .003, z: .013, c: Q.sageD }, { x: .12, y: .12, w: .06, d: 1.76, h: .003, z: .013, c: Q.sageD }, { x: 1.82, y: .12, w: .06, d: 1.76, h: .003, z: .013, c: Q.sageD }] },
+  f6_cane_screen: { name: '등나무 접이 가리개', grade: 2, W: 2, D: 1, layer: 'floor', cat: '칸막이', parts: [
+    ...[.08, .66, 1.24].flatMap(x => [{ x, y: .46, w: .04, d: .06, h: 1.5, c: Q.wal }, { x: x + .58, y: .46, w: .04, d: .06, h: 1.5, c: Q.wal },
+      { x: x + .04, y: .47, w: .54, d: .03, h: .06, z: .06, c: Q.wal }, { x: x + .04, y: .47, w: .54, d: .03, h: .06, z: 1.4, c: Q.wal },
+      { x: x + .04, y: .48, w: .54, d: .01, h: 1.28, z: .12, c: Q.ratL }, ...slatsX(x + .05, x + .57, .49, .12, 1.28, 9, Q.ratD, .005),
+      ...[.3, .6, .9, 1.2].map(z => ({ x: x + .05, y: .49, w: .52, d: .005, h: .02, z, c: Q.ratD }))])] },
+  f6_shelf_divider: { name: '화분 얹은 칸막이 선반', grade: 3, W: 2, D: 1, layer: 'floor', cat: '칸막이', parts: [
+    { x: .08, y: .36, w: .05, d: .28, h: 1.4, c: Q.oakD }, { x: .96, y: .36, w: .04, d: .28, h: 1.4, c: Q.oakD }, { x: 1.87, y: .36, w: .05, d: .28, h: 1.4, c: Q.oakD },
+    ...[0, .46, .92, 1.36].map(z => ({ x: .08, y: .36, w: 1.84, d: .28, h: .04, z, c: Q.oak })),
+    ...books(.2, .4, .04, .5, .2, [Q.book2, Q.book5, Q.book1, Q.book4], [.3, .34, .28, .32]), ...lathe(1.4, .5, .04, [[0, 3.6], [.18, 4.4]], Q.terra, { open: '#4e3a2c' }), ...leaf(1.36, .54, .32, 3.6, Q.leaf), ...leaf(1.48, .44, .36, 3.2, Q.leafL),
+    ...lathe(.44, .5, .5, [[0, 2.4], [.16, 4], [.28, 2.4], [.34, 1.4]], Q.glaze), { x: 1.1, y: .42, w: .3, d: .18, h: .06, z: .5, c: Q.book1 }, { x: 1.12, y: .42, w: .26, d: .18, h: .05, z: .56, c: Q.book5 },
+    ...lathe(1.64, .5, .5, [[0, 3], [.14, 3.6]], Q.ivory, { open: '#4e3a2c' }), ...Array.from({ length: 6 }, (_, k) => ({ t: 'ell', x: 1.6 + k * .02, y: .62, z: .62 - k * .1, rx: 1.6, ry: 1.2, c: k % 2 ? Q.leafL : Q.leaf, flat: 1 })),
+    ...lathe(.6, .5, .96, [[0, 3.4], [.16, 4]], Q.char, { open: '#4e3a2c' }), ...tuft(.6, .5, 1.18, [[0, 0, 0, 3], [-.06, .06, .06, 2.4], [.06, -.06, .08, 2.4]], [Q.olive, Q.oliveL]), { x: 1.3, y: .4, w: .4, d: .2, h: .2, z: .96, c: Q.rat }] },
+  f6_wood_stove: { name: '무쇠 장작 난로', grade: 3, W: 1, D: 1, layer: 'floor', cat: '조명', glow: true, glowC: [255, 150, 80], anim: { per: 2, glow: true }, parts: [
+    { x: .18, y: .16, w: .64, d: .7, h: .04, c: Q.travD }, ...legs4(.28, .3, .66, .66, .1, Q.iron, .05, .04),
+    { x: .26, y: .28, w: .48, d: .44, h: .4, z: .14, c: Q.iron }, { x: .24, y: .26, w: .52, d: .48, h: .04, z: .54, c: Q.ironL },
+    { x: .34, y: .72, w: .32, d: .01, h: .22, z: .2, c: '#1e1c1c' }, { x: .36, y: .725, w: .28, d: .01, h: .16, z: .22, c: '#c8602a', an: [0, .02, 0] }, { x: .4, y: .73, w: .2, d: .01, h: .08, z: .22, c: Q.flame, an: [0, .02, .3] },
+    { x: .44, y: .38, w: .12, d: .12, h: 1.1, z: .58, c: Q.iron }, { x: .42, y: .36, w: .16, d: .16, h: .04, z: .9, c: Q.ironL },
+    ...[0, 1, 2].map(i => ({ x: .72, y: .2 + i * .06, w: .2, d: .05, h: .05, z: .04 + i * .0, c: i % 2 ? Q.walL : Q.wal })), { x: .74, y: .22, w: .18, d: .05, h: .05, z: .09, c: Q.oakD }] },
+  f6_easel: { name: '그림 얹은 이젤', grade: 2, W: 1, D: 1, layer: 'floor', cat: '장식', parts: [
+    { x: .24, y: .56, w: .04, d: .04, h: 1.3, c: Q.oak }, { x: .72, y: .56, w: .04, d: .04, h: 1.3, c: Q.oak }, { x: .48, y: .28, w: .04, d: .04, h: 1.2, c: Q.oakD },
+    { x: .2, y: .56, w: .6, d: .06, h: .04, z: .4, c: Q.oak },
+    { x: .26, y: .52, w: .48, d: .04, h: .6, z: .44, c: Q.linL }, { x: .28, y: .56, w: .44, d: .005, h: .2, z: .46, c: Q.sage }, { x: .28, y: .56, w: .44, d: .005, h: .1, z: .66, c: Q.must },
+    { t: 'ell', x: .58, y: .565, z: .86, rx: 2, ry: 2, c: Q.terra, flat: 1 }, { x: .28, y: .56, w: .2, d: .005, h: .06, z: .76, c: Q.olive },
+    { x: .64, y: .66, w: .1, d: .08, h: .06, c: Q.char }, { x: .3, y: .66, w: .14, d: .08, h: .02, c: Q.oat }] },
+  f6_fish_bowl: { name: '원목 받침 둥근 어항', grade: 3, W: 1, D: 1, layer: 'floor', cat: '어항', tank: 2, parts: [
+    { x: .2, y: .2, w: .6, d: .6, h: .34, c: Q.oak, o: -20 }, { x: .18, y: .18, w: .64, d: .64, h: .04, z: .34, c: Q.oakL, o: -19 },
+    { x: .26, y: .82, w: .48, d: .005, h: .2, z: .08, c: Q.oakD, o: -19 },
+    { t: 'ell', x: .5, y: .5, z: .42, rx: 11, ry: 5.5, c: '#8a9a7a', o: -18 },
+    { x: .32, y: .4, w: .03, d: .03, h: .3, z: .4, c: Q.leaf, o: -16 }, { x: .64, y: .6, w: .03, d: .03, h: .22, z: .4, c: Q.leafL, o: -16 },
+    { t: 'ell', x: .5, y: .5, z: .6, rx: 11, ry: 9, c: '#6e9aa6', a: .3, o: -10 }, { t: 'ell', x: .5, y: .5, z: .78, rx: 9, ry: 4.5, c: '#a6c8cc', o: -9 },
+    { t: 'ell', x: .42, y: .58, z: .66, rx: 2, ry: 4, c: '#eaf4f4', a: .5, o: -8 }] },
+  f6_floor_mirror: { name: '원목 테 기대 큰 거울', grade: 2, W: 1, D: 1, layer: 'floor', cat: '장식', parts: [
+    { x: .24, y: .34, w: .52, d: .08, h: 1.62, c: Q.oak }, { x: .28, y: .41, w: .44, d: .01, h: 1.5, z: .06, c: '#a9b9bc' },
+    { x: .32, y: .42, w: .06, d: .005, h: .9, z: .5, c: '#d2dee0' }, { x: .42, y: .42, w: .04, d: .005, h: .5, z: .7, c: '#d2dee0' },
+    { x: .26, y: .5, w: .48, d: .04, h: .03, c: Q.oakD }] },
+  f6_pet_tower: { name: '원목 동무 오름 탑', grade: 2, W: 1, D: 1, layer: 'floor', cat: '동무 가구', pet: 'perch', top: 1.2, parts: [
+    { x: .12, y: .12, w: .76, d: .76, h: .06, c: Q.oak }, { x: .3, y: .3, w: .12, d: .12, h: 1.14, z: .06, c: Q.ratL }, ...slatsY(.3, .42, .425, .06, 1.14, 0, Q.ratD),
+    ...[.16, .36, .56, .76, .96].map(z => ({ x: .3, y: .3, w: .12, d: .12, h: .015, z, c: Q.ratD })),
+    { x: .5, y: .5, w: .3, d: .3, h: .5, z: .06, c: Q.oak }, { x: .58, y: .79, w: .14, d: .01, h: .16, z: .14, c: '#3a2a20' },
+    { x: .46, y: .46, w: .38, d: .38, h: .04, z: .56, c: Q.oakL }, { x: .48, y: .48, w: .34, d: .34, h: .03, z: .6, c: Q.lin },
+    { x: .14, y: .14, w: .46, d: .46, h: .05, z: 1.2, c: Q.oakL }, { x: .16, y: .16, w: .42, d: .42, h: .03, z: 1.25, c: Q.sage },
+    { x: .76, y: .7, w: .02, d: .02, h: .14, z: .42, c: Q.char }, { t: 'ell', x: .77, y: .71, z: .4, rx: 1.6, ry: 1.6, c: Q.rust }] },
+  f6_pet_bed: { name: '둥근 털 동무 침대', grade: 1, W: 1, D: 1, layer: 'floor', cat: '동무 가구', pet: 'bed', parts: [
+    ...lathe(.5, .5, 0, [[0, 10], [.12, 12], [.18, 11]], Q.oatD, { rim: Q.oat }), { t: 'ell', x: .5, y: .5, z: .12, rx: 8, ry: 4, c: Q.ivory, flat: 1 },
+    ...ring(.5, .5, .2, .3, 14, 3, Q.oat, 0, 6.283), { t: 'ell', x: .52, y: .52, z: .13, rx: 5, ry: 2.4, c: Q.linL, flat: 1 }] },
+  f6_pet_bowls: { name: '도자기 동무 그릇 한 쌍', grade: 1, W: 1, D: 1, layer: 'floor', cat: '동무 가구', pet: 'bowl', parts: [
+    { x: .14, y: .3, w: .72, d: .4, h: .06, c: Q.oak }, ...lathe(.32, .5, .06, [[0, 3.6], [.08, 5]], Q.sage, { open: Q.waterL }), ...lathe(.68, .5, .06, [[0, 3.6], [.08, 5]], Q.ivory, { open: Q.rust }),
+    ...tuft(.68, .5, .15, [[0, 0, 0, 1], [.03, .02, 0, 1], [-.02, .03, 0, 1]], [Q.terraD])] },
+  f6_pet_yarn: { name: '털실 공 바구니', grade: 1, W: 1, D: 1, layer: 'floor', cat: '동무 가구', pet: 'toy', parts: [
+    ...lathe(.5, .5, 0, [[0, 6], [.16, 7]], Q.rat, { open: Q.ratD }), ...[.06, .12].map(z => ({ t: 'ell', x: .5, y: .5, z, rx: 6.6, ry: 3.3, c: Q.ratD, flat: 1, dith: 2 })),
+    { t: 'ell', x: .44, y: .5, z: .24, rx: 3.4, ry: 3, c: Q.rust }, { t: 'ell', x: .58, y: .46, z: .24, rx: 3, ry: 2.8, c: Q.sage }, { t: 'ell', x: .5, y: .58, z: .26, rx: 2.8, ry: 2.6, c: Q.must },
+    { t: 'ell', x: .76, y: .76, z: .06, rx: 2.8, ry: 2.6, c: Q.indL }, { x: .7, y: .66, w: .08, d: .01, h: .005, z: .01, c: Q.indL }] },
+  f6_y_bistro: { name: '철제 둥근 마당 탁자 한 벌', grade: 2, W: 2, D: 1, layer: 'floor', cat: '좌석·탁자', use: 'sit', yard: true, parts: [
+    ...disc(1, .5, 0, 5, Q.iron, .03), { x: .98, y: .48, w: .04, d: .04, h: .5, c: Q.iron }, ...disc(1, .5, .5, 9, Q.iron, .03), ...disc(1, .5, .53, 8, '#5a5856', .01),
+    ...[.4, 1.6].flatMap(x => [...legs4(x - .16, .34, x + .12, .64, .3, Q.iron, .035), { x: x - .18, y: .32, w: .34, d: .34, h: .03, z: .3, c: Q.ironL },
+      { x: x - .18, y: x < 1 ? .3 : .3, w: .34, d: .04, h: .34, z: .33, c: Q.iron }, ...slatsX(x - .16, x + .14, .29, .36, .26, 4, Q.ironL, .01), { x: x - .14, y: .36, w: .26, d: .26, h: .02, z: .33, c: Q.terraL }]),
+    ...lathe(1, .5, .54, [[0, 1.6], [.1, 2.2]], Q.ivory, { open: Q.must })] },
+  f6_y_hammock: { name: '받침대 해먹', grade: 3, W: 2, D: 1, layer: 'floor', cat: '침구', use: 'lie', nap: .3, yard: true, sway: { from: .15 }, parts: [
+    { x: .04, y: .44, w: 1.92, d: .1, h: .06, c: Q.oakD }, { x: .04, y: .44, w: .08, d: .1, h: 1, z: .06, c: Q.oak }, { x: 1.88, y: .44, w: .08, d: .1, h: 1, z: .06, c: Q.oak },
+    ...Array.from({ length: 13 }, (_, i) => { const u = i / 12, sag = Math.sin(u * Math.PI); const z = .86 - sag * .56; return [{ x: .14 + u * 1.66, y: .26, w: .15, d: .5, h: .04, z, c: Q.oat }, { x: .14 + u * 1.66, y: .34, w: .15, d: .05, h: .005, z: z + .04, c: Q.rust }, { x: .14 + u * 1.66, y: .64, w: .15, d: .05, h: .005, z: z + .04, c: Q.rust }]; }).flat(),
+    { x: .12, y: .48, w: .1, d: .02, h: .02, z: .9, c: Q.oatD }, { x: 1.78, y: .48, w: .1, d: .02, h: .02, z: .9, c: Q.oatD },
+    { x: .5, y: .3, w: .24, d: .1, h: .14, z: .42, c: Q.sage }] },
+  f6_y_big_pot: { name: '테라코타 큰 항아리 화분', grade: 2, W: 1, D: 1, layer: 'floor', cat: '화분', yard: true, parts: [
+    ...lathe(.5, .5, 0, [[0, 6], [.16, 11], [.4, 12], [.56, 9], [.62, 8], [.66, 8.6]], Q.terra, { open: '#4e3a2c', rim: Q.terraL }),
+    ...tuft(.5, .5, .72, [[-.12, .08, 0, 4.4], [.12, -.1, .04, 4.4], [0, 0, .14, 5], [-.14, -.14, .1, 3.6], [.14, .14, .06, 3.6]], [Q.leaf, Q.leafD, Q.leafL, Q.leaf, Q.leafD]),
+    ...tuft(.5, .5, .76, [[-.1, .1, .04, 1.2], [.08, -.08, .12, 1.2], [.02, .04, .2, 1.2], [.14, .12, .1, 1]], ['#e8d8a0', '#f2e6c8', '#e8d8a0'])] },
 };
-
+const circ = (cx, cz, R, c, dz = 1, sq = 1) => { const o = []; for (let z = -R; z < R; z += dz) { const w = Math.sqrt(Math.max(0, R * R - (z + dz / 2) ** 2)) / 16 * sq; o.push([cx - w, cz + z, w * 2, dz, c]); } return o; };
+const arch = (x, z, w, h, c) => { const o = [[x, z, w, h - w * 8, c]], R = w * 8; for (let k = 0; k < R; k++) { const hw = Math.sqrt(R * R - (k + .5) ** 2) / 16; o.push([x + w / 2 - hw, z + h - R + k, hw * 2, 1, c]); } return o; };
+const frameR = (x, z, w, h, f, inner, pad = .06, pz = 2) => [[x, z, w, h, f], [x + pad, z + pz, w - pad * 2, h - pz * 2, inner]];
 export const F60_WALL = {
-  f6_w_sconce: { name: '놋 벽 등잔', grade: 1, kind: 'deco', cat: '조명', glow: true, glowAt: [.5, .35], w: .7, h: 26, rects: [
-    [.25, 4, .2, 14, Q.brassD], [.1, 2, .5, 3, Q.brass], [.15, 5, .4, 2, Q.brassL], [.3, 7, .1, 4, Q.flame], [.32, 9, .06, 2, Q.flameW], [.28, 18, .14, 3, Q.brass]] },
-  f6_w_tile_panel: { name: '청록 타일 벽판', grade: 2, kind: 'deco', cat: '장식', w: 1.4, h: 30, rects: [
-    [0, 0, 1.4, 30, Q.lime], ...Array.from({ length: 16 }, (_, i) => [.1 + (i % 4) * .31, 2 + Math.floor(i / 4) * 7, .28, 6, (i + Math.floor(i / 4)) % 2 ? Q.teal : Q.tealL]), [.6, 12, .2, 6, Q.saffron]] },
-  f6_w_elephant_frieze: { name: '코끼리 행렬 벽띠', grade: 3, kind: 'deco', cat: '장식', w: 2.4, h: 14, rects: [
-    [0, 0, 2.4, 14, Q.stone], [0, 12, 2.4, 2, Q.stoneL], [0, 0, 2.4, 2, Q.stoneD],
-    ...[0, 1, 2, 3].flatMap(i => [[.15 + i * .58, 3, .36, 6, Q.stoneD], [.12 + i * .58, 3, .06, 4, Q.stoneD], [.47 + i * .58, 5, .08, 5, Q.stoneD], [.2 + i * .58, 9, .2, 1, Q.stoneL]])] },
-  f6_w_saree_hanging: { name: '사리 비단 벽걸이', grade: 2, kind: 'deco', cat: '족자', w: 1, h: 36, rects: [
-    [-.06, 34, 1.12, 2, Q.teakD], [0, 4, 1, 30, Q.silk], [.08, 6, .84, 26, Q.silkL], [0, 4, 1, 3, Q.brassL], [0, 30, 1, 2, Q.brassL],
-    [.3, 14, .4, 8, Q.saffron], [.4, 16, .2, 4, Q.lotus], [.1, 0, .06, 4, Q.brass], [.84, 0, .06, 4, Q.brass], [.47, 0, .06, 4, Q.brass]] },
-  f6_w_shell_garland: { name: '조개 꿴 벽 줄', grade: 1, kind: 'deco', cat: '장식', w: 1.6, h: 12, rects: [
-    [0, 10, 1.6, 1, Q.rattanD], ...Array.from({ length: 7 }, (_, i) => [.08 + i * .22, 10 - (i % 2 ? 5 : 3), .12, 3, i % 2 ? Q.shell : Q.coralP]), ...Array.from({ length: 7 }, (_, i) => [.13 + i * .22, 8 - (i % 2 ? 2 : 0), .02, 2, Q.rattanD])] },
-  f6_w_wall_shelf: { name: '벽 걸이 쪽선반', grade: 1, kind: 'deco', cat: '수납', w: 1.4, h: 18, rects: [
-    [0, 2, 1.4, 2, Q.teak], [.05, 0, .1, 4, Q.teakD], [1.25, 0, .1, 4, Q.teakD],
-    [.15, 4, .2, 8, Q.clay], [.18, 11, .14, 2, Q.clayD], [.5, 4, .3, 6, Q.indigo], [.52, 10, .26, 1, Q.cloth], [.95, 4, .26, 10, Q.teal], [1.0, 14, .16, 2, Q.tealD]] },
-  f6_w_mirror_round: { name: '놋테 둥근 거울', grade: 3, kind: 'deco', cat: '장식', w: 1, h: 30, rects: [
-    [.3, 0, .4, 2, Q.brassD], [.12, 4, .76, 24, Q.brass], [.2, 6, .6, 20, Q.brassL], [.26, 8, .48, 16, '#b8d4da'], [.32, 18, .1, 4, '#e8f4f6'], [.46, 28, .08, 2, Q.brassD]] },
-  f6_w_rope_lamp: { name: '줄에 꿴 종이등', grade: 2, kind: 'deco', cat: '조명', glow: true, glowAt: [.5, .5], w: 2, h: 20, rects: [
-    [0, 18, 2, 1, Q.ink], ...[0, 1, 2, 3, 4].flatMap(i => [[.12 + i * .38, 8 + (i % 2) * 3, .2, 8, [Q.lotus, '#f4e0a0', Q.tealL][i % 3]], [.18 + i * .38, 10 + (i % 2) * 3, .08, 4, Q.flameW], [.21 + i * .38, 16 + (i % 2) * 2, .02, 2, Q.ink]])] },
-  f6_w_isle_window: { name: '갯바람 덧문 창', grade: 2, kind: 'window', cat: '창문', w: 1.6, h: 32, pane: { kind: 'glass', view: 'window', col: '#8cc7ea', box: [3, 3, 20, 26] }, rects: [
-    [0, 0, 1.6, 2, Q.woodD], [0, 30, 1.6, 2, Q.woodD], [0, 0, .1, 32, Q.woodD], [1.5, 0, .1, 32, Q.woodD], [.75, 2, .1, 28, Q.wood],
-    [-.4, 2, .4, 28, Q.tealD], [1.6, 2, .4, 28, Q.tealD], ...[0, 1, 2, 3, 4, 5].flatMap(i => [[-.36, 4 + i * 4.4, .32, 1, Q.teal], [1.64, 4 + i * 4.4, .32, 1, Q.teal]])] },
-  f6_w_clock_plate: { name: '해 멈춘 마을 해시계판', grade: 3, kind: 'deco', cat: '장치', w: 1.2, h: 28, rects: [
-    [.04, 2, 1.12, 24, Q.stoneD], [.1, 4, 1, 20, Q.stone], ...Array.from({ length: 8 }, (_, i) => [.58 + Math.cos(i / 8 * 6.283) * .36, 13 + Math.sin(i / 8 * 6.283) * 8, .04, 1, Q.ink]),
-    [.58, 13, .3, 1, Q.brass], [.58, 13, .04, 6, Q.brass], [.56, 12, .08, 2, Q.brassL]] },
-  f6_w_record_slate: { name: '두 손 기록판 액자', grade: 4, kind: 'deco', cat: '액자', w: 1.2, h: 26, rects: [
-    [0, 0, 1.2, 26, Q.teakD], [.08, 2, 1.04, 22, Q.ash], ...Array.from({ length: 6 }, (_, i) => [.16, 4 + i * 3.4, .5 + (i % 2) * .2, 1, Q.ink]), ...Array.from({ length: 5 }, (_, i) => [.4, 5 + i * 3.8, .6 - (i % 2) * .2, 1, '#e8e0d0'])] },
-  f6_w_palace_tile: { name: '겹친 궁 기와 장식', grade: 4, kind: 'deco', cat: '장식', w: 1.6, h: 16, rects: [
-    [0, 0, 1.6, 4, Q.stoneD], ...Array.from({ length: 8 }, (_, i) => [i * .2, 4, .18, 6, Q.ash]), ...Array.from({ length: 8 }, (_, i) => [.04 + i * .2, 9, .14, 5, Q.brassL]), [0, 14, 1.6, 2, Q.brass]] },
+  f6_w_round_mirror: { name: '원목 테 둥근 거울', grade: 2, kind: 'deco', cat: '장식', w: 1.3, h: 30, rects: [
+    ...circ(.65, 15, 14.5, Q.oakD), ...circ(.65, 15, 13, Q.oak), ...circ(.65, 15, 11.4, '#a9b9bc'), ...circ(.55, 18, 5, '#c6d4d6'), [.32, 20, .06, 5, '#e6eef0'], [.4, 22, .05, 3, '#e6eef0']] },
+  f6_w_arch_mirror: { name: '놋테 아치 거울', grade: 3, kind: 'deco', cat: '장식', w: 1, h: 40, rects: [
+    ...arch(.08, 0, .84, 40, Q.brassD), ...arch(.14, 1, .72, 38, Q.brass), ...arch(.2, 2, .6, 35, '#a9b9bc'), [.28, 8, .06, 18, '#d2dee0'], [.38, 12, .04, 10, '#d2dee0']] },
+  f6_w_shelf: { name: '화분 얹은 벽 선반', grade: 1, kind: 'deco', cat: '수납', w: 1.6, h: 22, rects: [
+    [.1, 2, .1, 6, Q.iron], [1.4, 2, .1, 6, Q.iron], [0, 8, 1.6, 2, Q.oak], [0, 7, 1.6, 1, Q.oakD],
+    [.16, 10, .3, 7, Q.terra], [.14, 17, .34, 1, Q.terraL], [.18, 18, .1, 3, Q.leaf], [.3, 18, .12, 4, Q.leafL], [.22, 21, .1, 2, Q.leaf], [.2, 12, .04, 8, Q.leaf], [.24, 4, .04, 6, Q.leafL], [.3, 2, .04, 4, Q.leaf],
+    [.62, 10, .08, 9, Q.book2], [.7, 10, .07, 10, Q.book5], [.77, 10, .08, 8, Q.book1], [.86, 10, .14, 3, Q.book4],
+    [1.12, 10, .2, 6, Q.ivory], [1.16, 16, .12, 3, Q.ivory], [1.18, 19, .08, 2, Q.ivoryD]] },
+  f6_w_gallery: { name: '세 폭 그림 액자 모음', grade: 2, kind: 'deco', cat: '액자', w: 2, h: 34, rects: [
+    ...frameR(0, 8, .7, 24, Q.walD, Q.linL), [.1, 12, .5, 6, Q.sage], [.1, 18, .5, 4, Q.oat], ...circ(.42, 23, 3, Q.terra),
+    ...frameR(.84, 14, .5, 18, Q.oakL, Q.lin), [.92, 17, .34, 1, Q.char], [.92, 20, .26, 1, Q.char], [.92, 23, .3, 1, Q.char], [1.06, 26, .08, 3, Q.char],
+    ...frameR(1.46, 0, .54, 26, Q.char, '#eae2d2'), [1.54, 4, .38, 8, Q.indL], [1.6, 12, .1, 6, Q.ind], [1.74, 12, .12, 10, Q.must], [1.54, 22, .38, 1, Q.indD]] },
+  f6_w_fabric: { name: '나뭇잎 그린 천 포스터', grade: 1, kind: 'deco', cat: '족자', w: 1, h: 38, rects: [
+    [-.06, 34, 1.12, 2, Q.oak], [.46, 36, .08, 2, Q.char], [0, 2, 1, 32, Q.lin], [-.06, 0, 1.12, 2, Q.oak],
+    [.48, 6, .04, 24, Q.leafD], ...[0, 1, 2, 3, 4].flatMap(i => [[.18, 9 + i * 4.4, .3, 2, i % 2 ? Q.leaf : Q.olive], [.52, 11 + i * 4.4, .3, 2, i % 2 ? Q.olive : Q.leaf]]), [.36, 4, .28, 1, Q.charL]] },
+  f6_w_macrame: { name: '매듭 짠 무명 벽걸이', grade: 1, kind: 'deco', cat: '장식', w: 1, h: 34, rects: [
+    [-.1, 31, 1.2, 2, Q.oak], ...Array.from({ length: 8 }, (_, i) => [.06 + i * .12, 4 + (i % 2) * 2 + Math.abs(i - 3.5) * 1.6, .06, 27 - Math.abs(i - 3.5) * 1.6, Q.lin]),
+    ...[22, 16].flatMap((z, r) => Array.from({ length: 4 - r }, (_, i) => [.18 + r * .12 + i * .24, z, .16, 2, Q.oatD])), [.42, 10, .16, 2, Q.oatD],
+    ...Array.from({ length: 8 }, (_, i) => [.06 + i * .12, 2 + (i % 2) * 2 + Math.abs(i - 3.5) * 1.6, .06, 2, Q.linD])] },
+  f6_w_sconce: { name: '놋 갓 벽등', grade: 2, kind: 'deco', cat: '조명', glow: true, glowAt: [.5, .55], w: .6, h: 22, rects: [
+    [.22, 4, .16, 8, Q.brassD], [.26, 12, .08, 3, Q.brass], [.08, 14, .44, 2, Q.brassD], [.12, 16, .36, 5, Q.brass], [.18, 21, .24, 1, Q.brassL], [.2, 13, .2, 1, Q.glow]] },
+  f6_w_plates: { name: '벽에 건 접시 셋', grade: 1, kind: 'deco', cat: '장식', w: 1.8, h: 30, rects: [
+    ...circ(.38, 20, 8, Q.ivoryD), ...circ(.38, 20, 6.6, Q.ivory), ...circ(.38, 20, 3.4, Q.indL), ...circ(.38, 20, 2.2, Q.ivory),
+    ...circ(1.06, 22, 6, Q.terraD), ...circ(1.06, 22, 4.8, Q.terra), ...circ(1.06, 22, 2, Q.terraL),
+    ...circ(1.06, 8, 6, Q.sageD), ...circ(1.06, 8, 4.8, Q.sage), ...circ(1.06, 8, 1.6, Q.sageL), ...circ(1.5, 14, 4, Q.must), ...circ(1.5, 14, 2.8, tone(Q.must, 1.1))] },
+  f6_w_curtain_window: { name: '리넨 커튼 드리운 창', grade: 2, kind: 'window', cat: '창문', w: 1.8, h: 44, pane: { kind: 'glass', view: 'window', col: '#8cc7ea', box: [4, 4, 22, 34] }, rects: [
+    [.2, 0, 1.4, 3, Q.oak], [.2, 38, 1.4, 2, Q.oakD], [.2, 0, .08, 40, Q.oakD], [1.52, 0, .08, 40, Q.oakD], [.86, 3, .08, 35, Q.oak], [.28, 20, 1.24, 1, Q.oak],
+    [-.1, 42, 2, 2, Q.char], ...[0, 1, 2].flatMap(i => [[-.08 + i * .14, 2, .14, 40, i % 2 ? Q.lin : Q.linL], [1.52 + i * .14, 2, .14, 40, i % 2 ? Q.linL : Q.lin]]), [-.06, 18, .44, 2, Q.oatD], [1.48, 18, .44, 2, Q.oatD]] },
+  f6_w_hanging_plant: { name: '벽에 건 덩굴 화분', grade: 1, kind: 'deco', cat: '장식', w: .8, h: 36, rects: [
+    [.36, 30, .08, 6, Q.brassD], [.2, 22, .4, 8, Q.ivory], [.18, 29, .44, 1, Q.ivoryD],
+    ...Array.from({ length: 9 }, (_, i) => [.14 + (i % 3) * .2 + (i > 5 ? .04 : 0), 20 - i * 2.2, .12, 3, i % 2 ? Q.leaf : Q.leafL]), [.12, 24, .14, 3, Q.leaf], [.58, 25, .14, 3, Q.leafL], [.3, 30, .2, 2, Q.leaf]] },
+  f6_w_clock: { name: '원목 둥근 벽시계', grade: 1, kind: 'deco', cat: '장식', w: 1, h: 20, rects: [
+    ...circ(.5, 10, 9.5, Q.oakD), ...circ(.5, 10, 8.4, Q.ivory), ...Array.from({ length: 12 }, (_, i) => [.5 + Math.sin(i / 12 * 6.283) * .42 - .02, 10 + Math.cos(i / 12 * 6.283) * 6.6, .04, 1, Q.char]),
+    [.48, 10, .04, 6, Q.char], [.5, 10, .26, 1, Q.char], [.47, 9, .06, 2, Q.rust]] },
+  f6_w_seven: { name: '일곱 나그네 그림', grade: 4, kind: 'deco', cat: '액자', w: 2.2, h: 28, rects: [
+    [0, 0, 2.2, 28, Q.walD], [.08, 2, 2.04, 24, Q.brassD], [.14, 3, 1.92, 22, '#c8cdc0'],
+    [.14, 14, 1.92, 11, '#d8d8c8'], [.14, 3, 1.92, 6, '#9a9478'], [.14, 9, 1.92, 5, '#a8a88a'], [1.5, 18, .4, 3, '#b8b8a4'],
+    ...Array.from({ length: 7 }, (_, i) => { const x = .3 + i * .24; return [[x, 7, .08, 6, [Q.ind, Q.rust, Q.sage, Q.char, Q.must, Q.wine, Q.indL][i]], [x + .01, 13, .06, 2, '#e8d4b8'], [x - .01, 14.5, .1, 1, Q.char]]; }).flat(),
+    [.3, 7, 1.6, .6, '#6a6450']] },
 };
-
 export const F60_PAPER = {
-  f6_lime_teal: { name: '흰 회벽에 청록 띠', grade: 2, c: '#e6e0d2', l: '#f0ebdf', pat: 'stripe' },
-  f6_saffron_plaster: { name: '사프란 흙벽', grade: 2, c: '#c88a4a', l: '#d8a060', pat: 'plaster' },
-  f6_isle_coral: { name: '흰 산호 돌벽', grade: 3, c: '#e4dccb', l: '#f0e8da', pat: 'stone' },
-  f6_indigo_lattice: { name: '쪽빛 살창 벽지', grade: 3, c: '#2e3e6a', l: '#44588a', pat: 'lattice' },
-  f6_still_wave: { name: '굳은 물결 벽지', grade: 4, c: '#2f6870', l: '#6fb0b4', pat: 'wave' },
+  f6_p_limewash: { name: '석회 바른 따뜻한 벽', grade: 1, c: '#e6dccb', l: '#ece4d6', f: '#c8b9a0', pat: 'clean' },
+  f6_p_wainscot: { name: '세이지 징두리 벽', grade: 2, c: '#ece6da', l: '#f3eee4', f: '#93a48e', pat: 'wainscot' },
+  f6_p_terra: { name: '테라코타 석회벽', grade: 2, c: '#c99a80', l: '#d2a68c', f: '#a8785e', pat: 'clean' },
+  f6_p_ink: { name: '짙은 먹빛 벽', grade: 3, c: '#3e4044', l: '#484a4e', f: '#2e3034', pat: 'clean' },
+  f6_p_walnut: { name: '호두빛 징두리 벽', grade: 3, c: '#e2d8c6', l: '#eae2d2', f: '#6e4a32', pat: 'wainscot' },
 };
 export const F60_GROUND = {
-  f6_teal_tile: { name: '청록 무늬 타일', grade: 2, a: '#3f8a86', b: '#e6e0d2', pat: 'check' },
-  f6_red_clay: { name: '붉은 흙 다짐 바닥', grade: 1, a: '#a5492f', b: '#94402a', pat: 'stone' },
-  f6_teak_plank: { name: '티크 널마루', grade: 2, a: '#7a4a2a', b: '#6a3e22', pat: 'plank' },
-  f6_isle_sand: { name: '섬 모래 다짐', grade: 1, a: '#d8c8a4', b: '#c8b894', pat: 'mat' },
-  f6_moon_stone: { name: '반달 돌 깐 바닥', grade: 3, a: '#9a9890', b: '#86847c', pat: 'cobble' },
+  f6_g_oak_plank: { name: '꿀빛 오크 널마루', grade: 2, a: '#cfa77a', b: '#c49c70', pat: 'plank' },
+  f6_g_travertine: { name: '트래버틴 돌 바닥', grade: 3, a: '#d8ccb2', b: '#cfc2a6', c: '#b8a98c', pat: 'stagger' },
+  f6_g_terracotta: { name: '테라코타 타일', grade: 2, a: '#b97a5e', b: '#ad6e54', pat: 'stone' },
+  f6_g_walnut: { name: '짙은 호두 널마루', grade: 2, a: '#6e4a32', b: '#634229', pat: 'plank' },
+  f6_g_checker: { name: '흙빛 바둑 타일', grade: 2, a: '#d8ccb6', b: '#7a6a5a', pat: 'check' },
 };

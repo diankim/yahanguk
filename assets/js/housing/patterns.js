@@ -9,6 +9,12 @@ const hz = z => Math.max(0, Math.min(1, (z - BOT) / (TOP - BOT)));
 const star = (dx, dz, r) => { const a = Math.atan2(dz, dx), d = Math.hypot(dx, dz); return d < r * (0.55 + 0.45 * Math.abs(Math.cos(a * 2.5))); };
 
 export const WALL_PAT = {
+  wainscot(pp, side, t, z, wc, wl, wd, x, y) {
+    if (z < 6) return C(pp.f, side, .82);
+    if (z < 30) { if (z > 28.6) return C(pp.f, side, 1.12); if (((t * 2.5) % 1) < .06) return C(pp.f, side, .86); return C(pp.f, side); }
+    if (z < 31.4) return C(pp.f, side, .78);
+    return hash(x, y) < .02 ? wl[side] : wc[side];
+  },
   clean(pp, side, t, z, wc, wl, wd, x, y) {
     if (z < 9) return C(pp.f || pp.l, side, .92);
     if (z >= 9 && z < 10.2) return wd[side];
@@ -150,6 +156,13 @@ export const WALL_PAT = {
 };
 
 export const FLOOR_PAT = {
+  stagger(gg, gx, gy, u, v, x, y, ga, gb, gd, gl) {
+    const row = Math.floor(gy * 1.5), off = row % 2 ? .5 : 0, cx = Math.floor(gx + off), tu = (gx + off) % 1, tv = (gy * 1.5) % 1;
+    if (tu < .03 || tv < .05) return sh(gg.c || gg.a, .84);
+    const h = hash(cx, row);
+    if (hash(x, y >> 1) < .05) return h < .5 ? gd : gl;
+    return h < .35 ? gb : ga;
+  },
   tile(gg, gx, gy, u, v, x, y, ga, gb, gd, gl) {
     const tu = (gx * 1) % 1, tv = (gy * 1) % 1;
     if (tu < .03 || tv < .03) return sh(gg.c || gg.a, .82);

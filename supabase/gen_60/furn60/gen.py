@@ -27,7 +27,8 @@ JS = json.loads(dump.stdout)
 BASE_MATS = {'wood', 'lumber', 'resin', 'lacquer', 'silk', 'river_reed', 'ore', 'iron_ingot', 'reinforced_lumber', 'fine_paper', 'spirit_dust', 'mirror_shard', 'spirit_thread',
              'talisman_thread', 'coconut_fiber', 'turmeric_root', 'red_spice_pod', 'lotus_seed', 'palm_sugar', 'bamboo_shoot_husk', 'blue_salt', 'kelp_scale_shell', 'volcanic_glass',
              'cold_ember_filings', 'inkrain_bark', 'yak_wool', 'pooled_light_shard', 'dawn_scale', 'steel_ingot', 'herb', 'seal_paper', 'moon_moss', 'flow_essence'}
-MATS = BASE_MATS | {x[0] for x in data_60.ITEMS}
+MATS60 = {x[0] for x in data_60.ITEMS}
+MATS = BASE_MATS | MATS60
 FIELDS = set(D.FIELD_KO)
 
 errors, notes = [], []
@@ -84,13 +85,14 @@ for t, pre, tab in tables:
             continue
         recipes.append(dict(recipe_id='r_' + iid, recipe_name=df['name'] + ' 만들기', output_item=iid, output_qty=1, ingredients=mats,
                             required_location=None, description=f'별채에 놓을 {df["name"]}을(를) 만든다.', minimum_level=lv, recipe_difficulty=min(g, 4), craft_field=field))
+        dom = D.DOMAINS_60 if any(m in MATS60 for m in mats) else None
         if src == 'drop_normal':
-            fsrc.append(dict(source='drop_normal', item_id=iid, chance=1))
+            fsrc.append(dict(source='drop_normal', item_id=iid, chance=1, domains=dom))
         elif src == 'drop_guardian':
-            fsrc.append(dict(source='drop_guardian', item_id=iid, chance=1))
-            fsrc.append(dict(source='expedition', item_id=iid, chance=1))
+            fsrc.append(dict(source='drop_guardian', item_id=iid, chance=1, domains=dom))
+            fsrc.append(dict(source='expedition', item_id=iid, chance=1, domains=dom))
         elif src == 'raid_world':
-            fsrc.append(dict(source='raid_world', item_id=iid, chance=1))
+            fsrc.append(dict(source='raid_world', item_id=iid, chance=1, domains=None))
         elif src == 'shop':
             for _ in range(2):
                 shops.append(dict(shop_id=D.SHOPS[si % len(D.SHOPS)], item_id=iid, mul=1, cap=None))
@@ -132,8 +134,36 @@ w(f"""update public.world_item_catalog i set reference_price = greatest(1,
     ceil(1.1 * (select min(t.v) from (select sum(m.reference_price * (x.value)::int * 1.0 / greatest(1, cr.output_qty)) v from public.world_crafting_recipes cr, jsonb_each_text(cr.ingredients) x
       join public.world_item_catalog m on m.item_id = x.key where cr.output_item = i.item_id group by cr.recipe_id) t)))
  where i.item_id in (select jsonb_array_elements_text({J(ids)}));""")
-w(f"""insert into public.world_furniture_sources(source, item_id, chance) select x.source, x.item_id, x.chance from jsonb_to_recordset({J(fsrc)}) as x(source text, item_id text, chance numeric)
- where not exists (select 1 from public.world_furniture_sources s where s.source = x.source and s.item_id = x.item_id);""")
+allids = [it['item_id'] for it in items]
+w(f"""alter table public.world_furniture_sources add column if not exists domains text[];
+delete from public.world_furniture_sources where item_id ~ '^h[fpg]_f6_' and not (item_id = any(array(select jsonb_array_elements_text({J(allids)}))));
+delete from public.world_shop_catalog where item_id ~ '^h[fpg]_f6_' and not (item_id = any(array(select jsonb_array_elements_text({J(allids)}))));
+delete from public.world_crafting_recipes where output_item ~ '^h[fpg]_f6_' and not (output_item = any(array(select jsonb_array_elements_text({J(allids)}))));
+delete from public.world_item_catalog i where i.item_id ~ '^h[fpg]_f6_' and not (i.item_id = any(array(select jsonb_array_elements_text({J(allids)}))))
+  and not exists (select 1 from public.world_characters c where c.inventory ? i.item_id) and not exists (select 1 from public.world_storage s where s.items ? i.item_id);""")
+w(f"""insert into public.world_furniture_sources(source, item_id, chance, domains) select x.source, x.item_id, x.chance, x.domains from jsonb_to_recordset({J(fsrc)}) as x(source text, item_id text, chance numeric, domains text[])
+ where not exists (select 1 from public.world_furniture_sources s where s.source = x.source and s.item_id = x.item_id);
+update public.world_furniture_sources s set domains = x.domains from jsonb_to_recordset({J(fsrc)}) as x(source text, item_id text, chance numeric, domains text[])
+ where s.source = x.source and s.item_id = x.item_id and s.domains is distinct from x.domains;""")
+w("""create or replace function pg_temp.yh_fix_all(p_fn regprocedure, p_old text, p_new text, p_n int) returns void language plpgsql as $f$
+declare d text := pg_get_functiondef(p_fn); n int;
+begin
+  n := (length(d) - length(replace(d, p_old, ''))) / length(p_old);
+  if n <> p_n then raise exception 'yh_fix_all % : % 번 나옴(기대 %) — %', p_fn, n, p_n, left(p_old, 60); end if;
+  execute replace(d, p_old, p_new);
+end $f$;
+do $c$ begin
+  if position('furn_region' in pg_get_functiondef('public.world_housing_roll(uuid,text,numeric,text)'::regprocedure)) = 0 then
+    perform pg_temp.yh_fix_all('public.world_housing_roll(uuid,text,numeric,text)'::regprocedure,
+      'where source = p_source and chance > 0 order by',
+      'where source = p_source and chance > 0 and (domains is null or (select r.territory_id from public.world_map_regions r where r.region_id = nullif(current_setting(''yh.furn_region'', true), '''')) = any(domains)) order by', 1);
+  end if;
+  if position('furn_region' in pg_get_functiondef('public.world_housing_event_trg()'::regprocedure)) = 0 then
+    perform pg_temp.yh_fix_all('public.world_housing_event_trg()'::regprocedure,
+      E'declare p jsonb := coalesce(new.payload, ''{}''::jsonb);\nbegin\n',
+      E'declare p jsonb := coalesce(new.payload, ''{}''::jsonb);\nbegin\n  perform set_config(''yh.furn_region'', coalesce(p ->> ''region_id'', ''''), true);\n', 1);
+  end if;
+end $c$;""")
 w(f"""insert into public.world_shop_catalog(shop_id, item_id, base_price, stock_min, stock_max, daily_cap)
 select x.shop_id, x.item_id, (select greatest(1, ceil(i.reference_price * x.mul)) from public.world_item_catalog i where i.item_id = x.item_id), 0, 10, x.cap
   from jsonb_to_recordset({J(shops)}) as x(shop_id text, item_id text, mul numeric, cap int)

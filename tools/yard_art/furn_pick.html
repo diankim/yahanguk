@@ -1,0 +1,52 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>가구 견주기</title>
+<style>body{margin:0;background:#141318;color:#e9e3d6;font:13px/1.5 system-ui,sans-serif;padding:14px}h2{font-size:15px;margin:12px 0 4px}
+.g{display:grid;grid-template-columns:repeat(var(--c,8),var(--w,150px));gap:6px}.c{background:#2a2830;border:1px solid #444;text-align:center;padding-bottom:4px;font-size:11.5px}.c.new{border-color:#c9a45a}.c img{image-rendering:pixelated;margin:4px auto 0;display:block}.c{display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--h,200px)}</style></head><body>
+<div id="o"></div>
+<script type="module">
+import { makeRoom } from '../../assets/js/housing/render.js';
+import { FUR, WALL, PAPER, GROUND } from '../../assets/js/housing/furniture.js';
+const q = new URLSearchParams(location.search), room = makeRoom(4, { FUR, WALL, PAPER, GROUND });
+const rows = (q.get('rows') || '').split('|').filter(Boolean);
+const re = q.get('re');
+let html = '';
+const cell = (k, isNew) => FUR[k] ? `<div class="c${isNew ? ' new' : ''}"><img src="${room.thumb(k)}"><div>${FUR[k].name}<br><small>${k}</small></div></div>` : `<div class="c">없음 ${k}</div>`;
+for (const r of rows) { const [title, ks] = r.split('='); html += `<h2>${title}</h2><div class="g">${ks.split(',').map(k => cell(k.replace(/^\*/, ''), k.startsWith('*'))).join('')}</div>`; }
+if (re) { const rx = new RegExp(re); const ks = Object.keys(FUR).filter(k => rx.test(k)); html += `<h2>${re} (${ks.length})</h2><div class="g">${ks.map(k => cell(k, k.startsWith('f6'))).join('')}</div>`; }
+document.getElementById('o').innerHTML = html;
+const ZS = +(q.get('z') || 0); if (ZS) { document.body.style.setProperty('--w', (q.get('cw') || 220) + 'px'); document.body.style.setProperty('--c', q.get('cols') || 8); await Promise.all([...document.querySelectorAll('.c img')].map(im => im.decode().then(() => { im.style.width = im.naturalWidth * ZS + 'px'; }))); }
+const sc = +(q.get('sc') || 3);
+for (const spec of (q.get('rooms') || '').split('|').filter(Boolean)) {
+  const [title, ks, pp, gg] = spec.split('='), list = ks.split(','), N = +(q.get('n') || 7), rm = makeRoom(N, { FUR, WALL, PAPER, GROUND });
+  const occ = Array.from({ length: N }, () => Array(N).fill(0)), items = [], wall = [];
+  let tl = .3, tr = .3;
+  for (const raw of list) { const k = raw.replace(/^@/, '');
+    if (WALL[k]) { const L = wall.length % 2 === 0; wall.push({ k, side: L ? 'L' : 'R', t: L ? tl : tr, z: WALL[k].h > 40 ? 6 : 26 }); if (L) tl += WALL[k].w + .4; else tr += WALL[k].w + .4; continue; }
+    const f = FUR[k]; if (!f) continue;
+    if (f.layer === 'surface') { const host = items.find(it => FUR[it.k].top && !items.some(o => o.on === it)); if (host) items.push({ k, x: host.x, y: host.y, r: 0, on: host, z0: FUR[host.k].top }); continue; }
+    let put = false; const { W, D } = f;
+    for (let s = 0; s < 2 * N && !put; s++) for (let y = 0; y <= N - D && !put; y++) { const x = s - y; if (x < 0 || x > N - W) continue; let ok = true;
+      for (let yy = y; yy < y + D && ok; yy++) for (let xx = x; xx < x + W && ok; xx++) if (occ[yy][xx] && (f.layer !== 'rug' || occ[yy][xx] === 2)) ok = false; if (!ok) continue;
+      for (let yy = y; yy < y + D; yy++) for (let xx = x; xx < x + W; xx++) occ[yy][xx] = f.layer === 'rug' ? 2 : 1; items.push({ k, x, y, r: 0 }); put = true; } }
+  const st = { paper: pp || Object.keys(PAPER)[0], ground: gg || Object.keys(GROUND)[0], items, wall };
+  const img = rm.render(st, {}); const cv = document.createElement('canvas'); cv.width = rm.W; cv.height = rm.H; cv.style.width = rm.W * sc + 'px'; cv.style.imageRendering = 'pixelated';
+  cv.getContext('2d').putImageData(img, 0, 0); const h = document.createElement('h2'); h.textContent = title; document.getElementById('o').append(h, cv);
+}
+for (const spec of (q.get('line') || '').split('|').filter(Boolean)) {
+  const [title, ks] = spec.split('='), list = ks.split(',').filter(k => FUR[k]);
+  const tot = list.reduce((a, k) => a + FUR[k].W + 1, 0), N = Math.max(4, tot + 1), rm = makeRoom(N, { FUR, WALL, PAPER, GROUND });
+  let x = 1; const items = [];
+  for (const k of list) { const f = FUR[k];
+    if (f.layer === 'surface') { items.push({ k: 'f6_round_side', x, y: N - 2, r: 0 }); items.push({ k, x, y: N - 2, r: 0, z0: FUR.f6_round_side.top }); x += 2; continue; }
+    items.push({ k, x, y: N - 1 - f.D, r: 0 }); x += f.W + 1; }
+  const st = { paper: 'clean_white', ground: 'white_wood', items, wall: [] };
+  const a = rm.render(st, { glow: false }), b = rm.render({ ...st, items: [] }, { glow: false });
+  let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+  for (let i = 0; i < a.data.length; i += 4) if (a.data[i] !== b.data[i] || a.data[i + 1] !== b.data[i + 1] || a.data[i + 2] !== b.data[i + 2]) { const px = (i / 4) % rm.W, py = Math.floor(i / 4 / rm.W); x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
+  x0 -= 6; y0 -= 6; x1 += 6; y1 += 6;
+  const cv = document.createElement('canvas'); cv.width = rm.W; cv.height = rm.H; cv.getContext('2d').putImageData(a, 0, 0);
+  const c2 = document.createElement('canvas'); c2.width = x1 - x0; c2.height = y1 - y0; c2.getContext('2d').drawImage(cv, x0, y0, c2.width, c2.height, 0, 0, c2.width, c2.height);
+  c2.style.width = c2.width * sc + 'px'; c2.style.imageRendering = 'pixelated';
+  const h = document.createElement('h2'); h.textContent = title + ' — ' + list.map(k => FUR[k].name).join(' · '); document.getElementById('o').append(h, c2);
+}
+window.done = 1;
+</script></body></html>
