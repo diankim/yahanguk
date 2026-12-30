@@ -34,7 +34,7 @@ const onSay = e => { if (el) sayBubble(e.detail?.who, e.detail?.content); };
 const onIn = () => { if (el) { round = 0; listen(); } };
 function listen() {
   if (!snap?.open || beastChatOn()) { bclear('beast'); return; }
-  if (snap.round !== round) { round = snap.round; bgroup('beast', [`beast:${round}`], 'act', onAct, l => { if (l) soonReload(500); }); }
+  if (snap.round !== round) { round = snap.round; bgroup('beast', [`beast:${round}`], 'act', onAct, l => { if (l) soonReload(500); }, () => { bclear('beast'); round = 0; return true; }); }
 }
 export function destroy() { window.removeEventListener('yh-beast-act', onRelay); window.removeEventListener('yh-market-sold', onSold); window.removeEventListener('yh-beast-say', onSay); window.removeEventListener('yh-beast-in', onIn); document.removeEventListener('visibilitychange', onVis); bclear('beast'); clearTimeout(paintT); paintT = null; round = 0; clearTimeout(reloadT); clearTimeout(fxT); clearTimeout(kidT); kidT = null; kids = []; walkers.clear(); warmed = false; el = null; cv = null; }
 
