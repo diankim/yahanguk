@@ -14,7 +14,7 @@ def rules():
                   'skill': {'name': J['banyo']['skill']['name'], 'x': 0.6, 'per10': 0.3, 'max_x': 1.5, 'max_x13b': 2.1, 'more': 30, 'more13b': 50,
                             'guard': 10, 'guard_per10': 5, 'guard_max': 25, 'guard_max13a': 35, 'turns': 3}},
         'monk': {'name': m['name'], 'per': m['per'], 'max': m['max'], 'gap_min': m['gap_min'], 'keep': {'pfight': 3, 'gw': 2, 'duel': 4},
-                 'counter_ms': 1000, 'coop_drop': False, 'hit13b': 4, 'hit30a': 4, 'extra13b': 25, 'first43a': 10,
+                 'counter_ms': 1000, 'coop_drop': True, 'drop_after': 2, 'hit13b': 4, 'hit30a': 4, 'extra13b': 25, 'first43a': 10,
                  'skill': {'name': J['monk']['skill']['name'], 'x': 0.6}},
         'diviner': {'name': d['name'], 'n': d['n'], 'skill': {'name': J['diviner']['skill']['name'], 'x': 0.6, 'turns': 3, 'hp': 6, 'block': 1}},
         'gunner': {'name': g['name'], 'per_x': g['per_x'], 'max': g['max'], 'brk': g['brk'], 'per13a': 0.1, 'max30a': 1,
@@ -56,17 +56,18 @@ end $function$;""")
  returns jsonb language plpgsql stable security definer set search_path to 'pg_catalog', 'public'
 as $function$
 declare r jsonb := public.world_job_device_rules() -> p_job; f jsonb := coalesce(p_fx, '{}'::jsonb); mul numeric := 1; cost int := 0;
-  extra boolean := false; xmul numeric := 1; brk numeric := 1; say text; sk text[]; g jsonb; n int; k int; h int; kx int; kk int; mx int;
+  extra boolean := false; xmul numeric := 1; brk numeric := 1; say text; sk text[]; g jsonb; n int; k int; h int; kx int; kk int; mx int; ms int;
   atk boolean := p_act in ('attack', 'skill', 'strike'); clock boolean := p_engine in ('field', 'raid'); sp int := coalesce((p_ctx ->> 'sp')::int, 0); per numeric; pct numeric;
 begin
   if r is null then return jsonb_build_object('fx', f, 'mul', 1, 'cost', 0, 'extra', false, 'brk', 1); end if;
   sk := public.world_skill_procs(p_uid);
   if p_job = 'monk' then
     g := coalesce(f -> 'gale', '{}'::jsonb); mx := (r ->> 'max')::int;
-    n := coalesce((g ->> 'n')::int, 0); k := coalesce((g ->> 'k')::int, 0); h := coalesce((g ->> 'h')::int, 0); kx := coalesce((g ->> 'x')::int, 1);
+    n := coalesce((g ->> 'n')::int, 0); k := coalesce((g ->> 'k')::int, 0); h := coalesce((g ->> 'h')::int, 0); kx := coalesce((g ->> 'x')::int, 1); ms := coalesce((g ->> 'm')::int, 0);
     if f ? 'gale_add' then n := least(mx, n + (f ->> 'gale_add')::int); f := f - 'gale_add'; end if;
     if f ? 'gale_hold' then h := greatest(h, (f ->> 'gale_hold')::int); kx := greatest(1, coalesce((f ->> 'gale_kx')::int, 1)); f := f - 'gale_hold' - 'gale_kx'; end if;
     if atk then
+      ms := 0;
       if not coalesce((g ->> 's')::boolean, false) then
         n := greatest(n, case when 'fistcraft_m50' = any (sk) then mx when 'fistcraft_c13a' = any (sk) then 2 else 0 end);
       end if;
@@ -89,13 +90,15 @@ begin
       null;
     elsif h > 0 then
       null;
-    elsif 'fistcraft_c24a' = any (sk) then
-      n := greatest(0, n - 1); k := 0;
     else
-      n := 0; k := 0;
+      ms := ms + 1;
+      if ms >= coalesce((r ->> 'drop_after')::int, 1) then
+        if 'fistcraft_c24a' = any (sk) then n := greatest(0, n - 1); else n := 0; end if;
+        k := 0; ms := greatest(0, coalesce((r ->> 'drop_after')::int, 1) - 1);
+      end if;
     end if;
     if h > 0 and p_act <> 'move' then h := h - 1; end if;
-    f := f || jsonb_build_object('gale', jsonb_build_object('n', n, 'k', k, 'h', h, 'x', case when h > 0 then kx else 1 end, 's', true));
+    f := f || jsonb_build_object('gale', jsonb_build_object('n', n, 'k', k, 'h', h, 'x', case when h > 0 then kx else 1 end, 's', true, 'm', case when n > 0 then ms else 0 end));
   elsif p_job = 'gunner' then
     mx := (r ->> 'max')::int + case when 'gunnery_c30a' = any (sk) then (r ->> 'max30a')::int else 0 end + coalesce(public.world_eff_as(p_uid, 'load_max'), 0)::int;
     n := coalesce((f ->> 'load')::int, 0);
@@ -247,6 +250,7 @@ def patches(R):
         P.append((fn, list(pairs)))
 
     fx('world_rate_check(text,uuid,uuid)',
+       "'전투 행동 간격이 너무 짧습니다. 잠시 후 다시 시도하세요.'", "'아직 사용할 수 없습니다. 잠시 후 다시 시도하세요.'",
        "(public.world_rate_rules()->>'battle_ms')::int * interval", "public.world_rate_gap('battle', p_uid) * interval",
        "(public.world_rate_rules()->>'raid_ms')::int * interval", "public.world_rate_gap('raid', p_uid, p_ref) * interval")
     fx('world_cb_buff(text,jsonb,uuid)', BUFF_OLD, BUFF_NEW)
@@ -268,7 +272,10 @@ def patches(R):
        "    if m.job_key = 'banyo' and m.bot is null then update public.world_characters set spiritual_power = least(100, spiritual_power + public.world_sp_drink_of(p_uid, d, m.hp)), updated_at = now() where owner_id = p_uid; end if;")
 
     sk_rows = ''.join(f"\n    ELSIF act = 'skill' AND c.job_key = '{j}' THEN style := '{S.JOBS[j]['wtype']}'; skill_name := public.world_job_skill_rules() -> '{j}' ->> 'name';" for j in DEV_JOBS)
+    fx('world_guard_repeat_farming()',
+       "ELSE '전투 행동 간격이 너무 짧습니다. 잠시 후 다시 시도하세요.' END;", "ELSE '아직 사용할 수 없습니다. 잠시 후 다시 시도하세요.' END;")
     fx(BA,
+       "    RAISE EXCEPTION '숨을 고르는 중입니다. 잠시 후 다시 행동하세요.'; END IF;", "    RAISE EXCEPTION '아직 사용할 수 없습니다. 잠시 후 다시 행동하세요.' USING HINT = 'rate'; END IF;",
        "pet_x numeric; pet_eff boolean;", "pet_x numeric; pet_eff boolean; dv jsonb; dvx jsonb; dv_n int;",
        "  IF NOT pf_on AND a.last_action_at IS NOT NULL AND a.last_action_at > now() - interval '1 second' THEN",
        "  IF NOT pf_on AND a.last_action_at IS NOT NULL AND a.last_action_at > now() - public.world_rate_gap('battle', uid) * interval '1 millisecond' THEN",
@@ -334,13 +341,18 @@ def patches(R):
 
     t_raid = "case when rd.kind = 'world' then coalesce((rfx ->> 'beat')::int, 0) / 2 else rd.turn end"
     fx(RA,
+       "raise exception '숨을 고르는 중입니다. 잠시 후 다시 행동하세요.'; end if;", "raise exception '숨을 고르는 중입니다. 잠시 후 다시 행동하세요.' using hint = 'rate'; end if;",
        "mg boolean; mgn int; mgt int;", "mg boolean; mgn int; mgt int; dv jsonb; dvx jsonb;",
        "  if mb.last_action_at is not null and mb.last_action_at > now() - interval '1 second' then",
        "  if mb.last_action_at is not null and mb.last_action_at > now() - public.world_rate_gap('raid', uid, p_raid) * interval '1 millisecond' then",
        "    k := sk.effect ->> 'type'; v := sk.effect;",
        "    k := sk.effect ->> 'type'; v := sk.effect;\n"
        "    if k <> 'load' and v ? 'load' then f := f || jsonb_build_object('load_add', coalesce((f ->> 'load_add')::int, 0) + (v ->> 'load')::int); end if;\n"
-       "    if k = 'evade' and v ? 'stack' then f := f || jsonb_build_object('gale_add', (v ->> 'stack')::int); end if;",
+       "    if k = 'evade' and v ? 'stack' then f := f || jsonb_build_object('gale_add', (v ->> 'stack')::int); end if;\n"
+       "    if k = 'heal_all' and v ? 'regen' then\n"
+       "      f := f || public.world_cb_buff('regen_all', v -> 'regen', uid);\n"
+       "      update public.world_raid_members set fx = fx || public.world_cb_buff('regen_all', v -> 'regen', uid) where raid_id = p_raid and owner_id <> uid and left_at is null and (out_until is null or out_until <= now());\n"
+       "    end if;",
        "  if c.job_key = 'spearman' and act not in ('attack', 'coop') then f := f || jsonb_build_object('spch', greatest(0, coalesce((f ->> 'spch')::int, 0) - (public.world_spear_rules() ->> 'drop')::int)); end if;",
        "  if c.job_key = 'spearman' and act not in ('attack', 'coop') then f := f || jsonb_build_object('spch', greatest(0, coalesce((f ->> 'spch')::int, 0) - (public.world_spear_rules() ->> 'drop')::int)); end if;\n"
        "  if c.job_key in ('monk', 'gunner', 'banyo') then\n"
@@ -385,7 +397,10 @@ def patches(R):
        "      when 'regen' then update public.world_gw_members set fx = fx || public.world_cb_buff('regen', e, m.owner_id) where fight_id = p_fight and owner_id = tgt;\n"
        "      when 'regen_all' then update public.world_gw_members set fx = fx || public.world_cb_buff('regen_all', e, m.owner_id) where fight_id = p_fight and out_rounds = 0 and not rest;\n"
        "      when 'ink' then vbfx := public.world_ink_hit(vbfx, m.owner_id, coalesce((e ->> 'stack')::int, 1), r);\n"
-       "      else null;\n    end case;",
+       "      else null;\n    end case;\n"
+       "    if e ->> 'type' <> 'load' and e ? 'load' then update public.world_gw_members set fx = fx || jsonb_build_object('load_add', coalesce((fx ->> 'load_add')::int, 0) + (e ->> 'load')::int) where fight_id = p_fight and owner_id = m.owner_id; end if;\n"
+       "    if e ->> 'type' = 'evade' and e ? 'stack' then update public.world_gw_members set fx = fx || jsonb_build_object('gale_add', (e ->> 'stack')::int) where fight_id = p_fight and owner_id = m.owner_id; end if;\n"
+       "    if e ->> 'type' = 'heal_all' and e ? 'regen' then update public.world_gw_members set fx = fx || public.world_cb_buff('regen_all', e -> 'regen', m.owner_id) where fight_id = p_fight and out_rounds = 0 and not rest; end if;",
        "    a := coalesce(m.act, '{\"a\":\"guard\"}'::jsonb); av := a ->> 'a';",
        "    if vbfx -> 'ink' ? m.owner_id::text then\n"
        "      dvx := public.world_ink_tick(vbfx, m.owner_id, coalesce((m.stats ->> 'attack')::numeric, 0), r); vbfx := dvx -> 'bfx';\n"
@@ -425,12 +440,14 @@ def patches(R):
        "      physical := coalesce(m.stats ->> 'style', 'melee') in ('melee', 'ranged');")
 
     fx(DR,
-       "skl int;", "skl int; galen int[] := '{}'; galek int[] := '{}'; gr jsonb := public.world_job_device_rules() -> 'monk';",
+       "skl int;", "skl int; galen int[] := '{}'; galek int[] := '{}'; galem int[] := '{}'; gr jsonb := public.world_job_device_rules() -> 'monk';",
        "        it := items[i] ->> 0; items[i] := items[i] - 0;",
-       "        it := items[i] ->> 0; items[i] := items[i] - 0; galen[i] := 0; galek[i] := 0;",
+       "        it := items[i] ->> 0; items[i] := items[i] - 0; galem[i] := coalesce(galem[i], 0) + 1;\n"
+       "        if galem[i] >= coalesce((gr ->> 'drop_after')::int, 1) then galen[i] := 0; galek[i] := 0; galem[i] := 0; end if;",
        "      hp[tgt] := greatest(0, hp[tgt] - dmg); hits[i] := hits[i] + 1; if is_crit then crits[i] := crits[i] + 1; end if;",
        "      hp[tgt] := greatest(0, hp[tgt] - dmg); hits[i] := hits[i] + 1; if is_crit then crits[i] := crits[i] + 1; end if;\n"
        "      if job[i] = 'monk' then\n"
+       "        galem[i] := 0;\n"
        "        galen[i] := least((gr ->> 'max')::int, coalesce(galen[i], 0) + 1);\n"
        "        if galen[i] >= (gr ->> 'max')::int then galek[i] := coalesce(galek[i], 0) + 1; end if;\n"
        "        if galek[i] >= (gr -> 'keep' ->> 'duel')::int and hp[tgt] > 0 then\n"

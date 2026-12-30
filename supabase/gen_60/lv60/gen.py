@@ -184,7 +184,7 @@ select pg_temp.yh_setjson('public.world_tool_rank_rules()'::regprocedure, jsonb_
 select pg_temp.yh_setjson('public.world_armor_rules()'::regprocedure, public.world_armor_rules() || jsonb_build_object('levels', (public.world_armor_rules() -> 'levels') || '[{D.ARMOR_LEVEL}]'::jsonb));
 select pg_temp.yh_fix_all('public.world_normalize_item_rarity()'::regprocedure, 'else 0.012 end', 'when 10 then 0.012 else {D.DROP_MOD} end', 1);""")
 cap = D.SKILL_CAP
-t60 = [dict(skill_id=f'{c}_t{cap}', skill_name=n, category=c) for c, n in D.T60.items()]
+t60 = [dict(skill_id=f'{c}_t{cap}', skill_name=n, category=c) for c, n in D.T60.items() if c not in D.T60_JOB_LINES]
 w(f"""select pg_temp.yh_fix_all('public.world_skill_line_rank(integer)'::regprocedure, 'generate_series(30, 55)', 'generate_series(30, {cap})', 1);
 select pg_temp.yh_fix_all('public.world_skill_add(jsonb,text,integer,jsonb)'::regprocedure, 'least(55, ', 'least({cap}, ', 1);
 select pg_temp.yh_fix_all('public.world_craft_item(text)'::regprocedure, 'least({D.CRAFT_LINE_BASE[0]}, public.world_line_base(', 'least({D.CRAFT_LINE_BASE[1]}, public.world_line_base(', 1);
@@ -193,6 +193,7 @@ select x.skill_id, x.skill_name, x.category, {J(D.T60_DESC)} #>> '{{}}', '{{}}':
   from jsonb_to_recordset({J(t60)}) as x(skill_id text, skill_name text, category text)
  where exists (select 1 from public.world_skill_catalog s where s.category = x.category and s.slot = 'base')
 on conflict (skill_id) do update set skill_name = excluded.skill_name, description = excluded.description, unlock_rank = excluded.unlock_rank;
+delete from public.world_skill_catalog where skill_id in (select jsonb_array_elements_text({J([f'{c}_t{cap}' for c in D.T60_JOB_LINES])}));
 update public.world_skill_catalog t set passive_effect = coalesce(g.fx, '{{}}'::jsonb)
   from (select b.category, jsonb_object_agg(b.k, b.v) fx
           from (select s.category, e.key k, round(sum(e.value::numeric) * 0.1, 1) v

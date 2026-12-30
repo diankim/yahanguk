@@ -121,6 +121,7 @@ const ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
 const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const PAW = [[-0.5, -0.3], [0.15, -0.08]];
 const BLEED = [[-0.5, -0.4], [0.5, -0.35], [0.55, 0.4], [-0.5, 0.42], [0.02, -0.62]];
+const PAINT3 = ['jb', 'jb2', 'jb3'];
 const DABS = [[-0.35, -0.2], [0.25, -0.3], [-0.05, 0.12], [0.38, 0.18], [-0.32, 0.3], [0.08, -0.05], [0.0, 0.38]];
 
 const JOB = {
@@ -207,11 +208,11 @@ const JOB = {
     skill: (F, M, u) => [-36, 36].map((a, k) => { const n = 7, r = a * Math.PI / 180, sp = u * 0.27; return Array.from({ length: n }, (_, i) => { const t = i - (n - 1) / 2; return enso({ x: F.x + Math.cos(r) * sp * t, y: F.y + Math.sin(r) * sp * t, size: u * 0.46, w: u * 0.1, sweep: 330, sy: i % 2 ? 0.5 : 1, rot: a + (i % 2 ? 90 : 0), a0: 200, dl: k * 160 + i * 32, dd: 80, hold: 340 - k * 100, dry: 0.3 }); }).join(''); }).join('') + enso({ x: F.x, y: F.y, size: u * 0.72, w: u * 0.15, sweep: 340, dl: 420, dd: 140, hold: 240, ink: 'jb' }) + drops({ x: F.x, y: F.y, n: 6, spread: u * 0.8, dl: 440, ink: i => i % 3 ? '' : 'jb' }),
   },
   painter: {
-    name: '도화가', jb: '#42eb33', brush: '번지는 곡선 — 굽이치는 한 획 끝에 먹이 번져 얼룩으로 남음(번짐 겹마다 하나 남음) · 기술은 남은 얼룩이 모여 발묵으로 터짐',
+    name: '도화가', jb: '#badb35', jb2: '#e46a4e', jb3: '#4689d6', brush: '번지는 곡선 — 굽이치는 한 획 끝에 먹이 번져 얼룩으로 남음(번짐 겹마다 하나 남음, 연두·주홍·쪽빛 세 물감이 돌아가며) · 기술은 남은 얼룩이 모여 발묵으로 터짐',
     atk: (F, M, u, c) => { const n = Math.max(1, Math.min(5, c.n || 1)); return stroke({ x: F.x - u * 0.1, y: F.y, len: u * 1.9, w: u * 0.2, rot: rnd(-18, -10), bend: 0.9, dd: 140, dry: 0.3, wet: 0.3, tail: 'taper', head: 0.12, echo: c.burst }) + blot({ x: F.x + u * 0.75, y: F.y - u * 0.25, r: u * 0.21, dl: 120, dd: 320, hold: 220, halo: 0.38, s0: 0.15, ink: 'deep' })
-      + BLEED.slice(0, n).map(([dx, dy], i) => blot({ x: F.x + u * dx, y: F.y + u * dy, r: u * 0.08, dl: 200 + i * 60, dd: 260, hold: 3000, fade: 400, s0: 0.2, sat: 1, op: 0.75, cls: 'stay', ink: 'jb' })).join(''); },
-    skill: (F, M, u, c) => { const n = Math.max(1, Math.min(5, c.n || 5)); return BLEED.slice(0, n).map(([dx, dy], i) => blot({ x: F.x + u * dx, y: F.y + u * dy, r: u * 0.08, dd: 1, hold: 150, fade: 150, s0: 1, sat: 1, op: 0.75, ink: 'jb' }) + drops({ x: F.x + u * dx, y: F.y + u * dy, n: 3, spread: u * 0.4, dir: Math.atan2(dy, dx), arc: 1.2, dl: 150, r0: 1.4, r1: 3 })).join('')
-      + blot({ x: F.x, y: F.y, r: u * (0.32 + n * 0.03), dl: 170, dd: 260, hold: 260, halo: 0.42, s0: 0.1, sat: 8 }) + blot({ x: F.x + u * 0.1, y: F.y - u * 0.05, r: u * 0.17, dl: 200, dd: 200, hold: 220, s0: 0.3, sat: 0, ink: 'deep' }) + drops({ x: F.x, y: F.y, n: 14, spread: u * 1.4, dl: 200, r0: 2, r1: 5.5 }) + drops({ x: F.x, y: F.y, n: 4, spread: u * 0.9, ink: 'jb', dl: 220 }); },
+      + BLEED.slice(0, n).map(([dx, dy], i) => blot({ x: F.x + u * dx, y: F.y + u * dy, r: u * 0.08, dl: 200 + i * 60, dd: 260, hold: 3000, fade: 400, s0: 0.2, sat: 1, op: 0.75, cls: 'stay', ink: PAINT3[i % 3] })).join(''); },
+    skill: (F, M, u, c) => { const n = Math.max(1, Math.min(5, c.n || 5)); return BLEED.slice(0, n).map(([dx, dy], i) => blot({ x: F.x + u * dx, y: F.y + u * dy, r: u * 0.08, dd: 1, hold: 150, fade: 150, s0: 1, sat: 1, op: 0.75, ink: PAINT3[i % 3] }) + drops({ x: F.x + u * dx, y: F.y + u * dy, n: 3, spread: u * 0.4, dir: Math.atan2(dy, dx), arc: 1.2, dl: 150, r0: 1.4, r1: 3 })).join('')
+      + blot({ x: F.x, y: F.y, r: u * (0.32 + n * 0.03), dl: 170, dd: 260, hold: 260, halo: 0.42, s0: 0.1, sat: 8 }) + blot({ x: F.x + u * 0.1, y: F.y - u * 0.05, r: u * 0.17, dl: 200, dd: 200, hold: 220, s0: 0.3, sat: 0, ink: 'deep' }) + drops({ x: F.x, y: F.y, n: 14, spread: u * 1.4, dl: 200, r0: 2, r1: 5.5 }) + drops({ x: F.x, y: F.y, n: 6, spread: u * 0.9, ink: i => PAINT3[i % 3], dl: 220 }); },
   },
 };
 
@@ -219,7 +220,7 @@ function extraMark(F, u, dl) {
   return [0, 1].map(i => stroke({ x: F.x + u * 0.95, y: F.y - u * 0.78 + i * u * 0.2, len: u * (0.34 + i * 0.1), w: u * 0.09, rot: -4, dl: dl + i * 50, dd: 50, tail: 'blunt', dry: 0.3, ink: 'jb', hold: 420 })).join('');
 }
 
-export const JOB_BRUSH = Object.fromEntries(Object.entries(JOB).map(([k, v]) => [k, { name: v.name, brush: v.brush, jb: v.jb }]));
+export const JOB_BRUSH = Object.fromEntries(Object.entries(JOB).map(([k, v]) => [k, { name: v.name, brush: v.brush, jb: v.jb, jb2: v.jb2, jb3: v.jb3 }]));
 
 export function jobFx(layer, job, kind, c = {}) {
   const spec = JOB[job];
@@ -231,6 +232,7 @@ export function jobFx(layer, job, kind, c = {}) {
   const box = document.createElement('div');
   box.className = `j2fx${c.faint ? ' faint' : ''}`;
   box.style.setProperty('--jb', `var(--jb-${job}, ${spec.jb})`);
+  if (spec.jb2) { box.style.setProperty('--jb2', spec.jb2); box.style.setProperty('--jb3', spec.jb3); }
   box.style.transformOrigin = `${F.x}px ${F.y}px`;
   let html = (spec[kind] || spec.atk)(F, M, u, c);
   const lastHit = Math.max(0, ...[...html.matchAll(/--dl:(\d+)ms;--dd:(\d+)ms/g)].map(m => +m[1] + +m[2]));
@@ -240,7 +242,7 @@ export function jobFx(layer, job, kind, c = {}) {
   html += drops({ x: F.x, y: F.y, n: 6, spread: u * 1.25, dl: spec.seq ? firstHit / T.k : 80, r0: 1.2, r1: 3.2 }) + drops({ x: F.x, y: F.y, n: 3, spread: u * 0.95, dl: spec.seq ? firstHit / T.k + 20 : 90, ink: 'jb', r0: 1.6, r1: 3.4 });
   if (kind === 'skill') { const at = spec.fin === 'me' ? M : F, d = spec.seq ? lastHit / T.k + 40 : 60; html += spec.fin === 'me' ? enso({ x: at.x, y: at.y, size: u * 1.8, w: u * 0.06, sweep: 350, dl: d, dd: 200, hold: 120, fade: 320, dry: 0.7, ink: 'jb', op: 0.7 }) + drops({ x: at.x, y: at.y, n: 8, spread: u * 1.0, dl: d, ink: i => i % 2 ? 'jb' : '', r0: 1.4, r1: 3 })
     : blot({ x: at.x + rnd(-6, 6), y: at.y + rnd(-6, 6), r: u * 0.3, dl: d, dd: 200, hold: 200, halo: 0.34, s0: 0.2, sat: 7, op: 0.85 }) + stroke({ x: at.x, y: at.y + u * 0.05, len: u * 2.0, w: u * 0.08, rot: rnd(-20, -8), dl: d + 30, dd: 70, tail: 'point', dry: 0.85, dryFrom: 0.1, split: 2, ink: 'jb', hold: 140, fade: 300, op: 0.85 }) + drops({ x: at.x, y: at.y, n: 12, spread: u * 1.5, dl: d + 10, ink: i => i % 3 ? '' : 'jb', r0: 1.8, r1: 5 }); }
-  if (c.crit) html += stroke({ x: F.x, y: F.y, len: u * 1.9, w: u * 0.26, rot: rnd(24, 36), ink: 'jb crit', dl: spec.seq ? lastStroke / T.k - 45 : 0, dd: 90, dry: 0.45, split: 3, wet: 0.32 }) + drops({ x: F.x, y: F.y, n: 7, spread: u * 1.0, ink: 'jb crit', dl: spec.seq ? lastStroke / T.k - 20 : 60, r0: 2.4, r1: 5 });
+  if (c.crit) html += stroke({ x: F.x, y: F.y, len: u * 1.9, w: u * 0.26, rot: rnd(24, 36), ink: 'jb crit', dl: spec.seq ? lastStroke / T.k - 45 : 0, dd: 90, dry: 0.45, split: 3, wet: 0.32 }) + drops({ x: F.x, y: F.y, n: 7, spread: u * 1.0, ink: spec.jb2 ? (i => PAINT3[i % 3] + ' crit') : 'jb crit', dl: spec.seq ? lastStroke / T.k - 20 : 60, r0: 2.4, r1: 5 });
   box.innerHTML = html;
   layer.append(box);
   T.k = 1; T.seq = false;

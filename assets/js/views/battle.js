@@ -7,6 +7,7 @@ import { baseOf, hqOf } from '../hq.js';
 import { GAMEDATA } from '../gamedata.js';
 import { spearRing, spearInner, spearTitle, itemTray, itemSectionsHtml, devJob, devRing, devInner, devTitle, devCount, inkOf, yogiReady } from './fightui.js';
 import { jobFx, JOB_BRUSH } from '../jobfx.js';
+import { FIGHT_RATE } from '../rules.js';
 import { inkFx, fixedOver } from '../inkfx.js';
 import { monsterPic } from './wellroom.js';
 import { sceneBg } from '../scenery.js';
@@ -191,7 +192,7 @@ async function send(action, item) {
       applyMe(r).then(() => { emit('changed', { name: 'world_battle_action', data: r }); if (data.battle && host?.isConnected) refreshVitals(); });
     }
   } catch (e) {
-    toast(friendlyError(e), 'error');
+    toast(e?.hint === 'rate' ? FIGHT_RATE : friendlyError(e), e?.hint === 'rate' ? 'warn' : 'error');
     if (e?.hint === 'no_battle') onEnd?.(null);
     if (e?.hint === 'pfight') rpc('world_pfight_mine').then(id => { if (id) window.yahangGo('pfight', id); }).catch(() => {});
   } finally { busy = false; tickCooldown(); }

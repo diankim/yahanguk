@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/assets/app.css"></head><body><main id="main" style="max-width:760px;margin:16px auto;padding:0 8px"><div id="box"></div></main>
+<script type="module">
+const core = await import('/assets/js/core.js');
+const q = new URLSearchParams(location.search), mode = q.get('mode');
+const uid = '00000000-0000-0000-0000-0000000000aa';
+const box = document.getElementById('box');
+if (mode === 'party') {
+  const { fightFx } = await import('/assets/js/inkfx.js');
+  const { memberLi } = await import('/assets/js/views/fightui.js');
+  const job = q.get('job') || 'monk', extra = q.get('extra') === '1', crit = q.get('crit') === '1';
+  core.store.character = { owner_id: uid, job_key: job, character_name: '온달' };
+  const ms = [{ id: uid, name: '온달', job, hp: 82 }, { id: 'b', name: '담천', job: 'diviner', hp: 70 }, { id: 'c', name: '래일', job: 'painter', hp: 91 }, { id: 'd', name: '백도하', job: 'banyo', hp: 64 }];
+  box.innerHTML = `<div class="raid-wrap pf-wrap" style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px">
+    <div><section class="panel raid-boss" style="position:relative"><div class="panel-body"><div class="pf-bosspic" style="height:230px;display:grid;place-items:center;position:relative">
+      <svg viewBox="0 0 100 100" width="170" height="170"><circle cx="50" cy="55" r="30" fill="#3a3340"/><circle cx="40" cy="48" r="4" fill="#e8d"/><circle cx="60" cy="48" r="4" fill="#e8d"/></svg></div>
+      <div class="raid-hp"><div class="bar hp" style="height:10px;background:var(--surface-2)"><i style="display:block;width:64%;height:100%;background:var(--hp)"></i></div></div><b>굳은 물 껍질게</b> · ${job === 'monk' ? '질풍걸음 3/3' : ''}</div></section>
+      <section class="panel raid-act"><div class="panel-body"><div class="raid-me" style="position:relative;min-height:60px;padding:8px">내 칸 · 체력 82</div></div></section></div>
+    <div><section class="panel"><div class="panel-body"><ul class="raid-mem pf-mem">${ms.map(m => memberLi(m, { me: m.id === uid })).join('')}</ul></div></section></div></div>`;
+  const a = { boss: 9000, mem: Object.fromEntries(ms.map(m => [m.id, { hp: m.hp, dmg: 0, heal: 0 }])) };
+  const b = { boss: 8100, mem: { ...a.mem, [uid]: { hp: 82, dmg: 900, heal: 0 } } };
+  window.go = () => fightFx(box, a, b, { me: uid, job, extra, crit, n: job === 'monk' ? 3 : job === 'painter' ? 4 : 0 });
+} else if (mode === 'color') {
+  const { memberLi } = await import('/assets/js/views/fightui.js');
+  const { mountMeter } = await import('/assets/js/views/meter.js');
+  const jobs = ['painter', 'diviner', 'monk', 'gunner', 'banyo', 'exorcist'];
+  const ms = jobs.map((j, i) => ({ id: 'm' + i, name: ['래일', '담천', '온달', '이상혁', '백도하', '청우'][i], job: j, hp: 90 - i * 7, dmg: 12000 - i * 1500, taken: 300 + i * 40, heal: i === 1 ? 2400 : 0, credit: 20 - i * 2, me: i === 0 }));
+  box.innerHTML = `<h3 style="margin:6px 0">도화가 색 시안 — 바탕 #badb35 · 주홍 #e46a4e · 쪽빛 #4689d6</h3>
+   <div style="display:flex;gap:10px;margin:8px 0">${['#badb35', '#e46a4e', '#4689d6'].map(c => `<div style="width:90px;height:44px;background:${c};border-radius:6px;display:grid;place-items:end start;padding:4px;font:12px monospace;color:#111">${c}</div>`).join('')}</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><section class="panel"><div class="panel-body"><ul class="raid-mem pf-mem">${ms.map(m => memberLi(m, { me: m.me })).join('')}</ul></div></section>
+   <section class="panel"><div class="panel-body"><div id="dm" class="dm-box"></div></div></section></div>
+   <div id="fx" class="battle has-fxl" style="position:relative;height:260px;margin-top:10px;border:1px solid var(--line);border-radius:8px"><div class="bt-fxl" id="lay"></div>
+     <div id="foe" style="position:absolute;left:40%;top:30%;width:120px;height:120px;border-radius:50%;background:#3a3340"></div><div id="me" style="position:absolute;left:6%;bottom:8%;width:60px;height:60px;background:#26303a;border-radius:8px"></div></div>`;
+  try { localStorage.setItem('yh-meter-open', '1'); } catch {}
+  mountMeter(document.getElementById('dm'), ms, 120);
+  const { jobFx } = await import('/assets/js/jobfx.js');
+  window.go = (kind, crit) => jobFx(document.getElementById('lay'), 'painter', kind, { foe: document.getElementById('foe'), box: document.getElementById('foe'), me: document.getElementById('me'), crit, n: 5, keep: true });
+}
+window.ready = true;
+</script></body></html>

@@ -1257,3 +1257,4 @@ export const PASU = {
   wake: s => `잠을 깨움 · ${s}초`,
   next: x => `다음 박자 ${x}`,
 };
+export const FIGHT_RATE = '아직 사용할 수 없습니다.';

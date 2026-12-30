@@ -192,7 +192,7 @@ export const GAMEDATA = {
   "spear": {"max":5,"per":5,"drop":1,"name":"창끝 기세","per24":1,"rank24":24,"finish_at":30,"finish_pct":15,"finish_name":"마무리 찌르기"},
   "jobDevice": {
     "exp": {"monk":{"p":0.25,"name":"맨손 길 트기"},"banyo":{"p":0.25,"name":"요기 받아 내기"},"gunner":{"p":0.3,"name":"화약 냄새"},"diviner":{"p":0.3,"name":"점지한 길"},"painter":{"p":0.25,"name":"먹 안개"}},
-    "monk": {"max":3,"per":10,"keep":{"gw":2,"duel":4,"pfight":3},"name":"질풍걸음","skill":{"x":0.6,"name":"연환권"},"hit13b":4,"hit30a":4,"gap_min":0.7,"extra13b":25,"first43a":10,"coop_drop":false,"counter_ms":1000},
+    "monk": {"max":3,"per":10,"keep":{"gw":2,"duel":4,"pfight":3},"name":"질풍걸음","skill":{"x":0.6,"name":"연환권"},"hit13b":4,"hit30a":4,"gap_min":0.7,"extra13b":25,"first43a":10,"coop_drop":true,"counter_ms":1000,"drop_after":2},
     "banyo": {"cap":4,"pct":6,"name":"요기 삼킴","skill":{"x":0.6,"more":30,"name":"요기 토해 내기","guard":10,"max_x":1.5,"per10":0.3,"turns":3,"more13b":50,"max_x13b":2.1,"guard_max":25,"guard_per10":5,"guard_max13a":35},"low_hp":50,"hit_pct":20,"full_pct":35,"hit_cost":3,"hit_need":30,"guard_pct":15},
     "gunner": {"brk":30,"max":3,"name":"장전","per_x":0.5,"skill":{"x":1.4,"def":0.5,"name":"화승 일발","m50_load":2},"max30a":1,"per13a":0.1},
     "diviner": {"n":1,"name":"길운(吉運)","skill":{"x":0.6,"hp":6,"name":"점괘 뽑기","block":1,"turns":3}},

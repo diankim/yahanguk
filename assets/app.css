@@ -7095,8 +7095,13 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 .bt-fxl { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
 .battle.has-fxl { position: relative; }
 .jb-banyo { --jt: #239484; --jb: #36b8a6; } .jb-monk { --jt: #d8941a; --jb: #f2b030; } .jb-diviner { --jt: #c9ab0c; --jb: #f7d81a; }
-.jb-gunner { --jt: #d96f17; --jb: #f58a2c; } .jb-painter { --jt: #2fbf22; --jb: #42eb33; }
+.jb-gunner { --jt: #d96f17; --jb: #f58a2c; } .jb-painter { --jt: #94b322; --jb: #badb35; --jb2: #e46a4e; --jb3: #4689d6; }
 .mk-who.jb-banyo, .mk-who.jb-gunner { color: #fff; } .mk-who.jb-monk, .mk-who.jb-diviner, .mk-who.jb-painter { color: #10140c; }
 .dv-ring circle.on { stroke: var(--jb, var(--gold)); }
+.j2fx .jb2 { color: var(--jb2, var(--jb)); } .j2fx .jb3 { color: var(--jb3, var(--jb)); }
+.raid-mem li.jb-painter .mem-pick, .dm-row.jb-painter, .mo-row.jb-painter { border-left-width: 1px; box-shadow: inset 1px 0 0 var(--jb2), inset 2px 0 0 var(--jb3); }
+.dm-row.jb-painter .dm-fill { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--jb3) 70%, transparent), inset 0 -4px 0 color-mix(in srgb, var(--jb2) 60%, transparent); }
+.gg-tok.jb-painter circle, .by-tok.jb-painter circle, .hx-tok.jb-painter circle, .gw-tok.jb-painter circle, .rr-tok.jb-painter circle { stroke: var(--jb2); stroke-width: 2; }
+.mk-who.jb-painter { box-shadow: inset 0 -2px 0 var(--jb2), inset 0 -4px 0 var(--jb3); }
 .sp-ring.dv-ring[data-full="1"] circle.on { stroke: var(--gold); }
 .bt-dev { font-size: calc(11px * var(--fz, 1)); }

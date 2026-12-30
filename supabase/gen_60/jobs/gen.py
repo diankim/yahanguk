@@ -287,6 +287,11 @@ w("select pg_temp.yh_rules('public.world_armor_rules()'::regprocedure, public.wo
 for line, js in arm.items():
     w(f"update public.world_item_catalog set equipment_traits = jsonb_set(equipment_traits, '{{jobs}}', (equipment_traits -> 'jobs') || {J(js)}) where category = 'armor' and equipment_traits ->> 'armor_line' = '{line}' and equipment_traits ? 'jobs' and not (equipment_traits -> 'jobs') ?| array[{', '.join(T(x) for x in js)}];")
 
+kits = ''.join(f"\n    when '{j}'{' ' * max(1, 10 - len(j))}then '" + json.dumps({k: v for k, v in d['start'].items() if k != 'items'}, ensure_ascii=False, separators=(',', ':')) + "'" for j, d in S.JOBS.items())
+invs = ''.join(f"\n    when '{j}'{' ' * max(1, 10 - len(j))}then '" + json.dumps(d['start'].get('items', {}), ensure_ascii=False, separators=(',', ':')) + "'" for j, d in S.JOBS.items())
+w("select pg_temp.yh_fix('world_create_character_v2', array[$q$\n    else                   '{\"weapon\":\"w_melee1_keen\"$q$, $q$" + kits + "\n    else                   '{\"weapon\":\"w_melee1_keen\"$q$, $q$\n    when 'formation'  then '{\"ward_talisman\":2,\"seal_paper\":2}'$q$, $q$\n    when 'formation'  then '{\"ward_talisman\":2,\"seal_paper\":2}'" + invs + "$q$]);")
+w("select pg_temp.yh_rules('public.world_avatar_parts()'::regprocedure, public.world_avatar_parts() || jsonb_build_object('job', (public.world_avatar_parts() -> 'job') || " + J({j: {'top': t, 'bottom': b_} for j, (t, b_) in S.AVATAR_DEFAULT.items()}) + "));")
+
 b = []
 w = b.append
 rows = []
@@ -362,6 +367,7 @@ import balance60 as BL
 DEV_R = DV.rules()
 DEV_P = DV.patches(DEV_R)
 ev = DV.helpers(DEV_R) + [DV.yh_fix_sql(f, p) for f, p in DEV_P] + DV.grants()
+dw.append("insert into public.world_shop_catalog(shop_id, item_id, base_price, stock_min, stock_max, daily_cap)\nselect s.shop_id, i.item_id, i.reference_price, s.stock_min, s.stock_max, s.daily_cap from public.world_shop_catalog s cross join public.world_item_catalog i\n where s.item_id = 'iron_sword' and i.item_id in (" + ', '.join(T(d['start']['weapon']) for d in S.JOBS.values()) + ")\non conflict (shop_id, item_id) do nothing;")
 open(os.path.join(OUT, 'e_check.sql'), 'w').write(DV.check_sql(DEV_P) + '\n')
 fb = [BL.sql()]
 open(os.path.join(OUT, 'sim_bot60.sql'), 'w').write(HEAD + BL.bot_sql())

@@ -1,4 +1,5 @@
 import { hitSfx } from './sound.js';
+import { jobFx, JOB_BRUSH } from './jobfx.js';
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 function brush(len, w) {
@@ -85,7 +86,7 @@ function overlay(box) {
   return l;
 }
 function pop(box, cls, ms) { if (!box) return; box.classList.remove(cls); void box.offsetWidth; box.classList.add(cls); setTimeout(() => box.classList.remove(cls), ms); }
-function num(layer, text, cls) { if (!layer) return; const s = document.createElement('span'); s.className = `float ${cls}`; s.textContent = text; layer.append(s); setTimeout(() => s.remove(), 1100); }
+function num(layer, text, cls, dx = 0) { if (!layer) return; const s = document.createElement('span'); s.className = `float ${cls}`; s.textContent = text; if (dx) s.style.translate = `${dx}px ${-dx / 2}px`; layer.append(s); setTimeout(() => s.remove(), 1100); }
 
 export function fightFx(root, a, b, o = {}) {
   if (!root || !a || !b) return;
@@ -94,11 +95,13 @@ export function fightFx(root, a, b, o = {}) {
   const mine = Math.max(ma && mb ? Math.max(0, (mb.dmg || 0) - (ma.dmg || 0)) : 0, o.dealt || 0);
   const drop = Math.max(0, (a.boss || 0) - (b.boss || 0));
   const style = o.style === 'ranged' ? 'arrow' : o.style === 'magic' ? 'burst' : 'slash';
-  if (mine > 0 && o.sfx) window.dispatchEvent(new CustomEvent('yh-sfx', { detail: hitSfx(o.sfx, !!o.crit) }));
+  const job = o.job || o.sfx, brush = !!job && Object.hasOwn(JOB_BRUSH, job);
+  if (mine > 0 && o.sfx) { window.dispatchEvent(new CustomEvent('yh-sfx', { detail: hitSfx(o.sfx, !!o.crit) })); if (o.extra) setTimeout(() => window.dispatchEvent(new CustomEvent('yh-sfx', { detail: hitSfx(o.sfx, false) })), 320); }
   if (mine > 0 && bl) {
-    inkFx(bl, style);
-    if (o.crit) inkFx(bl, 'crit');
-    num(bl, `-${mine.toLocaleString()}`, o.crit ? 'crit' : 'dmg');
+    if (brush) jobFx(fixedOver(boss, 1900), job, o.skill ? 'skill' : 'atk', { foe: pic || boss, box: boss, me: root.querySelector('.raid-me') || boss, crit: !!o.crit, extra: !!o.extra, n: o.n ?? (o.extra ? 3 : 0) });
+    else { inkFx(bl, style); if (o.crit) inkFx(bl, 'crit'); }
+    if (o.extra) { const a1 = Math.ceil(mine / 2); num(bl, `-${a1.toLocaleString()}`, o.crit ? 'crit' : 'dmg'); setTimeout(() => { num(bl, `-${(mine - a1).toLocaleString()}`, 'dmg', 34); pop(pic, 'mon-hit', 380); }, 320); }
+    else num(bl, `-${mine.toLocaleString()}`, o.crit ? 'crit' : 'dmg');
     pop(bl, 'ovl-hit', 260);
     pop(boss.querySelector('.raid-hp'), o.crit ? 'shake-big' : 'shake', o.crit ? 520 : 360);
     pop(pic, o.crit ? 'mon-hit-big' : 'mon-hit', o.crit ? 520 : 380);

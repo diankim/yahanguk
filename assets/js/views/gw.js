@@ -3,7 +3,7 @@ import { setScene, playSfx } from '../sound.js';
 import { fightFx } from '../inkfx.js';
 import { GW_DAILY, UG_RESULT, SEA_BOSS, BOT, BAD_TIP, MEM_ORDER } from '../rules.js';
 import { loading, errorBox, chip } from './common.js';
-import { spearRing, spearInner, spearTitle, isSpear, cdSweep, memTok, TOP_BAND, weakIcon, badIcon, openMemberOrder } from './fightui.js';
+import { spearRing, spearInner, spearTitle, isSpear, devJob, devRing, devInner, devTitle, devCount, cdSweep, memTok, TOP_BAND, weakIcon, badIcon, openMemberOrder } from './fightui.js';
 import { hudMeter, hudClear, byRole, forfeitVoteHtml, askForfeit, askForfeitVote, fxChips, fxKeys, bindTips, hideTip, memberLi, showSelected, fightNums, vitHtml, coopBtn, itemListHtml, itemGroups, itemTray, resultBox,
   reloadCharacter, ammoHtml, ammoWarn, settleFight, tickUntil, serverClock, mobileLog, newestFirst, keepLogScroll, logRow, fightCol, logBox, fitFight, unfitFight, jobName, showResult, soloAidHtml, syncHtml, askPartySize, partyHere, drawLater } from './fightui.js';
 import { clearFightNotes } from '../settings.js';
@@ -267,8 +267,9 @@ function inkFight(s, me) {
   const f = s.fight, all = s.log || [];
   const cur = { id: f.id, round: f.round, act: s.my_act?.a || null, boss: f.hp, mem: Object.fromEntries((s.members || []).map(m => [m.id, { hp: m.hp, dmg: m.dmg, heal: m.heal, out: !!(m.out || m.resting) }])) };
   const pm = fxPrev?.mem?.[s.me], guard = !!(fxPrev && s.joined && pm && !pm.out && f.round > fxPrev.round && f.mech?.k !== 'rest' && (!fxPrev.act || ['guard', 'brace'].includes(fxPrev.act)));
-  const crit = !!me.name && all.some(l => l.id > fxLog && l.kind === 'atk' && String(l.text).startsWith(me.name) && /치명/.test(l.text));
-  if (fxPrev?.id === f.id && (f.status === 'fight' || ended())) fightFx(el, fxPrev, cur, { me: s.me, style: myWeaponStyle(), crit, others: true, guard });
+  const mine = me.name ? all.filter(l => l.id > fxLog && String(l.text).startsWith(me.name)) : [];
+  const crit = mine.some(l => l.kind === 'atk' && /치명/.test(l.text)), extra = mine.some(l => /질풍걸음」 덤/.test(l.text));
+  if (fxPrev?.id === f.id && (f.status === 'fight' || ended())) fightFx(el, fxPrev, cur, { me: s.me, style: myWeaponStyle(), crit, extra, others: true, guard, job: store.character?.job_key, n: devCount(store.character?.job_key, (s.members || []).find(m => m.id === s.me)?.fx) });
   fxPrev = cur; fxLog = all.length ? all[all.length - 1].id : fxLog;
 }
 
@@ -335,6 +336,7 @@ function actHtml(s, me) {
       <div class="raid-mine"><span class="rm-txt">대상 <b>${esc(tName)}</b>${a ? ` · 이번 라운드 <b>${esc(actName(s, a))}</b>` : ''}</span><span class="rm-fx">${fxChips(me.fx)}</span></div></div>
     <div class="raid-buttons gw-btns">
       ${isSpear() ? `<button class="btn primary sp-atk ${on('attack')}" data-gw="attack" ${off} title="${esc(spearTitle(s.spch))}">${spearRing(s.spch, spearInner('공격', s.spch))}</button>`
+        : devJob(store.character?.job_key) ? (j => `<button class="btn primary sp-atk ${on('attack')}" data-gw="attack" ${off} title="${esc(devTitle(j, devCount(j, me.fx)))}">${devRing(j, devCount(j, me.fx), devInner(j, '공격', devCount(j, me.fx)))}</button>`)(store.character.job_key)
         : `<button class="btn primary ${on('attack')}" data-gw="attack" ${off}>${icon('sword', 16)}<span>공격</span></button>`}
       <button class="btn ${on('guard')}" data-gw="guard" ${off}>${icon('shield', 16)}<span>방어</span></button>
       <button class="btn ${on('brace')}" data-gw="brace" ${off} title="몸을 낮춰 막기만 합니다.${s.boss === 'gwiheo' && !ult() ? ' 쏟아지는 물살·소용돌이에 방어보다 강합니다' : ''}">${icon('down', 16)}<span>버티기</span></button>

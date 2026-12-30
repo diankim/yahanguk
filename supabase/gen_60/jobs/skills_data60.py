@@ -60,6 +60,7 @@ OLD = {
                        alloc=['spirit_affinity', 'willpower', 'vitality'], mul=1.0, dmg=0, crit=0, forms=[('금강령', 'silent'), ('사슬', 'base')]),
 }
 ROLE_ORDER = ['방패', '치유', '근접', '원거리', '술법']
+AVATAR_DEFAULT = {'banyo': ('blood', 'blood'), 'monk': ('shadow', 'shadow'), 'diviner': ('medic', 'medic'), 'gunner': ('scout', 'scout'), 'painter': ('exorcist', 'exorcist')}
 ARMOR_LINE = {'방패': 'guard', '근접': 'blade', '치유': 'mend', '원거리': 'bow', '술법': 'ward'}
 ARMOR_NAME = {'guard': '방패 계열', 'blade': '근접 계열', 'mend': '치유 계열', 'bow': '원거리 계열', 'ward': '술법 계열'}
 
@@ -78,7 +79,7 @@ JOBS = {
         skill=dict(name='요기 토해 내기', cost=10, desc='영력 10에 더해 지금 영력을 30까지 더 쏟아, 술법 ×0.6 + 더 쓴 영력 10마다 ×0.3으로 치고(최대 ×1.5), 세 턴 동안 받는 피해가 10% + 더 쓴 영력 10마다 5% 줄어듭니다(최대 25%).',
                    duel=dict(kind='heal', heal=0.16), line='{me}의 「요기 토해 내기」: 삼켜 둔 요기를 한꺼번에 토해 내며 기세 {n}을(를) 버텼다.'),
         exp=dict(name='요기 받아 내기', p=0.25, fx='그 싸움 받는 피해 −30%·침식 −1', text='[요기 받아 내기] {f}의 요기를 몸으로 삼켜 받아 냈습니다'),
-        start=dict(weapon='w_banyo1_a', armor='a1_iron', amulet='m1_ward', tool='field_knife', items={'tonic': 2}),
+        start=dict(weapon='w_banyo1_a', armor='ar1_guard_b', amulet='m1_ward', tool='field_knife', items={'tonic': 2}),
         walk=['비늘 돋은 팔로 곤봉을 휘둘러 앞길의 가시덤불을 걷어 냅니다.', '요기가 짙은 쪽으로 먼저 걸어가 숨을 들이켭니다.', '삼킨 요기를 천천히 내쉬며 걸음을 고릅니다.']),
     'monk': dict(
         name='무도승', role='근접', home='눈마루', line='fistcraft', line_name='권법', cat='근접', wtype='melee',
@@ -89,7 +90,7 @@ JOBS = {
         dev=1.2, dev_note='같은 시간 피해 배수 — gen.py가 엔진마다 겹 유지율을 굴려(device.rate) 같은 시간(라운드제는 같은 라운드 수) 동안 친 수를 셈한 값의 평균으로 덮어씀',
         kinds=['wood', 'shell'],
         device=dict(key='gale', name='질풍걸음', alt=['질풍걸음', '유수보(流水步)', '섬전보(閃電步)', '비연보(飛燕步)', '연환권세(連環拳勢)'],
-                    desc='공격할 때마다(일반 공격·연환권·치는 협동 기술) 질풍 한 겹, 세 겹까지. 겹마다 글로벌 쿨다운(행동 뒤 단추 잠금 — 화면에서 시계처럼 도는 그것)이 10%씩 짧아져 세 겹이면 30%(1초 → 0.7초). 공격 말고 방어·버티기·물품·치지 않는 협동 기술을 고르면 겹이 모두 사라진다(창객 창끝 기세는 한 겹씩 — 무도승은 한 번 끊기면 처음부터). 칸 옮기기는 겹을 그대로 둔다. 글쿨이 있는 곳(혼자 현장 토벌·합동 토벌)은 서버가 그 사람 간격을 짧게 판정하고, 라운드로 도는 곳(파티 현장 토벌·귀허류·비무)은 세 겹을 몇 라운드 지키면 행동 한 번이 덤으로 붙는다(engines 표).',
+                    desc='공격할 때마다(일반 공격·연환권·치는 협동 기술) 질풍 한 겹, 세 겹까지. 겹마다 글로벌 쿨다운(행동 뒤 단추 잠금 — 화면에서 시계처럼 도는 그것)이 10%씩 짧아져 세 겹이면 30%(1초 → 0.7초). 공격 말고 방어·버티기·물품·치지 않는 협동 기술을 한 번 고르면 겹을 그대로 두지만 두 번 잇달아 고르면 겹이 모두 사라진다(창객 창끝 기세는 한 번에 한 겹씩 — 무도승은 한 번은 봐주고 두 번째에 처음부터). 칸 옮기기는 겹을 그대로 둔다. 글쿨이 있는 곳(혼자 현장 토벌·합동 토벌)은 서버가 그 사람 간격을 짧게 판정하고, 라운드로 도는 곳(파티 현장 토벌·귀허류·비무)은 세 겹을 몇 라운드 지키면 행동 한 번이 덤으로 붙는다(engines 표).',
                     per=10, max=3, gap_min=0.7, drop='all',
                     rate=dict(field=dict(name='혼자 현장 토벌', p=0.95, L=8, time=True, clock=True), raid=dict(name='합동 토벌', p=0.85, L=400, time=True, sp=True),
                               pfight=dict(name='파티 현장 토벌', p=0.9, L=8, K=3), gw=dict(name='귀허류 라운드 보스', p=0.7, L=40, K=2),
@@ -120,7 +121,7 @@ JOBS = {
         skill=dict(name='점괘 뽑기', cost=25, desc='술법 ×0.6으로 치고, 세 턴 동안 턴마다 체력 6을 채우며 그동안 새 흉한 상태 한 번을 막습니다.',
                    duel=dict(kind='heal', heal=0.22), line='{me}의 「점괘 뽑기」: 길한 점괘가 나와 기세 {n}을(를) 되찾았다.'),
         exp=dict(name='점지한 길', p=0.30, fx='그 회차 정신 손실 −30%·위험 피하기 +10%p', text='[점지한 길] 점괘가 가리킨 길로 돌아 {f}의 기척을 비켜 갔습니다'),
-        start=dict(weapon='w_divin1_a', armor='a1_robe', amulet='m1_purify', tool='field_knife', items={'herb': 2, 'ward_talisman': 1}),
+        start=dict(weapon='w_divin1_a', armor='ar1_mend_b', amulet='m1_purify', tool='field_knife', items={'herb': 2, 'ward_talisman': 1}),
         walk=['엽전을 던져 오늘 걸을 방위를 점칩니다.', '구름 사이 별자리를 짚어 길을 고쳐 잡습니다.', '흉한 기운이 서린 쪽을 피해 한 걸음 돌아갑니다.']),
     'gunner': dict(
         name='화승 포수', role='원거리', home='불씨들녘', line='gunnery', line_name='포술', cat='원거리', wtype='ranged',
@@ -136,7 +137,7 @@ JOBS = {
         skill=dict(name='화승 일발', cost=20, desc='장전한 발을 모두 쏘고 원거리 ×1.4를 더해(세 발이면 ×2.9) 방어의 절반을 무시하며, 요괴가 기운을 모으는 중이면 끊는 힘이 두 배가 됩니다.',
                    duel=dict(kind='pierce', n=1, mul=1.8), line='{me}의 「화승 일발」: 화약 연기 속에서 몰아 쏜 탄이 꽂혔다.'),
         exp=dict(name='화약 냄새', p=0.30, fx='첫 합 요괴 위협 −15%', text='[화약 냄새] 첫 총성에 {f}이(가) 움찔 물러섰습니다'),
-        start=dict(weapon='w_gun1_a', armor='a1_light', shoes='s1_road', tool='field_knife', items={'tonic': 2}),
+        start=dict(weapon='w_gun1_a', armor='ar1_bow_b', shoes='s1_road', tool='field_knife', items={'tonic': 2}),
         walk=['심지에 붙은 불씨가 꺼지지 않게 손으로 가립니다.', '화약 주머니가 젖지 않았는지 한 번 더 만져 봅니다.', '총구를 낮춘 채 바람 부는 쪽을 살핍니다.']),
     'painter': dict(
         name='도화가', role='술법', home='잿빛그늘숲', line='paintcraft', line_name='도화술', cat='술법', wtype='magic',
@@ -152,7 +153,7 @@ JOBS = {
         skill=dict(name='발묵(潑墨)', cost=15, desc='쌓인 번짐을 한꺼번에 터뜨려 겹마다 술법 ×0.3으로 칩니다(다섯 겹 ×1.5, 겹이 없으면 ×0.4 한 방). 터뜨린 뒤 번짐은 비워집니다.',
                    duel=dict(kind='burst', mul=2.0), line='{me}의 「발묵」: 스며 있던 먹이 한꺼번에 터져 번졌다.'),
         exp=dict(name='먹 안개', p=0.25, fx='그 싸움 받는 피해 절반', text='[먹 안개] 번진 먹이 안개처럼 퍼져 {f}의 눈을 가렸습니다'),
-        start=dict(weapon='w_paint1_a', armor='a1_robe', amulet='m1_purify', tool='field_knife', items={'ward_talisman': 1, 'seal_paper': 2}),
+        start=dict(weapon='w_paint1_a', armor='ar1_ward_b', amulet='m1_spell', tool='field_knife', items={'ward_talisman': 1, 'seal_paper': 2}),
         walk=['붓을 먹에 적셔 길가 바위에 번지는 획 하나를 남깁니다.', '화첩을 펴 지나온 길을 몇 획으로 남깁니다.', '먹이 마르지 않게 벼루를 품에 안고 걷습니다.']),
 }
 
@@ -193,7 +194,7 @@ LINES = {
     ], [
         (13, ('가벼운 발', '질풍', '싸움(보스는 막마다) 첫 공격에 질풍 두 겹이 한꺼번에 쌓인다', E(atk=3, txt='발이 가벼워져 남보다 먼저 파고듭니다.')),
              ('묵직한 주먹', '일격', '질풍 덤 행동(라운드제)의 공격 피해 +25%, 글쿨 엔진에서는 세 겹 공격 +4%', E(atk=3, txt='당겨 온 차례에 온 무게를 싣습니다.'))),
-        (24, ('끊기지 않는 흐름', '질풍', '공격 말고 다른 행동을 골라도 질풍 겹이 모두 사라지지 않고 한 겹만 준다', E(guard=4, txt='막는 사이에도 걸음을 놓지 않습니다.')),
+        (24, ('끊기지 않는 흐름', '질풍', '공격 말고 다른 행동을 두 번 잇달아 골라도 질풍 겹이 모두 사라지지 않고 한 겹만 준다(그 뒤로도 한 번에 한 겹씩)', E(guard=4, txt='막는 사이에도 걸음을 놓지 않습니다.')),
              ('기혈 찌르기', '일격', '근접 치명타 피해 +20%', E(atk=4, txt='손끝으로 혈자리를 찌릅니다.'))),
         (30, ('바람 타기', '질풍', '라운드제 덤 행동에 필요한 「세 겹 유지」가 한 칸 덜 든다(gale_keep 1), 글쿨 엔진에서는 세 겹 공격 +4%', E(atk=4, win=0.01, txt='한 걸음 더 빨라져 주먹이 쏟아집니다.')),
              ('혈 막기', '일격', '연환권을 맞은 요괴가 세 번 받는 피해 +8%(모두에게)', E(atk=4, win=0.01, txt='요괴의 혈을 막아 기운을 끊습니다.'))),

@@ -60,7 +60,7 @@ function inkAfter(before, logN, act) {
   const mine = (snap?.log || []).slice(logN).filter(l => l.startsWith(myName));
   const dealt = mine.reduce((n, l) => { const m = l.slice(myName.length).match(/^[^:의]+: (\d+) 피해/); return n + (m ? +m[1] : 0); }, 0);
   if (before && snap && (snap.status === 'fight' || ended())) fightFx(el, before, fxOf(snap), { me: store.character?.owner_id, style: myWeaponStyle(), others: true, selfHeal: true, guard: act === 'guard', item: act === 'item', sfx: store.character?.job_key,
-    crit: mine.some(l => /치명/.test(l)), dealt });
+    crit: mine.some(l => /치명/.test(l)), extra: mine.some(l => /질풍걸음」 덤/.test(l)), dealt });
 }
 const fxOf = s => s && { boss: s.hp, mem: Object.fromEntries((s.members || []).map(m => [m.id, { hp: m.health, sp: m.sp, dmg: m.dmg, heal: m.heal, out: !!m.out }])) };
 const settle = () => settleFight('world_pfight_act');

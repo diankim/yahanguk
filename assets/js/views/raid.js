@@ -4,7 +4,7 @@ import { fightFx } from '../inkfx.js';
 import { sceneHtml, mountScene } from '../scene.js';
 import { feastBandRow, bindFeastBand } from '../feast.js';
 import { snowfestBandRow, bindSnowfestBand } from '../snowfest.js';
-import { SPAR_WATCH, NEOL, FINAL_PACE, RAID_MAP, ISLE, PASU } from '../rules.js';
+import { SPAR_WATCH, NEOL, FINAL_PACE, RAID_MAP, ISLE, PASU, FIGHT_RATE } from '../rules.js';
 import { load, invalidate, loading, errorBox, chip } from './common.js';
 import { bgroup, bclear } from '../rtb.js';
 import { mountMeter } from './meter.js';
@@ -199,7 +199,7 @@ function inkFight(s) {
   const r = s.raid, ms = s.members || [], myName = ms.find(m => m.me)?.name, all = s.log || [];
   const cur = { id: r.id, st: r.status, boss: r.hp, mem: Object.fromEntries(ms.map(m => [m.id, { hp: m.hp, dmg: m.dmg, heal: m.heal, out: !!(m.out || m.away || m.left) }])) };
   const crit = all.some(l => l.id > fxLog && l.kind === 'crit' && l.who === myName);
-  if (fxPrev?.id === r.id && (r.status === 'fight' || fxPrev.st === 'fight')) fightFx(el, fxPrev, cur, { me: ms.find(m => m.me)?.id, style: myWeaponStyle(), crit, guard: guardFx, sfx: r.kind === 'world' && store.character?.job_key });
+  if (fxPrev?.id === r.id && (r.status === 'fight' || fxPrev.st === 'fight')) fightFx(el, fxPrev, cur, { me: ms.find(m => m.me)?.id, style: myWeaponStyle(), crit, guard: guardFx, sfx: r.kind === 'world' && store.character?.job_key, job: store.character?.job_key });
   guardFx = false;
   fxPrev = cur; fxLog = all.length ? all[all.length - 1].id : fxLog;
 }
@@ -470,7 +470,7 @@ async function run(btn, fn, isAct) {
     invalidate('world_raid_brief');
     draw();
     if (isAct) cdSweep(el, '[data-act]', readyAt, gap);
-  } catch (e) { toast(e.message || String(e), 'error'); if (!btn.dataset.act) btn.disabled = false; }
+  } catch (e) { toast(e?.hint === 'rate' ? FIGHT_RATE : e.message || String(e), e?.hint === 'rate' ? 'warn' : 'error'); if (!btn.dataset.act) btn.disabled = false; }
   finally { sending = false; countdown(); if (queued) { const q = queued; queued = null; q(); } }
   return null;
 }
