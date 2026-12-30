@@ -1,7 +1,7 @@
 import { deathAt, gmBadge, ask, store, on, emit, rpc, act, loadCharacter, nameOf, fmt, esc, icon, bar, $, $$, guard, emblem, bagLimit, bagUsed, spOf, openModal, closeModal, effectText as fxText, xpNeed, LEVEL_CAP, midBattle, useItemAct, xpPct, xpGot, xpNote } from './core.js';
 import { envChip } from './env.js';
 import { GAMEDATA } from './gamedata.js';
-import { load, invalidate } from './views/common.js';
+import { load } from './views/common.js';
 import { playAlarm, armAlarm, setScene } from './sound.js';
 import { QS_DEFAULT, qsDesc, presetNow } from './views/character.js';
 import { expRoundOf, DOMAIN_FX, brokenName, NAMELESS, FIGHT_KINDS, onFightRoute, WHITE_NIGHT, TRADE, TOKEN_CAP, TOKEN_TIP, statusActs } from './rules.js';
