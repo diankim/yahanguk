@@ -13,7 +13,7 @@ end $f$;
 
 select pg_temp.yh_fix('world_housing_room_rules', array[
   $x$"first_view":true}}$J$$x$,
-  $x$"first_view":true},"split":{"give":0.5}}$J$$x$]);
+  $x$"first_view":true},"split":{"give":0.5,"gil":0.5}}$J$$x$]);
 
 grant execute on function public.world_furn_foot(jsonb, integer) to fn_owner_field;
 
