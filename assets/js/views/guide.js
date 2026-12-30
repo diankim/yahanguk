@@ -6,7 +6,7 @@ import { MAJOR_FACTIONS } from './common.js';
 import { bindSearch } from './itempick.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
-import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE, WELL, DICE, HOUSE_MOVE, BEAST, ROOM_LIGHT_TEXT } from '../rules.js';
+import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE, WELL, DICE, HOUSE_MOVE, HOUSE_SPLIT, BEAST, ROOM_LIGHT_TEXT } from '../rules.js';
 import { FOCUS, QUEST_CAP, WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, TOURNEY_STREAK, BOT, MERIT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
@@ -2280,6 +2280,7 @@ const S = [
           <li>함께 사는 집은 놓을 수 있는 가구 수·곳간·같은 가구 한도가 두 사람 몫이 됩니다.</li>
           <li>들어온 정인의 별채는 그대로 남습니다.</li>
           <li>갈라서면 들어온 정인이 들여온 가구만큼 그 사람 곳간으로 돌아갑니다. 곳간 → ${hrN(1)} → ${hrN(2)} → ${hrN(0)} 순서로 거둡니다.</li>
+          <li>${HOUSE_SPLIT.guide}</li>
           <li>동무는 두 사람이 저마다 자기 동무 자리만큼 둡니다.</li></ul></li>
     </ul>
     <h4>${HOUSE_MOVE.title}</h4>

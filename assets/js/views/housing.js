@@ -21,7 +21,7 @@ import { kinLook, kinLookOf, kinFaceOf, kinTalk, kinGreet, kinWear, kinRoom, kin
 import { KIN } from '../rules.js';
 import { kinTokenSvg } from '../kintoken.js';
 import { loadBond } from '../bond.js';
-import { BEAST, BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL, STORE_KINDS, storeKindOf, FURN_KINDS, furnKindOf, HOUSE_MOVE, PET_CLIMB, ROOM_LIGHT_TEXT } from '../rules.js';
+import { BEAST, BOND_EMOTE, PET_SKIN, CABIN, MASIL, YARD, WELL, STORE_KINDS, storeKindOf, FURN_KINDS, furnKindOf, HOUSE_MOVE, HOUSE_SPLIT, PET_CLIMB, ROOM_LIGHT_TEXT } from '../rules.js';
 import { ROOM_LIGHT } from '../housing/roomlight.js';
 import { furnPic } from '../housing/thumbs.js';
 import { yardDefs, yardEnv, paintYard, paintIndoor } from '../housing/yardscene.js';
@@ -575,7 +575,7 @@ function mergePanel() {
   if (m.shared) {
     const s = m.shared;
     body = `<p><b>${esc(s.home_name)}</b>님의 별채를 <b>${esc(s.mate_name)}</b>님과 함께 씁니다${snap.cap ? ` · 안채 가구 ${snap.cap}개 · 곳간 ${snap.store_cap}칸 · 같은 가구 두 배` : ''}.</p>
-      <p class="muted small">${esc(s.mate_name)}님의 별채는 그대로 보관합니다. 각자 별채로 돌아가면 ${esc(s.mate_name)}님이 들여온 가구${s.mate_items ? `(지금 ${s.mate_items}점)` : ''}는 ${esc(s.mate_name)}님의 곳간으로 돌아갑니다. 연리가 끝나도 저절로 돌아갑니다.</p>
+      <p class="muted small">${esc(s.mate_name)}님의 별채는 그대로 보관합니다. 각자 별채로 돌아가면 ${esc(s.mate_name)}님이 들여온 가구${s.mate_items ? `(지금 ${s.mate_items}점)` : ''}는 ${esc(s.mate_name)}님의 곳간으로 돌아갑니다. ${esc(HOUSE_SPLIT.note)} 연리가 끝나도 저절로 돌아갑니다.</p>
       <button class="btn small danger" data-merge="split">각자 별채로 돌아가기</button>`;
   } else if (m.ask_in) {
     const mine = m.ask_in.home_id !== m.partner_id;
@@ -586,14 +586,14 @@ function mergePanel() {
     body = `<p>${esc(m.partner_name)}님의 답을 기다립니다. (24시간 안에 받지 않으면 사라집니다)</p><button class="btn small" data-merge="cancel">제안 거두기</button>`;
   } else if (m.partner_id) {
     body = `<p>혼례를 올린 <b>${esc(m.partner_name)}</b>님과 별채 하나를 함께 쓸 수 있습니다.</p>
-      ${helpLine(`고른 별채가 「우리 집」이 되어 둘이 함께 꾸미고, 넓이는 그대로지만 설치할 수 있는 가구·곳간이 두 사람 몫이 됩니다(넓히기는 둘 중 누구나). 다른 별채는 지우지 않고 보관하며, 각자 별채로 돌아가면 들여온 가구는 들여온 사람에게 돌아갑니다.`, '한 지붕 안내')}
+      ${helpLine(`고른 별채가 「우리 집」이 되어 둘이 함께 꾸미고, 넓이는 그대로지만 설치할 수 있는 가구·곳간이 두 사람 몫이 됩니다(넓히기는 둘 중 누구나). 다른 별채는 지우지 않고 보관하며, 각자 별채로 돌아가면 들여온 가구는 들여온 사람에게 돌아갑니다. ${HOUSE_SPLIT.note}`, '한 지붕 안내')}
       <div class="btn-row">${m.my_house ? '<button class="btn small primary" data-merge="mine">내 별채로 합치자고 하기</button>' : ''}${m.partner_house ? `<button class="btn small" data-merge="theirs">${esc(m.partner_name)}님 별채로 합치자고 하기</button>` : ''}</div>
       ${!m.my_house && !m.partner_house ? '<p class="muted small">둘 중 한 사람에게 별채가 있어야 합칠 수 있습니다.</p>' : ''}`;
   } else return '';
   return foldPanel('hs-merge', '한 지붕', body, { ico: 'heart', open: !!m.ask_in, dot: !!m.ask_in });
 }
 async function mergeAct(b, k) {
-  if (k === 'split' && !(await ask('각자 별채로 돌아갈까요? 정인이 들여온 가구는 정인의 곳간으로 돌아가고, 다시 합치려면 제안부터 다시 해야 합니다.', { title: '한 지붕', ok: '각자 별채로', danger: true }))) return;
+  if (k === 'split' && !(await ask(HOUSE_SPLIT.ask, { title: '한 지붕', ok: '각자 별채로', danger: true }))) return;
   if ((k === 'mine' || k === 'theirs') && !(await ask(`${k === 'mine' ? '내 별채' : '정인의 별채'}를 함께 쓰자고 정인에게 전할까요?`, { title: '한 지붕', ok: '전하기' }))) return;
   const r = k === 'split' ? await rpc('world_housing_split') : k === 'cancel' ? await rpc('world_housing_merge_cancel')
     : k === 'yes' || k === 'no' ? await rpc('world_housing_merge_answer', { p_accept: k === 'yes' }) : await rpc('world_housing_merge_ask', { p_home: k });
