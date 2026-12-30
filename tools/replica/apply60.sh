@@ -35,7 +35,7 @@ for s in ${STEPS:-land lv60 ahop device jobs pets realm epi boss3 island isle_la
     jobs_check) step jobs_check -f $O/jobs60/e_check.sql ;;
     balance) step jobs_balance -1 -f $O/jobs60/0_head.sql -f $O/jobs60/f_balance.sql ;;
     realm) step realm_bond -1 -f $O/realm_bond60/a_realm_bond60.sql ;;
-    isle_q) step isle_quests -1 -f $O/island/f_quests.sql ;;
+    isle_q) step isle_quests -1 -f $O/island/f_quests.sql -f $O/island/g_recipes.sql ;;
     epi) step epi -1 -f $O/epi60/b_epi60.sql ;;
     pets) step pets -1 -f $O/pets60/a_pets60.sql ;;
     boss3) step boss3 -1 -f $O/jobs60/0_head.sql -f $O/boss3/a_rules.sql -f $O/boss3/b_common.sql -f $O/boss3/c_pasu.sql -f $O/boss3/d_rewards.sql ;;

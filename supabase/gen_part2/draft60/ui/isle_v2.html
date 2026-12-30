@@ -1,0 +1,66 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f4f3f1;--sf:#fff;--sf2:#efedea;--line:#d9d5cf;--tx:#1d1b19;--mu:#7a746c;--ac:#a1301f;--gold:#c08a2e;--ok:#3f9a6b;--bad:#c9453c;--sea:#cfe0e6;--hot:#d9553f;--cold:#4f86c6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Pretendard,'Noto Sans KR',system-ui,sans-serif;color:var(--tx);font-size:14px}
+.wrap{max-width:920px;margin:0 auto;padding:14px;display:grid;grid-template-columns:1.35fr 1fr;gap:12px}.m .wrap{grid-template-columns:1fr;padding:10px}
+.cap{grid-column:1/-1;background:var(--tx);color:#fff;border-radius:10px;padding:9px 14px;font-weight:700}
+.panel{background:var(--sf);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700}.ph small{margin-left:auto;color:var(--mu);font-weight:500}
+.pb{padding:10px 12px}svg{display:block;width:100%;height:auto}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;background:var(--sf2)}
+.chip.hot{background:#fbe3de;border-color:#eab1a7;color:#9c2c1c}.chip.ok{background:#dff0e6;border-color:#a9d3bb;color:#235f40}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ring{--p:60;width:52px;height:52px;border-radius:50%;background:conic-gradient(var(--c,var(--ac)) calc(var(--p)*1%),var(--sf2) 0);display:grid;place-items:center;flex:none}
+.ring i{width:41px;height:41px;border-radius:50%;background:var(--sf);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;text-align:center;line-height:1.05}
+.bar{height:14px;border-radius:7px;background:var(--sf2);overflow:hidden;border:1px solid var(--line);position:relative}.bar>i{display:block;height:100%;background:var(--c,var(--hot))}
+.mons{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}.mons b{width:18px;height:18px;border-radius:5px;background:#3b302b}.mons b.d{background:#d9d5cf}
+.hint{font-size:12.5px;color:var(--mu);margin:8px 0 0}
+.btn{border:1px solid var(--line);background:var(--sf);border-radius:8px;padding:8px 14px;font-weight:700}.btn.pri{background:var(--tx);color:#fff}
+.lad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.lad div{border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;background:var(--sf2)}
+.lad div.on{background:#e8f1f3;border-color:#7fa9b4}.lad div.lock{opacity:.5}.lad b{display:block;font-size:18px}
+.pips{display:inline-flex;gap:3px}.pips i{width:12px;height:12px;border-radius:3px;background:var(--line)}.pips i.on{background:var(--gold)}
+.face{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:11px;font-weight:800}
+</style></head><body><div id="app"></div><script>
+const Q=new URLSearchParams(location.search),F=+Q.get('f')||1,M=Q.get('m')==='1';if(M)document.body.classList.add('m');
+const tok=(x,y,c,me,lbl)=>`<g transform="translate(${x},${y})"><circle r="11" fill="${c}" stroke="${me?'#c08a2e':'#fff'}" stroke-width="${me?3.5:2}"/><text y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${lbl}</text></g>`;
+function finalBoard(){
+  const cx=260,cy=210,R1=180,R0=70;let s=`<svg viewBox="0 0 520 430"><rect width="520" height="430" rx="10" fill="#dfeaee"/>`;
+  const zones=[['맏 봉우리',-90,'#e9e4d6'],['동쪽 마당',0,'#eef1ec'],['아우 봉우리',90,'#e3eee9'],['서쪽 마당',180,'#eef1ec']];
+  const arc=(a0,a1,r0,r1)=>{const p=(r,a)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];const [x0,y0]=p(r1,a0),[x1,y1]=p(r1,a1),[x2,y2]=p(r0,a1),[x3,y3]=p(r0,a0);return `M${x0},${y0}A${r1},${r1} 0 0 1 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 0 0 ${x3},${y3}Z`;};
+  zones.forEach(([n,a,c],i)=>{s+=`<path d="${arc(a-44,a+44,R0,R1)}" fill="${c}" stroke="#9fb3b8" stroke-width="2"/>`;const r=(R0+R1)/2+52;s+=`<text x="${cx+r*Math.cos(a*Math.PI/180)}" y="${cy+r*Math.sin(a*Math.PI/180)+(a===90?14:a===-90?-2:4)}" text-anchor="middle" font-size="13" font-weight="700" fill="#4d5b5f">${n}</text>`;});
+  [-90,90].forEach(a=>{const r=118;const x=cx+r*Math.cos(a*Math.PI/180),y=cy+r*Math.sin(a*Math.PI/180);s+=`<g transform="translate(${x},${y+(a<0?-8:8)})"><path d="M-22 14 L-8 -16 L6 -6 L18 -20 L26 14Z" fill="#b9b1a2" stroke="#7d7466" stroke-width="2"/><text y="30" text-anchor="middle" font-size="11" fill="#5d574f">높은 데</text></g>`;});
+  for(let i=0;i<3;i++)s+=`<path d="M${70+i*16},${300+i*14} q20 -12 40 0 t40 0 t40 0" fill="none" stroke="#3f8fb8" stroke-width="3" opacity="${.9-i*.25}"><animate attributeName="opacity" values=".2;.9;.2" dur="1.6s" begin="${i*.3}s" repeatCount="indefinite"/></path>`;
+  s+=`<text x="40" y="395" font-size="12.5" font-weight="800" fill="#2e6f8f">밀물 3박자 뒤 — 높은 데로!</text>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R0-6}" fill="#4a5a60"/><text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">섬지기</text><text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#cfe0e6" font-size="11">물마루 몸</text>`;
+  const A=[cx-40,58],B=[cx+70,cy+150];
+  s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="var(--hot)" stroke-width="3" stroke-dasharray="7 5"><animate attributeName="stroke-dashoffset" values="0;-24" dur=".8s" repeatCount="indefinite"/></line>`;
+  s+=`<g transform="translate(${(A[0]+B[0])/2+30},${(A[1]+B[1])/2-20})"><rect x="-38" y="-14" width="76" height="24" rx="12" fill="var(--hot)"/><text y="3" text-anchor="middle" fill="#fff" font-weight="800" font-size="12">짝 낙인 4</text></g>`;
+  s+=tok(A[0],A[1],'#5a7fbf',true,'나')+tok(cx+10,48,'#9a6bbf',false,'혈')+tok(cx+40,62,'#3f9a6b',false,'의');
+  s+=tok(B[0],B[1],'#c56a3a',false,'창')+tok(cx-20,cy+152,'#8a8f2f',false,'점')+tok(cx+150,cy-10,'#7a5ab0',false,'도')+tok(cx-150,cy+10,'#3d6fa5',false,'월')+tok(cx-138,cy-28,'#2f6d6a',false,'반');
+  [[A[0],A[1]],[B[0],B[1]]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="var(--hot)" stroke-width="3"><animate attributeName="r" values="14;26" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.2s" repeatCount="indefinite"/></circle>`);
+  return s+'</svg>';
+}
+function huntBoard(){
+  const ROWS=[1,2,4,6,8],W=560;let s=`<svg viewBox="0 0 ${W} 440"><rect width="${W}" height="440" rx="10" fill="#eef1ec"/>`;const P=[];
+  ROWS.forEach((n,d)=>{for(let i=0;i<n;i++)P.push([d===4?30+(W-60)*i/7:W*(i+.5)/n,40+d*88,d,i]);});
+  P.forEach(([x,y,d,i],k)=>{if(d){const prev=P.filter(p=>p[2]===d-1);const pp=prev[Math.floor(i*prev.length/ROWS[d])];s+=`<line x1="${x}" y1="${y}" x2="${pp[0]}" y2="${pp[1]}" stroke="#c7c2b8" stroke-width="2"/>`;}});
+  const dens={9:3,10:2,11:4,15:2,16:3,17:1,12:1};
+  P.forEach(([x,y],k)=>{const n=dens[k]||0;s+=`<circle cx="${x}" cy="${y}" r="${n?13:8}" fill="${n?'#fbe3de':'#fff'}" stroke="${n?'var(--hot)':'#b8b2a8'}" stroke-width="2.5"/>`;
+    for(let j=0;j<n;j++)s+=`<path transform="translate(${x-14+j*9},${y-28})" d="M0 6q4 -6 8 -1q4 -5 8 1q-4 -2 -8 2q-4 -4 -8 -2z" fill="#3b302b"/>`;});
+  const h=P[11];s+=`<g transform="translate(${h[0]},${h[1]})"><circle r="15" fill="var(--tx)"/><path d="M0 -8a5 5 0 1 1 0 10a5 5 0 1 1 0 -10M-7 9q7 -7 14 0" fill="none" stroke="#fff" stroke-width="2.4"/></g>`;
+  const o=P[16];s+=`<g transform="translate(${o[0]},${o[1]+30})"><circle r="11" fill="#3f9a6b" stroke="#fff" stroke-width="2"/><text y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">의</text></g>`;
+  s+=`<text x="${h[0]+22}" y="${h[1]+5}" font-size="12.5" font-weight="700" fill="#5d574f">물골 둑 · 4마리</text>`;
+  return s+'</svg>';
+}
+const CAP={1:'섬지기 「짝 잃은 섬지기」 — 서버 보스 둘레 판(네 칸) 위에 짝 낙인 줄·밀물 물결·높은 데를 그림',2:'소동 「무리 사냥」(탐색형) — 현장 진행 막대·남은 마릿수 아이콘 + 답사 지도 칸에 요괴 수',3:'소동 「지키기」·「모으기」 — 게이지·물결 아이콘',4:'섬 숙련·섬 일·징표 — 상태판·현장 머리 칩(줄글 대신 게이지)'};
+const L={
+1:`<div class="panel"><div class="ph">짝 잃은 섬지기<small>2단계 · 남은 12:40</small></div><div class="pb"><div class="bar" style="--c:#4a5a60"><i style="width:58%"></i></div><div class="row" style="margin-top:8px"><span class="chip hot">짝 낙인 · 나 ↔ 창객 · 4초</span><span class="chip">밀물 · 3박자</span></div></div>${finalBoard()}</div>`,
+2:`<div class="panel"><div class="ph">답사 지도 · 잇갯벌<small>소동 중</small></div><div class="pb"><div class="row"><div class="ring" style="--p:58"><i>7:12</i></div><div style="flex:1"><b>열두 말뚝 집게 떼</b> <span class="chip ok">난이도 ▼1</span><div class="bar" style="margin-top:6px"><i style="width:42%"></i></div><div class="mons">${'<b></b>'.repeat(14)}${'<b class="d"></b>'.repeat(10)}</div></div></div></div>${huntBoard()}</div>`,
+3:`<div class="panel"><div class="ph">말뚝 장꾼 지키기<small>잇갯벌 · 열두 말뚝 장터</small></div><div class="pb"><div class="row"><div class="ring" style="--p:72;--c:var(--ok)"><i>지킴<br>72%</i></div><div style="flex:1"><b>다음 물결 0:18</b><div class="row" style="margin-top:6px">${['','',''].map((_, i)=>`<span class="chip ${i===0?'hot':''}">${i+1}물결 ${i===0?'· 지금':''}</span>`).join('')}<span class="chip">4물결</span></div></div></div><p class="hint">장꾼 칸에서 탐색하면 다가오는 요괴와 마주칩니다. 못 막은 요괴마다 지킴 −8%.</p></div><div class="ph">물마루 조각 모으기<small>아우섬 산호그늘</small></div><div class="pb"><div class="row"><svg style="width:64px;flex:none" viewBox="0 0 64 54"><path d="M6 14h52l-6 36H12z" fill="#e8f1f3" stroke="#4d6f78" stroke-width="2.5"/><path d="M8 32h48l-4 18H12z" fill="#7fb6c8"/></svg><div style="flex:1"><b>샘 그릇 11 / 18</b><div class="bar" style="--c:#4f86c6;margin-top:6px"><i style="width:61%"></i></div></div></div><p class="hint">빛나는 칸(지도에 물방울)에서 채집하면 조각, 그릇 칸에서 「넣기」.</p></div></div>`,
+4:`<div class="panel"><div class="ph">섬 숙련<small>쌍둥이섬</small></div><div class="pb"><div class="row"><div class="ring" style="--p:64;--c:#5d7f86"><i>12<br><small style="font-size:9px;font-weight:600">/ 15</small></i></div><div style="flex:1"><b>다음 단계 1,640 / 2,550</b><div class="bar" style="--c:#5d7f86;margin-top:6px"><i style="width:64%"></i></div></div></div><div class="lad"><div class="on"><b>①</b>솔둔덕<br>상한 8</div><div class="on"><b>②</b>잇갯벌<br>상한 15</div><div class="lock"><b>③</b>산호그늘<br>상한 22 · 6.0.2</div><div class="lock"><b>④</b>짝봉우리<br>상한 30 · 6.0.4</div></div><div class="row" style="margin-top:12px"><span class="chip">섬 일 · 길잡이 <span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span><span class="chip">짝 패 128</span><span class="chip hot">구역 등급 ③ · 숙련 차 −3 · 받는 피해 +12%</span></div></div></div>`};
+const R={1:`<div class="panel"><div class="ph">보이는 것</div><div class="pb hint" style="margin:0;line-height:1.6">· 판: 그림자·너울과 같은 네 칸 둘레(raidmap.js ringSvg) — 북 맏 봉우리·남 아우 봉우리(높은 데)·동서 마당<br>· 짝 낙인: 두 사람 말 사이 붉은 점선이 흐르고 숫자가 줄어듦(tel 규칙)<br>· 물때 걸음: 밀려오는 쪽에 물결선 세 줄(telWave), 높은 데 두 칸에 바위 그림<br>· 갈라선 노래: 말 테두리 색이 맏(금)·아우(청)로<br>· 짝 잃음: 가운데 몸이 두 몸으로 갈라져 두 봉우리 칸에, 체력 막대 둘</div></div>`,
+2:`<div class="panel"><div class="ph">보이는 것</div><div class="pb hint" style="margin:0;line-height:1.6">· 남은 마릿수 = 검은 아이콘(잡을 때마다 회색)<br>· 답사 지도 칸 위에 요괴가 몰린 칸과 수(탐색하면 그 칸 요괴와 마주칠 확률이 큼)<br>· 함께 하는 사람 말이 지도 칸에 서 있음<br>· 시간 고리·난이도 칩(지난번 실패로 ▼1)<br>· 잡는 것은 원래 현장 토벌 화면(battle.js) 그대로</div></div>`,
+3:`<div class="panel"><div class="ph">보이는 것</div><div class="pb hint" style="margin:0;line-height:1.6">· 지키기: 지킴 고리 게이지 + 물결 칩(다음 물결 남은 초)<br>· 모으기: 그릇 그림이 차오르는 게이지<br>· 지도 칸 표시(장꾼 칸·빛나는 칸)</div></div>`,
+4:`<div class="panel"><div class="ph">어디에</div><div class="pb hint" style="margin:0;line-height:1.6">· PC 상태판 「진행 중」 위 한 칸, 휴대폰 띠의 작은 고리<br>· 현장 머리에 구역 등급 칩(숙련 차가 있으면 붉게)<br>· 누르면 섬 일·몸에 밴 일·징표 교환 창</div></div>`};
+document.getElementById('app').innerHTML=`<div class="wrap"><div class="cap">${CAP[F]}</div>${L[F]}${R[F]}</div>`;
+</script></body></html>
