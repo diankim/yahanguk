@@ -384,7 +384,7 @@ async function openTitleSwap() {
   const m = openModal({ title: '칭호 바꾸기', body: '<div class="t-swap"><p class="muted small">읽는 중…</p></div>' });
   const box = $('.t-swap', m);
   try {
-    invalidate('world_title_snapshot'); const snap = await load('world_title_snapshot');
+    const snap = await load('world_title_snapshot', undefined, { maxAge: 600000 });
     const list = snap?.titles || [], nm = Object.fromEntries(list.map(t => [t.key, t.name]));
     const ps = (snap?.presets || []).slice().sort((a, b) => a.slot - b.slot);
     box.innerHTML = ps.length ? `<ul class="spot-list">${ps.map(p => {
