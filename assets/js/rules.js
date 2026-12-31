@@ -1030,6 +1030,7 @@ export const STATUS_ICON = {
   lines: { atk: 'sword', def: 'shield', rest: 'heart', gather: 'leaf', fish: 'fish', move: 'steps', craft: 'hammer', search: 'search', train: 'book' },
   bad: { poisoned: 'poison', bleeding: 'drop', burned: 'flame', cold: 'snow', disoriented: 'compass', erosion_whisper: 'eye', exhausted: 'battery', fatigue: 'wilt', overtrained: 'arm', shaken: 'spiral', sprain: 'bone', stomach_upset: 'bowl', faded_name: 'scroll' },
   extra: { agility_pct: 'def', evade_pct: 'def', health_per_action: 'rest' },
+  ward: 'talisman',
   weight: { health_per_action: 10, mental_per_action: 10 },
 };
 export function statusLine(st) {
@@ -1045,7 +1046,8 @@ export function statusLine(st) {
 }
 export function statusIcon(st) {
   if (st?.polarity !== 'positive' && STATUS_ICON.bad[st?.key]) return STATUS_ICON.bad[st.key];
-  return STATUS_ICON.lines[statusLine(st)] || 'spark';
+  const ln = statusLine(st); if (ln) return STATUS_ICON.lines[ln] || 'spark';
+  return st?.polarity === 'positive' && !Object.keys(st?.effects || {}).length ? STATUS_ICON.ward : 'spark';
 }
 export const statusRank = st => (GD.food?.status || []).find(t => t.key === st?.key)?.rank || 0;
 export function statusLeftShort(ms) {
