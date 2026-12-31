@@ -113,7 +113,7 @@ function placeMap() {
     rp = Math.min(box?.right || innerWidth, ...['chat'].map(rr).filter(r => r && r.right > innerWidth / 2).map(r => r.left)) - 12;
     el.style.marginTop = ''; const nat = el.getBoundingClientRect().top - (parseFloat(el.style.translate?.split(' ')[1]) || 0);
     el.style.marginTop = Math.max(0, Math.round((box?.top || 0) + 108 - nat)) + 'px';
-    const top0 = el.getBoundingClientRect().top - (parseFloat(el.style.translate?.split(' ')[1]) || 0), room = floor - 8 - top0;
+    const top0 = el.getBoundingClientRect().top - (parseFloat(el.style.translate?.split(' ')[1]) || 0), room = floor - 8 - top0 - (pfAutoH() ? pfAutoH() + 8 : 0);
     const side0 = Math.round(Math.max(200, Math.min(innerHeight * 0.62, innerWidth * 0.38, room) * z));
     const bl = (box?.left || 0) + 14, cx = box ? (box.left + box.right) / 2 : innerWidth / 2;
     lp = 4; rp = innerWidth - 4;
@@ -166,7 +166,7 @@ export function fightWinAfter(again) {
   if (!st || !document.body.classList.contains('fight-free')) return;
   placeMap();
   const m = mapRect(); if (!m?.width) return;
-  if (MAP_SEL()?.classList.contains('pf-stage')) { let y = m.bottom + 8; for (const pn of PANELS.filter(pn => pn.map && st.p[pn.k]?.auto)) { const e = pn.sel(); if (!e || e.classList.contains('fw-ghost')) continue; const p = st.p[pn.k], z = ZOOM[p.s] || 1; setBox(e, p, m.left, y, m.width / z); setPos(e, m.left, y); y += e.getBoundingClientRect().height + 4; } return; }
+  if (MAP_SEL()?.classList.contains('pf-stage')) { const h0 = pfAutoH(); let y = m.bottom + 8; for (const pn of PANELS.filter(pn => pn.map && st.p[pn.k]?.auto)) { const e = pn.sel(); if (!e || e.classList.contains('fw-ghost')) continue; const p = st.p[pn.k], z = ZOOM[p.s] || 1; if (e.classList.contains('with-gm')) e.style.minHeight = '150px'; setBox(e, p, m.left, y, m.width / z); setPos(e, m.left, y); const hk = pn.k + ':pf:' + innerHeight; hMax[hk] = Math.max(hMax[hk] || 0, e.getBoundingClientRect().height); y += e.getBoundingClientRect().height + 4; } if (!again && pfAutoH() !== h0) fightWinAfter(true); return; }
   const auto = PANELS.filter(pn => pn.map && st.p[pn.k]?.auto).map(pn => [pn, pn.sel()]).filter(([, e]) => e && !e.classList.contains('fw-ghost'));
   if (pfSide && MAP_SEL()?.classList.contains('pf-stage')) {
     const box = MAP_SEL().closest('.raid-boss')?.getBoundingClientRect(), x = m.right + 10, w = Math.max(220, Math.min(380, (document.querySelector('body.fight-full:not(.chat-out) #chat-col.fwin')?.getBoundingClientRect().left ?? (box ? box.right : innerWidth)) - 12 - x));
@@ -189,6 +189,7 @@ export function mapRoom() {
   if (!st || !document.body.classList.contains('fight-free')) return 0;
   return MAP_SEL()?.classList.contains('pf-stage') ? 6 : autoH();
 }
+function pfAutoH() { return PANELS.filter(pn => pn.map && st?.p?.[pn.k]?.auto).reduce((a, pn) => { const e = pn.sel(); if (!e || e.classList.contains('fw-ghost')) return a; return a + (hMax[pn.k + ':pf:' + innerHeight] || e.getBoundingClientRect().height) + 4; }, 0); }
 function autoH() {
   return PANELS.filter(pn => pn.map && st.p[pn.k]?.auto).reduce((a, pn) => { const e = pn.sel(); if (!e || e.classList.contains('fw-ghost')) return a; const c = Object.keys(hMax).filter(k => k.startsWith(pn.k + ':' + (st.p[pn.k].s || 'm') + ':') && k.endsWith(':' + innerHeight)).reduce((m, k) => Math.max(m, hMax[k]), 0); return a + Math.max(c, e.getBoundingClientRect().height) + 4; }, 6);
 }
