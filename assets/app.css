@@ -7099,7 +7099,8 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 .pm-head .pt-mt { flex: none; }
 .pm-br { display: none; }
 .pm-st { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; border-radius: 999px; border: var(--bw, 1px) solid currentColor; line-height: 16px; font-size: calc(10.5px * var(--fz, 1)); font-weight: 700; white-space: nowrap; overflow: hidden; }
-.pm-st > span { overflow: hidden; text-overflow: ellipsis; }
+.pm-st > span { flex: none; }
+.pt-list li.pm .pm-st small { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .pm-st svg { flex: none; }
 .pt-list li.pm .pm-st small { font-weight: 400; color: inherit; font-size: calc(10px * var(--fz, 1)); }
 .pm-st.down { color: var(--bad); } .pm-st.exp { color: var(--gold); } .pm-st.move { color: var(--mp); } .pm-st.fight { color: var(--warn); }
@@ -7139,6 +7140,7 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 }
 @media (max-width: 380px) {
   .pt-list li.pm:not(:only-child) small.pm-job { display: none; }
+  .pt-list li.pm:not(:only-child) .pm-name { max-width: 48%; }
   .pt-list li.pm:not(:only-child) .pm-btn.rescue > span { display: none; }
   .pt-list li.pm:only-child .pm-st { padding: 0 5px; font-size: calc(10px * var(--fz, 1)); }
   .pt-list li.pm:only-child .pm-st > span, .pt-list li.pm:only-child .pm-st small { display: inline; font-size: calc(10px * var(--fz, 1)); }
