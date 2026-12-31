@@ -38,7 +38,7 @@ for (const pn of PANELS) if (GHOST[pn.k]) { const s0 = pn.sel; pn.sel = () => { 
 const MAP_SEL = () => { const r = W()?.querySelector('.raid-boss .raid-ring'); if (r) return r; const m = W()?.querySelector('.raid-boss .mk-duo :is(.gg-map, .by-map, .hx-map, .sea-map, .mk-board)'); let e = m; while (e && e.parentElement && !e.parentElement.classList.contains('mk-duo')) e = e.parentElement; return e && e.parentElement ? e : W()?.querySelector('.raid-boss .pf-stage') || null; };
 const ZOOM = { s: 0.8, m: 1, l: 1.25 };
 const MAPZ = { s: 0.8, m: 1, l: 1.15 };
-let st = null, editing = false, onChange = null, pfSide = false;
+let st = null, editing = false, onChange = null, pfSide = false, pfBandSide = false;
 
 const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && typeof v === 'object' && v.on ? v : null; } catch { return null; } };
 const saveNow = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { } window.dispatchEvent(new Event('yh-prefs-changed')); };
@@ -113,7 +113,7 @@ function placeMap() {
     rp = Math.min(box?.right || innerWidth, ...['chat'].map(rr).filter(r => r && r.right > innerWidth / 2).map(r => r.left)) - 12;
     el.style.marginTop = ''; const nat = el.getBoundingClientRect().top - (parseFloat(el.style.translate?.split(' ')[1]) || 0);
     el.style.marginTop = Math.max(0, Math.round((box?.top || 0) + 108 - nat)) + 'px';
-    const top0 = el.getBoundingClientRect().top - (parseFloat(el.style.translate?.split(' ')[1]) || 0), room = floor - 8 - top0 - (pfAutoH() ? pfAutoH() + 8 : 0);
+    const top0 = el.getBoundingClientRect().top - (parseFloat(el.style.translate?.split(' ')[1]) || 0), ah = pfAutoH(), below = !ah || floor - 8 - top0 - ah - 8 >= Math.min(innerHeight * 0.62, innerWidth * 0.38) * 0.75; pfBandSide = !below; const room = floor - 8 - top0 - (below && ah ? ah + 8 : 0);
     const side0 = Math.round(Math.max(200, Math.min(innerHeight * 0.62, innerWidth * 0.38, room) * z));
     const bl = (box?.left || 0) + 14, cx = box ? (box.left + box.right) / 2 : innerWidth / 2;
     lp = 4; rp = innerWidth - 4;
@@ -148,12 +148,20 @@ function placeMap() {
   }
   b.innerHTML = `<span class="fw-name">${icon('updown', 12)} ${esc(FIGHT_WIN.names.map)}</span><span class="fw-size"><button type="button" data-fwmc>${esc(FIGHT_WIN.center)}</button>${['s', 'm', 'l'].map(s => `<button type="button" class="${(st.map || 'm') === s ? 'on' : ''}" data-fwmz="${s}">${esc(FIGHT_WIN.sizes[s])}</button>`).join('')}</span>`;
 }
+function freeSpot(k, p) {
+  const rs = PANELS.filter(x => x.k !== k && st.p[x.k] && !st.p[x.k].auto).map(x => x.sel()).filter(e => e?.classList.contains('fwin')).map(e => e.getBoundingClientRect());
+  const w = p.w * (ZOOM[p.s] || 1), h = 150, x0 = p.x * innerWidth;
+  const hit = y => rs.some(r => x0 < r.right && x0 + w > r.left && y < r.bottom && y + h > r.top);
+  let y = p.y * innerHeight;
+  for (let i = 0; i < 40 && hit(y); i++) y = Math.min(...rs.filter(r => x0 < r.right && x0 + w > r.left && y < r.bottom && y + h > r.top).map(r => r.bottom)) + 6;
+  if (!hit(y) && y + h <= innerHeight) { p.y = y / innerHeight; saveNow(); }
+}
 function placeAll() {
   for (const pn of PANELS) {
     const el = pn.sel(); if (!el) continue;
     let p = st.p[pn.k];
     if (!p && pn.map) p = st.p[pn.k] = { auto: 1, s: 'm', bg: 0 };
-    if (!p && pn.dflt) p = st.p[pn.k] = { ...DEF().p[pn.k] };
+    if (!p && pn.dflt) { p = st.p[pn.k] = { ...DEF().p[pn.k] }; freeSpot(pn.k, p); }
     if (!p && pn.sub && editing && el.classList.contains('fw-ghost')) { const d = DEF().p[pn.k]; if (d) p = st.p[pn.k] = { ...d }; }
     if (!p && pn.sub && editing) { const r = el.getBoundingClientRect(); if (r.width) { const w = pn.k === 'out' ? Math.min(r.width, 520) : Math.max(r.width, 200); p = st.p[pn.k] = { x: Math.min(r.left, innerWidth - w - 8) / innerWidth, y: r.top / innerHeight, w, h: 0, s: 'm', bg: pn.k === 'out' ? 1 : 0 }; } }
     if (!p) { unplace(el); continue; }
@@ -166,7 +174,7 @@ export function fightWinAfter(again) {
   if (!st || !document.body.classList.contains('fight-free')) return;
   placeMap();
   const m = mapRect(); if (!m?.width) return;
-  if (MAP_SEL()?.classList.contains('pf-stage')) { const h0 = pfAutoH(); let y = m.bottom + 8; for (const pn of PANELS.filter(pn => pn.map && st.p[pn.k]?.auto)) { const e = pn.sel(); if (!e || e.classList.contains('fw-ghost')) continue; const p = st.p[pn.k], z = ZOOM[p.s] || 1; if (e.classList.contains('with-gm')) e.style.minHeight = '150px'; setBox(e, p, m.left, y, m.width / z); setPos(e, m.left, y); const hk = pn.k + ':pf:' + innerHeight; hMax[hk] = Math.max(hMax[hk] || 0, e.getBoundingClientRect().height); y += e.getBoundingClientRect().height + 4; } if (!again && pfAutoH() !== h0) fightWinAfter(true); return; }
+  if (MAP_SEL()?.classList.contains('pf-stage')) { const h0 = pfAutoH(), side = pfBandSide, sx = m.right + 10, sw = Math.max(200, Math.min(380, Math.min(innerWidth - 8, ...PANELS.filter(x => x.k === 'chat' || x.k === 'meter' || x.k === 'party').map(x => x.sel()).filter(e => e?.classList.contains('fwin')).map(e => e.getBoundingClientRect()).filter(r => r.left > sx - 20 && r.bottom > m.top && r.top < m.bottom).map(r => r.left - 8)) - sx)); let y = side ? m.top : m.bottom + 8; for (const pn of PANELS.filter(pn => pn.map && st.p[pn.k]?.auto)) { const e = pn.sel(); if (!e || e.classList.contains('fw-ghost')) continue; const p = st.p[pn.k], z = ZOOM[p.s] || 1, x = side ? sx : m.left; e.style.minHeight = e.classList.contains('with-gm') ? '150px' : ''; setBox(e, p, x, y, (side ? sw : m.width) / z); setPos(e, x, y); const hk = pn.k + ':pf:' + innerHeight; hMax[hk] = Math.max(hMax[hk] || 0, e.getBoundingClientRect().height); y += e.getBoundingClientRect().height + 4; } if (!again && pfAutoH() !== h0) fightWinAfter(true); return; }
   const auto = PANELS.filter(pn => pn.map && st.p[pn.k]?.auto).map(pn => [pn, pn.sel()]).filter(([, e]) => e && !e.classList.contains('fw-ghost'));
   if (pfSide && MAP_SEL()?.classList.contains('pf-stage')) {
     const box = MAP_SEL().closest('.raid-boss')?.getBoundingClientRect(), x = m.right + 10, w = Math.max(220, Math.min(380, (document.querySelector('body.fight-full:not(.chat-out) #chat-col.fwin')?.getBoundingClientRect().left ?? (box ? box.right : innerWidth)) - 12 - x));
