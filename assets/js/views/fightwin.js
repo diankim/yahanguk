@@ -113,9 +113,10 @@ function placeMap() {
     lp = Math.max(box?.left || 0, ...['party', 'meter', 'tools'].map(rr).filter(r => r && r.left < innerWidth / 2).map(r => r.right)) + 12;
     rp = Math.min(box?.right || innerWidth, ...['chat'].map(rr).filter(r => r && r.right > innerWidth / 2).map(r => r.left)) - 12;
     const top0 = el.getBoundingClientRect().top, room = floor - 8 - top0;
-    const side0 = Math.round(Math.max(200, Math.min(innerHeight * 0.55, innerWidth * 0.34, room) * z));
-    const bl = (box?.left || 0) + 14, C = Math.max(side0, rp - lp);
-    el.style.width = side0 + 'px'; el.style.height = side0 + 'px'; el.style.marginLeft = Math.round(lp + (C - side0) / 2 - bl) + 'px';
+    const side0 = Math.round(Math.max(200, Math.min(innerHeight * 0.62, innerWidth * 0.38, room) * z));
+    const bl = (box?.left || 0) + 14, cx = box ? (box.left + box.right) / 2 : innerWidth / 2;
+    lp = 4; rp = innerWidth - 4;
+    el.style.width = side0 + 'px'; el.style.height = side0 + 'px'; el.style.marginLeft = Math.round(cx - side0 / 2 - bl) + 'px';
     const r = el.getBoundingClientRect();
     ty = Math.max(-r.top + 4, Math.min(ty, floor - 8 - r.top - r.height));
     const r2 = el.getBoundingClientRect(); tx = Math.max(lp - r2.left, Math.min(tx, rp - r2.right));
