@@ -7298,3 +7298,6 @@ body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-bosspic { margin-bloc
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
   .raid-wrap.pf-wrap.playing > .fight-col-l > .raid-boss > .panel-body:not(:has(.wl-head)) { justify-content: center !important; gap: 22px !important; }
 }
+body.fight-free .raid-wrap.pf-wrap.playing .pf-stage { justify-content: center !important; gap: 22px; }
+body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-bosspic, body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-turnbox { margin: 0 !important; flex: none; }
+body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-ttop:empty { display: none; }
