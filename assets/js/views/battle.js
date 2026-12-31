@@ -145,7 +145,7 @@ async function send(action, item) {
   } finally { busy = false; tickCooldown(); }
 }
 function refreshVitals() {
-  const c = store.character, box = $('.raid-act .raid-me .pc-vits', host); if (c && box) box.innerHTML = vitsPC(c); mountHotbar(host, hbOpts); tray.redraw();
+  const c = store.character, box = $('.raid-act .raid-me .pc-vits', host); if (c && box) box.innerHTML = vitsPC(c); mountHotbar(host, hbOpts); roomy(); tray.redraw();
 }
 async function refreshCharacter() {
   const { loadCharacter } = await import('../core.js');
@@ -231,6 +231,15 @@ function showEnd(r, foe) {
   }
 }
 
+function roomy() {
+  requestAnimationFrame(() => {
+    const g = host && $('.raid-act .hb-grid', host); if (!g) return;
+    const was = g.classList.contains('hb-roomy'); g.classList.remove('hb-roomy');
+    const rows = new Set([...g.children].filter(x => !x.classList.contains('hb-empty') && x.getBoundingClientRect().height > 0).map(x => Math.round(x.getBoundingClientRect().top)));
+    g.classList.toggle('hb-roomy', rows.size > 0 && rows.size <= 3);
+    if (was !== g.classList.contains('hb-roomy')) fitFight(host);
+  });
+}
 const vitsPC = c => `${vitHtml('체력', c.health, 'hp', c.health < 35)}${vitHtml(spOf()[0], c.spiritual_power, spOf()[1])}${vitHtml('정신', c.mental, 'mp')}`;
 const hbOpts = {
   get job() { return store.character?.job_key; },
@@ -292,7 +301,7 @@ function drawPC(fresh = []) {
   $$('[data-a]', host).forEach(btn => btn.onclick = () => { const a = btn.dataset.a; if (a === 'item') { tray.open(); return; } send(a); });
   const cb = $('#act-call', host); if (cb && callOpt?.onCall) cb.onclick = () => callOpt.onCall(cb);
   $('[data-sneak]', host)?.addEventListener('click', () => send('sneak'));
-  mountHotbar(host, hbOpts);
+  mountHotbar(host, hbOpts); roomy();
   fitFight(host);
   clearInterval(cdTimer); cdTimer = setInterval(tickCooldown, 50); tickCooldown();
 }

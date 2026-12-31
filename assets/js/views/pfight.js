@@ -231,6 +231,7 @@ const hbOpts = {
     const b = document.createElement('button'); b.dataset.pf = 'item';
     run(b, () => rpc('world_pfight_act', { p_fight: fid, p_action: 'item', p_item: id }));
   },
+  fillSk: true,
 };
 
 function actHtml(s, b, c, turnHtml = '', band = false) {

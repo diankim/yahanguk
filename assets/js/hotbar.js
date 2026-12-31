@@ -120,8 +120,20 @@ function apply() {
   const extra = src.g.map((b, i) => i).filter(i => !gUsed.has(i) && i >= 4);
   for (let i = 0; i < N && extra.length; i++) if (cells[i].kind === 'empty' && !editing) cells[i] = { kind: 'gim', i: extra.shift(), spill: true };
   if (o.fillSk && !editing && mobile()) {
-    const free = lay.map((t, i) => /^sk\d$/.test(t) && cells[i].kind === 'empty' ? i : -1).filter(i => i >= 0);
-    cells.forEach((c, i) => { if (free.length && c.kind === 'gim' && src.g[c.i]) { cells[free.shift()] = c; cells[i] = { kind: 'empty' }; } });
+    const sk = ['sk1', 'sk2', 'sk3', 'sk4'].map(t => lay.indexOf(t)), gi = cells.map((c, i) => c.kind === 'gim' && src.g[c.i] ? i : -1).filter(i => i >= 0);
+    const skUsed = sk.filter(i => i >= 0 && cells[i].kind !== 'empty');
+    if (gi.length && skUsed.length === 1 && sk.every(i => i >= 0)) {
+      const skill = cells[skUsed[0]], gims = gi.map(i => cells[i]);
+      gi.forEach(i => { cells[i] = { kind: 'empty' }; }); sk.forEach(i => { cells[i] = { kind: 'empty' }; });
+      const slots = sk.slice().sort((x, y) => x - y);
+      cells[slots.shift()] = skill;
+      const up = slots.slice(-gims.length).sort((x, y) => (Math.floor(y / 4) - Math.floor(x / 4)) || ((x % 4) - (y % 4)));
+      up.forEach(i => { if (gims.length) cells[i] = gims.shift(); });
+      gims.forEach((c, k) => { cells[gi[k]] = c; });
+    } else {
+      const free = lay.map((t, i) => /^sk\d$/.test(t) && cells[i].kind === 'empty' ? i : -1).filter(i => i >= 0);
+      cells.forEach((c, i) => { if (free.length && c.kind === 'gim' && src.g[c.i]) { cells[free.shift()] = c; cells[i] = { kind: 'empty' }; } });
+    }
   }
   let grid = panel.querySelector(':scope > .hb-grid');
   if (!grid) { grid = document.createElement('div'); grid.className = 'hb-grid'; panel.appendChild(grid); }
