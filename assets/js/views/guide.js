@@ -672,9 +672,10 @@ const S = [
       <li>음식 하나는 기운 하나를 줍니다. 기운은 한 갈래(${esc(BUFF_KINDS.map(k => k[1]).join(' · '))})에 속하고, 그 갈래 효과를 둘까지 줍니다.</li>
       <li>음식 기운은 모두 1시간입니다. 같은 기운이 남아 있을 때 다시 먹으면 남은 시간에 더해지고, 두 번 몫까지 쌓입니다. 등잔빛·비약 같은 물품 기운도 쌓이는 방식은 같습니다.</li>
       <li>같은 갈래의 음식 기운은 하나만 걸립니다. 같거나 더 높은 단계 음식을 먹으면 새 기운으로 바뀌고, 더 센 기운이 걸려 있으면 낮은 단계 음식은 그 기운이 끝날 때까지 먹을 수 없습니다. 갈래가 다르면 함께 걸립니다(전투·공격과 전투·막기도 따로입니다).</li>
+      <li>연금·봉인 공예·법구로 만든 약·부적의 기운(물때 맞춤·등잔빛·비약 등)도 같은 갈래 칸을 씁니다. 같은 갈래면 음식과 둘 중 하나만 걸리고, 지속 시간은 물품마다 그대로입니다.</li>
       <li>우수품 요리는 기운이 20% 더 오래갑니다. 요리 기술과 칭호로 늘어난 지속도 두 번 몫까지 쌓입니다.</li>
     </ul>
-    <table class="guide-table"><tr><th>갈래</th><th>기운</th><th>효과</th><th>음식</th></tr>${BUFF_KINDS.flatMap(([k, n]) => (FOOD.status || []).filter(t => t.line === k).map(t => `<tr><td>${esc(n)}</td><td>${esc(t.name)}</td><td>${esc(effectText(t.effects).join(' · '))}${t.party ? ' <small class="muted">(같은 지역에 파티원이 있을 때)</small>' : ''}</td><td>${esc((t.foods || []).join(' · '))}</td></tr>`)).join('')}</table>`],
+    <table class="guide-table"><tr><th>갈래</th><th>기운</th><th>효과</th><th>음식·약·부적</th></tr>${BUFF_KINDS.flatMap(([k, n]) => (FOOD.status || []).filter(t => t.line === k).map(t => `<tr><td>${esc(n)}</td><td>${esc(t.name)}</td><td>${esc(effectText(t.effects).join(' · '))}${t.party ? ' <small class="muted">(같은 지역에 파티원이 있을 때)</small>' : ''}</td><td>${esc((t.foods || []).join(' · '))}</td></tr>`)).join('')}</table>`],
   ['craft', '제작', `
     <ul>
       <li>재료가 있으면 <b>어디서나</b> 만들 수 있습니다.

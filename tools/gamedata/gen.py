@@ -202,7 +202,7 @@ def build(dsn):
         'status', (select jsonb_agg(jsonb_build_object('key', s.status_key, 'name', s.status_name, 'min', s.duration_minutes, 'effects', s.effects - 'party_only', 'party', s.effects ? 'party_only',
             'line', r -> 'buff_line' -> s.status_key ->> 0, 'rank', (r -> 'buff_line' -> s.status_key ->> 1)::numeric,
             'foods', (select jsonb_agg(i.item_name order by i.tier, i.item_id) from world_item_catalog i where i.base_item_id is null and i.use_fx -> 'buffs' ? s.status_key))
-          order by (r -> 'buff_line' -> s.status_key ->> 1)::numeric nulls last, s.status_key) from world_status_catalog s where s.status_key in (select jsonb_array_elements_text(r -> 'buffs'))))
+          order by (r -> 'buff_line' -> s.status_key ->> 1)::numeric nulls last, s.status_key) from world_status_catalog s where s.status_key in (select jsonb_array_elements_text(r -> 'buffs')) or r -> 'buff_line' ? s.status_key))
         from (select world_food_rules() r) x""")
     d['bondEmote'] = q(dsn, "select world_bond_emote_rules() - 'weather'")
     d['garden'] = q(dsn, """select (r - 'crops' - 'fert' - 'expand' - 'scare') || jsonb_build_object(
