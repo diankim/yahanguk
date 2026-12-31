@@ -7359,3 +7359,7 @@ body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem li .
 .ex-quiet { width: 30px; height: 30px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; position: relative; margin-left: 2px; }
 .ex-quiet:not(.on)::after { content: ''; position: absolute; left: 7px; right: 7px; top: 50%; height: 1.5px; background: currentColor; transform: rotate(-40deg); }
 .ex-quiet.on { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.hk-btns { display: flex; flex-wrap: nowrap; gap: 6px; }
+.hk-btns .btn { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+.hk-btns .btn span { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 480px) { .hk-btns { gap: 4px; } .hk-btns .btn svg { display: none; } }

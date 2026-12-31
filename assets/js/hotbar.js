@@ -306,19 +306,20 @@ function tokIco(t) {
   return it ? `<span class="hk-ico pot-${potKind(it)}">${icon('potion', 16)}</span>` : '';
 }
 const savedJobs = m => Object.keys(hotbarSaved() || {}).filter(k => k.endsWith('@m') === m).map(k => k.replace(/@m$/, '')).filter(j => j !== myJob() && j !== '-');
-const copyBtn = m => savedJobs(m).length ? `<button type="button" class="btn small" data-hcopy-open="${m ? 'm' : 'p'}">${icon('down', 13)}<span>${esc(HOTBAR.copyLabel)}</span></button>` : '';
+const copyBtn = m => `<button type="button" class="btn small" data-hcopy-open="${m ? 'm' : 'p'}" ${savedJobs(m).length ? '' : `disabled title="${esc(HOTBAR.copyNone)}"`}>${icon('down', 13)}<span>${esc(HOTBAR.copyLabel)}</span></button>`;
+const allBtn = m => `<button type="button" class="btn small" data-hall="${m ? 'm' : 'p'}" title="${esc(HOTBAR.allTip)}">${icon('up', 13)}<span>${esc(HOTBAR.allLabel)}</span></button>`;
 export function keysPanelHtml() {
   const keys = keyMap(), pc = layoutOf(myJob(), false), mo = layoutOf(myJob(), true);
   const mCell = i => `<button type="button" class="hk-slot hm-slot ${mo[i] === 'attack' ? 'atk' : ''} ${mo[i] ? '' : 'nil'}" data-hm="${i}">${tokIco(mo[i])}<span>${esc(tokLabel(mo[i]))}</span></button>`;
   const mRows = [3, 2, 1, 0].map(r => [3, 2, 1, 0].map(c => mCell(r * 4 + c)).join('')).join('');
   return `<div class="hk-panel"><h4 class="hk-h">PC · 키와 칸 ${helpQ(`${HOTBAR.keysNote} ${HOTBAR.slotNote}`, 'PC 단축키 안내')}</h4>
     <div class="hk-grid">${Array.from({ length: N }, (_, i) => `<div class="hk-slot hk-pc ${pc[i] === 'attack' ? 'atk' : ''}"><button type="button" class="hk-key" data-hk="k${i + 1}" title="누르고 쓸 키를 누르세요"><kbd>${keys[`k${i + 1}`] ? esc(keyLabel(keys[`k${i + 1}`])) : '없음'}</kbd></button><button type="button" class="hk-what ${pc[i] ? '' : 'nil'}" data-hp="${i}" title="이 칸에 넣을 것 바꾸기">${tokIco(pc[i])}<span>${esc(tokLabel(pc[i]))}</span></button></div>`).join('')}</div>
-    <div class="row-btns"><button type="button" class="btn small" data-hk-reset>${icon('back', 13)}<span>기본 키로</span></button><button type="button" class="btn small" data-hp-reset>${icon('back', 13)}<span>PC 기본 배치로</span></button>${copyBtn(false)}</div>
+    <div class="row-btns hk-btns"><button type="button" class="btn small" data-hk-reset>${icon('back', 13)}<span>기본 키</span></button><button type="button" class="btn small" data-hp-reset>${icon('back', 13)}<span>PC 기본 배치</span></button>${copyBtn(false)}${allBtn(false)}</div>
     <h4 class="hk-h">PC · 파티원 고르기 ${helpQ(HOTBAR.partyKeysNote, '파티원 고르기 안내')}</h4>
     <div class="hk-grid hk-party">${Array.from({ length: 8 }, (_, i) => `<div class="hk-slot hk-pc"><button type="button" class="hk-key" data-hk="p${i + 1}" title="누르고 쓸 키를 누르세요"><kbd>${keys[`p${i + 1}`] ? esc(keyLabel(keys[`p${i + 1}`])) : '없음'}</kbd></button><span class="hk-what nil">파티원 ${i + 1}번</span></div>`).join('')}</div>
     <h4 class="hk-h">휴대폰 · 칸 배치 ${helpQ(HOTBAR.mobileNote, '휴대폰 배치 안내')}</h4>
     <div class="hm-wrap"><div class="hm-grid">${mRows}</div></div>
-    <div class="row-btns"><button type="button" class="btn small" data-hm-reset>${icon('back', 13)}<span>휴대폰 기본 배치로</span></button>${copyBtn(true)}</div></div>`;
+    <div class="row-btns hk-btns"><button type="button" class="btn small" data-hm-reset>${icon('back', 13)}<span>휴대폰 기본 배치</span></button>${copyBtn(true)}${allBtn(true)}</div></div>`;
 }
 export function bindKeysPanel(box, redraw) {
   if (!qs && !qsBusy) loadQs().then(() => { if (box.isConnected && qs?.some(Boolean)) redraw(); });
@@ -366,6 +367,13 @@ export function bindKeysPanel(box, redraw) {
       if (!(await ask(HOTBAR.copyAsk(name, dev), { title: '배치 불러오기', ok: '불러오기' }))) return;
       saveLayout(myJob(), layoutOf(j, m), m); layer.close?.(); toast(HOTBAR.copied(name)); redraw();
     });
+  });
+  $$('[data-hall]', box).forEach(b => b.onclick = async () => {
+    const m = b.dataset.hall === 'm', dev = m ? '휴대폰' : 'PC', me = myJob();
+    if (!(await ask(HOTBAR.allAsk(JOBS[me]?.name || me, dev), { title: '일괄 적용', ok: '일괄 적용' }))) return;
+    const lay = layoutOf(me, m), all = { ...(hotbarSaved() || {}) };
+    Object.keys(JOBS).forEach(j => { if (lay.join() === defOf(m).join()) delete all[slotKey(j, m)]; else all[slotKey(j, m)] = lay.slice(); });
+    setHotbar(all); toast(HOTBAR.allDone(dev)); redraw();
   });
   const mr = $('[data-hm-reset]', box); if (mr) mr.onclick = () => { saveLayout(myJob(), LAYOUT_DEFAULT_M.slice(), true); redraw(); };
   const pr = $('[data-hp-reset]', box); if (pr) pr.onclick = () => { saveLayout(myJob(), LAYOUT_DEFAULT.slice(), false); redraw(); };
