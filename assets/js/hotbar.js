@@ -149,9 +149,15 @@ function apply() {
   const cols = Math.max(1, (getComputedStyle(grid).gridTemplateColumns || '').split(' ').filter(Boolean).length), kids = [...grid.children];
   if (mobile()) {
     const shown = x => !x.classList.contains('hb-empty') && !(x.classList.contains('hb-item') && x.classList.contains('off'));
-    let last = editing ? N - 1 : -1; if (!editing) kids.forEach((x, i) => { if (shown(x)) last = i; });
-    const rows = Math.ceil((last + 1) / cols);
-    kids.forEach((x, i) => { x.classList.toggle('hb-gone', i > last); x.style.setProperty('--hr', rows - Math.floor(i / cols)); x.style.setProperty('--hc', cols - (i % cols)); });
+    if (!editing && grid.closest('.pf-wrap')) {
+      const vis = kids.filter(shown), rows = Math.ceil(vis.length / cols);
+      kids.forEach(x => x.classList.toggle('hb-gone', !shown(x)));
+      vis.forEach((x, i) => { x.style.setProperty('--hr', rows - Math.floor(i / cols)); x.style.setProperty('--hc', cols - (i % cols)); });
+    } else {
+      let last = editing ? N - 1 : -1; if (!editing) kids.forEach((x, i) => { if (shown(x)) last = i; });
+      const rows = Math.ceil((last + 1) / cols);
+      kids.forEach((x, i) => { x.classList.toggle('hb-gone', i > last); x.style.setProperty('--hr', rows - Math.floor(i / cols)); x.style.setProperty('--hc', cols - (i % cols)); });
+    }
   } else {
     const vis = editing ? [] : kids.filter(x => !x.classList.contains('hb-empty') && !(x.classList.contains('hb-item') && x.classList.contains('off')));
     const rows = Math.ceil(vis.length / cols), base = rows ? Math.floor(vis.length / rows) : 0, more = rows ? vis.length % rows : 0;

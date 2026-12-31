@@ -325,7 +325,7 @@ const DEF = () => ({ on: 1, map: 'm', p: {
   vit: { x: 0.21, y: 0.78, w: 890, h: 0, s: 'm', bg: 0 }, bar: { x: 0.21, y: 0.815, w: 890, h: 0, s: 'm', bg: 0 },
   chat: { x: 0.78, y: 0.06, w: 340, h: Math.round(innerHeight * 0.92), s: 'm', bg: 1 }, map: { dx: 0, dy: 0 },
   myfx: { x: 0.21, y: 0.74, w: 300, h: 0, s: 'm', bg: 0 }, bossfx: { x: 0.63, y: 0.12, w: 220, h: 0, s: 'm', bg: 0 }, out: { x: 0.64, y: 0.62, w: 340, h: 0, s: 'm', bg: 1 },
-  turn: { auto: 1, s: 'm', bg: 0 }, tools: { x: 0.21, y: 0.655, w: 600, h: 0, s: 'm', bg: 0 },
+  turn: { auto: 1, s: 'm', bg: 0 }, tools: { x: 0.21, y: 0.655, w: 500, h: 0, s: 'm', bg: 0 },
 } });
 let doneCb = null;
 export function fightWinEdit(cb) { if (!st) start(); editing = true; doneCb = cb || null; saveNow(); onChange?.(); }
