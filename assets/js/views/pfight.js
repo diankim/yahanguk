@@ -15,6 +15,8 @@ import { bgroup, bclear } from '../rtb.js';
 import { sceneBg } from '../scenery.js';
 import { mountHotbar, unmountHotbar } from '../hotbar.js';
 
+const PC = () => window.matchMedia('(min-width: 900px)').matches;
+window.matchMedia('(min-width: 900px)').addEventListener?.('change', () => { if (el && snap) draw(); });
 const OUT = { won: '이김', down: '쓰러짐', fled: '달아남', gone: '빠짐', done: '끝' };
 const trayIds = () => trayList({}, Infinity).map(([k]) => k);
 
@@ -145,7 +147,7 @@ function draw() {
   const members = s.members || [], byId = Object.fromEntries(members.map(m => [m.id, m]));
   const tgt = byId[s.target_id], cur = byId[s.turn_id];
   const fight = s.status === 'fight', playing = fight && me && !me.out;
-  const ally = allyTarget();
+  const ally = allyTarget(), pc = PC();
   document.body.classList.toggle('fight-wide', !!playing); if (!playing) document.body.classList.remove('hud-peek');
   const top = mobileLog(), restoreLog = keepLogScroll(el, top);
   const head = s.status === 'gather' ? '동료를 기다리는 중' : fight ? `${s.round}라운드` : s.status === 'won' ? '쓰러뜨림' : s.status === 'cancelled' ? '혼자 싸우기로' : '싸움이 끝남';
@@ -155,6 +157,8 @@ function draw() {
       const m = byId[id], st = m.out ? 'out' : id === s.turn_id ? 'now' : i < curIdx ? 'done' : '';
       return `<li class="${st} ${id === c.owner_id ? 'me' : ''}">${esc(m.name)}</li>${id === s.target_id ? `<li class="foe ${s.mon_done ? 'done' : ''}">${icon('flame', 12)}요괴</li>` : ''}`; }).join('')}</ol>` : '';
   const turnHtml = fight ? `<div class="pf-turnbox"><div class="pf-turn ${s.my_turn ? 'mine' : ''}">${s.my_turn ? `${icon('sword', 15)}<b>내 차례입니다</b><span>행동을 고르면 바로 풀립니다</span>` : `${icon('hourglass', 15)}<b>${esc(cur?.name || '…')}의 차례</b><span>고르기를 기다리는 중</span>`}${s.turn_len && s.turn_ends ? `<i class="pf-tbar" data-tend="${esc(s.turn_ends)}" data-tlen="${s.turn_len}"><span class="pf-tb"><em style="width:${Math.min(100, Math.max(0, (new Date(s.turn_ends) - now()) / 1000) / s.turn_len * 100)}%"></em></span><small>${Math.ceil(Math.max(0, (new Date(s.turn_ends) - now()) / 1000))}초</small></i>` : ''}</div>${turnLine0}</div>` : '';
+  const moves = fight ? `<div class="foe-moves ${s.well?.gm ? 'with-gm' : ''}">${intentHtml(intent, tgt?.name || '', s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)')}${s.well ? gmHtml(s.well) : ''}</div>` : '';
+  const pic = fight ? `<div class="pf-bosspic ${s.well?.boss || s.rank === 'guardian' ? 'big' : ''}"><div class="raid-hp pf-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: s.monster || '파수꾼', level: s.level, rank: s.rank, kindName: GAMEDATA.kinds?.[s.kind], type: myWeaponStyle(), job: c.job_key })}</b>${monsterPic(s.kind)}${s.well && (s.well.adds || []).length ? addsHtml(s.well, s.kind) : ''}</div>` : '';
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('users', 14)} 파티 토벌 · ${esc(head)}</p><h1>${foeTitle({ name: s.monster, level: s.level, rank: s.rank })}</h1></div>
       <div class="head-actions">${s.well?.gm?.kname ? chip(s.well.gm.kname, s.rank === 'guardian' ? 'bad' : 'warn') : ''}</div></div>
     <div class="raid-wrap pf-wrap ${playing ? 'playing' : ''}">
@@ -162,13 +166,14 @@ function draw() {
         ${s.status === 'gather' ? `<p class="raid-time">${icon('hourglass', 14)} <b data-until="${esc(s.gather_ends)}">…</b> 뒤 시작 · 같은 곳의 파티원이 합류할 수 있습니다(4명까지 · 탐색력 1)</p>
             ${s.leader_id === c.owner_id ? `<button class="btn primary" id="pf-begin">${icon('sword', 16)}<span>지금 시작하기</span></button>` : ''}` : ''}
         ${s.can_join ? `<button class="btn primary" id="pf-join" data-here="함께 싸우기">${icon('flag', 16)}<span>합류하기 · 탐색력 1</span></button>` : ''}
-        ${fight ? turnHtml : ''}
+        ${fight && (pc || !playing) ? turnHtml : ''}
         ${fight ? '' : `<div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div>`}
-        ${fight ? `<div class="foe-moves ${s.well?.gm ? 'with-gm' : ''}">${intentHtml(intent, tgt?.name || '', s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)')}${s.well ? gmHtml(s.well) : ''}</div>` : ''}
-        ${fight ? `<div class="pf-stage"><div class="pf-bosspic ${s.well?.boss || s.rank === 'guardian' ? 'big' : ''}"><div class="raid-hp pf-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: s.monster || '파수꾼', level: s.level, rank: s.rank, kindName: GAMEDATA.kinds?.[s.kind], type: myWeaponStyle(), job: c.job_key })}</b>${monsterPic(s.kind)}${s.well && (s.well.adds || []).length ? addsHtml(s.well, s.kind) : ''}</div>${s.well && !ended() ? wellBand(s.well) : ''}</div>` : s.well && !ended() ? wellBand(s.well) : ''}
+        ${fight && pc ? moves : ''}
+        ${fight ? (pc ? `<div class="pf-stage">${pic}${s.well && !ended() ? wellBand(s.well) : ''}</div>` : `${pic}${moves}`) : ''}
+        ${!pc && s.well && !ended() && !playing ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
       </div></section>
-      ${playing ? actHtml(s, b, c) : ''}
+      ${playing ? actHtml(s, b, c, pc ? '' : turnHtml, !pc) : ''}
       ${logBox(`<h2>${icon('scroll', 16)} 전투 기록</h2>`, `<ol class="raid-log">${newestFirst(lg, top).map(l => logRow(`no-time${/^—/.test(l) ? ' k-round' : ''}${l.startsWith(`${c.character_name} · `) ? ' mine' : ''}`, esc(l))).join('') || '<li class="muted">아직 기록이 없습니다.</li>'}</ol>`)}`)}
       ${fightCol('r', `<section class="panel raid-members"><header class="panel-head"><h2>${icon('users', 16)} 함께 선 이 ${members.length}명</h2></header><div class="panel-body">
         <ul class="raid-mem pf-mem" id="pf-mem">${byRole(members, typeof me === 'object' ? me?.id : me).map(m => { const oi = order.indexOf(m.id);
@@ -182,7 +187,7 @@ function draw() {
   const det = memDetail();
   if (s.status !== 'gather') mountMeter($('#pf-meter', el), members.map(m => ({ ...m, me: m.id === c.owner_id })), 0, det);
   tray.redraw();
-  if (playing) mountHotbar(el, hbOpts); else unmountHotbar(el);
+  if (playing) { mountHotbar(el, hbOpts); if (!pc) { const g = $('.raid-act .panel-body > .hb-grid', el), at = $('.raid-act .panel-body > .wl-band, .raid-act .panel-body > .pf-skdesc', el); if (g && at) at.before(g); } } else unmountHotbar(el);
   fitFight(el); restoreLog();
   bind(); countdown();
 }
@@ -198,13 +203,13 @@ const hbOpts = {
   },
 };
 
-function actHtml(s, b, c) {
+function actHtml(s, b, c, turnHtml = '', band = false) {
   const a = s.me?.action, on = k => a === k ? 'on' : '';
   const skill = SKILL[c.job_key] || ['기술', ''], ally = allyTarget();
   const ready = Number(b.pfx?.skill_ready || 0), wait = Math.max(0, ready - (Number(b.turn || 0) + 1));
   const medUsed = c.job_key === 'medic' && !!b.pfx?.med_used;
   const off = s.my_turn ? '' : 'disabled';
-  return `<section class="panel raid-act ${s.my_turn ? 'my-turn' : ''}"><div class="panel-body">
+  return `<section class="panel raid-act ${s.my_turn ? 'my-turn' : ''}"><div class="panel-body">${turnHtml}
     <div class="raid-me">${vitHtml('체력', c.health, 'hp', c.health < 35)}${vitHtml(spOf()[0], c.spiritual_power, spOf()[1])}${vitHtml('정신', c.mental, 'mp')}</div>
     <div class="raid-buttons pf-btns">
       ${c.job_key === 'spearman' ? `<button class="btn primary sp-atk ${on('attack')}" data-pf="attack" ${off} title="${esc(spearTitle(b.pfx?.chain))}">${spearRing(b.pfx?.chain, spearInner('공격', b.pfx?.chain))}</button>`
@@ -215,6 +220,7 @@ function actHtml(s, b, c) {
       <button class="btn ghost ${on('flee')}" data-pf="flee" ${off}${s.well ? ` title="${esc(WELL.fleeTip)}"` : ''}>${icon('back', 16)}<span>${s.well ? '나가기' : '달아나기'}</span></button>
     </div>
     ${s.well && s.status === 'fight' && (s.well.sp || []).length ? `<div class="raid-buttons pf-btns wl-sp">${s.well.sp.map(x => `<button type="button" class="btn" data-wlsp="${esc(x.k)}" data-tip="${esc((s.well.cur || []).some(c => c.k === 'toad') ? WELL.toadSp : (x.tip || ''))}" ${(s.well.cur || []).some(c => c.k === 'toad') ? 'disabled' : ''}>${icon(SP_ICON[x.k] || 'spark', 16)}<span>${esc(x.name)}</span></button>`).join('')}</div>` : ''}
+    ${band && s.well && s.status === 'fight' ? wellBand(s.well) : ''}
     <p class="muted small pf-skdesc">${esc(skill[0])}: ${esc(skill[1])} ${s.well ? esc(WELL.fleeTip) : '달아나면 이 싸움에서 빠집니다.'}</p>
   </div></section>`;
 }

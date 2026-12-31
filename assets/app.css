@@ -2637,7 +2637,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .raid-wrap .raid-buttons.pf-btns .btn .pf-tgt { display: block; font-size: calc(10.5px * var(--fz, 1)); font-weight: 400; color: var(--muted); line-height: 1.2; } .raid-wrap .raid-buttons.pf-btns .btn .pf-tgt b { color: var(--accent); font-weight: 600; }
 /* 귀허의 주인: 같은 칸 배치, 단추 넷, 고른 대상(물품·정화)은 포인트색 테두리 */
 .raid-mem.pf-mem li.ally .mem-pick { outline: 2px solid var(--ok); outline-offset: -1px; background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
-.pf-ally-tag { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 3px; background: var(--ok); color: #0d1a12; font: 700 calc(9.5px * var(--fz, 1)) / 14px inherit; font-style: normal; vertical-align: middle; }
+.raid-wrap .pf-ally-tag { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 3px; background: #2f9e5b; color: #fff; font-weight: 700; font-size: calc(10px * var(--fz, 1)); line-height: 15px; font-style: normal; vertical-align: middle; text-shadow: none; -webkit-text-stroke: 0; letter-spacing: 0; }
 .gw-wrap .raid-mem.pf-mem .mem-pick:not(:disabled) { cursor: pointer; }
 /* 귀허의 주인: 단계 사다리·이번 라운드 띠·기술 목록·기믹 전용 행동·라운드별 기록 */
 .gw-ladder { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
@@ -7156,9 +7156,9 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 .hs-st-fold[open] > summary::before { transform: rotate(45deg); }
 .hs-st-fold > summary b { color: var(--text); font-weight: 700; }
 
-.raid-act .panel-body.hb > .pf-skdesc { display: none; }
+@media (min-width: 900px) { .raid-act .panel-body.hb > .pf-skdesc { display: none; } }
 @media (min-width: 900px) { .pf-wrap.playing .raid-boss .pf-turn { margin-top: 0; } .pf-wrap.playing .raid-boss .pf-order { justify-content: center; } }
-.pf-wrap .raid-boss .raid-hp.pf-hp { width: min(100%, 460px); align-self: center; margin: 0 auto 4px; }
+@media (min-width: 900px) { .pf-wrap .raid-boss .raid-hp.pf-hp { width: min(100%, 460px); align-self: center; margin: 0 auto 4px; } }
 .pf-wrap .raid-boss .raid-hp.pf-hp .bar-name { font-variant-numeric: tabular-nums; }
 .pf-stage { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .pf-stage > .pf-bosspic { flex: 1 1 auto; }
@@ -7168,7 +7168,7 @@ body.fight-free .raid-wrap.pf-wrap.playing .pf-stage { flex: none; align-self: f
   .raid-wrap.pf-wrap.playing .pf-stage:has(> .wl-band) > .pf-bosspic { flex: 0 0 34%; min-width: 0; }
   .raid-wrap.pf-wrap.playing .pf-stage:has(> .wl-band) > .wl-band { flex: 1 1 0; min-width: 0; margin: 0; }
 }
-.raid-wrap.pf-wrap .raid-boss .panel-body > :is(.pf-turnbox, .foe-moves) { flex: none; }
+@media (min-width: 900px) { .raid-wrap.pf-wrap .raid-boss .panel-body > :is(.pf-turnbox, .foe-moves) { flex: none; } }
 @media (min-width: 900px) {
   body:not(.fight-free) .raid-wrap.pf-wrap.playing .raid-boss:has(.foe-moves.with-gm) > .panel-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 36%); grid-template-rows: auto minmax(0, 1fr); column-gap: 10px; align-content: start; }
   body:not(.fight-free) .raid-wrap.pf-wrap.playing .raid-boss:has(.foe-moves.with-gm) > .panel-body > .pf-turnbox { grid-column: 1 / -1; }
