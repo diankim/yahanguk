@@ -1,4 +1,4 @@
-import { store, rpc, emit, nameOf, esc, icon, bar, $, $$, fmt, toast, friendlyError, openModal, spOf, JOBS, xpPct, xpGot, xpNote } from '../core.js';
+import { store, rpc, emit, nameOf, esc, icon, bar, $, $$, fmt, toast, friendlyError, openModal, closeModal, spOf, JOBS, xpPct, xpGot, xpNote } from '../core.js';
 import { hitSfx } from '../sound.js';
 import { chip } from './common.js';
 import { fxBadge } from '../fxbadge.js';
@@ -199,17 +199,18 @@ function sfx(r) {
   say(r.ended === 'defeat' ? 'defeat' : hit || (r.heal ? 'heal' : r.taken ? 'hurt' : 'guard'));
 }
 
+const tapClose = el => { const at = Date.now(); $('.modal', el)?.addEventListener('click', () => { if (Date.now() - at > 400) closeModal(); }); };
 function fleeCard(ok, r, foe) {
   const c = store.character || {};
   const hp = Math.max(0, Math.round(r.health ?? c.health ?? 0));
   const lines = (r.lines || []).slice(-3);
-  openModal({ title: ok ? '도주 성공' : '도주 실패', body: `<div class="end-card ${ok ? 'fled' : 'lose'}">
+  tapClose(openModal({ title: ok ? '도주 성공' : '도주 실패', body: `<div class="end-card ${ok ? 'fled' : 'lose'}">
     <p class="lead">${ok ? esc(`${foe}에게서 무사히 달아났습니다.`) : esc(`${foe}에게서 달아나지 못했습니다.`)}</p>
     <div class="stat-tiles"><div><span>받은 피해</span><b>${r.taken ? `-${fmt.num(r.taken)}` : '없음'}</b></div><div><span>남은 체력</span><b>${hp} / 100</b></div></div>
     ${bar(hp, 100, 'hp')}
     ${lines.length ? `<ul class="end-lines">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
     <p class="muted small">${ok ? '전리품은 없습니다. 이 지역에서 계속 탐색할 수 있습니다.' : '요괴가 다음 행동을 이어 갑니다. 다시 도망치거나 맞서 싸우세요.'}</p>
-    <button class="btn primary block" data-close>${ok ? '계속 탐색' : '전투로 돌아가기'}</button></div>` });
+    <button class="btn primary block" data-close>${ok ? '계속 탐색' : '전투로 돌아가기'}</button></div>` }));
 }
 function showFleeFail(r, foe) { fleeCard(false, r, foe); }
 
@@ -217,16 +218,16 @@ function showEnd(r, foe) {
   const x = r.result || {};
   if (r.ended === 'victory') {
     const loot = Object.entries(x.loot || {});
-    openModal({ title: '토벌 성공', body: `<div class="end-card win">
+    tapClose(openModal({ title: '토벌 성공', body: `<div class="end-card win">
       <p class="lead">${esc(`${x.monster || '요괴'}을(를)`)}${x.rank === 'guardian' ? ' (우두머리)' : x.rank === 'elite' ? ' (정예)' : ''} 쓰러뜨렸습니다.</p>
       <div class="stat-tiles"><div title="${esc(xpNote())}"><span>경험치</span><b>+${fmt.num(xpGot(x.xp))}</b>${xpPct() !== 100 ? `<small class="muted">${xpPct() > 100 ? '덤' : '조절'} ${xpPct()}%</small>` : ''}${x.mentor_xp > 0 ? `<small class="mt-got">선배 덤 · ${esc(x.mentor)}</small>` : ''}</div><div><span>전</span><b>+${fmt.num(x.gil)}</b></div></div>
       <h3 class="sub-h">전리품</h3><ul class="loot">${loot.map(([k, n]) => `<li>${esc(nameOf(k))} <b>×${n}</b></li>`).join('') || '<li>없음</li>'}</ul>
       <p class="muted small">${x.borrowed ? '이야기를 따라 흘러든 요괴라 거둘 것이 남지 않았습니다. 할 일에는 셉니다.' : '가방이 가득 차면 넘치는 전리품은 두고 옵니다.'}</p>
-      <button class="btn primary block" data-close>계속 탐색</button></div>` });
+      <button class="btn primary block" data-close>계속 탐색</button></div>` }));
   } else if (r.ended === 'defeat') {
-    openModal({ title: '쓰러졌습니다', body: `<div class="end-card lose"><p class="lead">${esc(x.monster)}에게 쓰러졌습니다.</p>
+    tapClose(openModal({ title: '쓰러졌습니다', body: `<div class="end-card lose"><p class="lead">${esc(x.monster)}에게 쓰러졌습니다.</p>
       <p>전투불능 상태입니다. 같은 지역의 조사원이 구조하거나, 회생 부적을 쓰거나, 본부 구조대를 부를 수 있습니다. ${GAMEDATA.rescue.death_h}시간 안에 일어나지 못하면 목숨을 잃습니다.</p>
-      <button class="btn primary block" data-close>확인</button></div>` });
+      <button class="btn primary block" data-close>확인</button></div>` }));
   } else if (r.ended === 'fled') {
     fleeCard(true, r, x.monster || foe || '요괴');
   }
