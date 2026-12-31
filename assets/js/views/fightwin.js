@@ -118,6 +118,8 @@ function placeMap() {
     const bl = (box?.left || 0) + 14, cx = box ? (box.left + box.right) / 2 : innerWidth / 2;
     lp = 4; rp = innerWidth - 4;
     el.style.width = side0 + 'px'; el.style.height = side0 + 'px'; el.style.marginLeft = Math.round(cx - side0 / 2 - bl) + 'px';
+    const tb = el.querySelector(':scope > .pf-turnbox'), pic = el.querySelector(':scope > .pf-bosspic');
+    if (pic) { pic.style.marginTop = pic.style.marginBottom = ''; const hp = pic.querySelector('.pf-hp'), mt = parseFloat(getComputedStyle(pic).marginTop) || 0, g = tb && hp ? hp.getBoundingClientRect().top - tb.getBoundingClientRect().bottom : 0; if (g > 0) { pic.style.marginTop = Math.round(Math.max(0, mt - g / 2)) + 'px'; pic.style.marginBottom = 'auto'; } }
     const r = el.getBoundingClientRect();
     ty = Math.max(-r.top + 4, Math.min(ty, floor - 8 - r.top - r.height));
     const r2 = el.getBoundingClientRect(); tx = Math.max(lp - r2.left, Math.min(tx, rp - r2.right));
