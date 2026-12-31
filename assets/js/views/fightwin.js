@@ -17,12 +17,11 @@ const PANELS = [
   { k: 'myfx', sel: () => W()?.querySelector('.raid-act .raid-me .raid-mine'), sub: 1 },
   { k: 'bossfx', sel: () => W()?.querySelector('.raid-boss .raid-bfx'), sub: 1 },
   { k: 'out', sel: () => W()?.querySelector('.raid-act #raid-out'), sub: 1 },
-  { k: 'turn', sel: () => W()?.querySelector('.raid-boss .pf-turnbox'), map: 0.4 },
   { k: 'tools', sel: () => W()?.querySelector('.raid-boss .wl-tools'), dflt: 1, sub: 1 },
 
 ];
 const RAID_ONLY = { time: 1, out: 1 };
-const GHOST = { time: 1, out: 1, myfx: 1, bossfx: 1, turn: 1, tools: 1 };
+const GHOST = { time: 1, out: 1, myfx: 1, bossfx: 1, tools: 1 };
 const ghosts = {};
 const GHOST_AT = { x: 0.40, y: 0.09, w: 300, h: 0 };
 function ghostEl(k) {
@@ -97,7 +96,7 @@ function stageFit(el) {
 function placeMap() {
   const el = MAP_SEL(); if (!el) return;
   const q = st?.p?.map;
-  if (!q || !document.body.classList.contains('fight-free')) { el.style.translate = ''; el.style.zoom = ''; if (el.classList.contains('pf-stage')) { el.style.width = el.style.height = el.style.marginLeft = el.style.maxHeight = ''; el.classList.remove('pf-scroll'); stageFit(el); } el.style.removeProperty('--ring-w'); el.classList.remove('fw-map', 'fw-edit'); el.querySelector(':scope > .fw-bar')?.remove(); return; }
+  if (!q || !document.body.classList.contains('fight-free')) { el.style.translate = ''; el.style.zoom = ''; if (el.classList.contains('pf-stage')) { el.style.width = el.style.height = el.style.marginLeft = el.style.marginTop = el.style.maxHeight = ''; el.classList.remove('pf-scroll'); stageFit(el); } el.style.removeProperty('--ring-w'); el.classList.remove('fw-map', 'fw-edit'); el.querySelector(':scope > .fw-bar')?.remove(); return; }
   el.classList.add('fw-map');
   if (!el.classList.contains('pf-stage')) { pfSide = false; document.body.classList.remove('pf-side'); }
   if (el.classList.contains('raid-ring')) {
@@ -112,7 +111,9 @@ function placeMap() {
     const side = k => PANELS.find(x => x.k === k)?.sel(), rr = k => { const e = side(k); return e?.classList.contains('fwin') ? e.getBoundingClientRect() : null; };
     lp = Math.max(box?.left || 0, ...['party', 'meter', 'tools'].map(rr).filter(r => r && r.left < innerWidth / 2).map(r => r.right)) + 12;
     rp = Math.min(box?.right || innerWidth, ...['chat'].map(rr).filter(r => r && r.right > innerWidth / 2).map(r => r.left)) - 12;
-    const top0 = el.getBoundingClientRect().top, room = floor - 8 - top0;
+    el.style.marginTop = ''; const nat = el.getBoundingClientRect().top - (parseFloat(el.style.translate?.split(' ')[1]) || 0);
+    el.style.marginTop = Math.max(0, Math.round((box?.top || 0) + 108 - nat)) + 'px';
+    const top0 = el.getBoundingClientRect().top - (parseFloat(el.style.translate?.split(' ')[1]) || 0), room = floor - 8 - top0;
     const side0 = Math.round(Math.max(200, Math.min(innerHeight * 0.62, innerWidth * 0.38, room) * z));
     const bl = (box?.left || 0) + 14, cx = box ? (box.left + box.right) / 2 : innerWidth / 2;
     lp = 4; rp = innerWidth - 4;
@@ -154,7 +155,7 @@ function placeAll() {
     if (!p && pn.sub && editing && el.classList.contains('fw-ghost')) { const d = DEF().p[pn.k]; if (d) p = st.p[pn.k] = { ...d }; }
     if (!p && pn.sub && editing) { const r = el.getBoundingClientRect(); if (r.width) { const w = pn.k === 'out' ? Math.min(r.width, 520) : Math.max(r.width, 200); p = st.p[pn.k] = { x: Math.min(r.left, innerWidth - w - 8) / innerWidth, y: r.top / innerHeight, w, h: 0, s: 'm', bg: pn.k === 'out' ? 1 : 0 }; } }
     if (!p) { unplace(el); continue; }
-    if (p.auto && el.classList.contains('fw-ghost')) { const d = pn.k === 'turn' ? { x: 0.63, y: 0.19, w: 300, s: p.s || 'm', bg: p.bg || 0 } : { ...GHOST_AT, s: p.s || 'm', bg: p.bg || 0 }; setBox(el, d, d.x * innerWidth, d.y * innerHeight, d.w); continue; }
+    if (p.auto && el.classList.contains('fw-ghost')) { const d = { ...GHOST_AT, s: p.s || 'm', bg: p.bg || 0 }; setBox(el, d, d.x * innerWidth, d.y * innerHeight, d.w); continue; }
     if (p.auto) continue;
     setBox(el, p, p.x * innerWidth, p.y * innerHeight, p.w);
   }
@@ -328,7 +329,7 @@ const DEF = () => ({ on: 1, map: 'm', p: {
   vit: { x: 0.21, y: 0.78, w: 890, h: 0, s: 'm', bg: 0 }, bar: { x: 0.21, y: 0.815, w: 890, h: 0, s: 'm', bg: 0 },
   chat: { x: 0.78, y: 0.06, w: 340, h: Math.round(innerHeight * 0.92), s: 'm', bg: 1 }, map: { dx: 0, dy: 0 },
   myfx: { x: 0.21, y: 0.74, w: 300, h: 0, s: 'm', bg: 0 }, bossfx: { x: 0.63, y: 0.12, w: 220, h: 0, s: 'm', bg: 0 }, out: { x: 0.64, y: 0.62, w: 340, h: 0, s: 'm', bg: 1 },
-  turn: { auto: 1, s: 'm', bg: 0 }, tools: { x: 0.008, y: 0.42, w: 300, h: 0, s: 'm', bg: 0, r: 2 },
+  tools: { x: 0.008, y: 0.42, w: 300, h: 0, s: 'm', bg: 0, r: 2 },
 } });
 let doneCb = null;
 export function fightWinEdit(cb) { if (!st) start(); editing = true; doneCb = cb || null; saveNow(); onChange?.(); }

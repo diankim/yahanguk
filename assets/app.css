@@ -7240,3 +7240,6 @@ body.fight-free .raid-wrap.pf-wrap.playing.hud .raid-boss.has-wellbg { overflow:
 .raid-wrap.pf-wrap.playing .wl-head .wl-bhead .ico-only { gap: 0; }
 .raid-wrap.pf-wrap.playing .wl-band.wl-head, .raid-wrap.pf-wrap.playing .wl-head .wl-bhead, .raid-wrap.pf-wrap.playing .wl-head .wr-chips.static { flex-wrap: wrap !important; overflow: visible !important; white-space: normal; }
 .raid-wrap.pf-wrap.playing .wl-head .wl-bhead > span, .raid-wrap.pf-wrap.playing .wl-head .wr-chip { white-space: nowrap; }
+body.fight-free .raid-wrap.pf-wrap.playing .pf-stage { justify-content: flex-start; }
+body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-turnbox { flex: none; width: 100%; margin: 0; }
+body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-bosspic { margin-block: auto; }
