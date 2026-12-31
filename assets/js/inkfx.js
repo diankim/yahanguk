@@ -100,7 +100,8 @@ export function fightFx(root, a, b, o = {}) {
     if (o.crit) inkFx(bl, 'crit');
     num(bl, `-${mine.toLocaleString()}`, o.crit ? 'crit' : 'dmg');
     pop(bl, 'ovl-hit', 260);
-    pop(boss.querySelector('.raid-hp'), o.crit ? 'shake-big' : 'shake', o.crit ? 520 : 360);
+    const hb = boss.querySelector('.raid-hp'), sk = hb?.classList.contains('fwin') ? (pic ? null : boss.querySelector('.raid-ring .rr-svg, svg.gw-map')) : hb;
+    pop(sk, o.crit ? 'shake-big' : 'shake', o.crit ? 520 : 360);
     pop(pic, o.crit ? 'mon-hit-big' : 'mon-hit', o.crit ? 520 : 380);
   } else if (drop > 0 && bl && o.others) {
     inkFx(bl, style === 'burst' ? 'slash' : style, { tone: 'faint' });
