@@ -18,6 +18,7 @@ import { bindTips, jobName } from './fightui.js';
 import { renderShop, renderMarket, renderStable, renderSmithy, renderStorage, keepScroll, localAct } from './services.js';
 import { openExpeditionWindow } from './expedition.js';
 import { renderBattle, stopBattle, STYLE, kindTag } from './battle.js';
+import { tileStyle } from '../tileorder.js';
 import { setScene } from '../sound.js';
 import { envChip } from '../env.js';
 import { sceneArt } from '../scenery.js';
@@ -423,10 +424,10 @@ function field(s, roster, blocked) {
         </div>
         ${staminaBox(st)}
         <div class="act-tiles">
-          <button class="tile primary" id="search" title="탐색력 1 · 길·채집터·요괴·보급·단서" ${blocked || st.now <= 0 ? 'disabled' : ''}>${icon('search', 22)}<span>탐색</span></button>
-          <button class="tile" id="exp-open2" title="원정 보내기" ${blocked ? 'disabled' : ''}>${icon('flame', 22)}<span>원정</span></button>
-          <button class="tile" id="camp" title="야영" ${blocked ? 'disabled' : ''}>${icon('moon', 22)}<span>야영</span><small class="rest-cd" data-rest-line="short">${restParts()}</small></button>
-          <button class="tile" id="idle-rest" title="자율 휴식: 접속하지 않는 동안 쉬어 체력·정신·영력을 채웁니다">${icon('hourglass', 22)}<span>자율 휴식</span></button>
+          <button class="tile primary" id="search"${tileStyle('search')} title="탐색력 1 · 길·채집터·요괴·보급·단서" ${blocked || st.now <= 0 ? 'disabled' : ''}>${icon('search', 22)}<span>탐색</span></button>
+          <button class="tile" id="exp-open2"${tileStyle('exp')} title="원정 보내기" ${blocked ? 'disabled' : ''}>${icon('flame', 22)}<span>원정</span></button>
+          <button class="tile" id="camp"${tileStyle('camp')} title="야영" ${blocked ? 'disabled' : ''}>${icon('moon', 22)}<span>야영</span><small class="rest-cd" data-rest-line="short">${restParts()}</small></button>
+          <button class="tile" id="idle-rest"${tileStyle('idle')} title="자율 휴식: 접속하지 않는 동안 쉬어 체력·정신·영력을 채웁니다">${icon('hourglass', 22)}<span>자율 휴식</span></button>
           ${s.region.region_id === 'gwiheo_core' ? `<a class="tile danger" href="#/gw" title="귀허의 주인 · 「요인록」 4장을 마치고 Lv38부터">${icon('flag', 22)}<span>귀허의 주인</span></a>` : ''}
           ${fightBack()}
           ${TRADE.isPort(s.region.region_id) ? `<a class="tile" href="#/port" title="${esc(portLine(s.region.region_id))}">${icon('ship', 22)}<span>항구</span></a>` : ''}

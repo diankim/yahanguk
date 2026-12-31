@@ -10,7 +10,8 @@ import { logout } from '../session.js';
 import { wnSoft, setWnSoft, messDust, setMessDust } from '../hud.js';
 import { prefMode, savePrefsDevice, savePrefsAccount, loadPrefsAccount } from '../prefs.js';
 import { partyOrder, setPartyOrder } from '../partyorder.js';
-import { PARTY_ORDER } from '../rules.js';
+import { tileOrder, setTileOrder } from '../tileorder.js';
+import { PARTY_ORDER, FIELD_TILES, FIELD_TILES_TIP } from '../rules.js';
 import { helpLine } from '../tips.js';
 import { keysPanelHtml, bindKeysPanel } from '../hotbar.js';
 import { setFightWin } from './fightwin.js';
@@ -19,6 +20,9 @@ import { FIGHT_WIN } from '../rules.js';
 const PREF_NAME = { look: '테마·글자 크기·명단 순서', sound: '소리' };
 const prefText = g => prefMode(g) === 'device' ? `이 기기 전용 — 다른 기기에서 ${PREF_NAME[g]}를 바꿔도 여기는 그대로입니다.` : '계정 설정을 따릅니다 — 바꾸면 계정에도 저장되어 다른 기기에서 접속할 때 같아집니다.';
 const poRows = () => { const o = partyOrder(); return o.map((j, i) => `<li><b>${i + 1}</b><span>${esc(JOBS[j]?.name || j)}</span><button class="btn small ghost" type="button" data-po-up="${j}" ${i ? '' : 'disabled'} aria-label="위로">${icon('up', 14)}</button><button class="btn small ghost" type="button" data-po-down="${j}" ${i < o.length - 1 ? '' : 'disabled'} aria-label="아래로">${icon('down', 14)}</button></li>`).join(''); };
+const tileName = k => (FIELD_TILES.find(t => t[0] === k) || [k, k])[1];
+const toRows = () => { const o = tileOrder(); return o.map((k, i) => `<li><b>${i + 1}</b><span>${esc(tileName(k))}</span><button class="btn small ghost" type="button" data-to-up="${k}" ${i ? '' : 'disabled'} aria-label="위로">${icon('up', 14)}</button><button class="btn small ghost" type="button" data-to-down="${k}" ${i < o.length - 1 ? '' : 'disabled'} aria-label="아래로">${icon('down', 14)}</button></li>`).join(''); };
+const toSum = () => tileOrder().map(tileName).join(' · ');
 const poSum = () => partyOrder().slice(0, 4).map(j => JOBS[j]?.name || j).join(' · ') + ' …';
 const prefBar = g => `<div class="pref-bar" data-pref-bar="${g}"><p class="muted small" data-pref-st="${g}">${prefText(g)}</p>
   <div class="row-btns"><button class="btn small" type="button" data-pref-dev="${g}">이 기기에 저장</button><button class="btn small" type="button" data-pref-acc="${g}">계정에 저장</button><button class="btn small ghost" type="button" data-pref-load="${g}">계정 설정 불러오기</button></div></div>`;
@@ -101,6 +105,10 @@ export async function render(root, sub) {
         <p class="muted small">토벌·우두머리 싸움의 참가자 명단이 이 직업 순서대로 섭니다. 바로 바뀝니다(아래 저장 단추와 상관없음).</p>
         <ol class="po-list" id="po-list">${poRows()}</ol>
         <div class="row-btns"><button class="btn small ghost" type="button" data-po-reset>기본 순서로</button></div></div></details>
+      <details class="panel fold po-fold" data-fold="set-to" ${foldOpen('set-to', false) ? 'open' : ''}><summary class="panel-head"><h2>${icon('search', 16)}현장 행동 칸 순서 <small class="muted" id="to-sum">${esc(toSum())}</small></h2></summary><div class="panel-body">
+        <p class="muted small">${esc(FIELD_TILES_TIP)} 바로 바뀝니다(아래 저장 단추와 상관없음).</p>
+        <ol class="po-list" id="to-list">${toRows()}</ol>
+        <div class="row-btns"><button class="btn small ghost" type="button" data-to-reset>기본 순서로</button></div></div></details>
       <details class="panel fold fwp-fold" data-fold="set-fwp" ${foldOpen('set-fwp', false) ? 'open' : ''}><summary class="panel-head"><h2>${icon('gear', 16)}싸움 화면 배치 <small class="muted">PC 화면 조각 옮기기</small></h2></summary><div class="panel-body" id="fwp-box"><p class="muted small">${esc(FIGHT_WIN.setHelp)}</p><div class="row-btns"><button class="btn small primary" type="button" data-fwp-open>${icon('gear', 13)}<span>${esc(FIGHT_WIN.setOpen)}</span></button><button class="btn small ghost" type="button" data-fwp-reset>${icon('refresh', 13)}<span>${esc(FIGHT_WIN.reset)}</span></button></div><p class="muted small fwp-pc">${esc(FIGHT_WIN.setPc)}</p></div></details>
       <details class="panel fold hk-fold" data-fold="set-hk" ${foldOpen('set-hk', false) ? 'open' : ''}><summary class="panel-head"><h2>${icon('flag', 16)}싸움 단축키 <small class="muted">칸마다 키 지정</small></h2></summary><div class="panel-body" id="hk-box">${keysPanelHtml()}</div></details>
       ${panel('테마', `<p class="muted small">고르면 바로 미리 보입니다. 저장해야 다음 접속에도 남습니다.</p>
@@ -200,6 +208,13 @@ export async function render(root, sub) {
     if (tr) playSfx(tr.dataset.try);
     const pd = e.target.closest('[data-pref-dev]'), pa = e.target.closest('[data-pref-acc]'), pl = e.target.closest('[data-pref-load]');
     if (pd || pa || pl) { prefAct(pd, pa, pl); return; }
+    const tu = e.target.closest('[data-to-up],[data-to-down]'), trs = e.target.closest('[data-to-reset]');
+    if (tu || trs) {
+      const o = tileOrder();
+      if (trs) setTileOrder(null);
+      else { const k = tu.dataset.toUp || tu.dataset.toDown, i = o.indexOf(k), j = tu.dataset.toUp ? i - 1 : i + 1; if (j >= 0 && j < o.length) { [o[i], o[j]] = [o[j], o[i]]; setTileOrder(o); } }
+      const ls = $('#to-list', el); if (ls) ls.innerHTML = toRows(); const sm = $('#to-sum', el); if (sm) sm.textContent = toSum(); return;
+    }
     const pu = e.target.closest('[data-po-up],[data-po-down]'), pr = e.target.closest('[data-po-reset]');
     if (pu || pr) {
       const o = partyOrder();
@@ -238,7 +253,7 @@ export async function render(root, sub) {
     if (pa) return guard(b, async () => { if (g === 'look') commitLook(); await savePrefsAccount(g); prefSt(g); return { content: `${PREF_NAME[g]}를 계정에 저장했습니다.` }; });
     return guard(b, async () => {
       if (!(await loadPrefsAccount(g))) return { content: `계정에 저장된 ${PREF_NAME[g]}가 없습니다.` };
-      if (g === 'look') { const ls = $('#po-list', el); if (ls) ls.innerHTML = poRows(); const sm = $('#po-sum', el); if (sm) sm.textContent = poSum(); draft.theme = savedThemeId(); Object.assign(draft.custom, readCustom()); markTheme(); $$('[data-fz]', el).forEach(x => { const on = x.dataset.fz === savedFontSize(); x.classList.toggle('primary', on); x.setAttribute('aria-checked', String(on)); }); }
+      if (g === 'look') { const tl = $('#to-list', el); if (tl) tl.innerHTML = toRows(); const ts = $('#to-sum', el); if (ts) ts.textContent = toSum(); const ls = $('#po-list', el); if (ls) ls.innerHTML = poRows(); const sm = $('#po-sum', el); if (sm) sm.textContent = poSum(); draft.theme = savedThemeId(); Object.assign(draft.custom, readCustom()); markTheme(); $$('[data-fz]', el).forEach(x => { const on = x.dataset.fz === savedFontSize(); x.classList.toggle('primary', on); x.setAttribute('aria-checked', String(on)); }); }
       else { $$('[data-vol]', el).forEach(i => { const v = sound[i.dataset.vol]; if (v != null) { i.value = v; const o = $(`[data-vol-out="${i.dataset.vol}"]`, el); if (o) o.textContent = `${Math.round(v * 100)}%`; } }); $$('[data-sw]', el).forEach(i => { i.checked = !!sound[i.dataset.sw]; }); $$('[data-alarm]', el).forEach(i => { i.checked = alarmOn(i.dataset.alarm); }); }
       return { content: `계정의 ${PREF_NAME[g]}를 불러왔습니다.` };
     });

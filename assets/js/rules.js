@@ -804,6 +804,8 @@ export const HOTBAR = {
   slotNote: '아래 이름을 누르면 칸 자리 바꾸기, 같은 이름을 두 번 누르면 넣을 것 고르기(가방 물품 포함)입니다. 물품은 그 물품을 쓸 수 있는 싸움에서만 눌립니다.',
   resetKeysAsk: '모든 단축키를 처음 키(1~8, Q~I)로 돌립니다.',
 };
+export const FIELD_TILES = [['search', '탐색'], ['exp', '원정'], ['camp', '야영'], ['idle', '자율 휴식']];
+export const FIELD_TILES_TIP = '현장 위 행동 칸(탐색·원정·야영·자율 휴식)의 순서입니다. 싸움 화면의 공격 단추 자리에 맞춰 두면 손이 덜 헷갈립니다.';
 export const PARTY_ORDER = ['artificer', 'bloodknight', 'medic', 'formation', 'analyst', 'spearman', 'scout', 'tamer', 'exorcist', 'sealmaster'];
 export const BOT = (() => {
   const b = GD.bot || {}, roles = b.roles || {}, comp = b.comp || { tank: 1, heal: 1, dps: 2 };

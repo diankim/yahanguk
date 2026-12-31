@@ -2,12 +2,13 @@ import { rpc } from './core.js';
 import { applyTheme, savedThemeId, readCustom, savedFontSize, applyFontSize } from './theme.js';
 import { sound, saveSound, applyVolumes } from './sound.js';
 import { partyOrderSaved, setPartyOrder } from './partyorder.js';
+import { tileOrderSaved, setTileOrder } from './tileorder.js';
 import { hotbarSaved, keysSaved, setHotbar, setKeys } from './hotbar.js';
 import { fightWinSaved, setFightWin } from './views/fightwin.js';
 
 const STAMP = 'yh-ui-at', MODE = 'yh-ui-mode';
 const SOUND_KEYS = ['vol', 'bgm', 'sfx', 'amb', 'bgmOn', 'sfxOn', 'ambOn', 'alarm'];
-export const PREF_GROUPS = { look: ['theme', 'custom', 'fz', 'party', 'hotbar', 'keys', 'fight'], sound: ['sound'] };
+export const PREF_GROUPS = { look: ['theme', 'custom', 'fz', 'party', 'hotbar', 'keys', 'fight', 'tiles'], sound: ['sound'] };
 let timer = null, ready = false, applying = false, acct = {};
 
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -20,7 +21,7 @@ const follows = g => prefMode(g) === 'account';
 function local() {
   const s = {}; SOUND_KEYS.forEach(k => { if (sound[k] !== undefined) s[k] = sound[k]; });
   const theme = savedThemeId();
-  return { theme, custom: theme === 'custom' ? readCustom() : null, fz: savedFontSize(), party: partyOrderSaved(), hotbar: hotbarSaved(), keys: keysSaved(), fight: fightWinSaved(), sound: s };
+  return { theme, custom: theme === 'custom' ? readCustom() : null, fz: savedFontSize(), party: partyOrderSaved(), hotbar: hotbarSaved(), keys: keysSaved(), fight: fightWinSaved(), tiles: tileOrderSaved(), sound: s };
 }
 function collect() {
   const mine = local(), out = {};
@@ -38,6 +39,7 @@ function apply(p, groups = Object.keys(PREF_GROUPS)) {
       if ('hotbar' in p) setHotbar(p.hotbar, false);
       if ('keys' in p) setKeys(p.keys, false);
       if ('fight' in p) setFightWin(p.fight, false);
+      if ('tiles' in p) setTileOrder(p.tiles, false);
     }
     if (groups.includes('sound') && p.sound && typeof p.sound === 'object') {
       SOUND_KEYS.forEach(k => { if (p.sound[k] !== undefined) sound[k] = p.sound[k]; });
