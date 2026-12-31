@@ -152,7 +152,7 @@ async function draw() {
     if (oldQ && $('#quest-box', el)) $('#quest-box', el).innerHTML = oldQ;
     if (oldR && $('#raid-band', el)) $('#raid-band', el).innerHTML = oldR;
     const newSc = $('.scene', el); if (oldRide && newSc && !store.expedition) { newSc.append(oldRide); Object.assign(newSc.dataset, { ride: oldSc.dataset.ride || '', rideMid: oldSc.dataset.rideMid, rideMove: '0', rideAt: oldSc.dataset.rideAt }); }
-    const keepY = () => { if (userScrolledSince(t0) || $('#battle-box', el)) return; if ((y > 0 || back) && el.isConnected) scrollAfterModal(y, true); };
+    const keepY = () => { if (userScrolledSince(t0) || $('.bt-wrap', el)) return; if ((y > 0 || back) && el.isConnected) scrollAfterModal(y, true); };
     keepY();
     bind(s);
     attachRide(s, pty, traveling);
@@ -268,15 +268,12 @@ function drawBattle(pty) {
   if (store.hud?.fight?.kind === 'pfight' && store.hud.fight.id) { window.yahangGo('pfight', store.hud.fight.id); return; }
   const me = store.character.owner_id, here = store.character.location;
   const near = (pty?.party ? pty.members || [] : []).filter(m => m.owner_id !== me && m.location === here && !m.downed && !m.expedition && !m.in_combat && !m.sailing).length;
-  const entering = !$('#battle-box', el);
+  const entering = !$('.bt-wrap', el);
   if (fieldY == null && entering) { fieldY = window.scrollY; fieldH = el.offsetHeight; }
   el.style.minHeight = '';
-  el.innerHTML = `${window.matchMedia('(min-width: 900px)').matches ? `<div class="view-head bt-head"><div><p class="eyebrow">${icon('pin', 14)} ${esc(snap.region.region_name)} · ${esc(snap.node.name)}</p><h1>${esc(snap.battle?.name || '')}</h1></div><div class="head-actions"></div></div>`
-    : `<div class="scene battle-scene theme-${esc(snap.region.theme || 'wild')}"${sceneTint(snap.region)}>${sceneFx(snap.region)}<span class="frame-c" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p class="eyebrow">${icon('pin', 14)} ${esc(snap.region.region_name)} · ${esc(snap.node.name)}</p></div>`}
-    <div id="battle-box"></div>`;
   const onCall = b => guard(b, async () => { const r = await act('world_pfight_call'); if (r?.fight_id) window.yahangGo('pfight', r.fight_id); return r; });
-  renderBattle($('#battle-box', el), snap, r => { if (!r) invalidate('world_field_snapshot'); draw(); }, near ? { call: near, onCall } : null);
-  if (entering) { cancelScrollRestore(); window.scrollTo(0, 0); requestAnimationFrame(() => { if (el.isConnected && $('#battle-box', el)) window.scrollTo(0, 0); }); }
+  renderBattle(el, snap, r => { if (!r) invalidate('world_field_snapshot'); draw(); }, { place: `${snap.region.region_name} · ${snap.node.name}`, ...(near ? { call: near, onCall } : {}) });
+  if (entering) { cancelScrollRestore(); window.scrollTo(0, 0); requestAnimationFrame(() => { if (el.isConnected && $('.bt-wrap', el)) window.scrollTo(0, 0); }); }
   if (entering && !(store.hud && 'fight' in store.hud)) rpc('world_pfight_mine').then(id => { if (id && el?.isConnected) window.yahangGo('pfight', id); }).catch(() => {});
 }
 
