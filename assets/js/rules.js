@@ -1206,7 +1206,7 @@ export const STORE_KINDS = [['all', '전체'], ['both', '공용', '별채·마�
 export const storeKindOf = t => t?.ship_only ? 'cabin' : t?.yard === 'only' ? 'yard' : (t?.cabin || t?.yard) ? 'both' : 'in';
 export const FURN_KINDS = [['all', '전체'], ['seat', '좌석'], ['bed', '침구'], ['store', '수납'], ['light', '조명'], ['screen', '가림'], ['home', '살림'], ['deco', '꾸밈'], ['pet', '동무'], ['draw', '직접 그림'], ['rug', '깔개'], ['wall', '벽걸이'], ['paper', '벽지'], ['ground', '바닥재'], ['yard', '마당']];
 const FURN_CAT = { '좌석·탁자': 'seat', '침구': 'bed', '함께 쓰는 자리': 'bed', '수납': 'store', '조명': 'light', '화로': 'light', '병풍': 'screen', '칸막이': 'screen', '부엌': 'home', '빨래·청소': 'home', '동무 가구': 'pet', '어항': 'pet', '직접 그림': 'draw' };
-export const furnKindOf = t => t?.yard === 'only' ? 'yard' : t?.kind === 'rug' || t?.kind === 'wall' || t?.kind === 'paper' || t?.kind === 'ground' ? t.kind : FURN_CAT[t?.cat] || (t?.pet ? 'pet' : 'deco');
+export const furnKindOf = t => t?.cat === '직접 그림' ? 'draw' : t?.yard === 'only' ? 'yard' : t?.kind === 'rug' || t?.kind === 'wall' || t?.kind === 'paper' || t?.kind === 'ground' ? t.kind : FURN_CAT[t?.cat] || (t?.pet ? 'pet' : 'deco');
 export const YARD = {
   name: '마당',
   help: '마당은 지붕 없는 바깥 칸입니다. 벽 장식은 걸 수 없고, 담장과 마당 땅을 고르고 마당 가구·동무 가구·밖에 둘 수 있는 일부 가구를 놓습니다. 하늘과 빛깔은 별채가 자리한 곳의 시간대와 날씨를 따릅니다.',
