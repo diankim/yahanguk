@@ -2141,7 +2141,7 @@ body.chat-open .chat-grip { display: grid; place-items: center; height: 20px; cu
 .er-ring.has-nb { width: 38px; height: 38px; } .er-ring.mini.has-nb { width: 28px; height: 28px; }
 .er-ring .nb circle { fill: none; stroke-width: 2.6; stroke: var(--mp); opacity: .18; } .er-ring .nb circle.on { opacity: 1; }
 .er-ring .nb.s2 circle { stroke: var(--gold); } .er-ring .nb.s3 circle { stroke: var(--hp); }
-.yohwa-pin .nb-n { font-style: normal; font-weight: 400; font-size: calc(11px * var(--fz, 1)); color: var(--muted); margin-left: 4px; }
+.yohwa-pin .nb-n { white-space: nowrap; font-style: normal; font-weight: 400; font-size: calc(11px * var(--fz, 1)); color: var(--muted); margin-left: 4px; }
 
 /* 요화·봉인 해독: 상태 칸과 따로 늘 보인다 */
 .yohwa-pin { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; padding: 6px 8px; border-radius: var(--r-sm); text-decoration: none; color: var(--text); background: color-mix(in srgb, var(--bad) 12%, var(--surface-2)); border-left: 3px solid var(--bad); }
@@ -2154,7 +2154,7 @@ body.chat-open .chat-grip { display: grid; place-items: center; height: 20px; cu
 .hs-yohwa.sealed { color: var(--mp); border-color: color-mix(in srgb, var(--mp) 55%, transparent); }
 /* 요괴화: 요화 3단계가 끝난 마지막 1시간 — 채운 빨강으로 다른 단계와 가른다 */
 .yohwa-pin.blur { background: color-mix(in srgb, var(--mp) 10%, var(--surface-2)); border-left-color: var(--mp); } .yohwa-pin.blur .ico { color: var(--mp); }
-.yohwa-pin.mini { display: inline-flex; padding: 3px 8px; gap: 6px; margin: 0 0 6px; cursor: help; } .yohwa-pin.mini small { margin-left: 2px; }
+.yohwa-pin.mini { display: inline-flex; flex-wrap: wrap; align-items: baseline; padding: 3px 8px; gap: 6px; margin: 0 0 6px; cursor: help; } .yohwa-pin.mini small { margin-left: 2px; }
 .yohwa-pin.blur.off { background: var(--surface-2); border-left-color: var(--ok); } .yohwa-pin.blur.off .ico { color: var(--ok); }
 .hs-yohwa.blur { color: var(--mp); border-color: color-mix(in srgb, var(--mp) 55%, transparent); } .hs-yohwa.blur.s2 { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 55%, transparent); } .hs-yohwa.blur.s3 { color: var(--hp); border-color: color-mix(in srgb, var(--hp) 55%, transparent); }
 .hs-yohwa.blur b { font-variant-numeric: tabular-nums; margin-left: 2px; }
@@ -2802,6 +2802,7 @@ b.contest { color: var(--warn); font-weight: 600; }
 .mk-who[class*="jb-"] { background: var(--jt); border-color: var(--jt); color: #fff; }
 .mk-who.jb-formation { color: #1a1410; }
 [data-theme=heukbaek] :is(.gg-tok, .by-tok, .hx-tok, .mk-who) { filter: grayscale(1); }
+[data-theme=heukbaek] .pt-list li.pm { --jb: color-mix(in srgb, var(--text) 55%, var(--bg)); }
 
 .gg-tok:not(.me) circle, .by-tok:not(.me) circle, .hx-tok:not(.me) circle { stroke: #f4f1ea; stroke-width: 1.5; }
 .gg-tok.me.jb-formation .tok-ico, .by-tok.me.jb-formation .tok-ico, .hx-tok.me.jb-formation .tok-ico, .gw-tok.me.jb-formation .tok-ico { stroke: #1a1410; }
@@ -3757,6 +3758,7 @@ b.dried { color: #c98a2b; }
 .craft-filt { margin: 8px 0 4px; border: var(--bw) solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); }
 .craft-filt > summary { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 4px 10px; cursor: pointer; list-style: none; font-size: calc(13px * var(--fz, 1)); }
 .craft-filt > summary::-webkit-details-marker { display: none; }
+.craft-filt > summary > b { flex: none; white-space: nowrap; }
 .craft-filt > summary::after { content: ''; margin-left: auto; flex: none; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); }
 .craft-filt[open] > summary::after { transform: rotate(-135deg); }
 .craft-filt .cf-sum { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: calc(12px * var(--fz, 1)); }
@@ -7090,10 +7092,10 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 .pm-head { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 24px; }
 .pm-head .fdot { flex: none; }
 .pm-head .pm-ji { flex: none; display: inline-grid; place-items: center; color: var(--jb, var(--muted)); line-height: 0; }
-.pm-name { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(13.5px * var(--fz, 1)); }
+.pm-name { min-width: 2.6em; max-width: 60%; flex: 0 0 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(13.5px * var(--fz, 1)); }
 .pm-name .name-link { color: color-mix(in srgb, var(--jb, var(--text)) 72%, var(--text)); font-weight: 700; }
 .pm-head .pt-lead { margin-left: 0; padding: 0 2px; flex: none; }
-.pt-list li.pm small.pm-job { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: calc(11px * var(--fz, 1)); }
+.pt-list li.pm small.pm-job { flex: 0 99 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: calc(11px * var(--fz, 1)); }
 .pm-head .pt-mt { flex: none; }
 .pm-br { display: none; }
 .pm-st { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; border-radius: 999px; border: var(--bw, 1px) solid currentColor; line-height: 16px; font-size: calc(10.5px * var(--fz, 1)); font-weight: 700; white-space: nowrap; overflow: hidden; }
@@ -7134,6 +7136,10 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
   .pm-t { height: 4px; }
   .pm-b > em > i { display: none; }
   .pt-list li.pm:only-child small.pm-job > span { display: inline; }
+}
+@media (max-width: 380px) {
+  .pt-list li.pm:not(:only-child) small.pm-job { display: none; }
+  .pt-list li.pm:not(:only-child) .pm-btn.rescue > span { display: none; }
   .pt-list li.pm:only-child .pm-st { padding: 0 5px; font-size: calc(10px * var(--fz, 1)); }
   .pt-list li.pm:only-child .pm-st > span, .pt-list li.pm:only-child .pm-st small { display: inline; font-size: calc(10px * var(--fz, 1)); }
   .pt-list li.pm:only-child .pm-b > em > i { display: inline; font-size: calc(10px * var(--fz, 1)); }
