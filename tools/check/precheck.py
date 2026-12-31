@@ -11,7 +11,7 @@ ACCOUNT_TABLES = {
     'world_pfight_members', 'world_raid_members', 'world_report_rewards', 'world_shop_buy_caps', 'world_staff',
     'world_tourney_entrants', 'world_travel_history', 'world_ui_prefs', 'world_wedding_guests', 'world_feast_members', 'world_whisper_reads',
     'world_events', 'world_chat_messages', 'world_party_messages', 'world_circles', 'world_circle_invites',
-    'world_gwiryeong_plants', 'world_case_state', 'world_party_loot_pool',
+    'world_gwiryeong_plants', 'world_party_loot_pool',
 }
 UNUSED_OK = {'pet_token', 'channel_timber', 'forge_tool_set', 'wood_bird_toy', 'wood_toy_pair', 'field_sickle'}
 HQ_SKIP = {'travel_ration'}
@@ -23,7 +23,7 @@ HQ_OK_FN = {'world_case_combine_regional'}
 BASE_KEYED = re.compile(r"\.output\s*===\s*([\w$.]+)|ingredients\??\.?\[([\w$.]+)\]|lore\.items\??\.?\[([\w$.]+)\]|l\.items\??\.?\[([\w$.]+)\]")
 HQ_HELPERS = re.compile(r'\b(withHq|haveOf|hqCount|bothOf|hqOf|baseOf|pairOf)\(')
 UNMUTABLE_NOTES = {'sanction', 'bug_reply', 'bug_report', 'rescued', 'yohwa', 'death', 'system', 'drawing_removed', 'outfit_removed', 'ucomm_note_removed', 'lantern_removed', 'guide'}
-ANON_OK = {'world_app_version'}
+ANON_OK = set()
 NOT_PRELOADED = {'assets/js/boot.js', 'assets/js/maintenance.js', 'assets/js/ship_art.js'}
 SERVER_TEXT = ['쏠 것이 떨어져', '기력이 바닥나', '영력이 바닥나', '초 남음', '의 피해']
 
