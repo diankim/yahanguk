@@ -7301,3 +7301,8 @@ body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-bosspic { margin-bloc
 body.fight-free .raid-wrap.pf-wrap.playing .pf-stage { justify-content: center !important; gap: 22px; }
 body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-bosspic, body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-turnbox { margin: 0 !important; flex: none; }
 body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-ttop:empty { display: none; }
+body.fight-free .raid-wrap.hud.playing .raid-boss > .panel-body .raid-ring.fw-map .rr-svg, body.fight-free .raid-wrap.hud.playing .raid-boss > .panel-body.top .raid-ring.fw-map .rr-svg { width: 100% !important; height: auto !important; max-width: none !important; max-height: none !important; }
+.raid-mysum { display: none; }
+body.fight-free .raid-wrap.playing .raid-me .raid-mysum { display: block; grid-column: 1 / -1; order: -1; position: static !important; font-size: calc(11.5px * var(--fz, 1)); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 0 3px; }
+body.fight-free .raid-wrap.playing .raid-me .raid-mysum b { color: var(--text); }
+body.fight-free .raid-wrap.playing .raid-me > .raid-mine:not(.fwin) > .rm-txt { display: none !important; }

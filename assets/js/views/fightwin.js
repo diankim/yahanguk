@@ -123,6 +123,7 @@ function placeMap() {
     ty = Math.max(-r.top + 4, Math.min(ty, floor - 8 - r.top - r.height));
     const r2 = el.getBoundingClientRect(); tx = Math.max(lp - r2.left, Math.min(tx, rp - r2.right));
   }
+  if (el.classList.contains('raid-ring')) { const nt = el.getBoundingClientRect().top - (parseFloat(el.style.translate?.split(' ')[1]) || 0), hb = (W()?.closest('.view-host, main')?.querySelector('.view-head')?.getBoundingClientRect().bottom || 0) + 6; ty = Math.max(ty, Math.round(hb - nt)); }
   el.style.translate = `${tx}px ${ty}px`;
   let b = el.querySelector(':scope > .fw-bar');
   if (!editing) { b?.remove(); el.classList.remove('fw-edit'); return; }

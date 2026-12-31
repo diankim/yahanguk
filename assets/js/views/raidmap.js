@@ -62,7 +62,6 @@ export function ringSvg(map, members, playing, bossName = RAID_MAP.boss, shape =
     return `<g class="rr-zone ${cls[z].join(' ')} ${z === me ? 'mine' : ''} ${go ? 'go' : ''}" ${go ? `data-zone="${z}" role="button" aria-label="${esc(RAID_MAP.move(names[z - 1]))}"` : ''}>
       <path d="${sq ? trap(z) : sector(z)}"></path>
       <text class="rr-name" x="${lx}" y="${ly}">${esc(names[z - 1])}</text>
-      ${fxs[z]}
       ${sec[z] != null ? `<text class="rr-sec ${sec[z] <= 2 ? 'due' : ''}" x="${tx}" y="${ty}">${Math.ceil(sec[z])}</text>` : ''}
       ${tag[z].length ? `<title>${esc(tag[z].join(' · '))}</title>` : ''}
       ${go && !tag[z].length ? `<title>${esc(RAID_MAP.move(names[z - 1]))}</title>` : ''}</g>`;
@@ -72,7 +71,7 @@ export function ringSvg(map, members, playing, bossName = RAID_MAP.boss, shape =
     ${[1, 2, 3, 4].map(zoneEl).join('')}
     ${boss}
     ${icon('oni', 34).replace('<svg ', `<svg x="${C - 17}" y="${C - 28}" `).replace('class="ico"', 'class="ico rr-oni"')}<text class="rr-bname" x="${C}" y="${C + 22}">${esc(bossName)}</text>
-    ${tokens}</svg>${playing ? `<p class="rr-hint muted small">${esc(RAID_MAP.hint)}</p>` : ''}`;
+    ${[1, 2, 3, 4].map(z => fxs[z]).join('')}${tokens}</svg>${playing ? `<p class="rr-hint muted small">${esc(RAID_MAP.hint)}</p>` : ''}`;
 }
 
 export function finalBoard(r, members, bossName) {
