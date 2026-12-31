@@ -1,0 +1,1 @@
+update public.world_patch_notes set body = replace(body, E'\n- 새해 복 많이 받으세요.', E'\n- [현장 토벌] 토벌 결과 창을 창 안 아무 데나 눌러도 닫히게 했습니다.\n- 새해 복 많이 받으세요.') where note_id = '5.0.0' and body not like '%토벌 결과 창을 창 안 아무 데나%';
