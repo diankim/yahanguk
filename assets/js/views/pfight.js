@@ -198,8 +198,7 @@ function draw() {
         ${s.can_join ? `<button class="btn primary" id="pf-join" data-here="함께 싸우기">${icon('flag', 16)}<span>합류하기 · 탐색력 1</span></button>` : ''}
         ${fight && !pc && !playing ? turnHtml : ''}
         ${fight ? '' : `<div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div>`}
-        ${fight && pc ? moves : ''}
-        ${fight && !pc && s.well && !ended() ? `<div class="wl-band wl-head">${wellHead(s.well)}</div>` : ''}${fight ? (pc ? `<div class="pf-stage">${pcTop}${pic}${pcBar}</div>${s.well && !ended() ? `<div class="wl-band wl-tools">${wellTools(s.well)}</div>` : ''}` : `${pic}${moves}`) : ''}
+        ${fight && !pc && s.well && !ended() ? `<div class="wl-band wl-head">${wellHead(s.well)}</div>` : ''}${fight ? (pc ? `<div class="pf-stage">${pcTop}${pic}${pcBar}</div>${moves}${s.well && !ended() ? `<div class="wl-band wl-tools">${wellTools(s.well)}</div>` : ''}` : `${pic}${moves}`) : ''}
         ${!pc && s.well && !ended() && !playing ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
       </div></section>

@@ -162,15 +162,17 @@ function placeAll() {
     setBox(el, p, p.x * innerWidth, p.y * innerHeight, p.w);
   }
 }
-export function fightWinAfter() {
+export function fightWinAfter(again) {
   if (!st || !document.body.classList.contains('fight-free')) return;
   placeMap();
   const m = mapRect(); if (!m?.width) return;
+  if (MAP_SEL()?.classList.contains('pf-stage')) { let y = m.bottom + 8; for (const pn of PANELS.filter(pn => pn.map && st.p[pn.k]?.auto)) { const e = pn.sel(); if (!e || e.classList.contains('fw-ghost')) continue; const p = st.p[pn.k], z = ZOOM[p.s] || 1; setBox(e, p, m.left, y, m.width / z); setPos(e, m.left, y); y += e.getBoundingClientRect().height + 4; } return; }
   const auto = PANELS.filter(pn => pn.map && st.p[pn.k]?.auto).map(pn => [pn, pn.sel()]).filter(([, e]) => e && !e.classList.contains('fw-ghost'));
   if (pfSide && MAP_SEL()?.classList.contains('pf-stage')) {
     const box = MAP_SEL().closest('.raid-boss')?.getBoundingClientRect(), x = m.right + 10, w = Math.max(220, Math.min(380, (document.querySelector('body.fight-full:not(.chat-out) #chat-col.fwin')?.getBoundingClientRect().left ?? (box ? box.right : innerWidth)) - 12 - x));
     let y = m.top;
     for (const [pn, el] of auto.sort((a, b) => a[0].map - b[0].map)) { const p = st.p[pn.k], z = ZOOM[p.s] || 1; setBox(el, p, x, y, w / z); setPos(el, x, y); y += el.getBoundingClientRect().height + 6; }
+    if (!again) { const k0 = [m.left, m.top, m.width].map(Math.round).join(); placeMap(); const m2 = mapRect(); if (m2 && [m2.left, m2.top, m2.width].map(Math.round).join() !== k0) fightWinAfter(true); }
     return;
   }
   const w = Math.max(m.width, 420), left = m.left + m.width / 2 - w / 2;
@@ -185,7 +187,7 @@ export function fightWinAfter() {
 }
 export function mapRoom() {
   if (!st || !document.body.classList.contains('fight-free')) return 0;
-  return pfSide && MAP_SEL()?.classList.contains('pf-stage') ? 6 : autoH();
+  return MAP_SEL()?.classList.contains('pf-stage') ? 6 : autoH();
 }
 function autoH() {
   return PANELS.filter(pn => pn.map && st.p[pn.k]?.auto).reduce((a, pn) => { const e = pn.sel(); if (!e || e.classList.contains('fw-ghost')) return a; const c = Object.keys(hMax).filter(k => k.startsWith(pn.k + ':' + (st.p[pn.k].s || 'm') + ':') && k.endsWith(':' + innerHeight)).reduce((m, k) => Math.max(m, hMax[k]), 0); return a + Math.max(c, e.getBoundingClientRect().height) + 4; }, 6);
