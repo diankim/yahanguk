@@ -18,6 +18,8 @@ export const CHANGES = {
   titles: /title|notice|cosmetic|reset_identity|project_give|realm_bond_buy|village_/,
   faction: /faction|quest|level|reset_identity|notice|project_give|battle_action|field_(search|gather|rest)|meisho_dig|craft|fish|expedition_complete|travel|shop_sell|market|trade_(direct|offer)|token_trade|claim_idle|raid_|pfight_|gw_/,
   realmBond: /realm_bond_|quest|travel|rescue|battle_action|field_search|field_gather|expedition_complete|trade_sell|notice/,
+  realmDot: /realm_bond_|quest|story|trade_sell|expedition_complete/,
+  realmDotHere: /battle_action|field_search|field_gather/,
   journalView: /regular_give|quest|story|battle|gather|craft|fish|travel|field_|expedition|faction|raid|(token|pattern)_trade|trade_(direct|offer)|market|shop|commission|ucomm|letter|notice|meisho_dig/,
   idle: /idle/,
   skill: /skill|regular_give/,

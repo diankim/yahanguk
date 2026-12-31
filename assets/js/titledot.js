@@ -1,5 +1,8 @@
 import { store, on, rpc, midBattle, throttle } from './core.js';
 import { hit } from './changes.js';
+import { GAMEDATA } from './gamedata.js';
+
+const inHanul = () => { const r = store.snaps?.['world_field_snapshotnull']?.region; if (!r) return true; const D = GAMEDATA.domains || {}; return ((D[r.territory_id] || Object.values(D).find(d => d.name === r.territory_name))?.realm || 'main') === 'hanul'; };
 
 const seenKey = k => `yh-dot-seen:${k}:${store.character?.owner_id || ''}`;
 const seen = k => { try { return !!localStorage.getItem(seenKey(k)); } catch { return false; } };
@@ -57,6 +60,6 @@ export function mountTitleDot() {
     if (sig != null && now !== sig) { clearTimeout(timer); timer = setTimeout(rankSoon, 1500); }
     sig = now;
   });
-  on('changed', ev => { if (/faction_report$/.test(ev?.name || '')) setFactionDot({ q: false }); if (/faction_request_claim$/.test(ev?.name || '')) setFactionDot({ r: Math.max(0, (store.facDot?.r || 0) - 1) }); if (midBattle(ev)) return; if (hit('dots', ev?.name)) { setTimeout(refreshTitleDot, 300); return; } const f = (store.character?.level || 0) >= 50 && hit('realmBond', ev?.name) ? soon : slow; clearTimeout(timer); timer = setTimeout(f, 1500); });
+  on('changed', ev => { if (/faction_report$/.test(ev?.name || '')) setFactionDot({ q: false }); if (/faction_request_claim$/.test(ev?.name || '')) setFactionDot({ r: Math.max(0, (store.facDot?.r || 0) - 1) }); if (midBattle(ev)) return; if (hit('dots', ev?.name)) { setTimeout(refreshTitleDot, 300); return; } const f = (store.character?.level || 0) >= 50 && (hit('realmDot', ev?.name) || (hit('realmDotHere', ev?.name) && inHanul())) ? soon : slow; clearTimeout(timer); timer = setTimeout(f, 1500); });
   window.addEventListener('yh-note', e => { if (/title|cosmetic/.test(e.detail?.kind || '')) setTimeout(refreshTitleDot, 500); if (e.detail?.kind === 'faction_open') paintTitleDot(); if (e.detail?.kind === 'realm_bond') setTimeout(refreshTitleDot, 500); });
 }
