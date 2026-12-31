@@ -62,6 +62,7 @@ export function bindCrop(root, onReady) {
 
 let notes = [], bell, notesLive = false;
 const selfSoon = throttle(() => loadCharacter({ hud: true }).catch(() => {}).then(() => emit('changed', { name: 'world_notice' })), 5000);
+const NOTE_NO_SELF = /^(title|cosmetic|friend_|circle_invite|bug_|faction_open|raid_notice|pet_new|meisho_open$|housing_visit$|pet_play$|pet_clean$|bond_emote$|masil_arrive$|regular_stage$)/;
 const shown = new Set();
 const POP_KINDS = new Set(['ready_check', 'ride_request', 'housing_merge', 'well', 'party_exp_offer', 'party_expedition', 'party_invite', 'expedition_done', 'bag_overflow', 'trade_offer', 'friend_request', 'circle_invite', 'bond_request', 'bond_broken', 'bond_accepted', 'spar_request', 'spar_result', 'tourney_start', 'raid_invite', 'raid_vote', 'gw_vote', 'gw_invite', 'pfight_invite', 'tourney_partner', 'bond_wedding_ask', 'wedding_invite', 'yohwa', 'guide', 'trade_board', 'trade_raid']);
 export function mountNotifications(btn) {
@@ -76,7 +77,7 @@ export function mountNotifications(btn) {
       window.dispatchEvent(new CustomEvent('yh-note', { detail: n }));
       if (/^party_exp_(departed|result)$/.test(n.kind)) loadCharacter().catch(() => {}).then(() => emit('changed', { name: 'world_party_expedition_notice' }));
       else if (n.kind === 'ride_departed') loadCharacter({ hud: true }).catch(() => {}).then(() => emit('changed', { name: 'world_travel_party_notice' }));
-      else if (!/^(title|cosmetic|friend_|circle_invite|bug_|faction_open|raid_notice|pet_new)/.test(n.kind)) selfSoon();
+      else if (!NOTE_NO_SELF.test(n.kind)) selfSoon();
       if (POP_KINDS.has(n.kind)) notePop(n); else noteToast(n);
     };
     const onSold = p => {
