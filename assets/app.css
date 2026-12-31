@@ -7306,3 +7306,6 @@ body.fight-free .raid-wrap.hud.playing .raid-boss > .panel-body .raid-ring.fw-ma
 body.fight-free .raid-wrap.playing .raid-me .raid-mysum { display: block; grid-column: 1 / -1; order: -1; position: static !important; font-size: calc(11.5px * var(--fz, 1)); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 0 3px; }
 body.fight-free .raid-wrap.playing .raid-me .raid-mysum b { color: var(--text); }
 body.fight-free .raid-wrap.playing .raid-me > .raid-mine:not(.fwin) > .rm-txt { display: none !important; }
+body.fight-free .raid-wrap.playing .raid-act .raid-me.fwin.fw-col > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+body.fight-free .raid-wrap.playing .raid-me > .raid-mine:not(.fwin) { min-width: 0; }
+body.fight-free .raid-wrap.playing .raid-act .raid-me.fwin > .raid-mysum { position: absolute !important; left: 0; right: 0; bottom: 100%; margin: 0 0 2px; }
