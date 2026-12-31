@@ -43,9 +43,9 @@ const DEPTH = ['초입', '권역', '구역', '깊은 곳', '가장 깊은 곳'];
 
 let el, off = [], snap = null, timer = null, busy = false, peopleTimer = null, peopleKey = '';
 const peopleKeyOf = (r, p) => JSON.stringify([(r || []).map(x => x.owner_id || x.character_name).sort(), (p?.members || []).map(m => [m.owner_id, m.location, !!m.downed, !!m.in_combat, !!m.expedition, m.sailing || '', m.traveling || '', m.arrived || ''])]);
-let noPartySeen = 0, moveT = null, arriveT = null, peopleAt = 0;
+let lastPty = null, noPartySeen = 0, moveT = null, arriveT = null, peopleAt = 0;
 function partyRead(maxAge) {
-  return load('world_party_overview', undefined, { maxAge }).then(p => { noPartySeen = p?.party ? 0 : Date.now(); planArrive(p); return p; }, () => undefined);
+  return load('world_party_overview', undefined, { maxAge }).then(p => { lastPty = p?.party ? p : null; noPartySeen = p?.party ? 0 : Date.now(); planArrive(p); return p; }, () => undefined);
 }
 function planArrive(p) {
   clearTimeout(arriveT); arriveT = null;
@@ -106,10 +106,11 @@ export async function render(root) {
   }), on('env', () => { const x = $('.scene .env-slot', el); if (x) x.innerHTML = envChip(); const f = $('.scene .scene-fx', el); if (f) f.outerHTML = sceneFx(snap?.region); }), on('expedition', () => draw())];
   window.addEventListener('yahang:arrived', draw);
   window.addEventListener('yh-party-move', onPartyMove);
+  window.addEventListener('yh-party-vit', onPartyVit);
   clearInterval(peopleTimer); peopleKey = ''; peopleTimer = setInterval(peopleCheck, 120000);
   await draw();
 }
-export function destroy() { off.forEach(f => f()); off = []; window.removeEventListener('yahang:arrived', draw); window.removeEventListener('yh-party-move', onPartyMove); clearTimeout(moveT); clearTimeout(arriveT); moveT = arriveT = null; clearInterval(timer); clearInterval(peopleTimer); stopBattle(); }
+export function destroy() { off.forEach(f => f()); off = []; window.removeEventListener('yahang:arrived', draw); window.removeEventListener('yh-party-move', onPartyMove); window.removeEventListener('yh-party-vit', onPartyVit); clearTimeout(moveT); clearTimeout(arriveT); moveT = arriveT = null; clearInterval(timer); clearInterval(peopleTimer); stopBattle(); }
 
 let again = false, fishTown = false, fishSpot = null, restSt = null, idleSt = null;
 const restAt = k => { const t = restSt?.[k + '_ready_at']; return t ? new Date(t).getTime() : 0; };
@@ -200,6 +201,19 @@ async function attachRide(s, pty, traveling) {
   } catch {}
 }
 
+const pmGauge = (k, label, v, down) => { const n = down ? 0 : Math.max(0, Math.round(Number(v) || 0)); const p = Math.min(100, n); return `<span class="pm-b ${k}${n < 35 ? ' low' : ''}" data-tip="${esc(`${label} ${n}`)}"><em><i>${esc(label)}</i>${n}</em><span class="pm-t"><span style="width:${p}%"></span></span></span>`; };
+const pmEr = m => erRing(m.erosion, { cls: 'mini pm-er', num: true, who: m.character_name });
+function onPartyVit(e) {
+  const v = e?.detail, m = (lastPty?.members || []).find(x => x.owner_id === v?.u);
+  if (!m || !el?.isConnected) return;
+  m.health = v.hp; m.mental = v.mn; m.erosion = v.er; if (m.sp) m.sp = { ...m.sp, n: v.sp };
+  const li = $(`.party-strip li.pm[data-u="${CSS.escape(v.u)}"]`, el); if (!li) return;
+  const put = (node, html) => { if (!node) return; const t = document.createElement('template'); t.innerHTML = html.trim(); node.replaceWith(t.content.firstElementChild); };
+  put($('.pm-b.hp', li), pmGauge('hp', '체력', m.health, m.downed || v.down));
+  put($('.pm-b.mp', li), pmGauge('mp', '정신', m.mental));
+  if (m.sp) put($('.pm-b.sp, .pm-b.ki', li), pmGauge(/영력/.test(m.sp.name) ? 'sp' : 'ki', m.sp.name, m.sp.n));
+  put($('.pm-er', li), pmEr(m));
+}
 const mtChip = (m, near) => {
   const r = near && !m.downed ? MENTOR.role(store.character.level || 1, m.level || 1) : '';
   return r ? `<small class="pt-mt" title="${esc(r === 'mentor' ? '같은 곳의 선배와 함께하면 경험치 덤을 받습니다.' : '같은 곳의 새내기를 챙기면 챙김이 쌓입니다.')}">${r === 'mentor' ? '선배 덤' : '챙김'}</small>` : '';
@@ -215,7 +229,6 @@ function partyHtml(p, s) {
     : m.sailing ? ['move', 'route', '항해 중', `${m.sailing}(으)로`]
     : m.traveling ? ['move', 'route', '이동 중', `${m.traveling}(으)로`]
     : m.in_combat ? ['fight', 'sword', '전투 중', ''] : null;
-  const gauge = (k, label, v, down) => { const n = down ? 0 : Math.max(0, Math.round(Number(v) || 0)); const p = Math.min(100, n); return `<span class="pm-b ${k}${n < 35 ? ' low' : ''}" data-tip="${esc(`${label} ${n}`)}"><em><i>${esc(label)}</i>${n}</em><span class="pm-t"><span style="width:${p}%"></span></span></span>`; };
   const row = m => {
     const st = state(m), nr = isNear(m), place = m.arrived || m.location || '';
     const spk = m.sp ? (/영력/.test(m.sp.name) ? 'sp' : 'ki') : '';
@@ -226,9 +239,9 @@ function partyHtml(p, s) {
     const save = m.downed && m.location === here && m.owner_id !== me;
     const btn = save ? `<button class="btn small pm-btn rescue" data-here="구조" data-rescue="${esc(m.owner_id)}" data-tip="${esc(tip)}">${icon('heart', 12)}<span>구조</span></button>`
       : !m.downed && !m.expedition && nr ? `<button class="btn small pm-btn" data-aid="${esc(m.owner_id)}" data-aid-name="${esc(m.character_name)}" data-tip="${esc(`${m.character_name} 돌보기 — 약·부적·영력 회복약 쓰기`)}" aria-label="돌보기">${icon('potion', 14)}</button>` : '';
-    return `<li class="pm jb-${esc(m.job_key || '')}${nr ? ' near' : ' far'}${st ? ` st-${st[0]}` : ''}" style="--fc:${factionColor(m.major_faction_id)}">
-      <div class="pm-head"><span class="fdot"></span><b class="pm-name">${cardName(m.owner_id, m.character_name)}</b>${m.role === 'leader' ? `<span class="pt-lead" title="파티장">${icon('crown', 12)}</span>` : ''}<small class="pm-job">Lv${m.level}<span> ${esc(jobName(m.job_key))}</span></small>${erRing(m.erosion, { cls: 'mini pm-er', num: true, who: m.character_name })}${save ? '' : chipHtml}${mtChip(m, nr)}${btn}</div>
-      <div class="pm-bars">${gauge('hp', '체력', m.health, m.downed)}${gauge('mp', '정신', m.mental ?? 0)}${m.sp ? gauge(spk, m.sp.name, m.sp.n) : ''}</div></li>`;
+    return `<li data-u="${esc(m.owner_id)}" class="pm jb-${esc(m.job_key || '')}${nr ? ' near' : ' far'}${st ? ` st-${st[0]}` : ''}" style="--fc:${factionColor(m.major_faction_id)}">
+      <div class="pm-head"><span class="fdot"></span><b class="pm-name">${cardName(m.owner_id, m.character_name)}</b>${m.role === 'leader' ? `<span class="pt-lead" title="파티장">${icon('crown', 12)}</span>` : ''}<small class="pm-job">Lv${m.level}<span> ${esc(jobName(m.job_key))}</span></small>${pmEr(m)}${save ? '' : chipHtml}${mtChip(m, nr)}${btn}</div>
+      <div class="pm-bars">${pmGauge('hp', '체력', m.health, m.downed)}${pmGauge('mp', '정신', m.mental ?? 0)}${m.sp ? pmGauge(spk, m.sp.name, m.sp.n) : ''}</div></li>`;
   };
   return `<section class="panel party-strip"><header class="panel-head"><h2>${icon('users', 16)} 파티 · ${p.members.length}명 <i class="help-q" role="img" aria-label="파티 안내" data-tip="${esc(`${near ? `같은 곳의 동료 ${near}명: 받는 피해 −${3 * Math.min(near, 3)}%·회복량 +4%. ` : '같은 곳에 있는 동료가 있으면 받는 피해가 줄고 회복량이 늘어납니다. '}${PARTY_EXP.who}와는 ${PARTY_EXP.fight}. 그리고 ${PARTY_EXP.bonus}.`)}">?</i></h2>
       <div class="btn-row">${!s.region.safe ? `<button class="btn small primary" id="pt-exp" ${store.expedition ? 'disabled' : ''}>${icon('route', 14)}<span>파티 원정</span></button>` : ''}<a class="btn small ghost" href="#/party">동료 화면</a></div></header>

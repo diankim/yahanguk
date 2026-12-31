@@ -1,6 +1,7 @@
 import { db } from './core.js';
 
 const groups = {};
+const upCh = new Map();
 
 function open(topic, event, fn, onUp, onDeny) {
   const slot = { ch: null, dead: false, up: false, fails: 0 };
@@ -11,13 +12,14 @@ function open(topic, event, fn, onUp, onDeny) {
       slot.ch = ch;
       ch.subscribe((status, err) => {
         if (slot.ch !== ch || slot.dead) return;
-        if (status === 'SUBSCRIBED') { slot.up = true; slot.fails = 0; onUp(true); return; }
+        if (status === 'SUBSCRIBED') { upCh.set(topic, ch); slot.up = true; slot.fails = 0; onUp(true); return; }
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
           const deny = status === 'CHANNEL_ERROR' && /unauthori|permission/i.test(String(err?.message || err || ''));
           const wait = deny ? 60000 : slot.up && status === 'CLOSED' ? 3000 : Math.min(60000, 5000 * 2 ** slot.fails++);
           let quit = false;
           if (deny) try { quit = onDeny?.(topic) === true; } catch {}
-          if (quit || slot.dead) { slot.ch = null; slot.up = false; try { db.removeChannel(ch); } catch {} return; }
+          if (quit || slot.dead) { if (upCh.get(topic) === ch) upCh.delete(topic); slot.ch = null; slot.up = false; try { db.removeChannel(ch); } catch {} return; }
+          if (upCh.get(topic) === ch) upCh.delete(topic);
           slot.ch = null; slot.up = false;
           onUp(false);
           try { db.removeChannel(ch); } catch {}
@@ -27,7 +29,7 @@ function open(topic, event, fn, onUp, onDeny) {
     } catch { onUp(false); }
   };
   join();
-  return () => { slot.dead = true; if (slot.ch) { const c = slot.ch; slot.ch = null; try { db.removeChannel(c); } catch {} } };
+  return () => { slot.dead = true; if (slot.ch) { const c = slot.ch; if (upCh.get(topic) === c) upCh.delete(topic); slot.ch = null; try { db.removeChannel(c); } catch {} } };
 }
 
 export function bgroup(key, topics, event, fn, onLive, onDeny, onDown) {
@@ -61,3 +63,8 @@ export function bupSince(topic) {
   return at;
 }
 export const bclear = key => bgroup(key, [], '', () => {});
+export function bsend(topic, event, payload) {
+  const ch = upCh.get(topic);
+  if (!ch) return false;
+  try { ch.send({ type: 'broadcast', event, payload }).catch(() => {}); return true; } catch { return false; }
+}

@@ -7,7 +7,7 @@ import { growInput, keepKeyboard } from './grow.js';
 import { playAlarm } from './sound.js';
 import { face } from './people.js';
 import { helpQ } from './tips.js';
-import { bgroup, bclear } from './rtb.js';
+import { bgroup, bclear, bsend } from './rtb.js';
 import { load as loadSnap, invalidate as dropSnap } from './views/common.js';
 import { hit } from './changes.js';
 import { SYS_CHAT, BEAST, ITEM_LINK, READY } from './rules.js';
@@ -319,8 +319,25 @@ function subscribeParty() {
     if (ev === 'msg') partyOnce(p.new);
     else if (ev === 'ready') onReady(p?.id);
     else if (ev === 'move' && p?.who !== store.user?.id) partyMoved(p);
-  }, l => { partyLive = l; if (!l) partyLoaded = false; }, partyDenied);
+    else if (ev === 'vit' && p?.u && p.u !== store.user?.id) window.dispatchEvent(new CustomEvent('yh-party-vit', { detail: p }));
+  }, l => { partyLive = l; if (!l) partyLoaded = false; else { vitKey = ''; sendVit(); } }, partyDenied);
 }
+const VIT_GAP = 1000;
+let vitKey = '', vitAt = 0, vitT = null;
+function vitOf(c) {
+  const n = v => Math.max(0, Math.round(Number(v) || 0)), down = !!(c.downed_at || c.health <= 0);
+  return { u: c.owner_id, hp: down ? 0 : n(c.health), mn: n(c.mental), sp: n(c.spiritual_power), er: n(c.erosion), down };
+}
+function sendVit() {
+  const c = store.character;
+  if (!c || !partySubId || !partyLive || away) return;
+  const v = vitOf(c), key = `${partySubId}|${v.hp}|${v.mn}|${v.sp}|${v.er}|${v.down}`;
+  if (key === vitKey) return;
+  const wait = vitAt + VIT_GAP - Date.now();
+  if (wait > 0) { if (!vitT) vitT = setTimeout(() => { vitT = null; sendVit(); }, wait); return; }
+  if (bsend(`party:${partySubId}`, 'vit', v)) { vitKey = key; vitAt = Date.now(); }
+}
+on('character', () => sendVit());
 window.addEventListener('yh-note', e => { if (/^(party_(invite|join|kick|leader|disband|leave)|rescue_request|friend_down|rescued)$/.test(e.detail?.kind || '')) partyMoved({ k: e.detail.kind }); });
 export function partyMoved(p) {
   dropSnap('world_party_overview'); dropSnap('world_region_roster');
