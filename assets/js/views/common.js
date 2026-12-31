@@ -15,9 +15,12 @@ export async function load(name, args, { maxAge = 0 } = {}) {
   if (inflight.has(key)) return inflight.get(key);
   const p = (name === 'world_inventory_snapshot' ? inventorySnap() : name === 'world_map_snapshot' && args === undefined ? mapSnapshot() : name === 'world_title_snapshot' && args === undefined ? titleSnapshot() : name === 'world_economy_price_snapshot' && args === undefined ? pricesSnapshot() : rpc(name, args)).then(d => { store.snaps[key] = d; cacheAt.set(key, Date.now()); register(name, d); if (name === 'world_rest_status') { armAlarm('rest_short', 'end', d?.short_ready_at); armAlarm('rest_full', 'end', d?.full_ready_at); } return d; })
     .finally(() => inflight.delete(key));
+  if (name === 'world_storage_snapshot') { const g = stGen; p.then(() => { if (g === stGen) stItemsAt = Date.now(); }, () => {}); }
   inflight.set(key, p);
   return p;
 }
+let stItemsAt = 0, stGen = 0;
+export const loadStorageItems = (maxAge = 300000) => { const d = store.snaps['world_storage_snapshotnull']; return d && Date.now() - stItemsAt < maxAge ? Promise.resolve(d) : load('world_storage_snapshot', undefined, { maxAge }); };
 export const loadPrices = () => load('world_economy_price_snapshot', undefined, { maxAge: 6 * 3600000 });
 let invFreshAt = 0;
 on('snaps', snaps => {
@@ -151,7 +154,7 @@ on('changed', ({ name = '', data, field, args } = {}) => {
   if (hit('fishSpot', name) ? !fishLocal(name, data) : store.snaps['world_fish_spotnull'] != null && hit('fishSpotNone', name) && !fishBaits(name, fishInv)) invalidate('world_fish_spot');
   if (hit('rest', name)) invalidate('world_rest_status');
   if (hit('idle', name)) invalidate('world_idle_activity_snapshot');
-  if (hit('storage', name) && !(hit('storageIfUsed', name) && !Object.keys(data?.from_storage || {}).length)) invalidate('world_storage_snapshot');
+  if (hit('storage', name) && !(hit('storageIfUsed', name) && !Object.keys(data?.from_storage || {}).length)) { invalidate('world_storage_snapshot'); if (!hit('storagePlace', name)) { stItemsAt = 0; stGen++; } }
   if (!hit('invQuiet', name)) for (const k of ['world_shop_snapshot', 'world_smithy_snapshot', 'world_enhance_quote', 'world_repair_quote']) invalidate(k);
   if (hit('dismantle', name)) invalidate('world_dismantle_info');
   if (hit('enh', name) && enhTouched(name, args)) enhAt = 0;

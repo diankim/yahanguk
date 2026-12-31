@@ -1,6 +1,6 @@
 import { lineName, ask, db, store, on, act, rpc, nameOf, esc, icon, guard, $, $$, fmt, openModal, closeModal, openLayer, closeLayers, effectText, toast, stackOf, JOBS, JOB_ORDER, FACTIONS, RAID_ON, useItemAct, JOB_LINE } from '../core.js';
 import { loreBundle, rebirthScene } from '../lore.js';
-import { load, loadPrices, chip, zonesNow, catItem, fxNames, catalogList, rarRow, loadEnh, enhOf } from './common.js';
+import { load, loadPrices, chip, zonesNow, catItem, fxNames, catalogList, rarRow, loadEnh, enhOf, loadStorageItems } from './common.js';
 import { itemSources, regionBtn, sourcesMore, SRC_KINDS, shopNow, shopNowHtml, nearOf, nearH, shutHtml } from '../sources.js';
 import { baseOf, isHq, pairOf, hqOf } from '../hq.js';
 import { isFurniture } from '../housing/count.js';
@@ -247,7 +247,7 @@ export async function openItemInfo(id, { mode = 'view' } = {}) {
   const box = $('.item-info', m);
   try {
     const [inv, prices] = await Promise.all([load('world_inventory_snapshot', undefined, { maxAge: 10000 }), loadPrices().catch(() => []), loadLocks(),
-      load('world_storage_snapshot', undefined, { maxAge: 300000 }).catch(() => null), loadEnh()]);
+      loadStorageItems().catch(() => null), loadEnh()]);
     draw(box, id, inv, new Map((prices || []).map(p => [p.item_id, p])), mode);
   } catch (e) { box.innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
   const head = m.querySelector('.modal-head, .layer-head, header');

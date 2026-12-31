@@ -1,5 +1,5 @@
 import { rarTag, db, store, on, act, rpc, toast, ask, openModal, closeModal, friendlyError, nameOf, esc, icon, guard, $, $$, fmt, empty, segmented, bindSegmented, bar, bagLimit, bagUsed, bagPocket, effectText, brief, stackOf, JOB_ORDER, userScrolledSince } from '../core.js';
-import { load, invalidate, panel, chip, loading, errorBox, safeZones, catItem, foldOpen, rarRow, loadEnh, enhTag } from './common.js';
+import { load, invalidate, panel, chip, loading, errorBox, safeZones, catItem, foldOpen, rarRow, loadEnh, enhTag, loadStorageItems } from './common.js';
 import { equipRowLi, eqMini, bindRepair, DUR_NOTE } from './character.js';
 import { tokenRowHtml } from '../bond.js';
 import { helpQ } from '../tips.js';
@@ -99,7 +99,7 @@ async function draw(soft) {
   try {
     const inv = await load('world_inventory_snapshot', undefined, { maxAge: soft ? 600000 : 30000 });
     const head = $('.view-head .eyebrow', el); if (head) head.innerHTML = `${icon('bag', 14)} 소지금 ${fmt.jeon(store.character.gil)}`;
-    const stg = sub === 'craft' || sub === 'items' ? await load('world_storage_snapshot', undefined, { maxAge: 300000 }).catch(() => null) : null;
+    const stg = sub === 'craft' ? await load('world_storage_snapshot', undefined, { maxAge: 300000 }).catch(() => null) : sub === 'items' ? await loadStorageItems().catch(() => null) : null;
     await loadEnh();
     await ({ items, equip, craft })[sub](body, inv, stg);
   } catch (e) { body.innerHTML = errorBox(e.message); }
@@ -327,7 +327,7 @@ async function drawGearSets(box, eq, inv) {
     const done = r => { if (r !== undefined) closeModal(); };
     const bindInfo = el => $$('[data-eqinfo]', el).forEach(x => x.onclick = () => openItemInfo(x.dataset.eqinfo, { mode: 'bag' }));
     bindInfo(m);
-    load('world_storage_snapshot', undefined, { maxAge: 300000 }).then(st => { const g = $('.gs-items', m); if (g?.isConnected) { g.innerHTML = setItemsHtml(sets.get(n), inv, st); bindInfo(g); } }).catch(() => {});
+    loadStorageItems().then(st => { const g = $('.gs-items', m); if (g?.isConnected) { g.innerHTML = setItemsHtml(sets.get(n), inv, st); bindInfo(g); } }).catch(() => {});
     $('#gs-ren', m).onclick = e => guard(e.currentTarget, () => act('world_gear_set_rename', { p_n: n, p_name: $('#gs-nm', m).value })).then(done);
     $('#gs-over', m).onclick = async e => { const btn = e.currentTarget; if (!(await ask(`「${named(n)}」을(를) 지금 낀 장비로 덮어쓸까요?`, { title: '장비 세트', ok: '덮어쓰기' }))) return; guard(btn, () => act('world_gear_set_save', { p_n: n, p_name: $('#gs-nm', m).value })).then(done); };
     $('#gs-del', m).onclick = async e => { const btn = e.currentTarget; if (!(await ask(`「${named(n)}」 세트를 지울까요? 장비는 그대로입니다.`, { title: '장비 세트', ok: '지우기' }))) return; guard(btn, () => act('world_gear_set_clear', { p_n: n })).then(done); };

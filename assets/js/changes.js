@@ -25,6 +25,7 @@ export const CHANGES = {
   skill: /skill|regular_give/,
   codex: /battle|gather|expedition|meisho_dig/,
   storage: /craft_(item|batch)|storage|mount_acquire|travel|garden_act|trade_ship_part|enhance|outfit_design_weave|furn_weave|housing_expand|housing_move|project_give|regular_give|kin_gift|beast_act|village_give|village_act/,
+  storagePlace: /^world_travel_/,
   storageIfUsed: /mount_acquire$|pet_masil_take$|garden_act$|trade_ship_part$|craft_(item|batch)$|outfit_design_weave$|furn_weave$|housing_expand$|housing_move$|ultimate_buy$|project_give$|regular_give$|village_give$|village_act$/,
   enh: /enhance|dismantle|sell|discard|downgrade|market|trade|letter|ucomm/,
   enhAlways: /enhance|dismantle/,
