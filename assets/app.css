@@ -7183,3 +7183,6 @@ body.fight-free .raid-wrap.pf-wrap.playing .pf-stage { flex: none; align-self: f
   .raid-wrap.pf-wrap.playing .raid-boss .pf-turnbox > .pf-order { margin: 0; flex: 0 1 auto; }
 }
 .wr-chip.due { border-color: var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface)); gap: 3px; font-weight: 600; }
+body.fight-free .wl-band.wl-tools.fwin .wr-hand-row { display: grid; grid-template-columns: repeat(var(--tl-c, 6), minmax(0, 1fr)); }
+body.fight-free .wl-band.wl-tools.fwin[style*="--tl-r: 2"] { --tl-c: 3; } body.fight-free .wl-band.wl-tools.fwin[style*="--tl-r: 3"] { --tl-c: 2; }
+.raid-wrap.pf-wrap.playing .wl-head { padding: 4px 6px; } .raid-wrap.pf-wrap.playing .wl-head .wl-bhead { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; } .raid-wrap.pf-wrap.playing .wl-head .wl-bhead::-webkit-scrollbar { display: none; } .raid-wrap.pf-wrap.playing .wl-head .wr-chips.static { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .raid-wrap.pf-wrap.playing .wl-head .wr-chips.static::-webkit-scrollbar { display: none; }

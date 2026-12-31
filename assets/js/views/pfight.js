@@ -168,7 +168,7 @@ function draw() {
         ${fight && (pc || !playing) ? turnHtml : ''}
         ${fight ? '' : `<div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div>`}
         ${fight && pc ? moves : ''}
-        ${fight ? (pc ? `<div class="pf-stage">${pic}</div>${s.well && !ended() ? `<div class="wl-band wl-tools">${wellTools(s.well)}</div>` : ''}` : `${pic}${moves}`) : ''}
+        ${fight && !pc && s.well && !ended() ? `<div class="wl-band wl-head">${wellHead(s.well)}</div>` : ''}${fight ? (pc ? `<div class="pf-stage">${pic}</div>${s.well && !ended() ? `<div class="wl-band wl-tools">${wellTools(s.well)}</div>` : ''}` : `${pic}${moves}`) : ''}
         ${!pc && s.well && !ended() && !playing ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
       </div></section>
@@ -259,14 +259,14 @@ function addsHtml(w, kind) {
 }
 
 function wellHead(w) {
-  const cap = w.curse_cap || 3, cn = w.cursed || 0, due = w.due || [];
+  const cap = w.curse_cap || 3, cn = w.cursed || 0;
   return `<div class="wl-bhead">${icon('compass', 14)}<span>깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''}</span><span data-tip="우물 기운">${icon('spark', 12)}${w.aura}</span>${w.stance ? `<span data-tip="${esc(`${w.stance.name} · ${WELL.stanceFx(w.stance)}\n${WELL.stancePick}`)}">${icon('shield', 12)}${esc(w.stance.name)}</span>` : ''}<span class="${cn >= cap - 1 ? 'bad' : ''}" data-tip="${esc(`${WELL.curseCap}\n${WELL.curseClear}`)}">${icon('bolt', 12)}${esc(WELL.curseLine(cn, cap))}</span>${w.grow ? `<span class="bad" data-tip="${esc(WELL.grow)}">${icon('flame', 12)}${esc(WELL.growLine(w.grow))}</span>` : ''}<a href="#/well/${esc(w.run)}">우물 보기</a></div>
-    ${(w.mechs || []).length || (w.tangles || []).length || due.length ? `<div class="wr-chips static">${due.map(d => `<span class="wr-chip due" data-tip="${esc(d.text)}">${icon('bolt', 11)}${esc(d.text)}</span>`).join('')}${(w.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}</span>`).join('')}${(w.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`).join('')}</div>` : ''}`;
+    ${(w.mechs || []).length || (w.tangles || []).length ? `<div class="wr-chips static">${(w.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}</span>`).join('')}${(w.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`).join('')}</div>` : ''}`;
 }
 function wellTools(w) {
   return `${boundOf(w.cur) ? boundLine(boundOf(w.cur)) : ''}<div class="wr-hand-row ${boundOf(w.cur) ? 'bound' : ''}">${handGroups(w.hand).map(({ t, n }) => toolCard(t, 'wlu', { n, off: t.used || !!boundOf(w.cur), tag: w.arm?.[t.k] ? '준비됨' : '' })).join('')}</div>`;
 }
-function wellBand(w) { return `<div class="wl-band">${wellHead(w)}${wellTools(w)}</div>`; }
+function wellBand(w) { return `<div class="wl-band">${wellTools(w)}</div>`; }
 
 function gmHtml(w) {
   const g = w.gm;

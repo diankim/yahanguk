@@ -17,10 +17,10 @@ const PANELS = [
   { k: 'bossfx', sel: () => W()?.querySelector('.raid-boss .raid-bfx'), sub: 1 },
   { k: 'out', sel: () => W()?.querySelector('.raid-act #raid-out'), sub: 1 },
   { k: 'turn', sel: () => W()?.querySelector('.raid-boss .pf-turnbox'), map: 0.4 },
-  { k: 'tools', sel: () => W()?.querySelector('.raid-boss .wl-tools'), dflt: 1 },
+  { k: 'tools', sel: () => W()?.querySelector('.raid-boss .wl-tools'), dflt: 1, sub: 1 },
 
 ];
-const GHOST = { time: 1, out: 1, myfx: 1, bossfx: 1, turn: 1 };
+const GHOST = { time: 1, out: 1, myfx: 1, bossfx: 1, turn: 1, tools: 1 };
 const ghosts = {};
 const GHOST_AT = { x: 0.40, y: 0.09, w: 300, h: 0 };
 function ghostEl(k) {
@@ -71,6 +71,7 @@ function setBox(el, p, x, y, w) {
   el.classList.toggle('fw-col', p.col === 'v');
   const nw = Math.min(p.n && p.n !== 8 ? w * p.n / 8 : w, (innerWidth - 16) / (ZOOM[p.s] || 1));
   if (p.n) el.style.setProperty('--hb-n', p.n); else el.style.removeProperty('--hb-n');
+  if (p.r) el.style.setProperty('--tl-r', p.r); else el.style.removeProperty('--tl-r');
   el.style.setProperty('--fw-w', Math.round(p.col === 'v' ? Math.min(nw, COL_W) : nw) + 'px');
   if (p.h) el.style.setProperty('--fw-h', Math.round(p.h) + 'px'); else el.style.removeProperty('--fw-h');
   setPos(el, Math.max(0, x), Math.max(0, y));
@@ -82,7 +83,7 @@ const hMax = {};
 function pinW(k) { pinned = k; document.querySelectorAll('.fw-pin').forEach(x => x.classList.remove('fw-pin')); const el = k === 'map' ? MAP_SEL() : PANELS.find(x => x.k === k)?.sel(); if (el) { el.classList.add('fw-pin'); el.style.zIndex = String(++zTop); } }
 const COL_W = 260;
 const COLS = k => k === 'vit';
-function unplace(el) { el.classList.remove('fwin', 'fw-edit', 'fw-bg', 'fw-col'); ['--fw-z', '--fw-tf', '--fw-w', '--fw-h', '--hb-n'].forEach(v => el.style.removeProperty(v)); el.style.left = el.style.top = ''; el.querySelector(':scope > .fw-bar')?.remove(); }
+function unplace(el) { el.classList.remove('fwin', 'fw-edit', 'fw-bg', 'fw-col'); ['--fw-z', '--fw-tf', '--fw-w', '--fw-h', '--hb-n', '--tl-r'].forEach(v => el.style.removeProperty(v)); el.style.left = el.style.top = ''; el.querySelector(':scope > .fw-bar')?.remove(); }
 
 function mapRect() { const m = W()?.querySelector('.raid-boss .mk-duo :is(.gg-map, .by-map, .hx-map, .sea-map, .mk-board), .raid-boss .raid-ring .rr-svg, .raid-boss .pf-stage'); return m?.getBoundingClientRect(); }
 function stageFit(el) {
@@ -150,7 +151,7 @@ function placeAll() {
     if (!p && pn.sub && editing && el.classList.contains('fw-ghost')) { const d = DEF().p[pn.k]; if (d) p = st.p[pn.k] = { ...d }; }
     if (!p && pn.sub && editing) { const r = el.getBoundingClientRect(); if (r.width) { const w = pn.k === 'out' ? Math.min(r.width, 520) : Math.max(r.width, 200); p = st.p[pn.k] = { x: Math.min(r.left, innerWidth - w - 8) / innerWidth, y: r.top / innerHeight, w, h: 0, s: 'm', bg: pn.k === 'out' ? 1 : 0 }; } }
     if (!p) { unplace(el); continue; }
-    if (p.auto && el.classList.contains('fw-ghost')) { const d = { ...GHOST_AT, y: GHOST_AT.y + (pn.k === 'turn' ? 0.06 : 0), s: p.s || 'm', bg: p.bg || 0 }; setBox(el, d, d.x * innerWidth, d.y * innerHeight, d.w); continue; }
+    if (p.auto && el.classList.contains('fw-ghost')) { const d = pn.k === 'turn' ? { x: 0.63, y: 0.19, w: 300, s: p.s || 'm', bg: p.bg || 0 } : { ...GHOST_AT, s: p.s || 'm', bg: p.bg || 0 }; setBox(el, d, d.x * innerWidth, d.y * innerHeight, d.w); continue; }
     if (p.auto) continue;
     setBox(el, p, p.x * innerWidth, p.y * innerHeight, p.w);
   }
@@ -206,12 +207,13 @@ function bar(pn, el) {
     b = document.createElement('div'); b.className = 'fw-bar';
     el.prepend(b);
     b.addEventListener('click', e => {
-      const t = e.target.closest('[data-fws], [data-fwbg], [data-fwmap], [data-fwcol], [data-fwn]'); if (!t) return;
+      const t = e.target.closest('[data-fws], [data-fwbg], [data-fwmap], [data-fwcol], [data-fwn], [data-fwr]'); if (!t) return;
       const q = st.p[pn.k];
       if (t.dataset.fws) q.s = t.dataset.fws;
       else if (t.dataset.fwbg != null) q.bg = q.bg ? 0 : 1;
       else if (t.dataset.fwcol) q.col = t.dataset.fwcol;
       else if (t.dataset.fwn) q.n = +t.dataset.fwn;
+      else if (t.dataset.fwr) q.r = +t.dataset.fwr;
       else if (t.dataset.fwmap != null) { q.auto = 1; delete q.x; delete q.y; }
       saveNow(); onChange?.();
     });
@@ -235,9 +237,10 @@ function bar(pn, el) {
     }, true);
   }
   const pin = pn.map ? `<button type="button" class="${p.auto ? 'on' : ''}" data-fwmap title="${esc(FIGHT_WIN.mapTip)}">${esc(FIGHT_WIN.onMap)}</button>` : '';
+  const tr = pn.k === 'tools' ? [1, 2, 3].map(n => `<button type="button" class="${(p.r || 1) === n ? 'on' : ''}" data-fwr="${n}">${esc(FIGHT_WIN.rows(n))}</button>`).join('') : '';
   const nb = pn.k === 'bar' ? [16, 8, 4].map(n => `<button type="button" class="${(p.n || 8) === n ? 'on' : ''}" data-fwn="${n}">${esc(FIGHT_WIN.cells(n))}</button>`).join('') : '';
   const col = COLS(pn.k) ? ['h', 'v'].map(c => `<button type="button" class="${(p.col || 'h') === c ? 'on' : ''}" data-fwcol="${c}">${esc(FIGHT_WIN.cols[c])}</button>`).join('') : '';
-  b.innerHTML = `<span class="fw-name">${icon('updown', 12)} ${esc(FIGHT_WIN.names[pn.k] || pn.k)}</span><span class="fw-size">${nb}${col}${pin}<button type="button" class="${p.bg ? 'on' : ''}" data-fwbg>${esc(FIGHT_WIN.bg)}</button>${['s', 'm', 'l'].map(s => `<button type="button" class="${p.s === s ? 'on' : ''}" data-fws="${s}">${esc(FIGHT_WIN.sizes[s])}</button>`).join('')}</span>`;
+  b.innerHTML = `<span class="fw-name">${icon('updown', 12)} ${esc(FIGHT_WIN.names[pn.k] || pn.k)}</span><span class="fw-size">${nb}${tr}${col}${pin}<button type="button" class="${p.bg ? 'on' : ''}" data-fwbg>${esc(FIGHT_WIN.bg)}</button>${['s', 'm', 'l'].map(s => `<button type="button" class="${p.s === s ? 'on' : ''}" data-fws="${s}">${esc(FIGHT_WIN.sizes[s])}</button>`).join('')}</span>`;
 }
 
 function tools() {
