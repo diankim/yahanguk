@@ -453,6 +453,8 @@ function briefAge() {
   const due = Math.min(at(w.spawn_at), w.region ? Infinity : at(w.spawn_at) - 12 * 3600e3);
   return now >= due ? 0 : 600000;
 }
+const wedAge = () => { const w = store.snaps['world_wedding_nownull']; return w?.wed_id ? Math.max(0, Math.min(600000, new Date(w.ends_at) - Date.now())) : 900000; };
+window.addEventListener('yh-note', e => { if (/wedding/.test(e.detail?.kind || '')) invalidate('world_wedding_now'); });
 export const raidBand = () => '<div id="raid-band"></div>';
 const swAge = () => { const d = store.snaps['world_spar_watch_listnull']; return d && d.place === store.character?.location ? 1800000 : 0; };
 const swNow = d => (d?.place === store.character?.location ? d.list || [] : []).filter(x => Date.now() - new Date(x.finished_at) < SPAR_WATCH.keepMin * 60000)
@@ -460,7 +462,7 @@ const swNow = d => (d?.place === store.character?.location ? d.list || [] : []).
 window.addEventListener('yh-spar-news', () => { invalidate('world_spar_watch_list'); const box = document.getElementById('raid-band'); if (box) fillRaidBand(box); });
 export async function fillRaidBand(box) {
   if (!box) return;
-  const wedP = load('world_wedding_now', undefined, { maxAge: store.snaps['world_wedding_nownull'] ? 60000 : 300000 }).catch(() => null);
+  const wedP = load('world_wedding_now', undefined, { maxAge: wedAge() }).catch(() => null);
   const swP = load('world_spar_watch_list', undefined, { maxAge: swAge() }).catch(() => null);
   let b = null; if (RAID_ON) { try { b = await load('world_raid_brief', undefined, { maxAge: briefAge() }); } catch {} }
   const wed = await wedP, sw = swNow(await swP);
