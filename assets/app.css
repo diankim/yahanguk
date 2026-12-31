@@ -7245,3 +7245,8 @@ body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-turnbox { flex: none;
 body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-bosspic { margin-block: auto; }
 .raid-mem:not(.pf-mem) li.tgt .mem-pick { outline: none; background: color-mix(in srgb, var(--accent) 38%, var(--surface-2)); }
 .raid-mem.pf-mem li.ally .mem-pick, .raid-mem.pf-mem li.turn.ally .mem-pick { outline: none; background: color-mix(in srgb, var(--ok) 42%, var(--surface-2)); }
+@media (max-width: 899px) {
+  .raid-wrap.playing .raid-act, .raid-wrap.playing .raid-act.my-turn { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: 0 !important; padding: 0 !important; }
+  .raid-wrap.playing .raid-act > .panel-body { padding: 0 !important; background: transparent !important; }
+  .raid-wrap.playing .raid-act .wl-band { border: 0; padding: 0; margin: 6px 0 0; }
+}
