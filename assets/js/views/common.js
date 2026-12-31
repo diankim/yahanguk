@@ -119,7 +119,7 @@ let fishPrev = null;
 const rodSig = inv => Object.keys(inv || {}).filter(id => Number(inv[id]) > 0 && catItem(id)?.equipment_traits?.life_slot === 'fishing').sort().join(',');
 function fishBaits(name, was) {
   const f = store.snaps['world_fish_spotnull'], inv = store.character?.inventory || {};
-  if (!was || !f || !catalogMap() || !Array.isArray(f.grounds) || /equip|gear_set_apply|reset_identity/.test(name) || rodSig(was) !== rodSig(inv)) return false;
+  if (!was || !f || !catalogMap() || !Array.isArray(f.grounds) || hit('equipped', name) || rodSig(was) !== rodSig(inv)) return false;
   const known = new Set(f.grounds.flatMap(g => (g.baits || []).map(b => b.fish_id)));
   if (Object.keys(inv).some(id => Number(inv[id]) > 0 && !(Number(was[id]) > 0) && !known.has(id) && catItem(id)?.sg === 'fish')) return false;
   const grounds = f.grounds.map(g => ({ ...g, baits: (g.baits || []).map(b => ({ ...b, n: Number(inv[b.fish_id]) || 0 })).filter(b => b.n > 0) }));
