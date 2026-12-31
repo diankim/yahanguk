@@ -13,9 +13,33 @@ import { toolCard, handGroups, boundOf, boundLine, wellFx, roomHtml, monsterPic 
 import { bgroup, bclear } from '../rtb.js';
 import { sceneBg } from '../scenery.js';
 import { mountHotbar, unmountHotbar } from '../hotbar.js';
+import { fightWinEdit } from './fightwin.js';
 
 const PC = () => window.matchMedia('(min-width: 900px)').matches;
 window.matchMedia('(min-width: 900px)').addEventListener?.('change', () => { if (el && snap) draw(); });
+let demo = null, demoOn = false;
+const PF_DEMO = '배치 예시 화면입니다. 행동은 보내지 않습니다.';
+function demoSnap() {
+  const c = store.character || {}, me = c.owner_id || 'me', t = Date.now(), iso = s => new Date(t + s * 1000).toISOString();
+  const members = [
+    { id: me, name: c.character_name || '나', job: c.job_key || 'medic', health: 72, mental: 80, sp: 55, spd: 14, dmg: 320, taken: 140, heal: 210 },
+    { id: 'd2', name: '방패', job: 'artificer', health: 58, mental: 90, sp: 40, spd: 9, dmg: 410, taken: 380, heal: 0 },
+    { id: 'd3', name: '활잡이', job: 'scout', health: 31, mental: 70, sp: 60, spd: 18, dmg: 880, taken: 90, heal: 0 },
+    { id: 'd4', name: '단검', job: 'analyst', health: 64, mental: 60, sp: 30, spd: 16, dmg: 520, taken: 200, heal: 0 }];
+  const well = demo === 'well' ? { run: 'demo', floor: 7, aura: 3, curse_cap: 3, cursed: 1, grow: 1, stance: { name: '굳센 걸음' }, mechs: [{ name: '물안개', desc: '' }, { name: '밀물', desc: '' }], tangles: [], due: [],
+    hand: ['ebb', 'fan', 'bell', 'lamp', 'rope', 'cake', 'echo', 'steel'].map(k => ({ k })), arm: {}, cur: [], mates: {},
+    sp: [{ k: 'call', name: '이름 부르기' }, { k: 'back', name: '물러서기' }, { k: 'hold', name: '버텨 서기' }, { k: 'counter', name: '맞받아치기' }],
+    gm: { round: 4, at: 3, due: 5, limit: 12, cur: { k: 'tide', name: '밀물 그림자', tell: '물이 차오른다', tgt: '방패', do: '버텨 서기를 누르세요' }, list: [], kname: '우물 파수꾼' },
+    adds: [{ id: 1, name: '물귀신', h: 40, hp: 90 }, { id: 2, name: '물귀신', h: 70, hp: 90 }], adds_left: 3, fight_name: '우물 파수꾼' } : null;
+  const reg = store.snaps?.['world_field_snapshotnull']?.region?.region_id || null;
+  return { now: new Date(t).toISOString(), status: 'fight', round: 4, turn_id: me, order: ['d3', me, 'd4', 'd2'], target_id: 'd2', my_turn: true, mon_done: false,
+    hp: 1840, max_hp: 3600, monster: demo === 'well' ? '먹비 늪지기' : '들판 요괴', level: 30, rank: demo === 'well' ? 'guardian' : 'elite', kind: 'sugwi', region_id: reg, intent: 'strike',
+    battle: { pfx: {}, turn: 3 }, me: { id: me, action: null }, members, ally: true, well, turn_len: 30, turn_ends: iso(22), leader_id: me, log: ['— 4라운드', '활잡이 · 요괴에게: 188 피해'] };
+}
+function demoEdit() {
+  if (demoOn) return; demoOn = true;
+  setTimeout(() => { if (el) fightWinEdit(() => { demoOn = false; location.hash = '#/settings/theme'; }); }, 300);
+}
 const OUT = { won: '이김', down: '쓰러짐', fled: '달아남', gone: '빠짐', done: '끝' };
 const trayIds = () => trayList({}, Infinity).map(([k]) => k);
 
@@ -27,8 +51,9 @@ const clock = serverClock();
 
 export async function render(root, sub) {
   el = root; fid = sub || null; snap = null; sel = null; bindTips(el);
+  demo = /^layout/.test(sub || '') ? (sub === 'layout-well' ? 'well' : 'field') : null; demoOn = false;
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('users', 14)} 파티 토벌</p><h1>함께 싸우기</h1></div></div>${loading()}`;
-  if (!fid) { try { fid = await rpc('world_pfight_mine'); } catch {} }
+  if (!fid && !demo) { try { fid = await rpc('world_pfight_mine'); } catch {} }
   if (!fid) { el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('users', 14)} 파티 토벌</p><h1>함께 싸우기</h1></div></div>${errorBox('지금 든 파티 토벌이 없습니다.')}<a class="btn" href="#/home">현장으로</a>`; return; }
   clearInterval(tick); tick = setInterval(countdown, 250);
   await refresh();
@@ -48,6 +73,7 @@ const ended = () => ['won', 'lost', 'fled', 'cancelled'].includes(snap?.status);
 async function refresh() {
   if (!el) return;
   clearTimeout(timer);
+  if (demo) { snap = demoSnap(); draw(); demoEdit(); return; }
   try {
     const prev = snap?.status, prevRound = snap?.round, prevTurn = snap?.turn_id, before = snap ? fxOf(snap) : null, logN = snap?.log?.length || 0, meOut = myOut();
     snap = await rpc('world_pfight_snapshot', { p_fight: fid });
@@ -90,12 +116,13 @@ function rtWatch(off) {
   }, live => { const was = rtLive; rtLive = live; if (live !== was && el) { clearTimeout(timer); plan(); } });
 }
 function plan() {
+  if (demo) return;
   rtWatch();
   if (!snap || ended() || document.hidden || !el) return;
   const wait = snap.status === 'gather' ? Math.min(rtLive ? 30000 : 3000, Math.max(400, new Date(snap.gather_ends) - now() + 300)) : rtLive ? 31000 : snap.my_turn ? 10000 : 2000;
   timer = setTimeout(refresh, wait);
 }
-document.addEventListener('visibilitychange', () => { if (el && !document.hidden) refresh(); });
+document.addEventListener('visibilitychange', () => { if (el && !document.hidden && !demo) refresh(); });
 
 function countdown() {
   if (!el || !snap) return;
@@ -309,6 +336,7 @@ function bind() {
 }
 
 async function run(btn, fn) {
+  if (demo) { toast(PF_DEMO, 'info'); return; }
   if (sending) { queued = () => run(btn, fn); return; }
   sending = true; btn.disabled = true;
   try {

@@ -2,6 +2,7 @@ import { icon, esc } from '../core.js';
 import { FIGHT_WIN } from '../rules.js';
 
 const KEY = 'yh-fight-win';
+const PREVS = [['#/gw/layout', '맵'], ['#/pfight/layout-well', '우물'], ['#/pfight/layout', '현장']];
 const SNAP = 10;
 const W = () => document.querySelector('.raid-wrap.playing');
 const PANELS = [
@@ -20,6 +21,7 @@ const PANELS = [
   { k: 'tools', sel: () => W()?.querySelector('.raid-boss .wl-tools'), dflt: 1, sub: 1 },
 
 ];
+const RAID_ONLY = { time: 1, out: 1 };
 const GHOST = { time: 1, out: 1, myfx: 1, bossfx: 1, turn: 1, tools: 1 };
 const ghosts = {};
 const GHOST_AT = { x: 0.40, y: 0.09, w: 300, h: 0 };
@@ -32,7 +34,7 @@ function ghostEl(k) {
 }
 function dropGhosts() { for (const k in ghosts) { ghosts[k]?.remove(); delete ghosts[k]; } }
 const EMPTY = { myfx: e => !e.querySelector('.rm-fx > *'), bossfx: e => !e.children.length };
-for (const pn of PANELS) if (GHOST[pn.k]) { const s0 = pn.sel; pn.sel = () => { const e = s0(); if (e && (e.getClientRects().length || e.classList.contains('fwin')) && !(editing && EMPTY[pn.k]?.(e))) { ghosts[pn.k]?.remove(); return e; } return editing ? ghostEl(pn.k) : null; }; }
+for (const pn of PANELS) if (GHOST[pn.k]) { const s0 = pn.sel; pn.sel = () => { const e = s0(); if (e && (e.getClientRects().length || e.classList.contains('fwin')) && !(editing && EMPTY[pn.k]?.(e))) { ghosts[pn.k]?.remove(); return e; } return editing && !(RAID_ONLY[pn.k] && W()?.classList.contains('pf-wrap')) ? ghostEl(pn.k) : null; }; }
 
 const MAP_SEL = () => { const r = W()?.querySelector('.raid-boss .raid-ring'); if (r) return r; const m = W()?.querySelector('.raid-boss .mk-duo :is(.gg-map, .by-map, .hx-map, .sea-map, .mk-board)'); let e = m; while (e && e.parentElement && !e.parentElement.classList.contains('mk-duo')) e = e.parentElement; return e && e.parentElement ? e : W()?.querySelector('.raid-boss .pf-stage') || null; };
 const ZOOM = { s: 0.8, m: 1, l: 1.25 };
@@ -106,7 +108,7 @@ function placeMap() {
   let ty = Math.round((q.dy || 0) * innerHeight), tx = Math.round((q.dx || 0) * innerWidth), lp = 0, rp = innerWidth;
   if (el.classList.contains('pf-stage')) {
     el.style.zoom = ''; el.style.translate = ''; el.style.maxHeight = ''; el.classList.remove('pf-scroll'); document.body.classList.remove('pf-side'); pfSide = false;
-    const z = MAPZ[st.map] || 1, floor = mapFloor() || innerHeight, box = el.closest('.raid-boss')?.getBoundingClientRect();
+    const z = MAPZ[st.map] || 1, floor = (mapFloor() || innerHeight) - (editing ? 30 : 0), box = el.closest('.raid-boss')?.getBoundingClientRect();
     const side = k => PANELS.find(x => x.k === k)?.sel(), rr = k => { const e = side(k); return e?.classList.contains('fwin') ? e.getBoundingClientRect() : null; };
     lp = Math.max(box?.left || 0, ...['party', 'meter', 'tools'].map(rr).filter(r => r && r.left < innerWidth / 2).map(r => r.right)) + 12;
     rp = Math.min(box?.right || innerWidth, ...['chat'].map(rr).filter(r => r && r.right > innerWidth / 2).map(r => r.left)) - 12;
@@ -256,7 +258,7 @@ function tools() {
       const up = () => { t.removeEventListener('pointermove', move); t.removeEventListener('pointerup', up); };
       t.addEventListener('pointermove', move); t.addEventListener('pointerup', up);
     });
-    t.addEventListener('change', e => { const v = e.target.closest('[data-fwsel]')?.value; if (v) { pinW(v); tools(); } });
+    t.addEventListener('change', e => { const pv = e.target.closest('[data-fwprev]')?.value; if (pv) { location.hash = pv; return; } const v = e.target.closest('[data-fwsel]')?.value; if (v) { pinW(v); tools(); } });
     t.addEventListener('click', e => {
       const pk = e.target.closest('[data-fwpick]');
       if (pk) { pinW(pk.dataset.fwpick); tools(); return; }
@@ -275,7 +277,7 @@ function tools() {
   t.classList.toggle('on', editing);
   if (editing && toolPos) { t.style.left = toolPos[0] + 'px'; t.style.top = toolPos[1] + 'px'; t.style.transform = 'none'; } else { t.style.left = t.style.top = t.style.transform = ''; }
   t.innerHTML = editing
-    ? `<span class="fw-grip" title="${esc(FIGHT_WIN.grip)}">${icon('updown', 13)}<b>${esc(FIGHT_WIN.editing)}</b></span><i class="fw-q" data-tip="${esc(FIGHT_WIN.hint)}">?</i><select class="fw-sel" data-fwsel aria-label="${esc(FIGHT_WIN.pick)}"><option value="">${esc(FIGHT_WIN.pick)}</option>${(MAP_SEL() ? [['map', FIGHT_WIN.names.map]] : []).concat(PANELS.filter(pn => pn.sel()).map(pn => [pn.k, FIGHT_WIN.names[pn.k]])).map(([k, n]) => `<option value="${k}" ${pinned === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>${pinned && pinned !== 'map' ? `<button type="button" class="btn small ghost" data-fwa="one">${esc(FIGHT_WIN.one)}</button>` : ''}<button type="button" class="btn small ghost" data-fwa="reset" title="${esc(FIGHT_WIN.reset)}">${icon('refresh', 13)}</button><button type="button" class="btn small primary" data-fwa="done">${icon('pin', 13)}<span>${esc(FIGHT_WIN.done)}</span></button>`
+    ? `<span class="fw-grip" title="${esc(FIGHT_WIN.grip)}">${icon('updown', 13)}<b>${esc(FIGHT_WIN.editing)}</b></span><i class="fw-q" data-tip="${esc(FIGHT_WIN.hint)}">?</i>${PREVS.some(([h]) => h === location.hash) ? `<select class="fw-sel fw-prev" data-fwprev aria-label="${esc(FIGHT_WIN.prevKind)}">${PREVS.map(([h, n]) => `<option value="${h}" ${location.hash === h ? 'selected' : ''}>${esc(FIGHT_WIN.prevKind)} · ${esc(n)}</option>`).join('')}</select>` : ''}<select class="fw-sel" data-fwsel aria-label="${esc(FIGHT_WIN.pick)}"><option value="">${esc(FIGHT_WIN.pick)}</option>${(MAP_SEL() ? [['map', FIGHT_WIN.names.map]] : []).concat(PANELS.filter(pn => pn.sel()).map(pn => [pn.k, FIGHT_WIN.names[pn.k]])).map(([k, n]) => `<option value="${k}" ${pinned === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>${pinned && pinned !== 'map' ? `<button type="button" class="btn small ghost" data-fwa="one">${esc(FIGHT_WIN.one)}</button>` : ''}<button type="button" class="btn small ghost" data-fwa="reset" title="${esc(FIGHT_WIN.reset)}">${icon('refresh', 13)}</button><button type="button" class="btn small primary" data-fwa="done">${icon('pin', 13)}<span>${esc(FIGHT_WIN.done)}</span></button>`
     : `<button type="button" class="btn small ghost fw-open" data-fwa="edit" title="${esc(FIGHT_WIN.tip)}" aria-label="${esc(FIGHT_WIN.edit)}">${icon('gear', 13)}<span>${esc(FIGHT_WIN.edit)}</span></button>`;
 }
 

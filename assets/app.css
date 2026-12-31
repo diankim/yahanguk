@@ -7228,3 +7228,8 @@ body.fight-free .wl-band.wl-tools.fwin[style*="--tl-r: 1"] { --tl-c: 8; } body.f
   .raid-wrap.pf-wrap.playing .foe-moves .wl-gm > .wl-gm-desc { flex: 0 1 auto; font-size: calc(12.5px * var(--fz, 1)); }
   .raid-wrap.pf-wrap.playing .foe-moves .wl-gm > .wl-gm-do { flex: 0 1 auto; } .raid-wrap.pf-wrap.playing .foe-moves .wl-gm > .wl-gm-do b { font-size: calc(13.5px * var(--fz, 1)); }
 }
+body.fight-free .raid-wrap.pf-wrap.playing .pf-stage { justify-content: flex-end; } body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-bosspic { flex: none; }
+.pf-bosspic .pf-adds { bottom: 4px; }
+.pf-wellbg.pf-fieldbg::after { content: ""; position: absolute; inset: 0; background: rgba(236, 226, 208, .16); }
+:root:not([data-tone="light"]) .pf-wellbg.pf-fieldbg { opacity: .55; }
+.raid-boss.has-wellbg:has(> .pf-fieldbg) .pf-bosspic > svg { filter: drop-shadow(0 0 1.5px rgba(236, 226, 208, .6)) drop-shadow(0 0 4px rgba(236, 226, 208, .35)); }
