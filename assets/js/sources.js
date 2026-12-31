@@ -1,4 +1,4 @@
-import { rpc, esc, icon, nameOf, toast, openLayer, closeLayers, closeModal, store } from './core.js';
+import { rpc, esc, icon, nameOf, toast, openLayer, closeLayers, closeModal, store, dbVersion } from './core.js';
 import { NEAR, SPOT_SRC, SRC_SHUT } from './rules.js';
 
 export const SRC_KINDS = [['gather', '채집'], ['meisho', '명소'], ['sites', '조사'], ['monsters', '요괴'], ['fish', '낚시']];
@@ -6,7 +6,23 @@ const srcCache = new Map();
 let distKey = '', distP = null;
 const distNow = () => { const key = `${store.character?.location || ''}|${store.character?.level || 0}`; if (key !== distKey || !distP) { distKey = key; distP = rpc('world_region_dist_me').then(r => r?.d || {}).catch(() => { distP = null; return {}; }); } return distP; };
 let spotGen = 0;
-const plainOf = (id, spots) => { const c = srcCache.get(id); if (c && !(spots && c.g < spotGen)) return c.p; const p = rpc('world_item_sources_plain', { p_item: id }).catch(e => { if (srcCache.get(id)?.p === p) srcCache.delete(id); throw e; }); srcCache.set(id, { p, g: spotGen }); return p; };
+const SRC_KEY = 'yh-src-v1', SRC_MAX = 120, SRC_BYTES = 300000, SRC_TTL = 12 * 3600000;
+let keepP = null;
+const keepOf = () => keepP ||= dbVersion().then(v => {
+  const uid = store.user?.id || '', box = { k: `${uid}|${v || ''}`, m: {} };
+  if (!uid || !v) { keepP = null; return box; }
+  try { const j = JSON.parse(localStorage.getItem(SRC_KEY) || 'null'); if (j?.k === box.k && j.m) for (const [id, x] of Object.entries(j.m)) if (Date.now() - x.t < SRC_TTL) box.m[id] = x; } catch {}
+  return box;
+});
+const keepSave = box => { try { let e = Object.entries(box.m).sort((a, b) => b[1].t - a[1].t).slice(0, SRC_MAX), t = JSON.stringify({ k: box.k, m: Object.fromEntries(e) }); while (t.length > SRC_BYTES && e.length > 1) { e = e.slice(0, Math.ceil(e.length * 0.7)); t = JSON.stringify({ k: box.k, m: Object.fromEntries(e) }); } box.m = Object.fromEntries(e); localStorage.setItem(SRC_KEY, t); } catch {} };
+const plainOf = (id, spots) => {
+  const c = srcCache.get(id); if (c && !(spots && c.g < spotGen)) return c.p;
+  const g = spotGen, p = keepOf().then(box => {
+    if (box.k.startsWith(`${store.user?.id || ''}|`) && box.m[id] && g === spotGen) return box.m[id].d;
+    return rpc('world_item_sources_plain', { p_item: id }).then(d => { if (g === spotGen && box.k.startsWith(`${store.user?.id || ''}|`)) { box.m[id] = { t: Date.now(), d }; keepSave(box); } return d; });
+  }).catch(e => { if (srcCache.get(id)?.p === p) srcCache.delete(id); throw e; });
+  srcCache.set(id, { p, g }); return p;
+};
 const withNear = (s, d) => {
   if (!s) return s;
   const out = { ...s, near: {} };
@@ -21,7 +37,7 @@ const withNear = (s, d) => {
 };
 export const itemSources = (id, { spots = true } = {}) => Promise.all([plainOf(id, spots), distNow()]).then(([s, d]) => withNear(s, d));
 export const itemSourcesAll = itemSources;
-export const dropSources = () => { spotGen++; };
+export const dropSources = () => { spotGen++; keepOf().then(box => { box.m = {}; try { localStorage.removeItem(SRC_KEY); } catch {} }); };
 const nowCache = new Map();
 export function shopNow(id) {
   const c = nowCache.get(id); if (c && Date.now() < c.until) return c.p;
