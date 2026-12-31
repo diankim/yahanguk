@@ -7329,3 +7329,6 @@ body.fight-free .raid-wrap.pf-wrap.playing .foe-moves .wl-gm { display: flex; fl
 body.fight-free .raid-wrap.pf-wrap.playing .foe-moves .wl-gm > .wl-cast { flex: 1 0 100%; }
 body.fight-free .raid-wrap.pf-wrap.playing .foe-moves .wl-gm > p { margin: 0; }
 body.fight-free .raid-wrap.pf-wrap.playing .foe-moves .wl-gm > .wl-gm-next { flex: 1 0 100%; }
+body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem > li { background: transparent; }
+body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem:not(.pf-mem) > li:not(.tgt):not(.sel) .mem-pick, body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem.pf-mem > li:not(.turn):not(.ally):not(.sel) .mem-pick { background: transparent; border-color: transparent; }
+body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem .mem-top b, body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem .mem-sub { text-shadow: 0 0 3px var(--bg), 0 0 2px var(--bg); }
