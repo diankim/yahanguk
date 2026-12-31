@@ -178,7 +178,7 @@ async function attachRide(s, pty, traveling) {
   if (!sc || store.expedition) return;
   const c = store.character;
   try {
-    const [R, me, ml] = await Promise.all([import('../mount/ride.js'), load('world_avatar_get', undefined, { maxAge: Infinity }), c.mount_id ? load('world_mount_looks', undefined, { maxAge: Infinity }).catch(() => null) : null]);
+    const [R, me, ml] = await Promise.all([import('../mount/ride.js'), load('world_avatar_get', undefined, { maxAge: Infinity, keep: 6 * 3600000 }), c.mount_id ? load('world_mount_looks', undefined, { maxAge: Infinity, keep: 6 * 3600000 }).catch(() => null) : null]);
     const trip = `${c.travel_destination}|${c.travel_arrives_at}`, rw = traveling ? await rideWith(trip) : null;
     const D = GAMEDATA.domains || {}, realm = (D[s.region?.territory_id] || Object.values(D).find(d => d.name === s.region?.territory_name))?.realm || 'main', skin = rw ? rw.skin : (c.mount_id && ml?.[realm]) || c.mount_id;
     const key = `${c.mount_id || ''}|${skin || ''}|${traveling ? c.travel_destination : ''}`;

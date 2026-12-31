@@ -9,9 +9,14 @@ import { helpQ } from '../tips.js';
 
 const inflight = new Map();
 const cacheAt = new Map();
-export async function load(name, args, { maxAge = 0 } = {}) {
+const keepKey = key => `yh-keep:${key}:${store.user?.id || ''}`;
+const KEEP_NAMES = ['world_avatar_get', 'world_mount_looks'];
+const dropKeep = prefix => { try { for (const n of KEEP_NAMES) if (!prefix || (n + 'null').startsWith(prefix)) localStorage.removeItem(keepKey(n + 'null')); } catch {} };
+export async function load(name, args, { maxAge = 0, keep = 0 } = {}) {
   const key = name + JSON.stringify(args ?? null);
   if (maxAge && cacheAt.has(key) && key in store.snaps && Date.now() - (cacheAt.get(key) || 0) < maxAge) return store.snaps[key];
+  if (keep && store.user?.id && !cacheAt.has(key) && !inflight.has(key)) try { const j = JSON.parse(localStorage.getItem(keepKey(key)) || 'null'); if (j && Date.now() - j.t < keep && j.d != null) { store.snaps[key] = j.d; cacheAt.set(key, j.t); return j.d; } } catch {}
+  if (keep && store.user?.id) { const uid = store.user.id; const out = load(name, args, { maxAge }); out.then(d => { if (d != null && store.user?.id === uid && cacheAt.has(key)) try { localStorage.setItem(keepKey(key), JSON.stringify({ t: cacheAt.get(key), d })); } catch {} }, () => {}); return out; }
   if (inflight.has(key)) return inflight.get(key);
   const p = (name === 'world_inventory_snapshot' ? inventorySnap() : name === 'world_map_snapshot' && args === undefined ? mapSnapshot() : name === 'world_title_snapshot' && args === undefined ? titleSnapshot() : name === 'world_economy_price_snapshot' && args === undefined ? pricesSnapshot() : rpc(name, args)).then(d => { store.snaps[key] = d; cacheAt.set(key, Date.now()); register(name, d); if (name === 'world_rest_status') { armAlarm('rest_short', 'end', d?.short_ready_at); armAlarm('rest_full', 'end', d?.full_ready_at); } return d; })
     .finally(() => inflight.delete(key));
@@ -105,8 +110,8 @@ async function inventorySnap() {
   return d;
 }
 export const isFresh = (name, maxAge) => { const k = name + 'null'; return cacheAt.has(k) && k in store.snaps && Date.now() - cacheAt.get(k) < maxAge; };
-export function seed(name, d, args) { const key = name + JSON.stringify(args ?? null); store.snaps[key] = d; cacheAt.set(key, Date.now()); }
-export function invalidate(prefix) { for (const k of [...cacheAt.keys()]) if (!prefix || k.startsWith(prefix)) cacheAt.delete(k); }
+export function seed(name, d, args) { const key = name + JSON.stringify(args ?? null); store.snaps[key] = d; cacheAt.set(key, Date.now()); if (KEEP_NAMES.includes(name)) dropKeep(name); }
+export function invalidate(prefix) { for (const k of [...cacheAt.keys()]) if (!prefix || k.startsWith(prefix)) cacheAt.delete(k); dropKeep(prefix); }
 const invSigOf = c => c ? JSON.stringify([c.inventory, c.level, c.location, c.crafting_rank, c.gathering_rank, c.crafting_profession, c.gathering_profession]) : '';
 let invSig = '';
 function fishLocal(name, d) {
@@ -177,7 +182,7 @@ const combatSigOf = () => { const c = store.character; if (!c) return ''; const 
 on('changed', ({ name, data }) => { const cs = combatSigOf(), csMoved = cs !== combatSig; combatSig = cs; if (hit('combatAlways', name) || csMoved) invalidate('world_combat_profile'); if (hit('skill', name)) invalidate('world_skill_snapshot'); if (hit('codex', name)) { invalidate('world_monster_codex_snapshot'); invalidate('world_gather_codex_snapshot'); } if (hit('roster', name)) { invalidate('world_region_roster'); invalidate('world_party_overview'); } if (hit('map', name) || (hit('mapFind', name) && ['spot', 'meisho'].includes(data?.outcome)) || mapLevel()) { invalidate('world_map_snapshot'); if (hit('map', name)) invalidate('world_travel_status'); } if (hit('journalView', name)) invalidate('world_story_board'); if (hit('survey', name) && (name !== 'world_field_search' || ['spot', 'meisho'].includes(data?.outcome))) dropSources(); });
 const ARRIVE_KEEP = /^world_(avatar_get|mount_looks|title_snapshot|cosmetic_snapshot|idle_activity_snapshot|skill_snapshot|pet_snapshot|gear_set_list|outfit_design_list|economy_price_snapshot|raid_brief|spar_watch_list|monster_codex_snapshot|gather_codex_snapshot|friend_overview|patch)/;
 window.addEventListener('yahang:arrived', () => { for (const k of [...cacheAt.keys()]) if (!ARRIVE_KEEP.test(k)) cacheAt.delete(k); });
-window.addEventListener('yh-note', e => { const k = e.detail?.kind || ''; if (/^friend_/.test(k)) invalidate('world_friend_overview'); if (/^pet_(play|clean|new|skin)$/.test(k)) invalidate('world_pet_snapshot'); if (k === 'title') invalidate('world_title_snapshot'); if (k === 'cosmetic') { invalidate('world_title_snapshot'); invalidate('world_cosmetic_snapshot'); } });
+window.addEventListener('yh-note', e => { const k = e.detail?.kind || ''; if (/^friend_/.test(k)) invalidate('world_friend_overview'); if (/^pet_(play|clean|new|skin)$/.test(k)) invalidate('world_pet_snapshot'); if (/^outfit_(got|gift|removed)$/.test(k)) invalidate('world_avatar_get'); if (k === 'title') invalidate('world_title_snapshot'); if (k === 'cosmetic') { invalidate('world_title_snapshot'); invalidate('world_cosmetic_snapshot'); } });
 
 const tcdKey = () => `yh-travel-cd:${store.character?.owner_id || ''}`;
 export function jobCdLeft(now = Date.now()) { const u = store.hud?.job_cd; return u ? Math.max(0, new Date(u) - now) : 0; }
