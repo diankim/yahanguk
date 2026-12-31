@@ -7069,7 +7069,7 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 .pt-list li.pm { display: grid; gap: 5px; align-items: stretch; padding: 5px 8px 6px; border: var(--bw, 1px) solid var(--line); border-left: 3px solid var(--jb, var(--line)); border-radius: var(--r-sm, 6px); background: var(--surface-2); font-size: calc(12px * var(--fz, 1)); }
 .pt-list li.pm.near { border-color: color-mix(in srgb, var(--jb, var(--accent)) 40%, var(--line)); border-left-color: var(--jb, var(--accent)); }
 .pt-list li.pm.far { background: transparent; border-style: dashed dashed dashed solid; }
-.pm-head { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 26px; }
+.pm-head { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 24px; }
 .pm-head .fdot { flex: none; }
 .pm-name { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(13.5px * var(--fz, 1)); }
 .pm-name .name-link { color: color-mix(in srgb, var(--jb, var(--text)) 72%, var(--text)); font-weight: 700; }
@@ -7077,16 +7077,16 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 .pt-list li.pm small.pm-job { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: calc(11px * var(--fz, 1)); }
 .pm-head .pt-mt { flex: none; }
 .pm-br { display: none; }
-.pm-st { margin-left: auto; flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; border-radius: 999px; border: var(--bw, 1px) solid currentColor; line-height: 18px; font-size: calc(11.5px * var(--fz, 1)); font-weight: 700; white-space: nowrap; overflow: hidden; }
+.pm-st { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; border-radius: 999px; border: var(--bw, 1px) solid currentColor; line-height: 16px; font-size: calc(10.5px * var(--fz, 1)); font-weight: 700; white-space: nowrap; overflow: hidden; }
 .pm-st > span { overflow: hidden; text-overflow: ellipsis; }
 .pm-st svg { flex: none; }
-.pt-list li.pm .pm-st small { font-weight: 400; color: inherit; font-size: calc(11px * var(--fz, 1)); }
+.pt-list li.pm .pm-st small { font-weight: 400; color: inherit; font-size: calc(10px * var(--fz, 1)); }
 .pm-st.down { color: var(--bad); } .pm-st.exp { color: var(--gold); } .pm-st.move { color: var(--mp); } .pm-st.fight { color: var(--warn); }
 .pm-st.here { color: var(--ok); } .pm-st.far { color: var(--muted); font-weight: 500; }
-.pm-head .pm-er { flex: none; width: 26px; height: 26px; }
+.pm-head .pm-er { flex: none; width: 24px; height: 24px; }
 .er-ring .er-n { position: relative; font-size: calc(9.5px * var(--fz, 1)); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-.pm-head .pm-btn { flex: none; min-height: 24px; height: 24px; padding: 0 7px; }
-.pm-head .pm-btn.rescue { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 700; padding: 0 9px; }
+.pm-head .pm-btn { flex: none; margin-left: auto; min-height: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; gap: 3px; font-size: calc(11px * var(--fz, 1)); }
+.pm-head .pm-btn.rescue { margin-left: 0; background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 700; padding: 0 7px; }
 .pm-bars { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 4px; }
 .pm-bars:not(:has(> :nth-child(3))) { grid-template-columns: 1.3fr 1fr; }
 .pm-b { display: flex; align-items: center; gap: 5px; min-width: 0; }
@@ -7101,15 +7101,15 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 @media (max-width: 640px) {
   .pt-list:has(> li.pm) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
   .pt-list li.pm { padding: 4px 6px 5px; gap: 4px; }
-  .pm-head { flex-wrap: wrap; gap: 3px 4px; row-gap: 4px; min-height: 0; }
+  .pm-head { gap: 3px; min-height: 22px; }
   .pm-name { font-size: calc(12.5px * var(--fz, 1)); }
-  .pt-list li.pm small.pm-job { font-size: calc(11px * var(--fz, 1)); }
-  .pt-list li.pm small.pm-job > span, .pm-head .pt-mt { display: none; }
-  .pm-head .pm-er { order: 1; margin-left: auto; width: 24px; height: 24px; }
-  .pm-br { display: block; order: 2; flex: 0 0 100%; height: 0; }
-  .pm-st { order: 3; margin-left: 0; padding: 0 6px; line-height: 20px; font-size: calc(11px * var(--fz, 1)); }
-  .pt-list li.pm .pm-st small { display: none; }
-  .pm-head .pm-btn { order: 4; margin-left: auto; height: 22px; min-height: 22px; }
+  .pt-list li.pm small.pm-job { font-size: calc(10.5px * var(--fz, 1)); }
+  .pt-list li.pm small.pm-job > span, .pm-head .pt-mt, .pm-head .fdot { display: none; }
+  .pm-head .pm-er { width: 22px; height: 22px; }
+  .pm-st { padding: 0 3px; line-height: 16px; }
+  .pm-st > span, .pt-list li.pm .pm-st small { display: none; }
+  .pm-head .pm-btn { height: 20px; min-height: 20px; padding: 0 4px; }
+  .pm-head .pm-btn.rescue { padding: 0 5px; }
   .pm-bars { gap: 3px; }
   .pm-b { gap: 4px; }
   .pm-t { height: 4px; }
