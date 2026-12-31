@@ -115,6 +115,17 @@ function fishLocal(name, d) {
   seed('world_fish_spot', { ...f, grounds, recent, ready_at: d.ready_at || f.ready_at });
   return true;
 }
+let fishPrev = null;
+const rodSig = inv => Object.keys(inv || {}).filter(id => Number(inv[id]) > 0 && catItem(id)?.equipment_traits?.life_slot === 'fishing').sort().join(',');
+function fishBaits(name, was) {
+  const f = store.snaps['world_fish_spotnull'], inv = store.character?.inventory || {};
+  if (!was || !f || !catalogMap() || !Array.isArray(f.grounds) || /equip|gear_set_apply|reset_identity/.test(name) || rodSig(was) !== rodSig(inv)) return false;
+  const known = new Set(f.grounds.flatMap(g => (g.baits || []).map(b => b.fish_id)));
+  if (Object.keys(inv).some(id => Number(inv[id]) > 0 && !(Number(was[id]) > 0) && !known.has(id) && catItem(id)?.sg === 'fish')) return false;
+  const grounds = f.grounds.map(g => ({ ...g, baits: (g.baits || []).map(b => ({ ...b, n: Number(inv[b.fish_id]) || 0 })).filter(b => b.n > 0) }));
+  seed('world_fish_spot', { ...f, grounds });
+  return true;
+}
 function giveIds(args) {
   if (!args || typeof args !== 'object') return null;
   const out = []; let seen = false;
@@ -136,7 +147,8 @@ on('changed', ({ name = '', data, field, args } = {}) => {
   if (field === false && !hit('invQuiet', name)) invalidate('world_field_snapshot');
   const sig = invSigOf(store.character), moved = sig !== invSig; invSig = sig;
   if (!hit('invQuiet', name) && (moved || hit('invAlways', name)) && Date.now() - invFreshAt > 1500) invalidate('world_inventory_snapshot');
-  if ((hit('fishSpot', name) || (store.snaps['world_fish_spotnull'] != null && hit('fishSpotNone', name))) && !fishLocal(name, data)) invalidate('world_fish_spot');
+  const fishInv = fishPrev; fishPrev = { ...(store.character?.inventory || {}) };
+  if (hit('fishSpot', name) ? !fishLocal(name, data) : store.snaps['world_fish_spotnull'] != null && hit('fishSpotNone', name) && !fishBaits(name, fishInv)) invalidate('world_fish_spot');
   if (hit('rest', name)) invalidate('world_rest_status');
   if (hit('idle', name)) invalidate('world_idle_activity_snapshot');
   if (hit('storage', name) && !(hit('storageIfUsed', name) && !Object.keys(data?.from_storage || {}).length)) invalidate('world_storage_snapshot');
