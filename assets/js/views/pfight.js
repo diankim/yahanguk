@@ -7,7 +7,6 @@ import { spearRing, spearInner, spearTitle, hudClear } from './fightui.js';
 import { mountMeter } from './meter.js';
 import { clearFightNotes } from '../settings.js';
 import { fightFx } from '../inkfx.js';
-import { helpLine } from '../tips.js';
 import { WELL, PF_ALLY } from '../rules.js';
 import { GAMEDATA } from '../gamedata.js';
 import { toolCard, handGroups, boundOf, boundLine, wellFx, roomHtml, monsterPic } from './wellroom.js';
@@ -157,7 +156,7 @@ function draw() {
       const m = byId[id], st = m.out ? 'out' : id === s.turn_id ? 'now' : i < curIdx ? 'done' : '';
       return `<li class="${st} ${id === c.owner_id ? 'me' : ''}">${esc(m.name)}</li>${id === s.target_id ? `<li class="foe ${s.mon_done ? 'done' : ''}">${icon('flame', 12)}요괴</li>` : ''}`; }).join('')}</ol>` : '';
   const turnHtml = fight ? `<div class="pf-turnbox"><div class="pf-turn ${s.my_turn ? 'mine' : ''}">${s.my_turn ? `${icon('sword', 15)}<b>내 차례입니다</b><span>행동을 고르면 바로 풀립니다</span>` : `${icon('hourglass', 15)}<b>${esc(cur?.name || '…')}의 차례</b><span>고르기를 기다리는 중</span>`}${s.turn_len && s.turn_ends ? `<i class="pf-tbar" data-tend="${esc(s.turn_ends)}" data-tlen="${s.turn_len}"><span class="pf-tb"><em style="width:${Math.min(100, Math.max(0, (new Date(s.turn_ends) - now()) / 1000) / s.turn_len * 100)}%"></em></span><small>${Math.ceil(Math.max(0, (new Date(s.turn_ends) - now()) / 1000))}초</small></i>` : ''}</div>${turnLine0}</div>` : '';
-  const moves = fight ? `<div class="foe-moves ${s.well?.gm ? 'with-gm' : ''}">${intentHtml(intent, tgt?.name || '', s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)')}${s.well ? gmHtml(s.well) : ''}</div>` : '';
+  const moves = fight ? `<div class="foe-moves ${s.well?.gm ? 'with-gm' : ''}">${intentHtml(intent, tgt?.name || '', s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)')}${s.well ? gmHtml(s.well) : ''}${s.well && pc && !ended() ? `<div class="wl-band wl-head">${wellHead(s.well)}</div>` : ''}</div>` : '';
   const pic = fight ? `<div class="pf-bosspic ${s.well?.boss || s.rank === 'guardian' ? 'big' : ''}"><div class="raid-hp pf-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: s.monster || '파수꾼', level: s.level, rank: s.rank, kindName: GAMEDATA.kinds?.[s.kind], type: myWeaponStyle(), job: c.job_key })}</b>${monsterPic(s.kind)}${s.well && (s.well.adds || []).length ? addsHtml(s.well, s.kind) : ''}</div>` : '';
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('users', 14)} 파티 토벌 · ${esc(head)}</p><h1>${foeTitle({ name: s.monster, level: s.level, rank: s.rank })}</h1></div>
       <div class="head-actions">${s.well?.gm?.kname ? chip(s.well.gm.kname, s.rank === 'guardian' ? 'bad' : 'warn') : ''}</div></div>
@@ -169,7 +168,7 @@ function draw() {
         ${fight && (pc || !playing) ? turnHtml : ''}
         ${fight ? '' : `<div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div>`}
         ${fight && pc ? moves : ''}
-        ${fight ? (pc ? `<div class="pf-stage">${pic}${s.well && !ended() ? wellBand(s.well) : ''}</div>` : `${pic}${moves}`) : ''}
+        ${fight ? (pc ? `<div class="pf-stage">${pic}</div>${s.well && !ended() ? `<div class="wl-band wl-tools">${wellTools(s.well)}</div>` : ''}` : `${pic}${moves}`) : ''}
         ${!pc && s.well && !ended() && !playing ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
       </div></section>
@@ -182,7 +181,7 @@ function draw() {
             sub: `${esc(jobName(m.job))}${m.id === s.target_id && fight ? ' · <b class="bad">노림받음</b>' : ''}` }); }).join('')}</ul>
         <div class="mem-detail" id="pf-memdetail" hidden></div>
         <div class="dm-host" id="pf-meter"></div>
-        ${helpLine(`빠른 사람(민첩 + 감각÷2)부터 차례로 움직입니다. 요괴는 라운드마다 이목이 높은 이를 더 자주 노리고, 그 사람의 차례 바로 뒤에 반격합니다(그 차례에 방어하면 막습니다). 30초 동안 고르지 않으면 방어로 넘어갑니다. 합류한 사람마다 요괴 체력이 늘고, 이기면 각자 전리품을 굴리고 경험치를 한 사람마다 10% 더 받습니다(세 명까지).`, '파티 토벌 안내')}</div></section>`)}
+</div></section>`)}
     </div>`;
   const det = memDetail();
   if (s.status !== 'gather') mountMeter($('#pf-meter', el), members.map(m => ({ ...m, me: m.id === c.owner_id })), 0, det);
@@ -259,14 +258,15 @@ function addsHtml(w, kind) {
   return `<div class="pf-adds l">${list.filter((x, i) => i % 2 === 0).map(one).join('')}</div><div class="pf-adds r">${list.filter((x, i) => i % 2 === 1).map(one).join('')}</div>`;
 }
 
-function wellBand(w) {
-  const cap = w.curse_cap || 3, cn = w.cursed || 0;
-  return `<div class="wl-band"><div class="wl-bhead">${icon('compass', 14)}<span>깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''}</span><span data-tip="우물 기운">${icon('spark', 12)}${w.aura}</span>${w.stance ? `<span data-tip="${esc(`${w.stance.name} · ${WELL.stanceFx(w.stance)}\n${WELL.stancePick}`)}">${icon('shield', 12)}${esc(w.stance.name)}</span>` : ''}<span class="${cn >= cap - 1 ? 'bad' : ''}" data-tip="${esc(`${WELL.curseCap}\n${WELL.curseClear}`)}">${icon('bolt', 12)}${esc(WELL.curseLine(cn, cap))}</span>${w.grow ? `<span class="bad" data-tip="${esc(WELL.grow)}">${icon('flame', 12)}${esc(WELL.growLine(w.grow))}</span>` : ''}<a href="#/well/${esc(w.run)}">우물 보기</a></div>
-    ${(w.mechs || []).length || (w.tangles || []).length ? `<div class="wr-chips static">${(w.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}</span>`).join('')}${(w.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`).join('')}</div>` : ''}
-    ${(w.due || []).map(d => `<p class="wl-due">${icon('bolt', 14)}<span>${esc(d.text)}</span></p>`).join('')}
-    ${boundOf(w.cur) ? boundLine(boundOf(w.cur)) : ''}<div class="wr-hand-row ${boundOf(w.cur) ? 'bound' : ''}">${handGroups(w.hand).map(({ t, n }) => toolCard(t, 'wlu', { n, off: t.used || !!boundOf(w.cur), tag: w.arm?.[t.k] ? '준비됨' : '' })).join('')}
-</div></div>`;
+function wellHead(w) {
+  const cap = w.curse_cap || 3, cn = w.cursed || 0, due = w.due || [];
+  return `<div class="wl-bhead">${icon('compass', 14)}<span>깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''}</span><span data-tip="우물 기운">${icon('spark', 12)}${w.aura}</span>${w.stance ? `<span data-tip="${esc(`${w.stance.name} · ${WELL.stanceFx(w.stance)}\n${WELL.stancePick}`)}">${icon('shield', 12)}${esc(w.stance.name)}</span>` : ''}<span class="${cn >= cap - 1 ? 'bad' : ''}" data-tip="${esc(`${WELL.curseCap}\n${WELL.curseClear}`)}">${icon('bolt', 12)}${esc(WELL.curseLine(cn, cap))}</span>${w.grow ? `<span class="bad" data-tip="${esc(WELL.grow)}">${icon('flame', 12)}${esc(WELL.growLine(w.grow))}</span>` : ''}<a href="#/well/${esc(w.run)}">우물 보기</a></div>
+    ${(w.mechs || []).length || (w.tangles || []).length || due.length ? `<div class="wr-chips static">${due.map(d => `<span class="wr-chip due" data-tip="${esc(d.text)}">${icon('bolt', 11)}${esc(d.text)}</span>`).join('')}${(w.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}</span>`).join('')}${(w.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`).join('')}</div>` : ''}`;
 }
+function wellTools(w) {
+  return `${boundOf(w.cur) ? boundLine(boundOf(w.cur)) : ''}<div class="wr-hand-row ${boundOf(w.cur) ? 'bound' : ''}">${handGroups(w.hand).map(({ t, n }) => toolCard(t, 'wlu', { n, off: t.used || !!boundOf(w.cur), tag: w.arm?.[t.k] ? '준비됨' : '' })).join('')}</div>`;
+}
+function wellBand(w) { return `<div class="wl-band">${wellHead(w)}${wellTools(w)}</div>`; }
 
 function gmHtml(w) {
   const g = w.gm;

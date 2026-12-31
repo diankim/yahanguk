@@ -7156,7 +7156,7 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 .hs-st-fold[open] > summary::before { transform: rotate(45deg); }
 .hs-st-fold > summary b { color: var(--text); font-weight: 700; }
 
-@media (min-width: 900px) { .raid-act .panel-body.hb > .pf-skdesc { display: none; } }
+.raid-act .panel-body.hb > .pf-skdesc { display: none; }
 @media (min-width: 900px) { .pf-wrap.playing .raid-boss .pf-turn { margin-top: 0; } .pf-wrap.playing .raid-boss .pf-order { justify-content: center; } }
 @media (min-width: 900px) { .pf-wrap .raid-boss .raid-hp.pf-hp { width: min(100%, 460px); align-self: center; margin: 0 auto 4px; } }
 .pf-wrap .raid-boss .raid-hp.pf-hp .bar-name { font-variant-numeric: tabular-nums; }
@@ -7182,3 +7182,4 @@ body.fight-free .raid-wrap.pf-wrap.playing .pf-stage { flex: none; align-self: f
   .raid-wrap.pf-wrap.playing .raid-boss .pf-turnbox > .pf-turn { flex: 1 1 300px; margin: 0; }
   .raid-wrap.pf-wrap.playing .raid-boss .pf-turnbox > .pf-order { margin: 0; flex: 0 1 auto; }
 }
+.wr-chip.due { border-color: var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface)); gap: 3px; font-weight: 600; }

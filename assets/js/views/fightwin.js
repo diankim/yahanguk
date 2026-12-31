@@ -17,6 +17,7 @@ const PANELS = [
   { k: 'bossfx', sel: () => W()?.querySelector('.raid-boss .raid-bfx'), sub: 1 },
   { k: 'out', sel: () => W()?.querySelector('.raid-act #raid-out'), sub: 1 },
   { k: 'turn', sel: () => W()?.querySelector('.raid-boss .pf-turnbox'), map: 0.4 },
+  { k: 'tools', sel: () => W()?.querySelector('.raid-boss .wl-tools'), dflt: 1 },
 
 ];
 const GHOST = { time: 1, out: 1, myfx: 1, bossfx: 1, turn: 1 };
@@ -93,7 +94,7 @@ function stageFit(el) {
 function placeMap() {
   const el = MAP_SEL(); if (!el) return;
   const q = st?.p?.map;
-  if (!q || !document.body.classList.contains('fight-free')) { el.style.translate = ''; el.style.zoom = ''; if (el.classList.contains('pf-stage')) { el.style.width = el.style.marginLeft = el.style.maxHeight = ''; el.classList.remove('pf-scroll'); stageFit(el); } el.style.removeProperty('--ring-w'); el.classList.remove('fw-map', 'fw-edit'); el.querySelector(':scope > .fw-bar')?.remove(); return; }
+  if (!q || !document.body.classList.contains('fight-free')) { el.style.translate = ''; el.style.zoom = ''; if (el.classList.contains('pf-stage')) { el.style.width = el.style.height = el.style.marginLeft = el.style.maxHeight = ''; el.classList.remove('pf-scroll'); stageFit(el); } el.style.removeProperty('--ring-w'); el.classList.remove('fw-map', 'fw-edit'); el.querySelector(':scope > .fw-bar')?.remove(); return; }
   el.classList.add('fw-map');
   if (!el.classList.contains('pf-stage')) { pfSide = false; document.body.classList.remove('pf-side'); }
   if (el.classList.contains('raid-ring')) {
@@ -103,28 +104,17 @@ function placeMap() {
   }
   let ty = Math.round((q.dy || 0) * innerHeight), tx = Math.round((q.dx || 0) * innerWidth), lp = 0, rp = innerWidth;
   if (el.classList.contains('pf-stage')) {
-    el.style.zoom = ''; el.style.translate = ''; el.style.maxHeight = ''; el.classList.remove('pf-scroll'); document.body.classList.remove('pf-side');
+    el.style.zoom = ''; el.style.translate = ''; el.style.maxHeight = ''; el.classList.remove('pf-scroll'); document.body.classList.remove('pf-side'); pfSide = false;
     const z = MAPZ[st.map] || 1, floor = mapFloor() || innerHeight, box = el.closest('.raid-boss')?.getBoundingClientRect();
     const side = k => PANELS.find(x => x.k === k)?.sel(), rr = k => { const e = side(k); return e?.classList.contains('fwin') ? e.getBoundingClientRect() : null; };
     lp = Math.max(box?.left || 0, ...['party', 'meter'].map(rr).filter(r => r && r.left < innerWidth / 2).map(r => r.right)) + 12;
     rp = Math.min(box?.right || innerWidth, ...['chat'].map(rr).filter(r => r && r.right > innerWidth / 2).map(r => r.left)) - 12;
-    const C = Math.max(320, rp - lp), bl = (box?.left || 0) + 14;
-    el.style.width = Math.round(Math.min(820, C)) + 'px'; el.style.marginLeft = Math.round(lp + (C - Math.min(820, C)) / 2 - bl) + 'px';
-    const h0 = el.getBoundingClientRect().height, autos = autoH(), base = (box?.top || 0) + 8;
-    pfSide = h0 > 0 && (floor - 8 - base - autos) / h0 < 0.8 && C > 560;
-    document.body.classList.toggle('pf-side', pfSide);
-    if (pfSide) { el.style.width = Math.round(C - Math.min(380, C * 0.45) - 10) + 'px'; el.style.marginLeft = Math.round(lp - bl) + 'px'; }
+    const top0 = el.getBoundingClientRect().top, room = floor - 8 - top0;
+    const side0 = Math.round(Math.max(200, Math.min(innerHeight * 0.55, innerWidth * 0.34, room) * z));
+    const bl = (box?.left || 0) + 14, C = Math.max(side0, rp - lp);
+    el.style.width = side0 + 'px'; el.style.height = side0 + 'px'; el.style.marginLeft = Math.round(lp + (C - side0) / 2 - bl) + 'px';
     const r = el.getBoundingClientRect();
-    const room = floor - r.top - 8, ring = Math.max(200, Math.min(innerHeight * 0.55, innerWidth * 0.34, room)) * z;
-    const k = Math.max(0.5, Math.min(z, pfSide ? room / Math.max(1, r.height) : Math.min(ring, room) / Math.max(1, r.height)));
-    const W0 = parseFloat(el.style.width), M0 = parseFloat(el.style.marginLeft || 0), cap = pfSide ? room : Math.min(ring, room);
-    let kk = k;
-    for (let i = 0; i < 4; i++) {
-      el.style.zoom = kk === 1 ? '' : String(+kk.toFixed(3)); el.style.width = Math.round(W0 / kk) + 'px'; el.style.marginLeft = Math.round(M0 / kk) + 'px';
-      const hh = el.getBoundingClientRect().height; if (hh <= cap + 2 || kk <= 0.5) break;
-      kk = Math.max(0.5, kk * cap / hh);
-    }
-    const h = el.getBoundingClientRect().height; ty = Math.max(-r.top + 4, Math.min(ty, floor - 8 - r.top - h));
+    ty = Math.max(-r.top + 4, Math.min(ty, floor - 8 - r.top - r.height));
     const r2 = el.getBoundingClientRect(); tx = Math.max(lp - r2.left, Math.min(tx, rp - r2.right));
   }
   el.style.translate = `${tx}px ${ty}px`;
@@ -156,6 +146,7 @@ function placeAll() {
     const el = pn.sel(); if (!el) continue;
     let p = st.p[pn.k];
     if (!p && pn.map) p = st.p[pn.k] = { auto: 1, s: 'm', bg: 0 };
+    if (!p && pn.dflt) p = st.p[pn.k] = { ...DEF().p[pn.k] };
     if (!p && pn.sub && editing && el.classList.contains('fw-ghost')) { const d = DEF().p[pn.k]; if (d) p = st.p[pn.k] = { ...d }; }
     if (!p && pn.sub && editing) { const r = el.getBoundingClientRect(); if (r.width) { const w = pn.k === 'out' ? Math.min(r.width, 520) : Math.max(r.width, 200); p = st.p[pn.k] = { x: Math.min(r.left, innerWidth - w - 8) / innerWidth, y: r.top / innerHeight, w, h: 0, s: 'm', bg: pn.k === 'out' ? 1 : 0 }; } }
     if (!p) { unplace(el); continue; }
@@ -331,7 +322,7 @@ const DEF = () => ({ on: 1, map: 'm', p: {
   vit: { x: 0.21, y: 0.78, w: 890, h: 0, s: 'm', bg: 0 }, bar: { x: 0.21, y: 0.815, w: 890, h: 0, s: 'm', bg: 0 },
   chat: { x: 0.78, y: 0.06, w: 340, h: Math.round(innerHeight * 0.92), s: 'm', bg: 1 }, map: { dx: 0, dy: 0 },
   myfx: { x: 0.21, y: 0.74, w: 300, h: 0, s: 'm', bg: 0 }, bossfx: { x: 0.63, y: 0.12, w: 220, h: 0, s: 'm', bg: 0 }, out: { x: 0.64, y: 0.62, w: 340, h: 0, s: 'm', bg: 1 },
-  turn: { auto: 1, s: 'm', bg: 0 },
+  turn: { auto: 1, s: 'm', bg: 0 }, tools: { x: 0.21, y: 0.655, w: 600, h: 0, s: 'm', bg: 0 },
 } });
 let doneCb = null;
 export function fightWinEdit(cb) { if (!st) start(); editing = true; doneCb = cb || null; saveNow(); onChange?.(); }
