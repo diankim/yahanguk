@@ -7343,3 +7343,9 @@ body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem li .
 .pm-b > em { flex: none; }
 .pm-bars { column-gap: 12px; }
 .bt-wrap .pc-vits { display: contents; }
+.to-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 640px; }
+.to-list > li { display: flex; align-items: center; gap: 4px; padding: 4px; border: var(--bw, 1px) solid var(--line); border-radius: var(--r-sm, 6px); background: var(--surface-2); }
+.to-list > li > span { flex: 1; min-width: 0; text-align: center; font-weight: 700; font-size: calc(13px * var(--fz, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.to-list > li > span b { margin-right: 4px; color: var(--muted); font-weight: 600; }
+.to-list > li > .btn { flex: none; min-height: 28px; height: 28px; width: 28px; padding: 0; justify-content: center; }
+@media (max-width: 640px) { .to-list { gap: 4px; } .to-list > li { flex-wrap: wrap; justify-content: space-between; } .to-list > li > span { flex-basis: 100%; order: -1; font-size: calc(12px * var(--fz, 1)); } .to-list > li > .btn { width: calc(50% - 2px); } }

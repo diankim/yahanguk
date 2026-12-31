@@ -119,6 +119,10 @@ function apply() {
   const gUsed = new Set(cells.filter(c => c.kind === 'gim').map(c => c.i));
   const extra = src.g.map((b, i) => i).filter(i => !gUsed.has(i) && i >= 4);
   for (let i = 0; i < N && extra.length; i++) if (cells[i].kind === 'empty' && !editing) cells[i] = { kind: 'gim', i: extra.shift(), spill: true };
+  if (o.fillSk && !editing && mobile()) {
+    const free = lay.map((t, i) => /^sk\d$/.test(t) && cells[i].kind === 'empty' ? i : -1).filter(i => i >= 0);
+    cells.forEach((c, i) => { if (free.length && c.kind === 'gim' && src.g[c.i]) { cells[free.shift()] = c; cells[i] = { kind: 'empty' }; } });
+  }
   let grid = panel.querySelector(':scope > .hb-grid');
   if (!grid) { grid = document.createElement('div'); grid.className = 'hb-grid'; panel.appendChild(grid); }
   grid.replaceChildren(...cells.map((c, i) => {

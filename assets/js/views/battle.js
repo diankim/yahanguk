@@ -237,6 +237,7 @@ const hbOpts = {
   inv: () => store.character?.inventory || {},
   items: () => trayList({}, Infinity).map(([k]) => k),
   useItem: id => send('item', id),
+  fillSk: true,
 };
 function drawPC(fresh = []) {
   const b = data.battle, c = store.character, w = data.weapon || { type: 'melee', name: '맨손' };
