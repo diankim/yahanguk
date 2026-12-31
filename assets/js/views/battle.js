@@ -5,7 +5,9 @@ import { fxBadge } from '../fxbadge.js';
 import { USABLE } from './item.js';
 import { baseOf, hqOf } from '../hq.js';
 import { GAMEDATA } from '../gamedata.js';
-import { spearRing, spearInner, spearTitle, itemTray, itemSectionsHtml } from './fightui.js';
+import { spearRing, spearInner, spearTitle, itemTray, itemSectionsHtml, fightCol, logBox, logRow, fitFight, unfitFight, hudClear, memberLi, vitHtml } from './fightui.js';
+import { mountHotbar, unmountHotbar } from '../hotbar.js';
+import { mountMeter } from './meter.js';
 import { inkFx, fixedOver } from '../inkfx.js';
 import { monsterPic } from './wellroom.js';
 import { sceneBg } from '../scenery.js';
@@ -58,13 +60,17 @@ export const petPow = p => Math.round(Number(p?.pow || 0) * 100);
 
 let host = null, data = null, onEnd = null, cdTimer = null, nextAt = 0;
 
-let callOpt = null;
+let callOpt = null, acc = null, pcOn = false;
+const PCW = () => window.matchMedia('(min-width: 900px)').matches;
+const accKey = b => `${b?.name || ''}|${b?.level || ''}|${b?.max_hp || ''}`;
+function pcOff() { if (!pcOn) return; pcOn = false; if (host) unmountHotbar(host); unfitFight(); hudClear(); document.body.classList.toggle('fight-wide', false); document.body.classList.toggle('hud-peek', false); }
 export function renderBattle(box, snap, done, opts) {
   host = box; data = snap; onEnd = done; callOpt = opts?.call ? opts : null;
+  if (!acc || acc.k !== accKey(snap.battle)) acc = { k: accKey(snap.battle), dmg: 0, taken: 0, heal: 0 };
   nextAt = Number(snap.battle?.turn || 0) === 0 ? 0 : Math.min(new Date(snap.battle?.next_action_at || 0).getTime(), Date.now() + GAP);
   draw();
 }
-export function stopBattle() { clearInterval(cdTimer); tray.close(); host = null; }
+export function stopBattle() { clearInterval(cdTimer); tray.close(); pcOff(); host = null; acc = null; }
 const tray = itemTray({ title: '싸움에서 쓸 물품', bodyId: 'bt-items-body', fill: fillItems });
 function fillItems(box) {
   const inv = store.character?.inventory || {};
@@ -83,6 +89,8 @@ window.addEventListener('yh-battle-item', e => {
 
 function draw(fresh = []) {
   if (!host || !data?.battle) return;
+  if (PCW()) return drawPC(fresh);
+  pcOff();
   const b = data.battle, c = store.character, w = data.weapon || { type: 'melee', name: '맨손' };
   const intent = b.gimmick ? [b.gimmick.name, b.gimmick.burst ? '모은 기운이 터지려 한다.' : b.gimmick.tell, b.gimmick.burst ? 3 : 2] : (INTENT[b.intent] || INTENT.strike);
   const skill = SKILL[c.job_key] || ['기술', ''];
@@ -162,13 +170,14 @@ async function send(action, item) {
     const c0 = store.character || {}, before = { hp: c0.health, mp: c0.mental, sp: c0.spiritual_power, er: c0.erosion };
     const r = await rpc('world_battle_action', item ? { p_action: action, p_item: item } : { p_action: action });
     nextAt = Date.now() + GAP;
+    if (acc) { acc.dmg += Number(r.damage) || 0; acc.taken += Number(r.taken) || 0; const hp = (r.me?.health ?? r.health) - before.hp; acc.heal += hp > 0 ? hp : Number(r.heal) || 0; }
     const c = store.character;
     if (c) c.health = r.health ?? c.health;
     sfx(r);
     weakNote(r.weak);
     const foe = data.battle?.name || r.result?.monster || '요괴';
     if (r.ended) {
-      data.battle = null;
+      data.battle = null; pcOff();
       const fresh = refreshCharacter().then(() => emit('changed', { name: 'world_battle_action', data: r }));
       hitFx(r, action, true, before);
       setTimeout(() => { if (action === 'sneak') toast(`기척을 숨겨 ${foe}의 눈을 피했습니다.`, 'ok'); else showEnd(r, foe); }, 650);
@@ -187,6 +196,7 @@ async function send(action, item) {
   } finally { busy = false; tickCooldown(); }
 }
 function refreshVitals() {
+  if (pcOn) { const c = store.character, box = $('.raid-act .raid-me .pc-vits', host); if (c && box) box.innerHTML = vitsPC(c); mountHotbar(host, hbOpts); tray.redraw(); return; }
   const c = store.character, box = $('.me-bars', host); if (!c || !box) return;
   box.innerHTML = `<div class="vital"><span>체력</span><b>${c.health}</b>${bar(c.health, 100, 'hp')}</div>
     <div class="vital"><span>정신</span><b>${c.mental}</b>${bar(c.mental, 100, 'mp')}</div>
@@ -212,7 +222,7 @@ function floats(r, foe, me) {
 }
 function pulse(sel, cls, ms) { const n = sel instanceof Element ? sel : $(sel, host); if (!n) return; n.classList.remove(cls); void n.offsetWidth; n.classList.add(cls); setTimeout(() => n.classList.remove(cls), ms); }
 function hitFx(r, action, ended, before = {}) {
-  const kind = (data.weapon?.type || 'melee'), sec = $('.battle', host);
+  const kind = (data.weapon?.type || 'melee'), sec = $('.battle, .bt-wrap', host);
   const foe = ended ? fixedOver($('#foe', host)) : $('#foe-float', host), mel = ended ? fixedOver($('#me', host)) : $('#me-float', host);
   const put = floats(r, foe, mel);
   if (r.damage) {
@@ -275,4 +285,67 @@ function showEnd(r, foe) {
   } else if (r.ended === 'fled') {
     fleeCard(true, r, x.monster || foe || '요괴');
   }
+}
+
+const vitsPC = c => `${vitHtml('체력', c.health, 'hp', c.health < 35)}${vitHtml(spOf()[0], c.spiritual_power, spOf()[1])}${vitHtml('정신', c.mental, 'mp')}`;
+const hbOpts = {
+  get job() { return store.character?.job_key; },
+  inv: () => store.character?.inventory || {},
+  items: () => trayList({}, Infinity).map(([k]) => k),
+  useItem: id => send('item', id),
+};
+function drawPC(fresh = []) {
+  const b = data.battle, c = store.character, w = data.weapon || { type: 'melee', name: '맨손' };
+  const intent = b.gimmick ? [b.gimmick.name, b.gimmick.burst ? '모은 기운이 터지려 한다.' : b.gimmick.tell, b.gimmick.burst ? 3 : 2] : (INTENT[b.intent] || INTENT.strike);
+  const skill = SKILL[c.job_key] || ['기술', ''];
+  if (c.job_key === 'tamer' && !b.pet) weakNote('pet');
+  const ready = Number(b.pfx?.skill_ready || 0), skillWait = Math.max(0, ready - (Number(b.turn || 0) + 1));
+  const medUsed = c.job_key === 'medic' && !!b.pfx?.med_used, skillCost = GAMEDATA.jobSkillCost?.[c.job_key] ?? 12;
+  const pf = b.pfx || {};
+  const myFx = [pf.pshield > 0 ? fxIc('bubble', 1, '보호막', `받는 피해를 ${pf.pshield}만큼 막아 줍니다`, pf.pshield) : '', pf.zin > 0 ? fxIc('knot', 1, '산가지 진', `받는 피해가 줄어듭니다(${pf.zin}턴 남음)`, pf.zin) : '', pf.bound ? fxIc('chain', 0, '붙잡힘', '요괴에게 붙잡혀 있습니다') : '',
+    ...(data.gear_warn || []).filter(g => g.slot === 'weapon' || g.slot === 'armor').map(g => fxIc('wrench', 0, `${g.slot === 'weapon' ? '무기' : '방어구'} ${g.dur > 0 ? '닳음' : '부서짐'}`, g.dur > 0 ? '내구도가 적어 성능이 떨어집니다' : '부서져 효과가 없습니다'))].join('');
+  const foeFx = Object.entries(b.fx || {}).filter(([k, v]) => v && FX[k]).map(([k]) => { const [ic, good, tip] = FX_IC[k] || ['spark', 0, '']; return fxIc(ic, good, FX[k], tip); }).join('');
+  const pct = Math.max(0, Math.min(100, (Number(b.hp) || 0) / (b.max_hp || 1) * 100));
+  const log = (b.log || []).slice(-30);
+  const atk = c.job_key === 'spearman' ? `<button class="btn primary act sp-atk" data-a="attack" data-pf="attack" title="${esc(`${w.name} · ${spearTitle(pf.chain)}`)}">${spearRing(pf.chain, spearInner(`${STYLE[w.type] || '근접'} 공격`, pf.chain))}<i class="cd"></i></button>`
+    : `<button class="btn primary act" data-a="attack" data-pf="attack" title="${esc(w.name)}">${icon('sword', 16)}<span>${STYLE[w.type] || '근접'} 공격</span><i class="cd"></i></button>`;
+  const me = { id: c.owner_id, name: c.character_name, job: c.job_key, level: c.level, hp: c.health };
+  pcOn = true; document.body.classList.toggle('fight-wide', true);
+  host.innerHTML = `<div class="raid-wrap pf-wrap bt-wrap playing">
+    ${fightCol('l', `<section class="panel raid-boss has-wellbg">${sceneBg()}<div class="panel-body">
+      <div class="pf-stage" id="foe"><div class="pf-turnbox pf-ttop"></div>
+        <div class="pf-bosspic ${b.rank === 'guardian' ? 'big' : ''}" id="bt-pic"><div class="raid-hp pf-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</i><div class="bt-fx">${foeFx}</div></div><b>${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: b.name, level: b.level, rank: b.rank, kindName: b.kind_name, type: w.type, job: c.job_key, infoId: 'mech-info' })}</b>${monsterPic(KIND_KEY[b.kind_name])}</div>
+        <div class="pf-turnbox pf-tbot"><div class="pf-turn mine">${icon('sword', 15)}<b>내 차례입니다</b><span>행동을 고르면 바로 풀립니다</span></div></div>
+        <div class="float-layer" id="foe-float"></div></div>
+      <div class="foe-moves">${intentHtml(intent)}</div>
+    </div></section>
+    <section class="panel raid-act my-turn"><div class="panel-body">
+      <div class="raid-me" id="me"><span class="pc-vits">${vitsPC(c)}</span><div class="raid-mine"><span class="rm-fx">${myFx}</span></div><div class="float-layer" id="me-float"></div></div>
+      ${c.job_key === 'tamer' ? `<p class="weapon-line pet-line small">${icon('heart', 14)} ${b.pet ? `${esc(b.pet.name)} · 힘 ${petPow(b.pet)}%` : '<span class="bad-text">데리고 다니는 동무가 없습니다</span>'}</p>` : ''}
+      <div class="raid-buttons pf-btns">${atk}
+        <button class="btn act" data-a="skill" data-pf="skill" ${medUsed || skillWait ? 'data-wait="' + (medUsed ? 99 : skillWait) + '"' : ''} title="${esc(`${skill[0]}: ${skill[1]}`)}">${icon('spark', 16)}<span>${esc(skill[0])}${medUsed ? ' (씀)' : skillWait ? ` (${skillWait}턴 뒤)` : ''}</span><i class="cd"></i></button>
+        <button class="btn act" data-a="guard" data-pf="guard">${icon('shield', 16)}<span>방어</span><i class="cd"></i></button>
+        <button class="btn act" data-a="item" id="pf-items" type="button">${icon('heart', 16)}<span>물품</span><i class="cd"></i></button>
+      </div>
+      <div class="raid-buttons pf-btns wl-sp">
+        <button class="btn act" data-a="flee" type="button" title="민첩이 높을수록 잘 달아납니다">${icon('back', 16)}<span>도주</span><i class="cd"></i></button>
+        ${b.sneak != null ? `<button class="btn act" data-sneak type="button" title="성공 ${b.sneak}% · 실패하면 요괴가 먼저 덤벼듭니다. 첫 차례에만 쓸 수 있습니다.">${icon('eye', 16)}<span>기척 숨기기 ${b.sneak}%</span><i class="cd"></i></button>` : ''}
+        ${callOpt ? `<button class="btn" id="act-call" type="button" title="같은 곳의 파티원에게 합류 알림(60초) · 합류한 사람마다 요괴 체력이 늘고, 이기면 경험치를 한 사람마다 10% 더 받습니다">${icon('users', 16)}<span>동료 부르기 ${callOpt.call}명</span></button>` : ''}
+      </div>
+      <p class="muted small pf-skdesc">${esc(skill[0])}: ${esc(skill[1])}${skillCost && !medUsed ? ` · ${c.job_key === 'bloodknight' ? '체력 15 · ' : ''}${spOf()[0]} ${skillCost}` : ''}</p>
+    </div></section>
+    ${logBox(`<h2>${icon('scroll', 16)} 전투 기록</h2>`, `<ol class="raid-log">${log.slice().reverse().map((l, i) => logRow(`no-time ${i < fresh.length ? 'new' : ''}`, esc(l))).join('') || '<li class="muted">아직 기록이 없습니다.</li>'}</ol>`)}`)}
+    ${fightCol('r', `<section class="panel raid-members"><header class="panel-head"><h2>${icon('users', 16)} 함께 선 이 1명</h2></header><div class="panel-body">
+      <ul class="raid-mem pf-mem">${memberLi(me, { me: true, turn: true, sub: esc(JOB[c.job_key] || '') })}</ul>
+      <div class="dm-host" id="bt-meter"></div></div></section>`)}
+  </div>`;
+  mountMeter($('#bt-meter', host), [{ ...me, me: true, dmg: acc?.dmg || 0, taken: acc?.taken || 0, heal: acc?.heal || 0, share: 100 }], 0);
+  $('#mech-info', host)?.addEventListener('click', () => openModal({ title: `갈래 · ${b.kind_name}`, body: `<p>${esc(b.kind_desc || '')}</p>
+    ${b.eff ? `<p class="small">상성: 근접 ×${b.eff.melee} · 원거리 ×${b.eff.ranged} · 술법 ×${b.eff.magic}${kindJobs(b.eff).length ? ` · ${esc(kindJobs(b.eff).map(j => JOB[j] || '').join('·'))} +20%` : ''}</p>` : '<p class="muted small">이 요괴를 한 번 쓰러뜨리면 일지 › 도감에 상성과 수법 대처법이 적힙니다.</p>'}` }));
+  $$('[data-a]', host).forEach(btn => btn.onclick = () => { const a = btn.dataset.a; if (a === 'item') { tray.open(); return; } send(a); });
+  const cb = $('#act-call', host); if (cb && callOpt?.onCall) cb.onclick = () => callOpt.onCall(cb);
+  $('[data-sneak]', host)?.addEventListener('click', () => send('sneak'));
+  mountHotbar(host, hbOpts);
+  fitFight(host);
+  clearInterval(cdTimer); cdTimer = setInterval(tickCooldown, 50); tickCooldown();
 }

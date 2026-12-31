@@ -7342,3 +7342,4 @@ body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem li .
 .pt-list li.pm.me { background: color-mix(in srgb, var(--accent) 7%, var(--surface-2)); }
 .pm-b > em { flex: none; }
 .pm-bars { column-gap: 12px; }
+.bt-wrap .pc-vits { display: contents; }
