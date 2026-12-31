@@ -5806,7 +5806,7 @@ p.fish-where .q-link { margin-right: 2px; font-size: inherit; }
 .hb-cell.hb-act.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .hb-cell.on { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
 .hb-cell:disabled, .hb-cell.off { opacity: .45; cursor: default; }
-.hb-cell.hb-gim { border-style: dashed; border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.hb-cell.hb-gim { border-style: solid; border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
 .hb-cell.hb-empty { cursor: default; border-style: dashed; background: transparent; }
 .hb-cell.hb-gslot small { color: color-mix(in srgb, var(--muted) 70%, transparent); }
 .hb-cell:not(.hb-empty):not(:disabled):not(.off):hover { border-color: var(--accent); }
@@ -7214,7 +7214,7 @@ body.fight-free .wl-band.wl-tools.fwin[style*="--tl-r: 1"] { --tl-c: 8; } body.f
   .raid-wrap.pf-wrap.playing .foe-moves .wl-gm-do b { font-size: calc(14px * var(--fz, 1)); }
   .raid-wrap.pf-wrap.playing .raid-act .pf-turn { padding-right: 44px; }
 }
-@media (max-width: 899px) { .raid-wrap.pf-wrap.playing .pf-bosspic .foe-name { display: none; } .raid-wrap.pf-wrap.playing .pf-bosspic .raid-hp .bar.boss { height: 18px; } }
+@media (max-width: 899px) and (orientation: portrait) { .raid-wrap.pf-wrap.playing .pf-bosspic .foe-name { display: none; } .raid-wrap.pf-wrap.playing .pf-bosspic .raid-hp .bar.boss { height: 18px; } }
 .fw-ghost.fw-g-tools.fwin.fwin { width: var(--fw-w, 520px) !important; max-width: none; flex-wrap: wrap; white-space: normal; } .fw-g-tools .fw-gtools { flex: 1 0 100%; } .fw-g-tools .fw-gtag { align-self: flex-start; } .fw-g-tools .fw-gtools i { height: 64px; font-size: 12px; }
 @media (max-width: 899px) {
   .raid-wrap.pf-wrap.playing .wl-band.wl-head { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 6px; border-width: 1px; }
@@ -7249,4 +7249,33 @@ body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-bosspic { margin-bloc
   .raid-wrap.playing .raid-act, .raid-wrap.playing .raid-act.my-turn { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: 0 !important; padding: 0 !important; }
   .raid-wrap.playing .raid-act > .panel-body { padding: 0 !important; background: transparent !important; }
   .raid-wrap.playing .raid-act .wl-band { border: 0; padding: 0; margin: 6px 0 0; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .raid-wrap.pf-wrap.playing .foe-moves:not(.with-gm) { flex: none !important; min-height: 0 !important; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .raid-wrap.pf-wrap.playing:has(> .fight-col) { grid-template-columns: minmax(150px, 172px) minmax(0, 1fr) clamp(250px, 37vw, 300px) !important; }
+  .raid-wrap.pf-wrap.playing .pf-turn { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; padding: 4px 8px; padding-right: 40px; }
+  .raid-wrap.pf-wrap.playing .pf-turn > span { display: none; }
+  .raid-wrap.pf-wrap.playing .pf-turn .pf-tbar { flex: 1; margin: 0; }
+  .raid-wrap.pf-wrap.playing .pf-order { display: none; }
+  .raid-wrap.pf-wrap.playing .raid-boss > .panel-body { display: flex !important; flex-direction: column; gap: 4px; min-height: 0; }
+  .raid-wrap.pf-wrap.playing .raid-boss .foe-moves { flex: none !important; height: auto !important; min-height: 0 !important; align-self: stretch; }
+  .raid-wrap.pf-wrap.playing .pf-bosspic { flex: none !important; }
+  .raid-wrap.pf-wrap.playing .pf-bosspic > svg { width: auto; height: clamp(56px, 20vh, 100px) !important; max-height: none !important; }
+  .raid-wrap.pf-wrap.playing .raid-boss .wl-band .wr-tool > small, .raid-wrap.pf-wrap.playing .raid-boss .wl-band .wr-tool > .wr-tq { display: none !important; }
+  .raid-wrap.pf-wrap.playing .raid-boss .wl-band .wr-hand-row > .wr-tool { flex: 1 1 0; width: auto !important; min-width: 0 !important; max-width: 92px; min-height: 0 !important; height: 42px; padding: 2px !important; gap: 0; display: grid; place-items: center; align-content: center; }
+  .raid-wrap.pf-wrap.playing .raid-boss .wl-band .wr-tool > b { font-size: calc(10.5px * var(--fz, 1)); line-height: 1.1; white-space: normal; word-break: keep-all; text-align: center; max-width: 100%; }
+  .raid-wrap.pf-wrap.playing .raid-boss .wl-band .wr-tool > svg { width: 18px; height: 18px; }
+  .raid-wrap.pf-wrap.playing .raid-boss .wl-band.wl-head { display: flex; flex-wrap: wrap !important; align-items: center; gap: 2px 6px; overflow: visible !important; }
+  .raid-wrap.pf-wrap.playing .raid-boss .wl-band.wl-head .wl-bhead, .raid-wrap.pf-wrap.playing .raid-boss .wl-band.wl-head .wr-chips.static { flex: none; flex-wrap: wrap !important; margin: 0; gap: 2px 4px; }
+  .raid-wrap.pf-wrap.playing .raid-boss .pf-bosspic > svg { height: clamp(44px, 13vh, 72px) !important; }
+  .raid-wrap.pf-wrap.playing .raid-boss .pf-bosspic .raid-hp .bar.boss { height: 18px; }
+  .raid-wrap.pf-wrap.playing .pf-bosspic .foe-name { font-size: calc(14px * var(--fz, 1)); }
+  .raid-wrap.pf-wrap.playing .raid-boss .wl-band:not(.wl-head) { margin: 0; padding: 0; border: 0; }
+  .raid-wrap.pf-wrap.playing .raid-boss .wl-band .wr-hand-row { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .raid-wrap.pf-wrap.playing .raid-boss .wl-band .wr-tool { width: 66px; min-width: 66px; padding: 3px 2px; font-size: calc(11px * var(--fz, 1)); }
+  .raid-wrap.pf-wrap.playing .raid-boss .wl-band .wr-tool .ico { width: 16px; height: 16px; }
+  .raid-wrap.pf-wrap.playing .raid-boss .wl-head { padding: 3px 6px; margin: 0; }
+  .raid-wrap.pf-wrap.playing .raid-boss .wl-head .wr-chip { font-size: calc(11px * var(--fz, 1)); padding: 0 6px; line-height: 18px; }
 }

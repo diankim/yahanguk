@@ -16,7 +16,9 @@ import { mountHotbar, unmountHotbar } from '../hotbar.js';
 import { fightWinEdit } from './fightwin.js';
 
 const PC = () => window.matchMedia('(min-width: 900px)').matches;
+const LS = () => window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
 window.matchMedia('(min-width: 900px)').addEventListener?.('change', () => { if (el && snap) draw(); });
+window.matchMedia('(orientation: landscape) and (max-height: 500px)').addEventListener?.('change', () => { if (el && snap) draw(); });
 let demo = null, demoOn = false;
 const PF_DEMO = '배치 예시 화면입니다. 행동은 보내지 않습니다.';
 function demoSnap() {
@@ -195,11 +197,11 @@ function draw() {
         ${fight && !pc && !playing ? turnHtml : ''}
         ${fight ? '' : `<div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div>`}
         ${fight && pc ? moves : ''}
-        ${fight && !pc && s.well && !ended() ? `<div class="wl-band wl-head">${wellHead(s.well)}</div>` : ''}${fight ? (pc ? `<div class="pf-stage">${turnHtml}${pic}</div>${s.well && !ended() ? `<div class="wl-band wl-tools">${wellTools(s.well)}</div>` : ''}` : `${pic}${moves}`) : ''}
+        ${fight && !pc && s.well && !ended() ? `<div class="wl-band wl-head">${wellHead(s.well)}</div>` : ''}${fight ? (pc ? `<div class="pf-stage">${turnHtml}${pic}</div>${s.well && !ended() ? `<div class="wl-band wl-tools">${wellTools(s.well)}</div>` : ''}` : `${pic}${moves}${LS() && s.well && !ended() && playing ? wellBand(s.well) : ''}`) : ''}
         ${!pc && s.well && !ended() && !playing ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
       </div></section>
-      ${playing ? actHtml(s, b, c, pc ? '' : turnHtml, !pc) : ''}
+      ${playing ? actHtml(s, b, c, pc ? '' : turnHtml, !pc && !LS()) : ''}
       ${logBox(`<h2>${icon('scroll', 16)} 전투 기록</h2>`, `<ol class="raid-log">${newestFirst(lg, top).map(l => logRow(`no-time${/^—/.test(l) ? ' k-round' : ''}${l.startsWith(`${c.character_name} · `) ? ' mine' : ''}`, esc(l))).join('') || '<li class="muted">아직 기록이 없습니다.</li>'}</ol>`)}`)}
       ${fightCol('r', `<section class="panel raid-members"><header class="panel-head"><h2>${icon('users', 16)} 함께 선 이 ${members.length}명</h2></header><div class="panel-body">
         <ul class="raid-mem pf-mem" id="pf-mem">${byRole(members, typeof me === 'object' ? me?.id : me).map(m => { const oi = order.indexOf(m.id);
