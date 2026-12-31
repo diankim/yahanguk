@@ -421,6 +421,18 @@ const ICONS = {
   lantern: 'M9 3h6M12 3v2M7 7a5 5 0 0110 0v8a5 5 0 01-10 0zM7 11h10M12 20v2',
   edge: 'M4 20L20 4M3 15l6 6M15 3l6 6',
   bowl: 'M3 11h18a9 7 0 01-18 0zM9 21h6M12 18v3M9 7c0-1.5 1-2 1-3.5M14 7c0-1.5 1-2 1-3.5',
+  fish: 'M3 12c3-5 9-6 13-3l5-3v12l-5-3c-4 3-10 2-13-3zM8 11h.01',
+  steps: 'M8 22c-2 0-3-1.5-3-4s1-5 3-5 3 2.5 3 5-1 4-3 4zM5.5 10.5h.01M8 9.5h.01M10.5 10.5h.01M16 15c-2 0-3-1.5-3-4s1-5 3-5 3 2.5 3 5-1 4-3 4zM13.5 3.5h.01M16 2.5h.01M18.5 3.5h.01',
+  book: 'M4 5a2 2 0 012-2h13v15H6a2 2 0 00-2 2zM4 20a2 2 0 002 1h13v-3M8 7h7M8 11h5',
+  poison: 'M9 3h6M10 3v5l-5 9a3 3 0 002.6 4.5h8.8A3 3 0 0019 17l-5-9V3M7.5 14h9M11 17h.01M14 18.5h.01',
+  drop: 'M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11zM9.5 15a2.5 2.5 0 002.5 2.5',
+  flame: 'M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-5 3-6 0 3 1 4 2 4 0-3-1-5 1-9z',
+  compass: 'M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',
+  battery: 'M3 8h15v8H3zM18 10.5h2.5v3H18M6 11v2',
+  wilt: 'M12 21v-8c0-4 3-6 6-6M18 7c0 2-1 4-3 4s-2-2-1-3 2-1 4-1zM8 21h8',
+  arm: 'M5 20c0-6 1-10 3-13l3 1-1 3c2-1 5-1 7 1s2 5 0 8zM8 12l2 1',
+  bone: 'M7.5 4.5a2 2 0 00-3 3 2 2 0 003 3l6 6a2 2 0 003 3 2 2 0 003-3 2 2 0 00-3-3l-6-6a2 2 0 00-3-3z',
 };
 export const ENV_ICON = { dawn: 'dawn', noon: 'sun', dusk: 'moon', night: 'moon', clear: 'sun', cloudy: 'cloud', rain: 'rain', drizzle: 'drizzle', fog: 'fog', wind: 'wind', snow: 'snow', bloodmist: 'mist' };
 export function icon(name, size = 18) {

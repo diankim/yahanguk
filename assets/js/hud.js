@@ -4,7 +4,7 @@ import { GAMEDATA } from './gamedata.js';
 import { load } from './views/common.js';
 import { playAlarm, armAlarm, setScene } from './sound.js';
 import { QS_DEFAULT, qsDesc, presetNow } from './views/character.js';
-import { expRoundOf, DOMAIN_FX, brokenName, NAMELESS, FIGHT_KINDS, onFightRoute, WHITE_NIGHT, TRADE, TOKEN_CAP, TOKEN_TIP, statusActs } from './rules.js';
+import { expRoundOf, DOMAIN_FX, brokenName, NAMELESS, FIGHT_KINDS, onFightRoute, WHITE_NIGHT, TRADE, TOKEN_CAP, TOKEN_TIP, statusActs, statusIcon, statusRank, statusLeftShort } from './rules.js';
 import { withHq, baseOf } from './hq.js';
 import { hit } from './changes.js';
 
@@ -292,9 +292,18 @@ function domainPin() {
 }
 function statusCard() {
   const yo = yohwaOf(state.hud?.statuses), list = yo.rest, yl = yohwaLine(yo);
-  return `<div class="statuses">${domainPin()}${yl ? `<a class="yohwa-pin ${yl.cls}" href="#/char/status">${icon(yo.seal ? 'shield' : 'mask', 14)}<span><b>${esc(yl.title)}</b><small>${esc(yo.seal ? '해독 끝까지' : yl.text)} <i data-timer="${new Date(yl.until).getTime()}" data-kind="status">${fmt.remain(new Date(yl.until) - Date.now())}</i></small></span></a>` : ''}<h3>상태 ${list.length}/10</h3>${list.length ? `<div class="st-chips">${list.map((s, i) => `<button class="st-chip ${s.polarity === 'positive' ? 'good' : 'bad'}" data-st="${i}">
-      <b>${esc(s.name)}${s.stacks > 1 ? `×${s.stacks}` : ''}</b><i data-timer="${new Date(s.expires_at).getTime()}" data-kind="status">${fmt.remain(new Date(s.expires_at) - Date.now())}</i></button>`).join('')}</div>`
+  return `<div class="statuses">${domainPin()}${yl ? `<a class="yohwa-pin ${yl.cls}" href="#/char/status">${icon(yo.seal ? 'shield' : 'mask', 14)}<span><b>${esc(yl.title)}</b><small>${esc(yo.seal ? '해독 끝까지' : yl.text)} <i data-timer="${new Date(yl.until).getTime()}" data-kind="status">${fmt.remain(new Date(yl.until) - Date.now())}</i></small></span></a>` : ''}<h3>상태 ${list.length}/10</h3>${list.length ? `<div class="st-icons">${list.map((s, i) => [s, i]).sort((a, b) => (a[0].polarity === 'positive') - (b[0].polarity === 'positive')).map(([s, i]) => stIcon(s, i)).join('')}</div>`
     : ''}</div>`;
+}
+function stTipBase(s) {
+  const good = s.polarity === 'positive', r = statusRank(s);
+  return [`${good ? '길한 상태' : '흉한 상태'} · ${s.name}${r ? ` ${r}단계` : ''}${s.stacks > 1 ? ` ${s.stacks}겹` : ''}`, ...effectText(s.effects, s.potency, statusActs(s.key))].join('\n');
+}
+function stTip(base, left, good) { return `${base}\n남은 시간 ${left > 0 ? fmt.remain(left) : '끝'}\n${good ? '누르면 자세히 · 효과 끄기' : '누르면 자세히 · 치료 방법'}`; }
+function stIcon(s, i) {
+  const t = new Date(s.expires_at).getTime(), left = t - Date.now(), good = s.polarity === 'positive', base = stTipBase(s);
+  return `<button class="st-ico ${good ? 'good' : 'bad'}${left < 60000 ? ' soon' : ''}" data-st="${i}" aria-label="${esc(s.name)}" data-tipbase="${esc(base)}" data-tip="${esc(stTip(base, left, good))}">
+    <span class="st-face">${icon(statusIcon(s), 16)}${s.stacks > 1 ? `<em class="st-n">${s.stacks}</em>` : ''}</span><i data-timer="${t}" data-kind="stshort">${statusLeftShort(left)}</i></button>`;
 }
 export const YOHWA_STAGES = ['', '요기 스밈', '요문 발현', '반요'];
 export const PINNED = new Set(['yohwa', 'yohwa_seal', 'yohwa_frenzy']);
@@ -350,6 +359,10 @@ function onTick() {
     if (kind === 'exp') el.textContent = left > 0 ? `${fmt.remain(left)} 남음` : '귀환 · 결과 확인 가능';
     if (kind === 'danger') el.textContent = left > 0 ? `목숨이 다하기까지 ${fmt.remain(left)}` : '시간이 다했습니다';
     if (kind === 'status') { el.textContent = left > 0 ? fmt.remain(left) : '끝'; if (left <= 0) statusDue = true; }
+    if (kind === 'stshort') {
+      el.textContent = statusLeftShort(left); if (left <= 0) statusDue = true;
+      const b = el.closest('.st-ico'); if (b) { b.classList.toggle('soon', left > 0 && left < 60000); b.dataset.tip = stTip(b.dataset.tipbase || '', left, b.classList.contains('good')); }
+    }
     if (kind === 'stamina') { el.textContent = left > 0 ? `${fmt.remain(left)} 뒤 +1` : ''; if (left <= 0) staminaDue = true; }
   });
   const c = store.character;

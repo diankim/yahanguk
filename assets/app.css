@@ -352,7 +352,7 @@ textarea { resize: none; }
 .money > .ship-berth:hover { background: var(--surface-3, var(--surface-2)); }
 .money b { grid-column: 1 / -1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(12.5px * var(--fz, 1)); }
 .vitals .statuses { grid-column: 1 / -1; display: grid; gap: 6px; padding-top: 8px; border-top: var(--bw) solid var(--line); }
-.vitals .statuses:not(:has(.st-chips, .yohwa-pin)) { display: flex; align-items: baseline; }
+.vitals .statuses:not(:has(.st-chips, .st-icons, .yohwa-pin)) { display: flex; align-items: baseline; }
 .now-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: var(--r-sm); background: var(--surface-2); }
 .now-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--bg); color: var(--gold); flex: none; }
 .now-text { display: grid; flex: 1; min-width: 0; gap: 2px; }
@@ -1161,6 +1161,20 @@ a.facility { text-decoration: none; }
 .vitals .st-chip.bad::before { background: var(--bad); } .vitals .st-chip.good::before { background: var(--ok); }
 .vitals .st-chip.bad b { color: color-mix(in srgb, var(--bad) 70%, var(--text)); }
 .vitals .st-chip i { font-weight: 500; }
+.st-icons { display: flex; flex-wrap: wrap; gap: 4px 3px; }
+.st-ico { display: grid; justify-items: center; gap: 1px; width: 32px; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; }
+.st-ico .st-face, .status-list .st-mark { position: relative; display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: var(--r-sm); border: 1.5px solid var(--line); background: var(--surface-2); }
+.st-ico.good .st-face, .status-list li.good .st-mark { border-color: var(--ok); color: color-mix(in srgb, var(--ok) 75%, var(--text)); }
+.st-ico.bad .st-face, .status-list li.bad .st-mark { border-color: var(--bad); color: color-mix(in srgb, var(--bad) 80%, var(--text)); background: color-mix(in srgb, var(--bad) 10%, var(--surface-2)); }
+.status-list .st-mark { background: var(--surface); }
+.status-list .st-open { flex: 1; min-width: 0; }
+.st-ico .st-n { position: absolute; right: -5px; top: -5px; min-width: 13px; height: 13px; padding: 0 2px; border-radius: 7px; background: var(--text); color: var(--bg); font-style: normal; font-size: 9.5px; font-weight: 700; line-height: 13px; text-align: center; }
+.st-ico > i { font-style: normal; font-size: calc(10px * var(--fz, 1)); line-height: 1.1; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st-ico.soon .st-face { animation: st-soon 1s steps(2, jump-none) infinite; }
+.st-ico.soon > i { color: var(--bad); }
+.st-ico:focus-visible .st-face { outline: 2px solid var(--accent); outline-offset: 1px; }
+@keyframes st-soon { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .st-ico.soon .st-face { animation: st-soon 1s steps(2, jump-none) infinite !important; } }
 .bar.st span { background: var(--gold); } .vital.st small { grid-column: 1 / -1; font-size: calc(11px * var(--fz, 1)); }
 .status-detail { display: grid; gap: 10px; } .fx-list { margin: 0; padding-left: 18px; } .status-detail.bad .fx-list { color: var(--bad); } .status-detail.good .fx-list { color: var(--ok); }
 .st-open { background: none; border: 0; padding: 0; color: inherit; text-align: left; display: grid; cursor: pointer; }
@@ -5002,7 +5016,7 @@ body.wn.wn-soft::after { opacity: .4; animation: none; }
   .hud-body { gap: 8px; }
   .hud-body .hud-card { padding: 10px; gap: 6px; }
   .hud-card.vitals .statuses { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding-top: 6px; }
-  .hud-card.vitals .statuses .st-chips { display: contents; }
+  .hud-card.vitals .statuses .st-chips, .hud-card.vitals .statuses .st-icons { display: contents; }
   .hud-card.vitals .statuses .yohwa-pin { flex: 1 1 100%; margin: 0; }
 }
 

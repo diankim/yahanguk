@@ -1026,6 +1026,36 @@ export const BUFF_KINDS = [
   ['search', BUFF_LINE_NAMES.search || '탐색', ['clue_bonus_pct', 'encounter_pct']],
   ['train', BUFF_LINE_NAMES.train || '수련', ['training_xp_pct']],
 ];
+export const STATUS_ICON = {
+  lines: { atk: 'sword', def: 'shield', rest: 'heart', gather: 'leaf', fish: 'fish', move: 'steps', craft: 'hammer', search: 'search', train: 'book' },
+  bad: { poisoned: 'poison', bleeding: 'drop', burned: 'flame', cold: 'snow', disoriented: 'compass', erosion_whisper: 'eye', exhausted: 'battery', fatigue: 'wilt', overtrained: 'arm', shaken: 'spiral', sprain: 'bone', stomach_upset: 'bowl', faded_name: 'scroll' },
+  extra: { agility_pct: 'def', evade_pct: 'def', health_per_action: 'rest' },
+  weight: { health_per_action: 10, mental_per_action: 10 },
+};
+export function statusLine(st) {
+  const l = FOOD_BUFF.lineOf(st?.key); if (l) return l;
+  let best = null, w = 0;
+  for (const [key, v] of Object.entries(st?.effects || {})) {
+    if (typeof v !== 'number') continue;
+    const g = BUFF_KINDS.find(x => x[2].includes(key))?.[0] || STATUS_ICON.extra[key]; if (!g) continue;
+    const m = Math.abs(v) * (STATUS_ICON.weight[key] || 1);
+    if (m > w) { w = m; best = g; }
+  }
+  return best;
+}
+export function statusIcon(st) {
+  if (st?.polarity !== 'positive' && STATUS_ICON.bad[st?.key]) return STATUS_ICON.bad[st.key];
+  return STATUS_ICON.lines[statusLine(st)] || 'spark';
+}
+export const statusRank = st => (GD.food?.status || []).find(t => t.key === st?.key)?.rank || 0;
+export function statusLeftShort(ms) {
+  if (ms <= 0) return '끝';
+  const m = Math.floor(ms / 60000);
+  if (m >= 1440) return `${Math.floor(m / 1440)}일`;
+  if (m >= 60) return `${Math.floor(m / 60)}시간`;
+  if (m >= 1) return `${m}분`;
+  return `${Math.ceil(ms / 1000)}초`;
+}
 
 export const FINAL_PACE = { title: '결전의 박자', text: '구중 봉주 결전은 이야기에서 처음 만나는 우두머리 싸움입니다. 서두르지 않고 수법을 하나씩 살피며 익힐 수 있도록, 시간이 아니라 행동 수에 맞춰 수법이 돌아갑니다. 여럿이 함께할 때는 한 사람이 빨리 누르면 수법도 그만큼 빨리 돌아오니, 처음 오신 분과 함께라면 서로 속도를 맞춰 주세요.' };
 export const LV_SYNC = {

@@ -567,7 +567,7 @@ world_quickslots(8칸, world_quickslots_get·set), 캐릭터 › 상태 맨 위(
 - 감소 상한: world_status_effect_total 받는 피해 −60%·침식 −75%·정신 손실 −75%·이동 −50%, world_combat_stats 받는 피해(칭호 포함)·world_travel_route(칭호 포함)도 같음. 행동마다 잃는 정신(world_event_char_apply)에도 정신 손실 감소를 곱함(최소 ×0.25, 「맑은 정신」 등 음수 상태는 침식 위험 +1을 상쇄).
 - 남의 능력치를 잴 때(world_raid_stats: 귀허·합동 토벌) JWT를 그 사람으로 바꿔 world_combat_stats를 부르고 되돌린다.
 - 효과 키(gen71/h_effects.sql) training_xp_pct(기술 경험에 곱함, 최소 ×0.5)·agility_pct(민첩에 곱함)는 world_status_self(uid, 키)로 상태 칸만 더한다. 새 효과 키를 만들면 쓰는 곳도 반드시 함께.
-- 상태판 상태이상은 작은 둥근 칩(.vitals .st-chip, 11px·높이 18px, 앞에 빨강/초록 점).
+- 상태판 상태는 아이콘 칸(hud.js stIcon .st-icons .st-ico — 28px 단색 선 그림, 길한 초록 테·흉한 빨강 테, 흉한 것 먼저, 아래 남은 시간 짧게 statusLeftShort, 겹은 오른쪽 위 숫자, 1분 아래 깜빡임, data-tip으로 이름·단계·효과·남은 시간, 누르면 openStatus), 캐릭터 › 상태 목록도 이름 앞에 같은 아이콘(.status-list .st-mark). 모양은 rules.js STATUS_ICON·statusIcon 한 곳: 흉한 상태는 상태마다(bad — 중독 poison·출혈 drop·화상 flame·한기 snow·방향 상실 compass·사념 침식 eye·탈진 battery·기력 저하 wilt·근육통 arm·심신 동요 spiral·근맥 손상 bone·소화 불량 bowl·바랜 이름 scroll), 길한 상태는 갈래마다(lines — 전투·공격 sword·전투·막기 shield·회복·버팀 heart·채집 leaf·낚시 fish·이동 steps·제작 hammer·탐색 search·수련 book), 갈래는 statusLine = 음식 기운이면 gamedata food.status line(FOOD_BUFF.lineOf), 아니면 effects 키를 BUFF_KINDS(+ extra)로 가려 가장 큰 효과의 갈래. 요화·봉인·영역 핀은 따로. 새 흉한 상태는 bad에, 새 효과 키는 BUFF_KINDS나 extra에 한 줄.
 
 ### 날씨와 시간대
 

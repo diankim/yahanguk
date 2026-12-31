@@ -8,7 +8,7 @@ import { SLOTS, USABLE, openItemInfo, weaponRank, openJobChange } from './item.j
 import { factionColor } from '../geo.js';
 import { loadBond, bindTokenRow } from '../bond.js';
 import { hit } from '../changes.js';
-import { idleGain, idleXp, IDLE_MINUTES, RESCUE, FACTION_PERK, CARE, SURVIVAL, WHITE_NIGHT, PROJECT, WEAPON_RANK, IDENTITY_NOTE, WELL } from '../rules.js';
+import { idleGain, idleXp, IDLE_MINUTES, RESCUE, FACTION_PERK, CARE, SURVIVAL, WHITE_NIGHT, PROJECT, WEAPON_RANK, IDENTITY_NOTE, WELL, statusIcon } from '../rules.js';
 const GROUND_NOTE = `본부에서 · ${SURVIVAL.ground} · ${SURVIVAL.groundEvery}분마다`;
 import { fqPops, fqPopHtml, bindFaction, FQ_PATCHED } from '../factionquest.js';
 import { showLetter } from '../lore.js';
@@ -254,7 +254,7 @@ async function status(body) {
       <div class="st-side">
         <h3 class="sub-h">상태 ${statuses.length}/10</h3>
         ${statuses.length ? `<ul class="status-list">${statuses.map((x, i) => `<li class="${x.polarity === 'positive' ? 'good' : 'bad'}">
-          <button class="st-open" data-st="${i}"><b>${esc(x.name)}${x.stacks > 1 ? ` ×${x.stacks}` : ''}</b><small>${esc(x.description || '')}</small></button>
+          <span class="st-mark" aria-hidden="true">${icon(statusIcon(x), 16)}</span><button class="st-open" data-st="${i}"><b>${esc(x.name)}${x.stacks > 1 ? ` ×${x.stacks}` : ''}</b><small>${esc(x.description || '')}</small></button>
           <span class="muted small" data-left="${new Date(x.expires_at).getTime()}">${fmt.remain(new Date(x.expires_at) - Date.now())}</span></li>`).join('')}</ul>
           <p class="muted small">상태를 누르면 자세한 효과와 치료 방법을 볼 수 있습니다.</p>` : `<p class="muted small">걸린 상태가 없습니다.</p>`}
       </div></div>`, { ico: 'heart', extra: `<a class="btn small ghost" href="#/bag/equip">장비 손질</a>` })}
