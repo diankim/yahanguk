@@ -198,7 +198,11 @@ def build(dsn):
         'ing', (select jsonb_agg(i.item_name order by i.tier, i.reference_price, i.item_id) from world_item_catalog i where i.item_id like 'fd\\_%' and i.base_item_id is null),
         'meats', (select jsonb_agg(i.item_name order by i.reference_price, i.item_id) from world_item_catalog i where i.item_id in (select jsonb_array_elements_text(r -> 'meats'))),
         'specials', (select jsonb_agg(jsonb_build_object('faction', h.key, 'hub', h.value, 'items', (select jsonb_agg(jsonb_build_object('name', i.item_name, 'lv', (select min(c.minimum_level) from world_crafting_recipes c where c.output_item = i.item_id), 'buff', (select s.status_name from world_status_catalog s where s.status_key = i.use_fx -> 'buffs' ->> 0)) order by i.item_id) from world_item_catalog i where i.item_id in (select jsonb_array_elements_text(r -> 'specials' -> h.key)))) order by h.key) from jsonb_each_text(r -> 'hubs') h),
-        'status', (select jsonb_agg(jsonb_build_object('name', s.status_name, 'min', s.duration_minutes, 'effects', s.effects) order by s.duration_minutes, s.status_key) from world_status_catalog s where s.status_key in (select jsonb_array_elements_text(r -> 'buffs'))))
+        'lines', r -> 'lines',
+        'status', (select jsonb_agg(jsonb_build_object('key', s.status_key, 'name', s.status_name, 'min', s.duration_minutes, 'effects', s.effects - 'party_only', 'party', s.effects ? 'party_only',
+            'line', r -> 'buff_line' -> s.status_key ->> 0, 'rank', (r -> 'buff_line' -> s.status_key ->> 1)::numeric,
+            'foods', (select jsonb_agg(i.item_name order by i.tier, i.item_id) from world_item_catalog i where i.base_item_id is null and i.use_fx -> 'buffs' ? s.status_key))
+          order by (r -> 'buff_line' -> s.status_key ->> 1)::numeric nulls last, s.status_key) from world_status_catalog s where s.status_key in (select jsonb_array_elements_text(r -> 'buffs'))))
         from (select world_food_rules() r) x""")
     d['bondEmote'] = q(dsn, "select world_bond_emote_rules() - 'weather'")
     d['garden'] = q(dsn, """select (r - 'crops' - 'fert' - 'expand' - 'scare') || jsonb_build_object(

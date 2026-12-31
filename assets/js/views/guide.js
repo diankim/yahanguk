@@ -6,7 +6,7 @@ import { MAJOR_FACTIONS } from './common.js';
 import { bindSearch } from './itempick.js';
 import { GAMEDATA as GD } from '../gamedata.js';
 import { kinTokenSvg } from '../kintoken.js';
-import { HFEAST, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE, WELL, DICE, HOUSE_MOVE, HOUSE_SPLIT, BEAST, ROOM_LIGHT_TEXT } from '../rules.js';
+import { HFEAST, BUFF_KINDS, NEOL, GEAR_POCKET, MASIL, YARD, VILLAGE, WELL, DICE, HOUSE_MOVE, HOUSE_SPLIT, BEAST, ROOM_LIGHT_TEXT } from '../rules.js';
 import { FOCUS, QUEST_CAP, WEAK_NAMES, SPAR_WATCH, REBOND, SURVIVAL, TOURNEY_WEEK, PARTY_EXP, AGILE, QUEST_XP, CARE, FACTION_CAP, FACTION_PERK, FACTION_DONATE, CONTRIB, SHADOW, COOP_RULE, RESCUE, GATHER_GAP, GWIRYEONG, DOMAIN_FX, GW_DAILY, BIJANG, MENTOR, QUEST_REPLAY, PROJECT, REGULAR, KIN, WEAPON_RANK, TRAVEL_FAMILIAR, PET_SKIN, TRADE, REALM_BOND, CABIN, EXP_MINUTES, IDLE_MINUTES, durList, IDLE_PCT, TOURNEY_TEAM, TOURNEY_STREAK, BOT, MERIT } from '../rules.js';
 const gwPct = b => `${+(b * GD.gwiryeong.rate_mul).toFixed(4)}%`;
 const mukFx = () => effectText(GD.domains?.mukjeok?.fx?.effects).join(' · ');
@@ -630,12 +630,13 @@ const S = [
     </ul>
     <h4>생선 요리</h4>
     <table class="guide-table"><tr><th>요리</th><th>효과</th></tr>
-      <tr><td>생선구이</td><td>체력 25 · 든든함</td></tr>
-      <tr><td>매운탕</td><td>체력 30 · 정신 10 · 속이 따뜻함</td></tr>
+      <tr><td>생선구이</td><td>체력 25</td></tr>
+      <tr><td>매운탕</td><td>체력 30 · 정신 10</td></tr>
       <tr><td>어죽</td><td>정신 15 · 탐색력 2</td></tr>
-      <tr><td>장어 보양탕</td><td>체력 45 · 기운 충천</td></tr>
-      <tr><td>잉어 고음</td><td>체력 60 · 정신 20 · 든든함 · 속이 따뜻함</td></tr>
-      <tr><td>용왕 참돔 회</td><td>체력 40 · 정신 10 · 바다의 복 · 기운 충천</td></tr></table>
+      <tr><td>장어 보양탕</td><td>체력 45</td></tr>
+      <tr><td>잉어 고음</td><td>체력 60 · 정신 20</td></tr>
+      <tr><td>용왕 참돔 회</td><td>체력 40 · 정신 10</td></tr></table>
+    <ul><li>요리마다 주는 기운은 아래 「음식 기운」 표에 있습니다.</li></ul>
     <h4>바다 요리</h4>
     <ul>
       <li>우럭 매운탕 Lv5 · 광어회 Lv9 · 대구탕 Lv11 · 삼치구이 Lv15 · 삭힌 홍어 Lv15 · 방어회 Lv18 · 다금바리 찜 Lv20 · 해룡 어보찜 Lv24 · 청새치 별빛구이 Lv25</li>
@@ -651,9 +652,9 @@ const S = [
     </ul>
     <h4>생선 없이 만드는 음식</h4>
     <table class="guide-table"><tr><th>음식</th><th>효과</th><th>재료</th></tr>
-      <tr><td>야령초 나물밥 Lv1</td><td>체력 20 · 든든함</td><td>야령초 2 · 노정 건량 1</td></tr>
-      <tr><td>월광 이끼죽 Lv12</td><td>체력 35 · 정신 10 · 속이 따뜻함</td><td>월광 이끼 · 농축 약초액 · 노정 건량</td></tr>
-      <tr><td>영맥 약선탕 Lv24</td><td>체력 50 · 정신 10 · 기운 충천</td><td>영맥 수피 · 약제 바탕 · 빙정염</td></tr></table>
+      <tr><td>야령초 나물밥 Lv1</td><td>체력 20</td><td>야령초 2 · 노정 건량 1</td></tr>
+      <tr><td>월광 이끼죽 Lv12</td><td>체력 35 · 정신 10</td><td>월광 이끼 · 농축 약초액 · 노정 건량</td></tr>
+      <tr><td>영맥 약선탕 Lv24</td><td>체력 50 · 정신 10</td><td>영맥 수피 · 약제 바탕 · 빙정염</td></tr></table>
     <ul><li>모두 한 번에 3개씩, 어디서나 만듭니다.</li></ul>
     <h4>식재료와 고기</h4>
     <ul>
@@ -665,18 +666,14 @@ const S = [
     <h4>세력·권역 특선 음식</h4>
     <table class="guide-table"><tr><th>세력·권역</th><th>거점</th><th>특선 음식</th><th>기운</th></tr>${(FOOD.specials || []).slice().sort((x, y) => (MAJOR_FACTIONS[x.faction] ? 0 : 1) - (MAJOR_FACTIONS[y.faction] ? 0 : 1)).map(f => `<tr><td>${esc(MAJOR_FACTIONS[f.faction]?.name || REALM_BOND.realmName(f.faction) || GD.domains?.[f.faction]?.name || f.hub)}</td><td>${esc(f.hub)}</td><td>${(f.items || []).map(i => `${esc(i.name)} Lv${i.lv}`).join(' · ')}</td><td>${esc(f.items?.[0]?.buff || '')}</td></tr>`).join('')}</table>
     <ul><li>거점 상점이 늘 팝니다(사람마다 품목별 하루 ${FOOD.cap}개). 제작법으로도 만들 수 있고, 그 거점에서 만들면 품질이 오릅니다. 건넛누리는 그 권역 안전지대 상점이 팝니다.</li></ul>
-    <h4>새 음식 기운</h4>
-    <table class="guide-table"><tr><th>기운</th><th>효과</th><th>지속</th></tr>${(FOOD.status || []).map(t => `<tr><td>${esc(t.name)}</td><td>${esc(effectText(t.effects).join(' · '))}</td><td>${t.min >= 60 ? `${Math.floor(t.min / 60)}시간${t.min % 60 ? ` ${t.min % 60}분` : ''}` : `${t.min}분`}</td></tr>`).join('')}</table>
     <h4>음식 기운</h4>
-    <table class="guide-table"><tr><th>기운</th><th>효과</th></tr>
-      <tr><td>든든함</td><td>채집량 +6% · 회복량 +5%</td></tr>
-      <tr><td>속이 따뜻함</td><td>침식 위험 −10% · 받는 피해 −5%</td></tr>
-      <tr><td>기운 충천</td><td>주는 피해 +8% · 이동 시간 −5%</td></tr>
-      <tr><td>바다의 복</td><td>희귀품 +6% · 희귀 어종 +10%</td></tr></table>
     <ul>
-      <li>같은 기운이 남아 있을 때 다시 먹으면 남은 시간에 더해지고, 두 번 몫까지 쌓입니다. 등잔빛·비약 같은 물품 기운도 같습니다.</li>
-      <li>우수품 요리는 기운이 20% 더 오래갑니다.</li>
-    </ul>`],
+      <li>음식 하나는 기운 하나를 줍니다. 기운은 한 갈래(${esc(BUFF_KINDS.map(k => k[1]).join(' · '))})에 속하고, 그 갈래 효과를 둘까지 줍니다.</li>
+      <li>음식 기운은 모두 1시간입니다. 같은 기운이 남아 있을 때 다시 먹으면 남은 시간에 더해지고, 두 번 몫까지 쌓입니다. 등잔빛·비약 같은 물품 기운도 쌓이는 방식은 같습니다.</li>
+      <li>같은 갈래의 음식 기운은 하나만 걸립니다. 같거나 더 높은 단계 음식을 먹으면 새 기운으로 바뀌고, 더 센 기운이 걸려 있으면 낮은 단계 음식은 그 기운이 끝날 때까지 먹을 수 없습니다. 갈래가 다르면 함께 걸립니다(전투·공격과 전투·막기도 따로입니다).</li>
+      <li>우수품 요리는 기운이 20% 더 오래갑니다. 요리 기술과 칭호로 늘어난 지속도 두 번 몫까지 쌓입니다.</li>
+    </ul>
+    <table class="guide-table"><tr><th>갈래</th><th>기운</th><th>효과</th><th>음식</th></tr>${BUFF_KINDS.flatMap(([k, n]) => (FOOD.status || []).filter(t => t.line === k).map(t => `<tr><td>${esc(n)}</td><td>${esc(t.name)}</td><td>${esc(effectText(t.effects).join(' · '))}${t.party ? ' <small class="muted">(같은 지역에 파티원이 있을 때)</small>' : ''}</td><td>${esc((t.foods || []).join(' · '))}</td></tr>`)).join('')}</table>`],
   ['craft', '제작', `
     <ul>
       <li>재료가 있으면 <b>어디서나</b> 만들 수 있습니다.

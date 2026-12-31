@@ -1009,12 +1009,22 @@ export const GEAR_POCKET = {
   setTip: ns => `장비 세트 ${ns.join('·')}번에 들어 있습니다`,
 };
 export const MAT_KINDS = [['all', '전체'], ['fish', '어류'], ['food', '식재료'], ['gather', '채집'], ['loot', '전리품'], ['quest', '퀘스트'], ['etc', '기타']];
+const BUFF_LINE_NAMES = GD.food?.lines || {};
+export const FOOD_BUFF = {
+  again: '같은 기운이 남아 있으면 그 시간에 더해집니다(두 번 몫까지)',
+  line: n => `${n} 갈래 음식 기운은 하나만 걸립니다. 같거나 더 높은 단계로는 바뀌고, 더 센 기운이 걸려 있으면 먹을 수 없습니다`,
+  lineOf: key => (GD.food?.status || []).find(t => t.key === key)?.line || null,
+};
 export const BUFF_KINDS = [
-  ['fight', '전투', ['combat_damage_pct', 'incoming_damage_pct', 'crit_pct', 'evade_pct', 'melee_damage_pct', 'ranged_damage_pct', 'magic_damage_pct', 'defense', 'flee_pct']],
-  ['find', '발견', ['gather_qty_pct', 'rare_loot_pct', 'clue_bonus_pct', 'fish_bite_pct', 'fish_rare_pct', 'fish_size_pct', 'encounter_pct', 'mz_next']],
-  ['hold', '버팀', ['mental_loss_pct', 'erosion_pct', 'mental_per_action']],
-  ['move', '이동', ['travel_time_pct']],
-  ['heal', '회복', ['healing_pct']],
+  ['atk', BUFF_LINE_NAMES.atk || '전투·공격', ['combat_damage_pct', 'crit_pct', 'melee_damage_pct', 'ranged_damage_pct', 'magic_damage_pct']],
+  ['def', BUFF_LINE_NAMES.def || '전투·막기', ['incoming_damage_pct', 'evasion_pct', 'defense', 'flee_pct']],
+  ['rest', BUFF_LINE_NAMES.rest || '회복·버팀', ['healing_pct', 'mental_loss_pct', 'erosion_pct', 'mental_per_action']],
+  ['gather', BUFF_LINE_NAMES.gather || '채집', ['gather_qty_pct', 'rare_loot_pct', 'mz_next']],
+  ['fish', BUFF_LINE_NAMES.fish || '낚시', ['fish_bite_pct', 'fish_rare_pct', 'fish_size_pct']],
+  ['move', BUFF_LINE_NAMES.move || '이동', ['travel_time_pct']],
+  ['craft', BUFF_LINE_NAMES.craft || '제작', ['craft_quality', 'action_quality_pct']],
+  ['search', BUFF_LINE_NAMES.search || '탐색', ['clue_bonus_pct', 'encounter_pct']],
+  ['train', BUFF_LINE_NAMES.train || '수련', ['training_xp_pct']],
 ];
 
 export const FINAL_PACE = { title: '결전의 박자', text: '구중 봉주 결전은 이야기에서 처음 만나는 우두머리 싸움입니다. 서두르지 않고 수법을 하나씩 살피며 익힐 수 있도록, 시간이 아니라 행동 수에 맞춰 수법이 돌아갑니다. 여럿이 함께할 때는 한 사람이 빨리 누르면 수법도 그만큼 빨리 돌아오니, 처음 오신 분과 함께라면 서로 속도를 맞춰 주세요.' };
