@@ -7340,5 +7340,5 @@ body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem.pf-m
 body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem li .mem-pick > .mem-top b { -webkit-text-stroke-color: var(--bg); }
 .pm-st.me { color: var(--accent); }
 .pt-list li.pm.me { background: color-mix(in srgb, var(--accent) 7%, var(--surface-2)); }
-.pm-b > em { flex: none; min-width: 5em; }
-@media (max-width: 640px) { .pm-b > em { min-width: 1.9em; } }
+.pm-b > em { flex: none; min-width: calc(2em + 3ch + 3px); }
+@media (max-width: 640px) { .pm-b > em { min-width: 3ch; } }
