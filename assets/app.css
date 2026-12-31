@@ -7082,7 +7082,8 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 .pp-ctl button { width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text); border: var(--bw, 1px) solid var(--line); cursor: pointer; }
 .pp-ctl button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .pp-ctl button:disabled { opacity: .35; cursor: default; }
-.pt-list:has(> li.pm) { gap: 6px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.pt-list:has(> li.pm) { gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pt-list > li.pm:only-child { grid-column: 1 / -1; }
 .pt-list li.pm { display: grid; gap: 5px; align-items: stretch; padding: 5px 8px 6px; border: var(--bw, 1px) solid var(--line); border-left: 3px solid var(--jb, var(--line)); border-radius: var(--r-sm, 6px); background: var(--surface-2); font-size: calc(12px * var(--fz, 1)); }
 .pt-list li.pm.near { border-color: color-mix(in srgb, var(--jb, var(--accent)) 40%, var(--line)); border-left-color: var(--jb, var(--accent)); }
 .pt-list li.pm.far { background: transparent; border-style: dashed dashed dashed solid; }
