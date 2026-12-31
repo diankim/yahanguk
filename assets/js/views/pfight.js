@@ -197,7 +197,7 @@ function draw() {
         ${fight && !pc && !playing ? turnHtml : ''}
         ${fight ? '' : `<div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div>`}
         ${fight && pc ? moves : ''}
-        ${fight && !pc && s.well && !ended() ? `<div class="wl-band wl-head">${wellHead(s.well)}</div>` : ''}${fight ? (pc ? `<div class="pf-stage">${turnHtml}${pic}</div>${s.well && !ended() ? `<div class="wl-band wl-tools">${wellTools(s.well)}</div>` : ''}` : `${pic}${moves}${LS() && s.well && !ended() && playing ? wellBand(s.well) : ''}`) : ''}
+        ${fight && !pc && s.well && !ended() ? `<div class="wl-band wl-head">${wellHead(s.well)}</div>` : ''}${fight ? (pc ? `<div class="pf-stage">${turnHtml}${pic}</div>${s.well && !ended() ? `<div class="wl-band wl-tools">${wellTools(s.well)}</div>` : ''}` : `${pic}${moves}`) : ''}
         ${!pc && s.well && !ended() && !playing ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
       </div></section>
@@ -210,6 +210,7 @@ function draw() {
             sub: `${esc(jobName(m.job))}${m.id === s.target_id && fight ? ' · <b class="bad">노림받음</b>' : ''}` }); }).join('')}</ul>
         <div class="mem-detail" id="pf-memdetail" hidden></div>
         <div class="dm-host" id="pf-meter"></div>
+${LS() && s.well && playing && !ended() ? `<div class="pf-ls-tools">${wellBand(s.well)}</div>` : ''}
 </div></section>`)}
     </div>`;
   const det = memDetail();

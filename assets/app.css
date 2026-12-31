@@ -7279,3 +7279,16 @@ body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-bosspic { margin-bloc
   .raid-wrap.pf-wrap.playing .raid-boss .wl-head { padding: 3px 6px; margin: 0; }
   .raid-wrap.pf-wrap.playing .raid-boss .wl-head .wr-chip { font-size: calc(11px * var(--fz, 1)); padding: 0 6px; line-height: 18px; }
 }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .raid-wrap.pf-wrap.playing #pf-mem { grid-template-rows: none !important; grid-auto-rows: min-content; align-content: start; gap: 4px !important; height: auto !important; }
+  .raid-wrap.pf-wrap.playing #pf-mem > li { align-self: start; height: auto !important; min-height: 0 !important; background: transparent; }
+  .raid-wrap.pf-wrap.playing .raid-members .pf-ls-tools { margin: 6px 0 0; padding: 0; border: 0; background: transparent; }
+  .raid-wrap.pf-wrap.playing .pf-ls-tools .wl-band { margin: 0; padding: 0; border: 0; }
+  .raid-wrap.pf-wrap.playing .pf-ls-tools .wr-hand-row { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .raid-wrap.pf-wrap.playing .pf-ls-tools .wr-tool { width: auto !important; min-width: 0 !important; min-height: 0 !important; height: 44px; padding: 2px !important; display: grid; place-items: center; align-content: center; gap: 0; }
+  .raid-wrap.pf-wrap.playing .pf-ls-tools .wr-tool > small, .raid-wrap.pf-wrap.playing .pf-ls-tools .wr-tool > .wr-tq { display: none !important; }
+  .raid-wrap.pf-wrap.playing .pf-ls-tools .wr-tool > b { font-size: calc(10.5px * var(--fz, 1)); line-height: 1.1; white-space: normal; word-break: keep-all; text-align: center; }
+  .raid-wrap.pf-wrap.playing .pf-ls-tools .wr-tool > svg { width: 18px; height: 18px; }
+  .raid-wrap.pf-wrap.playing .raid-boss > .panel-body { justify-content: space-evenly; }
+  .raid-wrap.pf-wrap.playing .raid-boss .pf-bosspic > svg { height: clamp(48px, 17vh, 84px) !important; }
+}
