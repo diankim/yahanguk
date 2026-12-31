@@ -7292,3 +7292,9 @@ body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-bosspic { margin-bloc
   .raid-wrap.pf-wrap.playing .raid-boss > .panel-body { justify-content: space-evenly; }
   .raid-wrap.pf-wrap.playing .raid-boss .pf-bosspic > svg { height: clamp(48px, 17vh, 84px) !important; }
 }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .raid-wrap.pf-wrap.playing > .fight-col-l > .raid-boss > .panel-body { grid-row: 1 / -1 !important; grid-column: 2 !important; align-self: stretch !important; justify-content: space-evenly !important; min-height: 0; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .raid-wrap.pf-wrap.playing > .fight-col-l > .raid-boss > .panel-body:not(:has(.wl-head)) { justify-content: center !important; gap: 22px !important; }
+}
