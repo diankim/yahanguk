@@ -1,7 +1,7 @@
 import { pickRows, pickerHtml, bindPicker, openItemPick, bindSearch, holdRepeat } from './itempick.js';
 import { SKILL_LINE_NAME, deathAt as deathTime, xpGot, rarTag, midBattle, gmBadge, ask, store, on, act, rpc, nameOf, JOBS, FACTIONS, esc, icon, bar, guard, $, $$, fmt, empty, segmented, bindSegmented, effectText, openModal, closeModal, toast, LEVEL_CAP, spOf, RAID_ON, scrollAfterModal, useItemAct, GRADES, JOB_LINE, COMBAT_LINES, userScrolledSince } from '../core.js';
 import { load, invalidate, panel, chip, loading, errorBox, MAJOR_FACTIONS, itemsText, safeZones, currentRegion, foldOpen } from './common.js';
-import { openStatus, yohwaOf, yohwaLine, yohwaDowned } from '../hud.js';
+import { openStatus, yohwaOf, yohwaLine, yohwaDowned, stIcon, stIconTick } from '../hud.js';
 import { focusRegion } from './map.js';
 import { paintTitleDot, markTitlesSeen, dotSeen, setFactionDot } from '../titledot.js';
 import { SLOTS, USABLE, openItemInfo, weaponRank, openJobChange } from './item.js';
@@ -253,10 +253,8 @@ async function status(body) {
       </div>
       <div class="st-side">
         <h3 class="sub-h">상태 ${statuses.length}/10</h3>
-        ${statuses.length ? `<ul class="status-list">${statuses.map((x, i) => `<li class="${x.polarity === 'positive' ? 'good' : 'bad'}">
-          <span class="st-mark" aria-hidden="true">${icon(statusIcon(x), 16)}</span><button class="st-open" data-st="${i}"><b>${esc(x.name)}${x.stacks > 1 ? ` ×${x.stacks}` : ''}</b><small>${esc(x.description || '')}</small></button>
-          <span class="muted small" data-left="${new Date(x.expires_at).getTime()}">${fmt.remain(new Date(x.expires_at) - Date.now())}</span></li>`).join('')}</ul>
-          <p class="muted small">상태를 누르면 자세한 효과와 치료 방법을 볼 수 있습니다.</p>` : `<p class="muted small">걸린 상태가 없습니다.</p>`}
+        ${statuses.length ? `<div class="st-icons st-page">${statuses.map((x, i) => [x, i]).sort((a, b) => (a[0].polarity === 'positive') - (b[0].polarity === 'positive')).map(([x, i]) => stIcon(x, i)).join('')}</div>
+          <p class="muted small">아이콘에 마우스를 올리면(휴대폰은 길게 누르면) 효과가 뜹니다. 누르면 효과 끄기·치료 창이 열립니다.</p>` : `<p class="muted small">걸린 상태가 없습니다.</p>`}
       </div></div>`, { ico: 'heart', extra: `<a class="btn small ghost" href="#/bag/equip">장비 손질</a>` })}
     ${pouchHtml(hud, invItems)}`;
   $$('[data-surv]', body).forEach(b => b.onclick = () => guard(b, () => act('world_survival_action', { p_action: b.dataset.surv })));
@@ -280,6 +278,7 @@ async function status(body) {
   const t = statusTick = setInterval(() => {
     if (!body.isConnected) return clearInterval(t);
     $$('[data-left]', body).forEach(x => x.textContent = fmt.remain(Number(x.dataset.left) - Date.now()));
+    $$('[data-kind="stshort"]', body).forEach(x => stIconTick(x, Number(x.dataset.timer) - Date.now()));
     const d = $('#death-left', body); if (d && deathAt) d.textContent = `목숨이 다하기까지 ${fmt.remain(deathAt - Date.now())}`;
     const g = $('#ground-note', body), gr = Number(g?.dataset.ready || 0);
     if (g && gr) { if (gr > Date.now()) g.textContent = `${fmt.remain(gr - Date.now())} 뒤 다시`; else { g.dataset.ready = ''; g.textContent = GROUND_NOTE; if (atHq && !(mn0 >= 100 && er0 <= 0) && !downed) g.closest('button').disabled = false; } }

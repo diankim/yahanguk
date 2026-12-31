@@ -1167,6 +1167,8 @@ a.facility { text-decoration: none; }
 .st-ico.good .st-face, .status-list li.good .st-mark { border-color: var(--ok); color: color-mix(in srgb, var(--ok) 75%, var(--text)); }
 .st-ico.bad .st-face, .status-list li.bad .st-mark { border-color: var(--bad); color: color-mix(in srgb, var(--bad) 80%, var(--text)); background: color-mix(in srgb, var(--bad) 10%, var(--surface-2)); }
 .status-list .st-mark { background: var(--surface); }
+.st-icons.st-page { gap: 8px 6px; margin: 4px 0 8px; }
+.st-icons.st-page .st-ico { width: 40px; } .st-icons.st-page .st-face { width: 34px; height: 34px; }
 .status-list .st-open { flex: 1; min-width: 0; }
 .st-ico .st-n { position: absolute; right: -5px; top: -5px; min-width: 13px; height: 13px; padding: 0 2px; border-radius: 7px; background: var(--text); color: var(--bg); font-style: normal; font-size: 9.5px; font-weight: 700; line-height: 13px; text-align: center; }
 .st-ico > i { font-style: normal; font-size: calc(10px * var(--fz, 1)); line-height: 1.1; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
