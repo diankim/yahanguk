@@ -3759,6 +3759,7 @@ b.dried { color: #c98a2b; }
 .craft-filt .cf-foot { grid-template-columns: 1fr auto; align-items: center; }
 .craft-filt .cf-foot .craft-sort { margin-left: 0; }
 @media (max-width: 640px) { .craft-filt .cf-row { grid-template-columns: 1fr; gap: 2px; } .craft-filt .cf-h { padding-top: 0; } .craft-filt .cf-foot { grid-template-columns: 1fr; } }
+.craft-filt details.cf-fold { display: block; } .craft-filt details.cf-fold > summary { display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; padding: 3px 0; } .craft-filt details.cf-fold > summary::-webkit-details-marker { display: none; } .craft-filt details.cf-fold > summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(-45deg); margin: 0 3px 0 1px; transition: transform .15s; } .craft-filt details.cf-fold[open] > summary::before { transform: rotate(45deg); } .craft-filt details.cf-fold > summary .cf-h { padding-top: 0; color: var(--text); } .craft-filt details.cf-fold > .cf-tags { margin: 2px 0 6px 14px; }
 
 /* 제작 횟수: 예전 제작 단추 자리에 [초기화] − n + [전부], 제작 단추는 카드 오른쪽 아래.
    PC·휴대폰 모두 한 줄에 나란히 — 횟수 단추들은 작게, 제작 단추는 가장 크게(높이 36px) 오른쪽 끝에, 남는 폭은 가운데 여백 */

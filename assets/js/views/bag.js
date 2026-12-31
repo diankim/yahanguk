@@ -135,6 +135,8 @@ function gearFx(it, kind) {
 let craftFiltOpen = (() => { try { return localStorage.getItem('yh-craft-filt') === '1'; } catch { return false; } })();
 const KIND_GROUPS = [['장비', ['weapon', 'armor', 'hat', 'shoes', 'norigae', 'amulet', 'mask']], ['생활 도구', ['tool', 'explore', 'fishing', 'craft']], ['그 밖', ['consumable', 'material', 'furniture', 'outfit', 'quest', 'etc']]];
 const kindPass = (kind, it) => { if (!craftKinds.size && !craftFurn.size) return true; if (kind === 'furniture' && craftFurn.size) return craftFurn.has(furnKindOf(it?.equipment_traits)); return craftKinds.has(kind); };
+let cfOpen = (() => { try { return new Set(JSON.parse(localStorage.getItem('yh-cf-open') || '[]')); } catch { return new Set(); } })();
+const cfRow = (key, title, tags, sel) => `<details class="cf-row cf-fold" data-cf="${esc(key)}" ${cfOpen.has(key) || sel ? 'open' : ''}><summary><span class="cf-h">${esc(title)}</span>${sel ? `<i class="cf-on">${sel}</i>` : ''}</summary><div class="cf-tags">${tags}</div></details>`;
 const CRAFT_SORTS = [['can', '가능한 것 먼저'], ['lv', '제작 레벨 낮은순'], ['lvd', '제작 레벨 높은순']];
 function craftFilterBox(inv, kindCount, jobCount, furnCount) {
   const tog = (attr, k, on, label, n, cls = '') => `<label class="tg ${cls}"><input type="checkbox" ${attr}="${k}" ${on ? 'checked' : ''}><span>${esc(label)}${n != null ? ` <small>${n}</small>` : ''}</span></label>`;
@@ -147,10 +149,10 @@ function craftFilterBox(inv, kindCount, jobCount, furnCount) {
   return `<details class="craft-filt" ${craftFiltOpen ? 'open' : ''}>
     <summary>${icon('filter', 14)}<b>거르기·정렬</b>${on ? `<i class="cf-on">${on}</i>` : ''}<span class="cf-sum">${esc(sumF)} · ${esc(sumK)}${esc(sumJ)} · ${esc(sumS)}</span></summary>
     <div class="cf-body">
-      <div class="cf-row"><span class="cf-h">분야</span><div class="cf-tags">${FIELDS.map(f => tog('data-field', f, craftFields.has(f), nameOf(f), fieldN(f), inv.crafting_profession === f ? 'mine' : '')).join('')}</div></div>
-      ${KIND_GROUPS.map(([g, ks]) => { const list = ks.filter(k => kindCount[k]); return list.length ? `<div class="cf-row"><span class="cf-h">${esc(g)}</span><div class="cf-tags">${list.map(k => tog('data-kind', k, craftKinds.has(k), KIND_LABEL[k], kindCount[k])).join('')}</div></div>` : ''; }).join('')}
-      ${FURN_KINDS.some(([k]) => furnCount[k]) ? `<div class="cf-row"><span class="cf-h">가구 종류</span><div class="cf-tags">${FURN_KINDS.slice(1).filter(([k]) => furnCount[k]).map(([k, n]) => tog('data-cfurn', k, craftFurn.has(k), n, furnCount[k])).join('')}</div></div>` : ''}
-      <div class="cf-row"><span class="cf-h">직업 장비</span><div class="cf-tags">${JOB_ORDER.filter(j => jobCount[j]).map(j => tog('data-cjob', j, craftJobs.has(j), nameOf(j), jobCount[j], store.character?.job_key === j ? 'mine' : '')).join('')}</div></div>
+      ${cfRow('field', '분야', FIELDS.map(f => tog('data-field', f, craftFields.has(f), nameOf(f), fieldN(f), inv.crafting_profession === f ? 'mine' : '')).join(''), craftFields.size)}
+      ${KIND_GROUPS.map(([g, ks]) => { const list = ks.filter(k => kindCount[k]); return list.length ? cfRow(`k:${g}`, g, list.map(k => tog('data-kind', k, craftKinds.has(k), KIND_LABEL[k], kindCount[k])).join(''), list.filter(k => craftKinds.has(k)).length) : ''; }).join('')}
+      ${FURN_KINDS.some(([k]) => furnCount[k]) ? cfRow('furn', '가구 종류', FURN_KINDS.slice(1).filter(([k]) => furnCount[k]).map(([k, n]) => tog('data-cfurn', k, craftFurn.has(k), n, furnCount[k])).join(''), craftFurn.size) : ''}
+      ${cfRow('job', '직업 장비', JOB_ORDER.filter(j => jobCount[j]).map(j => tog('data-cjob', j, craftJobs.has(j), nameOf(j), jobCount[j], store.character?.job_key === j ? 'mine' : '')).join(''), craftJobs.size)}
       <div class="cf-row cf-foot"><label class="craft-sort"><span class="muted small">정렬</span><select id="craft-sort">${CRAFT_SORTS.map(([k, t]) => `<option value="${k}" ${craftSort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
         ${on ? '<button class="btn small ghost" id="craft-filt-clear">거르기 모두 풀기</button>' : ''}</div>
       <p class="muted small">내 제작 분야(${esc(nameOf(inv.crafting_profession || 'smithing'))}, 초록)의 제작법은 품질 +12입니다. 품질 85 이상이면 「우수품」이 나옵니다(30단계 추가 기술이 있으면 80). 분야는 캐릭터 › 성장 › 생활 전문화에서 정합니다.</p>
@@ -439,6 +441,7 @@ async function craft(body, inv, stg) {
   $$('[data-field]', body).forEach(b => b.onchange = () => { b.checked ? craftFields.add(b.dataset.field) : craftFields.delete(b.dataset.field); redraw(`[data-field="${b.dataset.field}"]`); });
   $$('[data-kind]', body).forEach(b => b.onchange = () => { b.checked ? craftKinds.add(b.dataset.kind) : craftKinds.delete(b.dataset.kind); redraw(`[data-kind="${b.dataset.kind}"]`); });
   $$('[data-cjob]', body).forEach(b => b.onchange = () => { b.checked ? craftJobs.add(b.dataset.cjob) : craftJobs.delete(b.dataset.cjob); redraw(`[data-cjob="${b.dataset.cjob}"]`); });
+  $$('details.cf-fold', body).forEach(d => d.addEventListener('toggle', () => { d.open ? cfOpen.add(d.dataset.cf) : cfOpen.delete(d.dataset.cf); try { localStorage.setItem('yh-cf-open', JSON.stringify([...cfOpen])); } catch {} }));
   $$('[data-cfurn]', body).forEach(b => b.onchange = () => { b.checked ? craftFurn.add(b.dataset.cfurn) : craftFurn.delete(b.dataset.cfurn); redraw(`[data-cfurn="${b.dataset.cfurn}"]`); });
   $('#craft-filt-clear', body)?.addEventListener('click', () => { craftFields.clear(); craftKinds.clear(); craftJobs.clear(); craftFurn.clear(); redraw('.craft-filt'); });
   $('.craft-filt', body)?.addEventListener('toggle', e => { craftFiltOpen = e.target.open; try { localStorage.setItem('yh-craft-filt', craftFiltOpen ? '1' : '0'); } catch {} });

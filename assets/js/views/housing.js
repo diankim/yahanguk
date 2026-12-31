@@ -847,7 +847,7 @@ function askDiscard(id, have) {
 }
 async function openStore() {
   const kindOf = id => storeKindOf(traitsOf(id));
-  const fkOf = id => { const t = traitsOf(id); if (t?.kind) return furnKindOf(t); const f = FUR[id.slice(3)]; return furnKindOf(f ? { kind: f.layer === 'rug' ? 'rug' : 'floor', yard: f.yard } : t); };
+  const fkOf = id => { const t = traitsOf(id); if (t?.kind) return furnKindOf(t); const f = FUR[id.slice(3)]; return furnKindOf(f ? { kind: f.layer === 'rug' ? 'rug' : 'floor', yard: f.yard, cat: f.cat, pet: f.pet } : t); };
   const shown = id => (storeKind === 'all' || storeKind === kindOf(id)) && (storeFk === 'all' || storeFk === fkOf(id));
   const th = id => `<div class="hs-fth" data-th="${esc(id)}"></div>`;
   const storeLi = (id, n) => `<li data-fid="${esc(id)}" data-k="${kindOf(id)}" data-fk="${fkOf(id)}" ${shown(id) ? '' : 'hidden'}>${th(id)}<p><b>${esc(furName(id))}</b> <small class="muted"><span data-fn>×${n}</span> · ${GRADE[gradeOf(id)]}</small></p><span>${/^hf_fd\d+$/.test(id) ? '' : `<button class="btn small" data-here="곳간 정리" data-st="take:${id}">꺼내기</button>`}<button class="btn small danger" data-here="곳간 정리" data-st="discard:${id}">버리기</button></span></li>`;
