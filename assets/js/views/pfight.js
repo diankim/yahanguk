@@ -8,7 +8,7 @@ import { mountMeter } from './meter.js';
 import { clearFightNotes } from '../settings.js';
 import { fightFx } from '../inkfx.js';
 import { helpLine } from '../tips.js';
-import { WELL } from '../rules.js';
+import { WELL, PF_ALLY } from '../rules.js';
 import { GAMEDATA } from '../gamedata.js';
 import { toolCard, handGroups, boundOf, boundLine, wellFx, roomHtml, monsterPic } from './wellroom.js';
 import { bgroup, bclear } from '../rtb.js';
@@ -115,9 +115,17 @@ function memDetail() {
     state: stateOf(m) || '', nums: [['정신', m.mental], ['영력·기력', m.sp], ['속도', m.spd ?? '-'], ...fightNums(m)] }),
     () => { sel = null; selPaint(); });
 }
+function allyTarget() {
+  const s = snap, c = store.character || {};
+  if (!s?.ally || s.status !== 'fight' || !s.me || s.me.out) return null;
+  const m = (s.members || []).find(x => x.id === sel);
+  return m && !m.out && m.health > 0 ? m : (s.members || []).find(x => x.id === c.owner_id) || null;
+}
 function selPaint() {
   if (!el) return;
-  $$('[data-pick]', el).forEach(b => b.closest('li')?.classList.toggle('sel', b.dataset.pick === sel));
+  const t = allyTarget();
+  $$('[data-pick]', el).forEach(b => { const li = b.closest('li'); if (!li) return; li.classList.toggle('sel', b.dataset.pick === sel); li.classList.toggle('pick', !!t && b.dataset.pick === t.id); });
+  const lb = $('#pf-tgt', el); if (lb && t) lb.textContent = t.id === store.character?.owner_id ? '나' : t.name;
   memDetail();
 }
 
@@ -134,6 +142,7 @@ function draw() {
   const members = s.members || [], byId = Object.fromEntries(members.map(m => [m.id, m]));
   const tgt = byId[s.target_id], cur = byId[s.turn_id];
   const fight = s.status === 'fight', playing = fight && me && !me.out;
+  const ally = allyTarget();
   document.body.classList.toggle('fight-wide', !!playing); if (!playing) document.body.classList.remove('hud-peek');
   const top = mobileLog(), restoreLog = keepLogScroll(el, top);
   const head = s.status === 'gather' ? '동료를 기다리는 중' : fight ? `${s.round}라운드` : s.status === 'won' ? '쓰러뜨림' : s.status === 'cancelled' ? '혼자 싸우기로' : '싸움이 끝남';
@@ -161,7 +170,7 @@ function draw() {
       ${logBox(`<h2>${icon('scroll', 16)} 전투 기록</h2>`, `<ol class="raid-log">${newestFirst(lg, top).map(l => logRow(`no-time${/^—/.test(l) ? ' k-round' : ''}${l.startsWith(`${c.character_name} · `) ? ' mine' : ''}`, esc(l))).join('') || '<li class="muted">아직 기록이 없습니다.</li>'}</ol>`)}`)}
       ${fightCol('r', `<section class="panel raid-members"><header class="panel-head"><h2>${icon('users', 16)} 함께 선 이 ${members.length}명</h2></header><div class="panel-body">
         <ul class="raid-mem pf-mem" id="pf-mem">${byRole(members, typeof me === 'object' ? me?.id : me).map(m => { const oi = order.indexOf(m.id);
-          return memberLi({ ...m, hp: m.health }, { me: m.id === c.owner_id, turn: m.id === s.turn_id, tgt: m.id === s.target_id && fight, sel: m.id === sel, out: !!m.out,
+          return memberLi({ ...m, hp: m.health }, { cls: ally && m.id === ally.id ? 'pick' : '', me: m.id === c.owner_id, turn: m.id === s.turn_id, tgt: m.id === s.target_id && fight, sel: m.id === sel, out: !!m.out,
             pre: oi >= 0 && fight ? `<i class="pf-no">${oi + 1}</i>` : '', tag: s.well ? wellFx(s.well.mates?.[m.id], s.well.floor) : '', state: stateOf(m), title: `${m.name} · ${jobName(m.job)}${m.spd != null ? ` · 속도 ${m.spd}` : ''}`,
             sub: `${esc(jobName(m.job))}${m.id === s.target_id && fight ? ' · <b class="bad">노림받음</b>' : ''}` }); }).join('')}</ul>
         <div class="mem-detail" id="pf-memdetail" hidden></div>
@@ -177,7 +186,7 @@ function draw() {
 
 function actHtml(s, b, c, turnHtml = '') {
   const a = s.me?.action, on = k => a === k ? 'on' : '';
-  const skill = SKILL[c.job_key] || ['기술', ''];
+  const skill = SKILL[c.job_key] || ['기술', ''], ally = allyTarget();
   const ready = Number(b.pfx?.skill_ready || 0), wait = Math.max(0, ready - (Number(b.turn || 0) + 1));
   const medUsed = c.job_key === 'medic' && !!b.pfx?.med_used;
   const off = s.my_turn ? '' : 'disabled';
@@ -186,7 +195,7 @@ function actHtml(s, b, c, turnHtml = '') {
     <div class="raid-buttons pf-btns">
       ${c.job_key === 'spearman' ? `<button class="btn primary sp-atk ${on('attack')}" data-pf="attack" ${off} title="${esc(spearTitle(b.pfx?.chain))}">${spearRing(b.pfx?.chain, spearInner('공격', b.pfx?.chain))}</button>`
         : `<button class="btn primary ${on('attack')}" data-pf="attack" ${off}>${icon('sword', 16)}<span>공격</span></button>`}
-      <button class="btn ${on('skill')}" data-pf="skill" ${medUsed || wait || off ? 'disabled' : ''}>${icon('spark', 16)}<span>${esc(skill[0])}${medUsed ? ' (씀)' : wait ? ` (${wait}차례 뒤)` : ''}</span></button>
+      <button class="btn ${on('skill')}" data-pf="skill" ${medUsed || wait || off ? 'disabled' : ''}${ally ? ` data-tip="${esc(PF_ALLY.tip)}"` : ''}>${icon('spark', 16)}<span>${esc(skill[0])}${medUsed ? ' (씀)' : wait ? ` (${wait}차례 뒤)` : ''}${ally ? `<small class="pf-tgt">${esc(PF_ALLY.pick)}: <b id="pf-tgt">${esc(ally.id === c.owner_id ? '나' : ally.name)}</b></small>` : ''}</span></button>
       <button class="btn ${on('guard')}" data-pf="guard" ${off}>${icon('shield', 16)}<span>방어</span></button>
       <button class="btn ${on('item')}" id="pf-items" type="button" ${off}>${icon('heart', 16)}<span>물품</span></button>
       <button class="btn ghost ${on('flee')}" data-pf="flee" ${off}${s.well ? ` title="${esc(WELL.fleeTip)}"` : ''}>${icon('back', 16)}<span>${s.well ? '나가기' : '달아나기'}</span></button>
@@ -275,7 +284,7 @@ function bind() {
   });
   const b = $('#pf-begin', el); if (b) b.onclick = () => run(b, () => rpc('world_pfight_begin', { p_fight: fid }));
   const j = $('#pf-join', el); if (j) j.onclick = () => run(j, async () => { const { staminaRetry } = await import('./item.js'); await staminaRetry(() => rpc('world_pfight_join', { p_fight: fid })); return rpc('world_pfight_snapshot', { p_fight: fid }); });
-  $$('[data-pf]', el).forEach(x => x.onclick = () => run(x, () => rpc('world_pfight_act', { p_fight: fid, p_action: x.dataset.pf, p_item: null })));
+  $$('[data-pf]', el).forEach(x => x.onclick = () => run(x, () => rpc('world_pfight_act', { p_fight: fid, p_action: x.dataset.pf, p_item: null, p_target: x.dataset.pf === 'skill' ? allyTarget()?.id || null : null })));
   const ib = $('#pf-items', el); if (ib) ib.onclick = tray.open;
   $$('[data-pick]', el).forEach(x => x.onclick = () => { const id = x.dataset.pick; sel = sel === id ? null : id; selPaint(); });
 }
