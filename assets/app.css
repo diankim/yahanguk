@@ -7132,7 +7132,7 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
   .pm-b { gap: 4px; }
   .pm-t { height: 4px; }
   .pm-b > em > i { display: none; }
-  .pt-list li.pm:only-child small.pm-job > span, .pt-list li.pm:only-child .pm-head .fdot { display: inline; }
+  .pt-list li.pm:only-child small.pm-job > span { display: inline; }
   .pt-list li.pm:only-child .pm-st { padding: 0 5px; font-size: calc(10px * var(--fz, 1)); }
   .pt-list li.pm:only-child .pm-st > span, .pt-list li.pm:only-child .pm-st small { display: inline; font-size: calc(10px * var(--fz, 1)); }
   .pt-list li.pm:only-child .pm-b > em > i { display: inline; font-size: calc(10px * var(--fz, 1)); }
