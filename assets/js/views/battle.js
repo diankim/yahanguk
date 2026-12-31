@@ -329,8 +329,8 @@ function drawPC(fresh = []) {
       </div>
       <div class="raid-buttons pf-btns wl-sp">
         <button class="btn act" data-a="flee" type="button" title="민첩이 높을수록 잘 달아납니다">${icon('back', 16)}<span>도주</span><i class="cd"></i></button>
-        ${b.sneak != null ? `<button class="btn act" data-sneak type="button" title="성공 ${b.sneak}% · 실패하면 요괴가 먼저 덤벼듭니다. 첫 차례에만 쓸 수 있습니다.">${icon('eye', 16)}<span>기척 숨기기 ${b.sneak}%</span><i class="cd"></i></button>` : ''}
-        ${callOpt ? `<button class="btn" id="act-call" type="button" title="같은 곳의 파티원에게 합류 알림(60초) · 합류한 사람마다 요괴 체력이 늘고, 이기면 경험치를 한 사람마다 10% 더 받습니다">${icon('users', 16)}<span>동료 부르기 ${callOpt.call}명</span></button>` : ''}
+        ${b.sneak != null ? `<button class="btn act" data-sneak type="button" title="성공 ${b.sneak}% · 실패하면 요괴가 먼저 덤벼듭니다. 첫 차례에만 쓸 수 있습니다.">${icon('eye', 16)}<span>기척 숨기기 · ${b.sneak}%</span><i class="cd"></i></button>` : ''}
+        ${callOpt ? `<button class="btn" id="act-call" type="button" title="같은 곳의 파티원에게 합류 알림(60초) · 합류한 사람마다 요괴 체력이 늘고, 이기면 경험치를 한 사람마다 10% 더 받습니다">${icon('users', 16)}<span>동료 부르기 · ${callOpt.call}명</span></button>` : ''}
       </div>
       <p class="muted small pf-skdesc">${esc(skill[0])}: ${esc(skill[1])}${skillCost && !medUsed ? ` · ${c.job_key === 'bloodknight' ? '체력 15 · ' : ''}${spOf()[0]} ${skillCost}` : ''}</p>
     </div></section>
