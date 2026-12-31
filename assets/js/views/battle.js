@@ -126,7 +126,8 @@ async function send(action, item) {
     weakNote(r.weak);
     const foe = data.battle?.name || r.result?.monster || '요괴';
     if (r.ended) {
-      data.battle = null; pcOff();
+      if (r.ended === 'victory' && data.battle) { data.battle = { ...data.battle, hp: 0, log: [...(data.battle.log || []), ...(r.lines || [])] }; draw(); }
+      data.battle = null; host?.querySelectorAll('.raid-wrap [data-a], .raid-wrap [data-pf], .raid-wrap .hb-cell').forEach(b => { b.disabled = true; b.classList.add('off'); });
       const fresh = refreshCharacter().then(() => emit('changed', { name: 'world_battle_action', data: r }));
       hitFx(r, action, true, before);
       setTimeout(() => { if (action === 'sneak') toast(`기척을 숨겨 ${foe}의 눈을 피했습니다.`, 'ok'); else showEnd(r, foe); }, 650);
