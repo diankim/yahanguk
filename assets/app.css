@@ -7158,3 +7158,27 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 
 .raid-act .panel-body.hb > .pf-skdesc { display: none; }
 @media (min-width: 900px) { .pf-wrap.playing .raid-boss .pf-turn { margin-top: 0; } .pf-wrap.playing .raid-boss .pf-order { justify-content: center; } }
+.pf-wrap .raid-boss .raid-hp.pf-hp { width: min(100%, 460px); align-self: center; margin: 0 auto 4px; }
+.pf-wrap .raid-boss .raid-hp.pf-hp .bar-name { font-variant-numeric: tabular-nums; }
+.pf-stage { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.pf-stage > .pf-bosspic { flex: 1 1 auto; }
+body.fight-free .raid-wrap.pf-wrap.playing .pf-stage { flex: none; align-self: flex-start; max-width: none; }
+@media (min-width: 900px) {
+  .raid-wrap.pf-wrap.playing .pf-stage:has(> .wl-band) { flex-direction: row; align-items: center; gap: 12px; }
+  .raid-wrap.pf-wrap.playing .pf-stage:has(> .wl-band) > .pf-bosspic { flex: 0 0 34%; min-width: 0; }
+  .raid-wrap.pf-wrap.playing .pf-stage:has(> .wl-band) > .wl-band { flex: 1 1 0; min-width: 0; margin: 0; }
+}
+.raid-wrap.pf-wrap .raid-boss .panel-body > :is(.pf-turnbox, .foe-moves) { flex: none; }
+@media (min-width: 900px) {
+  body:not(.fight-free) .raid-wrap.pf-wrap.playing .raid-boss:has(.foe-moves.with-gm) > .panel-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 36%); grid-template-rows: auto minmax(0, 1fr); column-gap: 10px; align-content: start; }
+  body:not(.fight-free) .raid-wrap.pf-wrap.playing .raid-boss:has(.foe-moves.with-gm) > .panel-body > .pf-turnbox { grid-column: 1 / -1; }
+  body:not(.fight-free) .raid-wrap.pf-wrap.playing .raid-boss:has(.foe-moves.with-gm) > .panel-body > .foe-moves { grid-column: 2; grid-row: 2; align-self: start; margin: 0; }
+  body:not(.fight-free) .raid-wrap.pf-wrap.playing .raid-boss:has(.foe-moves.with-gm) > .panel-body > .pf-stage { grid-column: 1; grid-row: 2; flex-direction: column; align-items: stretch; }
+  body:not(.fight-free) .raid-wrap.pf-wrap.playing .raid-boss:has(.foe-moves.with-gm) > .panel-body > .pf-stage > .pf-bosspic { flex: none; }
+}
+.pf-stage.pf-scroll { overflow-y: auto; overscroll-behavior: contain; }
+@media (min-width: 900px) {
+  .raid-wrap.pf-wrap.playing .raid-boss .pf-turnbox { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .raid-wrap.pf-wrap.playing .raid-boss .pf-turnbox > .pf-turn { flex: 1 1 300px; margin: 0; }
+  .raid-wrap.pf-wrap.playing .raid-boss .pf-turnbox > .pf-order { margin: 0; flex: 0 1 auto; }
+}

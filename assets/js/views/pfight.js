@@ -154,7 +154,7 @@ function draw() {
   const turnLine0 = fight ? `<ol class="pf-order">${order.map((id, i) => {
       const m = byId[id], st = m.out ? 'out' : id === s.turn_id ? 'now' : i < curIdx ? 'done' : '';
       return `<li class="${st} ${id === c.owner_id ? 'me' : ''}">${esc(m.name)}</li>${id === s.target_id ? `<li class="foe ${s.mon_done ? 'done' : ''}">${icon('flame', 12)}요괴</li>` : ''}`; }).join('')}</ol>` : '';
-  const turnHtml = fight ? `<div class="pf-turn ${s.my_turn ? 'mine' : ''}">${s.my_turn ? `${icon('sword', 15)}<b>내 차례입니다</b><span>행동을 고르면 바로 풀립니다</span>` : `${icon('hourglass', 15)}<b>${esc(cur?.name || '…')}의 차례</b><span>고르기를 기다리는 중</span>`}${s.turn_len && s.turn_ends ? `<i class="pf-tbar" data-tend="${esc(s.turn_ends)}" data-tlen="${s.turn_len}"><span class="pf-tb"><em style="width:${Math.min(100, Math.max(0, (new Date(s.turn_ends) - now()) / 1000) / s.turn_len * 100)}%"></em></span><small>${Math.ceil(Math.max(0, (new Date(s.turn_ends) - now()) / 1000))}초</small></i>` : ''}</div>${turnLine0}` : '';
+  const turnHtml = fight ? `<div class="pf-turnbox"><div class="pf-turn ${s.my_turn ? 'mine' : ''}">${s.my_turn ? `${icon('sword', 15)}<b>내 차례입니다</b><span>행동을 고르면 바로 풀립니다</span>` : `${icon('hourglass', 15)}<b>${esc(cur?.name || '…')}의 차례</b><span>고르기를 기다리는 중</span>`}${s.turn_len && s.turn_ends ? `<i class="pf-tbar" data-tend="${esc(s.turn_ends)}" data-tlen="${s.turn_len}"><span class="pf-tb"><em style="width:${Math.min(100, Math.max(0, (new Date(s.turn_ends) - now()) / 1000) / s.turn_len * 100)}%"></em></span><small>${Math.ceil(Math.max(0, (new Date(s.turn_ends) - now()) / 1000))}초</small></i>` : ''}</div>${turnLine0}</div>` : '';
   el.innerHTML = `<div class="view-head"><div><p class="eyebrow">${icon('users', 14)} 파티 토벌 · ${esc(head)}</p><h1>${foeTitle({ name: s.monster, level: s.level, rank: s.rank })}</h1></div>
       <div class="head-actions">${s.well?.gm?.kname ? chip(s.well.gm.kname, s.rank === 'guardian' ? 'bad' : 'warn') : ''}</div></div>
     <div class="raid-wrap pf-wrap ${playing ? 'playing' : ''}">
@@ -164,9 +164,8 @@ function draw() {
         ${s.can_join ? `<button class="btn primary" id="pf-join" data-here="함께 싸우기">${icon('flag', 16)}<span>합류하기 · 탐색력 1</span></button>` : ''}
         ${fight ? turnHtml : ''}
         ${fight ? '' : `<div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div>`}
-        ${fight ? `<div class="pf-bosspic ${s.well?.boss || s.rank === 'guardian' ? 'big' : ''}"><div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: s.monster || '파수꾼', level: s.level, rank: s.rank, kindName: GAMEDATA.kinds?.[s.kind], type: myWeaponStyle(), job: c.job_key })}</b>${monsterPic(s.kind)}${s.well && (s.well.adds || []).length ? addsHtml(s.well, s.kind) : ''}</div>` : ''}
         ${fight ? `<div class="foe-moves ${s.well?.gm ? 'with-gm' : ''}">${intentHtml(intent, tgt?.name || '', s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)')}${s.well ? gmHtml(s.well) : ''}</div>` : ''}
-        ${s.well && !ended() ? wellBand(s.well) : ''}
+        ${fight ? `<div class="pf-stage"><div class="pf-bosspic ${s.well?.boss || s.rank === 'guardian' ? 'big' : ''}"><div class="raid-hp pf-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: s.monster || '파수꾼', level: s.level, rank: s.rank, kindName: GAMEDATA.kinds?.[s.kind], type: myWeaponStyle(), job: c.job_key })}</b>${monsterPic(s.kind)}${s.well && (s.well.adds || []).length ? addsHtml(s.well, s.kind) : ''}</div>${s.well && !ended() ? wellBand(s.well) : ''}</div>` : s.well && !ended() ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
       </div></section>
       ${playing ? actHtml(s, b, c) : ''}
@@ -187,6 +186,7 @@ function draw() {
   fitFight(el); restoreLog();
   bind(); countdown();
 }
+
 const hbOpts = {
   get job() { return store.character?.job_key; },
   inv: () => store.character?.inventory || {},

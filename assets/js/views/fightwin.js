@@ -6,7 +6,7 @@ const SNAP = 10;
 const W = () => document.querySelector('.raid-wrap.playing');
 const PANELS = [
   { k: 'time', sel: () => W()?.querySelector('.raid-boss .raid-time'), map: 0.5 },
-  { k: 'hp', sel: () => W()?.querySelector('.raid-boss .raid-hp'), map: 1 },
+  { k: 'hp', sel: () => W()?.querySelector('.raid-boss .raid-hp:not(.pf-hp)'), map: 1 },
   { k: 'band', sel: () => W()?.querySelector('.raid-boss .gw-side, .raid-boss #raid-says, .raid-boss .foe-moves'), map: 2 },
   { k: 'party', sel: () => W()?.querySelector('.raid-members') },
   { k: 'meter', sel: () => W()?.querySelector('.hud-meter'), bg: 1 },
@@ -16,9 +16,10 @@ const PANELS = [
   { k: 'myfx', sel: () => W()?.querySelector('.raid-act .raid-me .raid-mine'), sub: 1 },
   { k: 'bossfx', sel: () => W()?.querySelector('.raid-boss .raid-bfx'), sub: 1 },
   { k: 'out', sel: () => W()?.querySelector('.raid-act #raid-out'), sub: 1 },
+  { k: 'turn', sel: () => W()?.querySelector('.raid-boss .pf-turnbox'), map: 0.4 },
 
 ];
-const GHOST = { time: 1, out: 1, myfx: 1, bossfx: 1 };
+const GHOST = { time: 1, out: 1, myfx: 1, bossfx: 1, turn: 1 };
 const ghosts = {};
 const GHOST_AT = { x: 0.40, y: 0.09, w: 300, h: 0 };
 function ghostEl(k) {
@@ -32,10 +33,10 @@ function dropGhosts() { for (const k in ghosts) { ghosts[k]?.remove(); delete gh
 const EMPTY = { myfx: e => !e.querySelector('.rm-fx > *'), bossfx: e => !e.children.length };
 for (const pn of PANELS) if (GHOST[pn.k]) { const s0 = pn.sel; pn.sel = () => { const e = s0(); if (e && (e.getClientRects().length || e.classList.contains('fwin')) && !(editing && EMPTY[pn.k]?.(e))) { ghosts[pn.k]?.remove(); return e; } return editing ? ghostEl(pn.k) : null; }; }
 
-const MAP_SEL = () => { const r = W()?.querySelector('.raid-boss .raid-ring'); if (r) return r; const m = W()?.querySelector('.raid-boss .mk-duo :is(.gg-map, .by-map, .hx-map, .sea-map, .mk-board)'); let e = m; while (e && e.parentElement && !e.parentElement.classList.contains('mk-duo')) e = e.parentElement; return e && e.parentElement ? e : null; };
+const MAP_SEL = () => { const r = W()?.querySelector('.raid-boss .raid-ring'); if (r) return r; const m = W()?.querySelector('.raid-boss .mk-duo :is(.gg-map, .by-map, .hx-map, .sea-map, .mk-board)'); let e = m; while (e && e.parentElement && !e.parentElement.classList.contains('mk-duo')) e = e.parentElement; return e && e.parentElement ? e : W()?.querySelector('.raid-boss .pf-stage') || null; };
 const ZOOM = { s: 0.8, m: 1, l: 1.25 };
 const MAPZ = { s: 0.8, m: 1, l: 1.15 };
-let st = null, editing = false, onChange = null;
+let st = null, editing = false, onChange = null, pfSide = false;
 
 const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && typeof v === 'object' && v.on ? v : null; } catch { return null; } };
 const saveNow = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { } window.dispatchEvent(new Event('yh-prefs-changed')); };
@@ -82,18 +83,51 @@ const COL_W = 260;
 const COLS = k => k === 'vit';
 function unplace(el) { el.classList.remove('fwin', 'fw-edit', 'fw-bg', 'fw-col'); ['--fw-z', '--fw-tf', '--fw-w', '--fw-h', '--hb-n'].forEach(v => el.style.removeProperty(v)); el.style.left = el.style.top = ''; el.querySelector(':scope > .fw-bar')?.remove(); }
 
-function mapRect() { const m = W()?.querySelector('.raid-boss .mk-duo :is(.gg-map, .by-map, .hx-map, .sea-map, .mk-board), .raid-boss .raid-ring .rr-svg'); return m?.getBoundingClientRect(); }
+function mapRect() { const m = W()?.querySelector('.raid-boss .mk-duo :is(.gg-map, .by-map, .hx-map, .sea-map, .mk-board), .raid-boss .raid-ring .rr-svg, .raid-boss .pf-stage'); return m?.getBoundingClientRect(); }
+function stageFit(el) {
+  const box = el.closest('.raid-boss'); if (!box || !matchMedia('(min-width: 900px)').matches) return;
+  const r = el.getBoundingClientRect(), room = box.getBoundingClientRect().bottom - 10 - r.top, h = Math.max(r.height, el.scrollHeight);
+  const k = h > room && room > 40 ? Math.max(0.62, +(room / h).toFixed(3)) : 1;
+  el.style.zoom = k === 1 ? '' : String(k); el.classList.toggle('pf-scroll', h * k > room + 2); if (h * k > room + 2) el.style.maxHeight = Math.floor(room / k) + 'px'; else el.style.maxHeight = '';
+}
 function placeMap() {
   const el = MAP_SEL(); if (!el) return;
   const q = st?.p?.map;
-  if (!q || !document.body.classList.contains('fight-free')) { el.style.translate = ''; el.style.removeProperty('--ring-w'); el.classList.remove('fw-map', 'fw-edit'); el.querySelector(':scope > .fw-bar')?.remove(); return; }
+  if (!q || !document.body.classList.contains('fight-free')) { el.style.translate = ''; el.style.zoom = ''; if (el.classList.contains('pf-stage')) { el.style.width = el.style.marginLeft = el.style.maxHeight = ''; el.classList.remove('pf-scroll'); stageFit(el); } el.style.removeProperty('--ring-w'); el.classList.remove('fw-map', 'fw-edit'); el.querySelector(':scope > .fw-bar')?.remove(); return; }
   el.classList.add('fw-map');
+  if (!el.classList.contains('pf-stage')) { pfSide = false; document.body.classList.remove('pf-side'); }
   if (el.classList.contains('raid-ring')) {
     const ty = (q.dy || 0) * innerHeight, top = el.getBoundingClientRect().top - (parseFloat(el.style.translate?.split(' ')[1]) || 0), floor = mapFloor();
     const room = floor ? floor - top - 8 : innerHeight;
     el.style.setProperty('--ring-w', Math.round(Math.max(200, Math.min(innerHeight * 0.55, innerWidth * 0.34, room) * (MAPZ[st.map] || 1))) + 'px');
   }
-  el.style.translate = `${Math.round((q.dx || 0) * innerWidth)}px ${Math.round((q.dy || 0) * innerHeight)}px`;
+  let ty = Math.round((q.dy || 0) * innerHeight), tx = Math.round((q.dx || 0) * innerWidth), lp = 0, rp = innerWidth;
+  if (el.classList.contains('pf-stage')) {
+    el.style.zoom = ''; el.style.translate = ''; el.style.maxHeight = ''; el.classList.remove('pf-scroll'); document.body.classList.remove('pf-side');
+    const z = MAPZ[st.map] || 1, floor = mapFloor() || innerHeight, box = el.closest('.raid-boss')?.getBoundingClientRect();
+    const side = k => PANELS.find(x => x.k === k)?.sel(), rr = k => { const e = side(k); return e?.classList.contains('fwin') ? e.getBoundingClientRect() : null; };
+    lp = Math.max(box?.left || 0, ...['party', 'meter'].map(rr).filter(r => r && r.left < innerWidth / 2).map(r => r.right)) + 12;
+    rp = Math.min(box?.right || innerWidth, ...['chat'].map(rr).filter(r => r && r.right > innerWidth / 2).map(r => r.left)) - 12;
+    const C = Math.max(320, rp - lp), bl = (box?.left || 0) + 14;
+    el.style.width = Math.round(Math.min(820, C)) + 'px'; el.style.marginLeft = Math.round(lp + (C - Math.min(820, C)) / 2 - bl) + 'px';
+    const h0 = el.getBoundingClientRect().height, autos = autoH(), base = (box?.top || 0) + 8;
+    pfSide = h0 > 0 && (floor - 8 - base - autos) / h0 < 0.8 && C > 560;
+    document.body.classList.toggle('pf-side', pfSide);
+    if (pfSide) { el.style.width = Math.round(C - Math.min(380, C * 0.45) - 10) + 'px'; el.style.marginLeft = Math.round(lp - bl) + 'px'; }
+    const r = el.getBoundingClientRect();
+    const room = floor - r.top - 8, ring = Math.max(200, Math.min(innerHeight * 0.55, innerWidth * 0.34, room)) * z;
+    const k = Math.max(0.5, Math.min(z, pfSide ? room / Math.max(1, r.height) : Math.min(ring, room) / Math.max(1, r.height)));
+    const W0 = parseFloat(el.style.width), M0 = parseFloat(el.style.marginLeft || 0), cap = pfSide ? room : Math.min(ring, room);
+    let kk = k;
+    for (let i = 0; i < 4; i++) {
+      el.style.zoom = kk === 1 ? '' : String(+kk.toFixed(3)); el.style.width = Math.round(W0 / kk) + 'px'; el.style.marginLeft = Math.round(M0 / kk) + 'px';
+      const hh = el.getBoundingClientRect().height; if (hh <= cap + 2 || kk <= 0.5) break;
+      kk = Math.max(0.5, kk * cap / hh);
+    }
+    const h = el.getBoundingClientRect().height; ty = Math.max(-r.top + 4, Math.min(ty, floor - 8 - r.top - h));
+    const r2 = el.getBoundingClientRect(); tx = Math.max(lp - r2.left, Math.min(tx, rp - r2.right));
+  }
+  el.style.translate = `${tx}px ${ty}px`;
   let b = el.querySelector(':scope > .fw-bar');
   if (!editing) { b?.remove(); el.classList.remove('fw-edit'); return; }
   el.classList.add('fw-edit');
@@ -125,15 +159,22 @@ function placeAll() {
     if (!p && pn.sub && editing && el.classList.contains('fw-ghost')) { const d = DEF().p[pn.k]; if (d) p = st.p[pn.k] = { ...d }; }
     if (!p && pn.sub && editing) { const r = el.getBoundingClientRect(); if (r.width) { const w = pn.k === 'out' ? Math.min(r.width, 520) : Math.max(r.width, 200); p = st.p[pn.k] = { x: Math.min(r.left, innerWidth - w - 8) / innerWidth, y: r.top / innerHeight, w, h: 0, s: 'm', bg: pn.k === 'out' ? 1 : 0 }; } }
     if (!p) { unplace(el); continue; }
-    if (p.auto && el.classList.contains('fw-ghost')) { const d = { ...GHOST_AT, s: p.s || 'm', bg: p.bg || 0 }; setBox(el, d, d.x * innerWidth, d.y * innerHeight, d.w); continue; }
+    if (p.auto && el.classList.contains('fw-ghost')) { const d = { ...GHOST_AT, y: GHOST_AT.y + (pn.k === 'turn' ? 0.06 : 0), s: p.s || 'm', bg: p.bg || 0 }; setBox(el, d, d.x * innerWidth, d.y * innerHeight, d.w); continue; }
     if (p.auto) continue;
     setBox(el, p, p.x * innerWidth, p.y * innerHeight, p.w);
   }
 }
 export function fightWinAfter() {
   if (!st || !document.body.classList.contains('fight-free')) return;
+  placeMap();
   const m = mapRect(); if (!m?.width) return;
   const auto = PANELS.filter(pn => pn.map && st.p[pn.k]?.auto).map(pn => [pn, pn.sel()]).filter(([, e]) => e && !e.classList.contains('fw-ghost'));
+  if (pfSide && MAP_SEL()?.classList.contains('pf-stage')) {
+    const box = MAP_SEL().closest('.raid-boss')?.getBoundingClientRect(), x = m.right + 10, w = Math.max(220, Math.min(380, (document.querySelector('body.fight-full:not(.chat-out) #chat-col.fwin')?.getBoundingClientRect().left ?? (box ? box.right : innerWidth)) - 12 - x));
+    let y = m.top;
+    for (const [pn, el] of auto.sort((a, b) => a[0].map - b[0].map)) { const p = st.p[pn.k], z = ZOOM[p.s] || 1; setBox(el, p, x, y, w / z); setPos(el, x, y); y += el.getBoundingClientRect().height + 6; }
+    return;
+  }
   const w = Math.max(m.width, 420), left = m.left + m.width / 2 - w / 2;
   let y = m.top - 6;
   for (const [pn, el] of auto.sort((a, b) => b[0].map - a[0].map)) {
@@ -146,6 +187,9 @@ export function fightWinAfter() {
 }
 export function mapRoom() {
   if (!st || !document.body.classList.contains('fight-free')) return 0;
+  return pfSide && MAP_SEL()?.classList.contains('pf-stage') ? 6 : autoH();
+}
+function autoH() {
   return PANELS.filter(pn => pn.map && st.p[pn.k]?.auto).reduce((a, pn) => { const e = pn.sel(); if (!e || e.classList.contains('fw-ghost')) return a; const c = Object.keys(hMax).filter(k => k.startsWith(pn.k + ':' + (st.p[pn.k].s || 'm') + ':') && k.endsWith(':' + innerHeight)).reduce((m, k) => Math.max(m, hMax[k]), 0); return a + Math.max(c, e.getBoundingClientRect().height) + 4; }, 6);
 }
 
@@ -265,7 +309,7 @@ export function fightWinLate() { if (!st || !document.body.classList.contains('f
 export function unFightWin() {
   editing = false; dropGhosts();
   document.querySelector('.fw-tools')?.remove();
-  document.body.classList.remove('fight-free', 'fight-free-edit');
+  document.body.classList.remove('fight-free', 'fight-free-edit', 'pf-side'); pfSide = false;
   document.querySelectorAll('.fwin').forEach(unplace);
   placeMap();
   gear();
@@ -287,6 +331,7 @@ const DEF = () => ({ on: 1, map: 'm', p: {
   vit: { x: 0.21, y: 0.78, w: 890, h: 0, s: 'm', bg: 0 }, bar: { x: 0.21, y: 0.815, w: 890, h: 0, s: 'm', bg: 0 },
   chat: { x: 0.78, y: 0.06, w: 340, h: Math.round(innerHeight * 0.92), s: 'm', bg: 1 }, map: { dx: 0, dy: 0 },
   myfx: { x: 0.21, y: 0.74, w: 300, h: 0, s: 'm', bg: 0 }, bossfx: { x: 0.63, y: 0.12, w: 220, h: 0, s: 'm', bg: 0 }, out: { x: 0.64, y: 0.62, w: 340, h: 0, s: 'm', bg: 1 },
+  turn: { auto: 1, s: 'm', bg: 0 },
 } });
 let doneCb = null;
 export function fightWinEdit(cb) { if (!st) start(); editing = true; doneCb = cb || null; saveNow(); onChange?.(); }
