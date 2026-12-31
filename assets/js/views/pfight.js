@@ -13,6 +13,7 @@ import { GAMEDATA } from '../gamedata.js';
 import { toolCard, handGroups, boundOf, boundLine, wellFx, roomHtml, monsterPic } from './wellroom.js';
 import { bgroup, bclear } from '../rtb.js';
 import { sceneBg } from '../scenery.js';
+import { mountHotbar, unmountHotbar } from '../hotbar.js';
 
 const OUT = { won: '이김', down: '쓰러짐', fled: '달아남', gone: '빠짐', done: '끝' };
 const trayIds = () => trayList({}, Infinity).map(([k]) => k);
@@ -31,7 +32,7 @@ export async function render(root, sub) {
   clearInterval(tick); tick = setInterval(countdown, 250);
   await refresh();
 }
-export function destroy() { rtWatch(true); clearTimeout(sigT); hudClear(); document.body.classList.remove('fight-wide', 'hud-peek'); unfitFight(); clearTimeout(timer); clearInterval(tick); hideTip(); tray.close(); el = null; }
+export function destroy() { unmountHotbar(el); rtWatch(true); clearTimeout(sigT); hudClear(); document.body.classList.remove('fight-wide', 'hud-peek'); unfitFight(); clearTimeout(timer); clearInterval(tick); hideTip(); tray.close(); el = null; }
 window.addEventListener('yh-battle-item', e => {
   if (!el?.isConnected || !fid || snap?.status !== 'fight' || !snap?.me) return;
   e.detail.handled = true;
@@ -121,10 +122,12 @@ function allyTarget() {
   const m = (s.members || []).find(x => x.id === sel);
   return m && !m.out && m.health > 0 ? m : (s.members || []).find(x => x.id === c.owner_id) || null;
 }
+const allyTag = `<em class="pf-ally-tag">${esc(PF_ALLY.pick)}</em>`;
 function selPaint() {
   if (!el) return;
   const t = allyTarget();
-  $$('[data-pick]', el).forEach(b => { const li = b.closest('li'); if (!li) return; li.classList.toggle('sel', b.dataset.pick === sel); li.classList.toggle('pick', !!t && b.dataset.pick === t.id); });
+  $$('[data-pick]', el).forEach(b => { const li = b.closest('li'); if (!li) return; const on = !!t && b.dataset.pick === t.id; li.classList.toggle('sel', b.dataset.pick === sel); li.classList.toggle('ally', on);
+    const tag = b.querySelector('.pf-ally-tag'); if (on && !tag) b.querySelector('.mem-top b')?.insertAdjacentHTML('beforeend', allyTag); else if (!on) tag?.remove(); });
   const lb = $('#pf-tgt', el); if (lb && t) lb.textContent = t.id === store.character?.owner_id ? '나' : t.name;
   memDetail();
 }
@@ -159,19 +162,19 @@ function draw() {
         ${s.status === 'gather' ? `<p class="raid-time">${icon('hourglass', 14)} <b data-until="${esc(s.gather_ends)}">…</b> 뒤 시작 · 같은 곳의 파티원이 합류할 수 있습니다(4명까지 · 탐색력 1)</p>
             ${s.leader_id === c.owner_id ? `<button class="btn primary" id="pf-begin">${icon('sword', 16)}<span>지금 시작하기</span></button>` : ''}` : ''}
         ${s.can_join ? `<button class="btn primary" id="pf-join" data-here="함께 싸우기">${icon('flag', 16)}<span>합류하기 · 탐색력 1</span></button>` : ''}
-        ${fight && !playing ? turnHtml : ''}
+        ${fight ? turnHtml : ''}
         ${fight ? '' : `<div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div>`}
         ${fight ? `<div class="pf-bosspic ${s.well?.boss || s.rank === 'guardian' ? 'big' : ''}"><div class="raid-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</i></div><b>${fmt.num(s.hp)} / ${fmt.num(s.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: s.monster || '파수꾼', level: s.level, rank: s.rank, kindName: GAMEDATA.kinds?.[s.kind], type: myWeaponStyle(), job: c.job_key })}</b>${monsterPic(s.kind)}${s.well && (s.well.adds || []).length ? addsHtml(s.well, s.kind) : ''}</div>` : ''}
         ${fight ? `<div class="foe-moves ${s.well?.gm ? 'with-gm' : ''}">${intentHtml(intent, tgt?.name || '', s.mon_done ? '(이번 라운드에 침)' : '(그 차례 뒤에 반격)')}${s.well ? gmHtml(s.well) : ''}</div>` : ''}
-        ${s.well && !ended() && !playing ? wellBand(s.well) : ''}
+        ${s.well && !ended() ? wellBand(s.well) : ''}
         ${ended() ? resultHtml(s) : ''}
       </div></section>
-      ${playing ? actHtml(s, b, c, turnHtml) : ''}
+      ${playing ? actHtml(s, b, c) : ''}
       ${logBox(`<h2>${icon('scroll', 16)} 전투 기록</h2>`, `<ol class="raid-log">${newestFirst(lg, top).map(l => logRow(`no-time${/^—/.test(l) ? ' k-round' : ''}${l.startsWith(`${c.character_name} · `) ? ' mine' : ''}`, esc(l))).join('') || '<li class="muted">아직 기록이 없습니다.</li>'}</ol>`)}`)}
       ${fightCol('r', `<section class="panel raid-members"><header class="panel-head"><h2>${icon('users', 16)} 함께 선 이 ${members.length}명</h2></header><div class="panel-body">
         <ul class="raid-mem pf-mem" id="pf-mem">${byRole(members, typeof me === 'object' ? me?.id : me).map(m => { const oi = order.indexOf(m.id);
-          return memberLi({ ...m, hp: m.health }, { cls: ally && m.id === ally.id ? 'pick' : '', me: m.id === c.owner_id, turn: m.id === s.turn_id, tgt: m.id === s.target_id && fight, sel: m.id === sel, out: !!m.out,
-            pre: oi >= 0 && fight ? `<i class="pf-no">${oi + 1}</i>` : '', tag: s.well ? wellFx(s.well.mates?.[m.id], s.well.floor) : '', state: stateOf(m), title: `${m.name} · ${jobName(m.job)}${m.spd != null ? ` · 속도 ${m.spd}` : ''}`,
+          return memberLi({ ...m, hp: m.health }, { cls: ally && m.id === ally.id ? 'ally' : '', me: m.id === c.owner_id, turn: m.id === s.turn_id, tgt: m.id === s.target_id && fight, sel: m.id === sel, out: !!m.out,
+            pre: oi >= 0 && fight ? `<i class="pf-no">${oi + 1}</i>` : '', post: ally && m.id === ally.id ? allyTag : '', tag: s.well ? wellFx(s.well.mates?.[m.id], s.well.floor) : '', state: stateOf(m), title: `${m.name} · ${jobName(m.job)}${m.spd != null ? ` · 속도 ${m.spd}` : ''}`,
             sub: `${esc(jobName(m.job))}${m.id === s.target_id && fight ? ' · <b class="bad">노림받음</b>' : ''}` }); }).join('')}</ul>
         <div class="mem-detail" id="pf-memdetail" hidden></div>
         <div class="dm-host" id="pf-meter"></div>
@@ -180,29 +183,39 @@ function draw() {
   const det = memDetail();
   if (s.status !== 'gather') mountMeter($('#pf-meter', el), members.map(m => ({ ...m, me: m.id === c.owner_id })), 0, det);
   tray.redraw();
+  if (playing) mountHotbar(el, hbOpts); else unmountHotbar(el);
   fitFight(el); restoreLog();
   bind(); countdown();
 }
+const hbOpts = {
+  get job() { return store.character?.job_key; },
+  inv: () => store.character?.inventory || {},
+  items: () => trayIds(),
+  useItem: id => {
+    if (!snap?.my_turn) { toast('아직 내 차례가 아닙니다. 차례가 오면 물품을 쓸 수 있습니다.', 'warn'); return; }
+    const b = document.createElement('button'); b.dataset.pf = 'item';
+    run(b, () => rpc('world_pfight_act', { p_fight: fid, p_action: 'item', p_item: id }));
+  },
+};
 
-function actHtml(s, b, c, turnHtml = '') {
+function actHtml(s, b, c) {
   const a = s.me?.action, on = k => a === k ? 'on' : '';
   const skill = SKILL[c.job_key] || ['기술', ''], ally = allyTarget();
   const ready = Number(b.pfx?.skill_ready || 0), wait = Math.max(0, ready - (Number(b.turn || 0) + 1));
   const medUsed = c.job_key === 'medic' && !!b.pfx?.med_used;
   const off = s.my_turn ? '' : 'disabled';
-  return `<section class="panel raid-act ${s.my_turn ? 'my-turn' : ''}"><div class="panel-body">${turnHtml}
+  return `<section class="panel raid-act ${s.my_turn ? 'my-turn' : ''}"><div class="panel-body">
     <div class="raid-me">${vitHtml('체력', c.health, 'hp', c.health < 35)}${vitHtml(spOf()[0], c.spiritual_power, spOf()[1])}${vitHtml('정신', c.mental, 'mp')}</div>
     <div class="raid-buttons pf-btns">
       ${c.job_key === 'spearman' ? `<button class="btn primary sp-atk ${on('attack')}" data-pf="attack" ${off} title="${esc(spearTitle(b.pfx?.chain))}">${spearRing(b.pfx?.chain, spearInner('공격', b.pfx?.chain))}</button>`
         : `<button class="btn primary ${on('attack')}" data-pf="attack" ${off}>${icon('sword', 16)}<span>공격</span></button>`}
-      <button class="btn ${on('skill')}" data-pf="skill" ${medUsed || wait || off ? 'disabled' : ''}${ally ? ` data-tip="${esc(PF_ALLY.tip)}"` : ''}>${icon('spark', 16)}<span>${esc(skill[0])}${medUsed ? ' (씀)' : wait ? ` (${wait}차례 뒤)` : ''}${ally ? `<small class="pf-tgt">${esc(PF_ALLY.pick)}: <b id="pf-tgt">${esc(ally.id === c.owner_id ? '나' : ally.name)}</b></small>` : ''}</span></button>
+      <button class="btn ${on('skill')}" data-pf="skill" ${medUsed || wait || off ? 'disabled' : ''} title="${esc(`${skill[0]}: ${skill[1]}`)}"${ally ? ` data-tip="${esc(PF_ALLY.tip)}"` : ''}>${icon('spark', 16)}<span>${esc(skill[0])}${medUsed ? ' (씀)' : wait ? ` (${wait}차례 뒤)` : ''}${ally ? `<small class="pf-tgt">${esc(PF_ALLY.pick)}: <b id="pf-tgt">${esc(ally.id === c.owner_id ? '나' : ally.name)}</b></small>` : ''}</span></button>
       <button class="btn ${on('guard')}" data-pf="guard" ${off}>${icon('shield', 16)}<span>방어</span></button>
       <button class="btn ${on('item')}" id="pf-items" type="button" ${off}>${icon('heart', 16)}<span>물품</span></button>
       <button class="btn ghost ${on('flee')}" data-pf="flee" ${off}${s.well ? ` title="${esc(WELL.fleeTip)}"` : ''}>${icon('back', 16)}<span>${s.well ? '나가기' : '달아나기'}</span></button>
     </div>
     ${s.well && s.status === 'fight' && (s.well.sp || []).length ? `<div class="raid-buttons pf-btns wl-sp">${s.well.sp.map(x => `<button type="button" class="btn" data-wlsp="${esc(x.k)}" data-tip="${esc((s.well.cur || []).some(c => c.k === 'toad') ? WELL.toadSp : (x.tip || ''))}" ${(s.well.cur || []).some(c => c.k === 'toad') ? 'disabled' : ''}>${icon(SP_ICON[x.k] || 'spark', 16)}<span>${esc(x.name)}</span></button>`).join('')}</div>` : ''}
-    ${s.well && s.status === 'fight' ? wellBand(s.well) : ''}
-    <p class="muted small">${esc(skill[0])}: ${esc(skill[1])} ${s.well ? esc(WELL.fleeTip) : '달아나면 이 싸움에서 빠집니다.'}</p>
+    <p class="muted small pf-skdesc">${esc(skill[0])}: ${esc(skill[1])} ${s.well ? esc(WELL.fleeTip) : '달아나면 이 싸움에서 빠집니다.'}</p>
   </div></section>`;
 }
 const tray = itemTray({ title: '토벌에서 쓸 물품', bodyId: 'pf-items-body', fill: fillItems });

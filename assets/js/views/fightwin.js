@@ -3,11 +3,11 @@ import { FIGHT_WIN } from '../rules.js';
 
 const KEY = 'yh-fight-win';
 const SNAP = 10;
-const W = () => document.querySelector('.raid-wrap.playing.gw-wrap, .raid-wrap.playing:not(.pf-wrap)');
+const W = () => document.querySelector('.raid-wrap.playing');
 const PANELS = [
   { k: 'time', sel: () => W()?.querySelector('.raid-boss .raid-time'), map: 0.5 },
   { k: 'hp', sel: () => W()?.querySelector('.raid-boss .raid-hp'), map: 1 },
-  { k: 'band', sel: () => W()?.querySelector('.raid-boss .gw-side, .raid-boss #raid-says'), map: 2 },
+  { k: 'band', sel: () => W()?.querySelector('.raid-boss .gw-side, .raid-boss #raid-says, .raid-boss .foe-moves'), map: 2 },
   { k: 'party', sel: () => W()?.querySelector('.raid-members') },
   { k: 'meter', sel: () => W()?.querySelector('.hud-meter'), bg: 1 },
   { k: 'vit', sel: () => W()?.querySelector('.raid-act .raid-me') },

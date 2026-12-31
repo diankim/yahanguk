@@ -71,13 +71,14 @@ window.addEventListener('yh-qs-changed', () => { qs = null; loadQs(); });
 
 function sources(panel) {
   const btn = s => panel.querySelector(s);
-  const skills = $$(':scope .coop-grid > button', panel);
-  const gims = $$(':scope .gw-gim button', panel);
+  const coop = $$(':scope .coop-grid > button', panel);
+  const skills = coop.length ? coop : $$(':scope .pf-btns:not(.wl-sp) :is([data-pf="skill"], [data-pf="flee"])', panel);
+  const gims = $$(':scope :is(.gw-gim, .wl-sp) button', panel);
   return {
-    attack: btn(':scope .raid-buttons [data-gw="attack"], :scope .raid-buttons [data-act="attack"]'),
-    guard: btn(':scope .raid-buttons [data-gw="guard"], :scope .raid-buttons [data-act="guard"]'),
+    attack: btn(':scope .raid-buttons [data-gw="attack"], :scope .raid-buttons [data-act="attack"], :scope .raid-buttons [data-pf="attack"]'),
+    guard: btn(':scope .raid-buttons [data-gw="guard"], :scope .raid-buttons [data-act="guard"], :scope .raid-buttons [data-pf="guard"]'),
     brace: btn(':scope .raid-buttons [data-gw="brace"]'),
-    items: btn('#gw-items, #raid-items'),
+    items: btn('#gw-items, #raid-items, #pf-items'),
     sk: skills, g: gims,
   };
 }
