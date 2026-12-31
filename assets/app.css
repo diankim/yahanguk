@@ -7319,3 +7319,13 @@ body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-tbot { min-height: 56
 @media (max-width: 899px) { .raid-wrap.pf-wrap.playing .foe-moves.with-gm { min-height: 84px; box-sizing: border-box; } }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) { .raid-wrap.pf-wrap.playing .foe-moves.with-gm { min-height: 98px !important; } }
 .raid-wrap.pf-wrap.playing .pf-turn { min-height: 28px; box-sizing: border-box; }
+body.fight-free .raid-wrap.pf-wrap.playing .pf-stage { overflow: visible; }
+body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-ttop { display: flex !important; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 10px; width: max-content !important; max-width: min(96vw, 900px); align-self: center; }
+body.fight-free .raid-wrap.pf-wrap.playing .pf-ttop > .pf-order { flex-wrap: nowrap; white-space: nowrap; margin: 0; }
+body.fight-free .raid-wrap.pf-wrap.playing .pf-ttop > .wl-head { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; width: auto; margin: 0; }
+body.fight-free .raid-wrap.pf-wrap.playing .pf-ttop > .wl-head > * { flex-wrap: nowrap; white-space: nowrap; margin: 0; }
+body.fight-free .raid-wrap.pf-wrap.playing .pf-ttop .wr-chips { flex-wrap: nowrap; }
+body.fight-free .raid-wrap.pf-wrap.playing .foe-moves .wl-gm { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; }
+body.fight-free .raid-wrap.pf-wrap.playing .foe-moves .wl-gm > .wl-cast { flex: 1 0 100%; }
+body.fight-free .raid-wrap.pf-wrap.playing .foe-moves .wl-gm > p { margin: 0; }
+body.fight-free .raid-wrap.pf-wrap.playing .foe-moves .wl-gm > .wl-gm-next { flex: 1 0 100%; }
