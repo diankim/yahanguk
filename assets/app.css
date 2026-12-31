@@ -7332,3 +7332,9 @@ body.fight-free .raid-wrap.pf-wrap.playing .foe-moves .wl-gm > .wl-gm-next { fle
 body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem > li { background: transparent; }
 body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem:not(.pf-mem) > li:not(.tgt):not(.sel) .mem-pick, body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem.pf-mem > li:not(.turn):not(.ally):not(.sel) .mem-pick { background: transparent; border-color: transparent; }
 body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem .mem-top b, body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem .mem-sub { text-shadow: 0 0 3px var(--bg), 0 0 2px var(--bg); }
+body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem:not(.pf-mem) > li.tgt .mem-pick { background: color-mix(in srgb, var(--accent) 34%, transparent); border-color: transparent; }
+body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem.pf-mem > li.ally .mem-pick { background: color-mix(in srgb, var(--ok) 34%, transparent); border-color: transparent; }
+body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem > li.sel:not(.tgt):not(.ally) .mem-pick { background: color-mix(in srgb, var(--jb, var(--accent)) 22%, transparent); border-color: transparent; }
+body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem.pf-mem > li.turn:not(.ally) .mem-pick { background: transparent; border-color: transparent; outline: 2px solid var(--accent); outline-offset: -1px; }
+body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem.pf-mem > li.turn.ally .mem-pick { outline: 2px solid var(--accent); outline-offset: -1px; }
+body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem li .mem-pick > .mem-top b { -webkit-text-stroke-color: var(--bg); }
