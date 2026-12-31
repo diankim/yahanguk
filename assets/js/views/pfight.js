@@ -108,7 +108,7 @@ function patchMe(outBefore) {
 }
 
 function rtWatch(off) {
-  const id = !off && el && fid && snap && !ended() ? fid : null;
+  const id = !off && el && fid && /^[0-9a-f-]{36}$/i.test(fid) && snap && !ended() ? fid : null;
   if (id === rtFid) return;
   rtFid = id; rtLive = false;
   if (!id) { bclear('pfight'); return; }
