@@ -215,7 +215,7 @@ function partyHtml(p, s) {
     : m.sailing ? ['move', 'route', '항해 중', `${m.sailing}(으)로`]
     : m.traveling ? ['move', 'route', '이동 중', `${m.traveling}(으)로`]
     : m.in_combat ? ['fight', 'sword', '전투 중', ''] : null;
-  const gauge = (k, label, v, down) => { const n = down ? 0 : Math.max(0, Math.round(Number(v) || 0)); const p = Math.min(100, n); return `<span class="pm-b ${k}${n < 35 ? ' low' : ''}" data-tip="${esc(`${label} ${down && k === 'hp' ? '0 · 쓰러짐' : n}`)}"><span style="width:${p}%"></span><em><i>${esc(label)}</i>${down && k === 'hp' ? '쓰러짐' : n}</em></span>`; };
+  const gauge = (k, label, v, down) => { const n = down ? 0 : Math.max(0, Math.round(Number(v) || 0)); const p = Math.min(100, n); return `<span class="pm-b ${k}${n < 35 ? ' low' : ''}" data-tip="${esc(`${label} ${down && k === 'hp' ? '0 · 쓰러짐' : n}`)}"><em><i>${esc(label)}</i>${down && k === 'hp' ? '쓰러짐' : n}</em><span class="pm-t"><span style="width:${p}%"></span></span></span>`; };
   const row = m => {
     const st = state(m), nr = isNear(m), place = m.arrived || m.location || '';
     const spk = m.sp ? (/영력/.test(m.sp.name) ? 'sp' : 'ki') : '';
