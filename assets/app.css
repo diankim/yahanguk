@@ -7146,3 +7146,10 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
   .pt-list li.pm:only-child .pm-st > span, .pt-list li.pm:only-child .pm-st small { display: inline; font-size: calc(10px * var(--fz, 1)); }
   .pt-list li.pm:only-child .pm-b > em > i { display: inline; font-size: calc(10px * var(--fz, 1)); }
 }
+
+.hs-st-fold { margin: 4px 0 6px; }
+.hs-st-fold > summary { display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; padding: 4px 2px; font-size: calc(12.5px * var(--fz, 1)); color: var(--muted); }
+.hs-st-fold > summary::-webkit-details-marker { display: none; }
+.hs-st-fold > summary::before { content: ''; width: 6px; height: 6px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(-45deg); margin: 0 3px 0 1px; }
+.hs-st-fold[open] > summary::before { transform: rotate(45deg); }
+.hs-st-fold > summary b { color: var(--text); font-weight: 700; }

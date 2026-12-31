@@ -776,7 +776,7 @@ async function save() {
   return { content: `${HEAD_NAME()}을(를) 저장했습니다.` };
 }
 
-let storeTab = 'store', storeKind = 'all', storeFk = 'all';
+let storeTab = 'store', storeKind = 'all', storeFk = 'all', storeFkOpen = false;
 async function openTank(it) {
   const args = { p_room: cur, p_x: it.x, p_y: it.y, p_owner: snap.owner_id };
   let v;
@@ -859,7 +859,8 @@ async function openStore() {
     return `<p class="muted small">거둔 가구가 들어가는 곳입니다. 곳간 <span data-used>${c.used}</span>/${snap.store_cap}칸 · 꺼내면 가방으로 갑니다. 넣기·꺼내기는 안전지대에서, 버리기는 어디서나 됩니다. 곳간이 차면 새로 얻은 가구는 가방으로 갑니다.${snap.edit_block ? ` <b class="bad-text">넣기·꺼내기: ${esc(snap.edit_block)}</b>` : ''}</p>
       <div class="seg-mini hs-st-tabs" role="tablist"><button class="${storeTab === 'store' ? 'on' : ''}" data-st-tab="store">곳간 <span data-kinds="store">${c.st}</span></button><button class="${storeTab === 'bag' ? 'on' : ''}" data-st-tab="bag">가방 <span data-kinds="bag">${c.bag}</span></button></div>
       <div class="seg-mini hs-st-kinds" role="tablist">${STORE_KINDS.map(([k, n, tip]) => `<button class="${storeKind === k ? 'on' : ''}" data-st-kind="${k}" ${tip ? `title="${esc(tip)}"` : ''}>${esc(n)}</button>`).join('')}</div>
-      <div class="seg-mini hs-st-kinds hs-st-fk" role="tablist" aria-label="가구 종류">${FURN_KINDS.map(([k, n]) => `<button class="${storeFk === k ? 'on' : ''}" data-st-fk="${k}">${esc(k === 'all' ? '모든 종류' : n)}</button>`).join('')}</div>
+      <details class="hs-st-fold" ${storeFkOpen || storeFk !== 'all' ? 'open' : ''}><summary><span>가구 종류</span><b data-fk-now>${esc(storeFk === 'all' ? '모든 종류' : (FURN_KINDS.find(x => x[0] === storeFk) || [])[1] || '')}</b></summary>
+      <div class="seg-mini hs-st-kinds hs-st-fk" role="tablist" aria-label="가구 종류">${FURN_KINDS.filter(([k]) => k !== 'yard').map(([k, n]) => `<button class="${storeFk === k ? 'on' : ''}" data-st-fk="${k}">${esc(k === 'all' ? '모든 종류' : n)}</button>`).join('')}</div></details>
       <div class="hs-st-cols" data-tab="${storeTab}">
         <section class="hs-st-col" data-col="store"><h4>곳간 <small class="muted"><span data-used>${c.used}</span>/${snap.store_cap}칸</small></h4><ul class="hs-fgrid">${st.map(([id, n]) => storeLi(id, n)).join('') || EMPTY.store}</ul></section>
         <section class="hs-st-col" data-col="bag"><h4>가방의 가구</h4><ul class="hs-fgrid">${bag.map(([id, n]) => bagLi(id, n)).join('') || EMPTY.bag}</ul></section>
@@ -891,12 +892,13 @@ async function openStore() {
   };
   const m = openModal({ title: '곳간', wide: true, body: drawStore() });
   const root = $('#modal');
+  root.addEventListener('toggle', e => { if (e.target.classList?.contains('hs-st-fold')) storeFkOpen = e.target.open; }, true);
   if (root) fillThumbs(root);
   root?.addEventListener('click', e => {
     const k = e.target.closest('[data-st-kind]');
     if (k) { storeKind = k.dataset.stKind; $$('[data-st-kind]', root).forEach(x => x.classList.toggle('on', x === k)); applyKind(root); return; }
     const fk = e.target.closest('[data-st-fk]');
-    if (fk) { storeFk = fk.dataset.stFk; $$('[data-st-fk]', root).forEach(x => x.classList.toggle('on', x === fk)); applyKind(root); return; }
+    if (fk) { storeFk = fk.dataset.stFk; $$('[data-st-fk]', root).forEach(x => x.classList.toggle('on', x === fk)); const nb = $('[data-fk-now]', root); if (nb) nb.textContent = fk.textContent; applyKind(root); return; }
     const t = e.target.closest('[data-st-tab]');
     if (t) { storeTab = t.dataset.stTab; $$('[data-st-tab]', root).forEach(x => x.classList.toggle('on', x === t)); const c = $('.hs-st-cols', root); if (c) c.dataset.tab = storeTab; return; }
     const b = e.target.closest('[data-st]'); if (!b) return;
