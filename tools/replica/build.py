@@ -11,11 +11,11 @@ DATA_PREFIX = ('d', 'p', 'q', 'r')
 
 
 def rd(name):
-    return open(os.path.join(RAW, name + '.sql'), encoding='utf-8').read()
+    return open(os.path.join(RAW, name + '.sql'), encoding='utf-8', newline='').read()
 
 
 def w(name, text):
-    with open(os.path.join(OUT, name), 'w', encoding='utf-8') as f:
+    with open(os.path.join(OUT, name), 'w', encoding='utf-8', newline='') as f:
         f.write(text)
 
 
