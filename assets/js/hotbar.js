@@ -122,7 +122,7 @@ function apply() {
   if (o.fillSk && !editing && mobile()) {
     const sk = ['sk1', 'sk2', 'sk3', 'sk4'].map(t => lay.indexOf(t)), gi = cells.map((c, i) => c.kind === 'gim' && src.g[c.i] ? i : -1).filter(i => i >= 0);
     const skUsed = sk.filter(i => i >= 0 && cells[i].kind !== 'empty');
-    if (gi.length && skUsed.length === 1 && sk.every(i => i >= 0)) {
+    if (skUsed.length === 1 && sk.every(i => i >= 0)) {
       const skill = cells[skUsed[0]], gims = gi.map(i => cells[i]);
       gi.forEach(i => { cells[i] = { kind: 'empty' }; }); sk.forEach(i => { cells[i] = { kind: 'empty' }; });
       const slots = sk.slice().sort((x, y) => x - y);
