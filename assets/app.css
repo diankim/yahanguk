@@ -7065,50 +7065,53 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 .pp-ctl button { width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text); border: var(--bw, 1px) solid var(--line); cursor: pointer; }
 .pp-ctl button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .pp-ctl button:disabled { opacity: .35; cursor: default; }
-.pt-list:has(> li.pm) { gap: 6px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
-.pt-list li.pm { display: grid; gap: 4px; align-items: stretch; padding: 6px 8px 7px; border: var(--bw, 1px) solid var(--line); border-left: 3px solid var(--jb, var(--line)); border-radius: var(--r-sm, 6px); background: var(--surface-2); font-size: calc(12px * var(--fz, 1)); }
+.pt-list:has(> li.pm) { gap: 6px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.pt-list li.pm { display: grid; gap: 5px; align-items: stretch; padding: 5px 8px 6px; border: var(--bw, 1px) solid var(--line); border-left: 3px solid var(--jb, var(--line)); border-radius: var(--r-sm, 6px); background: var(--surface-2); font-size: calc(12px * var(--fz, 1)); }
 .pt-list li.pm.near { border-color: color-mix(in srgb, var(--jb, var(--accent)) 40%, var(--line)); border-left-color: var(--jb, var(--accent)); }
 .pt-list li.pm.far { background: transparent; border-style: dashed dashed dashed solid; }
-.pm-head { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.pm-head { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 26px; }
 .pm-head .fdot { flex: none; }
-.pm-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(13.5px * var(--fz, 1)); }
+.pm-name { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(13.5px * var(--fz, 1)); }
 .pm-name .name-link { color: color-mix(in srgb, var(--jb, var(--text)) 72%, var(--text)); font-weight: 700; }
-.pm-head .pt-lead { margin-left: 0; padding: 0 3px; }
-.pt-list li.pm small.pm-job { flex: none; color: var(--muted); font-size: calc(11px * var(--fz, 1)); }
-.pm-head .pm-er { margin-left: auto; width: 28px; height: 28px; }
-.er-ring .er-n { position: relative; font-size: calc(9.5px * var(--fz, 1)); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-.pt-list li.pm .bar.mem-hp { height: 16px; }
-.pt-list li.pm .bar.mem-hp > span { background: var(--hp); }
-.pt-list li.pm .bar.mem-hp.low > span { background: var(--bad); }
-.pt-list li.pm .bar.mem-hp > em { justify-content: flex-start; padding-left: 6px; font-size: calc(10.5px * var(--fz, 1)); color: #fff; text-shadow: none; -webkit-text-stroke: 2.4px #000; paint-order: stroke fill; }
-.pm-gs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 10px; }
-.pm-g { display: grid; grid-template-columns: auto minmax(20px, 1fr) 2.2em; align-items: center; gap: 5px; font-size: calc(11px * var(--fz, 1)); }
-.pm-g > i { font-style: normal; color: var(--muted); }
-.pm-g > .bar { height: 6px; }
-.pm-g > b { text-align: right; font-variant-numeric: tabular-nums; }
-.pm-g.mp > b { color: var(--mp); } .pm-g.sp > b { color: var(--sp); } .pm-g.ki > b { color: var(--ki); }
-.pm-g.low > b { color: var(--bad); }
-.pm-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 22px; font-size: calc(11.5px * var(--fz, 1)); }
-.pm-at { display: inline-flex; align-items: center; gap: 2px; min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pm-at.here { color: var(--ok); font-weight: 600; }
-.pm-st { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; border-radius: 999px; border: var(--bw, 1px) solid currentColor; line-height: 18px; font-weight: 700; white-space: nowrap; }
-.pm-st small { font-weight: 400; margin-left: 2px; }
-.pt-list li.pm .pm-st small { color: inherit; }
+.pm-head .pt-lead { margin-left: 0; padding: 0 2px; flex: none; }
+.pt-list li.pm small.pm-job { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: calc(11px * var(--fz, 1)); }
+.pm-head .pt-mt { flex: none; }
+.pm-br { display: none; }
+.pm-st { margin-left: auto; flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; border-radius: 999px; border: var(--bw, 1px) solid currentColor; line-height: 18px; font-size: calc(11.5px * var(--fz, 1)); font-weight: 700; white-space: nowrap; overflow: hidden; }
+.pm-st > span { overflow: hidden; text-overflow: ellipsis; }
+.pm-st svg { flex: none; }
+.pt-list li.pm .pm-st small { font-weight: 400; color: inherit; font-size: calc(11px * var(--fz, 1)); }
 .pm-st.down { color: var(--bad); } .pm-st.exp { color: var(--gold); } .pm-st.move { color: var(--mp); } .pm-st.fight { color: var(--warn); }
-.pm-foot .btn { margin-left: auto; min-height: 24px; padding: 0 10px; }
-.pm-foot .btn + .btn { margin-left: 0; }
+.pm-st.here { color: var(--ok); } .pm-st.far { color: var(--muted); font-weight: 500; }
+.pm-head .pm-er { flex: none; width: 26px; height: 26px; }
+.er-ring .er-n { position: relative; font-size: calc(9.5px * var(--fz, 1)); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.pm-head .pm-btn { flex: none; min-height: 24px; height: 24px; padding: 0 7px; }
+.pm-head .pm-btn.rescue { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 700; padding: 0 9px; }
+.pm-bars { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 4px; }
+.pm-bars:not(:has(> :nth-child(3))) { grid-template-columns: 1.3fr 1fr; }
+.pm-b { position: relative; display: block; height: 17px; min-width: 0; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--line) 70%, transparent); }
+.pm-b > span { position: absolute; inset: 0 auto 0 0; background: var(--bc, var(--accent)); }
+.pm-b.hp { --bc: var(--hp); } .pm-b.mp { --bc: var(--mp); } .pm-b.sp { --bc: var(--sp); } .pm-b.ki { --bc: var(--ki); }
+.pm-b.hp.low { --bc: var(--bad); }
+.pm-b > em { position: relative; display: flex; align-items: center; gap: 4px; height: 100%; padding-left: 5px; font-style: normal; font-weight: 700; font-size: calc(11px * var(--fz, 1)); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: #fff; -webkit-text-stroke: 2.4px #000; paint-order: stroke fill; }
+.pm-b > em > i { font-style: normal; font-weight: 500; }
 .pt-list li.pm.st-down { border-color: color-mix(in srgb, var(--bad) 60%, var(--line)); border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--surface-2)); }
-.pt-list li.pm.st-down .pm-gs, .pt-list li.pm.st-down .pm-er { opacity: .45; filter: grayscale(1); }
-.pt-list li.pm.st-down .bar.mem-hp > em { color: var(--bad); -webkit-text-stroke: 0; }
+.pt-list li.pm.st-down .pm-b.mp, .pt-list li.pm.st-down .pm-b.sp, .pt-list li.pm.st-down .pm-b.ki, .pt-list li.pm.st-down .pm-er { opacity: .45; filter: grayscale(1); }
+.pt-list li.pm.st-down .pm-b.hp > em { color: var(--bad); -webkit-text-stroke: 0; }
 @media (max-width: 640px) {
   .pt-list:has(> li.pm) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-  .pt-list li.pm { padding: 5px 6px 6px; gap: 3px; }
+  .pt-list li.pm { padding: 4px 6px 5px; gap: 4px; }
+  .pm-head { flex-wrap: wrap; gap: 3px 4px; row-gap: 4px; min-height: 0; }
   .pm-name { font-size: calc(12.5px * var(--fz, 1)); }
-  .pt-list li.pm small.pm-job { font-size: calc(10px * var(--fz, 1)); }
-  .pm-head { gap: 3px; } .pm-head .pt-mt { display: none; }
-  .pm-head .pm-er { width: 24px; height: 24px; }
-  .pm-gs { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  .pm-foot { font-size: calc(10.5px * var(--fz, 1)); gap: 3px 4px; }
-  .pm-st { padding: 0 5px; line-height: 16px; }
-  .pm-foot .btn { flex: 1 1 100%; margin-left: 0; min-height: 26px; }
+  .pt-list li.pm small.pm-job { font-size: calc(11px * var(--fz, 1)); }
+  .pt-list li.pm small.pm-job > span, .pm-head .pt-mt { display: none; }
+  .pm-head .pm-er { order: 1; margin-left: auto; width: 24px; height: 24px; }
+  .pm-br { display: block; order: 2; flex: 0 0 100%; height: 0; }
+  .pm-st { order: 3; margin-left: 0; padding: 0 6px; line-height: 20px; font-size: calc(11px * var(--fz, 1)); }
+  .pt-list li.pm .pm-st small { display: none; }
+  .pm-head .pm-btn { order: 4; margin-left: auto; height: 22px; min-height: 22px; }
+  .pm-bars { gap: 3px; }
+  .pm-b { height: 16px; }
+  .pm-b > em { padding-left: 4px; }
+  .pm-b > em > i { display: none; }
 }
