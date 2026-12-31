@@ -7114,14 +7114,14 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 .pm-bars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .pm-bars:not(:has(> :nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pm-b { display: flex; align-items: center; gap: 5px; min-width: 0; }
-.pm-t { position: relative; flex: 1; min-width: 12px; height: 5px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--line) 70%, transparent); } .pm-t > span { position: absolute; inset: 0 auto 0 0; background: var(--bc, var(--accent)); }
+.pm-t { position: relative; flex: 1; min-width: 12px; height: 12px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--line) 70%, transparent); } .pm-t > span { position: absolute; inset: 0 auto 0 0; background: var(--bc, var(--accent)); }
 .pm-b.hp { --bc: var(--hp); } .pm-b.mp { --bc: var(--mp); } .pm-b.sp { --bc: var(--sp); } .pm-b.ki { --bc: var(--ki); }
-.pm-b.hp.low { --bc: var(--bad); } .pm-b.low > em { color: var(--bad); }
-.pm-b > em { display: flex; align-items: baseline; gap: 3px; font-style: normal; font-weight: 700; font-size: calc(10.5px * var(--fz, 1)); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text); }
-.pm-b > em > i { font-style: normal; font-weight: 400; color: var(--muted); }
+.pm-b.hp.low { --bc: var(--bad); }
+.pm-t > em { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 700; font-size: 9px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text); }
+.pm-b > i { flex: none; font-style: normal; font-size: calc(10.5px * var(--fz, 1)); line-height: 1; white-space: nowrap; color: var(--muted); }
 .pt-list li.pm.st-down { border-color: color-mix(in srgb, var(--bad) 60%, var(--line)); border-left-color: var(--jb, var(--line)); background: color-mix(in srgb, var(--bad) 8%, var(--surface-2)); }
 .pt-list li.pm.st-down .pm-b.mp, .pt-list li.pm.st-down .pm-b.sp, .pt-list li.pm.st-down .pm-b.ki, .pt-list li.pm.st-down .pm-er { opacity: .45; filter: grayscale(1); }
-.pt-list li.pm.st-down .pm-b.hp > em { color: var(--bad); }
+.pt-list li.pm.st-down .pm-b.hp .pm-t > em { color: var(--bad); }
 @media (max-width: 640px) {
   .pt-list:has(> li.pm) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
   .pt-list li.pm { padding: 4px 6px 5px; gap: 4px; }
@@ -7136,8 +7136,9 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
   .pm-head .pm-btn.rescue { padding: 0 5px; }
   .pm-bars { gap: 3px; }
   .pm-b { gap: 4px; }
-  .pm-t { height: 4px; }
-  .pm-b > em > i { display: none; }
+  .pm-t { height: 11px; }
+  .pm-t > em { font-size: 8.5px; }
+  .pm-b > i { display: none; }
   .pt-list li.pm:only-child small.pm-job > span { display: inline; }
 }
 @media (max-width: 380px) {
@@ -7146,7 +7147,6 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
   .pt-list li.pm:not(:only-child) .pm-btn.rescue > span { display: none; }
   .pt-list li.pm:only-child .pm-st { padding: 0 5px; font-size: calc(10px * var(--fz, 1)); }
   .pt-list li.pm:only-child .pm-st > span, .pt-list li.pm:only-child .pm-st small { display: inline; font-size: calc(10px * var(--fz, 1)); }
-  .pt-list li.pm:only-child .pm-b > em > i { display: inline; font-size: calc(10px * var(--fz, 1)); }
 }
 
 .hs-st-fold { margin: 4px 0 6px; }
@@ -7340,7 +7340,6 @@ body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem.pf-m
 body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem li .mem-pick > .mem-top b { -webkit-text-stroke-color: var(--bg); }
 .pm-st.me { color: var(--accent); }
 .pt-list li.pm.me { background: color-mix(in srgb, var(--accent) 7%, var(--surface-2)); }
-.pm-b > em { flex: none; }
 .pm-bars { column-gap: 12px; }
 .bt-wrap .pc-vits { display: contents; }
 .to-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 640px; }

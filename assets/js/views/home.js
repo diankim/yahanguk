@@ -203,7 +203,7 @@ async function attachRide(s, pty, traveling) {
   } catch {}
 }
 
-const pmGauge = (k, label, v, down) => { const n = down ? 0 : Math.max(0, Math.round(Number(v) || 0)); const p = Math.min(100, n); return `<span class="pm-b ${k}${n < 35 ? ' low' : ''}" data-tip="${esc(`${label} ${n}`)}"><em><i>${esc(label)}</i>${n}</em><span class="pm-t"><span style="width:${p}%"></span></span></span>`; };
+const pmGauge = (k, label, v, down) => { const n = down ? 0 : Math.max(0, Math.round(Number(v) || 0)); const p = Math.min(100, n); return `<span class="pm-b ${k}${n < 35 ? ' low' : ''}" data-tip="${esc(`${label} ${n}`)}"><i>${esc(label)}</i><span class="pm-t"><span style="width:${p}%"></span><em>${n}</em></span></span>`; };
 const pmEr = m => erRing(m.erosion, { cls: 'mini pm-er', num: true, who: m.character_name });
 function onPartyVit(e) {
   const v = e?.detail, m = (lastPty?.members || []).find(x => x.owner_id === v?.u);
