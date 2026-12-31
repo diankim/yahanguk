@@ -53,7 +53,7 @@ export const CHANGES = {
   noteTrade: /trade_direct_respond/,
   noteFriend: /friend_(respond|request)$/,
   chatParty: /party/,
-  chatRooms: /travel|major_faction|reset_identity/,
+  chatRooms: /major_faction|reset_identity/,
   chatBlocks: /block|friend/,
   tradeRec: /^world_trade_(sell|buy|load|repair|ship_(get|upgrade)|sail|depart|board_(respond|cancel))$|notice/,
 };

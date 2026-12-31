@@ -93,7 +93,7 @@ export function mountChat(colEl, fabEl) {
   switchTab(tab);
   subscribe();
   loadBlocks();
-  on('changed', ({ name }) => { if (away) return; if (hit('chatParty', name)) { partyLoaded = false; setTimeout(syncPartySub, 300); } if (hit('chatRooms', name)) load(); if (hit('chatBlocks', name)) loadBlocks().then(draw); });
+  on('changed', ({ name }) => { if (away) return; if (hit('chatParty', name)) { partyLoaded = false; setTimeout(syncPartySub, 300); } if (hit('chatRooms', name) || (store.character?.location || '') !== roomAt) load(); if (hit('chatBlocks', name)) loadBlocks().then(draw); });
   subscribeCircles();
   syncPartySub();
   setInterval(partyBgTick, 20000);
@@ -356,7 +356,9 @@ function load() {
   if (loadFlight) return loadFlight;
   return (loadFlight = loadNow().finally(() => { loadFlight = null; }));
 }
+let roomAt = '';
 async function loadNow() {
+  roomAt = store.character?.location || '';
   try {
     const { data, error } = await db.from('world_chat_messages').select(COLS).order('created_at', { ascending: false }).limit(80);
     if (error) throw error;
