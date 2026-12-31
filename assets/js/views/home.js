@@ -17,7 +17,7 @@ import { realmTile } from './realmbond.js';
 import { bindTips, jobName } from './fightui.js';
 import { renderShop, renderMarket, renderStable, renderSmithy, renderStorage, keepScroll, localAct } from './services.js';
 import { openExpeditionWindow } from './expedition.js';
-import { renderBattle, stopBattle, STYLE, kindTag } from './battle.js';
+import { renderBattle, stopBattle, STYLE, kindJudge } from './battle.js';
 import { tileStyle } from '../tileorder.js';
 import { setScene } from '../sound.js';
 import { envChip } from '../env.js';
@@ -417,10 +417,13 @@ function field(s, roster, blocked) {
     <div class="field-grid">
       <div class="fg-col fg-a">
       <section class="panel explore-card">
+        <div class="ex-top">
         <div class="place">
           <p class="eyebrow">${esc(DEPTH[n.depth] || '')} · 권장 Lv.${n.min_level}+</p>
           <h2>${esc(n.name)}</h2>
           <p class="desc">${esc(n.description || '')}</p>
+        </div>
+        <div class="ex-tools">${kinds.map(k => kindChip(k, w, c.job_key)).join('')}${quietBtn()}</div>
         </div>
         ${staminaBox(st)}
         <div class="act-tiles">
@@ -439,13 +442,11 @@ function field(s, roster, blocked) {
           ${bjHere(s) ? `<button class="tile danger" id="bj-dig" title="${esc(`펼친 ${bjHere(s).name}을(를) 따라 흙을 팝니다 · 탐색력 ${GAMEDATA.bijang?.stamina ?? 1} · 파수꾼과 싸움`)}" ${blocked ? 'disabled' : ''}>${icon('chest', 22)}<span>비장도 따라 파기</span></button>` : ''}
           ${['mukjeok', 'gapgwi', 'baekya', 'dohaesu', 'ttangul', 'cheonhyeong', 'sugyeja'].filter(k => GAMEDATA.boss?.[k]?.region === s.region.region_id).map(k => [k, GAMEDATA.boss[k]]).map(([k, B]) => `<a class="tile danger" href="#/gw/${k}" title="${esc(B.name)} · ${B.story?.lv != null && B.story.lv !== B.lv ? `${esc(B.modes?.story || '이야기판')} Lv${B.story.lv}부터 · ${esc(B.modes?.hard || '깊은 판')} Lv${B.lv}부터` : `Lv${B.lv}부터`}">${icon('flag', 22)}<span>${esc(B.name)}</span></a>`).join('')}
         </div>
-        <label class="quiet-toggle"><input type="checkbox" id="quiet-mode" ${quietOn() ? 'checked' : ''}><span><b>조용히 살피기</b> <small class="muted">요괴 조우 −${quietPct()}% · 꾸러미 −${Math.floor(quietPct() / 2)}% (기민, 최대 ${AGILE.quietCap}%)</small></span></label>
         ${!hasWeapon() ? `<p class="hint warn gear-warn">${icon('sword', 14)} <span><b>무기가 없습니다</b> · 맨손으로는 제대로 싸울 수 없습니다. 상점·제작·거래소에서 지금 직업의 무기를 마련해 <a href="#/bag/equip">가방 › 장비</a>에서 끼우세요.</span></p>` : ''}
         ${(s.gear_warn || []).length ? `<p class="hint warn gear-warn">${icon('wrench', 14)} <span><b>닳은 장비</b> · ${s.gear_warn.map(g => `${esc(g.name)}(${g.dur > 0 ? `${g.dur}/${g.max}` : '부서짐'})`).join(', ')} — 부서진 장비는 효과가 없고, 4분의 1 아래면 성능이 20% 떨어집니다. 안전지대 대장간이나 수리 도구로 고치세요.</span></p>` : ''}
         ${s.trail?.expires_at && new Date(s.trail.expires_at) > new Date() ? `<p class="hint good trail-line">${icon('spark', 14)}<span><b>비경이 열려 있습니다</b> · ${esc(fmt.remain(new Date(s.trail.expires_at) - Date.now()))} 남음 · 채집량 +50% · 희귀품·단서 +10%</span></p>` : ''}
         ${!blocked && st.now <= 0 ? `<div class="hint warn st-empty">${icon('flame', 14)}<span>탐색력이 바닥났습니다. 차오르는 동안 <b>원정</b>을 보내 두면 시간을 버리지 않습니다. 원정은 탐색력을 쓰지 않습니다.</span><button class="btn small primary" id="exp-open3">원정 보내기</button></div>` : ''}
         ${s.story_here?.length ? `<p class="hint accent">${icon('scroll', 14)} 이 지역 어딘가에 「${esc(s.story_here[0].chapter)}」의 단서가 있습니다. 탐색을 이어가세요.</p>` : ''}
-        <p class="weapon-line small">${icon('sword', 14)}<span>${esc(w.name || '맨손')} · ${STYLE[w.type] || '근접'}${kinds.length ? ` · 이 지역 요괴 갈래: ${kinds.map(k => kindTag(k, w.type, c.job_key)).join('·')}` : ''}</span></p>
       </section>
 
       <details class="panel fold log-card" data-fold="field-log" ${foldOpen('field-log') ? 'open' : ''}>
@@ -632,7 +633,7 @@ function bind(s) {
   $('#pt-exp', el)?.addEventListener('click', () => openExpeditionWindow());
   $('[data-focus-pick]', el)?.addEventListener('click', e => { e.preventDefault(); pickFocus(e.currentTarget); });
   $('#search', el)?.addEventListener('click', e => doSearch(e.currentTarget));
-  $('#quiet-mode', el)?.addEventListener('change', e => { try { localStorage.setItem(QUIET_KEY, e.target.checked ? '1' : '0'); } catch {} });
+  bindQuiet();
   $$('[data-move]', el).forEach(b => b.onclick = () => guard(b, () => act('world_field_move', { p_node_id: b.dataset.move }), { success: '' }));
   $$('[data-gather]', el).forEach(b => b.onclick = () => { if (gatherWait() > 0) return; guard(b, async () => {
     try { const r = await act('world_field_gather', { p_spot_id: b.dataset.gather }); setGatherCd(GATHER_GAP); window.dispatchEvent(new CustomEvent('yh-sfx', { detail: 'gather' })); return r; }
@@ -663,6 +664,15 @@ function bind(s) {
 const QUIET_KEY = 'yh-quiet-search';
 const quietOn = () => { try { return localStorage.getItem(QUIET_KEY) === '1'; } catch { return false; } };
 const quietPct = () => quietPctOf(store.character);
+const quietTip = () => `조용히 살피기 · ${quietOn() ? '켜짐' : '꺼짐'}\n요괴 조우 −${quietPct()}% · 꾸러미 −${Math.floor(quietPct() / 2)}% (기민, 최대 ${AGILE.quietCap}%)\n누르면 ${quietOn() ? '끕니다' : '켭니다'}`;
+const quietBtn = () => `<button type="button" class="ex-quiet${quietOn() ? ' on' : ''}" id="quiet-mode" aria-pressed="${quietOn()}" aria-label="조용히 살피기" data-tip="${esc(quietTip())}">${icon('eye', 15)}</button>`;
+function bindQuiet() {
+  $('#quiet-mode', el)?.addEventListener('click', e => { const on = !quietOn(); try { localStorage.setItem(QUIET_KEY, on ? '1' : '0'); } catch {} e.currentTarget.outerHTML = quietBtn(); toast(on ? `조용히 살피기를 켰습니다 · 요괴 조우 −${quietPct()}%` : '조용히 살피기를 껐습니다', 'info'); bindQuiet(); });
+}
+function kindChip(k, w, job) {
+  const j = kindJudge(k, w.type, job);
+  return `<button type="button" class="ex-kind ${j.cls}" data-tip="${esc(`이 지역 요괴 갈래 · ${k} — ${j.cls === 'kg-good' ? '유리' : j.cls ? '불리' : '보통'}\n${w.name || '맨손'} · ${j.tip}`)}">${esc(k)}${j.mark}</button>`;
+}
 async function doSearch(btn) {
   if (btn.dataset.busy === '1') return;
   const hp = Number(store.character?.health ?? 100);

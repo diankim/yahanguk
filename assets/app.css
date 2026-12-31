@@ -7350,3 +7350,12 @@ body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem li .
 .to-list > li > .btn { flex: none; min-height: 28px; height: 28px; width: 28px; padding: 0; justify-content: center; }
 @media (max-width: 640px) { .to-list { gap: 4px; } .to-list > li { flex-wrap: wrap; justify-content: space-between; } .to-list > li > span { flex-basis: 100%; order: -1; font-size: calc(12px * var(--fz, 1)); } .to-list > li > .btn { width: calc(50% - 2px); } }
 @media (max-width: 899px) and (orientation: portrait) { .bt-wrap .raid-act .hb-grid.hb-roomy > .hb-cell { min-height: 62px; } .bt-wrap .raid-act .raid-mine:not(:has(.rm-fx > *)) { display: none; } }
+.explore-card .ex-top { display: flex; align-items: flex-start; gap: 10px; }
+.explore-card .ex-top > .place { flex: 1; min-width: 0; }
+.ex-tools { flex: none; max-width: 48%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; }
+.ex-kind { font: inherit; font-size: calc(11px * var(--fz, 1)); line-height: 1; padding: 4px 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-2, transparent); color: var(--muted); cursor: pointer; }
+.ex-kind.kg-good { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, var(--line)); font-weight: 700; }
+.ex-kind.kg-bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, var(--line)); font-weight: 700; }
+.ex-quiet { width: 30px; height: 30px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; position: relative; margin-left: 2px; }
+.ex-quiet:not(.on)::after { content: ''; position: absolute; left: 7px; right: 7px; top: 50%; height: 1.5px; background: currentColor; transform: rotate(-40deg); }
+.ex-quiet.on { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
