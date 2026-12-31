@@ -7089,6 +7089,7 @@ body.fight-free .raid-wrap.hud.gw-wrap.map.playing .raid-boss .mk-duo[style*="--
 .pt-list li.pm.far { background: transparent; border-style: dashed dashed dashed solid; }
 .pm-head { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 24px; }
 .pm-head .fdot { flex: none; }
+.pm-head .pm-ji { flex: none; display: inline-grid; place-items: center; color: var(--jb, var(--muted)); line-height: 0; }
 .pm-name { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(13.5px * var(--fz, 1)); }
 .pm-name .name-link { color: color-mix(in srgb, var(--jb, var(--text)) 72%, var(--text)); font-weight: 700; }
 .pm-head .pt-lead { margin-left: 0; padding: 0 2px; flex: none; }

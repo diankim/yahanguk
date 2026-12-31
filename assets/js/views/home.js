@@ -1,4 +1,5 @@
 import { yohwaDownNow, erRing } from '../hud.js';
+import { jobIcon } from '../jobicon.js';
 import { snowfestHere, snowfestTile, snowfestBgm, openSnowfest } from '../snowfest.js';
 import { cardName } from './card.js';
 import { sealMark } from '../cosmetics.js';
@@ -240,7 +241,7 @@ function partyHtml(p, s) {
     const btn = save ? `<button class="btn small pm-btn rescue" data-here="구조" data-rescue="${esc(m.owner_id)}" data-tip="${esc(tip)}">${icon('heart', 12)}<span>구조</span></button>`
       : !m.downed && !m.expedition && nr ? `<button class="btn small pm-btn" data-aid="${esc(m.owner_id)}" data-aid-name="${esc(m.character_name)}" data-tip="${esc(`${m.character_name} 돌보기 — 약·부적·영력 회복약 쓰기`)}" aria-label="돌보기">${icon('potion', 14)}</button>` : '';
     return `<li data-u="${esc(m.owner_id)}" class="pm jb-${esc(m.job_key || '')}${nr ? ' near' : ' far'}${st ? ` st-${st[0]}` : ''}" style="--fc:${factionColor(m.major_faction_id)}">
-      <div class="pm-head"><b class="pm-name">${cardName(m.owner_id, m.character_name)}</b>${m.role === 'leader' ? `<span class="pt-lead" title="파티장">${icon('crown', 12)}</span>` : ''}<small class="pm-job">Lv${m.level}<span> ${esc(jobName(m.job_key))}</span></small>${pmEr(m)}${save ? '' : chipHtml}${mtChip(m, nr)}${btn}</div>
+      <div class="pm-head"><span class="pm-ji">${jobIcon(m.job_key, 14)}</span><b class="pm-name">${cardName(m.owner_id, m.character_name)}</b>${m.role === 'leader' ? `<span class="pt-lead" title="파티장">${icon('crown', 12)}</span>` : ''}<small class="pm-job">Lv${m.level}<span> ${esc(jobName(m.job_key))}</span></small>${pmEr(m)}${save ? '' : chipHtml}${mtChip(m, nr)}${btn}</div>
       <div class="pm-bars">${pmGauge('hp', '체력', m.health, m.downed)}${pmGauge('mp', '정신', m.mental ?? 0)}${m.sp ? pmGauge(spk, m.sp.name, m.sp.n) : ''}</div></li>`;
   };
   return `<section class="panel party-strip"><header class="panel-head"><h2>${icon('users', 16)} 파티 · ${p.members.length}명 <i class="help-q" role="img" aria-label="파티 안내" data-tip="${esc(`${near ? `같은 곳의 동료 ${near}명: 받는 피해 −${3 * Math.min(near, 3)}%·회복량 +4%. ` : '같은 곳에 있는 동료가 있으면 받는 피해가 줄고 회복량이 늘어납니다. '}${PARTY_EXP.who}와는 ${PARTY_EXP.fight}. 그리고 ${PARTY_EXP.bonus}.`)}">?</i></h2>
