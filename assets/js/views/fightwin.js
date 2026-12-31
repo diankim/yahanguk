@@ -108,7 +108,7 @@ function placeMap() {
     el.style.zoom = ''; el.style.translate = ''; el.style.maxHeight = ''; el.classList.remove('pf-scroll'); document.body.classList.remove('pf-side'); pfSide = false;
     const z = MAPZ[st.map] || 1, floor = mapFloor() || innerHeight, box = el.closest('.raid-boss')?.getBoundingClientRect();
     const side = k => PANELS.find(x => x.k === k)?.sel(), rr = k => { const e = side(k); return e?.classList.contains('fwin') ? e.getBoundingClientRect() : null; };
-    lp = Math.max(box?.left || 0, ...['party', 'meter'].map(rr).filter(r => r && r.left < innerWidth / 2).map(r => r.right)) + 12;
+    lp = Math.max(box?.left || 0, ...['party', 'meter', 'tools'].map(rr).filter(r => r && r.left < innerWidth / 2).map(r => r.right)) + 12;
     rp = Math.min(box?.right || innerWidth, ...['chat'].map(rr).filter(r => r && r.right > innerWidth / 2).map(r => r.left)) - 12;
     const top0 = el.getBoundingClientRect().top, room = floor - 8 - top0;
     const side0 = Math.round(Math.max(200, Math.min(innerHeight * 0.55, innerWidth * 0.34, room) * z));
@@ -237,7 +237,7 @@ function bar(pn, el) {
     }, true);
   }
   const pin = pn.map ? `<button type="button" class="${p.auto ? 'on' : ''}" data-fwmap title="${esc(FIGHT_WIN.mapTip)}">${esc(FIGHT_WIN.onMap)}</button>` : '';
-  const tr = pn.k === 'tools' ? [1, 2, 3].map(n => `<button type="button" class="${(p.r || 1) === n ? 'on' : ''}" data-fwr="${n}">${esc(FIGHT_WIN.rows(n))}</button>`).join('') : '';
+  const tr = pn.k === 'tools' ? [1, 2, 3].map(n => `<button type="button" class="${(p.r || 2) === n ? 'on' : ''}" data-fwr="${n}">${esc(FIGHT_WIN.rows(n))}</button>`).join('') : '';
   const nb = pn.k === 'bar' ? [16, 8, 4].map(n => `<button type="button" class="${(p.n || 8) === n ? 'on' : ''}" data-fwn="${n}">${esc(FIGHT_WIN.cells(n))}</button>`).join('') : '';
   const col = COLS(pn.k) ? ['h', 'v'].map(c => `<button type="button" class="${(p.col || 'h') === c ? 'on' : ''}" data-fwcol="${c}">${esc(FIGHT_WIN.cols[c])}</button>`).join('') : '';
   b.innerHTML = `<span class="fw-name">${icon('updown', 12)} ${esc(FIGHT_WIN.names[pn.k] || pn.k)}</span><span class="fw-size">${nb}${tr}${col}${pin}<button type="button" class="${p.bg ? 'on' : ''}" data-fwbg>${esc(FIGHT_WIN.bg)}</button>${['s', 'm', 'l'].map(s => `<button type="button" class="${p.s === s ? 'on' : ''}" data-fws="${s}">${esc(FIGHT_WIN.sizes[s])}</button>`).join('')}</span>`;
@@ -325,7 +325,7 @@ const DEF = () => ({ on: 1, map: 'm', p: {
   vit: { x: 0.21, y: 0.78, w: 890, h: 0, s: 'm', bg: 0 }, bar: { x: 0.21, y: 0.815, w: 890, h: 0, s: 'm', bg: 0 },
   chat: { x: 0.78, y: 0.06, w: 340, h: Math.round(innerHeight * 0.92), s: 'm', bg: 1 }, map: { dx: 0, dy: 0 },
   myfx: { x: 0.21, y: 0.74, w: 300, h: 0, s: 'm', bg: 0 }, bossfx: { x: 0.63, y: 0.12, w: 220, h: 0, s: 'm', bg: 0 }, out: { x: 0.64, y: 0.62, w: 340, h: 0, s: 'm', bg: 1 },
-  turn: { auto: 1, s: 'm', bg: 0 }, tools: { x: 0.21, y: 0.655, w: 500, h: 0, s: 'm', bg: 0 },
+  turn: { auto: 1, s: 'm', bg: 0 }, tools: { x: 0.008, y: 0.42, w: 300, h: 0, s: 'm', bg: 0, r: 2 },
 } });
 let doneCb = null;
 export function fightWinEdit(cb) { if (!st) start(); editing = true; doneCb = cb || null; saveNow(); onChange?.(); }

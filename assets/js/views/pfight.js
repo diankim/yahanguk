@@ -260,7 +260,7 @@ function addsHtml(w, kind) {
 
 function wellHead(w) {
   const cap = w.curse_cap || 3, cn = w.cursed || 0;
-  return `<div class="wl-bhead">${icon('compass', 14)}<span>깊은 우물 ${w.floor}층${w.boss ? ' · 우두머리 방' : ''}</span><span data-tip="우물 기운">${icon('spark', 12)}${w.aura}</span>${w.stance ? `<span data-tip="${esc(`${w.stance.name} · ${WELL.stanceFx(w.stance)}\n${WELL.stancePick}`)}">${icon('shield', 12)}${esc(w.stance.name)}</span>` : ''}<span class="${cn >= cap - 1 ? 'bad' : ''}" data-tip="${esc(`${WELL.curseCap}\n${WELL.curseClear}`)}">${icon('bolt', 12)}${esc(WELL.curseLine(cn, cap))}</span>${w.grow ? `<span class="bad" data-tip="${esc(WELL.grow)}">${icon('flame', 12)}${esc(WELL.growLine(w.grow))}</span>` : ''}<a href="#/well/${esc(w.run)}">우물 보기</a></div>
+  return `<div class="wl-bhead">${icon('compass', 14)}<span>${w.floor}층${w.boss ? ' · 우두머리' : ''}</span><span data-tip="우물 기운">${icon('spark', 12)}${w.aura}</span>${w.stance ? `<span data-tip="${esc(`${w.stance.name} · ${WELL.stanceFx(w.stance)}\n${WELL.stancePick}`)}">${icon('shield', 12)}${esc(w.stance.name)}</span>` : ''}<span class="${cn >= cap - 1 ? 'bad' : ''}" data-tip="${esc(`${WELL.curseCap}\n${WELL.curseClear}`)}">${icon('bolt', 12)}${esc(WELL.curseLine(cn, cap))}</span>${w.grow ? `<span class="bad" data-tip="${esc(WELL.grow)}">${icon('flame', 12)}${esc(WELL.growLine(w.grow))}</span>` : ''}</div>
     ${(w.mechs || []).length || (w.tangles || []).length ? `<div class="wr-chips static">${(w.mechs || []).map(m => `<span class="wr-chip ${m.off ? 'off' : ''}" data-tip="${esc(m.desc || '')}">${esc(m.name)}</span>`).join('')}${(w.tangles || []).map(t => `<span class="wr-chip tangle" data-tip="${esc(`얽힘 · ${t.name}\n${t.desc}`)}">${esc(t.name)}</span>`).join('')}</div>` : ''}`;
 }
 function wellTools(w) {
@@ -281,7 +281,7 @@ function gmHtml(w) {
     : `${hide ? `<p class="wl-gm-desc">${esc(WELL.gmHidden)}</p>` : `<p class="wl-gm-desc">${esc(WELL.gmText(c?.tell, w.fight_name || g.kname || '파수꾼'))}${who}</p>`}
       ${c?.k && Number(w.floor) <= WELL.hintTo && WELL.gmHint[c.k] ? `<p class="wl-gm-hint">${icon('spark', 13)}${esc(WELL.gmHint[c.k])}</p>` : ''}
       ${c?.do ? `<p class="wl-gm-do" data-tip="${esc(c.solve || '')}"><b>${esc(c.do)}</b></p>` : ''}
-      ${c?.miss ? `<p class="wl-gm-miss">${esc(WELL.gmMiss(c.miss))}</p>` : ''}`;
+`;
   const rest = (g.list || []).filter(x => x.state === 'next').map(x => x.name);
   return `<div class="wl-gm ${g.clear ? 'clear' : done ? 'done' : c?.now ? 'due' : ''}">
     <div class="wl-cast ${g.clear || done ? 'ok' : c?.now ? 'due' : ''}" data-tip="${esc(tip)}"><i style="width:${pct}%"></i><b>${g.clear ? '' : `<small>${esc(WELL.castLabel)}</small>`}${esc(name)}</b>${g.clear ? '' : `<span>${done ? WELL.gmDone : WELL.castLeft(span - cur, !!c?.now)}</span>`}</div>
