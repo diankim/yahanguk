@@ -286,7 +286,9 @@ function domainChip() {
 }
 function domainPin() {
   const d = domainNow(); if (!d) return '';
-  return `<a class="yohwa-pin blur s${d.stage}${d.off ? ' off' : ''}" href="#/char/status" data-tip="${esc(d.wn ? `${DOMAIN_FX.note} ${WHITE_NIGHT.tip}` : `${DOMAIN_FX.note}${d.max ? ` ${DOMAIN_FX.blur} ${DOMAIN_FX.guard}` : ''}`)}">${icon('mask', 14)}<span><b>${esc(d.name)}${d.max ? ` <em class="nb-n">${esc(d.strokes)}</em>` : ''}</b><small>${esc(d.off ? (d.wn ? WHITE_NIGHT : DOMAIN_FX).guardedOff : d.text)}${d.guarded ? ` · ${esc(d.off ? '' : (d.wn ? WHITE_NIGHT : DOMAIN_FX).guarded)} <i data-timer="${d.until}" data-kind="status">${fmt.remain(d.until - Date.now())}</i>` : ''}</small></span></a>`;
+  const fx = d.wn ? WHITE_NIGHT : DOMAIN_FX, eff = d.off ? fx.guardedOff : d.text;
+  const tip = `${eff ? `${eff}\n` : ''}${d.wn ? `${DOMAIN_FX.note} ${WHITE_NIGHT.tip}` : `${DOMAIN_FX.note}${d.max ? ` ${DOMAIN_FX.blur} ${DOMAIN_FX.guard}` : ''}`}`;
+  return `<span class="yohwa-pin blur mini s${d.stage}${d.off ? ' off' : ''}" tabindex="0" data-tip="${esc(tip)}">${icon('mask', 14)}<b>${esc(d.name)}${d.max ? ` <em class="nb-n">${esc(d.strokes)}</em>` : ''}</b>${d.guarded ? `<small>${esc(d.off ? '' : fx.guarded)} <i data-timer="${d.until}" data-kind="status">${fmt.remain(d.until - Date.now())}</i></small>` : ''}</span>`;
 }
 function statusCard() {
   const yo = yohwaOf(state.hud?.statuses), list = yo.rest, yl = yohwaLine(yo);
