@@ -72,7 +72,7 @@ window.addEventListener('yh-qs-changed', () => { qs = null; loadQs(); });
 function sources(panel) {
   const btn = s => panel.querySelector(s);
   const coop = $$(':scope .coop-grid > button', panel);
-  const skills = coop.length ? coop : $$(':scope .pf-btns:not(.wl-sp) :is([data-pf="skill"], [data-pf="flee"])', panel);
+  const skills = coop.length ? coop : $$(':scope .pf-btns:not(.wl-sp) [data-pf="skill"]', panel);
   const gims = $$(':scope :is(.gw-gim, .wl-sp) button', panel);
   return {
     attack: btn(':scope .raid-buttons [data-gw="attack"], :scope .raid-buttons [data-act="attack"], :scope .raid-buttons [data-pf="attack"]'),
