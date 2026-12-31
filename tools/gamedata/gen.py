@@ -248,7 +248,7 @@ def build(dsn):
             'hubs', (select jsonb_agg(m.region_name order by m.region_name) from world_map_regions m where m.region_id in (select jsonb_array_elements_text(p -> 'hubs'))),
             'hub_ids', p -> 'hubs', 'base', (select jsonb_agg((s ->> 'base')::int) from jsonb_array_elements(p -> 'stages') s),
             'area_fx', p -> 'area_fx', 'cut', (select max(value::text::numeric) from jsonb_each(p -> 'route')),
-            'shop', (select jsonb_agg(i.item_name) from jsonb_array_elements_text(p -> 'shop') x join world_item_catalog i on i.item_id = x),
+            'shop', (select jsonb_agg(i.item_name order by x.o) from jsonb_array_elements_text(p -> 'shop') with ordinality x(v, o) join world_item_catalog i on i.item_id = x.v),
             'pattern', p -> 'pattern' ->> 1))
           from jsonb_each(world_project_rules() -> 'projects') e(k, p)))""")
     return d
