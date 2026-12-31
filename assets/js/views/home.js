@@ -223,6 +223,9 @@ function partyHtml(p, s) {
   if (!p?.party || (p.members || []).length < 2) return '';
   const me = store.character.owner_id, here = store.character.location;
   const mates = p.members.filter(m => m.owner_id !== me);
+  const c = store.character, mine = p.members.find(m => m.owner_id === me);
+  const self = mine && { ...mine, health: c.health ?? mine.health, mental: c.mental ?? mine.mental, erosion: c.erosion ?? mine.erosion, downed: !!c.downed_at, location: here,
+    sp: mine.sp || c.spiritual_power != null ? { n: c.spiritual_power ?? mine.sp?.n ?? 0, name: mine.sp?.name || spOf()[0] } : null };
   const isNear = m => m.location === here && !m.traveling && !m.sailing;
   const near = mates.filter(m => isNear(m) && !m.downed).length;
   const state = m => m.downed ? ['down', 'heart', '전투불능', '']
@@ -231,22 +234,22 @@ function partyHtml(p, s) {
     : m.traveling ? ['move', 'route', '이동 중', `${m.traveling}(으)로`]
     : m.in_combat ? ['fight', 'sword', '전투 중', ''] : null;
   const row = m => {
-    const st = state(m), nr = isNear(m), place = m.arrived || m.location || '';
+    const isMe = m.owner_id === me, st = state(m), nr = isNear(m), place = m.arrived || m.location || '';
     const spk = m.sp ? (/영력/.test(m.sp.name) ? 'sp' : 'ki') : '';
     const where = nr ? '같은 곳' : place;
     const tip = [st ? st[2] : '', st?.[3] || '', where ? `있는 곳: ${where}` : ''].filter(Boolean).join(' · ');
     const chipHtml = st ? `<span class="pm-st ${st[0]}" data-tip="${esc(tip)}">${icon(st[1], 12)}<span>${esc(st[2])}</span>${st[0] === 'exp' ? `<small>${esc(fmt.remain(new Date(m.expedition.ends_at) - Date.now()))}</small>` : st[0] === 'move' ? `<small>→ ${esc(m.sailing || m.traveling)}</small>` : ''}</span>`
       : `<span class="pm-st ${nr ? 'here' : 'far'}" data-tip="${esc(tip)}">${icon('pin', 12)}<span>${esc(where || '알 수 없음')}</span></span>`;
     const save = m.downed && m.location === here && m.owner_id !== me;
-    const btn = save ? `<button class="btn small pm-btn rescue" data-here="구조" data-rescue="${esc(m.owner_id)}" data-tip="${esc(tip)}">${icon('heart', 12)}<span>구조</span></button>`
+    const btn = isMe ? '' : save ? `<button class="btn small pm-btn rescue" data-here="구조" data-rescue="${esc(m.owner_id)}" data-tip="${esc(tip)}">${icon('heart', 12)}<span>구조</span></button>`
       : !m.downed && !m.expedition && nr ? `<button class="btn small pm-btn" data-aid="${esc(m.owner_id)}" data-aid-name="${esc(m.character_name)}" data-tip="${esc(`${m.character_name} 돌보기 — 약·부적·영력 회복약 쓰기`)}" aria-label="돌보기">${icon('potion', 14)}</button>` : '';
-    return `<li data-u="${esc(m.owner_id)}" class="pm jb-${esc(m.job_key || '')}${nr ? ' near' : ' far'}${st ? ` st-${st[0]}` : ''}" style="--fc:${factionColor(m.major_faction_id)}">
-      <div class="pm-head"><span class="pm-ji">${jobIcon(m.job_key, 14)}</span><b class="pm-name">${cardName(m.owner_id, m.character_name)}</b>${m.role === 'leader' ? `<span class="pt-lead" title="파티장">${icon('crown', 12)}</span>` : ''}<small class="pm-job">Lv${m.level}<span> ${esc(jobName(m.job_key))}</span></small>${pmEr(m)}${save ? '' : chipHtml}${mtChip(m, nr)}${btn}</div>
+    return `<li data-u="${esc(m.owner_id)}" class="pm jb-${esc(m.job_key || '')}${isMe ? ' me' : nr ? ' near' : ' far'}${st ? ` st-${st[0]}` : ''}" style="--fc:${factionColor(m.major_faction_id)}">
+      <div class="pm-head"><span class="pm-ji">${jobIcon(m.job_key, 14)}</span><b class="pm-name">${cardName(m.owner_id, m.character_name)}</b>${m.role === 'leader' ? `<span class="pt-lead" title="파티장">${icon('crown', 12)}</span>` : ''}<small class="pm-job">Lv${m.level}<span> ${esc(jobName(m.job_key))}</span></small>${pmEr(m)}${isMe ? (st ? chipHtml : '<span class="pm-st me">나</span>') : save ? '' : chipHtml}${isMe ? '' : mtChip(m, nr)}${btn}</div>
       <div class="pm-bars">${pmGauge('hp', '체력', m.health, m.downed)}${pmGauge('mp', '정신', m.mental ?? 0)}${m.sp ? pmGauge(spk, m.sp.name, m.sp.n) : ''}</div></li>`;
   };
   return `<section class="panel party-strip"><header class="panel-head"><h2>${icon('users', 16)} 파티 · ${p.members.length}명 <i class="help-q" role="img" aria-label="파티 안내" data-tip="${esc(`${near ? `같은 곳의 동료 ${near}명: 받는 피해 −${3 * Math.min(near, 3)}%·회복량 +4%. ` : '같은 곳에 있는 동료가 있으면 받는 피해가 줄고 회복량이 늘어납니다. '}${PARTY_EXP.who}와는 ${PARTY_EXP.fight}. 그리고 ${PARTY_EXP.bonus}.`)}">?</i></h2>
       <div class="btn-row">${!s.region.safe ? `<button class="btn small primary" id="pt-exp" ${store.expedition ? 'disabled' : ''}>${icon('route', 14)}<span>파티 원정</span></button>` : ''}<a class="btn small ghost" href="#/party">동료 화면</a></div></header>
-    <div class="panel-body"><ul class="pt-list">${mates.map(row).join('')}</ul></div></section>`;
+    <div class="panel-body"><ul class="pt-list">${(self ? [self, ...mates] : mates).map(row).join('')}</ul></div></section>`;
 }
 
 const AID_SP = ['spirit_tea', 'clear_spirit_pill', 'spirit_qi_pill', 'moonlight_essence', 'heavenly_dew'];

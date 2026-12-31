@@ -7338,3 +7338,5 @@ body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem > li
 body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem.pf-mem > li.turn:not(.ally) .mem-pick { background: transparent; border-color: transparent; outline: 2px solid var(--accent); outline-offset: -1px; }
 body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem.pf-mem > li.turn.ally .mem-pick { outline: 2px solid var(--accent); outline-offset: -1px; }
 body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem li .mem-pick > .mem-top b { -webkit-text-stroke-color: var(--bg); }
+.pm-st.me { color: var(--accent); }
+.pt-list li.pm.me { background: color-mix(in srgb, var(--accent) 7%, var(--surface-2)); }
