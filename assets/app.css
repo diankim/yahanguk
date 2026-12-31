@@ -7243,3 +7243,5 @@ body.fight-free .raid-wrap.pf-wrap.playing.hud .raid-boss.has-wellbg { overflow:
 body.fight-free .raid-wrap.pf-wrap.playing .pf-stage { justify-content: flex-start; }
 body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-turnbox { flex: none; width: 100%; margin: 0; }
 body.fight-free .raid-wrap.pf-wrap.playing .pf-stage > .pf-bosspic { margin-block: auto; }
+.raid-mem:not(.pf-mem) li.tgt .mem-pick { outline: none; background: color-mix(in srgb, var(--accent) 38%, var(--surface-2)); }
+.raid-mem.pf-mem li.ally .mem-pick, .raid-mem.pf-mem li.turn.ally .mem-pick { outline: none; background: color-mix(in srgb, var(--ok) 42%, var(--surface-2)); }

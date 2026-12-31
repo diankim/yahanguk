@@ -119,7 +119,7 @@ function placeMap() {
     lp = 4; rp = innerWidth - 4;
     el.style.width = side0 + 'px'; el.style.height = side0 + 'px'; el.style.marginLeft = Math.round(cx - side0 / 2 - bl) + 'px';
     const tb = el.querySelector(':scope > .pf-turnbox'), pic = el.querySelector(':scope > .pf-bosspic');
-    if (pic) { pic.style.marginTop = pic.style.marginBottom = ''; const hp = pic.querySelector('.pf-hp'), mt = parseFloat(getComputedStyle(pic).marginTop) || 0, g = tb && hp ? hp.getBoundingClientRect().top - tb.getBoundingClientRect().bottom : 0; if (g > 0) { pic.style.marginTop = Math.round(Math.max(0, mt - g / 2)) + 'px'; pic.style.marginBottom = 'auto'; } }
+    if (pic) { pic.style.marginTop = pic.style.marginBottom = ''; if (tb) tb.style.marginTop = ''; const hp = pic.querySelector('.pf-hp'), free = side0 - (tb?.offsetHeight || 0) - pic.offsetHeight, off = hp ? hp.getBoundingClientRect().top - pic.getBoundingClientRect().top : 0; if (free > 0) { const m = Math.max(0, Math.round((free / 2 + off) / 2 - off)); pic.style.marginTop = m + 'px'; pic.style.marginBottom = '0px'; if (tb) tb.style.marginTop = Math.max(0, Math.round((free - m) / 2)) + 'px'; } }
     const r = el.getBoundingClientRect();
     ty = Math.max(-r.top + 4, Math.min(ty, floor - 8 - r.top - r.height));
     const r2 = el.getBoundingClientRect(); tx = Math.max(lp - r2.left, Math.min(tx, rp - r2.right));
