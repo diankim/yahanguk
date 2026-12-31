@@ -315,14 +315,17 @@ export function yohwaLine(st) {
   if (st.y) return { cls: `s${st.stage}`, title: `요화: ${st.stage}단계 ${YOHWA_STAGES[st.stage]}`, text: st.stage < 3 ? '다음 단계까지' : '쓰러지기까지', until: st.y.expires_at };
   return null;
 }
-function erosionRing(c, cls = '') {
-  const v = Math.max(0, Math.min(100, Math.round(Number(c?.erosion || 0))));
+export function erRing(val, o = {}) {
+  const v = Math.max(0, Math.min(100, Math.round(Number(val || 0))));
   const st = v >= 80 ? ['s3', '붕괴 직전'] : v >= 55 ? ['s2', '위험'] : v >= 30 ? ['s1', '주의'] : ['s0', '안정'];
-  const tag = cls === 'mini' ? 'span' : 'a', d = domainNow();
+  const cls = o.cls || '', tag = o.href ? 'a' : 'span', d = o.d;
   const blur = d?.max ? `<g class="nb s${d.stage}">${Array.from({ length: d.max }, (_, i) => `<circle class="${i < d.left ? 'on' : ''}" cx="22" cy="22" r="20.4" pathLength="${d.max * 10}" stroke-dasharray="7.5 ${d.max * 10 - 7.5}" stroke-dashoffset="${-i * 10 - 1.25}"/>`).join('')}</g>` : '';
-  const tip = `침식 ${v} · ${st[1]}${d?.max ? ` · ${d.name} · ${d.strokes}` : ''}`;
-  return `<${tag} class="er-ring ${st[0]} ${cls}${blur ? ' has-nb' : ''}" ${tag === 'a' ? 'href="#/char/status"' : ''} title="${esc(tip)}" aria-label="${esc(tip)}">
-    <svg viewBox="${blur ? '0 0 44 44' : '0 0 36 36'}" aria-hidden="true"><g transform="translate(${blur ? 4 : 0} ${blur ? 4 : 0})"><circle class="t" cx="18" cy="18" r="15.9"/><circle class="v" cx="18" cy="18" r="15.9" stroke-dasharray="${v} 100" pathLength="100"/></g>${blur}</svg></${tag}>`;
+  const tip = `${o.who ? `${o.who} · ` : ''}침식 ${v} · ${st[1]}${d?.max ? ` · ${d.name} · ${d.strokes}` : ''}`;
+  return `<${tag} class="er-ring ${st[0]} ${cls}${blur ? ' has-nb' : ''}" ${o.href ? `href="${o.href}"` : ''} title="${esc(tip)}" aria-label="${esc(tip)}">
+    <svg viewBox="${blur ? '0 0 44 44' : '0 0 36 36'}" aria-hidden="true"><g transform="translate(${blur ? 4 : 0} ${blur ? 4 : 0})"><circle class="t" cx="18" cy="18" r="15.9"/><circle class="v" cx="18" cy="18" r="15.9" stroke-dasharray="${v} 100" pathLength="100"/></g>${blur}</svg>${o.num ? `<b class="er-n">${v}</b>` : ''}</${tag}>`;
+}
+function erosionRing(c, cls = '') {
+  return erRing(c?.erosion, { cls, d: domainNow(), href: cls === 'mini' ? '' : '#/char/status' });
 }
 function vital(label, v, kind) {
   return `<div class="vital ${kind}"><span>${label}</span><b>${Math.round(v || 0)}</b>${bar(v, 100, kind)}</div>`;

@@ -54,7 +54,7 @@ export const fxChips = keys => fxKeys(keys).sort((a, b) => BAD.has(b) - BAD.has(
 export { bindTips, hideTip } from '../tips.js';
 
 export const jobName = j => JOBS[j]?.name || nameOf(j);
-const hpBar = (hp, label = hp, big = false) => { const p = Math.max(0, Math.min(100, Number(hp) || 0)); return `<span class="bar mem-hp ${big ? 'big' : ''} ${hp < 35 ? 'low' : ''}" style="--p:${p}%"><span style="width:${p}%"></span><em>${label}</em></span>`; };
+export const hpBar = (hp, label = hp, big = false) => { const p = Math.max(0, Math.min(100, Number(hp) || 0)); return `<span class="bar mem-hp ${big ? 'big' : ''} ${hp < 35 ? 'low' : ''}" style="--p:${p}%"><span style="width:${p}%"></span><em>${label}</em></span>`; };
 let pressing = false;
 const later = new Set();
 const release = () => {

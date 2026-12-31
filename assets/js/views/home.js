@@ -1,4 +1,4 @@
-import { yohwaDownNow } from '../hud.js';
+import { yohwaDownNow, erRing } from '../hud.js';
 import { snowfestHere, snowfestTile, snowfestBgm, openSnowfest } from '../snowfest.js';
 import { cardName } from './card.js';
 import { sealMark } from '../cosmetics.js';
@@ -13,7 +13,7 @@ import { openItemPick } from './itempick.js';
 import { openProject, projectBand, urgentSet } from './project.js';
 import { openRegular, regularTiles } from './regular.js';
 import { realmTile } from './realmbond.js';
-import { bindTips } from './fightui.js';
+import { bindTips, hpBar, jobName } from './fightui.js';
 import { renderShop, renderMarket, renderStable, renderSmithy, renderStorage, keepScroll, localAct } from './services.js';
 import { openExpeditionWindow } from './expedition.js';
 import { renderBattle, stopBattle, STYLE, kindTag } from './battle.js';
@@ -210,13 +210,23 @@ function partyHtml(p, s) {
   const mates = p.members.filter(m => m.owner_id !== me);
   const isNear = m => m.location === here && !m.traveling && !m.sailing;
   const near = mates.filter(m => isNear(m) && !m.downed).length;
-  const state = m => m.downed ? '<b class="bad">전투불능</b>' : m.expedition ? `원정 중 · ${fmt.remain(new Date(m.expedition.ends_at) - Date.now())} 남음` : m.sailing ? `${esc(m.sailing)}(으)로 항해 중` : m.traveling ? `${esc(m.traveling)}(으)로 이동 중` : m.in_combat ? '전투 중' : '';
-  const row = m => `<li class="${isNear(m) ? 'near' : ''}"><span class="fdot" style="--fc:${factionColor(m.major_faction_id)}"></span>
-      <b>${cardName(m.owner_id, m.character_name)}</b>${m.role === 'leader' ? `<span class="pt-lead">${icon('crown', 12)}파티장</span>` : ''}${mtChip(m, isNear(m))}
-      <small>${esc(m.arrived || m.location || '')}${isNear(m) ? ' (같은 곳)' : ''}${state(m) ? ' · ' + state(m) : ''}</small>
-      <small class="pt-stat">체력 ${m.health} · 정신 ${m.mental ?? '-'}${m.sp ? ` · ${esc(m.sp.name)} ${m.sp.n}` : ''} · 침식 ${m.erosion ?? 0}</small>
+  const state = m => m.downed ? ['down', 'heart', '전투불능', '']
+    : m.expedition ? ['exp', 'flame', '원정 중', `${fmt.remain(new Date(m.expedition.ends_at) - Date.now())} 남음`]
+    : m.sailing ? ['move', 'route', '항해 중', `${m.sailing}(으)로`]
+    : m.traveling ? ['move', 'route', '이동 중', `${m.traveling}(으)로`]
+    : m.in_combat ? ['fight', 'sword', '전투 중', ''] : null;
+  const gauge = (k, label, v) => { const n = Math.max(0, Math.round(Number(v) || 0)); return `<span class="pm-g ${k}${n < 35 ? ' low' : ''}"><i>${esc(label)}</i><span class="bar ${k}"><span style="width:${Math.min(100, n)}%"></span></span><b>${n}</b></span>`; };
+  const row = m => {
+    const st = state(m), nr = isNear(m), place = m.arrived || m.location || '';
+    const spk = m.sp ? (/영력/.test(m.sp.name) ? 'sp' : 'ki') : '';
+    return `<li class="pm jb-${esc(m.job_key || '')}${nr ? ' near' : ' far'}${st ? ` st-${st[0]}` : ''}" style="--fc:${factionColor(m.major_faction_id)}">
+      <div class="pm-head"><span class="fdot"></span><b class="pm-name">${cardName(m.owner_id, m.character_name)}</b>${m.role === 'leader' ? `<span class="pt-lead" title="파티장">${icon('crown', 12)}</span>` : ''}<small class="pm-job">Lv${m.level} ${esc(jobName(m.job_key))}</small>${mtChip(m, nr)}${erRing(m.erosion, { cls: 'mini pm-er', num: true, who: m.character_name })}</div>
+      ${hpBar(m.downed ? 0 : m.health, m.downed ? '쓰러짐' : `체력 ${m.health}`)}
+      <div class="pm-gs">${gauge('mp', '정신', m.mental ?? 0)}${m.sp ? gauge(spk, m.sp.name, m.sp.n) : ''}</div>
+      <div class="pm-foot"><span class="pm-at${nr ? ' here' : ''}">${icon('pin', 12)}${nr ? '같은 곳' : esc(place)}</span>${st ? `<span class="pm-st ${st[0]}">${icon(st[1], 12)}${esc(st[2])}${st[3] ? `<small>${esc(st[3])}</small>` : ''}</span>` : ''}
       ${m.downed && m.location === here && m.owner_id !== me ? `<button class="btn small primary" data-here="구조" data-rescue="${esc(m.owner_id)}">구조</button>` : ''}
-      ${!m.downed && !m.expedition && isNear(m) ? `<button class="btn small" data-aid="${esc(m.owner_id)}" data-aid-name="${esc(m.character_name)}">돌보기</button>` : ''}</li>`;
+      ${!m.downed && !m.expedition && nr ? `<button class="btn small" data-aid="${esc(m.owner_id)}" data-aid-name="${esc(m.character_name)}">돌보기</button>` : ''}</div></li>`;
+  };
   return `<section class="panel party-strip"><header class="panel-head"><h2>${icon('users', 16)} 파티 · ${p.members.length}명 <i class="help-q" role="img" aria-label="파티 안내" data-tip="${esc(`${near ? `같은 곳의 동료 ${near}명: 받는 피해 −${3 * Math.min(near, 3)}%·회복량 +4%. ` : '같은 곳에 있는 동료가 있으면 받는 피해가 줄고 회복량이 늘어납니다. '}${PARTY_EXP.who}와는 ${PARTY_EXP.fight}. 그리고 ${PARTY_EXP.bonus}.`)}">?</i></h2>
       <div class="btn-row">${!s.region.safe ? `<button class="btn small primary" id="pt-exp" ${store.expedition ? 'disabled' : ''}>${icon('route', 14)}<span>파티 원정</span></button>` : ''}<a class="btn small ghost" href="#/party">동료 화면</a></div></header>
     <div class="panel-body"><ul class="pt-list">${mates.map(row).join('')}</ul></div></section>`;
