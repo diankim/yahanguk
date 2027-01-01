@@ -1,0 +1,1 @@
+update public.world_patch_notes set body = body || E'\n- [물품] 여러 물품을 골라 넘기는 창에서 「이대로 담기」 단추가 좁은 화면에서 세로로 꺾이던 것을 고쳤습니다.\n- [현장 토벌] 휴대폰에서 싸울 때 요괴 머리 위에 이름과 정예·우두머리 표시가 보입니다.' where note_id = '5.0.0' and body not like '%「이대로 담기」 단추가%';
