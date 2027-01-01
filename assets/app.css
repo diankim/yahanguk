@@ -7363,3 +7363,5 @@ body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem li .
 .hk-btns .btn span { overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 480px) { .hk-btns { gap: 4px; } .hk-btns .btn svg { display: none; } }
 @media (max-width: 640px) { .pm-bars { column-gap: 5px; } }
+.pf-wrap:not(.gw-wrap) .raid-log, .pf-wrap:not(.gw-wrap) .raid-log * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pf-wrap:not(.gw-wrap) { touch-action: manipulation; }
