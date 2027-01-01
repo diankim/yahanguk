@@ -7365,3 +7365,4 @@ body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem li .
 @media (max-width: 640px) { .pm-bars { column-gap: 5px; } }
 .pf-wrap:not(.gw-wrap) .raid-log, .pf-wrap:not(.gw-wrap) .raid-log * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .pf-wrap:not(.gw-wrap) { touch-action: manipulation; }
+.ipk-foot > .ipk-sum { flex: 1 1 auto; min-width: 0; } .ipk-foot > .ipk-ok { flex: none; white-space: nowrap; }
