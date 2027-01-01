@@ -48,6 +48,7 @@ export function kindJudge(name, type, job) {
   const v = mul * (jb ? 1.2 : 1), cls = v >= 1.15 ? 'kg-good' : v <= 0.9 ? 'kg-bad' : '';
   return { cls, mark: cls === 'kg-good' ? '▲' : cls ? '▼' : '', tip: `${STYLE[type] || '근접'} ×${mul}${jb ? ' · 내 직업 +20%' : ''}` };
 }
+export const foeMini = (name, rank) => `<b class="foe-mname">${esc(name || '요괴')}${RANK[rank] ? chip(RANK[rank][0], RANK[rank][1]) : ''}</b>`;
 export function foeTitle({ name, level, rank, kindName, type, job, infoId = '' }) {
   const kc = kindName ? (kj => `<${infoId ? 'button' : 'span'} class="chip mech ${kj.cls}" ${infoId ? `id="${infoId}"` : ''} title="${esc(kj.tip)}">${esc(kindName)}${kj.mark}${infoId ? ` ${icon('help', 12)}` : ''}</${infoId ? 'button' : 'span'}>`)(kindJudge(kindName, type, job)) : '';
   return `${level != null ? `<small class="foe-lv">Lv.${level}</small> ` : ''}${esc(name || '요괴')} ${RANK[rank] ? chip(RANK[rank][0], RANK[rank][1]) : ''}${kc}`;
@@ -272,7 +273,7 @@ function drawPC(fresh = []) {
   <div class="raid-wrap pf-wrap bt-wrap playing">
     ${fightCol('l', `<section class="panel raid-boss has-wellbg">${sceneBg()}<div class="panel-body">
       ${mob ? '<div class="bt-mstage" id="foe">' : '<div class="pf-stage" id="foe"><div class="pf-turnbox pf-ttop"></div>'}
-        <div class="pf-bosspic ${b.rank === 'guardian' ? 'big' : ''}" id="bt-pic"><div class="raid-hp pf-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</i><div class="bt-fx">${foeFx}</div></div><b>${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: b.name, level: b.level, rank: b.rank, kindName: b.kind_name, type: w.type, job: c.job_key, infoId: 'mech-info' })}</b>${monsterPic(KIND_KEY[b.kind_name])}</div>
+        <div class="pf-bosspic ${b.rank === 'guardian' ? 'big' : ''}" id="bt-pic"><div class="raid-hp pf-hp"><div class="bar boss"><span style="width:${pct}%"></span><i class="bar-name">${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</i><div class="bt-fx">${foeFx}</div></div><b>${fmt.num(b.hp)} / ${fmt.num(b.max_hp)}</b></div><b class="foe-name">${foeTitle({ name: b.name, level: b.level, rank: b.rank, kindName: b.kind_name, type: w.type, job: c.job_key, infoId: 'mech-info' })}</b>${foeMini(b.name, b.rank)}${monsterPic(KIND_KEY[b.kind_name])}</div>
         ${mob ? '' : turnBox('pf-tbot')}
         <div class="float-layer" id="foe-float"></div></div>
       <div class="foe-moves">${intentHtml(intent)}</div>

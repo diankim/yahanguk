@@ -7366,3 +7366,5 @@ body.fight-free .raid-wrap.playing .raid-members.fwin:not(.fw-bg) .raid-mem li .
 .pf-wrap:not(.gw-wrap) .raid-log, .pf-wrap:not(.gw-wrap) .raid-log * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .pf-wrap:not(.gw-wrap) { touch-action: manipulation; }
 .ipk-foot > .ipk-sum { flex: 1 1 auto; min-width: 0; } .ipk-foot > .ipk-ok { flex: none; white-space: nowrap; }
+.pf-bosspic > .foe-mname { display: none; }
+@media (max-width: 899px) and (orientation: portrait) { .raid-wrap.pf-wrap.playing .pf-bosspic > .foe-mname { display: flex; align-items: center; gap: 4px; font-size: calc(13px * var(--fz, 1)); line-height: 1.2; margin-top: 2px; } .raid-wrap.pf-wrap.playing .pf-bosspic > .foe-mname .chip { font-size: calc(10.5px * var(--fz, 1)); padding: 0 6px; line-height: 17px; min-height: 0; } }
