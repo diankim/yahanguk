@@ -7,7 +7,7 @@ create or replace function public.world_gwiryeong_full() returns boolean languag
 declare ru jsonb := public.world_gwiryeong_rules(); k uuid := public.world_gwiryeong_keeper(); n int;
 begin
   n := (select count(distinct s.owner_id) from public.world_character_statuses s where s.status_key = 'yohwa')::int / (ru ->> 'cap_div')::int;
-  return (select count(*) from public.world_gwiryeong_plants p where p.ended is null and (k is null or p.holder is distinct from k))
+  return (select count(*) from public.world_gwiryeong_plants p where p.ended is null)
     >= case when k is null then greatest(1, n) else n end;
 end $f$;
 do $$
@@ -26,6 +26,7 @@ declare k uuid := public.world_gwiryeong_keeper(); inv jsonb; gwp jsonb;
 begin
   if k is null then return false; end if;
   if coalesce((select h.n from public.world_gwiryeong_held() h where h.owner_id = k), 0) > 0 then return false; end if;
+  if (select count(*) from public.world_gwiryeong_plants p where p.ended is null) >= greatest(1, (select count(distinct s.owner_id) from public.world_character_statuses s where s.status_key = 'yohwa')::int / (public.world_gwiryeong_rules() ->> 'cap_div')::int) then return false; end if;
   select inventory into inv from public.world_characters where owner_id = k for update;
   if not found then return false; end if;
   insert into public.world_gwiryeong_log(owner_id, source) values (k, 'keeper');
