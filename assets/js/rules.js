@@ -1023,7 +1023,7 @@ export const MAT_KINDS = [['all', '전체'], ['fish', '어류'], ['food', '식�
 const BUFF_LINE_NAMES = GD.food?.lines || {};
 export const FOOD_BUFF = {
   again: '같은 기운이 남아 있으면 그 시간에 더해집니다(두 번 몫까지)',
-  line: n => `${n} 갈래 음식 기운은 하나만 걸립니다. 같거나 더 높은 단계로는 바뀌고, 더 센 기운이 걸려 있으면 먹을 수 없습니다`,
+  line: n => `${n} 갈래 음식 기운은 하나만 걸립니다. 같거나 더 높은 단계로는 바뀌고, 더 센 기운이 걸려 있으면 낮은 음식은 기운 없이 회복·탐색력만 받습니다`,
   lineOf: key => (GD.food?.status || []).find(t => t.key === key)?.line || null,
 };
 export const BUFF_KINDS = [
